@@ -256,11 +256,13 @@ and review.
 
 ## License
 
-Upstream distributes its tools, patched Lua compiler and engine reconstruction under the GNU General Public License v3.0. See [LICENSE](LICENSE). Earlier MIT-licensed versions remain available under the terms in [LICENSE.MIT](LICENSE.MIT). The original Lua 4.0 license notices still apply to the files listed below.
+This fork incorporates code from [DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp#license). Upstream licenses its tools in `tools/`, its compiler driver `psyluac/psyluac.c`, and its engine reconstruction in `src/game/` under [GNU GPL v3.0](LICENSE).
+
+[LICENSE.MIT](LICENSE.MIT) preserves the notice for code previously released under MIT. Those versions remain available on their original terms. For contributions by jrwheels incorporated upstream, see [PR #2](https://github.com/DrDecki/psychonauts-decomp/pull/2) and [PR #3](https://github.com/DrDecki/psychonauts-decomp/pull/3).
 
 The code in `src/game/` recreates Double Fine's code from the executable. The license covers the work that went into the reconstruction, it does not give anyone rights to Psychonauts itself.
 
-The rest of `psyluac/` and all of `src/lua/` is Lua 4.0 by TeCGraf, PUC-Rio under its own license, see `COPYRIGHT` in both folders. Every changed file says so at the top. In `psyluac/` I changed `llimits.h`, `lparser.c` and `ldo.c`. In `src/lua/` the changes are Double Fine's, reconstructed from the executable (`tools/mark.py` adds the note).
+The rest of `psyluac/` and all of `src/lua/` is Lua 4.0 by TeCGraf, PUC-Rio under its own license, see [psyluac/COPYRIGHT](psyluac/COPYRIGHT) and [src/lua/COPYRIGHT](src/lua/COPYRIGHT). Every changed file says so at the top. In `psyluac/` upstream modified `llimits.h`, `lparser.c` and `ldo.c`. In `src/lua/` the changes are Double Fine's, reconstructed from the executable (`tools/mark.py` adds the note).
 
 Psychonauts belongs to Double Fine Productions. This project is not affiliated with or endorsed by them.
 
