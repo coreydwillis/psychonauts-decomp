@@ -4,6 +4,7 @@
 // Compiles and links directly against:
 //   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game/diagnostic.cpp (matched NativeDiagnostic, DiagnosticSink, DiagnosticStream)
 //   - src/game/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
 //   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
 //   - src/game/resource_array.cpp (matched SwapResourceArrays)
@@ -513,7 +514,7 @@ public:
     }
     unsigned int Seek(int offset, int origin)
     {
-        int next = (origin == 0) ? offset : (int)m_pos + offset;
+        int next = (origin == 0) ? offset : (origin == 2 ? (int)m_len + offset : (int)m_pos + offset);
         if (next < 0)
             next = 0;
         m_pos = (unsigned int)next;
@@ -945,6 +946,47 @@ static void test_file_manager_reconstructed()
     CHECK(g_last_resolve_mode == 1);
 }
 
+static void test_diagnostic_reconstructed()
+{
+    // Wire g_diagnosticFileFactory -> EFileManager -> OpenNativeFile -> SyntheticMemFile
+    EFileManager mgr;
+    memset(&mgr, 0, sizeof(mgr));
+    new (&mgr) EFileManager();
+    mgr.m_entryCount = 1;
+    g_diagnosticFileFactory = &mgr;
+
+    SyntheticMemFile logFile("diag.log", NULL, 0);
+    g_resolve_first_out = NULL;
+    g_resolve_second_out = NULL;
+    g_resolve_return = "diag.log";
+    g_native_open_result = &logFile;
+
+    DiagnosticSink sink;
+    memset(&sink, 0, sizeof(sink));
+    sink.m_stream.m_enabled = 0;
+    sink.m_stream.m_name = "diag.log";
+    g_diagnosticSink = &sink;
+
+    // Disabled stream writes nothing
+    NativeDiagnostic("ignored %d", 1);
+    CHECK(logFile.m_len == 0u);
+
+    // Enabled stream formats via VPrintf and appends message + newline through EFileManager::Open
+    sink.m_stream.m_enabled = 1;
+    NativeDiagnostic("level=%s id=%d", "CA", 42);
+    CHECK(logFile.m_closed == true);
+    CHECK(logFile.m_len == 15u);
+    CHECK(memcmp(logFile.m_data, "level=CA id=42\n", 15) == 0);
+    CHECK(g_last_native_open_opts == 0x800u);
+
+    // Empty string is ignored even when enabled
+    sink.Write("");
+    CHECK(logFile.m_len == 15u);
+
+    g_diagnosticSink = NULL;
+    g_diagnosticFileFactory = NULL;
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -956,6 +998,7 @@ int main()
     test_buffered_file_reconstructed();
     test_resource_stream_reconstructed();
     test_file_manager_reconstructed();
+    test_diagnostic_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);

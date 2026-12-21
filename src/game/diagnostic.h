@@ -12,6 +12,9 @@
 #ifndef __int64
 #define __int64 long long
 #endif
+#ifndef _vsnprintf
+#define _vsnprintf vsnprintf
+#endif
 static inline void *_aligned_malloc(size_t size, size_t alignment)
 {
     void *p = 0;
