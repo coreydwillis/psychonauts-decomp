@@ -114,3 +114,10 @@ DiagnosticFile *EFileManager::Open(const char *name, unsigned int options, int m
         return OpenNativeFile(first, options);
     }
 }
+
+// 0x006a9730. Forwards an error code to the optional callback at +0x38.
+void EFileManager::ReportError(int code)
+{
+    if (m_errorCallback)
+        m_errorCallback(code);
+}
