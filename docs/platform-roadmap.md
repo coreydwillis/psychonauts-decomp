@@ -23,11 +23,14 @@ to keep playing at all. #42 compares two routes:
    portable renderer (#26). This is the long-term goal and reuses everything the recomp
    needs to replace.
 
-Either way, every import listed in [import thunks and static runtime code](runtime-imports.md)
-needs a native replacement on macOS and Linux: Direct3D 9 and D3DX9, DirectInput 8,
-XInput 1.3, DirectSound with the ISACT audio driver, Bink video, the Steam API (or GOG
-Galaxy) and the MSVCR90 runtime. The DirectInput data formats the game uses are the stock
-mouse, keyboard and joystick ones.
+Both routes run on a platform without Windows, so the imports listed in
+[import thunks and static runtime code](runtime-imports.md) need a substitute on macOS and
+Linux. The multimedia and store ones need real replacements: Direct3D 9 and D3DX9,
+DirectInput 8, XInput 1.3, DirectSound with the ISACT audio driver, Bink video and the Steam
+API (or GOG Galaxy). The rest (KERNEL32, USER32, WINMM, OLE32/OLEAUT32, SHELL32 and the
+MSVCR90 runtime) need a thin compatibility layer. The recomp needs these substitutes for the
+translated code's calls; the decomp engine needs them behind its own platform layer (#26).
+The DirectInput data formats the game uses are the stock mouse, keyboard and joystick ones.
 
 ## Version differences that matter
 
