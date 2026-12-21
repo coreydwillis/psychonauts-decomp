@@ -67,13 +67,8 @@ bit and match an independent float32 model.
 
 ## The next five
 
-After these names, the ranking moves to the following rows. They are recorded here as
-leads only; the map is not changed for them.
-
-| Address | Size | Lead |
-| --- | ---: | --- |
-| `0x00408d40` | 104 | Scratch-memory mark above (stays unnamed) |
-| `0x005061a0` | 86 | Divides a four-float value (x, y, z, w) in place by a float through one reciprocal: matched as `Color::operator/=` |
-| `0x00413100` | 67 | `Vector3::operator-=`, the twin of `operator+=` at `0x004130b0` |
-| `0x00441bf0` | 32 | Returns whether its argument equals the actor's current action at `+0xb0`; matched as `ELookTrigger::IsCurrentAction` |
-| `0x00401850` | 92 | Non-member squared distance between two `Vector3`s, `(a−b)·(a−b)` |
+After these names, the ranking moved to five more rows. Four of them now match:
+`Vector3::operator-=` (`0x00413100`) and `DistanceSq` (`0x00401850`) from `vector3.cpp`,
+`Color::operator/=` (`0x005061a0`) and `ELookTrigger::IsCurrentAction` (`0x00441bf0`).
+The one left is the scratch-memory mark at `0x00408d40` (104 bytes), which stays unnamed
+until its class is identified.
