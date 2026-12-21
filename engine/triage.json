@@ -1,0 +1,1513 @@
+{
+  "schema_version": 1,
+  "batches": {
+    "batch-01": {
+      "issue": 24,
+      "description": "First 250 unclassified entries triaged by single-subsystem named caller clusters and unambiguous .rdata string evidence.",
+      "count": 250,
+      "bytes": 156977
+    }
+  },
+  "entries": {
+    "0x00402400": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTKClaw_impl"
+    },
+    "0x0040a7c0": {
+      "issue": 9,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DoFileDirectory"
+    },
+    "0x0040bb00": {
+      "issue": 9,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DoFileDirectory"
+    },
+    "0x0040ca80": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ForEachEntityInRadius"
+    },
+    "0x0040cb10": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ForEachEntityInRadius"
+    },
+    "0x0040cc40": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ForEachEntityInRadius"
+    },
+    "0x0040de00": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MultiCheckCollision_impl"
+    },
+    "0x0040de40": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_FindClosest_impl"
+    },
+    "0x0040ef20": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetSwitchableCollisionEnable_impl"
+    },
+    "0x00412e60": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ForEachEntityInRadius"
+    },
+    "0x00413100": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl, ShootEntityAtTarget_impl"
+    },
+    "0x00413410": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateTowards2D, RotateTowards3D, Spline_GetRight_impl"
+    },
+    "0x004141a0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DebugDumpCollisionMem_impl"
+    },
+    "0x00418c80": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DrawLine_impl"
+    },
+    "0x00418c90": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl"
+    },
+    "0x00418df0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DrawCircle_impl"
+    },
+    "0x00418e00": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DrawCylinder_impl"
+    },
+    "0x004191b0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachDecal_impl"
+    },
+    "0x0041c5c0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LPEDrawWaveyCurve_impl"
+    },
+    "0x0041ee10": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadWorldMesh_impl"
+    },
+    "0x0041f920": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetWorldMeshActive_impl"
+    },
+    "0x0041fc10": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindNearestEntity_impl"
+    },
+    "0x0041fe70": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RegisterNavLink_impl, RegisterNavObstacle_impl"
+    },
+    "0x00420ce0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTightropeCollision_impl"
+    },
+    "0x00421070": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadWorldMesh_impl"
+    },
+    "0x004212e0": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlaySoundWithBabble"
+    },
+    "0x004214c0": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlaySoundWithBabble"
+    },
+    "0x00421560": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTKClaw_impl"
+    },
+    "0x00421dd0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachInventoryEntityToPlayer_impl"
+    },
+    "0x00422920": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTightropeCollision_impl"
+    },
+    "0x004234f0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetStringDims_impl"
+    },
+    "0x00426580": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetStringDims_impl"
+    },
+    "0x0042cb10": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetLightColor_impl"
+    },
+    "0x0042e090": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl, SetChaseCameraAzimuth_impl"
+    },
+    "0x0042e1e0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by NudgeTowardPosition_impl"
+    },
+    "0x0042e260": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    },
+    "0x0042ea10": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RenderLightTrail_impl"
+    },
+    "0x00430130": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by EvaluateCurve_impl"
+    },
+    "0x004301c0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTightropeCollision_impl"
+    },
+    "0x004302d0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTightropeCollision_impl"
+    },
+    "0x00430540": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_AddSkip_impl"
+    },
+    "0x00430620": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_FindClosest_impl"
+    },
+    "0x00430690": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Rail_ShowClosestPoints_impl, Spline_FindClosestTo_impl"
+    },
+    "0x00431ab0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_AddSkip_impl"
+    },
+    "0x00431dc0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_FindClosest_impl"
+    },
+    "0x004323d0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_GetRight_impl"
+    },
+    "0x00432d30": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Spline_GetRight_impl"
+    },
+    "0x00433620": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Rail_ShowClosestPoints_impl, Spline_FindClosestTo_impl"
+    },
+    "0x00438900": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by EntityVisibleFromCamera_impl"
+    },
+    "0x004389b0": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetSkeletonScale_impl"
+    },
+    "0x00438f30": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetBoneWorldPosition_impl"
+    },
+    "0x00439cc0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateTowards2D"
+    },
+    "0x0043a110": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlaySoundWithBabble"
+    },
+    "0x0043e4b0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem scripts .rdata string ref"
+    },
+    "0x00441c10": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ShootEntityAtTarget_impl"
+    },
+    "0x00444940": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetEntityColor_impl"
+    },
+    "0x00444c30": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetEntityAura_impl"
+    },
+    "0x00444ce0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetEntityAura_impl"
+    },
+    "0x00444d40": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetEntityAura_impl"
+    },
+    "0x00444da0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetEntitySolidColor_impl"
+    },
+    "0x00445f40": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateEntityY_impl"
+    },
+    "0x00454b10": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DebugDumpCollisionMem_impl"
+    },
+    "0x00455500": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DebugDumpCollisionMem_impl"
+    },
+    "0x0045aaa0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ShootEntityAtTarget_impl"
+    },
+    "0x0045ab50": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl, IsPathToEntitySolid_impl"
+    },
+    "0x0045ab60": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl, IsPathToEntitySolid_impl"
+    },
+    "0x0045c8a0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RenderReachable_impl"
+    },
+    "0x0045e850": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl, IsPathToEntitySolid_impl"
+    },
+    "0x00462a10": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RegisterNavLink_impl"
+    },
+    "0x00462a20": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ConnectNavLinks_impl, DisconnectNavLink_impl"
+    },
+    "0x00462b00": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ConnectNavLinks_impl"
+    },
+    "0x00462b50": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DisconnectNavLink_impl"
+    },
+    "0x00462b80": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RegisterNavObstacle_impl"
+    },
+    "0x00462bf0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DeregisterNavObstacle_impl"
+    },
+    "0x00463510": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ListNavObstacles_impl"
+    },
+    "0x004637a0": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetWorldMeshActive_impl"
+    },
+    "0x00466070": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetPhysicsConstant_impl"
+    },
+    "0x00466850": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SnapEntityToGround_impl"
+    },
+    "0x00466d10": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DeregisterNavObstacle_impl"
+    },
+    "0x0046a130": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ShootEntityAtTarget_impl"
+    },
+    "0x0046b880": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl, IsPathToEntitySolid_impl"
+    },
+    "0x0046ce10": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by NudgeTowardPosition_impl, RotateEntityY_impl, RotateTowards2D"
+    },
+    "0x0046cf20": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CubeGravityForAll_impl"
+    },
+    "0x0046de70": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetWorldMeshActive_impl"
+    },
+    "0x0046f1b0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ShootEntityAtTarget_impl"
+    },
+    "0x0046f2d0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateTowards3D"
+    },
+    "0x0046f400": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by NudgeTowardPosition_impl, RotateTowards3D"
+    },
+    "0x0046f5c0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateEntityY_impl, RotateTowards2D"
+    },
+    "0x00479230": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RenderSpline_impl"
+    },
+    "0x0047b8e0": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadWorldMesh_impl"
+    },
+    "0x0047fcc0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller+string",
+      "evidence": "called by SetupWaterTextures_impl; rendering string ref"
+    },
+    "0x00481b60": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachDecal_impl"
+    },
+    "0x00485980": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by UnregisterTriggerVolume_impl"
+    },
+    "0x004879a0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by TriggerOBB_SetExtent_impl"
+    },
+    "0x00488140": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by TriggerMesh_New_impl"
+    },
+    "0x004881b0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by TriggerMesh_New_impl"
+    },
+    "0x00489440": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlayVideo_impl"
+    },
+    "0x0048bb40": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachDecal_impl"
+    },
+    "0x0048f1e0": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlaySoundWithBabble"
+    },
+    "0x00492b70": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetBoneWorldPosition_impl"
+    },
+    "0x004942e0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by NativeMulQuatVec_impl, RotateTowards3D"
+    },
+    "0x0049a380": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetSkeletonScale_impl"
+    },
+    "0x0049b820": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LPEDrawWaveyCurve_impl"
+    },
+    "0x004a1100": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LPEDrawWaveySkeleton_impl"
+    },
+    "0x004a3280": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004a63f0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004a6500": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004a7400": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004b5340": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004b5970": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004b5e60": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004b6340": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004b64e0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x004b9650": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem animation .rdata string ref"
+    },
+    "0x004bc230": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetOrientation_impl"
+    },
+    "0x004bf850": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem ui .rdata string ref"
+    },
+    "0x004cdc60": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by EntityVisibleFromCamera_impl, PointVisibleFromCamera_impl"
+    },
+    "0x004d1200": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetChaseCameraAzimuth_impl"
+    },
+    "0x004d3590": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetSwitchableCollisionEnable_impl"
+    },
+    "0x004d37d0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    },
+    "0x004d38b0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateCameraPath_impl"
+    },
+    "0x004d4ab0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateCameraPath_impl, LoadCameraPath_impl"
+    },
+    "0x004d5f40": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem animation .rdata string ref"
+    },
+    "0x004e3990": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetChaseCameraAzimuth_impl"
+    },
+    "0x004ea550": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LaunchEntity_impl, ShootEntityAtTarget_impl"
+    },
+    "0x004ff9c0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetLightColor_impl, SetLightRigBoost_impl"
+    },
+    "0x00502170": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ShootEntityAtTarget_impl"
+    },
+    "0x005022c0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by ShootEntityAtTarget_impl"
+    },
+    "0x005036b0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PESetDistribution_impl"
+    },
+    "0x00503950": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlayVideo_impl"
+    },
+    "0x00503e10": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlayVideo_impl"
+    },
+    "0x00504220": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RunCameraPath, SetChaseCameraAzimuth_impl"
+    },
+    "0x00504bf0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DrawStringWorldSpace_impl"
+    },
+    "0x005123d0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem rendering .rdata string ref"
+    },
+    "0x0051b660": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem rendering .rdata string ref"
+    },
+    "0x005391e0": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem animation .rdata string ref"
+    },
+    "0x00545050": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem ui .rdata string ref"
+    },
+    "0x00546ef0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateCameraPath_impl, LoadCameraPath_impl"
+    },
+    "0x00549f00": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem physics .rdata string ref"
+    },
+    "0x0054e610": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem scripts .rdata string ref"
+    },
+    "0x00554a60": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FadeToColor_impl"
+    },
+    "0x005554d0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Add2DLine_impl"
+    },
+    "0x00555fa0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Draw2DLine_impl"
+    },
+    "0x00557790": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by Add2DLine_impl"
+    },
+    "0x00557930": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SayLine"
+    },
+    "0x005581d0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RunCameraPath"
+    },
+    "0x00558310": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RunCameraPath"
+    },
+    "0x00558970": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AddSpriteHandle_impl, AddSprite_impl"
+    },
+    "0x00559080": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SpriteAdjust_impl"
+    },
+    "0x00559630": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DisplayText_impl"
+    },
+    "0x00559de0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AdjustTextLine_impl"
+    },
+    "0x0055a070": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DisplayText3_impl"
+    },
+    "0x0055a210": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AdjustColor3_impl"
+    },
+    "0x00562640": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem animation .rdata string ref"
+    },
+    "0x00568a90": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateCameraPath_impl"
+    },
+    "0x00572040": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DumpSkeletonInfo_impl"
+    },
+    "0x0057ba10": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LPEDrawWaveyHelix_impl"
+    },
+    "0x005831c0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl, IsEntityOnPath_impl"
+    },
+    "0x00583850": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindPathToEntity_impl, FindPathToPosition_impl"
+    },
+    "0x00584210": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by IsPathToPositionSolid_impl, IsPositionOnPath_impl"
+    },
+    "0x005925a0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RenderLightTrail_impl, RenderSpline_impl"
+    },
+    "0x005a1640": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetTriggerVolumeBounds_impl, RegisterTriggerVolume_impl, UnregisterTriggerVolume_impl"
+    },
+    "0x005a6560": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CollectiblePickedUp_impl"
+    },
+    "0x005bb2a0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by foreach_entity"
+    },
+    "0x005bb710": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by foreach_entity_unsafe"
+    },
+    "0x005c98b0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SendMessageEx_impl"
+    },
+    "0x005c9ae0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SendMessageEx_impl"
+    },
+    "0x005c9e20": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SendMessageEx_impl"
+    },
+    "0x005c9ee0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SendMessageEx_impl"
+    },
+    "0x005c9f20": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SendMessageEx_impl"
+    },
+    "0x005cb050": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTightropeCollision_impl"
+    },
+    "0x005cb0a0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SpawnScript_impl"
+    },
+    "0x005cb140": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SpawnScript_impl"
+    },
+    "0x005cb440": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SayLine"
+    },
+    "0x005cb470": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AddMapLabel_impl"
+    },
+    "0x005cb4d0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RegisterNavObstacle_impl"
+    },
+    "0x005cc7c0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SpawnScript_impl"
+    },
+    "0x005cd3a0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateObject_impl"
+    },
+    "0x005cd9f0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SpawnScript_impl"
+    },
+    "0x005cdb40": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller+string",
+      "evidence": "called by SpawnScript_impl; scripts string ref"
+    },
+    "0x005cfe20": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SendMessageEx_impl"
+    },
+    "0x005d0070": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SpawnScript_impl"
+    },
+    "0x005d05d0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by FindScriptObject_impl"
+    },
+    "0x005d0780": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlayVideo_impl"
+    },
+    "0x005d12b0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CollectiblePickedUp_impl"
+    },
+    "0x005d1cb0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CollectiblePickedUp_impl"
+    },
+    "0x005d1e30": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RegisterCollectible_impl"
+    },
+    "0x005d20e0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RegisterCollectible_impl"
+    },
+    "0x005d2390": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachInventoryEntityToPlayer_impl"
+    },
+    "0x005d2450": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CollectiblePickedUp_impl, RegisterCollectible_impl"
+    },
+    "0x005d40c0": {
+      "issue": 9,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DoFileDirectory"
+    },
+    "0x005d6670": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DialogChoiceBubble"
+    },
+    "0x005d8d30": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DialogChoiceAddOatmealTextures_impl"
+    },
+    "0x005d8e10": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DialogChoiceBubble"
+    },
+    "0x005d9030": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DialogChoiceAddOatmealTextures_impl"
+    },
+    "0x005d9090": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller+string",
+      "evidence": "called by DialogChoiceBubble; ui string ref"
+    },
+    "0x005dbff0": {
+      "issue": 14,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by PlaySoundWithBabble"
+    },
+    "0x005eb370": {
+      "issue": 10,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadMesh_impl"
+    },
+    "0x005ed180": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddSpring_impl"
+    },
+    "0x005f57b0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddSpring_impl, MoverAddTorqueSpring_impl, MoverAddWaterSpring_impl"
+    },
+    "0x005f63b0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddSpring_impl"
+    },
+    "0x005f66e0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddTorqueSpring_impl"
+    },
+    "0x005f6960": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddWaterSpring_impl"
+    },
+    "0x005f99a0": {
+      "issue": 7,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem animation .rdata string ref"
+    },
+    "0x005fb620": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateTKClaw_impl"
+    },
+    "0x0061a750": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by UI_AddFigment_impl"
+    },
+    "0x0061e5b0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem scripts .rdata string ref"
+    },
+    "0x00622700": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CollectibleToJournalDisplay_impl"
+    },
+    "0x00629690": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem ui .rdata string ref"
+    },
+    "0x00636ff0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by JournalAddGoal_impl"
+    },
+    "0x006383c0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by JournalAddMovie_impl"
+    },
+    "0x006402b0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem scripts .rdata string ref"
+    },
+    "0x0064ed50": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetCreditsText_impl"
+    },
+    "0x0064f250": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AddCreditsTextToMesh_impl"
+    },
+    "0x00654030": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by JournalAddGoal_impl, JournalAddMovie_impl, SetQuickMenuTextColor_impl"
+    },
+    "0x00654540": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem ui .rdata string ref"
+    },
+    "0x00655990": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AddMapLabel_impl"
+    },
+    "0x0066d940": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AddTutorialBox_impl"
+    },
+    "0x006722e0": {
+      "issue": 23,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CollectibleToJournalDisplay_impl"
+    },
+    "0x00675270": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "string_evidence",
+      "evidence": "single-subsystem scripts .rdata string ref"
+    },
+    "0x0067e140": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetPCDisplayOptions_impl"
+    },
+    "0x00680fa0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SetPCDisplayOptions_impl"
+    },
+    "0x006859b0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachDecal_impl"
+    },
+    "0x00692060": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DrawCircle_impl, DrawCylinder_impl"
+    },
+    "0x00692760": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachInventoryEntityToPlayer_impl"
+    },
+    "0x006927c0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by InvertOrientation_impl, Rail_ShowClosestPoints_impl, RelativeRazPos_impl"
+    },
+    "0x00692c50": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by VectorToEuler_impl"
+    },
+    "0x00693220": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by AttachInventoryEntityToPlayer_impl"
+    },
+    "0x006932c0": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddTorqueSpring_impl"
+    },
+    "0x0069bbe0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetEntityOrientationVector_impl, LaunchEntity_impl, RotateLike_impl"
+    },
+    "0x0069bdb0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateLike_impl"
+    },
+    "0x0069be00": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateTowards2D"
+    },
+    "0x0069bf40": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by GetAngleBetween_impl, GetAxisAngleBetween_impl"
+    },
+    "0x0069bfc0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateLike_impl, RotateTowards3D"
+    },
+    "0x0069f380": {
+      "issue": 12,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by MoverAddTorqueSpring_impl"
+    },
+    "0x0069f3b0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateTowards3D"
+    },
+    "0x0069f650": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by RotateEntityY_impl, RotateTowards3D"
+    },
+    "0x0069f7d0": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SlerpVectors_impl"
+    },
+    "0x0069fbf0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateCameraPath_impl"
+    },
+    "0x006a08b0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by EvaluateCurve_impl"
+    },
+    "0x006a0bc0": {
+      "issue": 8,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by EvaluateCurve_impl"
+    },
+    "0x006a3390": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by SplineSetValues_impl"
+    },
+    "0x006a6b90": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateObject_impl"
+    },
+    "0x006a6c80": {
+      "issue": 11,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by CreateObject_impl"
+    },
+    "0x006a9310": {
+      "issue": 9,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by DoFileDirectory, GetDirectoryListing_impl"
+    },
+    "0x006aae70": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    },
+    "0x006aae90": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    },
+    "0x006aaea0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    },
+    "0x006aaef0": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    },
+    "0x006aaf30": {
+      "issue": 13,
+      "batch": "batch-01",
+      "basis": "caller_cluster",
+      "evidence": "called by LoadCameraPath_impl"
+    }
+  }
+}

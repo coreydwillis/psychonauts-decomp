@@ -13,6 +13,7 @@ from native_workflow import (ROOT, REFERENCE_SHA256, rank, safe_output, sha,
 
 BASE = "340e67f6c0a1242b70a777710e961d68a94c358f"
 MAP = "engine/functions.csv"
+TRIAGE = "engine/triage.json"
 # Issue numbers identify work queues, not individual assignees.
 GROUPS = {
     5: "Action helpers", 6: "Dispatcher", 7: "Animation", 8: "Scripts",
@@ -63,7 +64,27 @@ def check(previous, current):
         raise ValueError(f"missing or resized matches: {lost}")
 
 
-def classify(va, row, note):
+def load_triage(path, valid_vas):
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1 or not isinstance(data.get("entries"), dict):
+        raise ValueError("invalid triage manifest schema")
+    out = {}
+    for addr, item in data["entries"].items():
+        va = int(addr, 16)
+        if va not in valid_vas:
+            raise ValueError(f"triage address not in function map: {addr}")
+        issue = item.get("issue")
+        if issue not in GROUPS or issue == 22:
+            raise ValueError(f"invalid triage issue {issue!r} for {addr}")
+        if not item.get("batch") or not item.get("basis") or not item.get("evidence"):
+            raise ValueError(f"incomplete triage evidence for {addr}")
+        out[va] = item
+    return out
+
+
+def classify(va, row, note, triage=None):
     name = row["name"] or note.get("signature") or ""
     if ".dll!" in name.lower():
         return 21, "runtime import" if name.lower().startswith("msvcr") else "DLL import"
@@ -78,10 +99,13 @@ def classify(va, row, note):
             return issue, "name heuristic"
     if note.get("workflow", {}).get("subsystem", "").startswith("resource"):
         return 9, "evidence"
+    if triage and va in triage:
+        entry = triage[va]
+        return entry["issue"], f"triage:{entry['batch']}:{entry['basis']}"
     return 22, "unclassified"
 
 
-def inventory(rows, evidence, records):
+def inventory(rows, evidence, records, triage=None):
     candidates = {}
     callers = {}
     if records is not None:
@@ -95,7 +119,7 @@ def inventory(rows, evidence, records):
         if row["status"] == "matching":
             continue
         note = evidence["functions"].get(row["address"], {})
-        issue, basis = classify(va, row, note)
+        issue, basis = classify(va, row, note, triage=triage)
         candidate = candidates.get(va)
         yield dict(address=row["address"], size=int(row["size"]), origin=row["origin"],
                    name=row["name"] or note.get("signature", ""), group=GROUPS[issue],
@@ -118,13 +142,14 @@ def main():
     evidence_raw = (ROOT / "engine/native-evidence.json").read_bytes()
     evidence = json.loads(evidence_raw)
     validate_evidence(evidence, set(rows))
+    triage = load_triage(ROOT / TRIAGE, set(rows))
     records = None
     if args.index:
         records = validate_cache(ROOT / "build/native-index", {
             "binary_sha256": REFERENCE_SHA256, "csv_sha256": sha(raw),
             "evidence_sha256": sha(evidence_raw), "tool_sha256": sha((ROOT / "tools/native_index.py").read_bytes())
         })
-    pending = list(inventory(rows, evidence, records))
+    pending = list(inventory(rows, evidence, records, triage=triage))
     total = sum(int(r["size"]) for r in rows.values())
     remaining = sum(r["size"] for r in pending)
     print("Original baseline: 3963/10930 entries, 403495/2935679 bytes")
