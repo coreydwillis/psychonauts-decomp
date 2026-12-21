@@ -228,6 +228,12 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 // a 3D text the scripts placed
 struct EText3D {
+    EText3D() // 0x0055b090
+    {
+        m_offset.Zero();
+        m_scale.Zero();
+    }
+
     unsigned int m_dataId;          // 0x00
     char pad4[0x104 - 4];
     Vector3 m_offset;               // 0x104
@@ -237,6 +243,8 @@ struct EText3D {
 
 // text shown on the HUD, partial view
 struct EHUDText {
+    EHUDText() {}
+
     unsigned int m_dataId;          // 0x00
     char pad4[0x114 - 4];
     float m_fade;                   // 0x114
@@ -265,6 +273,16 @@ struct EText3DManager {
 
 template EHUDText *EDataArray<EHUDText>::ElementGet(unsigned int id);    // 0x0055ab90
 template EText3D *EDataArray<EText3D>::ElementGet(unsigned int id);      // 0x0055b060
+template EDataArray<EHUDText>::EDataArray(const char *name, int capacity, int flags, int category); // 0x0055a700
+template void EDataArray<EHUDText>::Dispose(); // 0x0055a7d0
+template unsigned int EDataArray<EHUDText>::ElementNew(); // 0x0055a850
+template void EDataArray<EHUDText>::ElementDelete(EHUDText *element); // 0x0055aa20
+template void EDataArray<EHUDText>::ElementDeleteAll(); // 0x0055aab0
+template EDataArray<EText3D>::EDataArray(const char *name, int capacity, int flags, int category); // 0x0055abc0
+template void EDataArray<EText3D>::Dispose(); // 0x0055ac90
+template unsigned int EDataArray<EText3D>::ElementNew(); // 0x0055ad10
+template void EDataArray<EText3D>::ElementDelete(EText3D *element); // 0x0055aef0
+template void EDataArray<EText3D>::ElementDeleteAll(); // 0x0055af80
 
 void EText3DManager::Remove(void *text) // 0x00559fa0
 {
@@ -353,11 +371,22 @@ void EHUDCounter::Show(bool show)
 
 // a 2D line on the screen, partial view
 struct ELine2D {
+    ELine2D() : m_width(1.0f), m_color(0.0f, 0.0f, 0.0f, 1.0f) // 0x00557790
+    {
+        m_28 = 0.0f;
+        m_life = 0.0f;
+        m_removing = false;
+        m_34 = 20;
+    }
+
     unsigned int m_dataId;          // 0x00
-    char pad4[0x2c - 4];
+    char pad4[0x14 - 4];
+    float m_width;                  // 0x14, provisional name
+    Color m_color;                  // 0x18
+    float m_28;                     // 0x28
     float m_life;                   // 0x2c
     bool m_removing;                // 0x30
-    char pad31[0x38 - 0x31];
+    int m_34;                       // 0x34
 };
 
 struct ELine2DManager {
@@ -371,6 +400,11 @@ struct ELine2DManager {
 
 template ELine2D *EDataArray<ELine2D>::ElementGet(unsigned int id);      // 0x00557870
 template void EDataArray<ELine2D>::ElementDeleteByID(unsigned int id);   // 0x00557800
+template EDataArray<ELine2D>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00557480
+template void EDataArray<ELine2D>::Dispose(); // 0x00557550
+template unsigned int EDataArray<ELine2D>::ElementNew(); // 0x005575c0
+template void EDataArray<ELine2D>::ElementDelete(ELine2D *element); // 0x005578a0
+template bool EDataArray<ELine2D>::SetCapacity(int capacity, bool force); // 0x005080f0
 
 void ELine2DManager::Remove(void *line) // 0x00555480
 {

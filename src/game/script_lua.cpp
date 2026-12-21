@@ -1899,7 +1899,7 @@ LUA_FUNCTION(LevelFilter)
         szFilter3 = lua_tostring(L, 1);
     else
         szFilter3 = &all;
-    FormatString(g_game->m_levelFilter, "%s.plb", szFilter3);
+    FormatString(&g_game->m_levelFilter, "%s.plb", szFilter3);
     if (g_game->m_menus)
         ((EMenuManager2 *)g_game->m_menus)->RefreshLevels();
     return 0;
