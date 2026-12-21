@@ -18,19 +18,19 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #22 | Unclassified | 3,490 | 762,857 |
-| #23 | UI | 859 | 407,694 |
-| #13 | Rendering | 770 | 383,051 |
+| #22 | Unclassified | 3,068 | 749,999 |
+| #23 | UI | 860 | 407,712 |
+| #13 | Rendering | 800 | 383,787 |
 | #11 | Entities | 456 | 273,551 |
 | #8 | Scripts | 312 | 164,459 |
 | #20 | Boundary review | 7 | 135,921 |
-| #15 | Input and saves | 264 | 114,343 |
+| #15 | Input and saves | 265 | 114,375 |
 | #7 | Animation | 161 | 108,223 |
 | #12 | Physics | 221 | 78,010 |
 | #9 | Resources | 165 | 48,801 |
 | #14 | Audio | 136 | 35,909 |
+| #21 | Imports and runtime | 451 | 14,037 |
 | #10 | Meshes | 46 | 13,377 |
-| #21 | Imports and runtime | 61 | 1,965 |
 | #6 | Dispatcher | 1 | 1,664 |
 
 ## Named Unresolved Symbols (234 entries)
