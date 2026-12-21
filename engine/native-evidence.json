@@ -5500,7 +5500,7 @@
       },
       "evidence": [
         "tools/test_vector3.py",
-        "build/full-vec7/verification.json"
+        "build/full-vec8/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
@@ -5527,7 +5527,7 @@
       },
       "evidence": [
         "tools/test_vector3.py",
-        "build/full-vec7/verification.json"
+        "build/full-vec8/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
@@ -5543,7 +5543,7 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
+      "confidence": "full-object RTM match under Wine (identical 57-byte twin at 0x00413530 unresolved); rebuilt-object differential passing",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
@@ -5554,7 +5554,7 @@
       },
       "evidence": [
         "tools/test_vector3.py",
-        "build/full-vec7/verification.json"
+        "build/full-vec8/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
