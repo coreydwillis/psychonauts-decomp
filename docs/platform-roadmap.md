@@ -7,7 +7,7 @@ the builds this project produces:
 | --- | --- | --- |
 | Steam | Windows, macOS, Linux | Windows executable is the matching reference; macOS and Linux to inventory (#41, [store and OS matrix](binary-versions.md)) |
 | GOG | Windows, macOS, Linux | Windows executable is byte-identical to Steam's; macOS and Linux to inventory (#41) |
-| Static recompilation of the Windows executable | Windows, Linux, macOS (arm64) | Feasibility not yet evaluated (#43) |
+| Static recompilation of the Windows executable | Windows, Linux, macOS (arm64) | Feasible (#43, [static-recompilation-feasibility.md](static-recompilation-feasibility.md)); chosen primary route for Apple Silicon (#42, [apple-silicon-plan.md](apple-silicon-plan.md)) |
 | Linked decomp engine | Windows, Linux, macOS (arm64) | Needs #16 and #17; backend decided in #26 ([SDL3 + `SDL_GPU`](rendering-platform-abstraction.md)) |
 
 ## Why Apple Silicon comes first
@@ -23,8 +23,7 @@ to keep playing at all. #42 compares two routes:
    portable renderer (#26). This is the long-term goal and reuses everything the recomp
    needs to replace.
 
-This page does not choose between them. #42 records the choice and its milestones in #1
-once #43 shows whether a recomp is practical.
+#43 confirmed that the pinned Windows executable is well suited for static recompilation (fixed `0x00400000` image base, stripped relocations, 9 SEH functions, 286 optional SSE instructions, and 295 total imports). #42 therefore selects **Recomp first on SDL3 + `SDL_GPU` (Metal)** ([apple-silicon-plan.md](apple-silicon-plan.md)), continuously swapping in matched decomp functions as #16 and #17 advance.
 
 Both routes run on a platform without Windows, so the imports listed in
 [import thunks and static runtime code](runtime-imports.md) need a substitute on macOS and
@@ -53,5 +52,5 @@ The DirectInput data formats the game uses are the stock mouse, keyboard and joy
 
 1. Keep matching and triaging the Windows reference; every match helps both routes.
 2. Inventory the other store builds (#41) and fill the hook table (#44).
-3. Renderer and platform backend decided in #26 (`SDL3` + `SDL_GPU`, see [rendering-platform-abstraction.md](rendering-platform-abstraction.md)); decide the Apple Silicon route (#42), informed by #43.
+3. Renderer/platform backend (#26: `SDL3` + `SDL_GPU`), static recomp feasibility (#43), and Apple Silicon route (#42: recomp-first with incremental decomp swap) are decided; see [rendering-platform-abstraction.md](rendering-platform-abstraction.md), [static-recompilation-feasibility.md](static-recompilation-feasibility.md), and [apple-silicon-plan.md](apple-silicon-plan.md).
 4. First arm64 milestone: a build that reaches the main menu.
