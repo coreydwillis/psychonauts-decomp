@@ -77,7 +77,6 @@ POOL_ELEMENT(0x154, 0x154);                     // 0x0066f470, 0x0066f4b0
 POOL_ELEMENT_CTOR(0x520, 0x520);                // 0x0066e100
 POOL_ELEMENT(0x1c, 0x1c);                       // 0x0068f700, 0x0068f6d0
 POOL_ELEMENT_ZEROED(0x2c, 0x2c);
-POOL_ELEMENT(0x34, 0x34);                       // 0x00628d00, 0x0062aa70
 POOL_ELEMENT(0x18_67d140, 0x18);                // 0x0067d140, 0x0067d170
 POOL_ELEMENT(0x4c_67d1e0, 0x4c);                // 0x0067d1e0, 0x0067d210
 POOL_ELEMENT_ZEROED(0x24, 0x24);
@@ -86,6 +85,21 @@ POOL_ELEMENT_ZEROED(0x14, 0x14);
 POOL_ELEMENT_ZEROED(0xc_0, 0xc);
 POOL_ELEMENT_CTOR(0x14_68fe60, 0x14);           // 0x0068fe60
 POOL_ELEMENT(0x24_68fcd0, 0x24);                // 0x0068fcd0, 0x0068fd30
+
+struct EPoolElement0x34 {
+    EPoolElement0x34();             // 0x00628d00
+    unsigned int m_dataId;          // 0x00
+    char pad4[0xc - 4];
+    Vector2 m_c;                    // 0x0c
+    struct Item { char m_bytes[0x12c]; };
+    TArray<Item> m_items;           // 0x14
+    int m_20;                       // 0x20
+    int m_24;                       // 0x24
+    int m_28;                       // 0x28
+    int m_2c;                       // 0x2c
+    int m_30;                       // 0x30
+    POOL_ELEMENT_DELETE
+};
 
 struct EPoolElement0x10_615c60 {
     EPoolElement0x10_615c60();
@@ -189,6 +203,15 @@ ECameraPath::~ECameraPath() // 0x004d37a0
 {
     delete[] (EMemStorage *)m_points;
     m_points = 0;
+}
+
+EPoolElement0x34::EPoolElement0x34() : m_items(15, false) // 0x00628d00
+{
+    m_20 = 0;
+    m_24 = 0;
+    m_28 = 0;
+    m_2c = 0;
+    m_c.Set(0.0f, 0.0f);
 }
 
 EPoolElement0x10_615c60::EPoolElement0x10_615c60() // 0x00615c60
