@@ -322,6 +322,54 @@ template <class T> TArray<T>::TArray(int category, bool flag)
     m_data = 0;
 }
 
+// Pool of elements that are found by an id (DFUtil/DataArray.inl). The id of
+// a free element is 0.
+template <class T>
+class EDataArray {
+public:
+    unsigned int ElementNew();
+    T *ElementGet(unsigned int id);
+    T *ElementTryToGet(unsigned int id);
+    void ElementDeleteByID(unsigned int id);
+    bool ElementIsUsed(const T *element) { return element->m_dataId != 0; }
+
+    void ElementDelete(T *element);
+
+    char pad0[0xc];
+    int m_capacity;                 // 0x0c
+    int m_count;                    // 0x10
+    int m_lastIndex;                // 0x14
+    T *m_data;                      // 0x18
+    char pad1c[0x20 - 0x1c];
+    int m_firstFree;                // 0x20
+    int m_nextKey;                  // 0x24
+};
+
+// the low 16 bits of an id are the element index
+template <class T> T *EDataArray<T>::ElementTryToGet(unsigned int id)
+{
+    if (id) {
+        unsigned int index = id & 0xffff;
+        T *entry = &m_data[index];
+        if (entry->m_dataId == id)
+            return entry;
+    }
+    return 0;
+}
+
+template <class T> T *EDataArray<T>::ElementGet(unsigned int id)
+{
+    T *element = ElementTryToGet(id);
+    return element;
+}
+
+template <class T> void EDataArray<T>::ElementDeleteByID(unsigned int id)
+{
+    T *element = ElementTryToGet(id);
+    if (element)
+        ElementDelete(element);
+}
+
 struct EBitSet {
     void Set(int bit)
     {
@@ -532,8 +580,49 @@ public:
     void SetAmbientLight(const Vector3 &color);
     void SetSolidColor(const Color &color);
     void SetGlow(float scale, float ms);
+    void MakeGlowUnique();          // provisional name
+    void MakeRenderPropsUnique();   // provisional name
     static EClassInfo s_class;
+
+    char pad6c[0xdc - 0x6c];
+    Color m_auraColor;              // 0xdc
+    char padec[0x104 - 0xec];
+    struct EGlowProps *m_glow;      // 0x104, shared default until first change
+    struct ERenderProps *m_render;  // 0x108, shared default until first change
 };
+
+// per-entity alpha and glow, copied from g_defaultGlowProps on first change
+struct EGlowProps {
+    char pad0[0x24];
+    float m_alpha;                  // 0x24
+    float m_glowTarget;             // 0x28
+    float m_glowMs;                 // 0x2c
+    float m_glow;                   // 0x30
+    bool m_dirty : 1;               // 0x34
+};
+
+// per-entity render settings, copied from g_defaultRenderProps on first change
+struct ERenderProps {
+    Vector3 m_ambientLight;         // 0x00
+    float m_invisibility;           // 0x0c
+    float m_currentInvisibility;    // 0x10
+    char pad14[0x1c - 0x14];
+    float m_cameraAlphaRadius;      // 0x1c
+    char pad20[0x2c - 0x20];
+    Color m_solidColor;             // 0x2c
+    float m_solidColorTarget;       // 0x3c
+    float m_solidColorMs;           // 0x40
+    float m_solidColorIntensity;    // 0x44
+    Vector2 m_texCoordVel;          // 0x48
+    float m_distortionScale;        // 0x50
+    Vector3 m_distortionColor;      // 0x54
+    Vector3 m_lightRigScale;        // 0x60
+    char pad6c[0xc0 - 0x6c];
+    bool m_dirty : 1;               // 0xc0
+};
+
+extern EGlowProps g_defaultGlowProps;       // 0x0078347c
+extern ERenderProps g_defaultRenderProps;   // 0x007834d0
 
 // the C++ side of a script object (the table field m_pScriptObject points here)
 class EScriptObject {
@@ -762,7 +851,10 @@ struct EResource {
     void *GetHandle() { return m_handle; }
     const char *GetName() { return m_name; }
     void SetPlayMode(int mode, float timeMs, int loops);
-    void *m_handle;
+    union {
+        void *m_handle;
+        unsigned int m_dataId;      // the handle is the EDataArray id
+    };
     void **m_data;
     char pad8[0xc - 0x8];
     const char *m_name;             // 0x0c
@@ -909,6 +1001,9 @@ public:
     void *Load(const char *name, int flags, int unknown);
     void SetTrapTextureString(const char *str);
     void *GetTexture(void *handle, int flags);
+
+    char pad0[0x20];
+    EDataArray<EResource> *m_resources; // 0x20
 };
 
 class ENavMesh;
@@ -1138,6 +1233,9 @@ public:
     unsigned int FindLight(const char *name, void *mesh);
     void SetPsiLightColor(const Vector3 &color);
     ELight *Get(unsigned int handle);
+
+    char pad0[0x48];
+    EDataArray<ELight> *m_lights;   // 0x48
 };
 
 struct ECamera;
@@ -1361,7 +1459,10 @@ public:
     char pad8418[0x8420 - 0x8418];
     void *m_clawCloseSound;             // 0x8420
     void *m_clawOpenSound;              // 0x8424
-    char pad8428[0x8462 - 0x8428];
+    char pad8428[0x845c - 0x8428];
+    float m_soundPauseTime;             // 0x845c, provisional: while > 0 new cues start paused
+    bool m_musicCuePaused;              // 0x8460
+    bool m_stingerPaused;               // 0x8461
     bool m_clairvoyanceOff;             // 0x8462
     bool m_clairvoyanceOn;              // 0x8463
     char pad8464[0x8468 - 0x8464];

@@ -1,4 +1,4 @@
-// Out-of-line GameApp accessors for the cameras and render channels.
+// Out-of-line GameApp methods: camera and render-channel accessors, music cue pausing.
 #include "engine.h"
 #include "classes.h"
 
@@ -25,4 +25,20 @@ ECamera *GameApp::GetRenderCamera()
 void GameApp::SetRenderCamera(ECamera *cam)
 {
     m_renderCamera = cam;
+}
+
+void GameApp::StartMusicCue() // 0x004fb380
+{
+    if (m_soundPauseTime > 0.0) {
+        m_musicCuePaused = true;
+        g_game->m_sound->PauseCategory(0);
+    }
+}
+
+void GameApp::StartStinger() // 0x004fb3d0
+{
+    if (m_soundPauseTime > 0.0) {
+        m_stingerPaused = true;
+        g_game->m_sound->PauseCategory(6);
+    }
 }

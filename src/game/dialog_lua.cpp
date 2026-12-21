@@ -167,9 +167,21 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 // a 3D text the scripts placed
 struct EText3D {
-    char pad0[0x104];
+    unsigned int m_dataId;          // 0x00
+    char pad4[0x104 - 4];
     Vector3 m_offset;               // 0x104
     Vector3 m_scale;                // 0x110
+    char pad11c[0x1d4 - 0x11c];
+};
+
+// text shown on the HUD, partial view
+struct EHUDText {
+    unsigned int m_dataId;          // 0x00
+    char pad4[0x150 - 4];
+    unsigned int m_priority;        // 0x150
+    char pad154[0x15c - 0x154];
+    bool m_fadeOnHUD;               // 0x15c
+    char pad15d[0x164 - 0x15d];
 };
 
 struct EText3DManager {
@@ -179,7 +191,34 @@ struct EText3DManager {
     void FadeOnHUD(void *text, bool in);
     void SetPriority(void *text, unsigned int priority);
     void Remove(void *text);
+
+    EDataArray<EHUDText> *m_hudTexts;   // 0x00
+    unsigned int *m_hudTextIds;         // 0x04, pool ids by handle
+    char pad8[0xc - 8];
+    EDataArray<EText3D> *m_texts;       // 0x0c
 };
+
+EText3D *EText3DManager::Find(void *text) // 0x0055a210
+{
+    EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
+    return t;
+}
+
+void EText3DManager::SetPriority(void *text, unsigned int priority) // 0x00559d60
+{
+    EHUDText *t = m_hudTexts->ElementTryToGet(m_hudTextIds[(int)(size_t)text]);
+    if (!t)
+        return;
+    t->m_priority = priority;
+}
+
+void EText3DManager::FadeOnHUD(void *text, bool in) // 0x00559da0
+{
+    EHUDText *t = m_hudTexts->ElementTryToGet(m_hudTextIds[(int)(size_t)text]);
+    if (!t)
+        return;
+    t->m_fadeOnHUD = in;
+}
 
 struct EHUDCounter {
     void Add(int count, ETriggerBase *from, int flags);
@@ -225,9 +264,32 @@ void EHUDCounter::Show(bool show)
     }
 }
 
+// a 2D line on the screen, partial view
+struct ELine2D {
+    unsigned int m_dataId;          // 0x00
+    char pad4[0x2c - 4];
+    float m_life;                   // 0x2c
+    bool m_removing;                // 0x30
+    char pad31[0x38 - 0x31];
+};
+
 struct ELine2DManager {
     void Remove(void *line);
+
+    char pad0[4];
+    EDataArray<ELine2D> *m_lines;   // 0x04
+    char pad8[0x14 - 8];
+    unsigned int *m_lineIds;        // 0x14, pool ids by handle
 };
+
+void ELine2DManager::Remove(void *line) // 0x00555480
+{
+    ELine2D *l = m_lines->ElementTryToGet(m_lineIds[(int)(size_t)line]);
+    if (!l)
+        return;
+    l->m_life = 0.0f;
+    l->m_removing = true;
+}
 
 
 // names of the options in the profile, 0x77f5e0
