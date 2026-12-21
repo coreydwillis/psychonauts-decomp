@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "contribute/tools"))
 
-BATCH = "batch-02"
+BATCH = "batch-04"
 DESCRIPTION = ("Automatic pass by tools/triage.py: RTTI vtable slots, referenced-string keywords, "
                "then caller/callee and neighbour agreement for up to three rounds.")
 # Matched rows vote for their object file's queue.
