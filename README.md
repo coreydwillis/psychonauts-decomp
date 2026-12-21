@@ -37,7 +37,7 @@ The game is split into two very different parts:
 - **The engine** (`Psychonauts.exe`): 32-bit x86 C++. Rendering, physics, audio, loading, and the Lua runtime. **In progress:** the Lua 4.0 runtime matches completely, the script-function glue is done, the script functions themselves are in progress, and native file, streaming, resource, mesh, and skeleton code is actively being matched.
 
 > [!NOTE]
-> This repository contains reconstruction source code, documentation, and tooling — **no original game binaries or assets**. You need your own copy of the supported game and a separately acquired original compiler for native matching. The engine is currently an object-level reconstruction and is **not yet linked or playable**.
+> This repository contains reconstruction source code, documentation, and tooling — **no original game binaries or assets**. You need your own copy of *Psychonauts* (purchase it from [GOG](https://www.gog.com/en/game/psychonauts) or [Steam](https://store.steampowered.com/app/3830/Psychonauts/) to support [Double Fine Productions](https://www.doublefine.com/), the original developer) and a separately acquired original compiler for native matching. The engine is currently an object-level reconstruction and is **not yet linked or playable**.
 
 ## Progress
 
@@ -288,7 +288,7 @@ Maintained by [Corey Willis](https://github.com/coreydwillis) as a fork of [jrwh
 
 - **[DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp)** — original upstream decompilation, Lua script reconstruction, compiler tooling, and engine foundation.
 - **[jrwheels](https://github.com/jrwheels)** — native file, streaming, resource, mesh, animation, and skeleton reconstruction milestones and differential verification infrastructure.
-- **Double Fine Productions** — creators of *Psychonauts*.
+- **[Double Fine Productions](https://www.doublefine.com/)** — creators of *Psychonauts*.
 - **TeCGraf, PUC-Rio** — authors of Lua 4.0.
 
 ## License
