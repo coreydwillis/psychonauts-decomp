@@ -525,6 +525,8 @@ template <class T> unsigned int EDataArray<T>::ElementNew()
 }
 
 // The id is cleared before its index is read, so m_firstFree always drops to 0 here.
+// The original clears the id before it reads the index back from it, so index is
+// always 0 here. Kept as it is: the game's code at 0x0048fd80 does the same.
 template <class T> void EDataArray<T>::ElementDelete(T *element)
 {
     element->m_dataId = 0;
