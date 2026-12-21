@@ -69,7 +69,8 @@ struct EModel {
     char *m_name;                  // 0x00
     char pad4[0x78 - 4];
     bool m_hasSkeleton;            // 0x78
-    char pad79[0x80 - 0x79];
+    unsigned char m_lowestLOD;     // 0x79, highest LOD level a mesh may be locked to
+    char pad7a[0x80 - 0x7a];
     struct EModelCollision *m_collision; // 0x80
     char pad84[0xa4 - 0x84];
     void *m_association;            // 0xa4; entity slot +0x14 argument
@@ -146,6 +147,7 @@ public:
     float GetTextureFramerate(void *texture);
     void SetTextureFramerate(void *texture, float rate);
     void SetMonitorChannel(int channel, int texture);
+    void LockLODLevel(unsigned char level);
 
 
     char pad0[8];
@@ -157,7 +159,12 @@ public:
     TArray<EMeshMaterialSlot *> m_materials; // 0x3c
     TArray<ETriggerA8 *> m_children; // 0x48
     TArray<EJoint *> m_joints;       // 0x54
-    char pad60[0x1d4 - 0x60];
+    char pad60[0x94 - 0x60];
+    unsigned char m_94Low : 5;       // 0x94
+    unsigned char m_lodLocked : 1;
+    char pad95[0x1cc - 0x95];
+    unsigned char m_lockedLOD;       // 0x1cc
+    char pad1cd[0x1d4 - 0x1cd];
     EMeshAnimState *m_animState;     // 0x1d4
     char pad1d8[0x210 - 0x1d8];
 };
@@ -445,4 +452,20 @@ void ETriggerA8::SetMonitorChannel(int channel, int texture)
         if (!texture || (int)(slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture)
             slot->m_material->m_monitorChannel = (short)channel;
     }
+}
+
+// 0x004379b0. Level 0 unlocks; the level is capped by the model and passed on
+// to every child mesh.
+void ETriggerA8::LockLODLevel(unsigned char level)
+{
+    unsigned int i;
+    if (level) {
+        unsigned char lowest = m_model->m_lowestLOD;
+        m_lockedLOD = level < lowest ? level : lowest;
+        m_lodLocked = true;
+    } else {
+        m_lodLocked = false;
+    }
+    for (i = 0; i < m_children.m_count; i++)
+        m_children[i]->LockLODLevel(level);
 }

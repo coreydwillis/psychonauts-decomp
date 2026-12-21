@@ -77,11 +77,93 @@ void EParticleEmitter::InjectParticles(int count) // 0x004a7400, Prespawn shares
 void EParticleEmitter::UpdateLifetime() // 0x004a8410
 {
     m_numActive = 0;
-    m_spawned = 0;
+    m_firstActive = 0;
     m_pendingParticles = 0.0f;
 }
 
 void EParticleEmitter::SetTexAnimInfo(int a, int b, int c, float rate, bool flag) // 0x004a6500
 {
     SetTexAnimInfo2D(a, 1, b, c, rate, flag);
+}
+
+// 0x004a8590
+void EParticleEmitter::SetActive(bool on)
+{
+    if (on) {
+        SetSpawning(true);
+        m_flags |= 1;
+        m_activatedPosition = GetPosition();
+    } else {
+        m_flags &= ~1;
+    }
+}
+
+// 0x004a6450, not matching yet: the original frame keeps 12 bytes for the
+// inlined SetCount call where this build keeps 0x54. New stages start
+// zeroed; the active stage is clamped.
+void EParticleEmitter::SetNumStages(int count)
+{
+    unsigned int oldCount = m_stages.m_count;
+    m_stages.SetCount(count, true);
+    if (oldCount < m_stages.m_count) {
+        unsigned int newCount = m_stages.m_count;
+        memset(&((EParticleStage *)m_stages.m_data)[oldCount], 0, (newCount - oldCount) * sizeof(EParticleStage));
+    }
+    if (count >= m_activeStage)
+        m_activeStage = count - 1;
+}
+
+// 0x004a8360. The last stage takes whatever the others leave of 1.0.
+void EParticleEmitter::SetStageDuration(float secs)
+{
+    ((EParticleStage *)m_stages.m_data)[m_activeStage].m_duration = secs;
+    float total = 0.0f;
+    for (unsigned int i = 1; i < m_stages.m_count - 1; i++)
+        total += ((EParticleStage *)m_stages.m_data)[i].m_duration;
+    ((EParticleStage *)m_stages.m_data)[GetLastStage()].m_duration = 1.0f - total;
+}
+
+// 0x004b3e80. Ignores itself and children already attached.
+void EParticleEmitter::AttachChild(EParticleEmitter *child)
+{
+    if (child == this)
+        return;
+    for (unsigned int i = 0; i < m_children.m_count; i++) {
+        if (((EParticleEmitter **)m_children.m_data)[i] == child)
+            return;
+    }
+    m_children.Add(child);
+    child->m_parent = this;
+}
+
+// 0x00531a40. Reuses the first empty slot; returns the affector's index.
+int EParticleEmitter::AddAffector(EParticleAffector *aff)
+{
+    unsigned int i = 0;
+    while (i < m_affectors.m_count) {
+        if (((EParticleAffector **)m_affectors.m_data)[i] == 0) {
+            ((EParticleAffector **)m_affectors.m_data)[i] = aff;
+            return i;
+        } else {
+            i++;
+        }
+    }
+    return m_affectors.Add(aff);
+}
+
+// 0x004b4200. Pulls every live particle's texture frame back below frame.
+void EParticleEmitter::RestartTexAnim(int frame)
+{
+    if (frame < 1 || (m_flags & 0x20) == 0)
+        return;
+    int i;
+    int index;
+    for (i = 0, index = m_firstActive; i < m_numActive; i++, index++) {
+        if (index >= m_maxParticles)
+            index -= m_maxParticles;
+        EParticle *particle = &m_particles[index];
+        EParticleTexAnim *anim = &m_texAnims[index];
+        if (anim->m_frame >= frame)
+            anim->m_frame = frame - 1;
+    }
 }
