@@ -1,6 +1,6 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **4,626 / 10,930 matching functions (42.32%)** and **483,058 / 2,935,679 mapped bytes (16.45%)**.
+Current function map (`engine/functions.csv`): **4,637 / 10,930 matching functions (42.42%)** and **484,979 / 2,935,679 mapped bytes (16.52%)**.
 Latest matched batches: [Vector3 math helpers](leaf-candidates.md#matched) (+5 / +427 over `3,976 / 405,427`) and [action-table helpers and main switch](native-action-table.md) (+13 / +1,932 over `340e67f`'s 3,963 / 403,495).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.

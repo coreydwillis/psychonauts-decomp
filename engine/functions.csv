@@ -467,9 +467,9 @@ address,size,origin,name,status,object
 0x0041f1b0,143,pointer,MeshResourceReader::LoadFile,matching,game/resource_stream.cpp
 0x0041f240,519,pointer,,,
 0x0041f450,327,pointer,,,
-0x0041f5a0,193,pointer,,,
+0x0041f5a0,193,pointer,EDomain::FindDomain,matching,game/domain.cpp
 0x0041f670,61,pointer,ResourceContext::SetName,matching,game/resource_context.cpp
-0x0041f6b0,130,pointer,,,
+0x0041f6b0,130,pointer,ResourceContext::CreateChild,matching,game/resource_context.cpp
 0x0041f740,285,pointer,,,
 0x0041f860,184,pointer,,,
 0x0041f920,226,gap,,,
@@ -841,8 +841,8 @@ address,size,origin,name,status,object
 0x00439170,87,pointer,,,
 0x004391d0,1017,pointer,,,
 0x004395d0,401,pointer,,,
-0x00439770,197,gap,,,
-0x00439840,221,gap,,,
+0x00439770,197,gap,ETriggerA8::StartMeshAnim,matching,game/mesh.cpp
+0x00439840,221,gap,ETriggerA8::StopMeshAnim,matching,game/mesh.cpp
 0x00439920,130,pointer,,,
 0x004399b0,231,gap,,,
 0x00439aa0,258,pointer,,,
@@ -965,7 +965,7 @@ address,size,origin,name,status,object
 0x00444760,465,pointer,,,
 0x00444940,139,gap,,,
 0x004449d0,47,pointer,,,
-0x00444a00,139,pointer,,,
+0x00444a00,139,pointer,ETriggerBase::SetAlpha,matching,game/triggerbase.cpp
 0x00444a90,23,pointer,ETriggerBase::GetAlpha,matching,game/triggerbase.cpp
 0x00444ab0,81,pointer,ETriggerBase::SetAmbientLight,matching,game/triggerbase.cpp
 0x00444b10,44,pointer,,,
@@ -1021,7 +1021,7 @@ address,size,origin,name,status,object
 0x00445a00,128,pointer,,,
 0x00445a80,14,gap,,,
 0x00445a90,51,pointer,,,
-0x00445ad0,173,pointer,,,
+0x00445ad0,173,pointer,EMatrix::GetBillboardAxes,matching,game/vector3.cpp
 0x00445b80,94,pointer,,,
 0x00445be0,148,gap,,,
 0x00445c80,341,pointer,,,
@@ -1665,7 +1665,7 @@ address,size,origin,name,status,object
 0x00487a70,228,pointer,,,
 0x00487b60,301,gap,,,
 0x00487c90,58,pointer,,,
-0x00487cd0,169,gap,,,
+0x00487cd0,169,gap,ETriggerSphere::SetSphere,matching,game/trigger_lua.cpp
 0x00487d80,81,pointer,,,
 0x00487de0,221,pointer,,,
 0x00487ec0,94,pointer,,,
@@ -2342,9 +2342,9 @@ address,size,origin,name,status,object
 0x004c5db0,589,gap,,,
 0x004c6000,142,gap,,,
 0x004c6090,245,pointer,,,
-0x004c6190,133,gap,,,
+0x004c6190,133,gap,EPlayer::SetInvisibilityShader,matching,game/powers.cpp
 0x004c6220,122,pointer,,,
-0x004c62a0,160,gap,,,
+0x004c62a0,160,gap,EPlayer::SetConfused,matching,game/powers.cpp
 0x004c6340,69,pointer,,,
 0x004c6390,696,pointer,,,
 0x004c6650,220,pointer,,,
@@ -2378,7 +2378,7 @@ address,size,origin,name,status,object
 0x004ce060,118,gap,ECamera::StartShakePeriodic,matching,game/camera.cpp
 0x004ce0e0,564,gap,,,
 0x004ce320,174,gap,ECamera::StopShake,matching,game/camera.cpp
-0x004ce3d0,188,pointer,,,
+0x004ce3d0,188,pointer,ECamera::AttachTo,matching,game/camera.cpp
 0x004ce490,102,pointer,,,
 0x004ce500,105,pointer,,,
 0x004ce570,3735,pointer,,,
@@ -2493,7 +2493,7 @@ address,size,origin,name,status,object
 0x004db460,220,pointer,,,
 0x004db540,30120,pointer,,,
 0x004e2af0,2394,pointer,,,
-0x004e3450,218,pointer,,,
+0x004e3450,218,pointer,ECamera::SetFixedPosition,matching,game/camera.cpp
 0x004e3530,341,pointer,,,
 0x004e3690,241,gap,,,
 0x004e3790,333,gap,,,

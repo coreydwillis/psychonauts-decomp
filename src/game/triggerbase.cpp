@@ -19,6 +19,20 @@ void ETriggerBase::SetAmbientLight(const Vector3 &color) // 0x00444ab0
     m_render->m_dirty = true;
 }
 
+void ETriggerBase::SetAlpha(float alpha, float ms) // 0x00444a00
+{
+    MakeGlowUnique();
+    if (ms > 0.0) {
+        m_glow->m_alphaTarget = alpha;
+        m_glow->m_alphaMs = ms;
+    } else {
+        m_glow->m_alpha = alpha;
+        m_glow->m_alphaTarget = alpha;
+        m_glow->m_alphaMs = 0.0f;
+        m_glow->m_dirty = true;
+    }
+}
+
 void ETriggerBase::SetGlow(float scale, float ms) // 0x00444ba0
 {
     MakeGlowUnique();

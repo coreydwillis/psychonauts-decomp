@@ -57,3 +57,23 @@ Vector3 EMatrix::TransformVector(const Vector3 &v) const
                    v.x * m[0][1] + v.y * m[1][1] + v.z * m[2][1],
                    v.x * m[0][2] + v.y * m[1][2] + v.z * m[2][2]);
 }
+
+// 0x00445ad0. The first three rows of the matrix.
+void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)
+{
+    Vector3 a;
+    a.x = m[0][0];
+    a.y = m[0][1];
+    a.z = m[0][2];
+    right->Set(a);
+    Vector3 b;
+    b.x = m[1][0];
+    b.y = m[1][1];
+    b.z = m[1][2];
+    up->Set(b);
+    Vector3 c;
+    c.x = m[2][0];
+    c.y = m[2][1];
+    c.z = m[2][2];
+    dir->Set(c);
+}

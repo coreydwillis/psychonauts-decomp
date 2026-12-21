@@ -122,6 +122,25 @@ public:
     char pad24[0x224 - 0x24];
 };
 
+class ETriggerA8;
+
+// Something animating a mesh; type 1 is a mesh (vertex) animation.
+class EMeshAnimController {
+public:
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual int GetType();                          // 0x0c
+    virtual void Vf10();
+    virtual void Stop(ETriggerA8 *mesh, float blend);   // 0x14
+};
+
+class EMeshVertexAnim : public EMeshAnimController {
+public:
+    char pad4[0x14 - 0x4];
+    float m_weight;                 // 0x14
+};
+
 class ETriggerA8 {
 public:
     EBone *FindBone(const char *name);
@@ -148,6 +167,9 @@ public:
     void SetTextureFramerate(void *texture, float rate);
     void SetMonitorChannel(int channel, int texture);
     void LockLODLevel(unsigned char level);
+    void StartMeshAnim(int anim, bool loop);
+    void StopMeshAnim(bool now);
+    EListNode *GetAnimControllers() { return m_animControllers; }
 
 
     char pad0[8];
@@ -159,8 +181,12 @@ public:
     TArray<EMeshMaterialSlot *> m_materials; // 0x3c
     TArray<ETriggerA8 *> m_children; // 0x48
     TArray<EJoint *> m_joints;       // 0x54
-    char pad60[0x94 - 0x60];
-    unsigned char m_94Low : 5;       // 0x94
+    char pad60[0x88 - 0x60];
+    EListNode *m_animControllers;    // 0x88, nodes hold EMeshAnimController
+    char pad8c[0x94 - 0x8c];
+    unsigned char m_94_0 : 1;        // 0x94
+    unsigned char m_meshAnimPlaying : 1;
+    unsigned char m_94Mid : 3;
     unsigned char m_lodLocked : 1;
     char pad95[0x1cc - 0x95];
     unsigned char m_lockedLOD;       // 0x1cc
@@ -468,4 +494,47 @@ void ETriggerA8::LockLODLevel(unsigned char level)
     }
     for (i = 0; i < m_children.m_count; i++)
         m_children[i]->LockLODLevel(level);
+}
+
+// 0x00439770. With loop set, every vertex animation is put back at full
+// weight; children are started the same way.
+void ETriggerA8::StartMeshAnim(int anim, bool loop)
+{
+    m_meshAnimPlaying = true;
+    if (loop) {
+        EListNode *node = GetAnimControllers();
+        while (node) {
+            EMeshAnimController *controller = (EMeshAnimController *)ListNext(node);
+            if (controller->GetType() == 1) {
+                EMeshVertexAnim *vertexAnim = (EMeshVertexAnim *)controller;
+                vertexAnim->m_weight = 1.0f;
+            }
+        }
+    }
+    for (unsigned int i = 0; i < m_children.m_count; i++) {
+        ETriggerA8 *child = m_children[i];
+        child->StartMeshAnim(anim, loop);
+    }
+}
+
+// 0x00439840. With now set, vertex animations are stopped at once.
+void ETriggerA8::StopMeshAnim(bool now)
+{
+    if (now) {
+        EListNode *node = GetAnimControllers();
+        while (node) {
+            EMeshAnimController *controller = (EMeshAnimController *)ListNext(node);
+            if (controller->GetType() == 1) {
+                EMeshVertexAnim *vertexAnim = (EMeshVertexAnim *)controller;
+                vertexAnim->m_weight = 1.0f;
+                float blend = 0.0f;
+                vertexAnim->Stop(this, blend);
+            }
+        }
+    }
+    m_meshAnimPlaying = false;
+    for (unsigned int i = 0; i < m_children.m_count; i++) {
+        ETriggerA8 *child = m_children[i];
+        child->StopMeshAnim(now);
+    }
 }
