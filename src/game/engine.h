@@ -5,8 +5,10 @@
 #define ENGINE_H
 
 extern "C" {
-#ifndef __APPLE__
+#ifdef _MSC_VER
 #include <malloc.h>
+#else
+#include <stdlib.h>
 #endif
 #include <string.h>
 #include "../lua/lua.h"
@@ -233,14 +235,25 @@ extern struct EMatrix g_identityMatrix;
 // growable array, the first two words are bit fields
 inline void *MemAlloc(int size, int category)
 {
+#ifdef _MSC_VER
     void *p = _aligned_malloc(size, 16);
     return p;
+#else
+    void *p = 0;
+    if (size > 0 && posix_memalign(&p, 16, (size_t)size) != 0)
+        return 0;
+    return p;
+#endif
 }
 
 inline void MemFree(void *block)
 {
     void *mem = block;
+#ifdef _MSC_VER
     _aligned_free(mem);
+#else
+    free(mem);
+#endif
 }
 
 class EArrayBase {
