@@ -18,18 +18,18 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #22 | Unclassified | 1,885 | 536,785 |
-| #23 | UI | 1,149 | 453,224 |
-| #13 | Rendering | 1,077 | 440,344 |
-| #11 | Entities | 576 | 303,765 |
-| #8 | Scripts | 480 | 189,100 |
+| #13 | Rendering | 1,316 | 530,356 |
+| #23 | UI | 1,285 | 489,054 |
+| #11 | Entities | 708 | 352,225 |
+| #8 | Scripts | 575 | 215,988 |
+| #15 | Input and saves | 618 | 212,655 |
+| #22 | Unclassified | 776 | 186,604 |
 | #20 | Boundary review | 7 | 135,921 |
-| #15 | Input and saves | 361 | 129,874 |
-| #7 | Animation | 192 | 112,974 |
-| #12 | Physics | 285 | 91,016 |
-| #9 | Resources | 230 | 61,418 |
-| #14 | Audio | 191 | 42,702 |
-| #10 | Meshes | 63 | 16,754 |
+| #7 | Animation | 253 | 131,862 |
+| #12 | Physics | 369 | 118,612 |
+| #9 | Resources | 313 | 78,285 |
+| #14 | Audio | 207 | 44,759 |
+| #10 | Meshes | 69 | 17,556 |
 | #21 | Imports and runtime | 451 | 14,037 |
 | #6 | Dispatcher | 2 | 1,911 |
 
