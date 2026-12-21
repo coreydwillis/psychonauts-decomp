@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "d3dx9_math_compat.h"
 #include "diagnostic.h"
 #include "engine.h"
 
@@ -1005,6 +1006,84 @@ static void test_diagnostic_reconstructed()
     g_diagnosticFileFactory = NULL;
 }
 
+static void test_d3dx9_math_compat()
+{
+    // 1. Quaternion multiply (90 deg around Z composed with 90 deg around Z = 180 deg around Z)
+    float s45 = sinf(3.14159265f * 0.25f);
+    PsyQuat qz90 = { 0.0f, 0.0f, s45, s45 };
+    PsyQuat qz180 = qz90;
+    PsyD3DXQuaternionMultiply(&qz180, &qz180, &qz90); // in-place aliasing test
+    CHECK(nearf(qz180.x, 0.0f) && nearf(qz180.y, 0.0f) && nearf(qz180.z, 1.0f) && nearf(qz180.w, 0.0f));
+
+    // 2. Quaternion <-> Matrix round-trip + Vec4Transform
+    PsyMat4 rot;
+    PsyD3DXMatrixRotationQuaternion(&rot, &qz90);
+    PsyVec4 vx = { 1.0f, 0.0f, 0.0f, 1.0f };
+    PsyD3DXVec4Transform(&vx, &vx, &rot); // in-place aliasing test
+    CHECK(nearf(vx.x, 0.0f) && nearf(vx.y, 1.0f) && nearf(vx.z, 0.0f) && nearf(vx.w, 1.0f));
+
+    PsyQuat qBack;
+    PsyD3DXQuaternionRotationMatrix(&qBack, &rot);
+    float qDot = qBack.x * qz90.x + qBack.y * qz90.y + qBack.z * qz90.z + qBack.w * qz90.w;
+    CHECK(nearf(fabsf(qDot), 1.0f));
+
+    // 3. Matrix inverse (rotation + translation, in-place + determinant + singular check)
+    PsyMat4 tr = rot;
+    tr.m[3][0] = 3.0f; tr.m[3][1] = -4.0f; tr.m[3][2] = 5.0f;
+    PsyMat4 inv;
+    float det = 0.0f;
+    CHECK(PsyD3DXMatrixInverse(&inv, &det, &tr) == &inv);
+    CHECK(nearf(det, 1.0f));
+    PsyVec4 pt = { 2.0f, -1.0f, 7.0f, 1.0f };
+    PsyVec4 fwd, back;
+    PsyD3DXVec4Transform(&fwd, &pt, &tr);
+    PsyD3DXVec4Transform(&back, &fwd, &inv);
+    CHECK(nearf(back.x, pt.x) && nearf(back.y, pt.y) && nearf(back.z, pt.z) && nearf(back.w, 1.0f));
+
+    PsyMat4 zero;
+    memset(&zero, 0, sizeof(zero));
+    CHECK(PsyD3DXMatrixInverse(&inv, &det, &zero) == NULL);
+
+    // 4. MatrixReflect across plane y = 2 (0x + 1y + 0z - 2 = 0): (1, 5, 3) -> (1, -1, 3)
+    PsyPlane plane = { 0.0f, 2.0f, 0.0f, -4.0f }; // unnormalized on purpose
+    PsyMat4 refl;
+    PsyD3DXMatrixReflect(&refl, &plane);
+    PsyVec4 pIn = { 1.0f, 5.0f, 3.0f, 1.0f };
+    PsyVec4 pOut;
+    PsyD3DXVec4Transform(&pOut, &pIn, &refl);
+    CHECK(nearf(pOut.x, 1.0f) && nearf(pOut.y, -1.0f) && nearf(pOut.z, 3.0f) && nearf(pOut.w, 1.0f));
+
+    // 5. MatrixLookAtRH: eye=(0,0,10), at=(0,0,0), up=(0,1,0) -> eye maps to (0,0,0), at to (0,0,-10)
+    PsyVec3 eye = { 0.0f, 0.0f, 10.0f };
+    PsyVec3 at  = { 0.0f, 0.0f, 0.0f };
+    PsyVec3 up  = { 0.0f, 1.0f, 0.0f };
+    PsyMat4 view;
+    PsyD3DXMatrixLookAtRH(&view, &eye, &at, &up);
+    PsyVec4 eyeV = { 0.0f, 0.0f, 10.0f, 1.0f };
+    PsyVec4 atV  = { 0.0f, 0.0f, 0.0f, 1.0f };
+    PsyD3DXVec4Transform(&eyeV, &eyeV, &view);
+    PsyD3DXVec4Transform(&atV, &atV, &view);
+    CHECK(nearf(eyeV.x, 0.0f) && nearf(eyeV.y, 0.0f) && nearf(eyeV.z, 0.0f));
+    CHECK(nearf(atV.x, 0.0f) && nearf(atV.y, 0.0f) && nearf(atV.z, -10.0f));
+
+    // 6. MatrixOrthoRH & MatrixPerspectiveFovRH map near (-zn) -> z=0 and far (-zf) -> z=1
+    PsyMat4 ortho;
+    PsyD3DXMatrixOrthoRH(&ortho, 20.0f, 10.0f, 1.0f, 101.0f);
+    PsyVec4 oNear = { 0.0f, 0.0f, -1.0f, 1.0f };
+    PsyVec4 oFar  = { 0.0f, 0.0f, -101.0f, 1.0f };
+    PsyD3DXVec4Transform(&oNear, &oNear, &ortho);
+    PsyD3DXVec4Transform(&oFar, &oFar, &ortho);
+    CHECK(nearf(oNear.z, 0.0f) && nearf(oFar.z, 1.0f));
+
+    PsyMat4 persp;
+    PsyD3DXMatrixPerspectiveFovRH(&persp, 3.14159265f * 0.5f, 1.0f, 1.0f, 100.0f);
+    PsyVec4 pNear = { 0.0f, 0.0f, -1.0f, 1.0f };
+    PsyVec4 pFar  = { 0.0f, 0.0f, -100.0f, 1.0f };
+    PsyD3DXVec4Transform(&pNear, &pNear, &persp);
+    PsyD3DXVec4Transform(&pFar, &pFar, &persp);
+    CHECK(nearf(pNear.z / pNear.w, 0.0f) && nearf(pFar.z / pFar.w, 1.0f));
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -1017,6 +1096,7 @@ int main()
     test_resource_stream_reconstructed();
     test_file_manager_reconstructed();
     test_diagnostic_reconstructed();
+    test_d3dx9_math_compat();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);

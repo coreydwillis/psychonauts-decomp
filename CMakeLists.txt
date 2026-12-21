@@ -34,9 +34,11 @@ add_library(psychonauts_core STATIC
     src/game/resource_stream.cpp
     src/game/script_state.cpp
     src/game/vector3.cpp
+    src/platform/d3dx9_math_compat.cpp
 )
 target_include_directories(psychonauts_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/game"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/platform"
 )
 target_link_libraries(psychonauts_core PUBLIC psychonauts_lua)
 
