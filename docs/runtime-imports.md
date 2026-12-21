@@ -10,9 +10,9 @@ python3 tools/import_audit.py /path/to/Psychonauts.exe engine/functions.csv --js
 
 The tool refuses any executable whose two hashes don't match the pinned reference,
 and prints addresses, sizes and import names only. A `ff 25 <IAT slot>` byte sequence
-only counts as a thunk when it sits on an instruction boundary: it is called, is next to
-another thunk, starts a 16-byte block, or follows a `ret` or `int3`. On the reference all
-292 candidates pass and none falls inside the DirectInput tables below.
+only counts as a thunk when a linear decode from the nearest map boundary before it (a row
+start or the byte after a row) lands exactly on it. On the reference all 292 candidates
+pass and none falls inside the DirectInput tables below.
 
 ## Import thunks
 

@@ -88,31 +88,38 @@ def candidates(iat, text_va, data):
         start = i + 1
 
 
-def thunks(iat, text_va, data, referenced=frozenset()):
-    """Candidates that sit on an instruction boundary.
+def instruction_starts(data, text_va, sweeps):
+    """Addresses decoded by a linear sweep from each (start, end) pair."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.skipdata = False
+    starts = set()
+    for start, end in sweeps:
+        pos = start
+        while pos < end:
+            ins = next(md.disasm(data[pos - text_va:pos - text_va + 16], pos), None)
+            if ins is None:
+                break                       # undecodable: stop, later candidates stay rejected
+            starts.add(pos)
+            pos += ins.size
+    return starts
 
-    Most thunks are never called (the game calls through the IAT directly), so a
-    candidate is accepted when it is referenced, is next to another candidate (the
-    linker emits them in runs), starts a 16-byte block, or follows a ret or int3.
-    Anything else is reported as rejected rather than counted.
+
+def thunks(iat, text_va, data, boundaries):
+    """Candidates that a decoder reaches as instructions.
+
+    ``boundaries`` is a sorted list of addresses known to start instructions (the map's
+    row starts). Each candidate is accepted only if a linear sweep from the nearest
+    boundary at or before it decodes an instruction exactly at the candidate.
     """
     found = candidates(iat, text_va, data)
-    accepted = {}
-    for va, name in found.items():
-        prev = data[va - text_va - 1] if va > text_va else None
-        if (va in referenced or va - THUNK_SIZE in found or va + THUNK_SIZE in found
-                or va % 16 == 0 or prev in (0xC3, 0xCC)):
-            accepted[va] = name
-    return accepted
-
-
-def references(data, text_va):
-    """Direct call/jmp rel32 targets in the section."""
-    targets = set()
-    for i in range(len(data) - 4):
-        if data[i] in (0xE8, 0xE9):
-            targets.add(text_va + i + 5 + int.from_bytes(data[i + 1:i + 5], "little", signed=True))
-    return targets
+    sweeps = []
+    for va in found:
+        i = bisect.bisect_right(boundaries, va) - 1
+        start = boundaries[i] if i >= 0 else text_va
+        sweeps.append((start, va + 1))
+    starts = instruction_starts(data, text_va, sweeps)
+    return {va: name for va, name in found.items() if va in starts}
 
 
 def import_calls(pe, base, iat, thunk_map, va, size):
@@ -144,7 +151,10 @@ def audit(exe, csv_path, check_reference=True):
     pe, base, iat, text_va, data = load(exe, check_reference)
     rows = read_map(csv_path)
     raw = candidates(iat, text_va, data)
-    thunk_map = thunks(iat, text_va, data, references(data, text_va))
+    # Row starts are instruction starts, and so is the first byte after each row
+    # (the previous function ended there; padding decodes as int3).
+    boundaries = sorted({va for va in rows} | {va + int(r["size"]) for va, r in rows.items()})
+    thunk_map = thunks(iat, text_va, data, boundaries)
     named = []
     for va, row in sorted(rows.items()):
         if ".dll!" not in row["name"].lower():
@@ -200,8 +210,11 @@ def main(argv=None):
         flag = "" if row["mapped"] else " (not a map row)"
         print(f"  {row['address']} {row['size']:4} {row['name']}{flag}: {', '.join(row['imports']) or '-'}")
     if args.json:
-        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.json).write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        out = Path(args.json)
+        if out.resolve() == Path(args.exe).resolve():
+            raise SystemExit("refusing to write the report over the executable")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     return 1 if bad else 0
 
 
