@@ -420,7 +420,7 @@ address,size,origin,name,status,object
 0x00419820,613,pointer,,,
 0x00419a90,2647,pointer,,,
 0x0041a4f0,3016,gap,,,
-0x0041b0c0,151,gap,,,
+0x0041b0c0,151,gap,EDecalManager::RemoveAll,matching,game/decals.cpp
 0x0041b160,199,gap,,,
 0x0041b230,496,gap,,,
 0x0041b430,138,pointer,,,
@@ -450,7 +450,7 @@ address,size,origin,name,status,object
 0x0041c790,531,pointer,,,
 0x0041c9b0,54,gap,,,
 0x0041c9f0,303,gap,,,
-0x0041cb20,161,gap,,,
+0x0041cb20,161,gap,EMeshAnimManager::Find,matching,game/domain.cpp
 0x0041cbd0,307,gap,,,
 0x0041cd10,400,gap,,,
 0x0041cea0,507,pointer,,,
@@ -2889,7 +2889,7 @@ address,size,origin,name,status,object
 0x0050e550,25,pointer,GameApp::SetRenderCamera,matching,game/gameapp.cpp
 0x0050e570,20,pointer,GameApp::GetRenderCamera,matching,game/gameapp.cpp
 0x0050e590,25,pointer,,,
-0x0050e5b0,169,pointer,,,
+0x0050e5b0,169,pointer,GameApp::SetClairvoyanceTarget,matching,game/gameapp.cpp
 0x0050e660,41,gap,,,
 0x0050e690,44,gap,,,
 0x0050e6c0,132,pointer,,,
@@ -6115,7 +6115,7 @@ address,size,origin,name,status,object
 0x005dbec0,21,pointer,,,
 0x005dbee0,174,pointer,,,
 0x005dbf90,84,gap,,,
-0x005dbff0,152,gap,,,
+0x005dbff0,152,gap,ESaylineManager::Remove,matching,game/sayline.cpp
 0x005dc090,392,pointer,,,
 0x005dc220,270,pointer,,,
 0x005dc330,3084,pointer,,,
@@ -6849,8 +6849,8 @@ address,size,origin,name,status,object
 0x00627dd0,11,pointer,,,
 0x00627de0,45,pointer,,,
 0x00627e10,20,pointer,,,
-0x00627e30,137,gap,,,
-0x00627ec0,189,gap,,,
+0x00627e30,137,gap,EMenuPage::SetCheck,matching,game/menu_page.cpp
+0x00627ec0,189,gap,EMenuPage::Select,matching,game/menu_page.cpp
 0x00627f80,72,pointer,,,
 0x00627fd0,189,gap,,,
 0x00628090,112,pointer,,,
