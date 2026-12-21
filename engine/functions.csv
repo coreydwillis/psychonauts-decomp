@@ -499,7 +499,7 @@ address,size,origin,name,status,object
 0x00420760,82,pointer,,,
 0x004207c0,139,pointer,,,
 0x00420850,147,pointer,,,
-0x00420920,54,pointer,,,
+0x00420920,54,pointer,EClassInfo::IsDerivedFrom,matching,game/particles.cpp
 0x00420960,388,gap,,,
 0x00420af0,45,pointer,,,
 0x00420b20,52,pointer,,,
@@ -934,7 +934,7 @@ address,size,origin,name,status,object
 0x00440bb0,80,gap,ELookTrigger::SetNewActionState,matching,action_table.obj
 0x00440c00,108,pointer,ELookTrigger::SetNewAction,matching,action_table.obj
 0x00440c70,734,pointer,ELookTrigger::SwitchAction,matching,action_table.obj
-0x00440f50,51,pointer,,,
+0x00440f50,51,pointer,ELookTrigger::ResetIdleAnimationTimer,matching,game/action_table.cpp
 0x00440f90,104,gap,,,
 0x00441000,116,gap,,,
 0x00441080,247,pointer,,,
@@ -1444,7 +1444,7 @@ address,size,origin,name,status,object
 0x00475950,226,pointer,,,
 0x00475a40,429,pointer,,,
 0x00475bf0,603,gap,,,
-0x00475e50,74,pointer,,,
+0x00475e50,74,pointer,?XColor,matching,game/color.cpp
 0x00475ea0,81,pointer,,,
 0x00475f00,103,pointer,,,
 0x00475f70,64,pointer,,,
@@ -2387,7 +2387,7 @@ address,size,origin,name,status,object
 0x004cf720,170,pointer,,,
 0x004cf7d0,41,pointer,ECamera::SetTertiaryTarget,matching,game/camera.cpp
 0x004cf800,236,pointer,,,
-0x004cf8f0,62,gap,,,
+0x004cf8f0,62,gap,ECamera::SetFloatingTarget,matching,game/camera.cpp
 0x004cf930,86,pointer,,,
 0x004cf990,393,pointer,,,
 0x004cfb20,127,gap,,,
@@ -2551,7 +2551,7 @@ address,size,origin,name,status,object
 0x004e6690,514,pointer,,,
 0x004e68a0,87,pointer,,,
 0x004e6900,87,pointer,,,
-0x004e6960,74,pointer,,,
+0x004e6960,74,pointer,SetPlayerControlsPaused,matching,game/game_constants.cpp
 0x004e69b0,16,pointer,SetPlayerDontRun,matching,game/game_constants.cpp
 0x004e69c0,686,pointer,,,
 0x004e6c70,351,pointer,,,
@@ -2754,7 +2754,7 @@ address,size,origin,name,status,object
 0x00503e10,386,pointer,,,
 0x00503fa0,469,pointer,,,
 0x00504180,149,gap,,,
-0x00504220,71,gap,,,
+0x00504220,71,gap,GameApp::CamerasEnabled,matching,game/game_constants.cpp
 0x00504270,5,gap,,,
 0x00504280,963,pointer,,,
 0x00504650,165,pointer,,,
@@ -6397,10 +6397,10 @@ address,size,origin,name,status,object
 0x005f3730,739,gap,,,
 0x005f3a20,275,gap,,,
 0x005f3b40,186,pointer,,,
-0x005f3c00,70,gap,,,
+0x005f3c00,70,gap,EPsiBlastManager::GetCharge,matching,game/powers.cpp
 0x005f3c50,15,gap,EPsiBlastManager::Detonate,matching,game/powers.cpp
 0x005f3c60,13,gap,EPsiBlastManager::SetColor,matching,game/powers.cpp
-0x005f3c70,57,pointer,,,
+0x005f3c70,57,pointer,EPsiBlastManager::SetTexture,matching,game/powers.cpp
 0x005f3cb0,56,pointer,,,
 0x005f3cf0,202,pointer,,,
 0x005f3dc0,22,pointer,EPsiBlastManager::SetAmmo,matching,game/powers.cpp
@@ -6688,7 +6688,7 @@ address,size,origin,name,status,object
 0x006179f0,2363,pointer,,,
 0x00618330,11,pointer,,,
 0x00618340,188,pointer,,,
-0x00618400,53,gap,,,
+0x00618400,53,gap,EHUDCounter::Show,matching,game/dialog_lua.cpp
 0x00618440,182,pointer,,,
 0x00618500,19,pointer,,,
 0x00618520,364,pointer,,,
@@ -8608,7 +8608,7 @@ address,size,origin,name,status,object
 0x006aae70,30,gap,EFile::EFile,matching,game/game_constants.cpp
 0x006aae90,11,gap,EFile::~EFile,matching,game/game_constants.cpp
 0x006aaea0,79,gap,,,
-0x006aaef0,54,gap,,,
+0x006aaef0,54,gap,EFile::Close,matching,game/game_constants.cpp
 0x006aaf30,53,gap,,,
 0x006aaf70,30,gap,,,
 0x006aaf90,133,gap,,,

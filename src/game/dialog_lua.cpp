@@ -167,7 +167,24 @@ struct EHUDCounter {
 
     char pad0[0xc];
     int m_count;                    // 0x0c
+    char pad10[0x1a - 0x10];
+    bool m_animating;               // 0x1a
+    char pad1b[0x1c - 0x1b];
+    float m_animTime;               // 0x1c
+    bool m_shown;                   // 0x20
+    char pad21[0x74 - 0x21];
+    float m_fadeTime;               // 0x74
 };
+
+void EHUDCounter::Show(bool show)
+{
+    m_shown = show;
+    if (!show) {
+        m_animating = false;
+        m_animTime = 0.0f;
+        m_fadeTime = 0.0f;
+    }
+}
 
 struct ELine2DManager {
     void Remove(void *line);

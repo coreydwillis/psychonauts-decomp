@@ -125,8 +125,19 @@ public:
     bool Detonate(const Vector3 &pos, int owner);
     int Launch(const Vector3 &pos, const Vector3 &dir, int owner, float speed, bool homing, float delay);
     void Fire(EEntity *target, float range, EEntity **ignore, int numIgnore, int chain);
+    class EPsiBlast *GetBlast(int index)
+    {
+        if (index >= 0 && index < m_count)
+            return m_blasts[index];
+        else
+            return 0;
+    }
 
-    char pad0[0x1c];
+    class EPsiBlast **m_blasts;     // 0x00
+    int m_count;                    // 0x04
+    char pad8[0xc - 0x8];
+    int m_current;                  // 0x0c
+    char pad10[0x1c - 0x10];
     ETriggerBase *m_source;         // 0x1c
     char pad20[0x28 - 0x20];
     bool m_new;                     // 0x28
@@ -167,7 +178,8 @@ class EPsiBlast {
 public:
     float GetCharge();
 
-    char pad0[0x114];
+    char pad0[0x110];
+    int m_charging;                 // 0x110
     float m_charge;                 // 0x114, milliseconds
 };
 
@@ -407,7 +419,10 @@ struct ECamera {
     bool m_upwardTracking : 1;
     bool m_upwardOnly : 1;
     bool m_rotateToTarget : 1;
-    char pad4a9[0x530 - 0x4a9];
+    bool m_hasFloatingTarget : 1;
+    char pad4a9[0x4ac - 0x4a9];
+    Vector3 m_floatingTarget;       // 0x4ac
+    char pad4b8[0x530 - 0x4b8];
     bool m_moved : 1;               // 0x530
     bool m_530_1 : 4;
     bool m_ir : 1;
@@ -618,9 +633,9 @@ public:
     EFile();
     ~EFile();
     bool Open(const char *path, int mode);
-    void Close();
+    bool Close();
 
-    void *m_handle;                 // 0x00
+    class DiagnosticFile *m_handle; // 0x00
     bool m_open;                    // 0x04
     char pad5[8 - 5];
 };
@@ -665,6 +680,7 @@ public:
     int m_previousAction;           // 0xb4
     const char *m_actionState;      // 0xb8
     struct EActionCursor *m_actionCursor; // 0xbc
+    float m_idleAnimationTime;      // 0xc0, script time of the next idle animation
 };
 
 class EPlayerControlVirtuals {

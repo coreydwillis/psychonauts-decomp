@@ -115,7 +115,7 @@ struct Color {
     float r, g, b, a;
     Color() {}
     Color(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
-    void operator*=(float s);
+    Color &operator*=(float s);
     Color &operator/=(float s);
 };
 
@@ -1242,7 +1242,9 @@ public:
     bool m_debugLookAt;                 // 0x72
     char pad73[0xa2 - 0x73];
     unsigned char m_editableLightMode;          // 0xa2
-    char pada3[0xba - 0xa3];
+    char pada3[0xb2 - 0xa3];
+    bool m_camerasEnabled;          // 0xb2
+    char padb3[0xba - 0xb3];
     bool m_subtitles;                   // 0xba
     char padbb[0xc0 - 0xbb];
     bool m_screenshot;                  // 0xc0

@@ -180,6 +180,13 @@ bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 23
     return false;
 }
 
+static const float kIdleAnimationDelay = 15.0f;
+
+void ELookTrigger::ResetIdleAnimationTimer() // 0x00440f50, 51
+{
+    m_idleAnimationTime = (float)g_game->GetTime() + kIdleAnimationDelay;
+}
+
 void ELookTrigger::ResetAction() // 0x00440b10, 24
 {
     m_currentAction = -1;

@@ -32,3 +32,11 @@ int EScriptManager::GetMemoryUsage()
 {
     return lua_getgccount(m_L) << 10;
 }
+
+bool EClassInfo::IsDerivedFrom(EClassInfo *base)
+{
+    for (EClassInfo *c = this; c; c = c->m_parent)
+        if (c == base)
+            return true;
+    return false;
+}

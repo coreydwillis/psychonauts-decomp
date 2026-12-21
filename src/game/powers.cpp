@@ -43,3 +43,18 @@ void EPlayer::FirestartingDetonated()
     m_powerAnim = 0;
     m_powerState = 3;
 }
+
+float EPsiBlastManager::GetCharge(int index)
+{
+    if (index == -1)
+        index = m_current;
+    if (m_blasts[index]->m_charging)
+        return m_blasts[index]->GetCharge();
+    else
+        return 0.0f;
+}
+
+void EPsiBlastManager::SetTexture(int index, void *texture)
+{
+    EPsiBlast *blast = GetBlast(index);
+}
