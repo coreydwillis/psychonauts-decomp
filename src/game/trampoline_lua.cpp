@@ -3,6 +3,7 @@
 #include <malloc.h>
 #include "engine.h"
 #include "luafunc.h"
+#include "classes.h"
 
 class ETrampolineEntity {
 public:
@@ -30,6 +31,21 @@ static const Vector2 s_bounceCurve[6] = {
     Vector2(0.0f, 0.0f), Vector2(1.0f, 1.0f), Vector2(0.33f, 0.33f),
     Vector2(1.0f, 1.0f), Vector2(0.66f, 0.66f), Vector2(1.0f, 1.0f)
 };
+
+extern int g_actionBounce;      // 0x0077e930, provisional name
+extern int g_actionBounceAlt;   // 0x0077e8cc, provisional name: used under control handler 3
+
+// the bouncer is the entity that landed: start its bounce unless it already bounces
+void ETrampolineEntity::OnEntered(ETriggerBase *trigger) // 0x00613600
+{
+    if (!IsInAnyAction((ELookTrigger *)trigger, g_actionBounce, g_actionBounceAlt, 0)) {
+        if (g_game->GetCurrentControlHandlerId() == 3)
+            ((ELookTrigger *)trigger)->ChangeAction(g_actionBounceAlt, 0, true, 0);
+        else
+            ((ELookTrigger *)trigger)->ChangeAction(g_actionBounce, 0, true, 0);
+    }
+    SetBouncer((EEntity *)trigger);
+}
 
 EClassInfo ETrampolineEntity::s_class("ETrampolineEntity", -2, &ETrampolineEntity::Create, &g_meshEntityClass);
 

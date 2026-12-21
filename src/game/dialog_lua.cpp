@@ -66,6 +66,8 @@ struct EGameMenuPage {
     void AddLevels(int count, const char *a, const char *b);
     void AddItem(const char *name, const char *command);
     void Clear();
+    void ShowAll();                 // provisional name
+    void ShowAvailable();           // 0x00641670, provisional name
 
     char pad0[0xe4];
     int m_selected;                 // 0xe4, provisional
@@ -74,7 +76,8 @@ struct EGameMenuPage {
     char *m_text;                   // 0x134, 100 bytes
     char pad138[0x154 - 0x138];
     int m_font;                     // 0x154
-    char pad158[0x184 - 0x158];
+    int m_showAll;                  // 0x158
+    char pad15c[0x184 - 0x15c];
     EJournal *m_journal;            // 0x184
     EScrapbook *m_scrapbook;        // 0x188
     EGameMenuList *m_gameMenu;      // 0x18c
@@ -238,7 +241,11 @@ struct EText3D {
     char pad4[0x104 - 4];
     Vector3 m_offset;               // 0x104
     Vector3 m_scale;                // 0x110
-    char pad11c[0x1d4 - 0x11c];
+    char pad11c[0x14c - 0x11c];
+    ETriggerBase *m_entity;         // 0x14c, the text follows a bone of it
+    char pad150[0x151 - 0x150];
+    char m_bone[0x80];              // 0x151
+    char pad1d1[0x1d4 - 0x1d1];
 };
 
 // text shown on the HUD, partial view
@@ -293,6 +300,16 @@ void EText3DManager::Remove(void *text) // 0x00559fa0
         return;
     t->m_removed = 1;
     t->m_fade = 0.0f;
+}
+
+void EText3DManager::AttachToBone(void *text, ETriggerBase *ent, const char *bone) // 0x0055a000
+{
+    EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
+    if (!t || !ent || !bone)
+        return;
+    t->m_entity = ent;
+    strncpy(t->m_bone, bone, 0x80);
+    t->m_bone[sizeof(t->m_bone) - 1] = 0;
 }
 
 void EText3DManager::Remove3(void *text) // 0x0055a340
@@ -1172,6 +1189,23 @@ void EGameMenuPage::Clear() // 0x00641450
     m_items->Clear();
     memset(m_text, 0, 100);
     m_selected = 0;
+}
+
+void EGameMenuPage::ShowAll() // 0x00641650
+{
+    m_showAll = 1;
+}
+
+void EMenuManager::ShowQuickPickMenu(bool all) // 0x00653c00
+{
+    m_state = 2;
+    g_game->PauseForMenu();
+    g_game->m_sound->PauseNonMenu();
+    m_quickPickAll = all;
+    if (!all)
+        m_quickPickPage->ShowAvailable();
+    else
+        m_quickPickPage->ShowAll();
 }
 
 bool EBunkhouseUI::IsAnimating() // 0x005447c0
