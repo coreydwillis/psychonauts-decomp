@@ -47,7 +47,7 @@ The first command produces `build/backlog.csv` from repository metadata. The ind
 | Resources #9 | 18 | 4,862 |
 | Scripts #8 | 4 | 4,068 |
 | Meshes #10 | 6 | 3,139 |
-| Imports and static runtime #21 | 61 | 1,965 |
+| Imports and runtime #21 | 61 | 1,965 |
 | Dispatcher #6 | 2 | 1,898 |
 | Action helpers #5 | 12 | 1,698 |
 | Input and saves #15 | 1 | 358 |

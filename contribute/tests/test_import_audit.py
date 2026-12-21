@@ -16,12 +16,25 @@ def row(name, size=6):
 class ImportAuditTests(unittest.TestCase):
     def test_thunks_only_count_known_import_slots(self):
         iat = {0x1000: 'kernel32.dll!Sleep', 0x1004: 'msvcr90.dll!memset'}
-        data = (b'\xcc\xcc' + b'\xff\x25' + (0x1000).to_bytes(4, 'little')
-                + b'\xff\x25' + (0x2000).to_bytes(4, 'little')   # not an import slot
-                + b'\xff\x25' + (0x1004).to_bytes(4, 'little')
-                + b'\xff\x25\x04')                                 # truncated at the end
+        data = (b'\xcc\xcc' + b'\xff\x25' + (0x1000).to_bytes(4, 'little')    # after int3
+                + b'\xff\x25' + (0x1004).to_bytes(4, 'little')                  # next to a thunk
+                + b'\xff\x25' + (0x2000).to_bytes(4, 'little')                  # not an import slot
+                + b'\xff\x25\x04')                                              # truncated at the end
         self.assertEqual(import_audit.thunks(iat, 0x400000, data),
-                         {0x400002: 'kernel32.dll!Sleep', 0x40000e: 'msvcr90.dll!memset'})
+                         {0x400002: 'kernel32.dll!Sleep', 0x400008: 'msvcr90.dll!memset'})
+
+    def test_isolated_byte_match_is_rejected_unless_referenced(self):
+        iat = {0x1000: 'kernel32.dll!Sleep'}
+        # mov eax, imm32 whose immediate happens to contain ff 25 <slot>
+        data = b'\x90\xb8' + b'\xff\x25' + (0x1000).to_bytes(4, 'little') + b'\x90'
+        self.assertEqual(import_audit.candidates(iat, 0x400001, data), {0x400003: 'kernel32.dll!Sleep'})
+        self.assertEqual(import_audit.thunks(iat, 0x400001, data), {})
+        self.assertEqual(import_audit.thunks(iat, 0x400001, data, {0x400003}),
+                         {0x400003: 'kernel32.dll!Sleep'})
+
+    def test_references_finds_rel32_targets(self):
+        data = bytes.fromhex('e8 01 00 00 00 c3 e9 fa ff ff ff')
+        self.assertEqual(import_audit.references(data, 0x401000), {0x401006, 0x401005})
 
     def test_dll_case_is_ignored_but_symbol_case_is_not(self):
         self.assertTrue(import_audit.same_import('d3dx9_40.dll!D3DXCreateBuffer', 'd3dx9_40.dll!D3DXCreateBuffer'))

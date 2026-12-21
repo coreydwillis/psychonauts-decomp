@@ -8,7 +8,11 @@ Reproduce with:
 python3 tools/import_audit.py /path/to/Psychonauts.exe engine/functions.csv --json build/imports.json
 ```
 
-The tool prints addresses, sizes and import names only.
+The tool refuses any executable whose two hashes don't match the pinned reference,
+and prints addresses, sizes and import names only. A `ff 25 <IAT slot>` byte sequence
+only counts as a thunk when it sits on an instruction boundary: it is called, is next to
+another thunk, starts a 16-byte block, or follows a `ret` or `int3`. On the reference all
+292 candidates pass and none falls inside the DirectInput tables below.
 
 ## Import thunks
 
@@ -79,7 +83,8 @@ Map row `0x006eb9a0` (73 bytes, pointer origin) is data, not a function. Three
 
 The arrays are 16-byte `DIOBJECTDATAFORMAT` records, 4,912 bytes in all, linked in
 from `dinput8.lib`. Only the first 73 bytes are mapped. The row stays in the map so the
-denominators do not change, but it should be counted as data when progress is reported.
+denominators do not change. The backlog tooling still lists it in #22 as an unnamed
+entry; it should be excluded when progress is next reported.
 This also matters for input work (#15): the game reads DirectInput devices with the
 stock mouse, keyboard and joystick formats.
 

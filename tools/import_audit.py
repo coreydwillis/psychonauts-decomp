@@ -17,6 +17,8 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 JMP_IAT = b"\xff\x25"
 CALL_IAT = b"\xff\x15"
 THUNK_SIZE = 6
@@ -47,16 +49,20 @@ def import_name(dll, imp):
     return f"{dll.lower()}!{imp.name.decode() if imp.name else f'ord_{imp.ordinal}'}"
 
 
-def load(path):
+def load(path, check_reference=True):
     import pefile
-    pe = pefile.PE(str(path))
+    from native_index import load_reference
+    if check_reference:
+        _, pe = load_reference(Path(path))   # both pinned hashes must match
+    else:
+        pe = pefile.PE(str(path))
     base = pe.OPTIONAL_HEADER.ImageBase
     iat = {}
     for entry in getattr(pe, "DIRECTORY_ENTRY_IMPORT", []):
         for imp in entry.imports:
             iat[imp.address] = import_name(entry.dll.decode(), imp)
     text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-    return pe, base, iat, base + text.VirtualAddress, text.get_data()
+    return pe, base, iat, base + text.VirtualAddress, text.get_data()[:text.Misc_VirtualSize]
 
 
 def same_import(actual, name):
@@ -68,7 +74,8 @@ def same_import(actual, name):
     return a_dll == n_dll.lower() and a_sym == n_sym
 
 
-def thunks(iat, text_va, data):
+def candidates(iat, text_va, data):
+    """Every ``ff 25 <IAT slot>`` byte sequence, whether or not it is an instruction."""
     found = {}
     start = 0
     while True:
@@ -79,6 +86,33 @@ def thunks(iat, text_va, data):
         if slot in iat:
             found[text_va + i] = iat[slot]
         start = i + 1
+
+
+def thunks(iat, text_va, data, referenced=frozenset()):
+    """Candidates that sit on an instruction boundary.
+
+    Most thunks are never called (the game calls through the IAT directly), so a
+    candidate is accepted when it is referenced, is next to another candidate (the
+    linker emits them in runs), starts a 16-byte block, or follows a ret or int3.
+    Anything else is reported as rejected rather than counted.
+    """
+    found = candidates(iat, text_va, data)
+    accepted = {}
+    for va, name in found.items():
+        prev = data[va - text_va - 1] if va > text_va else None
+        if (va in referenced or va - THUNK_SIZE in found or va + THUNK_SIZE in found
+                or va % 16 == 0 or prev in (0xC3, 0xCC)):
+            accepted[va] = name
+    return accepted
+
+
+def references(data, text_va):
+    """Direct call/jmp rel32 targets in the section."""
+    targets = set()
+    for i in range(len(data) - 4):
+        if data[i] in (0xE8, 0xE9):
+            targets.add(text_va + i + 5 + int.from_bytes(data[i + 1:i + 5], "little", signed=True))
+    return targets
 
 
 def import_calls(pe, base, iat, thunk_map, va, size):
@@ -106,10 +140,11 @@ def read_map(path):
         return {int(r["address"], 16): r for r in csv.DictReader(stream)}
 
 
-def audit(exe, csv_path):
-    pe, base, iat, text_va, data = load(exe)
+def audit(exe, csv_path, check_reference=True):
+    pe, base, iat, text_va, data = load(exe, check_reference)
     rows = read_map(csv_path)
-    thunk_map = thunks(iat, text_va, data)
+    raw = candidates(iat, text_va, data)
+    thunk_map = thunks(iat, text_va, data, references(data, text_va))
     named = []
     for va, row in sorted(rows.items()):
         if ".dll!" not in row["name"].lower():
@@ -136,7 +171,8 @@ def audit(exe, csv_path):
     for name in thunk_map.values():
         dll = name.split("!")[0]
         by_dll[dll] = by_dll.get(dll, 0) + 1
-    return dict(imports=len(iat), thunks=len(thunk_map), mapped_thunks=len(thunk_map) - len(unmapped),
+    return dict(imports=len(iat), thunks=len(thunk_map),
+                rejected=sorted(f"{va:#010x}" for va in raw if va not in thunk_map), mapped_thunks=len(thunk_map) - len(unmapped),
                 unmapped_thunks=len(unmapped) - len(covered), thunks_inside_rows=len(covered),
                 thunks_by_dll=dict(sorted(by_dll.items())),
                 entry=f"{base + pe.OPTIONAL_HEADER.AddressOfEntryPoint:#010x}",
@@ -149,9 +185,10 @@ def main(argv=None):
     parser.add_argument("map", nargs="?", default=str(Path(__file__).resolve().parents[1] / "engine/functions.csv"))
     parser.add_argument("--json", help="write the full report here (keep it under build/)")
     args = parser.parse_args(argv)
-    report = audit(args.exe, args.map)
+    report = audit(args.exe, args.map)   # rejects any executable but the pinned reference
     bad = [r for r in report["named_rows"] if not r["verified"]]
-    print(f"Imports {report['imports']}, jmp [IAT] thunks {report['thunks']}, "
+    print(f"Imports {report['imports']}, jmp [IAT] thunks {report['thunks']} "
+          f"({len(report['rejected'])} byte matches rejected), "
           f"mapped {report['mapped_thunks']}, unmapped {report['unmapped_thunks']}, "
           f"inside other rows {report['thunks_inside_rows']}")
     print(f"Named import rows {len(report['named_rows'])}, verified "
