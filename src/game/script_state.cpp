@@ -75,3 +75,19 @@ int EScriptObject::GetId() // 0x005cba80
     lua_pop(L, 1);
     return id;
 }
+
+void EScriptManager::RegisterCutscene(EScriptObject *so) // 0x005cf510
+{
+    m_cutscenes.PushFront(so);
+}
+
+// the callers ignore the result
+bool EScriptManager::UnregisterCutscene(EScriptObject *so) // 0x005cf530
+{
+    ResourceListNode *node = m_cutscenes.FindFromBack(so, 0);
+    if (node) {
+        m_cutscenes.RemoveNode(node);
+        return true;
+    }
+    return false;
+}

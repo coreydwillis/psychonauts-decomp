@@ -399,6 +399,8 @@ struct ECamera {
     EQuat GetIdealOrientation();
     void SetAltitude(float altitude);
     void SetRadius(float radius);
+    float GetRadius();              // 0x004e3b60, provisional name
+    float GetAltitude();            // 0x004e3c60, provisional name
     void SetRailPaths(void *a, void *b);
     float ComputeRailLength();      // 0x00548e80, provisional name
     void SetFreePosition(bool on);
@@ -477,7 +479,10 @@ struct ECamera {
     float m_radius;                 // 0x968
     float m_altitude;               // 0x96c
     float m_targetHeight;           // 0x970
-    char pad974[0x990 - 0x974];
+    float m_radiusOffset;           // 0x974
+    char pad978[0x97c - 0x978];
+    float m_altitudeOffset;         // 0x97c
+    char pad980[0x990 - 0x980];
     float m_targetHeightOffset;     // 0x990
     char pad994[0xa08 - 0x994];
     bool m_defaultTargetHeight : 1; // 0xa08
@@ -567,6 +572,13 @@ public:
     EDataArray<EDecal> *m_decals;   // 0x00
 };
 
+// skeletal animation state of a mesh, partial view (mesh.cpp has its own)
+class EMeshAnimState {
+public:
+    void StopBlendAnim(const char *name, float blend);   // 0x0048e010
+    void StopBlendAnimNow(const char *name);             // 0x0048e2c0
+};
+
 class ETriggerA8 {
 public:
     float GetAnimSpeedScale() { return m_animSpeedScale; }
@@ -588,6 +600,7 @@ public:
     void SetScale(const Vector3 &scale);
     void StopBlendAnim(const char *name, float blend);
     void StopBlendAnimNow(const char *name);
+    void UnloadPriorityAnim(int anim, float blend);  // 0x0043aee0
     void CopyStaticPose(ETriggerA8 *from, bool flag);
     EAABB GetBounds();
     struct EModel *GetModel() { return m_model; }
@@ -607,7 +620,8 @@ public:
     EMatrix m_animMatrix;               // 0xb0
     char padf0[0x1b0 - 0xf0];
     Vector3 m_scale;                // 0x1b0
-    char pad1bc[0x1d8 - 0x1bc];
+    char pad1bc[0x1d4 - 0x1bc];
+    class EMeshAnimState *m_animState;  // 0x1d4
     float m_animSpeedScale;         // 0x1d8
 };
 
@@ -656,7 +670,8 @@ public:
 
     unsigned int m_simFlags;        // 0x8
 
-    char padc[0x14 - 0xc];
+    char padc[0x10 - 0xc];
+    EPhysics *m_physics;            // 0x10
     float m_cullDistSq;             // 0x14
     EEntity *m_parent;              // 0x18
     char pad1c[0x34 - 0x1c];
@@ -775,6 +790,9 @@ public:
 class EScriptControlHandler : public EControlHandler {
 public:
     void SetScript(EScriptObject *so);
+
+    char pad4[0x230 - 4];
+    EScriptObject *m_script;        // 0x230
 };
 
 class EActionItems {
@@ -851,14 +869,26 @@ class EConsole {
 public:
     void Print(const char *msg);
     void __cdecl Printf(int level, const char *fmt, ...);
+    void PrintfV(int level, const char *fmt, char *args);  // 0x006a43a0, provisional name
+
+    void (__cdecl *m_printHandler)(const char *msg);    // 0x00, when set, takes all output
 };
+
+void __cdecl DebugOutput(const char *msg);  // 0x006a4a90, provisional name
 
 extern EConsole g_console;
 int __cdecl FormatString(char *buf, const char *fmt, ...);
 
+struct ELevelSelectPage {
+    void Refresh();                 // 0x00657160, provisional name
+};
+
 class EMenuManager2 {
 public:
     void RefreshLevels();
+
+    char pad0[0x1cc];
+    ELevelSelectPage *m_levelSelect;    // 0x1cc
 };
 
 // the entities that have a mesh (field 0xa8)
@@ -896,6 +926,9 @@ struct ECollisionMesh {
 
 struct EPhysicsAnims {
     void DisableAllDeltaTransAnims();
+
+    char pad0[0x74];
+    Vector3 m_deltaTrans;           // 0x74
 };
 
 void LinkScriptFunctions1();
@@ -931,6 +964,11 @@ float GetKnapsackConstant(int id);
 class EAnimManager {
 public:
     void PreloadAnim(const char *name, float priority, int flags);
+    void SetCacheSize(unsigned int size);
+    void TrimCache(int flags);      // 0x0040a490, provisional name
+
+    char pad0[0x30];
+    unsigned int m_cacheSize;       // 0x30, bytes
 };
 extern EAnimManager *g_animManager;
 
@@ -1080,6 +1118,7 @@ public:
     void clearSkips();
     Vector3 parametricToPoint(float t, int flags);
     void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int a, int b, int c);
+    void rebuild(bool full);        // 0x00430860, provisional name
 
     char pad0[0x4];
     float m_radius;                 // 0x04
@@ -1299,6 +1338,7 @@ public:
     virtual void Tick(float secs);              // 0x80
 
     void DetachChild();
+    void RemoveChild(EParticleEmitter *child);  // 0x004b3f40, provisional name
     void AttachChild(EParticleEmitter *parent);
     void AgeParticles(float secs);
     void SetMaxStartOffset(float offset);
@@ -1356,7 +1396,10 @@ public:
     char pad98[0xa4 - 0x98];
     int m_maxParticles;             // 0xa4
     int m_numActive;                // 0xa8
-    char padac[0xb8 - 0xac];
+    char padac[0xb0 - 0xac];
+    int m_spawned;                  // 0xb0, provisional
+    float m_pendingParticles;       // 0xb4
+
     void *m_texture;                // 0xb8
     void *m_depthTexture;           // 0xbc
     char padc0[0xc4 - 0xc0];
@@ -1395,7 +1438,9 @@ public:
     float m_scaleX;                 // 0x160
     float m_scaleY;                 // 0x164
     Color m_materialColor;          // 0x168
-    char pad178[0x194 - 0x178];
+    char pad178[0x184 - 0x178];
+    EParticleEmitter *m_parentEmitter;  // 0x184
+    char pad188[0x194 - 0x188];
     ETriggerBase *m_sortBuddy;      // 0x194
 };
 

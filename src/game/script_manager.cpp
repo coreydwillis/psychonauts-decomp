@@ -104,7 +104,7 @@ bool EScriptManager::GetObject(EScriptObject *so, const char *path, EScriptObjec
             result = true;
             const void *table = lua_topointer(m_L, -1);
             if (table) {
-                *out = FindByTable(table);
+                *out = FindById((int)(size_t)table);  // script ids are table addresses
                 if (!*out)
                     result = false;
             } else {

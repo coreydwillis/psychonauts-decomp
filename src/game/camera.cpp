@@ -101,3 +101,23 @@ void ECamera::SetRailPaths(void *a, void *b) // 0x00548e40
     m_railPathB = b;
     m_railLength = ComputeRailLength();
 }
+
+void ECamera::SetRadius(float radius) // 0x004e3940
+{
+    float old = GetRadius();
+    m_radius = radius;
+    m_radiusOffset = 0.0f;
+    m_radiusOffset = old - GetRadius();
+}
+
+static const float kMaxAltitude = 60.0f;
+
+void ECamera::SetAltitude(float altitude) // 0x004e3a20
+{
+    if (altitude < -kMaxAltitude || altitude > kMaxAltitude)
+        return;
+    float old = GetAltitude();
+    m_altitude = altitude;
+    m_altitudeOffset = 0.0f;
+    m_altitudeOffset = old - GetAltitude();
+}

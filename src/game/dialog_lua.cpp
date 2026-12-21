@@ -9,11 +9,26 @@ struct EDialogBubble {
     void SetSelection(int index);
     void Exit(int choice);
 
-    char pad0[0x2cc];
+    char pad0[0x230];
+    TArray<const char *> m_choices; // 0x230
+    char pad23c[0x268 - 0x23c];
+    int m_selection;                // 0x268, zero based
+    char pad26c[0x2cc - 0x26c];
     int m_font;                     // 0x2cc
     Vector2 m_textScale;            // 0x2d0
     Vector2 m_choiceScale;          // 0x2d8
 };
+
+// the scripts count choices from 1
+void EDialogBubble::SetSelection(int index) // 0x005d9340
+{
+    int count = m_choices.m_count;
+    if (index > count)
+        return;
+    if (--index < 0)
+        index = 0;
+    m_selection = index;
+}
 
 inline void SetDialogFontScale(Vector2 text, Vector2 choices)
 {
@@ -62,13 +77,22 @@ struct EBunkhouseUI {
     virtual void Vf10();
     virtual void Deactivate();      // 0x14
     bool IsAnimating();
-    void AnimComplete(int done);
+    void AnimComplete(bool done);
     const char *GetBunkDisplayName(int index);
 
     char pad4[0x230 - 4];
     unsigned char m_showKeyboard;   // 0x230
-    char pad231[0x649 - 0x231];
+    bool m_animDone;                // 0x231
+    char pad232[0x61c - 0x232];
+    int m_targetBunk;               // 0x61c, provisional
+    char pad620[0x63c - 0x620];
+    float m_animTime;               // 0x63c
+    char pad640[0x644 - 0x640];
+    int m_currentBunk;              // 0x644, provisional
+    char pad648[0x649 - 0x648];
     unsigned char m_pauseControls;  // 0x649
+    char pad64a[0x658 - 0x64a];
+    float m_animProgress;           // 0x658
 };
 
 struct EMainMenu {
@@ -177,7 +201,11 @@ struct EText3D {
 // text shown on the HUD, partial view
 struct EHUDText {
     unsigned int m_dataId;          // 0x00
-    char pad4[0x150 - 4];
+    char pad4[0x114 - 4];
+    float m_fade;                   // 0x114
+    char pad118[0x148 - 0x118];
+    int m_removed;                  // 0x148
+    char pad14c[0x150 - 0x14c];
     unsigned int m_priority;        // 0x150
     char pad154[0x15c - 0x154];
     bool m_fadeOnHUD;               // 0x15c
@@ -200,6 +228,25 @@ struct EText3DManager {
 
 template EHUDText *EDataArray<EHUDText>::ElementGet(unsigned int id);    // 0x0055ab90
 template EText3D *EDataArray<EText3D>::ElementGet(unsigned int id);      // 0x0055b060
+
+void EText3DManager::Remove(void *text) // 0x00559fa0
+{
+    if ((int)(size_t)text == -1)
+        return;
+    EHUDText *t = m_hudTexts->ElementTryToGet(m_hudTextIds[(int)(size_t)text]);
+    if (!t)
+        return;
+    t->m_removed = 1;
+    t->m_fade = 0.0f;
+}
+
+void EText3DManager::Remove3(void *text) // 0x0055a340
+{
+    EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
+    if (!t)
+        return;
+    m_texts->ElementDelete(t);
+}
 
 EText3D *EText3DManager::Find(void *text) // 0x0055a210
 {
@@ -1047,6 +1094,14 @@ LUA_FUNCTION(JournalRemoveGameMenuItem)
             list->Remove();
     }
     return 0;
+}
+
+void EBunkhouseUI::AnimComplete(bool done) // 0x00544ff0
+{
+    if (done && m_animProgress >= 1.0)
+        m_animTime = 0.0f;
+    m_animDone = done;
+    m_currentBunk = m_targetBunk;
 }
 
 LUA_FUNCTION(BunkhouseUIAnimComplete)

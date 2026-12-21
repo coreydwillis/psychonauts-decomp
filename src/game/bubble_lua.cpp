@@ -7,6 +7,7 @@
 class EBallTrailEntity {
 public:
     void SetTexture(void *tex);
+    void SetOwner(class EBubbleEntity *owner);   // 0x005e8920, provisional name
     static EBallTrailEntity *Cast(EEntity *e) { return (EBallTrailEntity *)e; }
 
     static EClassInfo s_class;
@@ -20,7 +21,9 @@ public:
     void SetTrail(EBallTrailEntity *trail);
     float GetAverageSpeed() { return m_averageSpeed; }
 
-    char pad0[0x150];
+    char pad0[0x128];
+    EBallTrailEntity *m_trail;      // 0x128
+    char pad12c[0x150 - 0x12c];
     float m_averageSpeed;           // 0x150
     char pad154[0x1d0 - 0x154];
 
@@ -38,6 +41,13 @@ static const float CONST_50 = 50.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
 EClassInfo EBubbleEntity::s_class("EntityType_ThoughtBubble", 5, &EBubbleEntity::Create, &g_meshEntityClass);
+
+void EBubbleEntity::SetTrail(EBallTrailEntity *trail) // 0x006095f0
+{
+    m_trail = trail;
+    if (m_trail)
+        m_trail->SetOwner(this);
+}
 
 LUA_FUNCTION(BubbleSetSquish)
 {
