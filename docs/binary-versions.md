@@ -13,6 +13,19 @@ reference before attempting version comparison.
 | Linux reference retained in prior inventory | SHA-256 `ec674eed6dac7045b4877dd22f36aa9088e43e58d81268c3a423273f1502d445`; 8,336,969 bytes | Historical ELF32 inventory, not rehashed this session; not the native reconstruction target |
 | 2005 retail PC | Unknown | Unacquired; no coverage claims |
 
+## Store and Platform Matrix (#41)
+
+Tracking all six store and platform builds for cross-platform hooks (`docs/multiplayer-hooks.md`), script archives, and save compatibility:
+
+| Platform | Store | Format / Arch | Size & SHA-256 | Symbols | Store Integration | Script Archives (`.ppf` / `.pkg` / `.lub`) | Save Compatibility |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Windows | Steam | PE32 / i386 | 4,150,272 B; `cec69da1...77a7e3` | No PDB (RSDS path only) | `steam_api.dll` | Reference baseline (100% round-trip matched) | Reference format |
+| Windows | GOG | PE32 / i386 | Byte-identical to Steam Windows (`4,150,272` B; `cec69da1...77a7e3`) | No PDB (RSDS path only) | Ships `steam_api.dll` (118,368 B) + GOG Galaxy metadata | 50 `.ppf`, 1 `.pkg` (`Psychonautsdata2.pkg`, 151,566,336 B), 98 `.lub`; full round-trip diff vs Steam pending | Same Windows executable |
+| Linux | Steam | ELF32 / i386 | Historical: 8,336,969 B (`ec674eed...02d445`); pending rehash | Pending verification (#4) | Pending verification | Pending comparison against Windows reference | Pending verification |
+| Linux | GOG | ELF32 / i386 | Pending acquisition/hash | Pending verification | Pending verification | Pending comparison against Windows reference | Pending verification |
+| macOS | Steam | Mach-O / x86_64 or i386 | Pending acquisition/hash | Pending verification | Pending verification | Pending comparison; note legacy macOS build will lose OS support on macOS 28 | Pending verification |
+| macOS | GOG | Mach-O / x86_64 or i386 | Pending acquisition/hash | Pending verification | Pending verification | Pending comparison; note legacy macOS build will lose OS support on macOS 28 | Pending verification |
+
 The Windows location is recorded in ignored `.local/reference.json`. It remains
 in the owned Steam installation, read-only to this workflow. No binary is copied
 into tracked files. `tools/native_index.py` verifies both Windows hashes before
