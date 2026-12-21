@@ -1,0 +1,40 @@
+// EPhysics transform setters; names follow script callers and stay provisional.
+#include "engine.h"
+
+void EPhysics::SetPosition(const Vector3 &pos, bool teleport) // 0x0046f520
+{
+    EMatrix m = GetLocalMatrix();
+    m.m[3][0] = pos.x;
+    m.m[3][1] = pos.y;
+    m.m[3][2] = pos.z;
+    ApplyTransform(m, (teleport ? 8 : 4) | 1, 0);
+}
+
+void EPhysics::SetLocalRotation(const EMatrix &rot, bool teleport) // 0x0046f5c0
+{
+    EMatrix m = GetLocalMatrix();
+    m.SetRotationPart(rot);
+    ApplyTransform(m, (teleport ? 8 : 4) | 2, 0);
+}
+
+// 0x00583850. Group 0 is always included in the mask.
+void EPhysics::SetNavGroup(unsigned int group)
+{
+    m_navMaskBase = (1 << group) | 1;
+    m_navMask = m_navMaskBase;
+    m_navGroup = group;
+}
+
+// 0x0046f120. With a parent frame, the world matrix is first brought into it.
+void EPhysics::SetMatrix(const EMatrix &m, int flags)
+{
+    if (m_localMatrix) {
+        EMatrix inverse;
+        EMatrix *parentInverse = m_localMatrix->GetInverse(&inverse);
+        EMatrix local = *parentInverse * m;
+        ApplyTransform(local, flags, 0);
+        return;
+    } else {
+        ApplyTransform(m, flags, 0);
+    }
+}

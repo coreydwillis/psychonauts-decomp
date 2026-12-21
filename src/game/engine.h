@@ -190,6 +190,8 @@ struct ENGINE_ALIGN(16) EMatrix {
     }
     Vector3 TransformVector(const Vector3 &v) const;   // rotation only, no translation
     Vector3 &GetTranslation() { return *(Vector3 *)m[3]; }
+    void SetRotationPart(const EMatrix &rot); // 0x0046ddb0
+    EMatrix *GetInverse(EMatrix *out) const; // 0x0046f860
     EMatrix operator*(const EMatrix &b) const;
 
     float m[4][4];
@@ -473,8 +475,9 @@ public:
     void MoveToPosition(const Vector3 &pos, bool teleport);
     void SetAbsPosition(const Vector3 &pos, bool collide);
     void SetRotation(const EMatrix &rot, int flags);
-    void SetLocalRotation(const EMatrix &rot, int flags);
+    void SetLocalRotation(const EMatrix &rot, bool teleport);
     void SetMatrix(const EMatrix &m, int flags);
+    void ApplyTransform(const EMatrix &m, unsigned int flags, int unknown); // 0x0046eb20
     Vector3 MoveBy(const Vector3 &delta)
     {
         Vector3 pos = GetLocalMatrix().GetTranslation();
@@ -490,12 +493,17 @@ public:
     Vector3 m_velocity;                 // 0x68
     Vector3 m_animVelocity;             // 0x74
     Vector3 m_splineDelta;              // 0x80
-    char pad8c[0x94 - 0x8c];
+    unsigned int m_8cLow : 24;
+    unsigned int m_navMask : 8;         // 0x8f
+    unsigned int m_90Low : 24;
+    unsigned int m_navMaskBase : 8;     // 0x93
     EBitSet m_flags;                // 0x94
     char pad98[0x9c - 0x98];
     ESurfaceInfo m_surface;         // 0x9c
     int m_a0;                           // 0xa0
-    char pada4[0xa8 - 0xa4];
+    unsigned int m_a4Low : 5;
+    unsigned int m_navGroup : 3;        // 0xa4 bits 5-7
+    unsigned int m_a4High : 24;
     EEntity *m_touching[4];         // 0xa8
 
     EMatrix *m_localMatrix;             // 0xb8
@@ -708,7 +716,7 @@ public:
     void GetTableArray(EScriptObject *so, const char *name, TArray<EScriptObject *> *out);
     void CreateTimer(EScriptObject *so, float secs, unsigned short id, int repeat, const char *name);
     bool KillTimer(EScriptObject *so, unsigned short id, const char *name);
-    struct ETimer *FindTimer(EScriptObject *so, unsigned short id, const char *name, int flags);
+    struct ETimer *FindTimer(EScriptObject *so, unsigned short id, const char *name, int *outIndex);
     void SendMessage(const char *msg, const char *data, EScriptObject *to, EScriptObject *from, int delay);
     bool PushPath(const char *path, bool create); // 0x005d1520
     bool SetValue(EScriptObject *so, const char *path, EScriptObject *value);
@@ -738,7 +746,9 @@ public:
     char pad0[8];
     lua_State *m_L;         // 0x08
     lua_State *GetState() { return m_L; }
-    char pad0c[0x138 - 0x0c];
+    char pad0c[0x12c - 0x0c];
+    struct ETimerQueue *m_timerQueue; // 0x12c
+    char pad130[0x138 - 0x130];
     struct EScriptThread *m_threads[64]; // 0x138
     unsigned int m_threadUsed[2];      // 0x238
 
