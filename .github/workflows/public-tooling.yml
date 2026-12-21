@@ -66,11 +66,25 @@ jobs:
           else
             python -B contribute/tools/run_tooling_tests.py --report build/public-tooling.json
           fi
-      - name: Compile and run native C/C++ synthetic harness
+      - name: Build and test portable C/C++ engine subset (CMake + CTest)
         run: |
-          mkdir -p build/native-synthetic
-          for f in src/lua/*.c; do
-            gcc -O2 -Isrc/lua -c "$f" -o "build/native-synthetic/$(basename "$f" .c).o"
-          done
-          g++ -O2 -Isrc/game -Isrc/lua tests/native_synthetic_harness.cpp src/game/vector3.cpp src/game/file_manager.cpp src/game/file_memory.cpp src/game/resource_array.cpp src/game/resource_cache.cpp src/game/resource_node.cpp src/game/buffered_file.cpp src/game/resource_stream.cpp src/game/script_state.cpp build/native-synthetic/*.o -lm -o build/native-synthetic/harness
-          ./build/native-synthetic/harness
+          cmake -S . -B build/native-synthetic -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/native-synthetic --parallel
+          ctest --test-dir build/native-synthetic --output-on-failure
+
+  portable-64bit:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Configure, build and test portable 64-bit engine subset
+        run: |
+          cmake -S . -B build/native-64bit -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/native-64bit --config Release --parallel
+          ctest --test-dir build/native-64bit -C Release --output-on-failure

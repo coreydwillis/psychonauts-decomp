@@ -7,6 +7,9 @@
 extern "C" {
 #ifdef _MSC_VER
 #include <malloc.h>
+#ifndef _M_IX86
+#include <math.h>
+#endif
 #else
 #include <stdlib.h>
 #endif
@@ -20,13 +23,15 @@ class EEntity;
 
 inline float Sqrt(float x)
 {
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && defined(_M_IX86)
     __asm {
         fld x
         fsqrt
         fstp x
     }
     return x;
+#elif defined(_MSC_VER)
+    return sqrtf(x);
 #else
     return __builtin_sqrtf(x);
 #endif

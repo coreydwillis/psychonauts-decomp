@@ -2,8 +2,10 @@
 // without requiring the original game executable or assets (Issue #28).
 //
 // Compiles and links directly against:
-//   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
+//   - src/game/vector3.cpp (6 matched out-of-line Vector3 & EMatrix functions)
+//   - src/game/color.cpp (matched Color::operator/=)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game/diagnostic.cpp (matched NativeDiagnostic, DiagnosticSink, DiagnosticStream)
 //   - src/game/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
 //   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
 //   - src/game/resource_array.cpp (matched SwapResourceArrays)
@@ -116,6 +118,23 @@ static void test_vector3_reconstructed()
     CHECK(nearf(Min(3.0f, -2.0f), -2.0f));
     CHECK(nearf(Max(3.0f, -2.0f), 3.0f));
     CHECK(IsNear(1.0f, 1.0f + 1e-6f, 1e-5f));
+
+    // EMatrix::TransformVector (src/game/vector3.cpp) ignores translation row m[3]
+    EMatrix mat;
+    memset(&mat, 0, sizeof(mat));
+    mat.m[0][0] = 0.0f;  mat.m[0][1] = 1.0f;  mat.m[0][2] = 0.0f;
+    mat.m[1][0] = -1.0f; mat.m[1][1] = 0.0f;  mat.m[1][2] = 0.0f;
+    mat.m[2][0] = 0.0f;  mat.m[2][1] = 0.0f;  mat.m[2][2] = 2.0f;
+    mat.m[3][0] = 99.0f; mat.m[3][1] = 88.0f; mat.m[3][2] = 77.0f; // translation ignored
+    Vector3 tv = mat.TransformVector(Vector3(3.0f, 4.0f, 5.0f));
+    CHECK(nearf(tv.x, -4.0f) && nearf(tv.y, 3.0f) && nearf(tv.z, 10.0f));
+
+    // Color::operator/= (src/game/color.cpp)
+    Color c(2.0f, -4.0f, 6.0f, 0.0f);
+    Color &refColor = (c /= -2.0f);
+    CHECK(&refColor == &c);
+    CHECK(nearf(c.r, -1.0f) && nearf(c.g, 2.0f) && nearf(c.b, -3.0f) && nearf(c.a, 0.0f));
+    CHECK(signbit(c.a) != 0); // 0.0f * (1.0f / -2.0f) preserves -0.0f
 }
 
 static int synthetic_add_cb(lua_State *L)
@@ -513,7 +532,7 @@ public:
     }
     unsigned int Seek(int offset, int origin)
     {
-        int next = (origin == 0) ? offset : (int)m_pos + offset;
+        int next = (origin == 0) ? offset : (origin == 2 ? (int)m_len + offset : (int)m_pos + offset);
         if (next < 0)
             next = 0;
         m_pos = (unsigned int)next;
@@ -945,6 +964,47 @@ static void test_file_manager_reconstructed()
     CHECK(g_last_resolve_mode == 1);
 }
 
+static void test_diagnostic_reconstructed()
+{
+    // Wire g_diagnosticFileFactory -> EFileManager -> OpenNativeFile -> SyntheticMemFile
+    EFileManager mgr;
+    memset(&mgr, 0, sizeof(mgr));
+    new (&mgr) EFileManager();
+    mgr.m_entryCount = 1;
+    g_diagnosticFileFactory = &mgr;
+
+    SyntheticMemFile logFile("diag.log", NULL, 0);
+    g_resolve_first_out = NULL;
+    g_resolve_second_out = NULL;
+    g_resolve_return = "diag.log";
+    g_native_open_result = &logFile;
+
+    DiagnosticSink sink;
+    memset(&sink, 0, sizeof(sink));
+    sink.m_stream.m_enabled = 0;
+    sink.m_stream.m_name = "diag.log";
+    g_diagnosticSink = &sink;
+
+    // Disabled stream writes nothing
+    NativeDiagnostic("ignored %d", 1);
+    CHECK(logFile.m_len == 0u);
+
+    // Enabled stream formats via VPrintf and appends message + newline through EFileManager::Open
+    sink.m_stream.m_enabled = 1;
+    NativeDiagnostic("level=%s id=%d", "CA", 42);
+    CHECK(logFile.m_closed == true);
+    CHECK(logFile.m_len == 15u);
+    CHECK(memcmp(logFile.m_data, "level=CA id=42\n", 15) == 0);
+    CHECK(g_last_native_open_opts == 0x800u);
+
+    // Empty string is ignored even when enabled
+    sink.Write("");
+    CHECK(logFile.m_len == 15u);
+
+    g_diagnosticSink = NULL;
+    g_diagnosticFileFactory = NULL;
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -956,6 +1016,7 @@ int main()
     test_buffered_file_reconstructed();
     test_resource_stream_reconstructed();
     test_file_manager_reconstructed();
+    test_diagnostic_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);
