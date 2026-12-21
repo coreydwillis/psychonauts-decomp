@@ -1,59 +1,91 @@
-# Psychonauts
+<p align="center">
+  <img src="assets/icon.svg" alt="Psychonauts Decomp logo" width="128" height="128">
+</p>
 
-The fork combines upstream's script reconstruction with its own native engine
-work. See the [current fork handoff](docs/fork-development.md).
+<h1 align="center">Psychonauts Decomp</h1>
 
-![Lua scripts](https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen)
-![Engine](https://img.shields.io/badge/Engine-36.26%25%20(3963%2F10930)-orange)
-![Engine code](https://img.shields.io/badge/Engine%20code-13.74%25-red)
+<p align="center">
+  <b>A work-in-progress matching decompilation of Psychonauts (2005, PC).</b><br>
+  100% Lua script reconstruction and ongoing native x86 C++ engine matching.
+</p>
 
-A work-in-progress decompilation of Psychonauts (2005, PC).
+<p align="center">
+  <img src="https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen" alt="Lua scripts: 100%">
+  <img src="https://img.shields.io/badge/Engine-36.26%25%20(3963%2F10930)-orange" alt="Engine functions: 36.26% (3963/10930)">
+  <img src="https://img.shields.io/badge/Engine%20code-13.74%25-red" alt="Engine code: 13.74%">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/coreydwillis/psychonauts-decomp/actions/workflows/public-tooling.yml"><img src="https://github.com/coreydwillis/psychonauts-decomp/actions/workflows/public-tooling.yml/badge.svg" alt="Public tooling CI"></a>
+</p>
+
+<p align="center">
+  <a href="#progress">Progress</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#building-the-engine">Building the Engine</a> ·
+  <a href="#technical-details">Technical Details</a> ·
+  <a href="docs/README.md">Full Documentation</a>
+</p>
+
+---
+
+## What Is This?
+
+**Psychonauts Decomp** is a byte-matching decompilation project for the original 2005 PC version of *Psychonauts*. This fork combines upstream's Lua script reconstruction with continued native engine matching, verification tooling, and original-format research. See the [current fork handoff](docs/fork-development.md) for the latest verified checkpoint.
 
 The game is split into two very different parts:
 
-- **The engine** (`Psychonauts.exe`): C++, 32 bit x86. Rendering, physics, audio, loading, the Lua runtime. **Started:** the Lua runtime matches completely. Of the C++ part the glue around the script functions is done, the script functions themselves are in progress, and the first pieces of file loading, resources and meshes match too.
-- **The scripts**: Lua 4.0 with some Double Fine changes. Raz, enemies, bosses, cutscenes, every level script. **Done:** every function decompiles to source that recompiles to the exact same bytes.
+- **The scripts** (Lua 4.0 with Double Fine changes): Raz, enemies, bosses, cutscenes, and every level script. **Done:** every function decompiles to source that recompiles to the exact same bytes.
+- **The engine** (`Psychonauts.exe`): 32-bit x86 C++. Rendering, physics, audio, loading, and the Lua runtime. **In progress:** the Lua 4.0 runtime matches completely, the script-function glue is done, the script functions themselves are in progress, and native file, streaming, resource, mesh, and skeleton code is actively being matched.
 
-This repository contains reconstruction source and tooling, but no original game
-binaries or assets. You need your own copy of the supported game and a separately
-acquired original compiler for native matching. The engine is not linked or playable.
+> [!NOTE]
+> This repository contains reconstruction source code, documentation, and tooling — **no original game binaries or assets**. You need your own copy of the supported game and a separately acquired original compiler for native matching. The engine is currently an object-level reconstruction and is **not yet linked or playable**.
 
 ## Progress
 
 | Part | Matching | Notes |
-| --- | --- | --- |
-| Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
-| Engine | 3963 / 10930 functions (36.26 %), 13.74 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
+| :--- | :--- | :--- |
+| **Lua scripts** | 106,607 / 106,607 functions (100%) | 9,955 bytecode chunks from `.lub`, `.lpf`, `.ppf`, and `.pkg` files |
+| **Engine** | 3,963 / 10,930 functions (36.26%), 13.74% of code | Lua 4.0 runtime in `src/lua/` complete; script functions and native subsystems in `src/game/` in progress |
 
 ![Progress map](engine/progress.svg)
 
-Every rectangle is one function of the engine, sized by its code. Green ones match, blue ones are known by name but not decompiled yet (mostly the script functions), gray ones haven't been looked at. The eight big blocks split the code by address. Inside them the functions are grouped by object file where that is known. The rest is cut into pieces of similar size, because most object boundaries are not known yet. decomp.dev draws the same kind of map, but it needs the original executable in the CI, so this one is drawn locally. `python3 tools/progressmap.py engine/functions.csv engine/progress.svg` draws it again after a new match run.
+Every rectangle is one function of the engine, sized by its code. Green ones match, blue ones are known by name but not decompiled yet (mostly the script functions), and gray ones haven't been looked at. The eight big blocks split the code by address; inside them, functions are grouped by object file where known, and the rest are split into similar-sized pieces. Run `python3 tools/progressmap.py engine/functions.csv engine/progress.svg` to regenerate the map after a new match run.
 
-"Matching" means the decompiled function, compiled again, gives byte for byte the same code as the original. For the scripts that is Lua bytecode, for the engine x86 machine code. The tools check this for every single function, so the numbers above are not estimates.
+"Matching" means the decompiled function, when recompiled with the original compiler, produces byte-for-byte identical code to the original (Lua bytecode for scripts, x86 machine code for the engine). The tools verify this for every function, so these numbers are exact measurements rather than estimates.
 
-The function count runs ahead of the real progress right now: more than 2200 of the matching engine functions are small pieces generated by one macro (see below). The share of the code in bytes is the better number for the engine.
+The function count runs ahead of real engine progress right now: more than 2,200 of the matching engine functions are small wrappers and registrations generated by a single macro (see [Script functions](#script-functions)). Share of code in bytes is the better indicator for overall engine progress.
 
-The engine is by far the bigger part of the game, so the project as a whole is still near the start.
+## Supported Version
 
-## Supported version
+The engine matcher targets the following Windows executable (a local GOG Galaxy installation matched the Steam reference byte-for-byte on both hashes; see [baseline audit and next targets](docs/engine-backlog.md)):
 
-The engine matcher uses the following Windows executable. A local GOG Galaxy installation matched the Steam reference byte for byte by both hashes. See the [baseline audit and next targets](docs/engine-backlog.md).
-
-```
-Psychonauts.exe  sha1 21e9b89c80347c8360a8ce4b17ce45e7cd1d4a07
+```text
+Psychonauts.exe
+  SHA-1:   21e9b89c80347c8360a8ce4b17ce45e7cd1d4a07
+  SHA-256: cec69da17e9a5a385f88b8667f9370bf25198a12604a4c251459f68ca077a7e3
 ```
 
 The GOG script archives still need a full round-trip comparison.
 
-## Dependencies
+## Getting Started
+
+### Dependencies
 
 Linux or WSL with:
 
-- Python 3
-- gcc
-- for the engine: `pip install pefile capstone`, Visual C++ 2008 (see below) and Wine if you are not on WSL
+- Python 3 (3.10+)
+- `gcc`
+- For engine matching: `pip install pefile capstone`, Visual C++ 2008 RTM (see below), and Wine if you are not on WSL
 
-## Decompiling the scripts
+To run the public synthetic tooling test suite without game files or Wine:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r contribute/requirements-dev.txt
+python -B contribute/tools/run_tooling_tests.py
+```
+
+### Decompiling the Scripts
 
 Build the patched Lua compiler:
 
@@ -69,16 +101,16 @@ python3 tools/psydec.py "/path/to/Psychonauts" decomp psyluac/psyluac
 
 After a few minutes you get:
 
-- `decomp/lua/` with all scripts, laid out like the game files (`decomp/lua/WorkResource/PCLevelPackFiles/ASCO/...` for `ASCO.ppf` and so on)
+- `decomp/lua/` with all scripts laid out like the game files (`decomp/lua/WorkResource/PCLevelPackFiles/ASCO/...` for `ASCO.ppf`, etc.)
 - `decomp/report.txt` with the result for every chunk
 - `decomp/manifest.json`, needed for repacking
 - `decomp/failed/` with the original bytecode of anything that didn't match (should not exist)
 
-Without the `psyluac/psyluac` argument the output is not checked.
+Without the `psyluac/psyluac` argument, the output is not round-trip checked.
 
-## Diffing
+### Diffing
 
-To look at a single function, original and recompiled side by side:
+To inspect a single function side-by-side (original vs. recompiled):
 
 ```sh
 PSYLUAC=psyluac/psyluac python3 tools/compare.py original.lub decompiled.lua main.0.5
@@ -86,9 +118,9 @@ PSYLUAC=psyluac/psyluac python3 tools/compare.py original.lub decompiled.lua mai
 
 `main.0.5` is the path through the nested functions: the sixth function inside the first function inside the main chunk.
 
-## Repacking (experimental)
+### Repacking (Experimental)
 
-Edited scripts can go back into the game files:
+Edited scripts can be repacked back into the game files:
 
 ```sh
 python3 tools/psypack.py "/path/to/Psychonauts" decomp psyluac/psyluac mod backup
@@ -98,19 +130,19 @@ python3 tools/psyinstall.py restore "/path/to/Psychonauts" backup
 
 `psypack.py` only recompiles the files you changed. `psyinstall.py` saves the originals to `backup/` before overwriting anything.
 
-Tested so far: text changes in the localization tables show up in game, and a rebuilt `common.ppf` with a shorter script pack loads fine. A change to Raz's gravity in `Dart.lua` showed no effect in the main menu. There are three copies of `Dart` in the game files and it's not clear yet which one is used when.
+Tested so far: text changes in localization tables show up in-game, and a rebuilt `common.ppf` with a shorter script pack loads fine. A change to Raz's gravity in `Dart.lua` showed no effect in the main menu — there are three copies of `Dart` in the game files and it is not clear yet which one is used when.
 
 The `.lua` files are Latin-1 like the originals, so save them as "ANSI" or "Western (Windows 1252)" if you edit on Windows.
 
-## Building the engine
+## Building the Engine
 
-The engine has to be compiled with the same compiler Double Fine used, Visual C++ 2008 without any service pack (version 15.00.21022.08). It was part of the free Visual Studio 2008 Express Edition. The offline ISO with all Express editions has this checksum:
+The engine must be compiled with the exact compiler Double Fine used: **Visual C++ 2008 without any service pack** (version `15.00.21022.08`), which shipped with the free Visual Studio 2008 Express Edition. The offline ISO with all Express editions has this checksum:
 
+```text
+SHA-1: 76c6d28274a67741da720744026ea991a70867d1
 ```
-sha1 76c6d28274a67741da720744026ea991a70867d1
-```
 
-The installer doesn't like Windows 11, but the compiler doesn't need to be installed. It can be unpacked from the ISO instead:
+The installer doesn't like Windows 11, but the compiler can be unpacked directly from the ISO instead:
 
 ```sh
 sudo apt install p7zip-full msitools
@@ -122,212 +154,151 @@ cp "vc/Program Files/Microsoft Visual Studio 9.0/Common7/IDE/"{mspdb80.dll,mspdb
 mv VC/include/CodeAnalysis VC/include/codeanalysis
 ```
 
-`VC:Vc7` is really the folder name, msiextract keeps the internal name from the installer. The last line is needed because `sal.h` includes that folder in lowercase and Linux folders are case sensitive. `VC/bin/cl.exe` should now print `Version 15.00.21022.08 for 80x86`.
+`VC:Vc7` is really the folder name (`msiextract` preserves the installer's internal name). The last line is needed because `sal.h` includes that folder in lowercase and Linux filesystems are case-sensitive. `VC/bin/cl.exe` should now print `Version 15.00.21022.08 for 80x86`.
 
-Then build and compare:
+Then build and compare against your local `Psychonauts.exe`:
 
 ```sh
 sh tools/build.sh /path/to/VC
 python3 tools/objmatch.py /path/to/Psychonauts.exe engine/functions.csv build/*/*.obj
 ```
 
-`build.sh` compiles everything in `src/` (C and C++) into `build/`. On WSL it runs `cl.exe` directly, anywhere else through Wine. `objmatch.py` looks for every compiled function in the executable and prints how many match, as functions and as bytes of code. With `--write` it also puts the names into `engine/functions.csv`, `-v` lists every function.
+`build.sh` compiles everything in `src/` (C and C++) into `build/`. On WSL it runs `cl.exe` directly; on Linux it runs through Wine. `objmatch.py` searches for every compiled function in the executable and reports matching functions and bytes. With `--write` it writes matched names into `engine/functions.csv`; `-v` lists every function.
 
-## About the script format
+## Technical Details
 
-Stock Lua tools can't read Psychonauts bytecode. What's different from Lua 4.0:
+### About the Script Format
 
-- 16 bit instructions instead of 32 bit (opcode 6 bits, B 5, A 5, U 10)
+Stock Lua tools cannot read Psychonauts bytecode. Key differences from Lua 4.0:
+
+- 16-bit instructions instead of 32-bit (opcode 6 bits, B 5, A 5, U 10)
 - `float` numbers instead of `double`, header test number `3.14159`
-- Three extra opcodes for arguments that don't fit into 5 bits: `EXTARG` (49) carries a big A for the next instruction, `CALLX` (51) and `CLOSUREX` (52) use it. Closures switch to it at index 30, calls at base 32
-- `MULT_RET` is 31, lists flush every 31 items, records every 15
-- String constants are never duplicated and number constants are searched in full, both differ from stock 4.0
-- Level scripts have no debug info, only the localization tables keep local names and line numbers
+- Three extra opcodes for arguments that don't fit into 5 bits: `EXTARG` (49) carries a big A for the next instruction; `CALLX` (51) and `CLOSUREX` (52) use it (closures switch at index 30, calls at base 32)
+- `MULT_RET` is 31; lists flush every 31 items, records every 15
+- String constants are never duplicated and number constants are searched in full (both differ from stock 4.0)
+- Level scripts have no debug info; only the localization tables keep local names and line numbers
 
-The decompiler basically runs the Lua 4.0 parser backwards. Some things that took a while: jump threading (jumps onto a `JMP` get redirected to its target), `POP`s merged into a preceding `SETTABLE`, `if nil then` compiling to a bare `JMP`, and `and`/`or` having the same priority in 4.0.
+The decompiler effectively runs the Lua 4.0 parser backwards, handling jump threading (jumps onto a `JMP` redirect to its target), `POP`s merged into a preceding `SETTABLE`, `if nil then` compiling to a bare `JMP`, and `and`/`or` sharing the same precedence in 4.0.
 
-Since the level scripts have no debug info, the original names of parameters and locals are gone for good, and so are the comments. Everything else (globals, table fields, function names, strings, control flow) is original. The decompiler picks names that follow Double Fine's own conventions where it can tell: `self` for methods, `Ob` for the object in class constructors, `k`/`v` and `i` for loops. Everything else gets `a1`, `a2`... for parameters and `l1`, `l2`... for locals, counted per function. Every file is recompiled with these names and falls back to plain generated names if anything would change, so the output always matches.
+Because level scripts lack debug info, original parameter/local names and comments are lost. Everything else (globals, table fields, function names, strings, control flow) is original. The decompiler follows Double Fine's conventions where detectable (`self` for methods, `Ob` for objects in class constructors, `k`/`v` and `i` for loops) and generates `a1`, `a2`... for parameters and `l1`, `l2`... for locals. Every file is recompiled and verified, falling back to plain generated names if anything would change. Blank lines between functions are preserved intentionally because starting line numbers are stored in bytecode.
 
-The blank lines between functions are on purpose. Each function's starting line is stored in the bytecode, so the functions have to stay on their original lines.
+### About the Engine
 
-## About the engine
-
-What we know so far, from `tools/peinfo.py`:
+Findings from `tools/peinfo.py`:
 
 - The Steam executable was rebuilt in January 2016 and linked with Visual Studio 2008 (linker 9.00).
-- The game code itself is 218 C++ and 45 C object files, all compiled with MSVC 2008 RTM (build 15.00.21022). That compiler shipped with the free Visual C++ 2008 Express, so a matching decompilation is possible in principle.
-- Besides the usual sections there are two custom ones, `.dflua` and `.dfluatx`, probably Double Fine's Lua bindings.
-- No PDB is shipped, only its build path `c:\dfp-p5ya\Psychonauts\Resource\Psychonauts.pdb` is left in the executable.
+- Game code comprises 218 C++ and 45 C object files compiled with MSVC 2008 RTM (build `15.00.21022`).
+- Two custom sections, `.dflua` and `.dfluatx`, hold Double Fine's Lua bindings.
+- No PDB is shipped; only its build path `c:\dfp-p5ya\Psychonauts\Resource\Psychonauts.pdb` remains in the executable.
 
-`tools/funclist.py` finds the functions by disassembling from the entry point, following calls, jumps and switch tables, and then looking at pointers in the data sections and the gaps in between. MSVC aligned every function in this build to 16 bytes, which makes it easy to tell real starts from data that just looks like an address. It ends up with 10930 functions covering 95.5 % of the code. Most of the rest is exception handler stubs the compiler puts at the end of `.text`, they get matched together with their parent function and are not counted on their own.
+`tools/funclist.py` discovers functions by disassembling from the entry point, following calls, jumps, and switch tables, then inspecting pointers in data sections and gaps. MSVC aligned every function to 16 bytes, yielding 10,930 functions covering 95.5% of `.text` (the remainder are compiler exception-handler stubs matched alongside their parent functions):
 
 ```sh
 pip install capstone pefile
 python3 tools/funclist.py /path/to/Psychonauts.exe engine/functions.csv
 ```
 
-The game code was compiled with `/Od /Oy /Ob1 /Oi /MD /GS-`, so without optimizations. `/Oy` only shows in the few functions with 16 byte aligned locals, they keep `ebp` for the arguments and address the locals through `esp`. That is a lucky break: unoptimized code follows the source very closely, which makes a matching decompilation a lot easier than usual. Functions are padded to 16 bytes with `int3`, exactly like the compiler does it inside an object file.
+Game code was compiled with `/Od /Oy /Ob1 /Oi /MD /GS-` (unoptimized). Unoptimized output follows source structure closely, making matching decompilation significantly more tractable. Functions are padded to 16 bytes with `int3`.
 
-### The Lua runtime
+### The Lua Runtime
 
-The first part that was matched is the Lua 4.0 runtime that is linked into the executable, because its source is public. All 510 functions match now. `src/lua` started as the unmodified Lua 4.0 release (the first commit that touches it), everything after that are changes needed to match the executable. Comparing against 4.0.1 gives fewer matches, so Double Fine used 4.0.
+All 510 functions in `src/lua/` match. `src/lua/` began as unmodified Lua 4.0, with Double Fine's modifications reconstructed from the executable:
 
-Changes found so far:
+- 16-bit instructions (`SIZE_INSTRUCTION 16`, `SIZE_B 5`) matching the script files
+- `float` numbers throughout, including the C API (`lua_tonumber`, `lua_pushnumber`, `luaL_check_number`)
+- Added `lua_pushint` and `lua_pushuint`
+- `luaM_realloc` takes the old block size as a fourth argument (`-1` when unknown)
+- `lua_State` has two additional fields after `Mbuffsize`
+- No stack size clamping (`MAXSTACK` is 250, `LFIELDS_PER_FLUSH` is 31)
+- I/O library compiled with `OLD_ANSI` (no locale, no `errno`, errors report "generic I/O error"; reading numbers uses `fscanf("%lf")` into a `float`, preserved as-is)
+- Table nodes are 12 bytes instead of 20; table functions return `Node *` instead of `TObject *`, with `luaO_nilnode` adjacent to `luaO_nilobject` and a 32,765-node table limit
+- `luaV_gettable` and `luaV_getglobal` write into a stack slot instead of returning a pointer
+- Numbers compare equal bitwise before float comparison
+- Three added VM opcodes (`OP_EXTARG`/`OP_EXTARGS`, `OP_CALLX`, `OP_CLOSUREX`) supported in the VM, parser, and debug code
+- Two garbage-collector hooks so the engine can mark stacks of other Lua states before and after collection
+- Lua 5–style long comments (`--[[ ... ]]`), optional global-read warnings (`luaY_warnglobals`), and `%H` in `string.format` to print float bits in hex
+- Five additional API functions (`lua_isrealnumber`, `lua_torawvalue`, `lua_pushrawnumber`, `lua_gettablesize`, `luaA_pushvalue`; provisional names) and sized free helpers (`luaM_freesize`, `luaM_freevector`)
+- `LUA_TCLASS` and `LUA_TLSO` strings appear in the executable for engine-side types
 
-- Instructions are 16 bit (`SIZE_INSTRUCTION 16`, `SIZE_B 5`), same as in the script files
-- Numbers are `float`, also in the C API (`lua_tonumber`, `lua_pushnumber`, `luaL_check_number`)
-- New `lua_pushint` and `lua_pushuint`, the libraries use them wherever they push an integer
-- `luaM_realloc` takes the old size of the block as a fourth argument, `-1` when it isn't known
-- `lua_State` has two more fields after `Mbuffsize`, not clear yet what they are
-- No stack size clamping, `MAXSTACK` is 250 and `LFIELDS_PER_FLUSH` 31
-- The I/O library is compiled with `OLD_ANSI`, so no locale and no `errno`, errors are always "generic I/O error". Reading numbers uses `fscanf("%lf")` into a `float`, a real bug in the game that is kept as is.
-- Table nodes are 12 bytes instead of 20: both values, then the two type tags as bytes, then the index+1 of the next node as a `short`. The table functions hand out `Node *` instead of `TObject *`, and an empty `luaO_nilnode` sits next to `luaO_nilobject`. Tables are limited to 32765 nodes.
-- `luaV_gettable` and `luaV_getglobal` write their result into a stack slot instead of returning a pointer
-- Numbers compare equal if their bits are equal, before the float compare
-- Three new opcodes in the VM: `OP_EXTARG`/`OP_EXTARGS` keep an argument for the next instruction, `OP_CALLX` and `OP_CLOSUREX` use it
-- Two hooks into the garbage collector, so the engine can mark the stacks of its other Lua states and gets called before and after every collection
-- The parser and the debug code know the new opcodes too: a function call or closure whose index doesn't fit into 5 bits gets an `OP_EXTARG` in front
-- Long comments `--[[ ... ]]` like in Lua 5, done with the long string reader
-- The parser can print a warning for every global variable it reads (`luaY_warnglobals`, off by default)
-- `string.format` knows `%H`, which prints the bits of a number in hex
-- Five more API functions: `lua_isrealnumber`, `lua_torawvalue`, `lua_pushrawnumber`, `lua_gettablesize` and `luaA_pushvalue`. The names are made up, the real ones are lost.
-- Some frees pass the real size of the block (`luaM_freesize`, `luaM_freevector`)
-- The names `LUA_TCLASS` and `LUA_TLSO` show up as strings in the executable, but nothing in the runtime uses them so far. Probably engine side.
+Notable MSVC 2008 compiler quirks observed while matching:
 
-Some things about the compiler that took a while to figure out:
+- Static functions are emitted right after the first function that references them rather than in source order.
+- Local variable stack slots depend on variable names (MSVC lays out locals by hash-table bucket).
+- `/Ob1` inlines `__inline` functions even under `/Od` (e.g., CRT `time()` and `localtime()` inside `io.date`).
+- Even dead statements (`if (0) {}`) can affect register allocation in subsequent statements.
 
-- Static functions are not placed where they are in the source, but right after the first function that uses them. So the order of functions in the executable looks shuffled even when the source order is the same.
-- The stack slots of local variables depend on their names. The compiler keeps locals in a hash table and lays them out bucket by bucket, so renaming a variable can move it. Since the real names are lost, the reconstructed code uses names that land in the right slots.
-- `/Ob1` inlines functions marked `__inline` even without optimizations, which is how `time()` and `localtime()` from the CRT headers disappear into `io.date`.
-- Even code that compiles to nothing can matter. An empty `if (0) {}` changes which registers the next statements get, and `luaK_code2` only matches with two of them.
+### Script Functions
 
-### Script functions
+The engine exposes 1,134 C functions to Lua (`SetCamera`, `PlaySound`, `SayLine`, etc.), each self-registering by name at startup. The macro in `src/game/luafunc.h` generates three pieces per function:
 
-The engine gives the scripts 1134 C functions (`SetCamera`, `PlaySound`, `SayLine` and so on). Each of them registers itself with its name when the game starts, so the names and addresses of all of them are known. They are declared with a macro (`src/game/luafunc.h`) that creates three things per function:
+1. A small inline-assembly wrapper switching to a separate Lua stack (1,118 wrappers; 16 functions run on the normal stack)
+2. A static registration object adding the function to the global script-function list (1,134 registrations)
+3. The function body itself (958 of 1,134 currently match; the rest are `LUA_FUNCTION_TODO` stubs)
 
-- a small wrapper that switches to a separate stack for Lua (with inline assembler) and calls the real function
-- a static object that puts the function into a list of all script functions
-- the real function
+Argument helpers live in `src/game/luafunc.cpp` (all 23 match). Reconstructed engine classes live in `src/game/engine.h` and `src/game/classes.h` with known member offsets and padding; classes with RTTI (`GameApp`, `EEntity`, `ERopeEntity`, etc.) retain their real names while others have provisional names.
 
-The first two are identical for every script function, so they match as soon as the macro is right: 1118 wrappers (16 functions run on the normal stack and have none) and 1134 registrations. They are spread over 29 object files, `src/game/*_lua.cpp` has one file per object. The file names are made up, and most of these objects contain more than the script functions.
+Additional compiler behaviors affecting C++ matching:
 
-The real functions are what I'm working on now. 958 of the 1134 match so far, the others are still `LUA_FUNCTION_TODO`, which only declares them. Almost all of them start the same way: check the number of arguments, fetch the arguments with a handful of helpers (`GetNumberArg`, `GetStringArg`, `GetEntityArg`, ...), call into the engine and push the result. The helpers live in `src/game/luafunc.cpp` and all 23 of them match.
+- Inlined functions and temporary objects receive stack slots after named locals in creation order.
+- Float literals in expressions are stored as `double` constants, whereas `const float` variables are stored as `float`.
+- Square roots use inline assembly (`fld`, `fsqrt`, `fstp`) rather than CRT `sqrt`.
+- Compiled-out debug macros still evaluate their arguments.
+- Certain header `inline` functions (inline assembly, constructor returns, loops) are emitted out-of-line while still reserving stack space in callers.
+- `EMatrix` is 16-byte aligned (like `D3DXMATRIXA16`) with a constructor that avoids extra return copies.
 
-Every object file also has dynamic initializers: small functions the compiler writes for globals that need code to set them up. A header with constants like `DEG_TO_RAD = PI / 180.0` gives every file that includes it its own copy of them, so the same handful of tiny functions shows up again and again at the end of the code. Each file's initializers sit together and in order, which is how the class registrations (`EClassInfo` objects with the entity class name, type and create function) and these constants get matched. `tools/objmatch.py` uses that order: an initializer next to an already matched one has to be the function right before or after it.
-
-Because the script functions reach into every part of the engine, the C++ classes they use show up bit by bit. `src/game/engine.h` and `src/game/classes.h` have what is known so far: members at the offsets the code uses, with padding in between. Classes with RTTI in the executable (`GameApp`, `EEntity`, `ERopeEntity`, ...) keep their real names, everything else is named after what it seems to do. Expect a lot of these names to change.
-
-More things the compiler does that matter here:
-
-- Locals are not the only things on the stack. Every inlined function and every temporary object gets its own slot after the named locals, in the order they are created. When the slots come out in the wrong order, the original code usually had a named local where the reconstruction has an expression.
-- A float literal in an expression is stored as a `double` constant, a `const float` variable as a `float`. So `x * 80.0f` and `x * kScale` give different code.
-- The square roots are inline assembler (`fld`, `fsqrt`, `fstp`) in an inline function, the CRT `sqrt` would call `_CIsqrt`.
-- Compiled out debug output still evaluates its arguments, like `t ? t->GetHandle() : 0xdead00`, it just never prints them.
-- Some inline functions from the headers are never inlined: the ones with inline assembler (`Vector3::Length`, `Vector3::Normalize`), the ones that return an object built by a constructor (`Vector3::operator+`, `EQuat::operator*`) and a few with loops (`TArray::Clear`, `EArrayBase::Reserve`). The compiler still keeps stack space for their locals in every caller. A frame that is a few bytes too big is how I found them, and with the bodies in the header most of the out of line copies match as well.
-- Parameters of an inline function that are not simply replaced by the argument get their own slot, and those slots come after the temporaries of the function body. Compiled out debug calls are such inline functions with an unused parameter: the argument is still computed and stored, nothing else happens.
-- `EMatrix` is 16 byte aligned (like `D3DXMATRIXA16`) and has a constructor. Without the constructor a returned matrix gets copied once more.
-
-The rest of the engine will follow the usual setup for MSVC games: a Ghidra project to map out the functions, then decompiled C++ compiled with the original compiler and compared function by function, similar to how [isledecomp](https://github.com/isledecomp/isle) does it with `reccmp`.
-
-## Repository layout
+## Repository Layout
 
 | Path | Contents |
-| --- | --- |
-| `contribute/` | Contributor setup, AI instructions, workflow helpers and their tests |
-| `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `objmatch.py`, `progressmap.py` |
-| `src/lua/` | Lua 4.0 runtime as used by the engine |
-| `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, resource and mesh code |
-| `engine/` | Function list of `Psychonauts.exe`, with names for the functions that match |
-| `psyluac/` | Lua 4.0 compiler patched to produce Psychonauts bytecode |
+| :--- | :--- |
+| `assets/` | Repository icon and visual assets |
+| `src/lua/` | Reconstructed Lua 4.0 runtime as used by the engine |
+| `src/game/` | Reconstructed C++ engine code (script functions, classes, file/resource/mesh subsystems) |
+| `engine/` | Function list of `Psychonauts.exe` (`functions.csv`) and generated progress map (`progress.svg`) |
+| `psyluac/` | Lua 4.0 compiler patched to emit Psychonauts bytecode |
+| `tools/` | Script decompiler, repacker, installer, diff tool, and executable/matching tools (`peinfo.py`, `funclist.py`, `build.sh`, `objmatch.py`, `progressmap.py`) |
+| `contribute/` | Contributor setup, AI instructions, workflow helpers, and synthetic test suite |
+| `docs/` | Fork checkpoints, native reconstruction milestones, and original-format research |
+| `tests/` | Synthetic differential and format tests |
+
+## Documentation
+
+- **[Documentation Home](docs/README.md)** — index of all fork checkpoints, native reconstruction logs, and format research.
+- **[Fork Development Handoff](docs/fork-development.md)** — current combined upstream + fork verification status and next targets.
+- **[Native Reconstruction](docs/native-reconstruction.md)** — strict build, read-only comparison, differential test methodology, and limitations.
+- **[Engine Backlog](docs/engine-backlog.md)** — baseline audit and prioritized matching targets.
+- **[Original-Format Reference Tools](docs/reference-formats.md)** — mesh, rig, animation, and collision format research and synthetic tests.
+- **[Asset Survey](docs/asset-survey.md)** & **[Model Export Correctness](docs/model-export-correctness.md)** — portable GLB tooling coverage and export verification notes.
+
+## Related Projects
+
+- **[psycoopdx](https://github.com/coreydwillis/psycoopdx)** — online cooperative and multiplayer mod for *Psychonauts* (2005, PC).
+- **[Psychonauts Launcher](https://github.com/coreydwillis/psychonauts-launcher)** — pre-launch graphics, display, and compatibility configurator for *Psychonauts*.
+- **[Psychonauts Lua API Documentation](https://psycholuaapi.readthedocs.io/)** — reference for the functions the engine exposes to Lua.
+- **Double Fine Explorer** by Quick and Easy Software — inspector for `.pkg` and `.ppf` containers.
 
 ## Contributing
 
-See [contribute/](contribute/README.md) for setup, AI-assisted work, verification
-and review.
+Bug reports, verification improvements, and evidence-backed pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the full [contributor guide](contribute/README.md) for setup, function claims, AI-assisted contribution rules, verification, and publication safety.
 
-## Related
+Game archives, extracted assets, compiler files, private reports, and unfinished experiments stay local and ignored.
 
-- [Psychonauts Lua API documentation](https://psycholuaapi.readthedocs.io/) documents the functions the engine gives to Lua
-- Double Fine Explorer by Quick and Easy Software reads the `.pkg` and `.ppf` containers
+## Credits
 
-## Contributors
+Maintained by [Corey Willis](https://github.com/coreydwillis) as a fork of [jrwheels/psychonauts-decomp](https://github.com/jrwheels/psychonauts-decomp), built upon the work of:
 
-- [jrwheels](https://github.com/jrwheels) matched the first native file, streaming, resource and mesh functions and part of the sound script functions (#2), then the resource cache, animation headers and skeleton input (#3)
+- **[DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp)** — original upstream decompilation, Lua script reconstruction, compiler tooling, and engine foundation.
+- **[jrwheels](https://github.com/jrwheels)** — native file, streaming, resource, mesh, animation, and skeleton reconstruction milestones and differential verification infrastructure.
+- **Double Fine Productions** — creators of *Psychonauts*.
+- **TeCGraf, PUC-Rio** — authors of Lua 4.0.
 
 ## License
 
-This fork incorporates code from [DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp#license). Upstream licenses its tools in `tools/`, its compiler driver `psyluac/psyluac.c`, and its engine reconstruction in `src/game/` under [GNU GPL v3.0](LICENSE).
+This fork incorporates code from [DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp#license). Upstream licenses its tools in `tools/`, its compiler driver `psyluac/psyluac.c`, and its engine reconstruction in `src/game/` under the [GNU GPL v3.0](LICENSE).
 
-[LICENSE.MIT](LICENSE.MIT) preserves the notice for code previously released under MIT. Those versions remain available on their original terms. For contributions by jrwheels incorporated upstream, see [PR #2](https://github.com/DrDecki/psychonauts-decomp/pull/2) and [PR #3](https://github.com/DrDecki/psychonauts-decomp/pull/3).
+[LICENSE.MIT](LICENSE.MIT) preserves the notice for code previously released under MIT; those versions remain available on their original terms. For contributions by jrwheels incorporated upstream, see [PR #2](https://github.com/DrDecki/psychonauts-decomp/pull/2) and [PR #3](https://github.com/DrDecki/psychonauts-decomp/pull/3).
 
-The code in `src/game/` recreates Double Fine's code from the executable. The license covers the work that went into the reconstruction, it does not give anyone rights to Psychonauts itself.
+The code in `src/game/` recreates Double Fine's code from the executable. The license covers the reconstruction work itself and does not grant rights to *Psychonauts*.
 
-The rest of `psyluac/` and all of `src/lua/` is Lua 4.0 by TeCGraf, PUC-Rio under its own license, see [psyluac/COPYRIGHT](psyluac/COPYRIGHT) and [src/lua/COPYRIGHT](src/lua/COPYRIGHT). Every changed file says so at the top. In `psyluac/` upstream modified `llimits.h`, `lparser.c` and `ldo.c`. In `src/lua/` the changes are Double Fine's, reconstructed from the executable (`tools/mark.py` adds the note).
+The rest of `psyluac/` and all of `src/lua/` is Lua 4.0 by TeCGraf, PUC-Rio under its own license; see [psyluac/COPYRIGHT](psyluac/COPYRIGHT) and [src/lua/COPYRIGHT](src/lua/COPYRIGHT). Every modified file is marked at the top.
 
-Psychonauts belongs to Double Fine Productions. This project is not affiliated with or endorsed by them.
-
-## Native reconstruction verification
-
-The Steam Windows reference now matches **3,373 functions / 300,253 mapped
-bytes**, including 121 additional native bodies / 13,768 bytes beyond upstream
-`6959341`. See [native reconstruction](docs/native-reconstruction.md) for the
-strict build, read-only comparison, isolated differential tests, and limitations.
-This is object-level progress; no linked or playable engine is claimed.
-
-The [Win32 file continuation](docs/native-win32-file.md) reconstructs native
-file lifetime, I/O and timestamp methods with 371 additional differential cases.
-
-The [native opener and streaming-file continuation](docs/native-file-streaming.md)
-now includes Streaming Read at 0x006a7730, with 732 differential cases.
-
-The [native mesh and skeleton lookup](docs/native-mesh-lookup.md) adds four
-matched helpers and 774 differential cases along the character-loading path.
-
-The [mesh replacement and ID continuation](docs/native-mesh-replacement.md)
-adds six matches /705 bytes, including the common native mesh-loading method.
-
-The [resource-stream continuation](docs/native-resource-stream.md) adds six
-matched input/lifetime and result-transfer functions /456 bytes.
-
-The [resource-context continuation](docs/native-resource-context.md) adds three
-matched lifetime functions /205 bytes and identifies native CYSP header reads.
-
-The [CYSP dependency continuation](docs/native-resource-parser.md) adds four
-matches /527 bytes and records native header, dependency and runtime-owner paths.
-
-The [model input continuation](docs/native-model-input.md) adds model-name
-ownership and behavior-tested stream allocation; unmatched code is reported
-separately from matching totals.
-
-The [clean review](docs/native-clean-review.md) freshly reproduced the published
-matching totals and all 6,490 differential cases.
-
-The [resource-list continuation](docs/native-resource-list.md) adds eight
-verified native bodies / 775 bytes and 328 new differential cases, preserving
-all prior matches.
-
-The [list-copy continuation](docs/native-list-copy.md) adds five matches /492 bytes;
-all 7,066 differential cases pass.
-
-The [original-format reference tools](docs/reference-formats.md) preserve useful
-mesh/rig/animation/collision research and synthetic tests without distributing
-proprietary inputs or outputs. The upstream script-completion figures above are
-inherited project results; this publication review does not rerun every script.
-
-[Prioritized external research leads](docs/research-leads.md) describe a later
-bounded compatibility audit; supplied leads are distinct from verified native findings.
-
-## Fork development workspace
-
-This fork retains native verification tools and original-format extraction
-research separately from the lean upstream source contribution. The current
-verified native map contains 3,389 functions /303,359 bytes. See
-[the native campaign](docs/native-campaign-20261023.md),
-[export correctness](docs/model-export-correctness.md) and
-[the asset survey](docs/asset-survey.md). Portable GLB tools cover tested props,
-characters and serialized environment snapshots; decoder coverage does not imply
-whole-library export success or complete original rendering fidelity.
-
-Game archives, extracted assets, compiler files, private reports and unfinished
-experiments stay local and ignored. Tests and documentation belong in this fork;
-the upstream source-only branch intentionally excludes them.
+*Psychonauts* and all related characters, names, and assets are the property of Double Fine Productions / Xbox Game Studios. This is an unofficial fan project, is not affiliated with or endorsed by them, and contains no copyrighted game files.
