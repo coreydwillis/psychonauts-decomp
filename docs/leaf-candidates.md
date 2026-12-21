@@ -46,9 +46,10 @@ kept: `Vector3::operator+=` (`0x004130b0`, now declared as returning `Vector3 &`
 `Vector3::operator-=` (`0x00413100`), `Vector3::Cross` (`0x00418a10`), the non-member
 `operator*(float, const Vector3 &)` (`0x004135c0`) and the squared distance at
 `0x00401850` (provisional name `DistanceSq`). The scalar-first `operator*` only matches
-with the scalar on the left of each product. Original-binary behavioral verification is
-provided by `tools/test_vector3.py`; rebuilt-object differential verification remains
-pending a local VC++ 2008 RTM object build.
+with the scalar on the left of each product. `tools/test_vector3.py` runs the
+original bodies and the rebuilt `build/game/vector3.obj` side by side on 884 input sets per
+helper (signed zeros, huge, tiny, infinite, NaN and random components). Both agree bit for
+bit and match an independent float32 model.
 
 ## Next steps
 

@@ -5229,23 +5229,24 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; DistanceSq name provisional",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing; DistanceSq name provisional",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
         "reconstructed": true,
         "compiled": true,
-        "behaviorally_verified": null,
+        "behaviorally_verified": true,
         "binary_matched": true
       },
       "evidence": [
         "docs/leaf-candidates.md",
-        "build/full-vec/verification.json"
+        "tools/test_vector3.py",
+        "build/full-vec5/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
         "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
-        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
+        "Unicorn x86 original/rebuilt differential in tools/test_vector3.py: 884 input sets per helper (signed zeros, huge, tiny, infinite, NaN and random components) give bit-identical results, checked against an independent float32 model"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5258,23 +5259,24 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
         "reconstructed": true,
         "compiled": true,
-        "behaviorally_verified": null,
+        "behaviorally_verified": true,
         "binary_matched": true
       },
       "evidence": [
         "docs/leaf-candidates.md",
-        "build/full-vec/verification.json"
+        "tools/test_vector3.py",
+        "build/full-vec5/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
         "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
-        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
+        "Unicorn x86 original/rebuilt differential in tools/test_vector3.py: 884 input sets per helper (signed zeros, huge, tiny, infinite, NaN and random components) give bit-identical results, checked against an independent float32 model"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5287,23 +5289,24 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
         "reconstructed": true,
         "compiled": true,
-        "behaviorally_verified": null,
+        "behaviorally_verified": true,
         "binary_matched": true
       },
       "evidence": [
         "docs/leaf-candidates.md",
-        "build/full-vec/verification.json"
+        "tools/test_vector3.py",
+        "build/full-vec5/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
         "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
-        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
+        "Unicorn x86 original/rebuilt differential in tools/test_vector3.py: 884 input sets per helper (signed zeros, huge, tiny, infinite, NaN and random components) give bit-identical results, checked against an independent float32 model"
       ],
       "vtable_relationships": [],
       "unresolved": []
@@ -5314,23 +5317,24 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
         "reconstructed": true,
         "compiled": true,
-        "behaviorally_verified": null,
+        "behaviorally_verified": true,
         "binary_matched": true
       },
       "evidence": [
         "docs/leaf-candidates.md",
-        "build/full-vec/verification.json"
+        "tools/test_vector3.py",
+        "build/full-vec5/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
         "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
-        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
+        "Unicorn x86 original/rebuilt differential in tools/test_vector3.py: 884 input sets per helper (signed zeros, huge, tiny, infinite, NaN and random components) give bit-identical results, checked against an independent float32 model"
       ],
       "vtable_relationships": [],
       "unresolved": []
@@ -5341,23 +5345,24 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
         "reconstructed": true,
         "compiled": true,
-        "behaviorally_verified": null,
+        "behaviorally_verified": true,
         "binary_matched": true
       },
       "evidence": [
         "docs/leaf-candidates.md",
-        "build/full-vec/verification.json"
+        "tools/test_vector3.py",
+        "build/full-vec5/verification.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
         "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
-        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
+        "Unicorn x86 original/rebuilt differential in tools/test_vector3.py: 884 input sets per helper (signed zeros, huge, tiny, infinite, NaN and random components) give bit-identical results, checked against an independent float32 model"
       ],
       "vtable_relationships": [],
       "unresolved": []
