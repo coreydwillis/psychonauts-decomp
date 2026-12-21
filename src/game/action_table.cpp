@@ -5,10 +5,11 @@
 #include "luafunc.h"
 #include "classes.h"
 
-// Eight-byte header row; the second word is not used by these helpers.
+// Eight-byte header row.
 struct EActionRow {
     const char *m_name;         // 0x0
-    unsigned int m_field04;     // 0x4
+    bool m_locked;              // 0x4, blocks switching away
+    char pad05[3];
 };
 
 // 24-byte instruction record selected by the transition matrix.
@@ -21,10 +22,12 @@ struct EActionInstruction {
     unsigned int m_arg14;       // 0x14
 };
 
-// Instruction position passed to the single-step dispatcher.
-struct EActionStep {
+// Instruction cursor; the actor keeps a persistent one at 0xbc.
+struct EActionCursor {
+    EActionCursor(EActionInstruction *instruction);
     EActionInstruction *m_instruction; // 0x0, null when finished
     int m_elapsed;                     // 0x4
+    bool m_active;                     // 0x8
 };
 
 // Partial, nonallocating view of a loaded action table.
@@ -56,18 +59,10 @@ struct EActionTable {
     unsigned short m_exitAction;             // 0x1e
 };
 
-// Persistent instruction cursor.
-struct EActionCursor {
-    EActionCursor(EActionTable *table);
-    EActionTable *m_table;      // 0x0
-    unsigned int m_position;    // 0x4
-    bool m_active;              // 0x8
-};
-
-EActionCursor::EActionCursor(EActionTable *table) // 0x00407b70, 41
+EActionCursor::EActionCursor(EActionInstruction *instruction) // 0x00407b70, 41
 {
-    m_table = table;
-    m_position = 0;
+    m_instruction = instruction;
+    m_elapsed = 0;
     m_active = false;
 }
 
@@ -156,31 +151,110 @@ bool ELookTrigger::SetNewAction(const char *action, bool flag) // 0x00440c00, 10
     return SwitchAction(index, flag, 0);
 }
 // Runs instructions until one waits; opcode 8 ends the sequence. 0x00441240 is external.
-bool ELookTrigger::AdvanceStep(EActionStep *step, bool flag) // 0x00441b00, 234
+bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 234
 {
-    while (step->m_instruction) {
-        if (step->m_instruction->m_opcode == 8) {
-            step->m_instruction = 0;
-            step->m_elapsed = 0;
+    while (step.m_instruction) {
+        if (step.m_instruction->m_opcode == 8) {
+            step.m_instruction = 0;
+            step.m_elapsed = 0;
             return false;
         }
         if (!ExecuteStep(step, flag)) {
-            if (!step->m_instruction)
+            if (!step.m_instruction)
                 return false;
-            EActionInstruction *instruction = step->m_instruction;
-            if (instruction->m_opcode == 1 && instruction->m_flag0 && instruction->m_flag1 && step->m_elapsed) {
+            EActionInstruction *instruction = step.m_instruction;
+            if (instruction->m_opcode == 1 && instruction->m_flag0 && instruction->m_flag1 && step.m_elapsed) {
                 return true;
             } else {
                 return false;
             }
         } else {
-            if (!step->m_instruction)
+            if (!step.m_instruction)
                 return false;
-            step->m_instruction++;
-            step->m_elapsed = 0;
-            if (step->m_instruction->m_opcode == 8)
-                step->m_instruction = 0;
+            step.m_instruction++;
+            step.m_elapsed = 0;
+            if (step.m_instruction->m_opcode == 8)
+                step.m_instruction = 0;
         }
     }
     return false;
+}
+// Debug output switches; only the enabled byte of each eight-byte entry is read here.
+struct EDebugChannel {
+    bool m_enabled;
+    char pad01[7];
+};
+extern EDebugChannel g_debugChannels[];
+inline bool IsDebugChannelEnabled(int channel) { return g_debugChannels[channel].m_enabled; }
+
+// Action indices cached by name when the action table is set up.
+extern int g_actionIdleGeneral; // "Idle General"
+extern int g_actionJump;        // "Jump"
+extern int g_actionMovement;    // "Movement"
+extern int g_actionStand;       // "Stand"
+
+// Only the virtual slot used below is observed.
+struct ELookTriggerVirtuals {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void OnActionChanged(); // 0x24
+};
+
+// Runs the exit transition, commits the new action, then runs the entry transition.
+bool ELookTrigger::SwitchAction(int index, bool flag, const char *state) // 0x00440c70, 734
+{
+    if (!m_actionTable)
+        return false;
+    if (IsDebugChannelEnabled(11)) {
+        bool fromBase = m_currentAction == g_actionStand || m_currentAction == g_actionMovement ||
+                        m_currentAction == g_actionIdleGeneral;
+        bool toBase = index == g_actionStand || index == g_actionJump || index == g_actionMovement ||
+                      index == g_actionIdleGeneral;
+        if (1)
+            DebugPrintf("%s -> %s", GetActionState(-1), GetActionState(index));
+    }
+    if (m_currentAction == -1) {
+        unsigned short init = m_actionTable->FindAction("Init");
+        if (init == 0xffff)
+            init = 0;
+        m_currentAction = init;
+    }
+    if (m_currentAction == index)
+        return true;
+    if (index == -1)
+        return false;
+    EActionRow *row = m_actionTable->GetRow(m_currentAction);
+    if (row->m_locked)
+        return false;
+    EActionInstruction *transition = m_actionTable->GetTransition(m_currentAction, index);
+    if (!transition) {
+        const char *from = m_actionTable->GetName(m_currentAction);
+        {
+            const char *to = m_actionTable->GetName(index);
+            DebugPrintf("no transition %s -> %s", from, to);
+        }
+        return false;
+    }
+    {
+        *m_actionCursor = EActionCursor(transition);
+        int previous = m_currentAction;
+        AdvanceStep(EActionCursor(m_actionTable->GetExitTransition(m_currentAction)), true);
+        if (m_currentAction != previous)
+            return true;
+        m_previousAction = m_currentAction;
+        m_currentAction = index;
+        m_actionState = state;
+        AdvanceStep(EActionCursor(m_actionTable->GetEntryTransition(m_currentAction)), true);
+        ((ELookTriggerVirtuals *)this)->OnActionChanged();
+        if (flag && m_currentAction == index)
+            AdvanceStep(*m_actionCursor, false);
+        return true;
+    }
 }

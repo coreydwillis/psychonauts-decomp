@@ -54,18 +54,18 @@ The first command produces `build/backlog.csv` from repository metadata. The ind
 
 ## Progress since the baseline
 
-The [action-table batch](native-action-table.md) matches twelve more bodies: 11 of the 12 action helpers in #5 and the step-advance wrapper from #6. The map now records **3,975 of 10,930 entries** (36.37%) and **404,693 of 2,935,679 mapped bytes** (13.79%), with zero regressions. That leaves 6,955 entries and 2,530,986 bytes (5,184 pointer entries, 1,694 gaps and 77 code entries). Only two queues changed:
+The [action-table batches](native-action-table.md) match thirteen more bodies: all 12 action helpers in #5 and the step-advance wrapper from #6. The map now records **3,976 of 10,930 entries** (36.38%) and **405,427 of 2,935,679 mapped bytes** (13.81%), with zero regressions. That leaves 6,954 entries and 2,530,252 bytes (5,183 pointer entries, 1,694 gaps and 77 code entries). Only two queues changed:
 
 | Queue | Entries | Bytes | Remaining |
 | --- | ---: | ---: | --- |
 | Dispatcher #6 | 1 | 1,664 | `0x00441240` single-step dispatcher |
-| Action helpers #5 | 1 | 734 | `0x00440c70` main action switch |
+| Action helpers #5 | 0 | 0 | None |
 
 The 45 named six-byte imports include 23 MSVCR90 entries. All 45 were verified against the import table, and 16 statically linked VC++ runtime helpers (1,695 bytes) were moved from #22 to #21; see [import thunks and static runtime code](runtime-imports.md). A local scan found no outstanding range consisting entirely of zero, NOP or INT3 bytes. Internal padding and statically linked library code remain possible. The seven ranges of at least 10,000 bytes were each confirmed as a single function body, and `0x006fc000` is the one function that fills `.dfluatx`; see [the seven largest unresolved ranges](large-ranges.md). The same audit found 112,683 bytes of DirectX library code after `0x006d0163` that the map does not cover.
 
 ## First batches
 
 1. **#5, done**. `0x00407d70` and `0x00407e80` now match, along with the other table accessors. See [the action-table batch](native-action-table.md).
-2. **#5, partly done**. The named switch at `0x00440c00` now matches, with `0x00440c70` mocked in tests. Next, reconstruct `0x00440c70` (734 bytes) itself.
+2. **#5, done**. The named switch at `0x00440c00` and the main switch `0x00440c70` both match and are behavior-tested.
 3. **#7**. Trace the one unresolved direct target of `LoadAnim_impl` at `0x005c3520`, namely `0x0043cd20`. Then tackle **#6** at `0x00441240`, starting with opcodes 1 and 3. The dispatcher has 13 unresolved direct targets and one indirect site.
 4. **#22**. In parallel with the action work, identify the five highest fan-in unnamed pointer candidates of 32–256 bytes with zero observed calls. At this checkpoint they are `0x004135c0` (160 unmatched callers), `0x004130b0` (123), `0x00418a10` (85), `0x004137f0` (67) and `0x00408d40` (64). Confirm boundaries and ownership before assigning names. Four are now named (vector and matrix math) and the fifth is a scratch-memory scope guard; see [the five busiest leaf candidates](leaf-candidates.md).
