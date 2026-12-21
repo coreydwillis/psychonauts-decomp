@@ -66,3 +66,11 @@ jobs:
           else
             python -B contribute/tools/run_tooling_tests.py --report build/public-tooling.json
           fi
+      - name: Compile and run native C/C++ synthetic harness
+        run: |
+          mkdir -p build/native-synthetic
+          for f in src/lua/*.c; do
+            gcc -O2 -Isrc/lua -c "$f" -o "build/native-synthetic/$(basename "$f" .c).o"
+          done
+          g++ -O2 -Isrc/game -Isrc/lua tests/native_synthetic_harness.cpp src/game/vector3.cpp build/native-synthetic/*.o -lm -o build/native-synthetic/harness
+          ./build/native-synthetic/harness
