@@ -36,7 +36,7 @@ The first command produces `build/backlog.csv` from repository metadata. The ind
 
 | Queue | Entries | Bytes |
 | --- | ---: | ---: |
-| Unclassified, first pass #22 | 6,711 | 2,274,572 |
+| Unclassified, first pass #22 | 6,695 | 2,272,877 |
 | Boundary review #20 | 7 | 135,921 |
 | Entities #11 | 51 | 33,270 |
 | Rendering #13 | 36 | 25,861 |
@@ -47,12 +47,12 @@ The first command produces `build/backlog.csv` from repository metadata. The ind
 | Resources #9 | 18 | 4,862 |
 | Scripts #8 | 4 | 4,068 |
 | Meshes #10 | 6 | 3,139 |
+| Imports and runtime #21 | 61 | 1,965 |
 | Dispatcher #6 | 2 | 1,898 |
 | Action helpers #5 | 12 | 1,698 |
 | Input and saves #15 | 1 | 358 |
-| Named imports #21 | 45 | 270 |
 
-The 45 named six-byte imports include 23 MSVCR90 entries. A local scan found no outstanding range consisting entirely of zero, NOP or INT3 bytes. Internal padding and statically linked library code remain possible. Review the seven ranges of at least 10,000 bytes before treating each as a single function. In particular, `0x006fc000` spans the entire `.dfluatx` section.
+The 45 named six-byte imports include 23 MSVCR90 entries. All 45 were verified against the import table, and 16 statically linked VC++ runtime helpers (1,695 bytes) were moved from #22 to #21; see [import thunks and static runtime code](runtime-imports.md). A local scan found no outstanding range consisting entirely of zero, NOP or INT3 bytes. Internal padding and statically linked library code remain possible. Review the seven ranges of at least 10,000 bytes before treating each as a single function. In particular, `0x006fc000` spans the entire `.dfluatx` section.
 
 ## First batches
 
