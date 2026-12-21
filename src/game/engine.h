@@ -110,7 +110,7 @@ struct Color {
     Color() {}
     Color(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
     void operator*=(float s);
-    void operator/=(float s);
+    Color &operator/=(float s);
 };
 
 inline int Clamp(int x, int lo, int hi)
@@ -171,6 +171,7 @@ struct ENGINE_ALIGN(16) EMatrix {
                            v.x * m[0][2] + v.y * m[1][2] + v.z * m[2][2] + m[3][2]);
         }
     }
+    Vector3 TransformVector(const Vector3 &v) const;   // rotation only, no translation
     Vector3 &GetTranslation() { return *(Vector3 *)m[3]; }
     EMatrix operator*(const EMatrix &b) const;
 

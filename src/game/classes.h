@@ -643,6 +643,7 @@ public:
     bool SwitchAction(int index, bool flag, const char *state);
     bool ExecuteStep(struct EActionCursor &cursor, bool flag);
     bool AdvanceStep(struct EActionCursor &cursor, bool flag);
+    bool IsCurrentAction(int index);   // provisional name
 
     char pad0[0x6c];
     EMatrix *m_lookMatrix;          // 0x6c

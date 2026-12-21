@@ -7,8 +7,8 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 3,981 / 10,930 | 405,854 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 6,718 | 2,409,190 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 3,984 / 10,930 | 406,141 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 6,715 | 2,408,903 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_TODO) | 158 | 103,784 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
@@ -19,27 +19,26 @@
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
 | #13 | Rendering | 1,369 | 549,283 |
-| #23 | UI | 1,301 | 505,378 |
-| #11 | Entities | 790 | 375,054 |
+| #23 | UI | 1,300 | 505,292 |
+| #11 | Entities | 789 | 374,885 |
 | #8 | Scripts | 600 | 219,571 |
 | #15 | Input and saves | 629 | 214,959 |
 | #7 | Animation | 271 | 137,206 |
 | #20 | Boundary review | 7 | 135,921 |
 | #12 | Physics | 387 | 121,227 |
-| #22 | Unclassified | 483 | 98,262 |
+| #22 | Unclassified | 482 | 98,230 |
 | #9 | Resources | 364 | 88,578 |
 | #14 | Audio | 208 | 44,921 |
 | #10 | Meshes | 70 | 21,874 |
 | #21 | Imports and runtime | 468 | 15,680 |
 | #6 | Dispatcher | 2 | 1,911 |
 
-## Named Unresolved Symbols (234 entries)
+## Named Unresolved Symbols (233 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
 | Address | Symbol | Bytes | Callers | Current Substitute | Owning Issue |
 | :--- | :--- | ---: | :--- | :--- | :--- |
-| `0x004137f0` | `EMatrix::TransformVector` | 169 | 67 (GetHeadForwardVector_impl, LoadCameraPath_impl) | original code | #11 (Entities) |
 | `0x00434400` | `AddLineCollision_impl` | 364 | 1 (AddLineCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434710` | `CreateTightropeCollision_impl` | 1,024 | 1 (CreateTightropeCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434b70` | `Spline_AddSkip_impl` | 316 | 1 (Spline_AddSkip) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
