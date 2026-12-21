@@ -299,13 +299,13 @@ public:
     void Reserve(int elemSize, int count)
     {
         int size = elemSize == 0 ? -1 : m_capacity * elemSize;
-        void *newMem = count ? MemAlloc(elemSize * count, m_category) : 0;
+        void *newMem = count ? (void *)new (m_category) EMemStorage[elemSize * count] : 0;
         void *oldData = m_data;
         if (m_count > (unsigned int)count)
             m_count = count;
         if (m_count)
             memcpy(newMem, oldData, m_count * elemSize);
-        MemFree(oldData);
+        delete[] (EMemStorage *)oldData;
         m_capacity = count;
         m_data = newMem;
     }
