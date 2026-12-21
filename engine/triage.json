@@ -24,6 +24,12 @@
       "description": "Automatic pass by tools/triage.py: RTTI vtable slots, referenced-string keywords, then caller/callee and neighbour agreement for up to three rounds.",
       "count": 2450,
       "bytes": 1137233
+    },
+    "batch-05": {
+      "issue": 24,
+      "description": "422 compiler-generated .CRT$XCU dynamic initializers in 0x006ee000..0x006fbfff (referenced from .rdata pointer table, 0 .text callers).",
+      "count": 422,
+      "bytes": 12858
     }
   },
   "entries": {
@@ -19053,17 +19059,317 @@
       "basis": "neighbors r1",
       "evidence": "between 0x006c2f30 and 0x006c3470"
     },
+    "0x006ee060": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee090": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee0b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee0d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee0f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee110": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee130": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee150": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee170": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee2f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee310": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee330": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee360": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee390": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee3e0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ee400": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ee420": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ee440": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ee460": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee4e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee570": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee5f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee660": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee6d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee750": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee7d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
     "0x006ee850": {
       "issue": 13,
       "batch": "batch-02",
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
     },
+    "0x006ee870": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee8b0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
     "0x006ee8d0": {
       "issue": 13,
       "batch": "batch-02",
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
+    },
+    "0x006ee8f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee910": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee930": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee950": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ee970": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee990": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee9b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ee9e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eea10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eed00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eed20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eed40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eed60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eed80": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006eeda0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eedc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eede0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eee00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eee20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eee60": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006eee80": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x00444670"
+    },
+    "0x006eeea0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x00444760"
     },
     "0x006eeed0": {
       "issue": 10,
@@ -19083,11 +19389,173 @@
       "basis": "string",
       "evidence": "single-subsystem meshes .rdata string ref"
     },
+    "0x006eef50": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
     "0x006eef70": {
       "issue": 7,
       "batch": "batch-02",
       "basis": "string",
       "evidence": "single-subsystem animation .rdata string ref"
+    },
+    "0x006eef90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eefb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eefe0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef000": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef020": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ef040": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef060": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef080": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef0a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef0c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef0e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef100": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef120": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef140": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef160": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef190": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef1b0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ef1d0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ef1f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef210": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef230": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef250": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef270": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef2b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef2d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef310": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     },
     "0x006ef350": {
       "issue": 23,
@@ -19095,11 +19563,113 @@
       "basis": "string",
       "evidence": "single-subsystem ui .rdata string ref"
     },
+    "0x006ef370": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ef390": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef3b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef3d0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ef3f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef410": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef430": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef450": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef470": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef4a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef4c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef500": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
     "0x006ef520": {
       "issue": 13,
       "batch": "batch-02",
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
+    },
+    "0x006ef540": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef560": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef580": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef5a0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006ef5c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     },
     "0x006ef5f0": {
       "issue": 13,
@@ -19131,11 +19701,47 @@
       "basis": "string",
       "evidence": "single-subsystem meshes .rdata string ref"
     },
+    "0x006ef6a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
     "0x006ef6d0": {
       "issue": 13,
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'Particle'"
+    },
+    "0x006ef6f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef720": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef740": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef760": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef780": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     },
     "0x006ef7a0": {
       "issue": 13,
@@ -19155,11 +19761,449 @@
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
     },
+    "0x006ef800": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef840": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef860": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
     "0x006ef880": {
       "issue": 13,
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'Particle'"
+    },
+    "0x006ef8a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef8c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef8e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef900": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef940": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef960": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef980": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef9a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef9c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006ef9f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efa10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efa30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efa50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efa70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efa90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efab0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efad0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efaf0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efb10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efb30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efb50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efb70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efb90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efbb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efbd0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efbf0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efc10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efc30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efc50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efc70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efc90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efcc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efce0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efd00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efd20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efd40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efd60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efdb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efe00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efe50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efe80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efea0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efec0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006efee0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eff00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eff20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eff40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eff60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006eff80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006effa0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006effc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006effe0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0000": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0020": {
+      "issue": 23,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x004ea720"
+    },
+    "0x006f0040": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0060": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0080": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f00b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f00d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f00f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0110": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0130": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0150": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0170": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0190": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f01b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f01d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0200": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0220": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0260": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
     },
     "0x006f0280": {
       "issue": 8,
@@ -19173,6 +20217,42 @@
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
     },
+    "0x006f02c0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f02e0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f0300": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f0320": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f0340": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f0360": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
     "0x006f0380": {
       "issue": 14,
       "batch": "batch-02",
@@ -19184,6 +20264,72 @@
       "batch": "batch-02",
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
+    },
+    "0x006f03c0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f03e0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f0400": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0420": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0450": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0470": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0490": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f04b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f04d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f04f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0520": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     },
     "0x006f0560": {
       "issue": 13,
@@ -19197,11 +20343,713 @@
       "basis": "string",
       "evidence": "single-subsystem rendering .rdata string ref"
     },
+    "0x006f05a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f05c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f05e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0600": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0640": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0680": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f06c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0700": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0740": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0780": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f07a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f07d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f07f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0810": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0830": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0850": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0870": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f08a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f08d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f08f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0910": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0930": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0950": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0970": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0990": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f09b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f09d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0b60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0b80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0bb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0bd0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0c00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0c20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0c40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0c60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0c80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0ca0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0cc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0ce0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0d00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0d30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0d50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0d70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0d90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0dc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0de0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0e00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0e20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0e40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0e60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0e80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0ea0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0ec0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0ee0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0f10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0f30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0f50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0f70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0f90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0fb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0fd0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f0ff0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1010": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1030": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1050": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1070": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1090": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f10b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f10d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f10f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1110": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f1130": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9940": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9960": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9980": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f99a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f99d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f99f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9a10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9a30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9a50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9a70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9a90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9ab0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9ad0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9af0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9b20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9b40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9b60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9b90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9bc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9be0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9c00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9c20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9c50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9c70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9c90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9cb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9cd0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9cf0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9d10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9d30": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006f9d50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9d70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9d90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9db0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9dd0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9df0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9e10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9e30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9e50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9e70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9e90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9eb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9ed0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006f9ef0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
     "0x006f9f10": {
       "issue": 11,
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'Invisibility'"
+    },
+    "0x006f9f30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     },
     "0x006f9f50": {
       "issue": 12,
@@ -19209,11 +21057,35 @@
       "basis": "string",
       "evidence": "single-subsystem physics .rdata string ref"
     },
+    "0x006fa250": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
     "0x006fa270": {
       "issue": 11,
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'PsiBlast'"
+    },
+    "0x006fa3f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa410": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa430": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     },
     "0x006fa450": {
       "issue": 11,
@@ -19221,11 +21093,677 @@
       "basis": "strings",
       "evidence": "1 string(s) matching 'Telekinesis'"
     },
+    "0x006fa8f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa920": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa940": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa960": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa990": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa9b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fa9d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faa00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faa20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faa40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faa60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faa80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faaa0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faad0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fab00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fab20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fab50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fab70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faba0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fabd0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fac00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fac30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fac60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fac90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006facc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006facf0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fad10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fad30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fad50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fad70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fada0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fadc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fadf0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fae30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fae70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faeb0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faee0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faef0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faf10": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faf30": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faf50": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faf70": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faf90": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fafc0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006faff0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb020": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb050": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb080": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb0b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb0e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb110": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb160": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb1b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb200": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb250": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb270": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb290": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb2b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
     "0x006fb2d0": {
       "issue": 14,
       "batch": "batch-02",
       "basis": "string",
       "evidence": "single-subsystem audio .rdata string ref"
+    },
+    "0x006fb300": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb320": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb340": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb360": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb380": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb3a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb3c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb3e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb400": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb490": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb4e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb570": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb590": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb5b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb5d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb5f0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb600": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb610": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb620": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb630": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb650": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb670": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb690": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb6b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb6d0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb700": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb720": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb740": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb760": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb780": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb7a0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb7c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb7f0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006fb810": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb830": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb850": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb870": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb890": {
+      "issue": 15,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling ?$TArray::?$TArray"
+    },
+    "0x006fb8b0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb8e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb8f0": {
+      "issue": 13,
+      "batch": "batch-05",
+      "basis": "crt_xcu_subsystem",
+      "evidence": ".CRT$XCU dynamic initializer calling 0x006a7570"
+    },
+    "0x006fb910": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb9c0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fb9e0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fba00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fba20": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fba40": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fba60": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fba80": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fbaa0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fbac0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fbae0": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
+    },
+    "0x006fbb00": {
+      "issue": 21,
+      "batch": "batch-05",
+      "basis": "crt_xcu_init",
+      "evidence": ".CRT$XCU compiler-generated dynamic initializer (0 .text callers)"
     }
   }
 }
