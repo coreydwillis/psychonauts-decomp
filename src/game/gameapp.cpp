@@ -159,3 +159,21 @@ void GameApp::PushControlHandler(int id)
             SetControlHandler(-1, 0);
     }
 }
+
+// 0x0050e5b0. With camera set, camera 8 rides on the target (type 1) or,
+// with no target, goes back to following the player (type 2).
+void GameApp::SetClairvoyanceTarget(EEntity *ent, bool camera)
+{
+    m_clairvoyanceTarget = ent;
+    if (camera) {
+        if (ent) {
+            SetCameraTypeByIndex(8, 1);
+            ECamera *cam = GetCameraByIndex(8);
+            cam->AttachTo((ETriggerBase *)m_clairvoyanceTarget, Vector3(0.0f, 0.0f, 0.0f), g_identityQuat, true);
+        } else {
+            SetCameraTypeByIndex(8, 2);
+            ECamera *cam2 = GetCameraByIndex(8);
+            cam2->SetPrimaryTarget(g_game->GetPlayerControl(), false);
+        }
+    }
+}

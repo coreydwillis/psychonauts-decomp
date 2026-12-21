@@ -642,7 +642,10 @@ struct EDecal {
     POOL_ELEMENT_DELETE
 
     unsigned int m_dataId;          // 0x00
-    char pad4[0x5c - 4];
+    void *m_texture;                // 0x04
+    char pad8[0x44 - 8];
+    class ETriggerA8 *m_mesh;       // 0x44
+    char pad48[0x5c - 0x48];
     float m_removeTime;             // 0x5c, game time when it fades out
     char pad60[0x6c - 0x60];
 };
@@ -651,7 +654,7 @@ class EDecalManager {
 public:
     void RemoveDecal(void *id);
     void RemoveDecalNow(void *id);
-    void RemoveAll(class ETriggerA8 *mesh, void *texture);
+    bool RemoveAll(class ETriggerA8 *mesh, void *texture);
 
     EDataArray<EDecal> *m_decals;   // 0x00
 };
@@ -679,6 +682,7 @@ public:
     void SetTextureFramerate(void *texture, float rate);
     void SetTexturePlayMode(void *texture, int mode, float timeMs, int loops);
     bool HasCollideGeometry();
+    ETriggerA8 *FindByName(const char *name);   // 0x00438ca0, provisional name
     bool Contains(Vector3 *point, int flags);
     void StartMeshAnim(int anim, bool loop);
     void StopMeshAnim(bool now);
@@ -846,10 +850,18 @@ struct EPhysicsVel {
     EVelocity m_velocity;           // 0x68
 };
 
+// Laid out like a domain: child managers at 0x14 and meshes at 0x2c.
 class EMeshAnimManager {
 public:
     ETriggerA8 *Find(const char *name);
     void UpdateDomainSleep();       // 0x0041d390, provisional name
+    EListNode *GetChildren() { return m_children; }
+    EListNode *GetMeshes() { return m_meshes; }
+
+    char pad0[0x14];
+    EListNode *m_children;          // 0x14
+    char pad18[0x2c - 0x18];
+    EListNode *m_meshes;            // 0x2c
 };
 
 class EScriptControlHandler : public EControlHandler {

@@ -24613,6 +24613,110 @@
       "unresolved": [
         "Class, member and function names are provisional."
       ]
+    },
+    "0x0050e5b0": {
+      "signature": "void GameApp::SetClairvoyanceTarget(EEntity *ent, bool camera)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bg1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004fa3d0 is declared as SetCameraTypeByIndex (provisional); the zero offset is a temporary, which is why it sits below the named locals."
+      ]
+    },
+    "0x005dbff0": {
+      "signature": "bool ESaylineManager::Remove(bool all)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/sayline.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bg1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Checks both line slots (+0x3c, +0x40); line +0x60 and 0x005dd830 are named m_finished and RemoveSpeaker (provisional)."
+      ]
+    },
+    "0x0041b0c0": {
+      "signature": "bool EDecalManager::RemoveAll(ETriggerA8 *mesh, void *texture)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/decals.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bg1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Decal +0x04 and +0x44 are the texture and mesh (provisional names)."
+      ]
+    },
+    "0x0041cb20": {
+      "signature": "ETriggerA8 *EMeshAnimManager::Find(const char *name)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/domain.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bg1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The manager is laid out like a domain (children at +0x14, meshes at +0x2c); 0x00438ca0 is declared as ETriggerA8::FindByName (provisional)."
+      ]
     }
   }
 }
