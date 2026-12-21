@@ -66,6 +66,8 @@ Psychonauts.exe
 
 The GOG script archives still need a full round-trip comparison.
 
+Multiplayer has to work on the Steam and GOG builds for Windows, macOS and Linux and on our own recomp and decomp builds; the current macOS release won't be supported on macOS 28, so a native Apple Silicon build comes first. See the [platform roadmap](docs/platform-roadmap.md).
+
 ## Getting Started
 
 ### Dependencies
@@ -266,6 +268,7 @@ Additional compiler behaviors affecting C++ matching:
 - **[Fork Development Handoff](docs/fork-development.md):** current combined upstream + fork verification status and next targets.
 - **[Native Reconstruction](docs/native-reconstruction.md):** strict build, read-only comparison, differential test methodology, and limitations.
 - **[Engine Backlog](docs/engine-backlog.md):** baseline audit and prioritized matching targets.
+- **[Platform Roadmap](docs/platform-roadmap.md):** Steam/GOG builds on every platform, recomp and the native Apple Silicon plan.
 - **[Original-Format Reference Tools](docs/reference-formats.md):** mesh, rig, animation, and collision format research and synthetic tests.
 - **[Asset Survey](docs/asset-survey.md)** & **[Model Export Correctness](docs/model-export-correctness.md):** portable GLB tooling coverage and export verification notes.
 

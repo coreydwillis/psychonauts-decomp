@@ -9,6 +9,7 @@ Start here for the current state of the fork, verified matching totals, and supp
 - **[Fork Development Handoff](fork-development.md)**: current combined upstream + fork checkpoint, test counts, and next native targets.
 - **[Native Reconstruction](native-reconstruction.md)**: strict build setup, read-only comparison, isolated differential tests, and current limitations.
 - **[Engine Backlog](engine-backlog.md)**: baseline audit and prioritized matching backlog.
+- **[Platform Roadmap](platform-roadmap.md)**: Steam/GOG builds on every platform, recomp and the native Apple Silicon plan.
 - **[Baseline](baseline.md)**: reference executable baseline notes.
 - **[Binary Versions](binary-versions.md)**: comparison of known *Psychonauts* PC executable builds.
 - **[Upstream Sync](upstream-sync.md)**: notes on syncing and separating fork research from upstream source contributions.
