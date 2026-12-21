@@ -35,10 +35,13 @@ public:
     static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new ETrapezeEntity(domain, name); }
     ETrapezePhysics *GetPhysics() { return m_physics; }
     void Reset();
+    void ResetSwing();              // 0x00614870, provisional name
 
     char pad0[0x10];
     ETrapezePhysics *m_physics;     // 0x10
-    char pad14[0x11c - 0x14];
+    char pad14[0x118 - 0x14];
+    bool m_swinging;                // 0x118, provisional name
+    char pad119[0x11c - 0x119];
 
     static EClassInfo s_class;
 };
@@ -103,4 +106,10 @@ LUA_FUNCTION(TrapezeReset)
         return 0;
     trapeze->Reset();
     return 0;
+}
+
+void ETrapezeEntity::Reset() // 0x00614850
+{
+    m_swinging = false;
+    ResetSwing();
 }

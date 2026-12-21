@@ -67,3 +67,21 @@ void EParticleEmitter::SetScale(float x, float y)
         m_scaleY = 0.0f;
     }
 }
+
+void EParticleEmitter::InjectParticles(int count) // 0x004a7400, Prespawn shares this body
+{
+    SetPaused(true);
+    m_pendingParticles += count;
+}
+
+void EParticleEmitter::UpdateLifetime() // 0x004a8410
+{
+    m_numActive = 0;
+    m_spawned = 0;
+    m_pendingParticles = 0.0f;
+}
+
+void EParticleEmitter::SetTexAnimInfo(int a, int b, int c, float rate, bool flag) // 0x004a6500
+{
+    SetTexAnimInfo2D(a, 1, b, c, rate, flag);
+}

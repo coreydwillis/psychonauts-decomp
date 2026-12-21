@@ -122,13 +122,6 @@ void *MeshResourceReader::LoadFile(const char *name, int flags)
     return ReadResource(&reader, flags);
 }
 
-// Pool headers and list names are provisional; offsets come from native calls.
-struct ResourceListPool {
-    ResourceListPool *m_next;
-    char opaque4[4];
-    void Release();
-};
-
 ResourceListPool *AllocateResourceListPool(ResourceListPool **head,
                                          unsigned int count, unsigned int stride)
 {
@@ -154,36 +147,6 @@ void ResourceListPool::Release()
     }
 }
 
-struct ResourceListNode {
-    ResourceListNode *m_prev;
-    ResourceListNode *m_next;
-    void *m_data;
-};
-
-class ResourceList {
-public:
-    void AppendList(const ResourceList *source);
-    void PrependList(const ResourceList *source);
-    void RefillNodes();
-    ResourceListNode *InsertBefore(ResourceListNode *position, void *data);
-    void RemoveNode(ResourceListNode *position);
-    void *PopFront();
-    ResourceListNode *GetFromBack(unsigned int index);
-    void ReleaseNode(ResourceListNode *node);
-    void Clear();
-    ResourceListNode *AllocateNode(ResourceListNode *next, ResourceListNode *prev);
-    ResourceListNode *PushBack(void *data);
-    ResourceListNode *PushFront(void *data);
-    void *PopBack();
-    ResourceListNode *InsertAfter(ResourceListNode *position, void *data);
-
-    unsigned int m_count;
-    ResourceListPool *m_pool;      // +0x04
-    unsigned int m_growth;         // +0x08
-    ResourceListNode *m_free;      // +0x0c
-    ResourceListNode *m_last;       // +0x10
-    ResourceListNode *m_first;      // +0x14
-};
 
 void *ResourceList::PopFront()
 {
@@ -370,4 +333,19 @@ char *EStream::ReadAllocatedString(int category)
         Transfer(data, length);
         return data;
     }
+}
+
+// searches toward the front, starting before start or at the back
+ResourceListNode *ResourceList::FindFromBack(void *data, ResourceListNode *start) // 0x006a5670
+{
+    ResourceListNode *node = start;
+    if (!node)
+        node = m_last;
+    else
+        node = node->m_prev;
+    for (; node; node = node->m_prev) {
+        if (node->m_data == data)
+            return node;
+    }
+    return 0;
 }

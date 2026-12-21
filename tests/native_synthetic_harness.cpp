@@ -809,42 +809,7 @@ void *MeshResourceReader::ReadResource(EFileReader *reader, int flags)
     return NULL;
 }
 
-struct ResourceListPool {
-    ResourceListPool *m_next;
-    char opaque4[4];
-    void Release();
-};
-
-struct ResourceListNode {
-    ResourceListNode *m_prev;
-    ResourceListNode *m_next;
-    void *m_data;
-};
-
-class ResourceList {
-public:
-    void AppendList(const ResourceList *source);
-    void PrependList(const ResourceList *source);
-    void RefillNodes();
-    ResourceListNode *InsertBefore(ResourceListNode *position, void *data);
-    void RemoveNode(ResourceListNode *position);
-    void *PopFront();
-    ResourceListNode *GetFromBack(unsigned int index);
-    void ReleaseNode(ResourceListNode *node);
-    void Clear();
-    ResourceListNode *AllocateNode(ResourceListNode *next, ResourceListNode *prev);
-    ResourceListNode *PushBack(void *data);
-    ResourceListNode *PushFront(void *data);
-    void *PopBack();
-    ResourceListNode *InsertAfter(ResourceListNode *position, void *data);
-
-    unsigned int m_count;
-    ResourceListPool *m_pool;
-    unsigned int m_growth;
-    ResourceListNode *m_free;
-    ResourceListNode *m_last;
-    ResourceListNode *m_first;
-};
+// ResourceListPool, ResourceListNode and ResourceList come from engine.h
 
 void ResourceList::Clear()
 {

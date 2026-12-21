@@ -45,6 +45,9 @@ struct ESphere {
 
 class ETriggerSphere : public ETriggerVolume {
 public:
+    ETriggerSphere(const ESphere &sphere, EEntity *owner);
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    void operator delete(void *p) { _aligned_free(p); }
     void SetSphere(const ESphere &sphere);
     float GetRadius() { return m_radius; }
 
@@ -78,7 +81,7 @@ public:
 };
 
 ETriggerVolume *LookupTriggerVolume(void *handle);
-ETriggerSphere *CreateTriggerSphere(const ESphere &sphere, EEntity *owner);
+int CreateTriggerSphere(const ESphere &sphere, EEntity *owner);    // returns the handle
 void DeleteTriggerSphere(ETriggerSphere *sphere);
 void DumpTriggerOBBList();
 
@@ -97,9 +100,9 @@ static ETriggerVolume *GetTriggerVolumeArg(lua_State *L, int idx, bool optional)
     return result;
 }
 
-static void PushTriggerSphere(lua_State *L, ETriggerSphere *sphere)
+static void PushTriggerSphere(lua_State *L, int handle)
 {
-    lua_pushrawnumber(L, (int)sphere);
+    lua_pushrawnumber(L, handle);
 }
 
 static ETriggerSphere *GetTriggerSphereArg(lua_State *L, int idx, bool optional)
@@ -136,6 +139,17 @@ static ETriggerOBB *GetTriggerOBBArg(lua_State *L, int idx, bool optional)
     }
 }
 
+
+int CreateTriggerSphere(const ESphere &sphere, EEntity *owner) // 0x004880b0
+{
+    ETriggerSphere *trigger = new ETriggerSphere(sphere, owner);
+    return trigger->GetHandle();
+}
+
+void DeleteTriggerSphere(ETriggerSphere *sphere) // 0x00488100
+{
+    delete sphere;
+}
 
 LUA_FUNCTION(Trigger_ContainsEntity)
 {
@@ -208,7 +222,7 @@ LUA_FUNCTION(TriggerSphere_New)
     float fRadius = GetNumberArg(L, 4, false);
     EEntity *owner = n >= 5 ? GetEntityArg(L, 5, true, 0) : 0;
     ESphere sphere(pCenter2, fRadius);
-    ETriggerSphere *t = CreateTriggerSphere(sphere, owner);
+    int t = CreateTriggerSphere(sphere, owner);
     PushTriggerSphere(L, t);
     return 1;
 }

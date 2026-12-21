@@ -74,3 +74,10 @@ template EPoolElement0x1c *EDataArray<EPoolElement0x1c>::ElementGet(unsigned int
 template EPoolElement0xc *EDataArray<EPoolElement0xc>::ElementGet(unsigned int id);
 template void EDataArray<EPoolElement0xc>::ElementDeleteByID(unsigned int id);
 template void EDataArray<ECameraPath>::ElementDeleteByID(unsigned int id);   // 0x005470c0
+
+void EResourceManager::SetTrapTextureString(const char *str) // 0x004829b0
+{
+    StrFree(m_trapTextureString);
+    m_trapTextureString = 0;
+    m_trapTextureString = StrDup(str, 0x1a);
+}

@@ -55,6 +55,8 @@ public:
     char pad4[0x18c - 4];
     ERBSystem m_rb;                 // 0x18c
     bool m_debug;                   // 0x228, right after m_rb
+    char pad229[0x22c - 0x229];
+    int m_contactIndex;             // 0x22c, provisional: -1 when none
 };
 
 class EMoverEntity {
@@ -71,6 +73,12 @@ public:
     static EClassInfo s_class;
 };
 
+
+void EMoverPhysics::Reset() // 0x005ed150
+{
+    m_rb.Reset();
+    m_contactIndex = -1;
+}
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.

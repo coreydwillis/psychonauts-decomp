@@ -239,6 +239,7 @@ struct EQuat {
     Vector3 operator*(const Vector3 &v) const;
     EQuat Slerp(const EQuat &to, float t, bool shortest) const;
     Vector3 ToEuler() const;
+    EAxisAngle ToAxisAngle() const;     // 0x0069f6e0
     EQuat operator*(float s) const { return EQuat(x * s, y * s, z * s, w * s); }
     float x, y, z, w;
 };
@@ -415,6 +416,47 @@ template <class T> void EDataArray<T>::ElementDeleteByID(unsigned int id)
         ElementDelete(element);
 }
 
+// Pool headers and list names are provisional; offsets come from native calls.
+struct ResourceListPool {
+    ResourceListPool *m_next;
+    char opaque4[4];
+    void Release();
+};
+
+
+struct ResourceListNode {
+    ResourceListNode *m_prev;
+    ResourceListNode *m_next;
+    void *m_data;
+};
+
+class ResourceList {
+public:
+    void AppendList(const ResourceList *source);
+    void PrependList(const ResourceList *source);
+    void RefillNodes();
+    ResourceListNode *InsertBefore(ResourceListNode *position, void *data);
+    void RemoveNode(ResourceListNode *position);
+    void *PopFront();
+    ResourceListNode *GetFromBack(unsigned int index);
+    void ReleaseNode(ResourceListNode *node);
+    void Clear();
+    ResourceListNode *AllocateNode(ResourceListNode *next, ResourceListNode *prev);
+    ResourceListNode *PushBack(void *data);
+    ResourceListNode *PushFront(void *data);
+    void *PopBack();
+    ResourceListNode *InsertAfter(ResourceListNode *position, void *data);
+    ResourceListNode *FindFromBack(void *data, ResourceListNode *start);
+    bool IsEmpty() { return m_count == 0; }
+
+    unsigned int m_count;
+    ResourceListPool *m_pool;      // +0x04
+    unsigned int m_growth;         // +0x08
+    ResourceListNode *m_free;      // +0x0c
+    ResourceListNode *m_last;       // +0x10
+    ResourceListNode *m_first;      // +0x14
+};
+
 struct EBitSet {
     void Set(int bit)
     {
@@ -438,6 +480,16 @@ struct EBitSet {
 };
 
 char *StrDup(const char *s, int category);
+// frees what StrDup returned
+inline void StrFree(char *s)
+{
+#ifdef _MSC_VER
+    _aligned_free(s);
+#else
+    free(s);
+#endif
+}
+void StrToLower(char *s);
 
 // m_10 of every entity, RTTI EPhysics and subclasses
 // what the collision code found under an entity
@@ -458,11 +510,14 @@ public:
     struct ETriCache *GetTriCache(int index);
     unsigned int GetSurfaceFlags() { return *(unsigned int *)&m_surface; }
     void SetCollideMode(int mode);
+    void DetachFromParent();        // 0x00466f10, provisional name
     ESurfaceInfo GetSurface() { return m_surface; }
     EEntity *GetTouching(int i) { return m_touching[i]; }
     void SetNavGroup(unsigned int group);
     int GetMode();
-    void SetMode(int mode, int flags);
+    void SetMode(int mode, bool on);
+    void SetModeOn(int mode);       // 0x0046b9e0, provisional name
+    void SetModeOff(int mode);      // 0x0046b8d0, provisional name
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     Vector3 &GetVelocity() { return m_velocity; }
@@ -683,6 +738,7 @@ public:
     void SetState(lua_State *L);
     bool CanHandleMessage(const char *msg);
     bool GetStringField(const char *key, const char **out);
+    bool GetIntField(const char *path, int *out);
     EEntity *GetEntity();
 
     bool IsDead() { return m_dead; }
@@ -718,6 +774,7 @@ public:
     bool KillTimer(EScriptObject *so, unsigned short id, const char *name);
     struct ETimer *FindTimer(EScriptObject *so, unsigned short id, const char *name, int *outIndex);
     void SendMessage(const char *msg, const char *data, EScriptObject *to, EScriptObject *from, int delay);
+    void SendMessageV(const char *msg, EScriptObject *to, EScriptObject *from, int delay, const char *fmt, char *args);   // 0x005cfcc0, provisional name
     bool PushPath(const char *path, bool create); // 0x005d1520
     bool SetValue(EScriptObject *so, const char *path, EScriptObject *value);
     bool SetValue(EScriptObject *so, const char *path, const char *value);
@@ -729,10 +786,10 @@ public:
     bool GetRawValue(EScriptObject *so, const char *path, void **out);
     bool GetString(EScriptObject *so, const char *path, const char **out);
     bool GetObject(EScriptObject *so, const char *path, EScriptObject **out);
-    EScriptObject *FindByTable(const void *table); // 0x005d0570
+    EScriptObject *GetGameScriptObject();
     const char *GetCallerName(lua_State *L);
     void RegisterCutscene(EScriptObject *so);
-    void UnregisterCutscene(EScriptObject *so);
+    bool UnregisterCutscene(EScriptObject *so);
     void Break(const char *msg, int flags);
     void PreloadClass(const char *name);
     bool IsBusy();
@@ -746,11 +803,16 @@ public:
     char pad0[8];
     lua_State *m_L;         // 0x08
     lua_State *GetState() { return m_L; }
-    char pad0c[0x12c - 0x0c];
+    struct EListNode *GetObjects() { return m_objects; }
+    char pad0c[0x124 - 0x0c];
+    struct EListNode *m_objects;       // 0x124, every script object
+    char pad128[0x12c - 0x128];
     struct ETimerQueue *m_timerQueue; // 0x12c
     char pad130[0x138 - 0x130];
     struct EScriptThread *m_threads[64]; // 0x138
     unsigned int m_threadUsed[2];      // 0x238
+    char pad240[0x258 - 0x240];
+    ResourceList m_cutscenes;          // 0x258, script objects running a cutscene
 
     bool ThreadIsUsed(unsigned int index) const {
         return (m_threadUsed[index >> 5] & (1u << (index & 31))) ? 1 : 0;
@@ -981,6 +1043,8 @@ public:
 };
 
 // HUD messages, embedded in GameApp
+// GameApp embeds EHUD at 0x95a0 and the next field at 0x989a, so the partial view keeps byte packing
+#pragma pack(push, 1)
 class EHUD {
 public:
     void DeletePrintMessages();
@@ -989,13 +1053,20 @@ public:
     void SetProximityHint(const char *text, bool flag);
     void SetCollectedItemText(const char *text, bool flag);
     void ClearCollectedItemText() { m_collectedText.Clear(); }
+    struct EPrintMessage *GetPrintMessage() { return m_printQueue.GetHead(); }
 
-    char pad0[0x2e0];
+    char pad0[0x294];
+    struct EPrintQueue {
+        struct EPrintMessage *GetHead() { return m_head; }
+        struct EPrintMessage *m_head;
+    } m_printQueue;                 // 0x294, messages waiting to be shown
+    char pad298[0x2e0 - 0x298];
     struct EHUDTextLine {
         void Clear();
         char pad[0x1a];
     } m_collectedText;              // 0x2e0
 };
+#pragma pack(pop)
 
 class EKeypad {
 public:
@@ -1065,6 +1136,7 @@ public:
 
     char pad0[0x20];
     EDataArray<EResource> *m_resources; // 0x20
+    char *m_trapTextureString;          // 0x24
 };
 
 class ENavMesh;
@@ -1275,8 +1347,12 @@ struct EInputRecorder {
     bool WaitForPlayback();
     void PauseRecording(bool pause);
     void Record(const char *path);
+    void StartRecording(const char *path);  // 0x0054bf70, provisional name
+    void StartPlayback(const char *path);   // 0x0054c900, provisional name
 
-    char pad0[0x12];
+    char pad0[5];
+    bool m_active;                  // 0x05, provisional
+    char pad6[0x12 - 6];
     bool m_showInfo;                // 0x12
     char pad13[0x14 - 0x13];
     bool m_stopRecording;           // 0x14
@@ -1373,6 +1449,7 @@ public:
     EMenuManager *GetMenus() { return m_menus; }
     int GetLanguage() { return m_language; }
     void SetControlHandler(int id, int flags);
+    void SaveProfiles();            // 0x004faca0, provisional name
     void PushControlHandler(int id);
     float GetGameTimePlayed();
     void RemoveAllFontTexturedMeshes();
@@ -1401,6 +1478,7 @@ public:
     void SetVideoVolume(int volume) { m_videoVolume = volume; }
     class ETelekinesis *GetTelekinesis() { return m_telekinesis; }
     EScriptHolder *GetThoughtBubble() { return m_8190; }
+    struct EScriptHolder *GetGameScript() { return m_gameScript; }
     void SetClairvoyanceMask(void *texture) { m_clairvoyanceMask = texture; }
     void SetClairvoyanceFilter(unsigned int filter) { m_clairvoyanceFilter = filter; }
     void SetClairvoyanceTarget(EEntity *ent, bool fade);
@@ -1489,7 +1567,8 @@ public:
     bool m_skipSounds;                  // 0x209
     char pad20a[0x8140 - 0x20a];
     void *m_deeLiteTexture;             // 0x8140
-    char pad8144[0x818c - 0x8144];
+    char pad8144[0x8188 - 0x8144];
+    struct EScriptHolder *m_gameScript; // 0x8188, owns the global game script object
     EPlayerControl *m_playerControl;    // 0x818c
     struct EScriptHolder *m_8190;       // 0x8190
     class EFirestarting *m_firestarting; // 0x8194
