@@ -17,6 +17,17 @@ extern "C" {
 #include "../lua/lua.h"
 #include "../lua/lstate.h"
 }
+#ifdef _MSC_VER
+// Placement new without <new>: that header makes VC++ 2008 emit an unused
+// "bad allocation" string into every object. Same guard as the CRT header.
+#ifndef __PLACEMENT_NEW_INLINE
+#define __PLACEMENT_NEW_INLINE
+inline void *operator new(size_t, void *where) { return where; }
+inline void operator delete(void *, void *) {}
+#endif
+#else
+#include <new>
+#endif
 
 class EScriptObject;
 class EEntity;
@@ -280,6 +291,17 @@ public:
         m_data = newMem;
     }
 
+    // 0x00408bc0: grows by 3/8 + 16 unless exact; returns the first new index.
+    unsigned int AddRaw(int elemSize, int count, bool exact)
+    {
+        unsigned int newSize = m_count + count;
+        if (newSize > m_capacity)
+            Reserve(elemSize, newSize + (exact ? 0 : newSize * 3 / 8 + 16));
+        unsigned int oldSize = m_count;
+        m_count = newSize;
+        return oldSize;
+    }
+
     unsigned int m_category : 5;
     unsigned int m_count : 27;
     unsigned int m_flag : 1;
@@ -307,6 +329,27 @@ public:
                 GetData()[i].~T();
         }
         Reserve(sizeof(T), 0);
+    }
+    // 0x0040bb50 for TArray<char>: grows by 3/8 + 16 unless exact.
+    void SetCount(unsigned int count, bool exact)
+    {
+        if (!ArrayClearUsesElementLoop<T>::value) {
+            if (exact || count > m_capacity)
+                Reserve(sizeof(T), count + (exact ? 0 : count * 3 / 8 + 16));
+            m_count = count;
+        } else if (count > m_count) {
+            if (exact || count > m_capacity)
+                Reserve(sizeof(T), count + (exact ? 0 : count * 3 / 8 + 16));
+            for (unsigned int i = m_count; i < count; i++)
+                new (&((T *)m_data)[i]) T;
+            m_count = count;
+        } else if (count < m_count) {
+            for (unsigned int j = count; j < m_count; j++)
+                ;
+            m_count = count;
+            if (exact)
+                Reserve(sizeof(T), count);
+        }
     }
     T *GetData() { return (T *)m_data; }
     T &operator[](int i) { return ((T *)m_data)[i]; }
@@ -667,10 +710,18 @@ public:
     bool KillTimer(EScriptObject *so, unsigned short id, const char *name);
     struct ETimer *FindTimer(EScriptObject *so, unsigned short id, const char *name, int flags);
     void SendMessage(const char *msg, const char *data, EScriptObject *to, EScriptObject *from, int delay);
-    void SetValue(EScriptObject *so, const char *path, EScriptObject *value);
-    void SetValue(EScriptObject *so, const char *path, const char *value);
-    void SetValue(EScriptObject *so, const char *path, float value);
-    void GetNumber(EScriptObject *so, const char *path, float *out);
+    bool PushPath(const char *path, bool create); // 0x005d1520
+    bool SetValue(EScriptObject *so, const char *path, EScriptObject *value);
+    bool SetValue(EScriptObject *so, const char *path, const char *value);
+    bool SetValue(EScriptObject *so, const char *path, float value);
+    bool SetValue(EScriptObject *so, const char *path, int value);
+    bool SetRawValue(EScriptObject *so, const char *path, int bits);
+    bool GetNumber(EScriptObject *so, const char *path, float *out);
+    bool GetValue(EScriptObject *so, const char *path, int *out);
+    bool GetRawValue(EScriptObject *so, const char *path, void **out);
+    bool GetString(EScriptObject *so, const char *path, const char **out);
+    bool GetObject(EScriptObject *so, const char *path, EScriptObject **out);
+    EScriptObject *FindByTable(const void *table); // 0x005d0570
     const char *GetCallerName(lua_State *L);
     void RegisterCutscene(EScriptObject *so);
     void UnregisterCutscene(EScriptObject *so);

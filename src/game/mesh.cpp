@@ -69,8 +69,42 @@ struct EModel {
     char *m_name;                  // 0x00
     char pad4[0x78 - 4];
     bool m_hasSkeleton;            // 0x78
-    char pad79[0xa4 - 0x79];
+    char pad79[0x80 - 0x79];
+    struct EModelCollision *m_collision; // 0x80
+    char pad84[0xa4 - 0x84];
     void *m_association;            // 0xa4; entity slot +0x14 argument
+};
+
+// Collision geometry owned by a model; only the packed count is observed.
+struct EModelCollision {
+    char pad0[4];
+    unsigned int m_category : 5;
+    unsigned int m_count : 27;      // 0x04
+};
+
+struct EMeshMaterial {
+    char pad0[0x26];
+    short m_monitorChannel;         // 0x26
+    void *m_texture;                // 0x28; default texture
+};
+
+struct ETextureAnim {
+    char pad0[4];
+    float m_frame;                  // 0x04
+    char pad8[0x10 - 8];
+    float m_framerate;              // 0x10
+};
+
+// Per-material state of a mesh instance; names provisional.
+struct EMeshMaterialSlot {
+    int GetPlayMode();                                  // 0x00447c90
+    void SetPlayMode(int mode, float timeMs, int loops); // 0x00447cc0
+
+    char pad0[0x10];
+    EMeshMaterial *m_material;      // 0x10
+    char pad14[0x68 - 0x14];
+    ETextureAnim *m_anim;           // 0x68
+    void *m_texture;                // 0x6c; overrides the material texture
 };
 
 class EMeshAnimState {
@@ -104,6 +138,14 @@ public:
             return m_link;
     }
     void SetContext(int flags, void *context);
+    bool HasCollideGeometry();
+    void SetTexturePlayMode(void *texture, int mode, float timeMs, int loops);
+    int GetTexturePlayMode(void *texture);
+    float GetTextureFrame(void *texture);
+    void SetTextureFrame(void *texture, float frame);
+    float GetTextureFramerate(void *texture);
+    void SetTextureFramerate(void *texture, float rate);
+    void SetMonitorChannel(int channel, int texture);
 
 
     char pad0[8];
@@ -111,7 +153,9 @@ public:
     char padc[8];
     class EMeshEntity *m_entity;    // 0x14
     EModel *m_model;                // 0x18
-    char pad1c[0x54 - 0x1c];
+    char pad1c[0x3c - 0x1c];
+    TArray<EMeshMaterialSlot *> m_materials; // 0x3c
+    TArray<ETriggerA8 *> m_children; // 0x48
     TArray<EJoint *> m_joints;       // 0x54
     char pad60[0x1d4 - 0x60];
     EMeshAnimState *m_animState;     // 0x1d4
@@ -319,5 +363,86 @@ void EMeshManager::Destroy(ETriggerA8 *mesh)
         if (!((MeshLifetimeView *)mesh)->IsNullLink() &&
             !((MeshLifetimeView *)mesh)->IsSentinel())
             delete (MeshLifetimeView *)mesh;
+    }
+}
+
+// Texture accessors: each applies to every material slot whose current
+// texture (override, else the material default) is the given texture.
+bool ETriggerA8::HasCollideGeometry()
+{
+    if (m_model->m_collision && m_model->m_collision->m_count)
+        return true;
+    for (unsigned int i = 0; i < m_children.m_count; i++) {
+        ETriggerA8 *child = ((ETriggerA8 **)m_children.m_data)[i];
+        if (child->HasCollideGeometry())
+            return true;
+    }
+    return false;
+}
+
+void ETriggerA8::SetTexturePlayMode(void *texture, int mode, float timeMs, int loops)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if ((slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture)
+            slot->SetPlayMode(mode, timeMs, loops);
+    }
+}
+
+int ETriggerA8::GetTexturePlayMode(void *texture)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if ((slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture && slot->m_anim)
+            return slot->GetPlayMode();
+    }
+    return 8;
+}
+
+float ETriggerA8::GetTextureFrame(void *texture)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if ((slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture && slot->m_anim)
+            return slot->m_anim->m_frame;
+    }
+    return 0.0f;
+}
+
+void ETriggerA8::SetTextureFrame(void *texture, float frame)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if ((slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture && slot->m_anim)
+            slot->m_anim->m_frame = frame;
+    }
+}
+
+float ETriggerA8::GetTextureFramerate(void *texture)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if ((slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture && slot->m_anim)
+            return slot->m_anim->m_framerate;
+    }
+    return 0.0f;
+}
+
+void ETriggerA8::SetTextureFramerate(void *texture, float rate)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if ((slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture && slot->m_anim)
+            slot->m_anim->m_framerate = rate;
+    }
+}
+
+// A zero texture sets the channel on every material.
+void ETriggerA8::SetMonitorChannel(int channel, int texture)
+{
+    for (unsigned int i = 0; i < m_materials.m_count; i++) {
+        EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
+        if (!texture || (int)(slot->m_texture ? slot->m_texture : slot->m_material->m_texture) == texture)
+            slot->m_material->m_monitorChannel = (short)channel;
     }
 }

@@ -2,6 +2,7 @@
 #include "engine.h"
 #include "diagnostic.h"
 #include "win32.h"
+#include <stdio.h>
 
 char *CopyFileName(const char *s, int category);
 void FreeFileName(char *block, int category, int flags);
@@ -247,6 +248,77 @@ void CreateParentDirectories(char *path, bool skipLast)
     *separator = '\\';
     if (!skipLast)
         CreateDirectoryA(path, 0);
+}
+
+// 0x006a8490. A missing path that failed with ERROR_CRC (0x17) or
+// ERROR_READ_FAULT (0x1e) is reported to the file manager as a disc error.
+bool NativePathExists(const char *path)
+{
+    DWORD attributes = GetFileAttributesA(path);
+    if (attributes == 0xffffffff) {
+        DWORD error = GetLastError();
+        switch (error) {
+        case 0x17:
+        case 0x1e:
+            g_diagnosticFileFactory->ReportError(0);
+            break;
+        }
+    }
+    return attributes != 0xffffffff;
+}
+
+// Owned string and string list used by CollectNativeFiles. Names are
+// provisional. Assign (0x0040ba30) and Add (0x00426da0) compile to the right
+// instructions but their frames are 0x18 bytes larger than the originals, so
+// they are not counted; they also emit TArray<char>::SetCount (0x0040bb50).
+class NativeName : public TArray<char> {
+public:
+    NativeName(const char *name) : TArray<char>(0x1a, false) { Assign(name, -1); }
+    // 0x0040ba30: empty text clears; otherwise copies and terminates.
+    void Assign(const char *text, int length)
+    {
+        if (!text || !*text) {
+            Clear();
+        } else {
+            if (length < 0)
+                length = strlen(text);
+            SetCount(length + 1, true);
+            memcpy(m_data, text, length);
+            ((char *)m_data)[length] = 0;
+        }
+    }
+};
+
+class NativeNameList : public EArrayBase {
+public:
+    int Add(const char *name)
+    {
+        int index = AddRaw(sizeof(NativeName), 1, false);
+        new (&((NativeName *)m_data)[index]) NativeName(name);
+        return index;
+    }
+};
+
+// 0x006a84e0. Adds every plain file (not a directory or hidden entry) that
+// matches directory\pattern; names provisional. The frame is 0xc bytes
+// larger than the original because of the Add frame difference above.
+void CollectNativeFiles(const char *directory, const char *pattern, NativeNameList *names)
+{
+    char spec[260];
+    WIN32_FIND_DATAA info;
+    HANDLE hFind;
+    sprintf(spec, "%s\\%s", directory, pattern);
+    hFind = FindFirstFileA(spec, &info);
+    if (hFind == (HANDLE)0xffffffff)
+        return;
+    do {
+        if (info.dwFileAttributes & 0x10)
+            continue;
+        if (info.dwFileAttributes & 2)
+            continue;
+        names->Add(info.cFileName);
+    } while (FindNextFileA(hFind, &info));
+    FindClose(hFind);
 }
 
 DiagnosticFile *OpenNativeFile(const char *name, unsigned int options)

@@ -61,10 +61,13 @@ public:
     virtual void Vf08();
 
     const char *ResolvePath(const char *name, int mode, void **first, void **second);
+    void ReportError(int code); // 0x006a9730
 
     char pad4[0x20 - 4];
     unsigned int m_category : 5;
     unsigned int m_entryCount : 27; // packed array count at +0x20
+    char pad24[0x38 - 0x24];
+    void (*m_errorCallback)(int code); // +0x38; called on disc read errors
 };
 
 typedef EFileManager DiagnosticFileFactory; // preserve existing source spelling
