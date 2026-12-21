@@ -14,7 +14,11 @@ struct ResourceCacheHandle {
 void FreeFileName(char *block, int category, int flags);
 
 struct ResourceCacheEntry {
+#ifdef _MSC_VER
     void operator delete(void *block) { _aligned_free(block); }
+#else
+    void operator delete(void *block) { free(block); }
+#endif
     ~ResourceCacheEntry() { FreeFileName(m_name, 0x1a, 0); m_name = 0; }
     char *m_name;
     void *m_value;
