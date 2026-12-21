@@ -1,6 +1,6 @@
 // Native PsyCoopDX DecompEngineHooks bridge bound to reconstructed Lua 4.0 + GameApp.
 #include "psycoop_hooks.h"
-#include "engine.h"
+#include "../game/engine.h"   // relative, so the per-folder VC++ 2008 strict build finds it
 
 static void *hook_get_global_lua_state(void *user_data)
 {

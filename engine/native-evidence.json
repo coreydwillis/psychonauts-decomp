@@ -5565,6 +5565,143 @@
       "unresolved": [
         "0x00413530 has the same 57 bytes and stays unmatched; the matcher assigns this body to 0x00422a10, so 0x00413530 may be a layout-identical type's LengthSq."
       ]
+    },
+    "0x004fa560": {
+      "signature": "ECamera *GameApp::GetCameraByIndex(int index)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "tools/test_gameapp_accessors.py",
+        "build/full-cam3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3987 previous addresses and adds exactly these five bodies",
+        "Unicorn x86 original/rebuilt differential in tools/test_gameapp_accessors.py against independent address and pointer expectations"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa580": {
+      "signature": "ERenderChannel *GameApp::GetChannel(unsigned int index)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "tools/test_gameapp_accessors.py",
+        "build/full-cam3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3987 previous addresses and adds exactly these five bodies",
+        "Unicorn x86 original/rebuilt differential in tools/test_gameapp_accessors.py against independent address and pointer expectations"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa5a0": {
+      "signature": "ECamera *GameApp::GetCamera()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "tools/test_gameapp_accessors.py",
+        "build/full-cam3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3987 previous addresses and adds exactly these five bodies",
+        "Unicorn x86 original/rebuilt differential in tools/test_gameapp_accessors.py against independent address and pointer expectations"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0050e570": {
+      "signature": "ECamera *GameApp::GetRenderCamera()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "tools/test_gameapp_accessors.py",
+        "build/full-cam3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3987 previous addresses and adds exactly these five bodies",
+        "Unicorn x86 original/rebuilt differential in tools/test_gameapp_accessors.py against independent address and pointer expectations"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0050e550": {
+      "signature": "void GameApp::SetRenderCamera(ECamera *cam)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; rebuilt-object differential passing; name provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "tools/test_gameapp_accessors.py",
+        "build/full-cam3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3987 previous addresses and adds exactly these five bodies",
+        "Unicorn x86 original/rebuilt differential in tools/test_gameapp_accessors.py against independent address and pointer expectations"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The method name is provisional; only the store to +0x8c90 is observed."
+      ]
     }
   }
 }

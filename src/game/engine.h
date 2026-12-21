@@ -1100,6 +1100,25 @@ public:
     ELight *Get(unsigned int handle);
 };
 
+struct ECamera;
+
+// what one of the render channels shows (screen, monitors in the levels)
+struct ERenderChannel {
+    ECamera *m_camera;              // 0x00
+    unsigned int m_flags;           // 0x04
+    char pad8[0x18 - 0x8];
+    float m_staticStart;            // 0x18
+    float m_staticEnd;              // 0x1c
+    float m_staticAmount;           // 0x20
+    void *m_maskTexture;            // 0x24
+    unsigned int m_filter;          // 0x28
+    void *m_deeLiteTexture;         // 0x2c
+    void *m_fixedTexture;           // 0x30
+    ETriggerBase *m_deeLiteEntity;  // 0x34
+    ETriggerBase *m_queryEntity;    // 0x38
+    float m_visibility;             // 0x3c
+};
+
 class GameApp {
 public:
     virtual void Vf00();
@@ -1133,6 +1152,7 @@ public:
     EControlHandler *GetControlHandler(int id);
     struct ECamera *GetCamera();
     struct ECamera *GetRenderCamera();
+    void SetRenderCamera(struct ECamera *cam);   // provisional name
     bool CamerasEnabled();
     void SetCurrentCamera(unsigned int index, unsigned int channel);
     struct ECamera *GetCameraByIndex(int index);
@@ -1326,7 +1346,11 @@ public:
     ESaveManager *m_save;               // 0x8c80
     struct ELine2DManager *m_lines2d;   // 0x8c84
     struct EText3DManager *m_text3d;    // 0x8c88
-    char pad8c8c[0x8f9c - 0x8c8c];
+    struct ECamera *m_cameras;          // 0x8c8c, 0xab0 bytes each
+    struct ECamera *m_renderCamera;     // 0x8c90
+    char pad8c94[0x8c98 - 0x8c94];
+    ERenderChannel m_channels[12];      // 0x8c98
+    char pad8f98[0x8f9c - 0x8f98];
     class ECameraPathManager *m_cameraPaths; // 0x8f9c
     char pad8fa0[0x9035 - 0x8fa0];
     union {
