@@ -198,6 +198,9 @@ struct EText3DManager {
     EDataArray<EText3D> *m_texts;       // 0x0c
 };
 
+template EHUDText *EDataArray<EHUDText>::ElementGet(unsigned int id);    // 0x0055ab90
+template EText3D *EDataArray<EText3D>::ElementGet(unsigned int id);      // 0x0055b060
+
 EText3D *EText3DManager::Find(void *text) // 0x0055a210
 {
     EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
@@ -281,6 +284,9 @@ struct ELine2DManager {
     char pad8[0x14 - 8];
     unsigned int *m_lineIds;        // 0x14, pool ids by handle
 };
+
+template ELine2D *EDataArray<ELine2D>::ElementGet(unsigned int id);      // 0x00557870
+template void EDataArray<ELine2D>::ElementDeleteByID(unsigned int id);   // 0x00557800
 
 void ELine2DManager::Remove(void *line) // 0x00555480
 {

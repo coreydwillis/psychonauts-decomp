@@ -550,11 +550,21 @@ struct ERenderer {
     bool m_fogSupported;            // 0x324
 };
 
+// one projected decal, partial view
+struct EDecal {
+    unsigned int m_dataId;          // 0x00
+    char pad4[0x5c - 4];
+    float m_removeTime;             // 0x5c, game time when it fades out
+    char pad60[0x6c - 0x60];
+};
+
 class EDecalManager {
 public:
     void RemoveDecal(void *id);
     void RemoveDecalNow(void *id);
     void RemoveAll(class ETriggerA8 *mesh, void *texture);
+
+    EDataArray<EDecal> *m_decals;   // 0x00
 };
 
 class ETriggerA8 {
