@@ -1,4 +1,4 @@
-# Unclassified Engine Triage — Batches 2 & 3 (#24)
+# Unclassified Engine Triage: Batches 2 & 3 (#24)
 
 Batches 2 and 3 move **500 additional unclassified entries (215,281 mapped bytes)** out of `#22` into existing subsystem queues in [`engine/triage.json`](../engine/triage.json), bringing cumulative triaged coverage to **750 entries (372,258 mapped bytes)**.
 

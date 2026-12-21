@@ -8,11 +8,11 @@
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
 | **Reconstructed (`matching`)** | 3,976 / 10,930 | 405,427 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 6,723 | 2,409,617 | Unresolved — requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 158 | 103,784 | Unresolved — requires substitute or native match |
-| stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved — requires substitute or native match |
-| static CRT | 16 | 1,695 | Unresolved — requires substitute or native match |
-| DLL import | 45 | 270 | Unresolved — requires substitute or native match |
+| original code | 6,723 | 2,409,617 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 158 | 103,784 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
+| static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
+| DLL import | 45 | 270 | Unresolved: requires substitute or native match |
 
 ## Unresolved Breakdown by Owning Issue
 

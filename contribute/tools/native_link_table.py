@@ -120,7 +120,7 @@ def render_table(root=ROOT):
         f'| **Reconstructed (`matching`)** | {matched_entries:,} / {total_entries:,} | {matched_bytes:,} / {total_bytes:,} | Runs reconstructed C/C++ (includes {lua_matched} Lua 4.0 runtime functions) |',
     ]
     for sub, cnt in sorted(sub_counts.items(), key=lambda kv: (-sub_bytes[kv[0]], kv[0])):
-        lines.append(f'| {sub} | {cnt:,} | {sub_bytes[sub]:,} | Unresolved — requires substitute or native match |')
+        lines.append(f'| {sub} | {cnt:,} | {sub_bytes[sub]:,} | Unresolved: requires substitute or native match |')
 
     lines += [
         '',
