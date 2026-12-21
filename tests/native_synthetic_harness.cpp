@@ -346,7 +346,12 @@ static void test_resource_cache_insert_rehash()
             FreeFileName(entry->m_name, 0x1a, 0);
         }
     }
+    // Buckets come from Rehash's aligned allocation.
+#ifdef _MSC_VER
+    _aligned_free(cache.m_buckets);
+#else
     free(cache.m_buckets);
+#endif
 }
 
 static void test_resource_cache_reconstructed()
