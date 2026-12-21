@@ -933,7 +933,7 @@ address,size,origin,name,status,object
 0x00440b30,117,pointer,ELookTrigger::ChangeAction,matching,action_table.obj
 0x00440bb0,80,gap,ELookTrigger::SetNewActionState,matching,action_table.obj
 0x00440c00,108,pointer,ELookTrigger::SetNewAction,matching,action_table.obj
-0x00440c70,734,pointer,,,
+0x00440c70,734,pointer,ELookTrigger::SwitchAction,matching,action_table.obj
 0x00440f50,51,pointer,,,
 0x00440f90,104,gap,,,
 0x00441000,116,gap,,,

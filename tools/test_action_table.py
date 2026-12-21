@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Action-table lookups and actor action switching against independent expectations.
 
-All eleven reconstructed lookup/switch bodies plus the step-advance wrapper run
-together on synthetic tables. The main switch (0x00440c70) and the single-step
-dispatcher (0x00441240) are mocks that record their arguments, clobber volatile
+All thirteen reconstructed bodies run together on synthetic tables. Wrapper cases
+mock the main switch (0x00440c70); dedicated switch cases execute it with the real
+lookups and step-advance wrapper. The single-step dispatcher (0x00441240) and the
+actor's virtual slot 0x24 are always mocks that record arguments, clobber volatile
 registers and return scripted results. Real ActionFile parsing, animation,
 Lua callbacks, notifications, timing and gameplay are excluded.
 """
@@ -30,7 +31,13 @@ CODE, HEAP, STACK, STOP = 0x1000000, 0x2000000, 0x3000000, 0x2100000
 SIZE = 0x8000
 TABLE, ROWS, MATRIX, INSTRUCTIONS = HEAP+0x100, HEAP+0x200, HEAP+0x400, HEAP+0x1000
 NAMES, QUERY, ACTOR, STEP, STATE = HEAP+0x2000, HEAP+0x3000, HEAP+0x4000, HEAP+0x5000, HEAP+0x5100
-EMPTY_STRING = 0x703d3d
+EMPTY_STRING, INIT_STRING = 0x703d3d, 0x70438c
+CURSOR, VTABLE, VIRTUAL = HEAP+0x5200, HEAP+0x5300, STOP+0x200
+DEBUG_CHANNELS = 0x7957b8
+GLOBALS = {'?g_debugChannels@@3PAUEDebugChannel@@A': DEBUG_CHANNELS,
+    '?g_actionIdleGeneral@@3HA': 0x77e958, '?g_actionJump@@3HA': 0x77e968,
+    '?g_actionMovement@@3HA': 0x77e99c, '?g_actionStand@@3HA': 0x77e9ec}
+STRINGS = {b'': EMPTY_STRING, b'Init': INIT_STRING}
 ORIGINAL = {
     'EActionCursor::EActionCursor': (0x407b70, 4),
     'EActionTable::GetRow': (0x407cf0, 4),
@@ -44,6 +51,7 @@ ORIGINAL = {
     'ELookTrigger::SetNewActionState': (0x440bb0, 16),
     'ELookTrigger::SetNewAction': (0x440c00, 8),
     'ELookTrigger::AdvanceStep': (0x441b00, 8),
+    'ELookTrigger::SwitchAction': (0x440c70, 12),
 }
 MOCKS = {'ELookTrigger::SwitchAction': (0x440c70, 12), 'ELookTrigger::ExecuteStep': (0x441240, 8)}
 NAME_SETS = [
@@ -89,7 +97,7 @@ def build_table(names, flags=0x15, matrix=None, entry=0, exit_=0, count=None):
 
 
 class Runner:
-    def __init__(self, pe, obj, rebuilt):
+    def __init__(self, pe, obj, rebuilt, real_switch=False):
         self.uc = uc = Uc(UC_ARCH_X86, UC_MODE_32)
         image, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
         uc.mem_map(base, (len(image)+4095) & ~4095)
@@ -98,8 +106,13 @@ class Runner:
             uc.mem_map(address, size)
         self.entries = {name: (CODE+i*0x400 if rebuilt else va)
                         for i, (name, (va, _)) in enumerate(ORIGINAL.items())}
-        for name, (va, pop) in MOCKS.items():
-            uc.mem_write(va, b'\xc2'+struct.pack('<H', pop))
+        self.mocks = {name: va for name, (va, _) in MOCKS.items()
+                      if not (real_switch and name == 'ELookTrigger::SwitchAction')}
+        if not real_switch:
+            self.entries['ELookTrigger::SwitchAction'] = MOCKS['ELookTrigger::SwitchAction'][0]
+        for name, va in self.mocks.items():
+            uc.mem_write(va, b'\xc2'+struct.pack('<H', MOCKS[name][1]))
+        uc.mem_write(VIRTUAL, b'\xc3')
         if rebuilt:
             functions = {demangle(f.name): f for f in obj.functions}
             symbols = {}
@@ -110,35 +123,46 @@ class Runner:
                         symbols[symbol] = self.entries[name]
                     elif name in MOCKS:
                         symbols[symbol] = MOCKS[name][0]
+                    elif symbol in GLOBALS:
+                        symbols[symbol] = GLOBALS[symbol]
             referenced = {symbol for f in obj.functions for _, _, symbol, _ in f.relocs()}
             for sym in obj.symbols:
                 name = obj.qualified(sym)
                 if sym.name.startswith('$SG') and sym.section > 0 and name in referenced:
-                    # Only the empty state fallback is referenced; the
-                    # compiled-out debug format string is never used.
-                    assert obj.section(sym.section).data[sym.value:sym.value+1] == b'\0'
-                    assert pe.get_data(EMPTY_STRING-base, 1) == b'\0'
-                    symbols[name] = EMPTY_STRING
+                    # Compiled-out debug format strings are never referenced.
+                    data = obj.section(sym.section).data
+                    text = data[sym.value:data.index(b'\0', sym.value)]
+                    assert pe.get_data(STRINGS[text]-base, len(text)+1) == text+b'\0'
+                    symbols[name] = STRINGS[text]
             for name, va in self.entries.items():
-                uc.mem_write(va, relocate(functions[name], va, symbols))
+                if name in functions and va not in self.mocks.values():
+                    uc.mem_write(va, relocate(functions[name], va, symbols))
         uc.hook_add(UC_HOOK_CODE, self.callback, begin=0x440000, end=0x442000)
+        uc.hook_add(UC_HOOK_CODE, self.callback, begin=VIRTUAL, end=VIRTUAL)
 
     def callback(self, uc, address, size, user):
         sp = uc.reg_read(UC_X86_REG_ESP)
         arg = lambda n: struct.unpack('<I', uc.mem_read(sp+4*n, 4))[0]
-        if address == MOCKS['ELookTrigger::SwitchAction'][0]:
+        if address == VIRTUAL:
+            self.trace.append(['virtual', uc.reg_read(UC_X86_REG_ECX)])
+            result = 0
+        elif address == self.mocks.get('ELookTrigger::SwitchAction'):
             self.trace.append(['switch', uc.reg_read(UC_X86_REG_ECX), arg(1), arg(2), arg(3)])
             result = self.s.get('switch_result', 1)
         elif address == MOCKS['ELookTrigger::ExecuteStep'][0]:
             step = arg(1)
             instruction, elapsed = struct.unpack('<II', uc.mem_read(step, 8))
-            self.trace.append(['execute', uc.reg_read(UC_X86_REG_ECX), step, arg(2), instruction, elapsed])
+            where = step if HEAP <= step < HEAP+SIZE else 'stack'
+            self.trace.append(['execute', uc.reg_read(UC_X86_REG_ECX), where, arg(2), instruction, elapsed])
             script = self.s['script']
-            result, effect = script[min(len(self.trace)-1, len(script)-1)]
+            calls = sum(1 for event in self.trace if event[0] == 'execute')
+            result, effect = script[min(calls-1, len(script)-1)]
             if effect == 'clear':
                 uc.mem_write(step, struct.pack('<I', 0))
             elif effect == 'elapsed':
                 uc.mem_write(step+4, struct.pack('<I', 7))
+            elif effect == 'retarget':
+                uc.mem_write(ACTOR+0xb0, struct.pack('<I', self.s['retarget'] & 0xffffffff))
         else:
             return
         uc.reg_write(UC_X86_REG_EAX, 0xabcdef00 | result)
@@ -149,6 +173,8 @@ class Runner:
         uc = self.uc
         self.s, self.trace = s, []
         uc.mem_write(HEAP, bytes(memory))
+        for address, value in s.get('globals', {}).items():
+            uc.mem_write(int(address, 16), struct.pack('<I', value & 0xffffffff))
         uc.mem_write(STACK, b'\x5a'*0x10000)
         sp = STACK+0x8000
         uc.mem_write(sp, struct.pack('<%dI' % (len(args)+1), STOP, *[a & 0xffffffff for a in args]))
@@ -327,6 +353,108 @@ def step_cases():
                memory, ACTOR, [STEP, 0xffffff00 | flag], 0xff, want, trace, want_memory)
 
 
+SWITCH_NAMES = [b'Idle', b'Init', b'Walk', b'Run', b'Lock']
+ENTRY_ACTION, EXIT_ACTION = 4, 3
+
+
+def switch_memory(names, table, current, locked, matrix):
+    memory, _ = build_table(names, matrix=matrix, entry=ENTRY_ACTION, exit_=EXIT_ACTION)
+    for i in range(len(names)):
+        put(memory, ROWS+8*i+4, 0x44440000 | (i in locked))
+    for k in range(16):
+        put(memory, INSTRUCTIONS+48*k, 2)
+        memory[INSTRUCTIONS+48*k+0x10-HEAP] = 0
+        put(memory, INSTRUCTIONS+48*k+24, 8)
+    put(memory, ACTOR, VTABLE)
+    put(memory, VTABLE+0x24, VIRTUAL)
+    put(memory, ACTOR+0xac, TABLE if table else 0)
+    put(memory, ACTOR+0xb0, current)
+    put(memory, ACTOR+0xbc, CURSOR)
+    return memory
+
+
+def expected_switch(s, names, matrix, memory):
+    """Expected actor/cursor state, built from the observed switching rules."""
+    memory, trace, calls = bytearray(memory), [], [0]
+    count = len(names)
+
+    def transition(source, target):
+        source, target = source & 0xffff, target & 0xffff
+        if source >= count or target >= count or matrix[source*count+target] == 0xffff:
+            return 0
+        return INSTRUCTIONS+24*matrix[source*count+target]
+
+    def execute(instruction, flag, where):
+        # Each program is one opcode-2 instruction followed by opcode 8.
+        trace.append(['execute', ACTOR, where, flag, instruction, 0])
+        calls[0] += 1
+        result, effect = s['script'][min(calls[0]-1, len(s['script'])-1)]
+        assert result == 1
+        if effect == 'retarget':
+            put(memory, ACTOR+0xb0, s['retarget'])
+
+    current = lambda: struct.unpack_from('<i', memory, ACTOR+0xb0-HEAP)[0]
+    index = s['index']
+    if not s['table']:
+        return memory, trace, 0
+    if current() == -1:
+        init = find(names, b'Init')
+        put(memory, ACTOR+0xb0, 0 if init == 0xffff else init)
+    if current() == index:
+        return memory, trace, 1
+    if index == -1:
+        return memory, trace, 0
+    if current() in s['locked']:
+        return memory, trace, 0
+    target = transition(current(), index)
+    if not target:
+        return memory, trace, 0
+    put(memory, CURSOR, target)
+    put(memory, CURSOR+4, 0)
+    memory[CURSOR+8-HEAP] = 0
+    # The 12-byte struct copy also carries the temporary's padding (stack fill 0x5a).
+    memory[CURSOR+9-HEAP:CURSOR+12-HEAP] = b'\x5a'*3
+    previous = current()
+    exit_ = transition(EXIT_ACTION, current())
+    if exit_:
+        execute(exit_, 1, 'stack')
+    if current() != previous:
+        return memory, trace, 1
+    put(memory, ACTOR+0xb4, current())
+    put(memory, ACTOR+0xb0, index)
+    put(memory, ACTOR+0xb8, s['state'])
+    entry = transition(ENTRY_ACTION, current())
+    if entry:
+        execute(entry, 1, 'stack')
+    trace.append(['virtual', ACTOR])
+    if s['flag'] and current() == index:
+        execute(target, 0, CURSOR)
+        put(memory, CURSOR, 0)
+        put(memory, CURSOR+4, 0)
+    return memory, trace, 1
+
+
+def switch_cases():
+    rng = random.Random(0x440c70)
+    count = len(SWITCH_NAMES)
+    matrices = [[rng.choice([0xffff, 2*rng.randrange(16)]) for _ in range(count*count)] for _ in range(2)]
+    matrices.append([2*((i*7) % 16) for i in range(count*count)])
+    for names, table, current, index, flag, debug, locked, retarget, state, m in itertools.product(
+            (SWITCH_NAMES, [b'Idle', b'Walk', b'Run', b'Jog', b'Lock']), (True, False),
+            (-1, 0, 2, 4), (-1, 0, 2, 3), (0, 1), (0, 1), ((), (2,)), (None, 1), (0, STATE), range(3)):
+        if not table and (m or locked or retarget is not None or debug):
+            continue
+        matrix = matrices[m]
+        memory = switch_memory(names, table, current, locked, matrix)
+        script = [(1, 'retarget'), (1, None)] if retarget is not None else [(1, None)]
+        s = dict(function='ELookTrigger::SwitchAction', names=[n.decode() for n in names], table=table,
+                 current=current, index=index, flag=flag, debug=debug, locked=list(locked),
+                 retarget=retarget, state=state, matrix=m, script=script,
+                 globals={hex(DEBUG_CHANNELS+11*8): debug, '0x77e958': 0, '0x77e968': 2,
+                          '0x77e99c': 3, '0x77e9ec': -1})
+        want_memory, trace, want = expected_switch(s, names, matrix, memory)
+        yield s, memory, ACTOR, [index, 0xffffff00 | flag, state], 0xff, want, trace, want_memory
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('exe', type=Path)
@@ -348,7 +476,9 @@ def main():
                 value &= mask
             assert value == want, (s, hex(value), hex(want), runner.entries[s['function']])
             assert calls == list(trace), (s, calls, trace)
-            assert after == bytes(want_memory if want_memory is not None else memory), (s, 'heap')
+            want_bytes = bytes(want_memory if want_memory is not None else memory)
+            assert after == want_bytes, (s, 'heap', [hex(HEAP+i) for i in range(SIZE)
+                                                     if after[i] != want_bytes[i]][:16])
         cases.append(dict(s, passed=True))
 
     for s, memory, this, call, mask, want in table_cases():
@@ -356,6 +486,9 @@ def main():
     for case in actor_cases():
         check(*case)
     for case in step_cases():
+        check(*case)
+    runners = [Runner(pe, obj, rebuilt, real_switch=True) for rebuilt in (False, True)]
+    for case in switch_cases():
         check(*case)
     # Constructor: writes three fields and returns this.
     for table in (0, TABLE, 0xffffffff):
@@ -370,7 +503,7 @@ def main():
     args.report.write_text(json.dumps(dict(binary_sha256=hashlib.sha256(raw).hexdigest(),
         object_sha256={args.object.name: hashlib.sha256(args.object.read_bytes()).hexdigest()},
         scope=__doc__, cases=cases, mocks=list(MOCKS), exclusions=['ActionFile parsing',
-        'main action switch body', 'single-step dispatcher body', 'animation', 'Lua callbacks',
+        'single-step dispatcher body', 'virtual OnActionChanged body', 'animation', 'Lua callbacks',
         'timing', 'gameplay']), indent=2)+'\n')
     print('Passed %d action-table differential cases' % len(cases))
 

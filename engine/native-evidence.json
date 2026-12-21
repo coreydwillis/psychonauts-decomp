@@ -4852,7 +4852,7 @@
       ]
     },
     "0x00407b70": {
-      "signature": "EActionCursor::EActionCursor(EActionTable *table)",
+      "signature": "EActionCursor::EActionCursor(EActionInstruction *instruction)",
       "calling_convention": "thiscall",
       "parent": null,
       "source": "src/game/action_table.cpp",
@@ -4868,13 +4868,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -4899,13 +4899,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -4930,13 +4930,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -4961,13 +4961,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -4992,13 +4992,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5023,13 +5023,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5054,13 +5054,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5085,13 +5085,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5116,13 +5116,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5147,13 +5147,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5178,13 +5178,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5193,7 +5193,7 @@
       ]
     },
     "0x00441b00": {
-      "signature": "bool ELookTrigger::AdvanceStep(EActionStep *step, bool flag)",
+      "signature": "bool ELookTrigger::AdvanceStep(EActionCursor &cursor, bool flag)",
       "calling_convention": "thiscall",
       "parent": null,
       "source": "src/game/action_table.cpp",
@@ -5209,13 +5209,13 @@
       },
       "evidence": [
         "docs/native-action-table.md",
-        "build/full-action-02/verification.json",
-        "build/full-action-02/test_action_table.json"
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
       ],
       "verification_method": [
         "Fresh strict RTM build of all 68 source objects with unchanged flags",
         "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
-        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
@@ -5229,7 +5229,7 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "confidence": "unique fresh full-object RTM match under Wine; DistanceSq name provisional",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
@@ -5244,11 +5244,12 @@
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
-        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
+        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
       ],
       "vtable_relationships": [],
       "unresolved": [
-        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+        "DistanceSq symbol name is provisional until confirmed by Linux symbols (#4)."
       ]
     },
     "0x004130b0": {
@@ -5257,7 +5258,7 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "confidence": "unique fresh full-object RTM match under Wine",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
@@ -5272,11 +5273,12 @@
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
-        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
+        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
       ],
       "vtable_relationships": [],
       "unresolved": [
-        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+        "0x004130b0's one matched caller (ApplyVelocity_impl) still reaches it through the EVelocity stand-in in classes.h."
       ]
     },
     "0x00413100": {
@@ -5285,7 +5287,7 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "confidence": "unique fresh full-object RTM match under Wine",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
@@ -5300,12 +5302,11 @@
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
-        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
+        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
       ],
       "vtable_relationships": [],
-      "unresolved": [
-        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
-      ]
+      "unresolved": []
     },
     "0x004135c0": {
       "signature": "Vector3 operator*(float s, const Vector3 &v)",
@@ -5313,7 +5314,7 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "confidence": "unique fresh full-object RTM match under Wine",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
@@ -5328,12 +5329,11 @@
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
-        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
+        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
       ],
       "vtable_relationships": [],
-      "unresolved": [
-        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
-      ]
+      "unresolved": []
     },
     "0x00418a10": {
       "signature": "Vector3 Vector3::Cross(const Vector3 &v) const",
@@ -5341,7 +5341,7 @@
       "parent": null,
       "source": "src/game/vector3.cpp",
       "last_analysis_date": "2026-12-21",
-      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "confidence": "unique fresh full-object RTM match under Wine",
       "compiler_generated": false,
       "milestones": {
         "analyzed": true,
@@ -5356,11 +5356,41 @@
       ],
       "verification_method": [
         "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
-        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies",
+        "Original-binary behavioral checks in tools/test_vector3.py (rebuilt-object differential comparison pending)"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00440c70": {
+      "signature": "bool ELookTrigger::SwitchAction(int index, bool flag, const char *state)",
+      "calling_convention": "thiscall",
+      "parent": "ELookTrigger::SetNewAction@0x00440c00",
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-switch-01/verification.json",
+        "build/full-switch-01/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3975 previous addresses and uniquely selects exactly the requested body",
+        "4743 independent expected/original/rebuilt fixtures; ExecuteStep 0x00441240 and virtual slot 0x24 mocked (SwitchAction mocked only in wrapper cases)"
       ],
       "vtable_relationships": [],
       "unresolved": [
-        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+        "Type, member and method names are provisional; debug channel 11 and the action-index globals are named from usage.",
+        "The single-step dispatcher, virtual slot 0x24, animation, Lua callbacks and gameplay remain unverified."
       ]
     }
   }

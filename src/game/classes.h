@@ -641,8 +641,8 @@ public:
     bool SetNewActionState(const char *action, int debug, bool flag, const char *state);
     bool ChangeAction(int index, int debug, bool flag, const char *state);
     bool SwitchAction(int index, bool flag, const char *state);
-    bool ExecuteStep(struct EActionStep *step, bool flag);
-    bool AdvanceStep(struct EActionStep *step, bool flag);
+    bool ExecuteStep(struct EActionCursor &cursor, bool flag);
+    bool AdvanceStep(struct EActionCursor &cursor, bool flag);
 
     char pad0[0x6c];
     EMatrix *m_lookMatrix;          // 0x6c
@@ -651,6 +651,9 @@ public:
     char pad84[0xac - 0x84];
     struct EActionTable *m_actionTable; // 0xac, see action_table.cpp
     int m_currentAction;            // 0xb0
+    int m_previousAction;           // 0xb4
+    const char *m_actionState;      // 0xb8
+    struct EActionCursor *m_actionCursor; // 0xbc
 };
 
 class EPlayerControlVirtuals {
