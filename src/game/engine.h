@@ -82,6 +82,7 @@ struct Vector3 {
     float x, y, z;
     Vector3() {}
     Vector3(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
+    void Zero() { z = 0.0f; y = 0.0f; x = 0.0f; }
     // MSVC does not inline these (they return a temporary built by a
     // constructor), but keeps stack space for their locals in the callers
     Vector3 operator+(const Vector3 &v) const { return Vector3(x + v.x, y + v.y, z + v.z); }
@@ -297,6 +298,20 @@ inline void *MemAlloc(int size, int category)
 #endif
 }
 
+// Untyped storage of the pools: allocated in bytes with a memory category, freed
+// without running destructors.
+struct EMemStorage {
+#ifdef _MSC_VER
+    void *operator new[](size_t size, int category) { return _aligned_malloc(size, 16); }
+    void operator delete[](void *block) { _aligned_free(block); }
+#else
+    void *operator new[](size_t size, int category) { return MemAlloc((int)size, category); }
+    void operator delete[](void *block) { free(block); }
+#endif
+    void operator delete[](void *block, int) { operator delete[](block); }
+    char m_byte;
+};
+
 inline void MemFree(void *block)
 {
     void *mem = block;
@@ -313,13 +328,13 @@ public:
     void Reserve(int elemSize, int count)
     {
         int size = elemSize == 0 ? -1 : m_capacity * elemSize;
-        void *newMem = count ? MemAlloc(elemSize * count, m_category) : 0;
+        void *newMem = count ? (void *)new (m_category) EMemStorage[elemSize * count] : 0;
         void *oldData = m_data;
         if (m_count > (unsigned int)count)
             m_count = count;
         if (m_count)
             memcpy(newMem, oldData, m_count * elemSize);
-        MemFree(oldData);
+        delete[] (EMemStorage *)oldData;
         m_capacity = count;
         m_data = newMem;
     }
@@ -406,11 +421,20 @@ template <class T> TArray<T>::TArray(int category, bool flag)
     m_data = 0;
 }
 
+// Explicit destructor calls on pool elements go through a deleting destructor, so
+// every element class with a destructor carries this operator.
+#ifdef _MSC_VER
+#define POOL_ELEMENT_DELETE void operator delete(void *block) { _aligned_free(block); }
+#else
+#define POOL_ELEMENT_DELETE void operator delete(void *block) { free(block); }
+#endif
+
 // Pool of elements that are found by an id (DFUtil/DataArray.inl). The id of
 // a free element is 0.
 template <class T>
 class EDataArray {
 public:
+    EDataArray(const char *name, int capacity, int flags, int category);
     unsigned int ElementNew();
     T *ElementGet(unsigned int id);
     T *ElementTryToGet(unsigned int id);
@@ -418,15 +442,26 @@ public:
     bool ElementIsUsed(const T *element) { return element->m_dataId != 0; }
 
     void ElementDelete(T *element);
+    void ElementDeleteAll();
+    void Dispose();
+    void SortIds(unsigned int *ids, int count, bool (*inOrder)(T *, T *));
+    bool SetCapacity(int capacity, bool force);
+    void ResetCapacity(bool force);
 
-    char pad0[0xc];
+    enum { FIRST_KEY = -0x8000 };
+    enum { CAN_GROW = 1 };          // bit of m_flags
+    static unsigned int MakeId(int index, int key) { return (key << 16) | (index & 0xffff); }
+
+    char m_name[0xc];               // 0x00
     int m_capacity;                 // 0x0c
     int m_count;                    // 0x10
     int m_lastIndex;                // 0x14
     T *m_data;                      // 0x18
-    char pad1c[0x20 - 0x1c];
+    int m_initialCapacity;          // 0x1c
     int m_firstFree;                // 0x20
     int m_nextKey;                  // 0x24
+    int m_category;                 // 0x28, memory category
+    int m_flags;                    // 0x2c
 };
 
 // the low 16 bits of an id are the element index
@@ -452,6 +487,174 @@ template <class T> void EDataArray<T>::ElementDeleteByID(unsigned int id)
     T *element = ElementTryToGet(id);
     if (element)
         ElementDelete(element);
+}
+
+template <class T> EDataArray<T>::EDataArray(const char *name, int capacity, int flags, int category)
+{
+    m_data = (T *)new (category) EMemStorage[capacity * sizeof(T)];
+    strncpy(m_name, name, sizeof(m_name));
+    m_name[sizeof(m_name) - 1] = 0;
+    m_initialCapacity = capacity;
+    m_capacity = capacity;
+    m_category = category;
+    m_flags = flags;
+    for (int i = 0; i < capacity; i++)
+        m_data[i].m_dataId = 0;
+    m_lastIndex = -1;
+    m_count = 0;
+    m_firstFree = 0;
+    m_nextKey = FIRST_KEY;
+}
+
+// Frees every element and the storage.
+template <class T> void EDataArray<T>::Dispose()
+{
+    if (m_data) {
+        int i = 0;
+        for (T *element = &m_data[i]; i <= m_lastIndex; i++, element++) {
+            if (ElementIsUsed(element))
+                element->~T();
+        }
+        delete[] (EMemStorage *)m_data;
+        m_data = 0;
+    }
+}
+
+// Returns the id of a new element, or 0 if the pool is full and may not grow.
+template <class T> unsigned int EDataArray<T>::ElementNew()
+{
+    int i;
+    T *entry;
+    if (m_count == m_capacity && (m_flags & CAN_GROW)) {
+        T *newData;
+        int newMax = m_capacity * 2;
+        newData = (T *)new (m_category) EMemStorage[newMax * sizeof(T)];
+        if (newData) {
+            memcpy(newData, m_data, m_capacity * sizeof(T));
+            delete[] (EMemStorage *)m_data;
+            m_data = newData;
+            for (int j = m_capacity; j < newMax; j++)
+                m_data[j].m_dataId = 0;
+            m_capacity = newMax;
+        }
+    }
+    i = m_firstFree;
+    for (entry = &m_data[i]; i < m_capacity; i++, entry++) {
+        if (ElementIsUsed(entry))
+            continue;
+        new (entry) T;
+        entry->m_dataId = MakeId(i, m_nextKey++);
+        if (m_nextKey == 0)
+            m_nextKey = FIRST_KEY;
+        m_count++;
+        m_firstFree = i + 1;
+        if (m_lastIndex < i)
+            m_lastIndex = i;
+        return entry->m_dataId;
+    }
+    return 0;
+}
+
+// OB-001 in docs/original-bugs.md: the original clears the id before it reads the
+// index back from it, so index is always 0 here. Kept to match the game's code.
+template <class T> void EDataArray<T>::ElementDelete(T *element)
+{
+    element->m_dataId = 0;
+    element->~T();
+    int index = element->m_dataId & 0xffff;
+    if (index < m_firstFree)
+        m_firstFree = index;
+    if (index == m_lastIndex) {
+        do {
+            element--;
+            m_lastIndex--;
+        } while (m_lastIndex >= 0 && !ElementIsUsed(element));
+    }
+    m_count--;
+}
+
+template <class T> void EDataArray<T>::ElementDeleteAll()
+{
+    int i = 0;
+    for (T *element = &m_data[i]; i <= m_lastIndex; i++, element++) {
+        if (ElementIsUsed(element)) {
+            element->m_dataId = 0;
+            element->~T();
+        }
+    }
+    m_lastIndex = -1;
+    m_count = 0;
+    m_firstFree = 0;
+    m_nextKey = FIRST_KEY;
+}
+
+// Shell sort of a list of ids; inOrder tells whether its first argument may stay in front.
+template <class T> void EDataArray<T>::SortIds(unsigned int *ids, int count, bool (*inOrder)(T *, T *))
+{
+    int gap;
+    if (count < 14)
+        gap = 1;
+    else if (count > 29524)
+        gap = 3280;
+    else {
+        gap = 1;
+        while (gap < count)
+            gap = gap * 3 + 1;
+        gap /= 3;
+        gap /= 3;
+    }
+    while (gap > 0) {
+        for (int i = gap; i < count; i++) {
+            unsigned int key = ids[i];
+            T *element = ElementGet(key);
+            int j = 0;
+            for (j = i - gap; j >= 0; j -= gap) {
+                T *other = ElementGet(ids[j]);
+                if (!inOrder(other, element))
+                    break;
+                ids[j + gap] = ids[j];
+            }
+            ids[j + gap] = key;
+        }
+        gap /= 3;
+    }
+}
+
+// Reallocates to the given capacity, or to the used part if it is not positive.
+// Does nothing for a pool of fixed size unless forced.
+template <class T> bool EDataArray<T>::SetCapacity(int capacity, bool force)
+{
+    if (m_capacity == capacity || (!force && !(m_flags & CAN_GROW)))
+        return true;
+    m_lastIndex = -1;
+    int i = 0;
+    for (T *element = &m_data[i]; i < m_capacity; i++, element++) {
+        if (ElementIsUsed(element))
+            m_lastIndex = i;
+    }
+    if (capacity <= 0) {
+        if (m_lastIndex == -1)
+            capacity = 1;
+        else
+            capacity = m_lastIndex + 1;
+    }
+    if (m_lastIndex >= capacity)
+        return false;
+    T *newData = (T *)new (m_category) EMemStorage[capacity * sizeof(T)];
+    if (newData) {
+        memcpy(newData, m_data, (m_lastIndex + 1) * sizeof(T));
+        delete[] (EMemStorage *)m_data;
+        m_data = newData;
+        for (int j = m_lastIndex + 1; j < capacity; j++)
+            m_data[j].m_dataId = 0;
+        m_capacity = capacity;
+    }
+    return true;
+}
+
+template <class T> void EDataArray<T>::ResetCapacity(bool force)
+{
+    SetCapacity(m_initialCapacity, force);
 }
 
 // Pool headers and list names are provisional; offsets come from native calls.
@@ -1026,6 +1229,10 @@ struct EAnimTexture {
 };
 
 struct EResource {
+    EResource();                    // 0x00428940
+    ~EResource();                   // 0x004289b0
+    POOL_ELEMENT_DELETE
+
     void *GetHandle() { return m_handle; }
     const char *GetName() { return m_name; }
     void SetPlayMode(int mode, float timeMs, int loops);
@@ -1034,10 +1241,13 @@ struct EResource {
         unsigned int m_dataId;      // the handle is the EDataArray id
     };
     void **m_data;
-    char pad8[0xc - 0x8];
+    void *m_8;                      // 0x08, owned
     const char *m_name;             // 0x0c
     EAnimTexture *m_anim;           // 0x10
-    char pad14[0x24 - 0x14];
+    float m_14;                     // 0x14
+    int m_18;                       // 0x18
+    int m_1c;                       // 0x1c
+    int m_20;                       // 0x20
     unsigned int m_flags;           // 0x24
 };
 
@@ -1682,7 +1892,8 @@ public:
     ELevelManager *m_levels;            // 0x1cc
     char pad1d0[0x1dc - 0x1d0];
     EFreezeManager *m_freeze;           // 0x1dc
-    char pad1e0[0x209 - 0x1e0];
+    class ELanguageLayout *m_languageLayout; // 0x1e0
+    char pad1e4[0x209 - 0x1e4];
     bool m_skipSounds;                  // 0x209
     char pad20a[0x8140 - 0x20a];
     void *m_deeLiteTexture;             // 0x8140
@@ -1716,7 +1927,12 @@ public:
     char pad829c[0x82b0 - 0x829c];
     bool m_skipDialog;                  // 0x82b0
     char pad82b1[0x8398 - 0x82b1];
-    char m_levelFilter[0x80];           // 0x8398
+    TArray<char> m_levelFilter;         // 0x8398, a string that grows as needed
+    char pad83a4[0x83b0 - 0x83a4];
+    void *m_83b0;                       // 0x83b0
+    void *m_83b4;                       // 0x83b4
+    void *m_83b8;                       // 0x83b8
+    char pad83bc[0x8418 - 0x83bc];
     char pad8418[0x8420 - 0x8418];
     void *m_clawCloseSound;             // 0x8420
     void *m_clawOpenSound;              // 0x8424

@@ -34,6 +34,7 @@ Detailed verification logs and differential test summaries for native C++ subsys
 
 Research into the original executable, compiler behavior, Lua bindings, and asset formats:
 
+- **[Original Game Bugs](original-bugs.md)**: bugs in the original code, with addresses and suggested fixes for launchers and mods.
 - **[Function Database](function-database.md)**: structure and usage of the function map.
 - **[Compiler Research](compiler-research.md)**: MSVC 2008 RTM code-generation notes.
 - **[File Lifetime](file-lifetime.md)**: file-object lifecycle observations.
