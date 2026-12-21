@@ -1,12 +1,14 @@
 # Native reconstruction status
 
-Current fork checkpoint at `340e67f` has **3,963 matching functions and 403,495 mapped bytes**.
+Current checkpoint: **3,975 matching functions and 404,693 mapped bytes** after the
+[action-table batch](native-action-table.md) (+12 / +1,198 over `340e67f`'s 3,963 / 403,495).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
 Latest bounded behavior research: [Boyd action evidence](native-boyd-actions.md).
 3,072 original-only action/cursor fixtures pass separately from the full C++
-verification below. They add no matches. Next recover instruction dispatcher
+verification below. They add no matches by themselves; the action-table batch now matches the
+lookup/switch helpers they exercised. Next recover instruction dispatcher
 `0x00441240`, beginning with animation opcode 1 and Lua opcode 3, then the direct
 `LoadAnim_impl` route at `0x005c3520`. CurrentState context switching, audio sync
 and gameplay remain unresolved. The engine is not linked or playable.

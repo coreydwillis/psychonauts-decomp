@@ -4850,6 +4850,378 @@
         "Real Lua table/error-longjmp, coroutine/scheduler, ActionFile, blending, navigation, dialogue/lipsync and gameplay remain unverified.",
         "GetThread retains unchecked token behavior; Release only clears one active bit and does not delete a thread."
       ]
+    },
+    "0x00407b70": {
+      "signature": "EActionCursor::EActionCursor(EActionTable *table)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00407cf0": {
+      "signature": "EActionRow *EActionTable::GetRow(unsigned short index)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00407d30": {
+      "signature": "const char *EActionTable::GetName(unsigned short index)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00407d70": {
+      "signature": "unsigned short EActionTable::FindAction(const char *name)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00407e20": {
+      "signature": "EActionInstruction *EActionTable::GetEntryTransition(unsigned short action)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00407e50": {
+      "signature": "EActionInstruction *EActionTable::GetExitTransition(unsigned short action)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00407e80": {
+      "signature": "EActionInstruction *EActionTable::GetTransition(unsigned short from, unsigned short to)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00440ac0": {
+      "signature": "const char *ELookTrigger::GetActionState(int index)",
+      "calling_convention": "thiscall",
+      "parent": "GetActionState_impl@0x005bdc30",
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00440b30": {
+      "signature": "bool ELookTrigger::ChangeAction(int index, int debug, bool flag, const char *state)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00440bb0": {
+      "signature": "bool ELookTrigger::SetNewActionState(const char *action, int debug, bool flag, const char *state)",
+      "calling_convention": "thiscall",
+      "parent": "SetNewAction_impl@0x005bdad0",
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00440c00": {
+      "signature": "bool ELookTrigger::SetNewAction(const char *action, bool flag)",
+      "calling_convention": "thiscall",
+      "parent": "SetNewAction_impl@0x005bdad0",
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
+    },
+    "0x00441b00": {
+      "signature": "bool ELookTrigger::AdvanceStep(EActionStep *step, bool flag)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/action_table.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match; independent expected/original/rebuilt fixtures; names provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": true,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/native-action-table.md",
+        "build/full-action-02/verification.json",
+        "build/full-action-02/test_action_table.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all 68 source objects with unchanged flags",
+        "Full-object matching retains all 3963 previous addresses and uniquely selects exactly the twelve requested bodies",
+        "1543 independent expected/original/rebuilt fixtures; SwitchAction 0x00440c70 and ExecuteStep 0x00441240 mocked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Type, member and method names are provisional.",
+        "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
+      ]
     }
   }
 }
