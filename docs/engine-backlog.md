@@ -61,7 +61,7 @@ The [action-table batch](native-action-table.md) matches twelve more bodies: 11 
 | Dispatcher #6 | 1 | 1,664 | `0x00441240` single-step dispatcher |
 | Action helpers #5 | 1 | 734 | `0x00440c70` main action switch |
 
-The 45 named six-byte imports include 23 MSVCR90 entries. All 45 were verified against the import table, and 16 statically linked VC++ runtime helpers (1,695 bytes) were moved from #22 to #21; see [import thunks and static runtime code](runtime-imports.md). A local scan found no outstanding range consisting entirely of zero, NOP or INT3 bytes. Internal padding and statically linked library code remain possible. Review the seven ranges of at least 10,000 bytes before treating each as a single function. In particular, `0x006fc000` spans the entire `.dfluatx` section.
+The 45 named six-byte imports include 23 MSVCR90 entries. All 45 were verified against the import table, and 16 statically linked VC++ runtime helpers (1,695 bytes) were moved from #22 to #21; see [import thunks and static runtime code](runtime-imports.md). A local scan found no outstanding range consisting entirely of zero, NOP or INT3 bytes. Internal padding and statically linked library code remain possible. The seven ranges of at least 10,000 bytes were each confirmed as a single function body, and `0x006fc000` is the one function that fills `.dfluatx`; see [the seven largest unresolved ranges](large-ranges.md). The same audit found 112,683 bytes of DirectX library code after `0x006d0163` that the map does not cover.
 
 ## First batches
 
