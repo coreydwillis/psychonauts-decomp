@@ -541,6 +541,10 @@ struct ELightShadow {
 // RTEngine/Light.cpp
 class ELight {
 public:
+    ELight();                       // 0x00429d10
+    ~ELight();                      // 0x00429fc0
+    POOL_ELEMENT_DELETE
+
     Vector3 GetPosition(int a, int b);
     void Update();
 
@@ -581,6 +585,10 @@ struct ERenderer {
 
 // one projected decal, partial view
 struct EDecal {
+    EDecal();                       // 0x0041b510
+    ~EDecal();                      // 0x0041b5d0
+    POOL_ELEMENT_DELETE
+
     unsigned int m_dataId;          // 0x00
     char pad4[0x5c - 4];
     float m_removeTime;             // 0x5c, game time when it fades out
@@ -1019,8 +1027,17 @@ inline bool ControlsPaused() { return g_controlsPausedCount > 0; }
 
 // a camera path, partial view
 struct ECameraPath {
+    ECameraPath();                  // 0x004d3740
+    ~ECameraPath();                 // 0x004d37a0
+    POOL_ELEMENT_DELETE
+
     unsigned int m_dataId;          // 0x00
-    char pad4[0x28 - 4];
+    float m_4;                      // 0x04
+    Vector2 m_8;                    // 0x08
+    char pad10[0x1c - 0x10];
+    void *m_points;                 // 0x1c, owned, provisional name
+    int m_20;                       // 0x20
+    bool m_24;                      // 0x24
 };
 
 class ECameraPathManager : public EDataArray<ECameraPath> {
