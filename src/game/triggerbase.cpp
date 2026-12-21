@@ -50,6 +50,20 @@ void ETriggerBase::SetAuraColor(const Color &color) // 0x00444c30
     m_auraColor = color;
 }
 
+void ETriggerBase::SetRenderValue6c(int value) // 0x00445260
+{
+    MakeRenderPropsUnique();
+    m_render->m_6c = value;
+    m_render->m_dirty = true;
+}
+
+void ETriggerBase::SetRenderValue70(int value) // 0x004452d0
+{
+    MakeRenderPropsUnique();
+    m_render->m_70 = value;
+    m_render->m_dirty = true;
+}
+
 void ETriggerBase::SetSolidColor(const Color &color) // 0x00444da0
 {
     MakeRenderPropsUnique();

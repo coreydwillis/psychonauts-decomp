@@ -927,6 +927,8 @@ public:
     void SetAlpha(float alpha, float ms);
     void SetAmbientLight(const Vector3 &color);
     void SetSolidColor(const Color &color);
+    void SetRenderValue6c(int value);   // 0x00445260, provisional name
+    void SetRenderValue70(int value);   // 0x004452d0, provisional name
     void SetGlow(float scale, float ms);
     void MakeGlowUnique();          // provisional name
     void MakeRenderPropsUnique();   // provisional name
