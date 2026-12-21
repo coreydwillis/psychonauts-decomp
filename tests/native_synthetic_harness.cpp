@@ -4,8 +4,10 @@
 // Compiles and links directly against:
 //   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
 //   - src/game/resource_cache.cpp (matched ResourceCache hash/find/lookup/remove)
 //   - src/game/resource_node.cpp (matched ResourceNode::SetOwner)
+//   - src/game/script_state.cpp (matched EScriptObject::SetState & EScriptManager thread ops)
 //   - src/lua/*.c (reconstructed Lua 4.0 runtime, 510 matched functions)
 
 #include <math.h>
@@ -172,7 +174,11 @@ static void test_lua40_reconstructed()
     lua_close(L);
 }
 
-// Forward declarations matching src/game/resource_cache.cpp and src/game/resource_node.cpp
+// Forward declarations matching src/game/file_memory.cpp and src/game/resource_cache.cpp
+char *StrDup(const char *s, int category);
+char *CopyFileName(const char *s, int category);
+void FreeFileName(char *block, int category, int flags);
+
 struct ResourceCacheHandle {
     union {
         unsigned int m_raw;
@@ -182,18 +188,6 @@ struct ResourceCacheHandle {
         };
     };
 };
-
-static int g_free_filename_calls = 0;
-static const char *g_last_freed_name = NULL;
-static int g_last_freed_category = -1;
-
-void FreeFileName(char *block, int category, int flags)
-{
-    g_free_filename_calls++;
-    g_last_freed_name = block;
-    g_last_freed_category = category;
-    (void)flags;
-}
 
 struct ResourceCacheEntry {
     char *m_name;
@@ -231,12 +225,17 @@ static void test_resource_cache_reconstructed()
     unsigned int hMesh = ResourceCacheHash((const unsigned char *)"levels/ca/raz.plb");
     CHECK(hMesh != 0u);
 
-    // Build a 1-bucket cache so all synthetic entries share a single collision chain
+    // Build a 1-bucket cache so all synthetic entries share a single collision chain.
+    // Use real CopyFileName from src/game/file_memory.cpp so Remove() exercises FreeFileName().
+    CHECK(StrDup(NULL, 0) == NULL);
+    char *key0 = CopyFileName("mesh/a.plb", 0x1a);
+    char *key1 = CopyFileName("mesh/b.plb", 0x1a);
+    CHECK(key0 != NULL && strcmp(key0, "mesh/a.plb") == 0);
+    CHECK(key1 != NULL && strcmp(key1, "mesh/b.plb") == 0);
+
     ResourceCacheHandle buckets[1];
     buckets[0].m_raw = 0u; // head -> entry 0
 
-    static char key0[] = "mesh/a.plb";
-    static char key1[] = "mesh/b.plb";
     int val0 = 101;
     int val1 = 202;
     int fallback = -1;
@@ -272,23 +271,19 @@ static void test_resource_cache_reconstructed()
     CHECK(cache.TryGet("mesh/missing.plb", &out) == false);
     CHECK(out == &fallback);
 
-    // Remove chained entry and verify FreeFileName + free-list update
-    g_free_filename_calls = 0;
-    g_last_freed_name = NULL;
-    g_last_freed_category = -1;
+    // Remove chained entry and verify free-list update (real FreeFileName frees key1)
     void *removed = cache.Remove("mesh/b.plb", &fallback);
     CHECK(removed == &val1);
-    CHECK(g_free_filename_calls == 1);
-    CHECK(g_last_freed_name == key1);
-    CHECK(g_last_freed_category == 0x1a);
     CHECK(cache.m_live == 1u);
     CHECK(cache.m_freeHead == 1u);
     CHECK(cache.Lookup("mesh/b.plb", &fallback) == &fallback);
     CHECK(cache.Lookup("mesh/a.plb", &fallback) == &val0);
 
-    // Removing an already-removed key returns fallback and does not call FreeFileName
+    // Removing an already-removed key returns fallback
     CHECK(cache.Remove("mesh/b.plb", &fallback) == &fallback);
-    CHECK(g_free_filename_calls == 1);
+
+    // Clean up remaining allocated key0 via real FreeFileName
+    FreeFileName(key0, 0x1a, 0);
 }
 
 struct ResourceLink {
@@ -349,12 +344,139 @@ static void test_resource_node_reconstructed()
     CHECK(child1Links[0].m_owner == &ownerToken && child1Links[0].m_index == 1u);
 }
 
+// Storage for g_game used by GetScriptManager() in src/game/script_state.cpp
+GameApp *g_game = NULL;
+
+struct EScriptThread {
+    void Reset();
+    char unknown00[0x40];
+    lua_State *m_L;
+    char unknown44[0x4c - 0x44];
+    int m_status;
+    char unknown50[0x58 - 0x50];
+    unsigned int m_field58;
+};
+
+static EScriptObject *g_active_so = NULL;
+
+static int synthetic_set_state_cb(lua_State *L)
+{
+    g_active_so->SetState(L);
+    return 0;
+}
+
+static void test_script_state_reconstructed()
+{
+    alignas(16) static unsigned char gameBuf[sizeof(GameApp)];
+    memset(gameBuf, 0, sizeof(gameBuf));
+    g_game = (GameApp *)gameBuf;
+
+    EScriptManager *mgr = GetScriptManager();
+    CHECK(mgr->GetThread(0) == NULL);
+
+    lua_State *L = lua_open(0);
+    lua_State *threadL = lua_open(0);
+    CHECK(L != NULL && threadL != NULL);
+    if (!L || !threadL)
+        return;
+
+    EScriptThread thread;
+    memset(&thread, 0, sizeof(thread));
+    thread.m_L = threadL;
+    thread.m_status = 2; // non-4 active status
+    thread.m_field58 = 0x1234u;
+    lua_pushnumber(threadL, 7.0); // non-empty stack on threadL
+
+    mgr->m_threads[2] = &thread;
+    mgr->m_threadUsed[0] = (1u << 2);
+    CHECK(mgr->GetThread(3) == &thread);
+    CHECK(mgr->ThreadIsUsed(2));
+
+    EScriptObject so;
+    memset(&so, 0, sizeof(so));
+    so.m_threadIndex = 3;
+    so.m_1c_2 = true;
+    g_active_so = &so;
+
+    lua_register(L, "SetState", synthetic_set_state_cb);
+
+    // 1. Valid SetState(obj, fn) sets obj.CurrentState = fn, clears m_1c_2, preserves non-4 thread
+    int rc = lua_dostring(L,
+        "obj = {}\n"
+        "function st_idle() return 1 end\n"
+        "SetState(obj, st_idle)\n"
+        "ok_fn = (obj.CurrentState == st_idle) and 1 or 0\n"
+    );
+    CHECK(rc == 0);
+    lua_getglobal(L, "ok_fn");
+    CHECK(nearf((float)lua_tonumber(L, -1), 1.0f));
+    lua_pop(L, 1);
+    CHECK(so.m_1c_2 == false);
+    CHECK(so.m_threadIndex == 3);
+    CHECK(mgr->ThreadIsUsed(2));
+
+    // 2. Valid SetState(obj, nil) with status == 4 resets and releases the thread
+    thread.m_status = 4;
+    rc = lua_dostring(L,
+        "SetState(obj, nil)\n"
+        "ok_nil = (obj.CurrentState == nil) and 1 or 0\n"
+    );
+    CHECK(rc == 0);
+    lua_getglobal(L, "ok_nil");
+    CHECK(nearf((float)lua_tonumber(L, -1), 1.0f));
+    lua_pop(L, 1);
+    CHECK(so.m_1c_2 == true);
+    CHECK(so.m_threadIndex == 0);
+    CHECK(thread.m_status == 0);
+    CHECK(thread.m_field58 == 0u);
+    CHECK(threadL->top == threadL->stack);
+    CHECK(!mgr->ThreadIsUsed(2));
+
+    // 3. Invalid argument calls trigger real Lua 4.0 lua_error and return non-zero
+    CHECK(lua_dostring(L, "SetState()") != 0);
+    CHECK(lua_dostring(L, "SetState(123, 456)") != 0);
+
+    lua_close(threadL);
+    lua_close(L);
+    g_active_so = NULL;
+    g_game = NULL;
+}
+
+void SwapResourceArrays(EArrayBase *first, EArrayBase *second);
+
+static void test_resource_array_reconstructed()
+{
+    int bufA[2] = { 1, 2 };
+    int bufB[3] = { 3, 4, 5 };
+    EArrayBase a, b;
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
+    a.m_category = 5;
+    a.m_count = 2;
+    a.m_flag = 1;
+    a.m_capacity = 4;
+    a.m_data = bufA;
+
+    b.m_category = 12;
+    b.m_count = 3;
+    b.m_flag = 0;
+    b.m_capacity = 8;
+    b.m_data = bufB;
+
+    SwapResourceArrays(&a, &b);
+
+    CHECK(a.m_data == bufB && a.m_category == 12 && a.m_count == 3 && a.m_flag == 0 && a.m_capacity == 8);
+    CHECK(b.m_data == bufA && b.m_category == 5 && b.m_count == 2 && b.m_flag == 1 && b.m_capacity == 4);
+}
+
 int main()
 {
     test_vector3_reconstructed();
     test_lua40_reconstructed();
     test_resource_cache_reconstructed();
     test_resource_node_reconstructed();
+    test_script_state_reconstructed();
+    test_resource_array_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);
