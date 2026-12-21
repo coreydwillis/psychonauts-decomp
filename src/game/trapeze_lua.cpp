@@ -11,7 +11,22 @@ public:
 
     char pad0[0x1c4];
     float m_maxEnergyPct;           // 0x1c4
+    char pad1c8[0x1d0 - 0x1c8];
+    float m_swingSpeed;             // 0x1d0
 };
+
+extern float g_trapezeSwingScale;    // 0x0078d0bc, applied when a script sets the speed
+extern float g_trapezeSwingUnscale;  // 0x0078d0c8, applied when a script reads it
+
+void ETrapezePhysics::SetSwingSpeed(float speed)
+{
+    m_swingSpeed = g_trapezeSwingScale * speed;
+}
+
+float ETrapezePhysics::GetSwingSpeed()
+{
+    return m_swingSpeed * g_trapezeSwingUnscale;
+}
 
 class ETrapezeEntity {
 public:

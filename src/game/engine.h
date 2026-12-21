@@ -672,7 +672,11 @@ public:
     void SetInstaThaw();
     void AddFrozen(const char *name, char **arg2, void *arg3, const Vector3 &pos, const EQuat &rot);
 
-    char pad0[0x44];
+    char pad0[0x40 - 0x0];
+
+    bool m_instaThaw;               // 0x40
+
+    char pad41[0x44 - 0x41];
     float m_freezeDistSq;           // 0x44
     float m_thawDistSq;             // 0x48
 };
@@ -1085,7 +1089,10 @@ struct EInputRecorder {
 
     char pad0[0x12];
     bool m_showInfo;                // 0x12
-    char pad13[0x19 - 0x13];
+    char pad13[0x14 - 0x13];
+    bool m_stopRecording;           // 0x14
+    bool m_stopPlayback;            // 0x15
+    char pad16[0x19 - 0x16];
     bool m_recording;               // 0x19
     bool m_playing;                 // 0x1a
 };

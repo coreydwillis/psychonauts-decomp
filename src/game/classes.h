@@ -83,9 +83,12 @@ public:
 
     char pad0[0x23c];
     EEntity *m_bubbleItem;          // 0x23c
-    char pad240[0x24c - 0x240];
+    int m_powerState;               // 0x240
+    char pad244[0x24c - 0x244];
     int m_numPowers;                // 0x24c
-    char pad250[0x274 - 0x250];
+    char pad250[0x268 - 0x250];
+    const char *m_powerAnim;        // 0x268
+    char pad26c[0x274 - 0x26c];
     bool m_bubbleSelectOnRelease;   // 0x274
     bool m_bubbleUseLeftStick;      // 0x275
     char pad276[0x294 - 0x276];
@@ -101,6 +104,9 @@ public:
     void PunchBalloon();
     void SlamGround();
     void StartFireBlast(const Vector3 &pos, int flags);
+
+    char pad0[0x6c];
+    int m_mode;                     // 0x6c, 2 after a balloon punch
 };
 
 class EInvisibility {
@@ -116,7 +122,7 @@ public:
     void AdjustAmmo(int amount);
     void SetColor(int index, const Color &color);
     void SetTexture(int index, void *texture);
-    void Detonate(const Vector3 &pos, int owner);
+    bool Detonate(const Vector3 &pos, int owner);
     int Launch(const Vector3 &pos, const Vector3 &dir, int owner, float speed, bool homing, float delay);
     void Fire(EEntity *target, float range, EEntity **ignore, int numIgnore, int chain);
 
@@ -160,6 +166,9 @@ public:
 class EPsiBlast {
 public:
     float GetCharge();
+
+    char pad0[0x114];
+    float m_charge;                 // 0x114, milliseconds
 };
 
 // the telekinesis hand
@@ -382,7 +391,8 @@ struct ECamera {
     Vector3 m_position;             // 0x08
     char pad14[0x20 - 0x14];
     EQuat m_orientation;            // 0x20
-    char pad30[0x50 - 0x30];
+    float m_fieldOfView;            // 0x30
+    char pad34[0x50 - 0x34];
     EMatrix m_matrix;               // 0x50
     char pad90[0x190 - 0x90];
     EMatrix m_view;                 // 0x190
@@ -401,7 +411,9 @@ struct ECamera {
     bool m_moved : 1;               // 0x530
     bool m_530_1 : 4;
     bool m_ir : 1;
-    char pad531[0x914 - 0x531];
+    char pad531[0x534 - 0x531];
+    void *m_path;                   // 0x534
+    char pad538[0x914 - 0x538];
     float m_hintAzimuth;            // 0x914
     float m_ladderAzimuth;          // 0x918
     Vector2 m_autoRotateRange;      // 0x91c
@@ -414,7 +426,10 @@ struct ECamera {
     char pad955[0x968 - 0x955];
     float m_radius;                 // 0x968
     float m_altitude;               // 0x96c
-    char pad970[0xa38 - 0x970];
+    float m_targetHeight;           // 0x970
+    char pad974[0xa08 - 0x974];
+    unsigned char m_heightFlags;    // 0xa08
+    char pada09[0xa38 - 0xa09];
     bool m_zLock : 1;               // 0xa38
     char pada39[0xa48 - 0xa39];
     float m_railRadius;             // 0xa48
@@ -471,7 +486,13 @@ struct ERenderer {
     bool FogSupported() { return m_fogSupported; }
     void *CreateTexture(int a, unsigned int width, unsigned int height, int levels, int format, int flags);
 
-    char pad0[0x324];
+    char pad0[0x2c4 - 0x0];
+
+    unsigned int m_viewportWidth;   // 0x2c4
+
+    unsigned int m_viewportHeight;  // 0x2c8
+
+    char pad2cc[0x324 - 0x2cc];
     bool m_fogSupported;            // 0x324
 };
 
@@ -567,7 +588,11 @@ public:
     void GetLookOffsetPos(Vector3 *pos);
     void SetDomain(EDomain *domain);
 
-    char pad0[0x14];
+    char pad0[0x8 - 0x0];
+
+    unsigned int m_simFlags;        // 0x8
+
+    char padc[0x14 - 0xc];
     float m_cullDistSq;             // 0x14
     EEntity *m_parent;              // 0x18
     char pad1c[0x34 - 0x1c];
@@ -595,7 +620,9 @@ public:
     bool Open(const char *path, int mode);
     void Close();
 
-    char pad0[8];
+    void *m_handle;                 // 0x00
+    bool m_open;                    // 0x04
+    char pad5[8 - 5];
 };
 
 #pragma pack(push, 4)
@@ -1299,7 +1326,8 @@ public:
     char pad134[0x150 - 0x134];
     class EParticleSource *m_source;    // 0x150
     Vector3 m_force;                // 0x154
-    char pad160[0x168 - 0x160];
+    float m_scaleX;                 // 0x160
+    float m_scaleY;                 // 0x164
     Color m_materialColor;          // 0x168
     char pad178[0x194 - 0x178];
     ETriggerBase *m_sortBuddy;      // 0x194

@@ -180,6 +180,11 @@ bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 23
     return false;
 }
 
+void ELookTrigger::ResetAction() // 0x00440b10, 24
+{
+    m_currentAction = -1;
+}
+
 bool ELookTrigger::IsCurrentAction(int index) // 0x00441bf0, 32 (name provisional)
 {
     return index == m_currentAction;

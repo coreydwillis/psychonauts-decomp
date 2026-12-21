@@ -44,16 +44,16 @@ address,size,origin,name,status,object
 0x004021c0,215,gap,,,
 0x004022a0,25,pointer,,,
 0x004022c0,25,pointer,,,
-0x004022e0,29,pointer,,,
+0x004022e0,29,pointer,ScriptError,matching,game/diagnostic.cpp
 0x00402300,49,pointer,NativeDiagnostic,matching,game/diagnostic.cpp
 0x00402340,88,pointer,,,
 0x004023a0,95,pointer,,,
-0x00402400,10,pointer,,,
+0x00402400,10,pointer,GetDiagnosticSink,matching,game/diagnostic.cpp
 0x00402410,57,pointer,,,
 0x00402450,72,pointer,,,
 0x004024a0,44,pointer,,,
 0x004024d0,81,pointer,DiagnosticSink::Write,matching,game/diagnostic.cpp
-0x00402530,37,pointer,,,
+0x00402530,37,pointer,DiagnosticSink::Printf,matching,game/diagnostic.cpp
 0x00402560,72,pointer,DiagnosticSink::VPrintf,matching,game/diagnostic.cpp
 0x004025b0,175,gap,,,
 0x00402660,74,pointer,,,
@@ -599,7 +599,7 @@ address,size,origin,name,status,object
 0x004270a0,50,gap,,,
 0x004270e0,53,pointer,,,
 0x00427120,133,code,,,
-0x004271b0,18,gap,,,
+0x004271b0,18,gap,EFreezeManager::SetInstaThaw,matching,game/game_constants.cpp
 0x004271d0,243,pointer,,,
 0x004272d0,177,pointer,,,
 0x00427390,53,pointer,,,
@@ -666,7 +666,7 @@ address,size,origin,name,status,object
 0x0042a210,3191,pointer,,,
 0x0042ae90,59,pointer,,,
 0x0042aed0,99,pointer,,,
-0x0042af40,29,pointer,,,
+0x0042af40,29,pointer,ELight::Update,matching,game/particles.cpp
 0x0042af60,820,pointer,,,
 0x0042b2a0,603,pointer,,,
 0x0042b500,28,pointer,,,
@@ -929,7 +929,7 @@ address,size,origin,name,status,object
 0x00440050,2580,pointer,,,
 0x00440a70,65,pointer,,,
 0x00440ac0,79,pointer,ELookTrigger::GetActionState,matching,action_table.obj
-0x00440b10,24,gap,,,
+0x00440b10,24,gap,ELookTrigger::ResetAction,matching,game/action_table.cpp
 0x00440b30,117,pointer,ELookTrigger::ChangeAction,matching,action_table.obj
 0x00440bb0,80,gap,ELookTrigger::SetNewActionState,matching,action_table.obj
 0x00440c00,108,pointer,ELookTrigger::SetNewAction,matching,action_table.obj
@@ -1178,7 +1178,7 @@ address,size,origin,name,status,object
 0x00455980,19,pointer,,,
 0x004559a0,42,pointer,,,
 0x004559d0,25,pointer,,,
-0x004559f0,11,gap,,,
+0x004559f0,11,gap,ELightmaps::Palettize,matching,game/game_constants.cpp
 0x00455a00,481,pointer,,,
 0x00455bf0,433,pointer,,,
 0x00455db0,89,pointer,,,
@@ -1296,7 +1296,7 @@ address,size,origin,name,status,object
 0x00465e00,359,gap,,,
 0x00465fc0,172,code,,,
 0x00466070,15,gap,,,
-0x00466080,18,gap,,,
+0x00466080,18,gap,SetPhysicsConstant,matching,game/game_constants.cpp
 0x004660a0,62,pointer,,,
 0x004660e0,62,pointer,,,
 0x00466120,1088,pointer,,,
@@ -1356,7 +1356,7 @@ address,size,origin,name,status,object
 0x0046b5e0,205,pointer,,,
 0x0046b6b0,278,pointer,,,
 0x0046b7d0,162,gap,,,
-0x0046b880,20,pointer,,,
+0x0046b880,20,pointer,EPhysics::GetMode,matching,game/game_constants.cpp
 0x0046b8a0,47,pointer,,,
 0x0046b8d0,262,pointer,,,
 0x0046b9e0,259,pointer,,,
@@ -1796,7 +1796,7 @@ address,size,origin,name,status,object
 0x0048f660,138,pointer,,,
 0x0048f6f0,60,gap,,,
 0x0048f730,23,gap,,,
-0x0048f750,11,gap,,,
+0x0048f750,11,gap,EBlendShapeManager::DumpUsage,matching,game/debugmenu_lua.cpp
 0x0048f760,58,pointer,,,
 0x0048f7a0,52,pointer,,,
 0x0048f7e0,185,pointer,,,
@@ -2119,7 +2119,7 @@ address,size,origin,name,status,object
 0x004a8560,11,pointer,,,
 0x004a8570,19,pointer,,,
 0x004a8590,135,pointer,,,
-0x004a8620,33,gap,,,
+0x004a8620,33,gap,EParticleEmitter::IsActive,matching,game/particles.cpp
 0x004a8650,223,gap,,,
 0x004a8730,4284,pointer,,,
 0x004a97f0,71,pointer,,,
@@ -2167,7 +2167,7 @@ address,size,origin,name,status,object
 0x004b3fe0,54,gap,,,
 0x004b4020,324,gap,,,
 0x004b4170,93,gap,,,
-0x004b41d0,41,gap,,,
+0x004b41d0,41,gap,EParticleEmitter::GetScale,matching,game/particles.cpp
 0x004b4200,180,gap,,,
 0x004b42c0,732,pointer,,,
 0x004b45a0,350,gap,,,
@@ -2353,8 +2353,8 @@ address,size,origin,name,status,object
 0x004c76a0,72,pointer,,,
 0x004c76f0,2572,pointer,,,
 0x004c8100,4012,pointer,,,
-0x004c90b0,37,gap,,,
-0x004c90e0,37,gap,,,
+0x004c90b0,37,gap,EPlayer::FirestartingIgnited,matching,game/powers.cpp
+0x004c90e0,37,gap,EPlayer::FirestartingDetonated,matching,game/powers.cpp
 0x004c9110,125,pointer,,,
 0x004c9190,1396,pointer,,,
 0x004c9710,129,pointer,,,
@@ -2370,7 +2370,7 @@ address,size,origin,name,status,object
 0x004cdb70,238,pointer,,,
 0x004cdc60,530,pointer,,,
 0x004cde80,155,pointer,,,
-0x004cdf20,17,pointer,,,
+0x004cdf20,17,pointer,ECamera::GetFieldOfView,matching,game/camera.cpp
 0x004cdf40,59,pointer,,,
 0x004cdf80,54,pointer,,,
 0x004cdfc0,47,pointer,,,
@@ -2385,7 +2385,7 @@ address,size,origin,name,status,object
 0x004cf410,246,pointer,,,
 0x004cf510,526,pointer,,,
 0x004cf720,170,pointer,,,
-0x004cf7d0,41,pointer,,,
+0x004cf7d0,41,pointer,ECamera::SetTertiaryTarget,matching,game/camera.cpp
 0x004cf800,236,pointer,,,
 0x004cf8f0,62,gap,,,
 0x004cf930,86,pointer,,,
@@ -2402,7 +2402,7 @@ address,size,origin,name,status,object
 0x004d06e0,1029,pointer,,,
 0x004d0af0,661,pointer,,,
 0x004d0d90,15,pointer,,,
-0x004d0da0,13,gap,,,
+0x004d0da0,13,gap,SetPVSCamera,matching,game/camera.cpp
 0x004d0db0,10,pointer,,,
 0x004d0dc0,1087,pointer,,,
 0x004d1200,197,pointer,,,
@@ -2431,8 +2431,8 @@ address,size,origin,name,status,object
 0x004d2d60,2089,pointer,,,
 0x004d3590,212,pointer,,,
 0x004d3670,139,pointer,,,
-0x004d3700,18,gap,,,
-0x004d3720,18,gap,,,
+0x004d3700,18,gap,ECamera::SetPhysicsRadius,matching,game/camera.cpp
+0x004d3720,18,gap,ECamera::SetPhysicsAltitude,matching,game/camera.cpp
 0x004d3740,83,pointer,,,
 0x004d37a0,45,pointer,,,
 0x004d37d0,218,pointer,,,
@@ -2552,7 +2552,7 @@ address,size,origin,name,status,object
 0x004e68a0,87,pointer,,,
 0x004e6900,87,pointer,,,
 0x004e6960,74,pointer,,,
-0x004e69b0,16,pointer,,,
+0x004e69b0,16,pointer,SetPlayerDontRun,matching,game/game_constants.cpp
 0x004e69c0,686,pointer,,,
 0x004e6c70,351,pointer,,,
 0x004e6dd0,942,pointer,,,
@@ -3393,8 +3393,8 @@ address,size,origin,name,status,object
 0x0054d670,423,pointer,,,
 0x0054d820,117,gap,,,
 0x0054d8a0,98,gap,,,
-0x0054d910,18,pointer,,,
-0x0054d930,18,pointer,,,
+0x0054d910,18,pointer,EInputRecorder::StopRecording,matching,game/game_constants.cpp
+0x0054d930,18,pointer,EInputRecorder::StopPlayback,matching,game/game_constants.cpp
 0x0054d950,68,gap,,,
 0x0054d9a0,68,gap,,,
 0x0054d9f0,363,pointer,,,
@@ -3505,8 +3505,8 @@ address,size,origin,name,status,object
 0x005579c0,1969,pointer,,,
 0x00558180,80,pointer,,,
 0x005581d0,279,pointer,,,
-0x005582f0,24,gap,,,
-0x00558310,28,gap,,,
+0x005582f0,24,gap,ECamera::ClearPath,matching,game/camera.cpp
+0x00558310,28,gap,ECamera::IsPathRunning,matching,game/camera.cpp
 0x00558330,50,pointer,,,
 0x00558370,16,pointer,,,
 0x00558380,16,pointer,,,
@@ -5873,7 +5873,7 @@ address,size,origin,name,status,object
 0x005ca790,217,pointer,,,
 0x005ca870,48,pointer,EScriptThread::Reset,matching,script_state.obj
 0x005ca8a0,50,gap,,,
-0x005ca8e0,27,pointer,,,
+0x005ca8e0,27,pointer,GetScriptTime,matching,game/game_constants.cpp
 0x005ca900,127,gap,,,
 0x005ca980,35,pointer,,,
 0x005ca9b0,51,pointer,,,
@@ -5984,7 +5984,7 @@ address,size,origin,name,status,object
 0x005d05d0,309,pointer,,,
 0x005d0710,101,pointer,,,
 0x005d0780,28,pointer,,,
-0x005d07a0,29,pointer,,,
+0x005d07a0,29,pointer,EScriptManager::GetMemoryUsage,matching,game/particles.cpp
 0x005d07c0,24,gap,,,
 0x005d07e0,24,gap,,,
 0x005d0800,60,gap,,,
@@ -6026,7 +6026,7 @@ address,size,origin,name,status,object
 0x005d3970,566,gap,,,
 0x005d3bb0,610,pointer,,,
 0x005d3e20,652,gap,,,
-0x005d40b0,13,gap,,,
+0x005d40b0,13,gap,EScriptManager::Break,matching,game/game_constants.cpp
 0x005d40c0,352,pointer,,,
 0x005d4220,11,gap,,,
 0x005d4230,215,pointer,,,
@@ -6234,8 +6234,8 @@ address,size,origin,name,status,object
 0x005e9740,28,pointer,,,
 0x005e9760,11,pointer,,,
 0x005e9770,84,pointer,,,
-0x005e97d0,21,gap,,,
-0x005e97f0,11,pointer,,,
+0x005e97d0,21,gap,EFirestarting::PunchBalloon,matching,game/powers.cpp
+0x005e97f0,11,pointer,EFirestarting::SlamGround,matching,game/powers.cpp
 0x005e9800,33,pointer,,,
 0x005e9830,63,gap,,,
 0x005e9870,137,gap,,,
@@ -6257,8 +6257,8 @@ address,size,origin,name,status,object
 0x005ea800,33,pointer,,,
 0x005ea830,64,pointer,,,
 0x005ea870,63,gap,,,
-0x005ea8b0,15,pointer,,,
-0x005ea8c0,18,gap,,,
+0x005ea8b0,15,pointer,GetKnapsackConstant,matching,game/game_constants.cpp
+0x005ea8c0,18,gap,SetKnapsackConstant,matching,game/game_constants.cpp
 0x005ea8e0,488,pointer,,,
 0x005eaad0,135,pointer,,,
 0x005eab60,95,pointer,,,
@@ -6398,12 +6398,12 @@ address,size,origin,name,status,object
 0x005f3a20,275,gap,,,
 0x005f3b40,186,pointer,,,
 0x005f3c00,70,gap,,,
-0x005f3c50,15,gap,,,
-0x005f3c60,13,gap,,,
+0x005f3c50,15,gap,EPsiBlastManager::Detonate,matching,game/powers.cpp
+0x005f3c60,13,gap,EPsiBlastManager::SetColor,matching,game/powers.cpp
 0x005f3c70,57,pointer,,,
 0x005f3cb0,56,pointer,,,
 0x005f3cf0,202,pointer,,,
-0x005f3dc0,22,pointer,,,
+0x005f3dc0,22,pointer,EPsiBlastManager::SetAmmo,matching,game/powers.cpp
 0x005f3de0,111,gap,,,
 0x005f3e50,205,gap,,,
 0x005f3f20,45,pointer,,,
@@ -6412,7 +6412,7 @@ address,size,origin,name,status,object
 0x005f3fb0,2818,pointer,,,
 0x005f4ac0,376,pointer,,,
 0x005f4c50,1978,pointer,,,
-0x005f5420,34,gap,,,
+0x005f5420,34,gap,EPsiBlast::GetCharge,matching,game/powers.cpp
 0x005f5450,11,pointer,,,
 0x005f5460,72,pointer,,,
 0x005f54b0,66,gap,,,
@@ -6639,8 +6639,8 @@ address,size,origin,name,status,object
 0x00614bc0,148,pointer,,,
 0x00614c60,45,pointer,,,
 0x00614c90,28,pointer,,,
-0x00614cb0,31,pointer,,,
-0x00614cd0,34,pointer,,,
+0x00614cb0,31,pointer,ETrapezePhysics::SetSwingSpeed,matching,game/trapeze_lua.cpp
+0x00614cd0,34,pointer,ETrapezePhysics::GetSwingSpeed,matching,game/trapeze_lua.cpp
 0x00614d00,75,pointer,,,
 0x00614d50,295,pointer,,,
 0x00614e80,141,pointer,,,
@@ -7538,7 +7538,7 @@ address,size,origin,name,status,object
 0x006721a0,312,pointer,,,
 0x006722e0,105,pointer,,,
 0x00672350,4131,pointer,,,
-0x00673380,20,pointer,,,
+0x00673380,20,pointer,ECheer::Remove,matching,game/dialog_lua.cpp
 0x006733a0,119,pointer,,,
 0x00673420,175,pointer,,,
 0x006734d0,11,pointer,,,
@@ -7737,7 +7737,7 @@ address,size,origin,name,status,object
 0x0067e6c0,373,gap,,,
 0x0067e840,895,gap,,,
 0x0067ebc0,41,pointer,,,
-0x0067ebf0,41,pointer,,,
+0x0067ebf0,41,pointer,ERenderer::GetViewport,matching,game/particles.cpp
 0x0067ec20,142,pointer,,,
 0x0067ecb0,75,gap,,,
 0x0067ed00,171,gap,,,
@@ -8393,7 +8393,7 @@ address,size,origin,name,status,object
 0x006a3ff0,16,gap,,,
 0x006a4000,169,pointer,,,
 0x006a40b0,230,pointer,,,
-0x006a41a0,13,gap,,,
+0x006a41a0,13,gap,ECrashHandler::Enable,matching,game/debugmenu_lua.cpp
 0x006a41b0,351,pointer,,,
 0x006a4310,33,gap,,,
 0x006a4340,41,gap,,,
@@ -8605,8 +8605,8 @@ address,size,origin,name,status,object
 0x006aadc0,70,pointer,PackedFileSlot::Seek,matching,game/file_manager.cpp
 0x006aae10,20,pointer,PackedFileSlot::Size,matching,game/file_manager.cpp
 0x006aae30,55,pointer,,,
-0x006aae70,30,gap,,,
-0x006aae90,11,gap,,,
+0x006aae70,30,gap,EFile::EFile,matching,game/game_constants.cpp
+0x006aae90,11,gap,EFile::~EFile,matching,game/game_constants.cpp
 0x006aaea0,79,gap,,,
 0x006aaef0,54,gap,,,
 0x006aaf30,53,gap,,,
