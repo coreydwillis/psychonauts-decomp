@@ -111,3 +111,51 @@ float GameApp::GetGameTimePlayed() // 0x00506da0
     float total = (float)(GetTime() - m_sessionStart) + played;
     return total;
 }
+
+// 0x004fa490. Channel 0 is the main view: its camera is marked moved, and
+// it is reset when a type 0 camera arrives or leaves.
+void GameApp::SetChannelCamera(ECamera *cam, int channel)
+{
+    int oldType = m_channels[channel].m_camera ? m_channels[channel].m_camera->GetType() : -1;
+    m_channels[channel].m_camera = cam;
+    int newType = cam ? cam->GetType() : -1;
+    if (channel == 0) {
+        GetCamera()->SetMoved();
+        if (oldType == 0 || newType == 0)
+            ResetMainCamera();
+    }
+}
+
+// 0x004ffc00. Each sky box loads into its own domain, named by its index;
+// an index already in use is refused.
+bool GameApp::SetSkyBox(const char *name, int index)
+{
+    char str[50];
+    SafeSnprintf(str, 50, "SkyBox%i", index);
+    if (m_skyBoxes->FindDomain(str))
+        return false;
+    EDomain *domain = m_skyBoxes->CreateChild(str, 0);
+    bool loaded = domain->Load(name, 2);
+    if (loaded) {
+        ShowSkyBox(index);
+        m_9035_4 = true;
+    }
+    return loaded;
+}
+
+// 0x005064a0. A handler that refuses activation sends control back to
+// the default handler.
+void GameApp::PushControlHandler(int id)
+{
+    EControlHandler *handler = GetControlHandler(id);
+    if (m_activeHandler == handler)
+        return;
+    if (m_activeHandler)
+        m_activeHandler->Deactivate();
+    m_activeHandler = handler;
+    if (m_activeHandler) {
+        bool activated = m_activeHandler->Activate(0);
+        if (!activated)
+            SetControlHandler(-1, 0);
+    }
+}

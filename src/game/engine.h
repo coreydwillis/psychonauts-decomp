@@ -335,6 +335,8 @@ public:
         return oldSize;
     }
 
+    unsigned int GetCount() { return m_count; }
+
     unsigned int m_category : 5;
     unsigned int m_count : 27;
     unsigned int m_flag : 1;
@@ -646,7 +648,6 @@ extern EClassInfo g_meshEntityClass;    // "EntityType_Mesh", the parent of most
 
 class EEntity {
 public:
-    EEntity *FindEntity(const char *name);
     bool Load(const char *type, const char *name, int a, int b, int c, bool d);
     void StopSounds();            // local verified native 0x00421520; provisional name
     class ESplineController *getSplineController();
@@ -932,8 +933,8 @@ public:
     virtual void Vf04();
     virtual void Vf08();
     virtual void Vf0c();
-    virtual void Vf10();
-    virtual void Vf14();
+    virtual bool Activate(int flags);   // 0x10, false refuses the switch
+    virtual void Deactivate();          // 0x14
     virtual void Vf18();
     virtual int GetId();            // 0x1c
 };
@@ -1230,13 +1231,34 @@ public:
     char *m_trapTextureString;          // 0x24
 };
 
+// A group of entities in a level's tree; the same object as the resource
+// context that loads them (resource_context.cpp).
+struct EDomain {
+    void SetSleeping(bool on);
+    EListNode *GetChildren() { return m_children; }
+    const char *GetName() { return m_name; }
+    bool IsSleeping() { return m_sleeping; }
+    EDomain *FindDomain(const char *name);
+    EEntity *FindEntity(const char *name);
+    void SendMessage(EScriptObject *from, const char *msg, const char *data, int delay, bool recurse);
+    EDomain *CreateChild(const char *name, int allocator);  // ResourceContext::CreateChild
+    bool Load(const char *file, int flags);     // 0x0041f070, provisional name
+
+    char pad0[0x14];
+    EListNode *m_children;          // 0x14
+    char pad18[0x40 - 0x18];
+    bool m_iterating;               // 0x40, entity iterators visit only marked domains
+    const char *m_name;             // 0x44
+    bool m_sleeping;                // 0x48
+};
+
 class ENavMesh;
 
 class ELevel {
 public:
     void SetMotionBlurState(unsigned int state, float ms);
     ENavMesh *GetNavMesh();
-    EEntity *GetRoot() { return m_root; }
+    EDomain *GetRoot() { return m_root; }
 
     char pad0[0x8 - 0x0];
     float m_nearZ;                      // 0x8
@@ -1305,7 +1327,7 @@ public:
     bool m_mirrorScene;                 // 0x15d
     unsigned char m_binaryAlphaThreshold; // 0x15e
     char pad15f[0x164 - 0x15f];
-    EEntity *m_root;        // 0x164
+    EDomain *m_root;        // 0x164
     struct EMeshAnimManager *m_meshAnims;   // 0x168
 
     struct EMeshAnimManager *GetMeshAnims() { return m_meshAnims; }
@@ -1526,6 +1548,7 @@ public:
     struct ERenderChannel *GetChannel(unsigned int index);
     void SetCameraType(struct ECamera *cam, unsigned int type);
     void SetChannelCamera(struct ECamera *cam, int channel);
+    void ResetMainCamera();         // 0x00503870, provisional name
     void RefreshCameraState();          // 0x00503870, provisional name
     void DumpEntityInfo();
     const char *GetLocalizedText(const char *id);
@@ -1548,6 +1571,7 @@ public:
     void RemoveAllFontTexturedMeshes();
     void ReturnToStartMenu();
     bool SetSkyBox(const char *name, int index);
+    void ShowSkyBox(int index);     // 0x004ffa90, provisional name
     void SetActiveSkyBox(int index);
     void UpdateDomainSleep();
     void DestroyEmitter(class EParticleEmitter *pe);
@@ -1672,7 +1696,8 @@ public:
     class EPsiBlastManager *m_psiBlasts; // 0x81a4
     char pad81a8[0x81b4 - 0x81a8];
     class EDomain *m_mainDomain;        // 0x81b4
-    char pad81b8[0x81d4 - 0x81b8];
+    class EDomain *m_skyBoxes;          // 0x81b8, parent of the SkyBox%i domains
+    char pad81bc[0x81d4 - 0x81bc];
     float m_rumbleLeftStart;            // 0x81d4
     float m_rumbleLeftEnd;              // 0x81d8
     float m_rumbleLeftInvLength;        // 0x81dc
@@ -1681,7 +1706,8 @@ public:
     float m_rumbleRightInvLength;       // 0x81e8
     Vector2 m_rumbleLeftKeys[4];        // 0x81ec, bezier control points (time, strength)
     Vector2 m_rumbleRightKeys[4];       // 0x820c
-    char pad822c[0x8238 - 0x822c];
+    char pad822c[0x8234 - 0x822c];
+    EControlHandler *m_activeHandler;   // 0x8234
     struct EActionItems *m_actionItems; // 0x8238
     class EPlayer *m_player;                  // 0x823c
     class ETelekinesis *m_telekinesis;  // 0x8240
