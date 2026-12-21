@@ -32,7 +32,7 @@ class ETightropeControlHandler : public EControlHandler {
 public:
     bool IsFacingForward() { return m_facingForward; }
 
-    char pad4[0x230 - 4];
+    char pad1c[0x230 - 0x1c];
     ETightropeEntity *m_rope;       // 0x230
     char pad234[0x240 - 0x234];
     bool m_facingForward;           // 0x240

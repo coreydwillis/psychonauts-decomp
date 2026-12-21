@@ -91,7 +91,7 @@ EControlHandler *GameApp::GetControlHandler(int id) // 0x00502250
 int GameApp::GetCurrentControlHandlerId() // 0x005022c0
 {
     if (m_actionItems)
-        return m_actionItems->GetMode();
+        return m_actionItems->GetId();
     else
         return -1;
 }

@@ -23,6 +23,7 @@ struct BoneScale : Vector3 {
 };
 struct SkeletonData {
     SkeletonData();
+    ~SkeletonData();
     void *name;
     struct BoneInfo *info;
     unsigned int count;
@@ -37,6 +38,8 @@ struct BoneInfo {
     BoneRotation rotation;
     char *name;
     void *operator new[](size_t size) { return _aligned_malloc(size,16); }
+    void operator delete[](void *block) { _aligned_free(block); }
+    POOL_ELEMENT_DELETE
 };
 struct Skeleton;
 struct RuntimeBone {
@@ -58,6 +61,13 @@ BoneInfo::~BoneInfo() { SetName(0); }
 RuntimeBone::~RuntimeBone() {}
 
 SkeletonData::SkeletonData() { name=0; info=0; count=0; } // 0x499ac0,43
+SkeletonData::~SkeletonData() // 0x00499af0
+{
+    delete[] (EMemStorage *)name;
+    name=0;
+    delete[] info;
+    info=0;
+}
 BoneInfo::BoneInfo() { name=0; } // 0x491a10,117; member default init does rest
 RuntimeBone::RuntimeBone() // 0x491b00,419
 {
