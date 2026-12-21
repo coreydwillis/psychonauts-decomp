@@ -31,8 +31,10 @@ optional Rust not requested).
 | `0x00407e20` / `0x00407e50` | Entry/exit matrix accessors | 34 / 34 | Execute with the switches |
 | `0x00407b70` | Cursor constructor | 41 | Executes with the switches |
 
-These are provisional roles, not newly promoted C++ names. Match totals remain
-**3,396 functions /304,109 mapped bytes**. The previous full verification remains
+These are provisional roles, not newly promoted C++ names. At this historical
+checkpoint (`135c50b`), match totals were **3,396 functions / 304,109 mapped
+bytes** (see `engine/functions.csv` and [native reconstruction](native-reconstruction.md)
+for current totals). The previous full verification remains
 `build/native-boyd-20261110/full-01/verification.json`; it is historical evidence
 for that unchanged native source/object set, not a fresh full build this batch.
 
