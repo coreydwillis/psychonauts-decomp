@@ -367,7 +367,7 @@ static int synthetic_set_state_cb(lua_State *L)
 
 static void test_script_state_reconstructed()
 {
-    static alignas(16) unsigned char gameBuf[sizeof(GameApp)];
+    alignas(16) static unsigned char gameBuf[sizeof(GameApp)];
     memset(gameBuf, 0, sizeof(gameBuf));
     g_game = (GameApp *)gameBuf;
 
@@ -442,6 +442,33 @@ static void test_script_state_reconstructed()
     g_game = NULL;
 }
 
+void SwapResourceArrays(EArrayBase *first, EArrayBase *second);
+
+static void test_resource_array_reconstructed()
+{
+    int bufA[2] = { 1, 2 };
+    int bufB[3] = { 3, 4, 5 };
+    EArrayBase a, b;
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
+    a.m_category = 5;
+    a.m_count = 2;
+    a.m_flag = 1;
+    a.m_capacity = 4;
+    a.m_data = bufA;
+
+    b.m_category = 12;
+    b.m_count = 3;
+    b.m_flag = 0;
+    b.m_capacity = 8;
+    b.m_data = bufB;
+
+    SwapResourceArrays(&a, &b);
+
+    CHECK(a.m_data == bufB && a.m_category == 12 && a.m_count == 3 && a.m_flag == 0 && a.m_capacity == 8);
+    CHECK(b.m_data == bufA && b.m_category == 5 && b.m_count == 2 && b.m_flag == 1 && b.m_capacity == 4);
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -449,6 +476,7 @@ int main()
     test_resource_cache_reconstructed();
     test_resource_node_reconstructed();
     test_script_state_reconstructed();
+    test_resource_array_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);
