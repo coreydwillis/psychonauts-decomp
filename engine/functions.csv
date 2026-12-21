@@ -2696,9 +2696,9 @@ address,size,origin,name,status,object
 0x004fa400,55,pointer,,,
 0x004fa440,69,gap,,,
 0x004fa490,194,gap,,,
-0x004fa560,31,pointer,,,
-0x004fa580,29,pointer,,,
-0x004fa5a0,23,pointer,,,
+0x004fa560,31,pointer,GameApp::GetCameraByIndex,matching,game/gameapp.cpp
+0x004fa580,29,pointer,GameApp::GetChannel,matching,game/gameapp.cpp
+0x004fa5a0,23,pointer,GameApp::GetCamera,matching,game/gameapp.cpp
 0x004fa5c0,680,pointer,,,
 0x004fa870,1059,pointer,,,
 0x004faca0,43,pointer,,,
@@ -2886,8 +2886,8 @@ address,size,origin,name,status,object
 0x0050e2c0,164,pointer,,,
 0x0050e370,248,pointer,,,
 0x0050e470,213,pointer,,,
-0x0050e550,25,pointer,,,
-0x0050e570,20,pointer,,,
+0x0050e550,25,pointer,GameApp::SetRenderCamera,matching,game/gameapp.cpp
+0x0050e570,20,pointer,GameApp::GetRenderCamera,matching,game/gameapp.cpp
 0x0050e590,25,pointer,,,
 0x0050e5b0,169,pointer,,,
 0x0050e660,41,gap,,,

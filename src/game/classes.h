@@ -423,23 +423,6 @@ struct ECamera {
     char pada54[0xab0 - 0xa54];
 };
 
-// what one of the render channels shows (screen, monitors in the levels)
-struct ERenderChannel {
-    ECamera *m_camera;              // 0x00
-    unsigned int m_flags;           // 0x04
-    char pad8[0x18 - 0x8];
-    float m_staticStart;            // 0x18
-    float m_staticEnd;              // 0x1c
-    float m_staticAmount;           // 0x20
-    void *m_maskTexture;            // 0x24
-    unsigned int m_filter;          // 0x28
-    void *m_deeLiteTexture;         // 0x2c
-    void *m_fixedTexture;           // 0x30
-    ETriggerBase *m_deeLiteEntity;  // 0x34
-    ETriggerBase *m_queryEntity;    // 0x38
-    float m_visibility;             // 0x3c
-};
-
 class ECameraPathManager {
 public:
     void *Find(unsigned int ref);
