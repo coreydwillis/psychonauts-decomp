@@ -8,7 +8,7 @@ the builds this project produces:
 | Steam | Windows, macOS, Linux | Windows executable is the matching reference; macOS and Linux to inventory (#41, [store and OS matrix](binary-versions.md)) |
 | GOG | Windows, macOS, Linux | Windows executable is byte-identical to Steam's; macOS and Linux to inventory (#41) |
 | Static recompilation of the Windows executable | Windows, Linux, macOS (arm64) | Feasibility not yet evaluated (#43) |
-| Linked decomp engine | Windows, Linux, macOS (arm64) | Needs #16, then #17 and #26 |
+| Linked decomp engine | Windows, Linux, macOS (arm64) | Needs #16 and #17; backend decided in #26 ([SDL3 + `SDL_GPU`](rendering-platform-abstraction.md)) |
 
 ## Why Apple Silicon comes first
 
@@ -53,5 +53,5 @@ The DirectInput data formats the game uses are the stock mouse, keyboard and joy
 
 1. Keep matching and triaging the Windows reference; every match helps both routes.
 2. Inventory the other store builds (#41) and fill the hook table (#44).
-3. Decide the renderer (#26) and the Apple Silicon route (#42), informed by #43.
+3. Renderer and platform backend decided in #26 (`SDL3` + `SDL_GPU`, see [rendering-platform-abstraction.md](rendering-platform-abstraction.md)); decide the Apple Silicon route (#42), informed by #43.
 4. First arm64 milestone: a build that reaches the main menu.
