@@ -53,7 +53,10 @@ def render_table(root=ROOT):
     total_bytes = sum(int(r['size']) for r in rows.values())
     matched_entries = sum(1 for r in rows.values() if r['status'] == 'matching')
     matched_bytes = sum(int(r['size']) for r in rows.values() if r['status'] == 'matching')
-    lua_matched = sum(1 for r in rows.values() if r['status'] == 'matching' and r.get('file', '').startswith('lua/'))
+    lua_matched = sum(
+        1 for r in rows.values()
+        if r['status'] == 'matching' and (r.get('object') or r.get('file', '')).startswith('lua/')
+    )
 
     sub_counts = Counter()
     sub_bytes = Counter()
@@ -73,14 +76,26 @@ def render_table(root=ROOT):
         queue_counts[issue] += 1
         queue_bytes[issue] += sz
         if row['name']:
-            src_info = stubs[row['name']][0] if row['name'] in stubs else (row.get('origin') or '-')
-            named_rows.append((row['address'], row['name'], sz, src_info, sub, issue))
+            if row['name'] in stubs:
+                provenance = f'src/game/{stubs[row["name"]][0]}'
+            elif sub == 'DLL import':
+                provenance = 'import table'
+            elif sub == 'static CRT':
+                provenance = 'VC++ 2008 CRT'
+            elif basis.startswith('triage:'):
+                provenance = basis
+            elif basis in ('documented lead', 'evidence'):
+                provenance = basis
+            else:
+                provenance = f'unindexed ({row.get("origin") or "-"})'
+            named_rows.append((row['address'], row['name'], sz, provenance, sub, issue))
 
     lines = [
         '# Native Link Unresolved Symbols & Substitutes (#27)',
         '',
-        '> Generated from `engine/functions.csv`, `engine/triage.json`, and `src/game/*.cpp` by `contribute/tools/native_link_table.py`.',
-        '> Re-run `python -B contribute/tools/native_link_table.py --write` after matching or stubbing symbols; CI checks this file for drift.',
+        '> Generated from `engine/functions.csv`, `engine/native-evidence.json`, `engine/triage.json`, and `src/game/*.cpp` by `contribute/tools/native_link_table.py`.',
+        '> Re-run `python -B contribute/tools/native_link_table.py --write` after matching, triaging, or stubbing symbols; CI checks this file for drift.',
+        '> Note: per-symbol call-graph caller counts live in the local `build/native-index/` (not committed to Git); this table tracks checked-in source/provenance, substitutes, and owning queues.',
         '',
         '## Link Readiness Overview',
         '',
@@ -107,12 +122,12 @@ def render_table(root=ROOT):
         '',
         'Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:',
         '',
-        '| Address | Symbol | Bytes | Caller / Source | Current Substitute | Owning Issue |',
+        '| Address | Symbol | Bytes | Source / Provenance | Current Substitute | Owning Issue |',
         '| :--- | :--- | ---: | :--- | :--- | :--- |',
     ]
-    for addr, name, sz, src_info, sub, issue in named_rows:
+    for addr, name, sz, provenance, sub, issue in named_rows:
         safe_name = name.replace('|', '\\|')
-        lines.append(f'| `{addr}` | `{safe_name}` | {sz:,} | `{src_info}` | {sub} | #{issue} ({engine_backlog.GROUPS[issue]}) |')
+        lines.append(f'| `{addr}` | `{safe_name}` | {sz:,} | `{provenance}` | {sub} | #{issue} ({engine_backlog.GROUPS[issue]}) |')
 
     lines.append('')
     return '\n'.join(lines)
