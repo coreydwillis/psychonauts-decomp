@@ -1,33 +1,36 @@
 #!/usr/bin/env python3
-"""Original-binary behavioral checks for the five Vector3 helpers in src/game/vector3.cpp."""
+"""Original/rebuilt Vector3 helpers against independent float expectations.
+
+Covers operator+=, operator-=, Cross, the scalar-first operator* and DistanceSq
+with ordinary, signed-zero, huge, tiny, infinite and NaN components. Original and
+rebuilt results must agree bit for bit, and each must agree with a float32 model
+computed here. Synthetic memory only; this is not gameplay verification.
+"""
 import argparse
+import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
+import random
 import struct
-import sys
-
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32
-from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_ESP
+from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX,
+    UC_X86_REG_ECX, UC_X86_REG_EDI, UC_X86_REG_EIP, UC_X86_REG_ESI, UC_X86_REG_ESP)
+from coff import ObjFile
+from native_index import load_reference
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-from native_index import load_reference  # noqa: E402
-
-SENTINEL = 0x003F0000
-FLOAT_RET_STUB = 0x003F0020
-FLOAT_RET_DONE = 0x003F0026
-FLOAT_OUT = 0x00340030
-STACK_BASE = 0x00300000
-STACK_SIZE = 0x00020000
-SCRATCH = 0x00340000
-
-VA_ADD_EQ = 0x004130B0
-VA_SUB_EQ = 0x00413100
-VA_CROSS = 0x00418A10
-VA_SCALAR_MUL = 0x004135C0
-VA_DIST_SQ = 0x00401850
-
+CODE, DATA, STACK, STOP = 0x1000000, 0x2000000, 0x3000000, 0x2100000
+A, B, OUT, SPILL = DATA, DATA+0x40, DATA+0x80, DATA+0xc0
+# name: (mangled symbol, original address, convention)
+TARGETS = {
+    'operator+=': ('??YVector3@@QAEAAU0@ABU0@@Z', 0x004130b0, 'compound'),
+    'operator-=': ('??ZVector3@@QAEAAU0@ABU0@@Z', 0x00413100, 'compound'),
+    'Cross': ('?Cross@Vector3@@QBE?AU1@ABU1@@Z', 0x00418a10, 'cross'),
+    'operator*': ('??D@YA?AUVector3@@MABU0@@Z', 0x004135c0, 'scale'),
+    'DistanceSq': ('?DistanceSq@@YAMABUVector3@@0@Z', 0x00401850, 'distance'),
+}
 VECTORS = [
     (0.0, 0.0, 0.0),
     (1.0, 0.0, 0.0),
@@ -38,122 +41,147 @@ VECTORS = [
     (10.0, 20.0, 30.0),
 ]
 SCALARS = [0.0, 1.0, -1.0, 0.5, -2.5, 4.0]
+SPECIAL = [0.0, -0.0, 1.0, -1.5, 0.1, 3.0e38, -3.0e38, 1.0e-38, 1.0e-45, math.inf, -math.inf, math.nan]
 
 
 def f32(x):
-    return struct.unpack("<f", struct.pack("<f", x))[0]
+    return struct.unpack('<f', struct.pack('<f', x))[0]
 
 
-def make_uc(pe):
-    uc = Uc(UC_ARCH_X86, UC_MODE_32)
-    base = pe.OPTIONAL_HEADER.ImageBase
-    img = bytes(pe.get_memory_mapped_image())
-    size = (len(img) + 0xFFF) & ~0xFFF
-    uc.mem_map(base, size)
-    uc.mem_write(base, img)
-    uc.mem_map(STACK_BASE, STACK_SIZE)
-    uc.mem_map(SCRATCH, 0x10000)
-    uc.mem_map(SENTINEL, 0x1000)
-    # fstp dword ptr [FLOAT_OUT] (D9 1D <addr32>)
-    uc.mem_write(FLOAT_RET_STUB, b"\xd9\x1d" + struct.pack("<I", FLOAT_OUT))
-    return uc
+def bits(x):
+    return struct.unpack('<I', struct.pack('<f', x))[0]
 
 
-def write_vec(uc, addr, v):
-    uc.mem_write(addr, struct.pack("<3f", *v))
-
-
-def read_vec(uc, addr):
-    return struct.unpack("<3f", uc.mem_read(addr, 12))
-
-
-def call_fn(uc, va, ecx=0, args=(), ret_va=SENTINEL, stop_va=SENTINEL):
-    sp = STACK_BASE + STACK_SIZE - 0x200
-    for arg in reversed(args):
-        sp -= 4
-        uc.mem_write(sp, struct.pack("<I", arg))
-    sp -= 4
-    uc.mem_write(sp, struct.pack("<I", ret_va))
-    uc.reg_write(UC_X86_REG_ESP, sp)
-    uc.reg_write(UC_X86_REG_ECX, ecx)
-    uc.emu_start(va, stop_va)
-    return uc.reg_read(UC_X86_REG_EAX)
+def model(name, a, b, s):
+    """Expected float32 results. x87 keeps extended precision inside one
+    expression, so each component is computed in double and rounded once."""
+    def r(x):
+        try:
+            return f32(x)
+        except OverflowError:
+            return math.copysign(math.inf, x)
+    if name=='operator+=':
+        return [r(a[i]+b[i]) for i in range(3)]
+    if name=='operator-=':
+        return [r(a[i]-b[i]) for i in range(3)]
+    if name=='Cross':
+        return [r(a[1]*b[2]-a[2]*b[1]), r(a[2]*b[0]-a[0]*b[2]), r(a[0]*b[1]-a[1]*b[0])]
+    if name=='operator*':
+        return [r(s*b[i]) for i in range(3)]
+    d = [a[i]-b[i] for i in range(3)]
+    return [r(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])]
 
 
 def close3(a, b, tol=1e-5):
     return all(math.isclose(x, y, rel_tol=tol, abs_tol=tol) for x, y in zip(a, b))
 
 
-def run_suite(exe_path):
-    _, pe = load_reference(Path(exe_path))
-    uc = make_uc(pe)
-    passed = 0
+def close(got, want):
+    if math.isnan(want):
+        return math.isnan(got)
+    if math.isinf(want) or want==0.0:
+        return got==want
+    return abs(got-want) <= max(abs(want)*2.0**-22, 2.0**-149)
 
-    for a in VECTORS:
-        for b in VECTORS:
-            # 1. Vector3::operator+=
-            write_vec(uc, SCRATCH, a)
-            write_vec(uc, SCRATCH + 16, b)
-            ret = call_fn(uc, VA_ADD_EQ, ecx=SCRATCH, args=(SCRATCH + 16,))
-            got = read_vec(uc, SCRATCH)
-            exp = tuple(f32(x + y) for x, y in zip(a, b))
-            assert ret == SCRATCH and close3(got, exp), (a, b, got, exp)
-            passed += 1
 
-            # 2. Vector3::operator-=
-            write_vec(uc, SCRATCH, a)
-            write_vec(uc, SCRATCH + 16, b)
-            ret = call_fn(uc, VA_SUB_EQ, ecx=SCRATCH, args=(SCRATCH + 16,))
-            got = read_vec(uc, SCRATCH)
-            exp = tuple(f32(x - y) for x, y in zip(a, b))
-            assert ret == SCRATCH and close3(got, exp), (a, b, got, exp)
-            passed += 1
+def execute(pe, code, address, convention, a, b, s):
+    uc = Uc(UC_ARCH_X86, UC_MODE_32)
+    if code is None:
+        image, base = pe.get_memory_mapped_image(), pe.OPTIONAL_HEADER.ImageBase
+        uc.mem_map(base, (len(image)+4095)&~4095)
+        uc.mem_write(base, image)
+        start = address
+    else:
+        uc.mem_map(CODE, 0x1000)
+        uc.mem_write(CODE, code)
+        start = CODE
+    for region in (DATA, STACK, STOP):
+        uc.mem_map(region, 0x10000)
+    uc.mem_write(DATA, b'\xa5'*0x10000)
+    uc.mem_write(STACK, b'\x5a'*0x10000)
+    uc.mem_write(A, struct.pack('<3f', *a))
+    uc.mem_write(B, struct.pack('<3f', *b))
+    # Return lands on `fstp dword [SPILL]` so a float result in st(0) is visible.
+    uc.mem_write(STOP, b'\xd9\x1d'+struct.pack('<I', SPILL)+b'\xf4')
+    sp = STACK+0x8000
+    if convention=='compound':
+        args, pops = [B], 4
+        uc.reg_write(UC_X86_REG_ECX, A)
+    elif convention=='cross':
+        args, pops = [OUT, B], 8
+        uc.reg_write(UC_X86_REG_ECX, A)
+    elif convention=='scale':
+        args, pops = [OUT, bits(s), B], 0
+    else:
+        args, pops = [A, B], 0
+    uc.mem_write(sp, struct.pack('<%dI' % (len(args)+1), STOP, *args))
+    saved = {UC_X86_REG_EBP:0x12345678, UC_X86_REG_EBX:0x23456789,
+        UC_X86_REG_ESI:0x3456789a, UC_X86_REG_EDI:0x456789ab}
+    for reg, value in saved.items():
+        uc.reg_write(reg, value)
+    uc.reg_write(UC_X86_REG_ESP, sp)
+    end = STOP+6 if convention=='distance' else STOP
+    uc.emu_start(start, end, count=10000)
+    assert uc.reg_read(UC_X86_REG_EIP)==end
+    assert uc.reg_read(UC_X86_REG_ESP)==sp+4+pops
+    assert all(uc.reg_read(reg)==value for reg, value in saved.items())
+    eax = uc.reg_read(UC_X86_REG_EAX)
+    if convention=='compound':
+        assert eax==A
+        raw = bytes(uc.mem_read(A, 12))
+        assert bytes(uc.mem_read(B, 12))==struct.pack('<3f', *b)
+    elif convention in ('cross', 'scale'):
+        assert eax==OUT
+        raw = bytes(uc.mem_read(OUT, 12))
+        assert bytes(uc.mem_read(A, 12))==struct.pack('<3f', *a)
+        assert bytes(uc.mem_read(B, 12))==struct.pack('<3f', *b)
+    else:
+        raw = bytes(uc.mem_read(SPILL, 4))
+    return raw
 
-            # 3. Vector3::Cross
-            write_vec(uc, SCRATCH, a)
-            write_vec(uc, SCRATCH + 16, b)
-            ret = call_fn(uc, VA_CROSS, ecx=SCRATCH, args=(SCRATCH + 32, SCRATCH + 16))
-            got = read_vec(uc, SCRATCH + 32)
-            exp = (
-                f32(a[1] * b[2] - a[2] * b[1]),
-                f32(a[2] * b[0] - a[0] * b[2]),
-                f32(a[0] * b[1] - a[1] * b[0]),
-            )
-            assert ret == SCRATCH + 32 and close3(got, exp), (a, b, got, exp)
-            passed += 1
 
-            # 4. DistanceSq
-            write_vec(uc, SCRATCH, a)
-            write_vec(uc, SCRATCH + 16, b)
-            call_fn(uc, VA_DIST_SQ, args=(SCRATCH, SCRATCH + 16),
-                    ret_va=FLOAT_RET_STUB, stop_va=FLOAT_RET_DONE)
-            got_d = struct.unpack("<f", uc.mem_read(FLOAT_OUT, 4))[0]
-            exp_d = f32((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
-            assert math.isclose(got_d, exp_d, rel_tol=1e-5, abs_tol=1e-5), (a, b, got_d, exp_d)
-            passed += 1
-
-    # 5. operator*(float, const Vector3 &)
-    for s in SCALARS:
-        s_bits = struct.unpack("<I", struct.pack("<f", s))[0]
-        for v in VECTORS:
-            write_vec(uc, SCRATCH + 16, v)
-            ret = call_fn(uc, VA_SCALAR_MUL, args=(SCRATCH + 32, s_bits, SCRATCH + 16))
-            got = read_vec(uc, SCRATCH + 32)
-            exp = tuple(f32(s * c) for c in v)
-            assert ret == SCRATCH + 32 and close3(got, exp), (s, v, got, exp)
-            passed += 1
-
-    return dict(schema_version=1, suite="test_vector3", passed=passed, success=True)
+def scenarios():
+    special = [f32(x) for x in SPECIAL]
+    rng = random.Random(0x56656333)
+    for a, b, s in itertools.product(VECTORS, VECTORS, SCALARS[:2]):
+        yield list(a), list(b), s
+    for s, b in itertools.product(SCALARS, VECTORS):
+        yield [1.0, 2.0, 3.0], list(b), s
+    for x, y in itertools.product(special, repeat=2):
+        yield [x, 1.0, y], [y, x, -2.0], x
+    for _ in range(600):
+        def v():
+            return [f32(rng.uniform(-1, 1)*10.0**rng.randint(-6, 6)) for _ in range(3)]
+        yield v(), v(), f32(rng.uniform(-100, 100))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("exe", help="path to hash-verified Psychonauts.exe")
+    ap.add_argument('exe', type=Path)
+    ap.add_argument('--report', type=Path, default=ROOT/'build/vector3/behavior.json')
     args = ap.parse_args()
-    res = run_suite(args.exe)
-    print(json.dumps(res, indent=2))
-    return 0
+    if not any(args.report.resolve().is_relative_to(ROOT/d) for d in ('build','.local')):
+        ap.error('report must stay under ignored build/ or .local/')
+    raw, pe = load_reference(args.exe)
+    path = ROOT/'build/game/vector3.obj'
+    functions = {f.name: f for f in ObjFile(str(path)).functions}
+    cases = []
+    for name, (symbol, address, convention) in TARGETS.items():
+        function = functions[symbol]
+        assert not list(function.relocs()), name
+        for i, (a, b, s) in enumerate(scenarios()):
+            original = execute(pe, None, address, convention, a, b, s)
+            rebuilt = execute(pe, bytes(function.code), address, convention, a, b, s)
+            assert original==rebuilt, (name, i, a, b, s)
+            got = struct.unpack('<%df' % (len(original)//4), original)
+            want = model(name, a, b, s)
+            assert all(close(g, w) for g, w in zip(got, want)), (name, i, a, b, s, got, want)
+            cases.append(dict(function=name, case=i, passed=True))
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(dict(binary_sha256=hashlib.sha256(raw).hexdigest(),
+        object_sha256={path.name:hashlib.sha256(path.read_bytes()).hexdigest()}, scope=__doc__, cases=cases),indent=2)+'\n')
+    print('Passed %d Vector3 differential cases' % len(cases))
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__=='__main__':
+    main()
