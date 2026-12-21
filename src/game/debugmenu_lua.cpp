@@ -18,6 +18,10 @@ public:
     void DumpUsage();
 };
 
+void EBlendShapeManager::DumpUsage()
+{
+}
+
 class EMeshManager {
 public:
     void DumpInfo();
@@ -32,6 +36,10 @@ class ECrashHandler {
 public:
     void Enable(int flags);
 };
+
+void ECrashHandler::Enable(int flags)
+{
+}
 
 class EParticleManager {
 public:

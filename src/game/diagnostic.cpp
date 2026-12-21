@@ -48,3 +48,22 @@ void DiagnosticSink::VPrintf(const char *format, va_list args)
     buffer[1023] = 0;
     Write(buffer);
 }
+
+DiagnosticSink *GetDiagnosticSink()
+{
+    return g_diagnosticSink;
+}
+
+void ScriptError(const char *fmt, ...)
+{
+    if (g_diagnosticSink)
+        g_diagnosticSink->Write(fmt);
+}
+
+void DiagnosticSink::Printf(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    VPrintf(format, args);
+    va_end(args);
+}

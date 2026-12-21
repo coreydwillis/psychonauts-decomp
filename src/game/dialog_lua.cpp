@@ -104,6 +104,11 @@ struct ECheer {
     int m_4;
 };
 
+void ECheer::Remove()
+{
+    m_0 = 0;
+}
+
 struct EHUDCounterExtra;
 
 struct EScavengerSheet {
