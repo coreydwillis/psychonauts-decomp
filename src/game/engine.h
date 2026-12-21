@@ -33,6 +33,29 @@ inline void operator delete(void *, void *) throw() {}
 class EScriptObject;
 class EEntity;
 
+// Node of the engine's doubly linked lists.
+struct EListNode {
+    EListNode *m_next;              // 0x00
+    EListNode *m_prev;              // 0x04
+    void *m_data;                   // 0x08
+};
+
+// steps node to the next one and returns the one it was on
+inline EListNode *ListAdvance(EListNode *&node)
+{
+    EListNode *cur = node;
+    node = node->m_next;
+    return cur;
+}
+
+inline void *ListNext(EListNode *&node)
+{
+    EListNode *cur = node;
+    node = node->m_next;
+    return cur->m_data;
+}
+
+
 inline float Sqrt(float x)
 {
 #if defined(_MSC_VER) && defined(_M_IX86)
@@ -714,7 +737,9 @@ public:
 
 // per-entity alpha and glow, copied from g_defaultGlowProps on first change
 struct EGlowProps {
-    char pad0[0x24];
+    char pad0[0x1c];
+    float m_alphaTarget;            // 0x1c
+    float m_alphaMs;                // 0x20, time left to reach m_alphaTarget
     float m_alpha;                  // 0x24
     float m_glowTarget;             // 0x28
     float m_glowMs;                 // 0x2c

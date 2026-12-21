@@ -12696,6 +12696,290 @@
       ],
       "vtable_relationships": [],
       "unresolved": []
+    },
+    "0x00439770": {
+      "signature": "void ETriggerA8::StartMeshAnim(int anim, bool loop)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The controller list at +0x88 and the controller type 1 (vertex animation, weight at +0x14) are provisional names; anim is only passed on to children."
+      ]
+    },
+    "0x00439840": {
+      "signature": "void ETriggerA8::StopMeshAnim(bool now)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Vertex animations get weight 1 and virtual slot 0x14 (declared Stop) with blend 0; names provisional."
+      ]
+    },
+    "0x00444a00": {
+      "signature": "void ETriggerBase::SetAlpha(float alpha, float ms)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triggerbase.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Glow props +0x1c and +0x20 are the alpha target and its time left; names provisional."
+      ]
+    },
+    "0x004c62a0": {
+      "signature": "void EPlayer::SetConfused(bool on)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/powers.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Copies button mappings 0-2 to 3-5 and back; EPowerHUD 0x00621520 is declared as Refresh (provisional)."
+      ]
+    },
+    "0x004c6190": {
+      "signature": "void EPlayer::SetInvisibilityShader(float a, float b, float c, float d)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/powers.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Shader struct at player +0x264 with fields +0x7c-0x88; meanings and names provisional."
+      ]
+    },
+    "0x004ce3d0": {
+      "signature": "void ECamera::AttachTo(ETriggerBase *ent, const Vector3 &offset, const EQuat &rot, bool snap)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/camera.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004d2b20 and 0x004d24b0 are declared as GetAttachedPosition and PlaceAt (provisional)."
+      ]
+    },
+    "0x004e3450": {
+      "signature": "void ECamera::SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, bool freePosition)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/camera.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The last parameter is stored as the bool bit m_free; position mode 3 and the offset vectors at +0x93c/+0x948 have provisional names."
+      ]
+    },
+    "0x00445ad0": {
+      "signature": "void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00487cd0": {
+      "signature": "void ETriggerSphere::SetSphere(const ESphere &sphere)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/trigger_lua.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The world center is the owner's physics matrix applied to the relative center; the set at +0x24 and its update 0x0040c530 are provisional names."
+      ]
+    },
+    "0x0041f5a0": {
+      "signature": "EDomain *EDomain::FindDomain(const char *name)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/domain.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "EDomain is the same object as ResourceContext (name at +0x44, child list head at +0x14)."
+      ]
+    },
+    "0x0041f6b0": {
+      "signature": "ResourceContext *ResourceContext::CreateChild(const char *name, void *allocator)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/resource_context.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-be2/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Script code calls this EDomain::CreateChild; a null allocator means the parent's."
+      ]
     }
   }
 }

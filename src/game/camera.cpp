@@ -165,3 +165,33 @@ void ECamera::SetSecondaryTarget(void *ent, unsigned int mode, bool snap) // 0x0
     else
         MoveToIdeal();
 }
+
+// Once attached to an entity with physics the camera is moved to the attach
+// point at once.
+void ECamera::AttachTo(ETriggerBase *ent, const Vector3 &offset, const EQuat &rot, bool snap) // 0x004ce3d0
+{
+    m_attachEntity = ent;
+    m_attachOffset = offset;
+    m_attachRotation = rot;
+    m_attachSnap = snap;
+    if (ent && ent->GetPhysics()) {
+        Vector3 pos = GetAttachedPosition();
+        PlaceAt(pos, pos);
+    }
+}
+
+// With snap the camera keeps its current place as an offset from the new
+// fixed position; otherwise it moves there.
+void ECamera::SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, bool freePosition) // 0x004e3450
+{
+    m_fixedPosition = pos;
+    m_keepTarget = keepTarget;
+    m_free = freePosition;
+    m_positionMode = 3;
+    if (snap) {
+        m_fixedOffset = m_position - m_fixedPosition;
+        m_fixedOffsetVel.Set(0.0f, 0.0f, 0.0f);
+    } else {
+        MoveToIdeal();
+    }
+}

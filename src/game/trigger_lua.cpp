@@ -30,10 +30,19 @@ public:
     int GetType() { return m_type; }
     int GetHandle() { return m_handle; }
 
-    char pad4[0x10 - 4];
+    struct ETriggerSet *GetSet() { return m_set; }
+
+    EEntity *m_owner;               // 0x04
+    char pad8[0x10 - 8];
     TArray<EScriptObject *> m_listeners;    // 0x10
     int m_type;                     // 0x1c
     int m_handle;                   // 0x20
+    struct ETriggerSet *m_set;      // 0x24, provisional
+};
+
+// whatever keeps the trigger volumes sorted for queries; name provisional
+struct ETriggerSet {
+    void Update(ETriggerVolume *volume);    // 0x0040c530, provisional name
 };
 
 struct ESphere {
@@ -51,9 +60,9 @@ public:
     void SetSphere(const ESphere &sphere);
     float GetRadius() { return m_radius; }
 
-    char pad24[0x34 - 0x24];
-    Vector3 m_center;               // 0x34
-    char pad40[0x4c - 0x40];
+    char pad28[0x34 - 0x28];
+    Vector3 m_center;               // 0x34, relative to the owner
+    Vector3 m_worldCenter;          // 0x40
     float m_radius;                 // 0x4c
 };
 
@@ -64,7 +73,7 @@ struct EOBBShape {
 
 class ETriggerOBB : public ETriggerVolume {
 public:
-    char pad24[0x38 - 0x24];
+    char pad28[0x38 - 0x28];
     EOBBShape *m_shape;             // 0x38
     char pad3c[0x80 - 0x3c];
     unsigned int m_pointCheck : 1;  // 0x80
@@ -422,4 +431,18 @@ LUA_FUNCTION(DumpTriggerOBBs)
 {
     DumpTriggerOBBList();
     return 0;
+}
+
+// 0x00487cd0. The center is kept relative to the owner, with a world copy.
+void ETriggerSphere::SetSphere(const ESphere &sphere)
+{
+    m_center = sphere.center;
+    if (m_owner) {
+        Vector3 world = m_owner->GetPhysics()->m_matrix.TransformPoint(m_center);
+        m_worldCenter = world;
+    } else {
+        m_worldCenter = m_center;
+    }
+    m_radius = sphere.radius;
+    GetSet()->Update(this);
 }
