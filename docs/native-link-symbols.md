@@ -7,8 +7,8 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 4,062 / 10,930 | 409,790 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 6,637 | 2,405,254 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 4,067 / 10,930 | 410,534 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 6,632 | 2,404,510 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_TODO) | 158 | 103,784 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
@@ -27,7 +27,7 @@
 | #20 | Boundary review | 7 | 135,921 |
 | #12 | Physics | 387 | 121,227 |
 | #22 | Unclassified | 473 | 97,819 |
-| #9 | Resources | 362 | 88,547 |
+| #9 | Resources | 357 | 87,803 |
 | #14 | Audio | 208 | 44,921 |
 | #10 | Meshes | 70 | 21,874 |
 | #21 | Imports and runtime | 468 | 15,680 |
