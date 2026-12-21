@@ -32,6 +32,15 @@ jobs:
             requirements-reference.txt
       - name: Install public dependencies
         run: python -m pip install -r contribute/requirements-dev.txt
+      - name: Protect original and previous engine matches
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          args=()
+          if [[ "$PREVIOUS" =~ ^[0-9a-f]{40}$ && "$PREVIOUS" != 0000000000000000000000000000000000000000 ]]; then
+            args+=(--compare "$PREVIOUS")
+          fi
+          python -B contribute/tools/engine_backlog.py "${args[@]}"
       - name: Review publication tree and reachable history
         run: |
           python -B contribute/tools/publication_check.py --tree HEAD

@@ -28,7 +28,7 @@ def fingerprint(record, code_hash, evidence, sources=None):
     # Include observed caller context, declared source and all tracked source bytes:
     # neighboring layout changes can alter the usefulness of a previous attempt.
     if sources is None:
-        sources = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in sorted((ROOT/'src').rglob('*')) if p.is_file()}
+        sources = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sorted((ROOT/'src').rglob('*')) if p.is_file()}
     payload = [REFERENCE_SHA256, record['va'], code_hash, record.get('callers', []),
                record.get('source'), sources, evidence.get('signature'), evidence.get('parent')]
     return sha(json.dumps(payload, sort_keys=True).encode())
@@ -151,7 +151,7 @@ def main():
         records = validate_cache(args.index, {'binary_sha256':sha(data), 'csv_sha256':sha((ROOT/'engine/functions.csv').read_bytes()), 'evidence_sha256':sha(ep.read_bytes())})
         by_va = {r['va']: r for r in records}
         validate_evidence(evidence, set(by_va))
-        sources = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in sorted((ROOT/'src').rglob('*')) if p.is_file()}
+        sources = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sorted((ROOT/'src').rglob('*')) if p.is_file()}
         contexts = {}
         for r in records:
             offset = pe.get_offset_from_rva(r['rva'])

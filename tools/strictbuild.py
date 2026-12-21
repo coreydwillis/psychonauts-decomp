@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the unchanged upstream build, including errors hidden by its pipeline.
 
-Run with Python 3, Wine and winepath on PATH. Reports stay under ignored build/.
+Use native Windows or Linux with Wine and winepath on PATH. Reports stay under ignored build/.
 The original build.sh replaces generated build/<source-directory>/ outputs.
 """
 import argparse
@@ -18,30 +18,27 @@ import time
 from coff import ObjFile
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("vc", type=Path)
-    args = ap.parse_args()
-    root = Path(__file__).resolve().parent.parent
-    vc = args.vc.resolve()
-    wine = shutil.which("wine")
-    if not wine or not shutil.which("winepath"):
-        ap.error("wine and winepath must be on PATH")
-    if shutil.which("wslpath"):
-        ap.error("this Wine audit wrapper does not support WSL")
-    if not (vc / "bin/cl.exe").is_file() or not (vc / "include").is_dir():
-        ap.error("VC must contain bin/cl.exe and include/")
-    banner = subprocess.run([wine, str(vc / "bin/cl.exe")],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, errors="replace").stdout
-    if "Version 15.00.21022.08 for 80x86" not in banner:
-        sys.exit("Refusing compiler: expected VC++ 2008 RTM x86\n" + banner)
-    expected = sorted(root.glob("src/*/*.c")) + sorted(root.glob("src/*/*.cpp"))
-    outputs = [root / "build" / p.parent.name / (p.stem + ".obj") for p in expected]
-    if len(set(outputs)) != len(outputs):
-        sys.exit("Duplicate source basenames would overwrite objects")
-    report_dir = root / "build/audit" / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    report_dir.mkdir(parents=True, exist_ok=False)
+def build_windows(root, vc, expected, report_dir):
+    flags = "/nologo /c /Od /Oy /Ob1 /Oi /MD /GS-"
+    if f'CFLAGS="{flags}"' not in (root / "tools/build.sh").read_text().splitlines():
+        sys.exit("Unexpected build.sh flags")
+    env = os.environ.copy()
+    for key in ("CL", "_CL_", "INCLUDE"):
+        env.pop(key, None)
+    for group in sorted({p.parent.name for p in expected}):
+        directory = root / "build" / group
+        directory.mkdir(parents=True, exist_ok=True)
+        sources = sorted(os.path.relpath(p, directory) for p in expected if p.parent.name == group)
+        command = [str(vc / "bin/cl.exe"), *flags.split(), "/I" + str(vc / "include"), *sources]
+        result = subprocess.run(command, cwd=directory, env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+        (report_dir / (group + ".log")).write_bytes(result.stdout)
+        (report_dir / (group + ".json")).write_text(json.dumps({
+            "args": command, "returncode": result.returncode
+        }))
+
+
+def build_wine(root, vc, wine, report_dir):
     env = dict(os.environ, AUDIT_WINE=wine, AUDIT_DIR=str(report_dir), WINEDEBUG="-all")
     # Intercept compiler calls only; keep Wine's unfiltered output and exit code.
     # build.sh's pipeline can return success despite this nonzero exit code.
@@ -63,10 +60,45 @@ sys.exit(p.returncode)
         started = time.time_ns()
         result = subprocess.run(["sh", str(root / "tools/build.sh"), str(vc)],
                                 cwd=root, env=env)
+    return result, started
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("vc", type=Path)
+    args = ap.parse_args()
+    root = Path(__file__).resolve().parent.parent
+    vc = args.vc.resolve()
+    wine = shutil.which("wine")
+    if os.name != "nt" and (not wine or not shutil.which("winepath")):
+        ap.error("wine and winepath must be on PATH")
+    if os.name != "nt" and shutil.which("wslpath"):
+        ap.error("this Wine audit wrapper does not support WSL")
+    if not (vc / "bin/cl.exe").is_file() or not (vc / "include").is_dir():
+        ap.error("VC must contain bin/cl.exe and include/")
+    prefix = [] if os.name == "nt" else [wine]
+    banner = subprocess.run([*prefix, str(vc / "bin/cl.exe")],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, errors="replace").stdout
+    if "Version 15.00.21022.08 for 80x86" not in banner:
+        sys.exit("Refusing compiler: expected VC++ 2008 RTM x86\n" + banner)
+    expected = sorted(root.glob("src/*/*.c")) + sorted(root.glob("src/*/*.cpp"))
+    outputs = [root / "build" / p.parent.name / (p.stem + ".obj") for p in expected]
+    if not outputs:
+        sys.exit("No native sources found")
+    if len(set(outputs)) != len(outputs):
+        sys.exit("Duplicate source basenames would overwrite objects")
+    report_dir = root / "build/audit" / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    report_dir.mkdir(parents=True, exist_ok=False)
+    if os.name == "nt":
+        started = time.time_ns()
+        build_windows(root, vc, expected, report_dir)
+    else:
+        result, started = build_wine(root, vc, wine, report_dir)
     calls = [json.loads(p.read_text()) for p in report_dir.glob("*.json")]
     failures = []
     groups = {p.parent.name for p in expected}
-    if result.returncode:
+    if os.name != "nt" and result.returncode:
         failures.append("build.sh exit %d" % result.returncode)
     if len(calls) != len(groups):
         failures.append("expected %d compiler calls; saw %d" % (len(groups), len(calls)))

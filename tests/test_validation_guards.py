@@ -20,6 +20,26 @@ class BuildAuditTests(unittest.TestCase):
                 shutil.copyfile(ROOT / "tools" / name, root / "tools" / name)
             (root / "VC/bin/cl.exe").touch()
             (root / "src/game/fixture.cpp").write_text("int fixture() { return 1; }\n")
+            if os.name == "nt":
+                # Exercise the native runner with a synthetic compiler in a child process.
+                harness = root / "tools/audit_fixture.py"
+                harness.write_text("""
+import os, subprocess, strictbuild, sys
+def compiler(command, **kwargs):
+    assert command[0].endswith('cl.exe')
+    mode = os.environ['TEST_MODE']
+    if len(command) == 1:
+        version = '15.00.30729.01' if mode == 'sp1' else '15.00.21022.08'
+        return subprocess.CompletedProcess(command, 2, 'Version ' + version + ' for 80x86')
+    assert 'fixture.cpp' in command[-1]
+    return subprocess.CompletedProcess(command, 7 if mode == 'failure' else 0, b'')
+subprocess.run = compiler
+sys.exit(strictbuild.main())
+""")
+                proc = subprocess.run([sys.executable, str(harness), str(root / "VC")],
+                                      env=dict(os.environ, TEST_MODE=mode), capture_output=True, text=True)
+                self.assertNotEqual(proc.returncode, 0)
+                return proc.stdout + proc.stderr
             wine = root / "bin/wine"
             wine.write_text("#!" + sys.executable + "\n" + '''
 import os, sys

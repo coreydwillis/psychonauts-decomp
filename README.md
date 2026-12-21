@@ -37,13 +37,13 @@ The engine is by far the bigger part of the game, so the project as a whole is s
 
 ## Supported version
 
-Only the current Steam version has been tested. Its executable:
+The engine matcher uses the following Windows executable. A local GOG Galaxy installation matched the Steam reference byte for byte by both hashes. See the [baseline audit and next targets](docs/engine-backlog.md).
 
 ```
 Psychonauts.exe  sha1 21e9b89c80347c8360a8ce4b17ce45e7cd1d4a07
 ```
 
-The GOG release probably has the same scripts, but I haven't checked.
+The GOG script archives still need a full round-trip comparison.
 
 ## Dependencies
 

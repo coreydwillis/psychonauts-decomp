@@ -70,7 +70,7 @@ def input_hashes(root=ROOT):
               if p.is_file() and '__pycache__' not in p.parts and p.suffix in ('.py', '.rs', '.sh', '.h', '.cpp', '.c')]
     paths += list(root.glob('requirements*.txt'))
     paths += list((root/'contribute').glob('requirements*.txt'))
-    return {str(p.relative_to(root)): digest(p) for p in sorted(set(paths))}
+    return {p.relative_to(root).as_posix(): digest(p) for p in sorted(set(paths))}
 
 
 def parse_target(value):
@@ -127,15 +127,22 @@ def run_command(args, log, cwd, metrics, phase, env=None):
 
 def compile_sources(vc, sources, out, metrics):
     wine, winepath = shutil.which('wine'), shutil.which('winepath')
-    if not wine or not winepath:
+    if os.name != 'nt' and (not wine or not winepath):
         raise ValueError('wine and winepath must be on PATH')
     compiler = vc/'bin/cl.exe'
-    banner = subprocess.run([wine, str(compiler)], stdout=subprocess.PIPE,
+    command = [str(compiler)] if os.name == 'nt' else [wine, str(compiler)]
+    env = os.environ.copy()
+    if os.name == 'nt':
+        for key in ('CL', '_CL_', 'INCLUDE'):
+            env.pop(key, None)
+    banner = subprocess.run(command, env=env, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True).stdout
     if 'Version 15.00.21022.08 for 80x86' not in banner:
         raise ValueError('expected VC++2008 RTM x86 compiler')
-    include = subprocess.check_output([winepath, '-w', str(vc/'include')],
-                                     stderr=subprocess.DEVNULL, text=True).strip()
+    include = str(vc/'include')
+    if os.name != 'nt':
+        include = subprocess.check_output([winepath, '-w', include],
+                                          stderr=subprocess.DEVNULL, text=True).strip()
     flags = compiler_flags()
     objects = []
     for source in sources:
@@ -145,9 +152,9 @@ def compile_sources(vc, sources, out, metrics):
         if obj.exists():
             raise ValueError('development output already exists; use a fresh --out directory')
         started = time.time_ns()
-        run_command([wine, compiler, *flags, '/I'+include, '/Fo'+obj.name,
+        run_command([*command, *flags, '/I'+include, '/Fo'+obj.name,
                      os.path.relpath(source, directory)], out/(source.stem+'-compile.log'),
-                    directory, metrics, 'compile_seconds')
+                    directory, metrics, 'compile_seconds', env=env)
         if obj.stat().st_mtime_ns < started or not ObjFile(str(obj)).functions:
             raise ValueError('missing, stale or invalid development object')
         objects.append(obj)
@@ -204,7 +211,7 @@ def reviewed_plan(path, batch_index, root=ROOT):
             plan.get('csv_sha256') != digest(root/'engine/functions.csv') or
             plan.get('evidence_sha256') != digest(root/'engine/native-evidence.json')):
         raise ValueError('stale or unsupported batch plan inputs')
-    current = {str(p.relative_to(root)): digest(p) for p in sorted((root/'src').rglob('*')) if p.is_file()}
+    current = {p.relative_to(root).as_posix(): digest(p) for p in sorted((root/'src').rglob('*')) if p.is_file()}
     if plan.get('source_sha256') != current:
         raise ValueError('batch plan sources changed')
     batch = plan['batches'][batch_index]
@@ -284,7 +291,7 @@ def main():
             metrics['target_check_seconds'] = time.monotonic()-begin
             report['targets'] = checks
             report['candidate_compatible'] = all(x['candidate_compatible'] for x in checks)
-            report['object_sha256'] = {str(p.relative_to(ROOT)): digest(p) for p in objects}
+            report['object_sha256'] = {p.relative_to(ROOT).as_posix(): digest(p) for p in objects}
         else:
             run_command([sys.executable, '-B', ROOT/'tools/strictbuild.py', args.vc.resolve()],
                         out/'strictbuild.log', ROOT, metrics, 'compile_seconds')

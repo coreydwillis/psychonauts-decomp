@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current fork checkpoint: **3,396 matching functions /304,109 mapped bytes**.
-See [fork handoff](fork-development.md) and [Windows continuation](windows-continuation.md).
+Current fork checkpoint at `340e67f` has **3,963 matching functions and 403,495 mapped bytes**.
+See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
 Latest bounded behavior research: [Boyd action evidence](native-boyd-actions.md).
@@ -21,7 +21,9 @@ The supported target is the Steam Windows PE32 executable, SHA-1
 It is distinct from the unacquired 2005 retail build. Compilation uses VC++ 2008
 RTM x86 `15.00.21022.08`, flags `/Od /Oy /Ob1 /Oi /MD /GS-`.
 
-| Measurement | Current local result |
+## Historical checkpoint at `135c50b`
+
+| Measurement | Historical result |
 | --- | ---: |
 | Matching functions | 3,396 / 10,930 |
 | Matching mapped bytes | 304,109 / 2,935,679 (10.36%) |

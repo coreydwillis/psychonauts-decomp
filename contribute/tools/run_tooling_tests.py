@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,6 +69,9 @@ def main():
     ap.add_argument('--report', type=Path, help='new JSON under build/ or .local/')
     args = ap.parse_args()
     output = report_path(args.report) if args.report else None
+    # Windows may supply TEMP as an 8.3 alias. Compare canonical paths in fixtures.
+    if os.name == 'nt':
+        tempfile.tempdir = str(Path(tempfile.gettempdir()).resolve())
     if args.rust_targets:
         library = args.rust_targets.resolve()
         if not library.is_file():

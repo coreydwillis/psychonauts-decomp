@@ -9,6 +9,7 @@ reference before attempting version comparison.
 | Reference | Identity | Status |
 | --- | --- | --- |
 | Steam Windows depot 3831, recorded build 5757472 | SHA-256 `cec69da17e9a5a385f88b8667f9370bf25198a12604a4c251459f68ca077a7e3`; SHA-1 `21e9b89c80347c8360a8ce4b17ce45e7cd1d4a07`; 4,150,272 bytes | Rehashed 2026-10-17; upstream matching target |
+| GOG Galaxy Windows installation, checked 2026-12-21 | Both hashes and the 4,150,272-byte size match the Steam row above | Accepted by the native index and original-only action and parser fixtures |
 | Linux reference retained in prior inventory | SHA-256 `ec674eed6dac7045b4877dd22f36aa9088e43e58d81268c3a423273f1502d445`; 8,336,969 bytes | Historical ELF32 inventory, not rehashed this session; not the native reconstruction target |
 | 2005 retail PC | Unknown | Unacquired; no coverage claims |
 
