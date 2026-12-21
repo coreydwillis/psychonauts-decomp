@@ -2,7 +2,8 @@
 // without requiring the original game executable or assets (Issue #28).
 //
 // Compiles and links directly against:
-//   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
+//   - src/game/vector3.cpp (6 matched out-of-line Vector3 & EMatrix functions)
+//   - src/game/color.cpp (matched Color::operator/=)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
 //   - src/game/diagnostic.cpp (matched NativeDiagnostic, DiagnosticSink, DiagnosticStream)
 //   - src/game/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
@@ -117,6 +118,23 @@ static void test_vector3_reconstructed()
     CHECK(nearf(Min(3.0f, -2.0f), -2.0f));
     CHECK(nearf(Max(3.0f, -2.0f), 3.0f));
     CHECK(IsNear(1.0f, 1.0f + 1e-6f, 1e-5f));
+
+    // EMatrix::TransformVector (src/game/vector3.cpp) ignores translation row m[3]
+    EMatrix mat;
+    memset(&mat, 0, sizeof(mat));
+    mat.m[0][0] = 0.0f;  mat.m[0][1] = 1.0f;  mat.m[0][2] = 0.0f;
+    mat.m[1][0] = -1.0f; mat.m[1][1] = 0.0f;  mat.m[1][2] = 0.0f;
+    mat.m[2][0] = 0.0f;  mat.m[2][1] = 0.0f;  mat.m[2][2] = 2.0f;
+    mat.m[3][0] = 99.0f; mat.m[3][1] = 88.0f; mat.m[3][2] = 77.0f; // translation ignored
+    Vector3 tv = mat.TransformVector(Vector3(3.0f, 4.0f, 5.0f));
+    CHECK(nearf(tv.x, -4.0f) && nearf(tv.y, 3.0f) && nearf(tv.z, 10.0f));
+
+    // Color::operator/= (src/game/color.cpp)
+    Color c(2.0f, -4.0f, 6.0f, 0.0f);
+    Color &refColor = (c /= -2.0f);
+    CHECK(&refColor == &c);
+    CHECK(nearf(c.r, -1.0f) && nearf(c.g, 2.0f) && nearf(c.b, -3.0f) && nearf(c.a, 0.0f));
+    CHECK(signbit(c.a) != 0); // 0.0f * (1.0f / -2.0f) preserves -0.0f
 }
 
 static int synthetic_add_cb(lua_State *L)
