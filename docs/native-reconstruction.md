@@ -1,6 +1,6 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **3,975 / 10,930 matching functions (36.37%)** and **404,693 / 2,935,679 mapped bytes (13.79%)**.
+Current function map (`engine/functions.csv`): **3,980 / 10,930 matching functions (36.41%)** and **405,120 / 2,935,679 mapped bytes (13.80%)**.
 Latest matched batch: [action-table batch](native-action-table.md) (+12 / +1,198 over `340e67f`'s 3,963 / 403,495).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.

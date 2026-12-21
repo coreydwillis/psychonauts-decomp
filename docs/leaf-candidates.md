@@ -38,6 +38,17 @@ known.
 Names were added to the four math rows in `engine/functions.csv`. The scratch-mark rows
 stay unnamed until the class is identified. No status, address or size changed.
 
+## Matched
+
+Five of these now match byte for byte from `src/game/vector3.cpp`, compiled with the
+pinned VC++ 2008 RTM compiler under WineHQ Wine 11.0 on Linux, with all earlier matches
+kept: `Vector3::operator+=` (`0x004130b0`, now declared as returning `Vector3 &`),
+`Vector3::operator-=` (`0x00413100`), `Vector3::Cross` (`0x00418a10`), the non-member
+`operator*(float, const Vector3 &)` (`0x004135c0`) and the squared distance at
+`0x00401850` (provisional name `DistanceSq`). The scalar-first `operator*` only matches
+with the scalar on the left of each product. Differential fixtures for them are still to
+come.
+
 ## Next steps
 
 - `Vector3::operator+=` and `Vector3::Cross` are declared in `src/game/engine.h` but not

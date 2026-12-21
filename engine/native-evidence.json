@@ -5222,6 +5222,146 @@
         "Type, member and method names are provisional.",
         "ActionFile parsing, the main switch body, the single-step dispatcher, animation, Lua callbacks and gameplay remain unverified."
       ]
+    },
+    "0x00401850": {
+      "signature": "float DistanceSq(const Vector3 &a, const Vector3 &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/leaf-candidates.md",
+        "build/full-vec/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+      ]
+    },
+    "0x004130b0": {
+      "signature": "Vector3 &Vector3::operator+=(const Vector3 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/leaf-candidates.md",
+        "build/full-vec/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+      ]
+    },
+    "0x00413100": {
+      "signature": "Vector3 &Vector3::operator-=(const Vector3 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/leaf-candidates.md",
+        "build/full-vec/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+      ]
+    },
+    "0x004135c0": {
+      "signature": "Vector3 operator*(float s, const Vector3 &v)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/leaf-candidates.md",
+        "build/full-vec/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+      ]
+    },
+    "0x00418a10": {
+      "signature": "Vector3 Vector3::Cross(const Vector3 &v) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; no differential fixtures yet; DistanceSq name provisional",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "docs/leaf-candidates.md",
+        "build/full-vec/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 3975 previous addresses and adds exactly these five bodies"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004130b0's one matched caller still reaches it through the EVelocity stand-in in classes.h."
+      ]
     }
   }
 }
