@@ -36,9 +36,9 @@ The first command produces `build/backlog.csv` from repository metadata. The ind
 
 | Queue | Entries | Bytes |
 | --- | ---: | ---: |
-| Unclassified, first pass #22 | 6,695 | 2,272,877 |
+| Unclassified, first pass #22 | 6,691 | 2,272,440 |
 | Boundary review #20 | 7 | 135,921 |
-| Entities #11 | 51 | 33,270 |
+| Entities #11 | 55 | 33,707 |
 | Rendering #13 | 36 | 25,861 |
 | UI #23 | 28 | 19,685 |
 | Physics #12 | 26 | 14,516 |
@@ -59,4 +59,4 @@ The 45 named six-byte imports include 23 MSVCR90 entries. All 45 were verified a
 1. **#5**. Start with `0x00407d70` (170 bytes, six distinct unmatched callers) and `0x00407e80` (197 bytes, three). Both have zero observed calls and [existing reference fixtures](native-boyd-actions.md) covering 19 names or misses and 256 transition pairs.
 2. **#5**. Follow with the named switch at `0x00440c00` (108 bytes). Its two direct dependencies are the name lookup and `0x00440c70`. Isolate the latter in tests and distinguish adapted behavior from a full match.
 3. **#7**. Trace the one unresolved direct target of `LoadAnim_impl` at `0x005c3520`, namely `0x0043cd20`. Then tackle **#6** at `0x00441240`, starting with opcodes 1 and 3. The dispatcher has 13 unresolved direct targets and one indirect site.
-4. **#22**. In parallel with the action work, identify the five highest fan-in unnamed pointer candidates of 32–256 bytes with zero observed calls. At this checkpoint they are `0x004135c0` (160 unmatched callers), `0x004130b0` (123), `0x00418a10` (85), `0x004137f0` (67) and `0x00408d40` (64). Confirm boundaries and ownership before assigning names.
+4. **#22**. In parallel with the action work, identify the five highest fan-in unnamed pointer candidates of 32–256 bytes with zero observed calls. At this checkpoint they are `0x004135c0` (160 unmatched callers), `0x004130b0` (123), `0x00418a10` (85), `0x004137f0` (67) and `0x00408d40` (64). Confirm boundaries and ownership before assigning names. Four are now named (vector and matrix math) and the fifth is a scratch-memory scope guard; see [the five busiest leaf candidates](leaf-candidates.md).
