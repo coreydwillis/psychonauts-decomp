@@ -473,7 +473,7 @@ address,size,origin,name,status,object
 0x0041f740,285,pointer,,,
 0x0041f860,184,pointer,,,
 0x0041f920,226,gap,,,
-0x0041fa10,223,pointer,,,
+0x0041fa10,223,pointer,EDomain::FindEntity,matching,game/domain.cpp
 0x0041faf0,278,gap,,,
 0x0041fc10,254,pointer,,,
 0x0041fd10,107,pointer,,,
@@ -485,7 +485,7 @@ address,size,origin,name,status,object
 0x0041ffa0,118,pointer,,,
 0x00420020,50,pointer,,,
 0x00420060,432,pointer,,,
-0x00420210,158,pointer,,,
+0x00420210,158,pointer,EEntityIterator::Next,matching,game/domain.cpp
 0x004202b0,99,pointer,,,
 0x00420320,79,pointer,,,
 0x00420370,48,pointer,EOwner_420370::EOwner_420370,matching,game/array_owners.cpp
@@ -493,8 +493,8 @@ address,size,origin,name,status,object
 0x00420400,50,pointer,,,
 0x00420440,144,pointer,,,
 0x004204d0,257,pointer,,,
-0x004205e0,131,pointer,,,
-0x00420670,72,pointer,,,
+0x004205e0,131,pointer,EEntityIterator::EEntityIterator,matching,game/domain.cpp
+0x00420670,72,pointer,EEntityIterator::~EEntityIterator,matching,game/domain.cpp
 0x004206c0,153,pointer,,,
 0x00420760,82,pointer,EClassInfo::EClassInfo,matching,game/classinfo.cpp
 0x004207c0,139,pointer,,,
@@ -2695,7 +2695,7 @@ address,size,origin,name,status,object
 0x004fa3d0,41,pointer,,,
 0x004fa400,55,pointer,GameApp::SetCameraType,matching,game/gameapp.cpp
 0x004fa440,69,gap,GameApp::SetCurrentCamera,matching,game/gameapp.cpp
-0x004fa490,194,gap,,,
+0x004fa490,194,gap,GameApp::SetChannelCamera,matching,game/gameapp.cpp
 0x004fa560,31,pointer,GameApp::GetCameraByIndex,matching,game/gameapp.cpp
 0x004fa580,29,pointer,GameApp::GetChannel,matching,game/gameapp.cpp
 0x004fa5a0,23,pointer,GameApp::GetCamera,matching,game/gameapp.cpp
@@ -2723,7 +2723,7 @@ address,size,origin,name,status,object
 0x004ffa00,58,pointer,,,
 0x004ffa40,79,pointer,GameApp::ResetLevel,matching,game/gameapp.cpp
 0x004ffa90,365,gap,,,
-0x004ffc00,148,gap,,,
+0x004ffc00,148,gap,GameApp::SetSkyBox,matching,game/gameapp.cpp
 0x004ffca0,113,pointer,,,
 0x004ffd20,839,pointer,,,
 0x00500070,142,pointer,,,
@@ -2770,7 +2770,7 @@ address,size,origin,name,status,object
 0x00505cf0,1198,pointer,,,
 0x005061a0,86,pointer,Color::operator/=,matching,game/color.cpp
 0x00506200,664,gap,,,
-0x005064a0,157,pointer,,,
+0x005064a0,157,pointer,GameApp::PushControlHandler,matching,game/gameapp.cpp
 0x00506540,107,pointer,,,
 0x005065b0,92,gap,,,
 0x00506610,113,pointer,,,

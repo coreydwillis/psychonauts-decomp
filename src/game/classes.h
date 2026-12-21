@@ -694,21 +694,6 @@ public:
     float m_animSpeedScale;         // 0x1d8
 };
 
-struct EDomain {
-    void SetSleeping(bool on);
-    EListNode *GetChildren() { return m_children; }
-    const char *GetName() { return m_name; }
-    bool IsSleeping() { return m_sleeping; }
-    EDomain *FindDomain(const char *name);
-    void SendMessage(EScriptObject *from, const char *msg, const char *data, int delay, bool recurse);
-    void CreateChild(const char *name, int flags);
-
-    char pad0[0x14];
-    EListNode *m_children;          // 0x14
-    char pad18[0x44 - 0x18];
-    const char *m_name;             // 0x44
-    bool m_sleeping;                // 0x48
-};
 
 class EScriptEntity {
 public:
