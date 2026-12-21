@@ -56,7 +56,8 @@ struct Vector3 {
             return len;
         }
     }
-    void operator+=(const Vector3 &v);
+    Vector3 &operator+=(const Vector3 &v);
+    Vector3 &operator-=(const Vector3 &v);
     void EulerToVector(Vector3 *out) const;
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     void Set(const Vector3 &v)
@@ -74,6 +75,9 @@ struct Vector3 {
     Vector3 Rotate(const Vector3 &v) const;
     struct EAxisAngle ToAxisAngle() const;
 };
+
+Vector3 operator*(float s, const Vector3 &v);
+float DistanceSq(const Vector3 &a, const Vector3 &b);   // provisional name
 
 struct EAABB {
     Vector3 GetCenter() const { return (max + min) * 0.5f; }

@@ -38,15 +38,28 @@ known.
 Names were added to the four math rows in `engine/functions.csv`. The scratch-mark rows
 stay unnamed until the class is identified. No status, address or size changed.
 
+## Matched
+
+Five of these now match byte for byte from `src/game/vector3.cpp`, compiled with the
+pinned VC++ 2008 RTM compiler under WineHQ Wine 11.0 on Linux, with all earlier matches
+kept: `Vector3::operator+=` (`0x004130b0`, now declared as returning `Vector3 &`),
+`Vector3::operator-=` (`0x00413100`), `Vector3::Cross` (`0x00418a10`), the non-member
+`operator*(float, const Vector3 &)` (`0x004135c0`) and the squared distance at
+`0x00401850` (provisional name `DistanceSq`). The scalar-first `operator*` only matches
+with the scalar on the left of each product. Original-binary behavioral verification is
+provided by `tools/test_vector3.py`; rebuilt-object differential verification remains
+pending a local VC++ 2008 RTM object build.
+
 ## Next steps
 
-- `Vector3::operator+=` and `Vector3::Cross` are declared in `src/game/engine.h` but not
-  defined (`operator+=` also exists as the `EVelocity` stand-in). Defining them, with
-  `operator+=` returning `Vector3 &`, should match quickly
-  and also unblocks every caller, since 123 and 85 unmatched functions call them. That
-  needs the pinned compiler, which this audit did not run.
-- The Linux symbol crosswalk in #4 could confirm the provisional names; it was not
-  available for this pass.
+- Reconcile the `EVelocity` stand-in in `src/game/classes.h` with `Vector3` so
+  `ApplyVelocity_impl` (`0x005be080`) resolves directly to the matched
+  `Vector3::operator+=` (`0x004130b0`) without an intermediate stand-in declaration.
+- Match the remaining leads below (`EMatrix::TransformVector` at `0x004137f0`,
+  `0x005061a0`, and `0x00441bf0`) with the pinned VC++ 2008 RTM compiler.
+- The Linux symbol crosswalk in #4 could confirm the provisional names (`DistanceSq`,
+  `EMatrix::TransformVector`, and the scratch-memory mark class at `0x00408d40`); it was
+  not available for this pass.
 
 ## The next five
 

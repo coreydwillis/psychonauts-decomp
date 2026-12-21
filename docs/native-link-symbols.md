@@ -7,8 +7,8 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 3,976 / 10,930 | 405,427 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 6,723 | 2,409,617 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 3,981 / 10,930 | 405,854 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 6,718 | 2,409,190 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_TODO) | 158 | 103,784 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
@@ -18,10 +18,10 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #22 | Unclassified | 3,491 | 762,949 |
+| #22 | Unclassified | 3,490 | 762,857 |
 | #23 | UI | 859 | 407,694 |
 | #13 | Rendering | 770 | 383,051 |
-| #11 | Entities | 460 | 273,886 |
+| #11 | Entities | 456 | 273,551 |
 | #8 | Scripts | 312 | 164,459 |
 | #20 | Boundary review | 7 | 135,921 |
 | #15 | Input and saves | 264 | 114,343 |
@@ -33,16 +33,13 @@
 | #21 | Imports and runtime | 61 | 1,965 |
 | #6 | Dispatcher | 1 | 1,664 |
 
-## Named Unresolved Symbols (237 entries)
+## Named Unresolved Symbols (234 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
 | Address | Symbol | Bytes | Callers | Current Substitute | Owning Issue |
 | :--- | :--- | ---: | :--- | :--- | :--- |
-| `0x004130b0` | `Vector3::operator+=` | 67 | 124 (ApplyVelocity_impl) | original code | #11 (Entities) |
-| `0x004135c0` | `operator*(float, const Vector3 &)` | 74 | 160 (FindPathToEntity_impl, FindPathToPosition_impl, FindTrajectory_impl) | original code | #11 (Entities) |
 | `0x004137f0` | `EMatrix::TransformVector` | 169 | 67 (GetHeadForwardVector_impl, LoadCameraPath_impl) | original code | #11 (Entities) |
-| `0x00418a10` | `Vector3::Cross` | 127 | 86 (CrossProduct_impl, RotateTowards3D, Spline_GetRight_impl) | original code | #11 (Entities) |
 | `0x00434400` | `AddLineCollision_impl` | 364 | 1 (AddLineCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434710` | `CreateTightropeCollision_impl` | 1,024 | 1 (CreateTightropeCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434b70` | `Spline_AddSkip_impl` | 316 | 1 (Spline_AddSkip) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
