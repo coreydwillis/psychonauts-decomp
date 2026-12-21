@@ -44,6 +44,15 @@ public:
     virtual void LookAt(EEntity *target, int a, int b);     // 0x80
 };
 
+// shader settings for the player's invisibility effect; names provisional
+struct EInvisibilityShader {
+    char pad0[0x7c];
+    float m_amount;                 // 0x7c
+    float m_scaledFade;             // 0x80
+    float m_paramB;                 // 0x84
+    float m_paramC;                 // 0x88
+};
+
 struct EPowerButton {
     int m_power;                    // 0x00
     char pad4[0x74 - 0x4];
@@ -88,12 +97,16 @@ public:
     int m_powerState;               // 0x240
     char pad244[0x24c - 0x244];
     int m_numPowers;                // 0x24c
-    char pad250[0x268 - 0x250];
+    char pad250[0x264 - 0x250];
+    struct EInvisibilityShader *m_invisShader;  // 0x264
+
     const char *m_powerAnim;        // 0x268
     char pad26c[0x274 - 0x26c];
     bool m_bubbleSelectOnRelease;   // 0x274
     bool m_bubbleUseLeftStick;      // 0x275
-    char pad276[0x294 - 0x276];
+    char pad276[0x290 - 0x276];
+    bool m_confused;                // 0x290
+    char pad291[0x294 - 0x291];
     float m_fmi;                    // 0x294
     char pad298[0x2e4 - 0x298];
     EPowerButton m_buttons[6];      // 0x2e4
@@ -158,6 +171,7 @@ struct EPowerSlot {
 class EPowerHUD {
 public:
     void SetButton(int button);
+    void Refresh();                 // 0x00621520, provisional name
     void ClearButton(int button)
     {
         if (button == 0) {
@@ -433,10 +447,12 @@ struct ECamera {
     void SetTertiaryTarget(class EMeshEntity *ent);
     void SetPrimaryTarget(void *ent, bool snap);
     void SetSecondaryTarget(void *ent, unsigned int mode, bool snap);
-    void SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, int flags);
+    void SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, bool freePosition);
     ECamera();
     Vector3 GetTargetPosition();
     void AttachTo(ETriggerBase *ent, const Vector3 &offset, const EQuat &rot, bool snap);
+    Vector3 GetAttachedPosition();  // 0x004d2b20, provisional name
+    void PlaceAt(const Vector3 &pos, const Vector3 &target); // 0x004d24b0, provisional name
     static void Pause(int type);
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     void SetFreeOrientation(bool on);
@@ -454,7 +470,12 @@ struct ECamera {
     EMatrix m_matrix;               // 0x50
     char pad90[0x190 - 0x90];
     EMatrix m_view;                 // 0x190
-    char pad1d0[0x3b0 - 0x1d0];
+    char pad1d0[0x210 - 0x1d0];
+    ETriggerBase *m_attachEntity;   // 0x210
+    Vector3 m_attachOffset;         // 0x214
+    EQuat m_attachRotation;         // 0x220
+    bool m_attachSnap : 1;          // 0x230
+    char pad231[0x3b0 - 0x231];
     float m_fovBlendTime;           // 0x3b0, milliseconds
     float m_fovBlendElapsed;        // 0x3b4
     float m_fovStart;               // 0x3b8
@@ -497,7 +518,8 @@ struct ECamera {
     void *m_path;                   // 0x534
     float m_time;                   // 0x538, provisional: a running clock in seconds
     float GetTime() { return m_time; }
-    char pad53c[0x90c - 0x53c];
+    char pad53c[0x908 - 0x53c];
+    int m_positionMode;             // 0x908, 3 is a fixed position
     unsigned int m_secondaryMode;   // 0x90c
     char pad910[0x914 - 0x910];
     float m_hintAzimuth;            // 0x914
@@ -506,8 +528,10 @@ struct ECamera {
     float m_distanceAdjustRange;    // 0x924
     float m_distanceAdjustParam;    // 0x928
     float m_fallingAltitude;        // 0x92c
-    char pad930[0x954 - 0x930];
-    bool m_954_0 : 1;               // 0x954
+    Vector3 m_fixedPosition;        // 0x930
+    Vector3 m_fixedOffset;          // 0x93c, eased away after a snap; names provisional
+    Vector3 m_fixedOffsetVel;       // 0x948
+    bool m_keepTarget : 1;          // 0x954
     bool m_free : 1;
     char pad955[0x968 - 0x955];
     float m_radius;                 // 0x968
@@ -661,19 +685,6 @@ public:
     class EMeshAnimState *m_animState;  // 0x1d4
     float m_animSpeedScale;         // 0x1d8
 };
-
-struct EListNode {
-    EListNode *m_next;              // 0x00
-    EListNode *m_prev;              // 0x04
-    void *m_data;                   // 0x08
-};
-
-inline void *ListNext(EListNode *&node)
-{
-    EListNode *cur = node;
-    node = node->m_next;
-    return cur->m_data;
-}
 
 struct EDomain {
     void SetSleeping(bool on);

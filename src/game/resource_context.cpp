@@ -11,6 +11,7 @@ public:
     ContextListBase(int mode);
     ~ContextListBase();
     void Clear();
+    void *PushFront(void *data);    // 0x006a5300, ResourceList::PushFront
     unsigned int m_count;
     void *m_pool;
     unsigned int m_growth;
@@ -81,8 +82,10 @@ class ResourceContext {
 public:
     ResourceContext(void *manager, void *allocator);
     ~ResourceContext();
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     void Cleanup();
     void SetName(const char *name);
+    ResourceContext *CreateChild(const char *name, void *allocator);
 
     void *m_allocator;                 // +0x00
     ContextList m_children;            // +0x04
@@ -93,7 +96,7 @@ public:
     bool m_flag48;
     ContextBounds m_bounds;            // +0x4c
     void *m_manager;                   // +0x64
-    void *m_unknown68;
+    ResourceContext *m_parent;         // +0x68
     ContextList m_pending;             // +0x6c
 };
 
@@ -110,4 +113,17 @@ void ResourceContext::SetName(const char *name)
     if (m_name)
         FreeFileName(m_name, 0x1a, 1);
     m_name = CopyFileName(name, 0x1a);
+}
+
+// 0x0041f6b0 (the script side calls it EDomain::CreateChild). A null
+// allocator means the parent's; the child goes to the front of the children.
+ResourceContext *ResourceContext::CreateChild(const char *name, void *allocator)
+{
+    if (!allocator)
+        allocator = m_allocator;
+    ResourceContext *child = new ResourceContext(m_manager, allocator);
+    child->SetName(name);
+    child->m_parent = this;
+    m_children.PushFront(child);
+    return child;
 }
