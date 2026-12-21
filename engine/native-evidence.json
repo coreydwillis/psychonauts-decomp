@@ -11771,6 +11771,931 @@
       "unresolved": [
         "Angle in degrees; the degrees-to-radians double at 0x00795328 is declared external."
       ]
+    },
+    "0x0040a110": {
+      "signature": "EAnimManager::PreloadAnim",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00420e80": {
+      "signature": "EScriptEntity::SetSimulationCullDistance",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00420ee0": {
+      "signature": "EScriptEntity::IsSimulationCulled",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00439d40": {
+      "signature": "ETriggerA8::SetScale",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/meshentity.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0043afd0": {
+      "signature": "ETriggerA8::SetBaseTexture",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/meshentity.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0043bf20": {
+      "signature": "IsNear",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/meshentity.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0046ca80": {
+      "signature": "EPhysics::MoveTo",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/physics.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004c76a0": {
+      "signature": "EPlayer::CanMapPower",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/powers.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004c9710": {
+      "signature": "EPlayer::IsPowerCoolingDown",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/powers.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004ea720": {
+      "signature": "EControllerInput::EControllerInput",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/keypad.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa390": {
+      "signature": "GameApp::ReturnToStartMenu",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa400": {
+      "signature": "GameApp::SetCameraType",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa440": {
+      "signature": "GameApp::SetCurrentCamera",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004ff9c0": {
+      "signature": "GameApp::UpdateDomainSleep",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004ffa40": {
+      "signature": "GameApp::ResetLevel",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00502250": {
+      "signature": "GameApp::GetControlHandler",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005022c0": {
+      "signature": "GameApp::GetCurrentControlHandlerId",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00505b00": {
+      "signature": "SafeSnprintf",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00506da0": {
+      "signature": "GameApp::GetGameTimePlayed",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005447c0": {
+      "signature": "EBunkhouseUI::IsAnimating",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb330": {
+      "signature": "EScriptObject::CanHandleMessage",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb380": {
+      "signature": "EScriptObject::HasFunction",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb410": {
+      "signature": "EScriptObject::GetFloatField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb4a0": {
+      "signature": "EScriptObject::GetObjectField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb4d0": {
+      "signature": "EScriptObject::SetFloatField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb510": {
+      "signature": "EScriptObject::SetIntField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb540": {
+      "signature": "EScriptObject::SetStringField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb570": {
+      "signature": "EScriptObject::SetObjectField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00641450": {
+      "signature": "EGameMenuPage::Clear",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0064b130": {
+      "signature": "EKeypad::Exit",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/keypad.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0064b1b0": {
+      "signature": "EKeypad::AddNumber",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/keypad.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00654030": {
+      "signature": "EMenuManager::GetPage",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/menus.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x006558e0": {
+      "signature": "EMenuManager::ShowMap",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/menus.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00655920": {
+      "signature": "EMenuManager::InitMap",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/menus.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00671e20": {
+      "signature": "ECheer::NoPower",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00671e90": {
+      "signature": "ECheer::NewPower",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x006aaea0": {
+      "signature": "EFile::Open",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/game_constants.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
     }
   }
 }

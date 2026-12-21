@@ -21,3 +21,21 @@ void ETriggerA8::StopBlendAnim(const char *name, float blend) // 0x0043a110
     if (m_animState)
         m_animState->StopBlendAnim(name, blend);
 }
+
+// its own copy of the constant, not the one Vector3::Normalize loads
+static const float kScaleEpsilon = 1e-5f;
+
+void ETriggerA8::SetScale(const Vector3 &scale) // 0x00439d40
+{
+    if (!IsNear(m_scale, scale, kScaleEpsilon))
+        ApplyScale();
+    m_scale = scale;
+}
+
+void ETriggerA8::SetBaseTexture(void *texture, void *alt, bool flag) // 0x0043afd0
+{
+    for (unsigned int i = 0; i < m_parts.m_count; i++) {
+        EMeshPart *part = m_parts[i];
+        part->SetBaseTexture(texture, alt, flag);
+    }
+}
