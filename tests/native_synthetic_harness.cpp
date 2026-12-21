@@ -4,6 +4,7 @@
 // Compiles and links directly against:
 //   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
 //   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
 //   - src/game/resource_array.cpp (matched SwapResourceArrays)
 //   - src/game/resource_cache.cpp (matched ResourceCache hash/find/lookup/remove)
@@ -14,6 +15,7 @@
 //   - src/lua/*.c (reconstructed Lua 4.0 runtime, 510 matched functions)
 
 #include <math.h>
+#include <new>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -806,6 +808,143 @@ static void test_resource_stream_reconstructed()
     CHECK(list.m_pool == NULL); // ReleaseNode calls Clear() when count hits 0
 }
 
+// Forward declarations & test stubs matching src/game/file_manager.cpp
+struct PackedFileSlot {
+    char opaque0[8];
+    void *m_first;
+    void *m_second;
+    unsigned int m_position;
+
+    void Close();
+    unsigned int Read(void *data, unsigned int size);
+    unsigned int Seek(unsigned int offset, int origin);
+    unsigned int Size();
+};
+
+struct PackageReadSource {
+    char opaque0[0x20];
+    DiagnosticFile *m_file;
+};
+
+struct PackageReadEntry {
+    char opaque0[8];
+    unsigned int m_offset;
+    unsigned int m_size;
+};
+
+PackedFileSlot g_packedFileSlots[4];
+DiagnosticFile *AcquirePackedFile(void *first, void *second);
+
+static int g_last_resolve_mode = -1;
+static void *g_resolve_first_out = NULL;
+static void *g_resolve_second_out = NULL;
+static const char *g_resolve_return = NULL;
+static const char *g_last_native_open_name = NULL;
+static unsigned int g_last_native_open_opts = 0;
+static DiagnosticFile *g_native_open_result = NULL;
+
+void EFileManager::Vf04(void *unknown) { (void)unknown; }
+void EFileManager::Vf08() {}
+
+const char *EFileManager::ResolvePath(const char *name, int mode, void **first, void **second)
+{
+    (void)name;
+    g_last_resolve_mode = mode;
+    *first = g_resolve_first_out;
+    *second = g_resolve_second_out;
+    return g_resolve_return;
+}
+
+DiagnosticFile *OpenNativeFile(const char *name, unsigned int options)
+{
+    g_last_native_open_name = name;
+    g_last_native_open_opts = options;
+    return g_native_open_result;
+}
+
+static void test_file_manager_reconstructed()
+{
+    memset(g_packedFileSlots, 0, sizeof(g_packedFileSlots));
+
+    // 1. PackedFileSlot Read / Seek / Size / Close against a synthetic sub-slice
+    const char rawPkg[] = "HEADER_SYNTH_SLICE_TRAILER";
+    SyntheticMemFile pkgFile("data.pkg", (const unsigned char *)rawPkg, (unsigned int)strlen(rawPkg));
+
+    PackageReadSource src;
+    memset(&src, 0, sizeof(src));
+    src.m_file = &pkgFile;
+
+    PackageReadEntry entry;
+    memset(&entry, 0, sizeof(entry));
+    entry.m_offset = 7;  // "SYNTH_SLICE"
+    entry.m_size = 11;
+
+    PackedFileSlot *slot0 = (PackedFileSlot *)AcquirePackedFile(&src, &entry);
+    CHECK(slot0 == &g_packedFileSlots[0]);
+    CHECK(slot0->Size() == 11u);
+
+    char out[16];
+    memset(out, 0, sizeof(out));
+    CHECK(slot0->Read(out, 5) == 5u);
+    CHECK(memcmp(out, "SYNTH", 5) == 0);
+    CHECK(slot0->Seek(1, 1) == 6u);      // skip '_'
+    CHECK(slot0->Read(out, 20) == 5u);   // clamped to remaining 5 bytes ("SLICE")
+    CHECK(memcmp(out, "SLICE", 5) == 0);
+    CHECK(slot0->Seek(0, 0) == 0u);
+    CHECK(slot0->Seek(3, 2) == 0xffffffffu); // unsupported origin preserves cursor
+    CHECK(slot0->m_position == 0u);
+
+    // 2. Pool exhaustion (4 slots) and slot reuse after Close()
+    PackedFileSlot *slot1 = (PackedFileSlot *)AcquirePackedFile(&src, &entry);
+    PackedFileSlot *slot2 = (PackedFileSlot *)AcquirePackedFile(&src, &entry);
+    PackedFileSlot *slot3 = (PackedFileSlot *)AcquirePackedFile(&src, &entry);
+    CHECK(slot1 == &g_packedFileSlots[1]);
+    CHECK(slot2 == &g_packedFileSlots[2]);
+    CHECK(slot3 == &g_packedFileSlots[3]);
+    CHECK(AcquirePackedFile(&src, &entry) == NULL); // pool full
+
+    slot1->Close();
+    CHECK(slot1->m_first == NULL && slot1->m_second == NULL);
+    CHECK((PackedFileSlot *)AcquirePackedFile(&src, &entry) == slot1); // reused
+
+    // Clear pool for EFileManager::Open tests
+    memset(g_packedFileSlots, 0, sizeof(g_packedFileSlots));
+
+    // 3. EFileManager::Open validation, mode selection, packed dispatch, missing, and native fallback
+    EFileManager mgr;
+    memset(&mgr, 0, sizeof(mgr));
+    // Re-install vtable via placement new
+    new (&mgr) EFileManager();
+    mgr.m_entryCount = 0;
+
+    CHECK(mgr.Open(NULL, 0x400, 0) == NULL);
+    CHECK(mgr.Open("a.plb", 0x0001, 0) == NULL); // bit outside 0x7f00 rejected
+
+    // Empty packed array -> mode 9, missing resolver result -> NULL
+    g_resolve_first_out = NULL;
+    g_resolve_second_out = NULL;
+    g_resolve_return = NULL;
+    CHECK(mgr.Open("missing.plb", 0x400, 0) == NULL);
+    CHECK(g_last_resolve_mode == 9);
+
+    // Non-empty packed array + 0xb00 option bit -> mode 4, native fallback
+    mgr.m_entryCount = 3;
+    g_resolve_return = "resolved/native.plb";
+    g_native_open_result = &pkgFile;
+    CHECK(mgr.Open("native.plb", 0x200, 0) == &pkgFile);
+    CHECK(g_last_resolve_mode == 4);
+    CHECK(strcmp(g_last_native_open_name, "resolved/native.plb") == 0);
+    CHECK(g_last_native_open_opts == 0x200u);
+
+    // Non-empty packed array + non-0xb00 option -> mode 1, packed slot dispatch
+    g_resolve_first_out = &src;
+    g_resolve_second_out = &entry;
+    g_resolve_return = NULL;
+    DiagnosticFile *opened = mgr.Open("packed.plb", 0x400, 0);
+    CHECK(opened == (DiagnosticFile *)&g_packedFileSlots[0]);
+    CHECK(g_last_resolve_mode == 1);
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -816,6 +955,7 @@ int main()
     test_resource_array_reconstructed();
     test_buffered_file_reconstructed();
     test_resource_stream_reconstructed();
+    test_file_manager_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);
