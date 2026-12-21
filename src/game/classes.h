@@ -352,6 +352,18 @@ struct EZeroVector3 : public Vector3 {
     EZeroVector3() { z = 0; y = 0; x = 0; }
 };
 
+// Ease-in/ease-out timing curve: accel and decel are the fractions of the
+// blend spent speeding up and slowing down.
+struct EEaseCurve {
+    void Init(float accel, float decel);    // 0x006a12d0
+
+    float m_accel;                  // 0x00
+    float m_decel;                  // 0x04
+    float m_peakRate;               // 0x08
+    float m_accelArea;              // 0x0c
+    float m_decelArea;              // 0x10
+};
+
 // One of the cameras of the game (Game/Camera.cpp). Type 1 follows a
 // camera path, type 2 is the chase camera.
 float NormalizeAngle(float degrees);
@@ -367,6 +379,7 @@ struct ECamera {
     // the stack layout of the callers shows a local that is not used
     Vector3 GetTargetPoint(bool smoothed);
     Vector3 ToSpherical(const Vector3 &offset);
+    Vector3 AdjustTargetOffset(const Vector3 &offset);  // 0x004d1460, provisional name
     // not inlined by MSVC (it returns a temporary), the callers keep its stack space
     Vector3 GetChaseAngles() { return ToSpherical(m_position - GetTargetPoint(true)); }
     float GetChaseAzimuth() { return GetChaseAngles().y; }
@@ -433,7 +446,12 @@ struct ECamera {
     EMatrix m_matrix;               // 0x50
     char pad90[0x190 - 0x90];
     EMatrix m_view;                 // 0x190
-    char pad1d0[0x3d4 - 0x1d0];
+    char pad1d0[0x3b0 - 0x1d0];
+    float m_fovBlendTime;           // 0x3b0, milliseconds
+    float m_fovBlendElapsed;        // 0x3b4
+    float m_fovStart;               // 0x3b8
+    float m_fovTarget;              // 0x3bc
+    EEaseCurve m_fovCurve;          // 0x3c0
     float m_shakeTime;              // 0x3d4, milliseconds
     float m_shakePeriod;            // 0x3d8, milliseconds
     float m_shakePhase;             // 0x3dc, milliseconds
@@ -445,7 +463,11 @@ struct ECamera {
     float m_periodicShakeElapsed;   // 0x3fc
     Vector3 m_periodicShakeAmount;  // 0x400
     float m_periodicShakePeriod;    // 0x40c
-    char pad410[0x458 - 0x410];
+    Vector3 m_shakeOffset;          // 0x410, current offsets; names provisional
+    Vector3 m_shakeOffsetPrev;      // 0x41c
+    Vector3 m_periodicShakeOffset;  // 0x428
+    Vector3 m_periodicShakeOffsetPrev;  // 0x434
+    char pad440[0x458 - 0x440];
     float m_idealBlend;             // 0x458
     char pad45c[0x47c - 0x45c];
     EEntity *m_primaryTarget;       // 0x47c
@@ -465,7 +487,9 @@ struct ECamera {
     bool m_ir : 1;
     char pad531[0x534 - 0x531];
     void *m_path;                   // 0x534
-    char pad538[0x914 - 0x538];
+    char pad538[0x90c - 0x538];
+    unsigned int m_secondaryMode;   // 0x90c
+    char pad910[0x914 - 0x910];
     float m_hintAzimuth;            // 0x914
     float m_ladderAzimuth;          // 0x918
     Vector2 m_autoRotateRange;      // 0x91c
@@ -482,9 +506,9 @@ struct ECamera {
     float m_radiusOffset;           // 0x974
     char pad978[0x97c - 0x978];
     float m_altitudeOffset;         // 0x97c
-    char pad980[0x990 - 0x980];
-    float m_targetHeightOffset;     // 0x990
-    char pad994[0xa08 - 0x994];
+    char pad980[0x98c - 0x980];
+    Vector3 m_targetOffset;         // 0x98c, y is the target height offset
+    char pad998[0xa08 - 0x998];
     bool m_defaultTargetHeight : 1; // 0xa08
     char pada09[0xa38 - 0xa09];
     bool m_zLock : 1;               // 0xa38
@@ -1298,6 +1322,23 @@ public:
     unsigned int m_flags;           // 0x0c
 };
 
+struct EParticle {
+    char pad0[0x40];
+};
+
+// per-particle texture animation state
+struct EParticleTexAnim {
+    char pad0[0x28];
+    int m_frame;                    // 0x28
+    char pad2c[0x30 - 0x2c];
+};
+
+// One stage of an emitter; durations are fractions of the emitter's life.
+struct EParticleStage {
+    char pad0[0x10];
+    float m_duration;               // 0x10
+};
+
 // RTEngine/ParticleEmitterEntity.cpp
 class EParticleEmitter {
 public:
@@ -1339,13 +1380,14 @@ public:
 
     void DetachChild();
     void RemoveChild(EParticleEmitter *child);  // 0x004b3f40, provisional name
-    void AttachChild(EParticleEmitter *parent);
+    void AttachChild(EParticleEmitter *child);
     void AgeParticles(float secs);
     void SetMaxStartOffset(float offset);
     void SetStageSize(float size);
     void SetStageDuration(float secs);
     bool IsActive();
     void SetActive(bool on);
+    void SetSpawning(bool on);      // 0x0049c0e0
     void SetNumStages(int count);
     void SetStartAlpha(float alpha);
     void SetEndAlpha(float alpha);
@@ -1371,10 +1413,17 @@ public:
     void Prespawn(int count);
     int GetMaxParticles() { return m_maxParticles; }
     class EParticleSource *GetSource() { return m_source; }
+    EPhysics *GetPhysics() { return m_physics; }
+    unsigned int GetLastStage()
+    {
+        unsigned int count = m_stages.m_count;
+        return count - 1;
+    }
+    Vector3 GetPosition() { return GetPhysics()->GetPosition(); }
     void SetTexAnimInfo2D(int a, int b, int c, int d, float rate, bool flag);
     void SetActiveStage(unsigned int stage)
     {
-        if (stage > (m_numStagesBits >> 5 & 0x7ffffff) - 1) {
+        if (stage > m_stages.m_count - 1) {
             return;
         } else {
             m_activeStage = stage;
@@ -1389,15 +1438,20 @@ public:
             m_flags &= ~flag;
     }
 
-    char pad4[0x88 - 0x4];
-    unsigned int m_numStagesBits;   // 0x88
-    char pad8c[0x94 - 0x8c];
+    char pad4[0x10 - 0x4];
+    EPhysics *m_physics;            // 0x10
+    char pad14[0x74 - 0x14];
+    struct EParticle *m_particles;  // 0x74, ring of m_maxParticles, 0x40 each
+    char pad78[0x80 - 0x78];
+    struct EParticleTexAnim *m_texAnims;    // 0x80, parallel to m_particles
+    char pad84[0x88 - 0x84];
+    TArray<EParticleStage> m_stages;    // 0x88
     unsigned int m_activeStage;     // 0x94
-    char pad98[0xa4 - 0x98];
+    Vector3 m_activatedPosition;    // 0x98, where SetActive(true) found the emitter
     int m_maxParticles;             // 0xa4
     int m_numActive;                // 0xa8
     char padac[0xb0 - 0xac];
-    int m_spawned;                  // 0xb0, provisional
+    int m_firstActive;              // 0xb0, ring index of the oldest live particle
     float m_pendingParticles;       // 0xb4
 
     void *m_texture;                // 0xb8
@@ -1438,9 +1492,9 @@ public:
     float m_scaleX;                 // 0x160
     float m_scaleY;                 // 0x164
     Color m_materialColor;          // 0x168
-    char pad178[0x184 - 0x178];
-    EParticleEmitter *m_parentEmitter;  // 0x184
-    char pad188[0x194 - 0x188];
+    TArray<class EParticleAffector *> m_affectors;  // 0x178
+    EParticleEmitter *m_parent;     // 0x184
+    TArray<EParticleEmitter *> m_children;  // 0x188
     ETriggerBase *m_sortBuddy;      // 0x194
 };
 

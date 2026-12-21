@@ -11407,6 +11407,370 @@
       ],
       "vtable_relationships": [],
       "unresolved": []
+    },
+    "0x0041c5c0": {
+      "signature": "Color UnpackColor(unsigned int packed)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/math_helpers.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Unpacks 0xAARRGGBB to floats scaled by the 1/255 float at 0x007037cc; that constant is declared external."
+      ]
+    },
+    "0x00420850": {
+      "signature": "EClassInfo *GetClassByType(int type)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/classinfo.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Types 0-3, 7, 11 and 13 are switched to their class infos (named from the strings their constructors register); others are searched in g_classList. The base, line particle and table emitter class infos are declared external with provisional names."
+      ]
+    },
+    "0x0042e090": {
+      "signature": "float NormalizeAngle(float degrees)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/math_helpers.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The 360 and 180 float constants (0x00703cbc, 0x00703cc8) are declared external with provisional names; the lower bounds compare with <=."
+      ]
+    },
+    "0x004379b0": {
+      "signature": "void ETriggerA8::LockLODLevel(unsigned char level)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Model byte +0x79 caps the level and mesh bit 0x94.5 marks the lock; field names provisional."
+      ]
+    },
+    "0x004a8360": {
+      "signature": "void EParticleEmitter::SetStageDuration(float secs)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/particles.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Stage entries are 0x14 bytes with the duration at +0x10; the last stage takes 1.0 minus the others (the loop starts at stage 1)."
+      ]
+    },
+    "0x004a8590": {
+      "signature": "void EParticleEmitter::SetActive(bool on)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/particles.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x0049c0e0 is declared as SetSpawning (provisional); the emitter's position is saved at +0x98 when activated."
+      ]
+    },
+    "0x004b3e80": {
+      "signature": "void EParticleEmitter::AttachChild(EParticleEmitter *child)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/particles.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Children are a pointer array at +0x188 and the parent pointer is +0x184."
+      ]
+    },
+    "0x004b4200": {
+      "signature": "void EParticleEmitter::RestartTexAnim(int frame)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/particles.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Walks the live particle ring from +0xb0; the per-particle texture state array at +0x80 has 0x30-byte entries with the frame at +0x28. Field names provisional."
+      ]
+    },
+    "0x004b4840": {
+      "signature": "void TArray<EParticleStage>::SetCount(unsigned int count, bool exact)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/particles.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Template instance emitted for EParticleEmitter::SetNumStages, which itself is reconstructed but not yet matching (its frame keeps 0x48 more bytes than the original)."
+      ]
+    },
+    "0x004cde80": {
+      "signature": "void ECamera::SetFieldOfView(float fov, float secs, float a, float b)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/camera.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The ease curve at +0x3c0 is initialized by 0x006a12d0 (declared EEaseCurve::Init, provisional) with the ease times divided by the blend time."
+      ]
+    },
+    "0x004ce320": {
+      "signature": "void ECamera::StopShake()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/camera.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Clears both shake timers and the four shake offset vectors at +0x410-0x440; vector names provisional."
+      ]
+    },
+    "0x004cf720": {
+      "signature": "void ECamera::SetSecondaryTarget(void *ent, unsigned int mode, bool snap)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/camera.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "0x004d1460 is declared as AdjustTargetOffset (provisional); without snap the camera calls MoveToIdeal (0x004cd6d0, name not confirmed)."
+      ]
+    },
+    "0x00531a40": {
+      "signature": "int EParticleEmitter::AddAffector(EParticleAffector *aff)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/particles.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Reuses the first null slot of the affector array at +0x178, else appends with TArray::Add."
+      ]
+    },
+    "0x0069f650": {
+      "signature": "void EQuat::SetAxisAngle(const EAxisAngle &aa)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/math_helpers.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-bd3/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Angle in degrees; the degrees-to-radians double at 0x00795328 is declared external."
+      ]
     }
   }
 }

@@ -22,11 +22,12 @@ extern "C" {
 // "bad allocation" string into every object. Same guard as the CRT header.
 #ifndef __PLACEMENT_NEW_INLINE
 #define __PLACEMENT_NEW_INLINE
-inline void *operator new(size_t, void *where) { return where; }
-inline void operator delete(void *, void *) {}
+inline void *operator new(size_t, void *where) throw() { return where; }
+inline void operator delete(void *, void *) throw() {}
 #endif
 #else
 #include <new>
+#define __forceinline inline
 #endif
 
 class EScriptObject;
@@ -356,6 +357,12 @@ public:
     }
     T *GetData() { return (T *)m_data; }
     T &operator[](int i) { return ((T *)m_data)[i]; }
+    __forceinline int Add(const T &value)
+    {
+        int index = AddRaw(sizeof(T), 1, false);
+        new (&((T *)m_data)[index]) T(value);
+        return index;
+    }
     bool IsValid(unsigned int i) { return i < m_count; }
 };
 

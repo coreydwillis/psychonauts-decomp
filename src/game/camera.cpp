@@ -91,7 +91,7 @@ float ECamera::GetTargetHeight() // 0x004cdfc0
 
 void ECamera::SetTargetHeight(float height) // 0x004cdf80
 {
-    m_targetHeightOffset = GetTargetHeight() - height + m_targetHeightOffset;
+    m_targetOffset.y = GetTargetHeight() - height + m_targetOffset.y;
     m_targetHeight = height;
 }
 
@@ -120,4 +120,48 @@ void ECamera::SetAltitude(float altitude) // 0x004e3a20
     m_altitude = altitude;
     m_altitudeOffset = 0.0f;
     m_altitudeOffset = old - GetAltitude();
+}
+
+void ECamera::StopShake() // 0x004ce320
+{
+    m_shakeTime = 0.0f;
+    m_periodicShakeTime = 0.0f;
+    m_shakeOffset.Set(0.0f, 0.0f, 0.0f);
+    m_periodicShakeOffset.Set(0.0f, 0.0f, 0.0f);
+    m_shakeOffsetPrev.Set(0.0f, 0.0f, 0.0f);
+    m_periodicShakeOffsetPrev.Set(0.0f, 0.0f, 0.0f);
+}
+
+static const float kFovMsPerSec = 1000.0f;
+
+// a and b are the ease-in and ease-out times, in seconds.
+void ECamera::SetFieldOfView(float fov, float secs, float a, float b) // 0x004cde80
+{
+    if (secs > 0.0) {
+        m_fovBlendTime = secs * kFovMsPerSec;
+        m_fovBlendElapsed = 0.0f;
+        m_fovStart = m_fieldOfView;
+        m_fovTarget = fov;
+        m_fovCurve.Init(a / secs, b / secs);
+    } else {
+        m_fieldOfView = fov;
+        m_fovBlendTime = 0.0f;
+    }
+}
+
+// Mode 0 is only valid when clearing the target. With snap, the change in
+// target point is folded into the target offset so the view does not jump.
+void ECamera::SetSecondaryTarget(void *ent, unsigned int mode, bool snap) // 0x004cf720
+{
+    if ((EEntity *)ent == m_secondaryTarget && mode == m_secondaryMode)
+        return;
+    if (ent && !mode)
+        return;
+    Vector3 before = GetTargetPoint(true);
+    m_secondaryTarget = (EEntity *)ent;
+    m_secondaryMode = mode;
+    if (snap)
+        m_targetOffset += AdjustTargetOffset(before - GetTargetPoint(true));
+    else
+        MoveToIdeal();
 }

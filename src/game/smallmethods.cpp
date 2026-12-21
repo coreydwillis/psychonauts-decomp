@@ -107,9 +107,9 @@ void EMeshEntity::UnloadPriorityAnim(int anim, float blend) // 0x0043ced0
 
 void EParticleEmitter::DetachChild() // 0x004b3fe0
 {
-    if (m_parentEmitter) {
-        m_parentEmitter->RemoveChild(this);
-        m_parentEmitter = 0;
+    if (m_parent) {
+        m_parent->RemoveChild(this);
+        m_parent = 0;
     }
 }
 
