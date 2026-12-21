@@ -4,6 +4,8 @@
 // Compiles and links directly against:
 //   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game/resource_cache.cpp (matched ResourceCache hash/find/lookup/remove)
+//   - src/game/resource_node.cpp (matched ResourceNode::SetOwner)
 //   - src/lua/*.c (reconstructed Lua 4.0 runtime, 510 matched functions)
 
 #include <math.h>
@@ -170,10 +172,189 @@ static void test_lua40_reconstructed()
     lua_close(L);
 }
 
+// Forward declarations matching src/game/resource_cache.cpp and src/game/resource_node.cpp
+struct ResourceCacheHandle {
+    union {
+        unsigned int m_raw;
+        struct {
+            unsigned int m_index : 31;
+            unsigned int m_flag : 1;
+        };
+    };
+};
+
+static int g_free_filename_calls = 0;
+static const char *g_last_freed_name = NULL;
+static int g_last_freed_category = -1;
+
+void FreeFileName(char *block, int category, int flags)
+{
+    g_free_filename_calls++;
+    g_last_freed_name = block;
+    g_last_freed_category = category;
+    (void)flags;
+}
+
+struct ResourceCacheEntry {
+    char *m_name;
+    void *m_value;
+    unsigned int m_next;
+};
+
+unsigned int ResourceCacheHash(const unsigned char *name);
+
+class ResourceCache {
+public:
+    ResourceCacheHandle *Find(const char *name, unsigned int *bucket);
+    void *Lookup(const char *name, void *fallback);
+    bool TryGet(const char *name, void **output);
+    void *Remove(const char *name, void *fallback);
+    void Unlink(unsigned int handle, unsigned int bucket);
+
+    unsigned int m_category : 5;
+    unsigned int m_count : 27;
+    unsigned int m_storageFlag : 1;
+    unsigned int m_capacity : 31;
+    ResourceCacheEntry *m_entries;
+    unsigned int m_live;
+    unsigned int m_freeHead;
+    unsigned short m_generation;
+    ResourceCacheHandle *m_buckets;
+    unsigned int m_bucketCount;
+};
+
+static void test_resource_cache_reconstructed()
+{
+    // Verify hash determinism and collision-chain traversal across synthetic buckets
+    unsigned int hEmpty = ResourceCacheHash((const unsigned char *)"");
+    CHECK(hEmpty == 0u);
+    unsigned int hMesh = ResourceCacheHash((const unsigned char *)"levels/ca/raz.plb");
+    CHECK(hMesh != 0u);
+
+    // Build a 1-bucket cache so all synthetic entries share a single collision chain
+    ResourceCacheHandle buckets[1];
+    buckets[0].m_raw = 0u; // head -> entry 0
+
+    static char key0[] = "mesh/a.plb";
+    static char key1[] = "mesh/b.plb";
+    int val0 = 101;
+    int val1 = 202;
+    int fallback = -1;
+
+    ResourceCacheEntry entries[2];
+    entries[0].m_name = key0;
+    entries[0].m_value = &val0;
+    entries[0].m_next = 1u; // chain to entry 1
+    entries[1].m_name = key1;
+    entries[1].m_value = &val1;
+    entries[1].m_next = 0xffffffffu; // end of chain
+
+    ResourceCache cache;
+    memset(&cache, 0, sizeof(cache));
+    cache.m_count = 2;
+    cache.m_capacity = 2;
+    cache.m_entries = entries;
+    cache.m_live = 2;
+    cache.m_freeHead = 0xffffffffu;
+    cache.m_buckets = buckets;
+    cache.m_bucketCount = 1;
+
+    // Lookup hit (head and chained second entry) and missing key fallback
+    CHECK(cache.Lookup("mesh/a.plb", &fallback) == &val0);
+    CHECK(cache.Lookup("mesh/b.plb", &fallback) == &val1);
+    CHECK(cache.Lookup("mesh/missing.plb", &fallback) == &fallback);
+
+    // TryGet hit and miss
+    void *out = NULL;
+    CHECK(cache.TryGet("mesh/b.plb", &out) == true);
+    CHECK(out == &val1);
+    out = &fallback;
+    CHECK(cache.TryGet("mesh/missing.plb", &out) == false);
+    CHECK(out == &fallback);
+
+    // Remove chained entry and verify FreeFileName + free-list update
+    g_free_filename_calls = 0;
+    g_last_freed_name = NULL;
+    g_last_freed_category = -1;
+    void *removed = cache.Remove("mesh/b.plb", &fallback);
+    CHECK(removed == &val1);
+    CHECK(g_free_filename_calls == 1);
+    CHECK(g_last_freed_name == key1);
+    CHECK(g_last_freed_category == 0x1a);
+    CHECK(cache.m_live == 1u);
+    CHECK(cache.m_freeHead == 1u);
+    CHECK(cache.Lookup("mesh/b.plb", &fallback) == &fallback);
+    CHECK(cache.Lookup("mesh/a.plb", &fallback) == &val0);
+
+    // Removing an already-removed key returns fallback and does not call FreeFileName
+    CHECK(cache.Remove("mesh/b.plb", &fallback) == &fallback);
+    CHECK(g_free_filename_calls == 1);
+}
+
+struct ResourceLink {
+    char pad0[8];
+    void *m_owner;
+    unsigned int m_index : 8;
+    unsigned int m_otherFlags : 24;
+    char pad10[0x1c];
+};
+
+class ResourceNode {
+public:
+    void SetOwner(void *owner);
+
+    char pad0[0x4c];
+    TArray<ResourceNode> m_children;
+    TArray<ResourceLink> m_links;
+    void *m_owner;
+    char pad68[0x18];
+};
+
+static void test_resource_node_reconstructed()
+{
+    // Use raw aligned storage so TArray's non-default ctor and free()-calling dtor
+    // do not run on stack-allocated synthetic fixture arrays.
+    alignas(16) unsigned char rootBuf[sizeof(ResourceNode)];
+    alignas(16) unsigned char childrenBuf[sizeof(ResourceNode) * 2];
+    ResourceLink child0Links[2];
+    ResourceLink child1Links[1];
+    memset(rootBuf, 0, sizeof(rootBuf));
+    memset(childrenBuf, 0, sizeof(childrenBuf));
+    memset(child0Links, 0, sizeof(child0Links));
+    memset(child1Links, 0, sizeof(child1Links));
+
+    ResourceNode *root = (ResourceNode *)rootBuf;
+    ResourceNode *children = (ResourceNode *)childrenBuf;
+
+    root->m_children.m_data = children;
+    root->m_children.m_count = 2;
+    root->m_children.m_capacity = 2;
+
+    children[0].m_links.m_data = child0Links;
+    children[0].m_links.m_count = 2;
+    children[0].m_links.m_capacity = 2;
+
+    children[1].m_links.m_data = child1Links;
+    children[1].m_links.m_count = 1;
+    children[1].m_links.m_capacity = 1;
+
+    int ownerToken = 777;
+    root->SetOwner(&ownerToken);
+
+    CHECK(root->m_owner == &ownerToken);
+    CHECK(children[0].m_owner == &ownerToken);
+    CHECK(children[1].m_owner == &ownerToken);
+    CHECK(child0Links[0].m_owner == &ownerToken && child0Links[0].m_index == 0u);
+    CHECK(child0Links[1].m_owner == &ownerToken && child0Links[1].m_index == 0u);
+    CHECK(child1Links[0].m_owner == &ownerToken && child1Links[0].m_index == 1u);
+}
+
 int main()
 {
     test_vector3_reconstructed();
     test_lua40_reconstructed();
+    test_resource_cache_reconstructed();
+    test_resource_node_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);
