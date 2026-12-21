@@ -179,6 +179,11 @@ bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 23
     }
     return false;
 }
+
+bool ELookTrigger::IsCurrentAction(int index) // 0x00441bf0, 32 (name provisional)
+{
+    return index == m_currentAction;
+}
 // Debug output switches; only the enabled byte of each eight-byte entry is read here.
 struct EDebugChannel {
     bool m_enabled;

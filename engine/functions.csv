@@ -341,7 +341,7 @@ address,size,origin,name,status,object
 0x004135c0,74,pointer,"operator*(float, const Vector3 &)",matching,game/vector3.cpp
 0x00413610,187,pointer,,,
 0x004136d0,284,pointer,EMatrix::TransformPoint,matching,game/freeze_lua.cpp
-0x004137f0,169,pointer,EMatrix::TransformVector,,
+0x004137f0,169,pointer,EMatrix::TransformVector,matching,game/vector3.cpp
 0x004138a0,207,pointer,,,
 0x00413970,126,code,,,
 0x004139f0,151,gap,,,
@@ -942,7 +942,7 @@ address,size,origin,name,status,object
 0x00441240,1664,pointer,,,
 0x004418f0,522,pointer,,,
 0x00441b00,234,pointer,ELookTrigger::AdvanceStep,matching,action_table.obj
-0x00441bf0,32,pointer,,,
+0x00441bf0,32,pointer,ELookTrigger::IsCurrentAction,matching,action_table.obj
 0x00441c10,79,pointer,,,
 0x00441c60,61,pointer,,,
 0x00441ca0,402,pointer,,,
@@ -2768,7 +2768,7 @@ address,size,origin,name,status,object
 0x00505b50,259,gap,,,
 0x00505c60,137,pointer,,,
 0x00505cf0,1198,pointer,,,
-0x005061a0,86,pointer,,,
+0x005061a0,86,pointer,Color::operator/=,matching,game/color.cpp
 0x00506200,664,gap,,,
 0x005064a0,157,pointer,,,
 0x00506540,107,pointer,,,

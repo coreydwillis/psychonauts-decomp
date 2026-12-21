@@ -56,8 +56,11 @@ bit and match an independent float32 model.
 - Reconcile the `EVelocity` stand-in in `src/game/classes.h` with `Vector3` so
   `ApplyVelocity_impl` (`0x005be080`) resolves directly to the matched
   `Vector3::operator+=` (`0x004130b0`) without an intermediate stand-in declaration.
-- Match the remaining leads below (`EMatrix::TransformVector` at `0x004137f0`,
-  `0x005061a0`, and `0x00441bf0`) with the pinned VC++ 2008 RTM compiler.
+- Done: the three remaining leads below now match, each checked by
+  `tools/test_math_helpers.py` against the rebuilt object: `EMatrix::TransformVector`
+  (`0x004137f0`, the rotation rows only), `Color::operator/=` (`0x005061a0`, now declared
+  as returning `Color &`, one reciprocal times four channels) and
+  `ELookTrigger::IsCurrentAction` (`0x00441bf0`, provisional name) in `action_table.cpp`.
 - The Linux symbol crosswalk in #4 could confirm the provisional names (`DistanceSq`,
   `EMatrix::TransformVector`, and the scratch-memory mark class at `0x00408d40`); it was
   not available for this pass.
@@ -70,7 +73,7 @@ leads only; the map is not changed for them.
 | Address | Size | Lead |
 | --- | ---: | --- |
 | `0x00408d40` | 104 | Scratch-memory mark above (stays unnamed) |
-| `0x005061a0` | 86 | Divides a four-float value (x, y, z, w) in place by a float through one reciprocal: likely `EQuat::operator/=` or a `Color` equivalent |
+| `0x005061a0` | 86 | Divides a four-float value (x, y, z, w) in place by a float through one reciprocal: matched as `Color::operator/=` |
 | `0x00413100` | 67 | `Vector3::operator-=`, the twin of `operator+=` at `0x004130b0` |
-| `0x00441bf0` | 32 | Returns whether its argument equals the actor's current action at `+0xb0`; belongs with the action helpers in #5 |
+| `0x00441bf0` | 32 | Returns whether its argument equals the actor's current action at `+0xb0`; matched as `ELookTrigger::IsCurrentAction` |
 | `0x00401850` | 92 | Non-member squared distance between two `Vector3`s, `(a−b)·(a−b)` |
