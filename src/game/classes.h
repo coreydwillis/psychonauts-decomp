@@ -935,7 +935,7 @@ public:
 void __cdecl DebugOutput(const char *msg);  // 0x006a4a90, provisional name
 
 extern EConsole g_console;
-int __cdecl FormatString(char *buf, const char *fmt, ...);
+int __cdecl FormatString(TArray<char> *str, const char *fmt, ...);  // 0x00482df0
 int __cdecl SafeSnprintf(char *buf, int size, const char *fmt, ...);   // 0x00505b00, provisional name
 
 struct ELevelSelectPage {

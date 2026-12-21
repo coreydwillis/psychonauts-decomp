@@ -1901,7 +1901,8 @@ public:
     char pad829c[0x82b0 - 0x829c];
     bool m_skipDialog;                  // 0x82b0
     char pad82b1[0x8398 - 0x82b1];
-    char m_levelFilter[0x18];           // 0x8398, at most this long: 0x83b0 is used on its own
+    TArray<char> m_levelFilter;         // 0x8398, a string that grows as needed
+    char pad83a4[0x83b0 - 0x83a4];
     void *m_83b0;                       // 0x83b0
     void *m_83b4;                       // 0x83b4
     void *m_83b8;                       // 0x83b8
