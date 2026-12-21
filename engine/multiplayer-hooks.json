@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "description": "Multiplayer hook point table for PsyCoopDX (#44, #18) across supported Psychonauts builds.",
+  "builds": [
+    "win_steam_gog",
+    "linux_steam_gog",
+    "macos_steam_gog",
+    "recomp",
+    "decomp"
+  ],
+  "hooks": [
+    {
+      "id": "g_game",
+      "category": "Engine Globals & Offsets",
+      "kind": "global",
+      "purpose": "Global GameApp singleton pointer",
+      "win_steam_gog": { "value": "0x0078bc20", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "g_game (src/game/engine.h)", "status": "verified" }
+    },
+    {
+      "id": "GameApp::m_recorder",
+      "category": "Engine Globals & Offsets",
+      "kind": "offset",
+      "purpose": "Input recorder pointer on GameApp",
+      "win_steam_gog": { "value": "GameApp+0x8c6c", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "GameApp::m_recorder (src/game/engine.h)", "status": "verified" }
+    },
+    {
+      "id": "GameApp::m_playerPhysics",
+      "category": "Engine Globals & Offsets",
+      "kind": "offset",
+      "purpose": "Raz physics state offset on GameApp",
+      "win_steam_gog": { "value": "GameApp+0x818c", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "GameApp+0x818c (provisional field)", "status": "provisional" }
+    },
+    {
+      "id": "GameApp::MainFrame",
+      "category": "Engine Entry Points",
+      "kind": "function",
+      "matched_in_csv": false,
+      "purpose": "Main per-frame engine tick (Init Frame / Run Scripts)",
+      "win_steam_gog": { "value": "0x004fbda0", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "unmatched (docs/large-ranges.md)", "status": "pending" }
+    },
+    {
+      "id": "LoadNewLevel_impl",
+      "category": "Engine Entry Points",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Lua level-transition entry point (calls GameApp::ResetLevel)",
+      "win_steam_gog": { "value": "0x005bbaf0", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "LoadNewLevel_impl (src/game/script_lua.cpp)", "status": "verified" }
+    },
+    {
+      "id": "SendMessage_impl",
+      "category": "Engine Entry Points",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Entity/domain script message dispatch (EDomain::SendMessage)",
+      "win_steam_gog": { "value": "0x005b87b0", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "SendMessage_impl (src/game/script_lua.cpp)", "status": "verified" }
+    },
+    {
+      "id": "SendMessageToDomain_impl",
+      "category": "Engine Entry Points",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Domain-targeted script message dispatch",
+      "win_steam_gog": { "value": "0x005b8c40", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "SendMessageToDomain_impl (src/game/script_lua.cpp)", "status": "verified" }
+    },
+    {
+      "id": "lua_dostring",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Execute Lua chunk string (DecompEngineHooks::lua_dostring)",
+      "win_steam_gog": { "value": "0x006b0ca0", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_dostring (src/lua/ldo.c)", "status": "verified" }
+    },
+    {
+      "id": "lua_getglobal",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Push Lua global onto stack (DecompEngineHooks::lua_getglobal)",
+      "win_steam_gog": { "value": "0x006af8c0", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_getglobal (src/lua/lapi.c)", "status": "verified" }
+    },
+    {
+      "id": "lua_gettop",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Read Lua stack top index (DecompEngineHooks::lua_gettop)",
+      "win_steam_gog": { "value": "0x006aef20", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_gettop (src/lua/lapi.c)", "status": "verified" }
+    },
+    {
+      "id": "lua_settop",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Adjust Lua stack top index (DecompEngineHooks::lua_settop)",
+      "win_steam_gog": { "value": "0x006aef40", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_settop (src/lua/lapi.c)", "status": "verified" }
+    },
+    {
+      "id": "lua_tonumber",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Read float from Lua stack (DecompEngineHooks::lua_tonumber)",
+      "win_steam_gog": { "value": "0x006af380", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_tonumber (src/lua/lapi.c)", "status": "verified" }
+    },
+    {
+      "id": "lua_tostring",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Read string from Lua stack (DecompEngineHooks::lua_tostring)",
+      "win_steam_gog": { "value": "0x006af410", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_tostring (src/lua/lapi.c)", "status": "verified" }
+    },
+    {
+      "id": "lua_type",
+      "category": "DecompEngineHooks Lua 4.0 C API",
+      "kind": "function",
+      "matched_in_csv": true,
+      "purpose": "Query Lua stack slot type (DecompEngineHooks::lua_type)",
+      "win_steam_gog": { "value": "0x006af080", "status": "verified" },
+      "linux_steam_gog": { "value": "pending (#4/#41)", "status": "pending" },
+      "macos_steam_gog": { "value": "pending (#41)", "status": "pending" },
+      "recomp": { "value": "pending (#43)", "status": "pending" },
+      "decomp": { "value": "lua_type (src/lua/lapi.c)", "status": "verified" }
+    }
+  ]
+}
