@@ -9818,6 +9818,214 @@
       "unresolved": [
         "Name provisional."
       ]
+    },
+    "0x004390e0": {
+      "signature": "bool ETriggerA8::HasCollideGeometry()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "True when the model has collision geometry (count at +0x80 object +4) or any child mesh at +0x48 does; field names provisional."
+      ]
+    },
+    "0x0043b090": {
+      "signature": "void ETriggerA8::SetTexturePlayMode(void *texture, int mode, float timeMs, int loops)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Per-slot play-mode setter 0x00447cc0 is declared, not reconstructed; material-slot layout provisional."
+      ]
+    },
+    "0x0043b120": {
+      "signature": "int ETriggerA8::GetTexturePlayMode(void *texture)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Returns 8 when no slot has the texture with animation state; per-slot getter 0x00447c90 declared, not reconstructed."
+      ]
+    },
+    "0x0043b1b0": {
+      "signature": "float ETriggerA8::GetTextureFrame(void *texture)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Texture animation layout (+0x04 frame) provisional."
+      ]
+    },
+    "0x0043b240": {
+      "signature": "void ETriggerA8::SetTextureFrame(void *texture, float frame)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Texture animation layout (+0x04 frame) provisional."
+      ]
+    },
+    "0x0043b2d0": {
+      "signature": "float ETriggerA8::GetTextureFramerate(void *texture)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Texture animation layout (+0x10 framerate) provisional."
+      ]
+    },
+    "0x0043b360": {
+      "signature": "void ETriggerA8::SetTextureFramerate(void *texture, float rate)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Texture animation layout (+0x10 framerate) provisional."
+      ]
+    },
+    "0x0043b3f0": {
+      "signature": "void ETriggerA8::SetMonitorChannel(int channel, int texture)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/mesh.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-mesh1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Second parameter is compared with the slot texture (zero means all slots); kept as int to match the existing caller declaration."
+      ]
     }
   }
 }
