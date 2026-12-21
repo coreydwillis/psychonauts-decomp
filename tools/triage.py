@@ -221,7 +221,7 @@ def main(argv=None):
     from native_workflow import REFERENCE_SHA256, sha, validate_cache
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("exe")
-    parser.add_argument("--rounds", type=int, default=3)
+    parser.add_argument("--rounds", type=int, choices=(1, 2, 3), default=3)
     args = parser.parse_args(argv)
     _, pe = load_reference(Path(args.exe))
     raw = (ROOT / eb.MAP).read_bytes()

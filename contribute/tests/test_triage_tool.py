@@ -116,6 +116,12 @@ class TriageToolTests(unittest.TestCase):
         self.assertNotIn(0x402340, res)
         self.assertEqual(res[0x402380][:2], (14, 'calls r2'))
 
+    def test_rounds_argument_rejects_out_of_range(self):
+        with self.assertRaises(SystemExit):
+            triage.main(['dummy.exe', '--rounds', '0'])
+        with self.assertRaises(SystemExit):
+            triage.main(['dummy.exe', '--rounds', '4'])
+
     def test_manifest_batch_totals_match_entries(self):
         manifest = json.loads((ROOT / engine_backlog.TRIAGE).read_text(encoding='utf-8'))
         rows = engine_backlog.read_map((ROOT / engine_backlog.MAP).read_text(encoding='utf-8'))
