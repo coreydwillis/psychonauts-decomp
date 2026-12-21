@@ -5,7 +5,9 @@
 #define ENGINE_H
 
 extern "C" {
+#ifndef __APPLE__
 #include <malloc.h>
+#endif
 #include <string.h>
 #include "../lua/lua.h"
 #include "../lua/lstate.h"
@@ -16,12 +18,16 @@ class EEntity;
 
 inline float Sqrt(float x)
 {
+#ifdef _MSC_VER
     __asm {
         fld x
         fsqrt
         fstp x
     }
     return x;
+#else
+    return __builtin_sqrtf(x);
+#endif
 }
 
 inline float Square(float x) { return x * x; }
@@ -130,8 +136,14 @@ inline float Max(float a, float b) { return a > b ? a : b; }
 inline float Min(float a, float b) { return a < b ? a : b; }
 inline unsigned int Min(unsigned int a, unsigned int b) { return a < b ? a : b; }
 
+#ifdef _MSC_VER
+#define ENGINE_ALIGN(n) __declspec(align(n))
+#else
+#define ENGINE_ALIGN(n) __attribute__((aligned(n)))
+#endif
+
 // a Vector3 padded to 16 bytes for the SSE code
-struct __declspec(align(16)) Vector3A : public Vector3 {
+struct ENGINE_ALIGN(16) Vector3A : public Vector3 {
 };
 
 // set when the CPU has SSE
@@ -140,7 +152,7 @@ struct EMatrix;
 void SSETransformPoint(Vector3 *out, const EMatrix *m, const Vector3 *v);
 
 // 16 byte aligned for the SSE code, like D3DXMATRIXA16
-struct __declspec(align(16)) EMatrix {
+struct ENGINE_ALIGN(16) EMatrix {
     EMatrix() {}
     EMatrix GetRotation() const;
     void GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir);
