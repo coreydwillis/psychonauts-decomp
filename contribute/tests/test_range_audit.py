@@ -45,6 +45,17 @@ class RangeAuditTests(unittest.TestCase):
         text = bytes.fromhex('e8 00 00 00 00 c3')
         self.assertEqual(range_audit.direct_callers(text, 0x401000, [0x401005]), {0x401005: [0x401000]})
 
+    def test_call_byte_inside_an_immediate_is_not_a_caller(self):
+        # mov eax, 0xffffffe8 hides an e8 byte; a real call follows at 0x401005
+        text = bytes.fromhex('b8 e8 ff ff ff e8 00 00 00 00 c3')
+        hidden = 0x401006 + int.from_bytes(text[2:6], 'little', signed=True)
+        targets = [hidden, 0x40100a]
+        raw = range_audit.direct_callers(text, 0x401000, targets)
+        decoded = range_audit.direct_callers(text, 0x401000, targets, [0x401000])
+        self.assertEqual(raw[targets[0]], [0x401001])
+        self.assertEqual(decoded[targets[0]], [])
+        self.assertEqual(decoded[0x40100a], [0x401005])
+
 
 if __name__ == '__main__':
     unittest.main()

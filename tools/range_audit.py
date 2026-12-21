@@ -7,7 +7,8 @@ reachable code, how many returns and prologues it has and who calls it.
 
     python3 tools/range_audit.py Psychonauts.exe [--min 10000] [ADDRESS ...]
 
-Prints addresses, counts and referenced string counts only; no code bytes.
+Only the pinned reference executable is accepted. Prints addresses and counts only;
+no code bytes.
 """
 import argparse
 import csv
@@ -62,20 +63,44 @@ def follow(md, pe, base, va, size):
     return seen, returns, indirect
 
 
-def direct_callers(text, text_va, targets):
+def direct_callers(text, text_va, targets, boundaries=None):
+    """Near calls to each target.
+
+    A raw ``e8`` byte only counts when a linear decode from the nearest boundary at
+    or before it (a map row start) lands on it, so immediates and data are skipped.
+    Without boundaries every ``e8`` byte is reported (used by the unit tests).
+    """
     found = {t: [] for t in targets}
     for i in range(len(text) - 5):
         if text[i] == 0xE8:
             target = text_va + i + 5 + struct.unpack_from("<i", text, i + 1)[0]
             if target in found:
                 found[target].append(text_va + i)
+    if boundaries is None:
+        return found
+    import bisect
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    for target, sites in found.items():
+        kept = []
+        for site in sites:
+            pos = boundaries[max(bisect.bisect_right(boundaries, site) - 1, 0)]
+            while pos < site:
+                ins = next(md.disasm(text[pos - text_va:pos - text_va + 16], pos), None)
+                if ins is None:
+                    break
+                pos += ins.size
+            if pos == site:
+                kept.append(site)
+        found[target] = kept
     return found
 
 
 def audit(exe, csv_path, addresses, minimum):
     import capstone
-    import pefile
-    pe = pefile.PE(str(exe))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from native_index import load_reference
+    _, pe = load_reference(Path(exe))     # both pinned hashes must match
     base = pe.OPTIONAL_HEADER.ImageBase
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
@@ -83,7 +108,8 @@ def audit(exe, csv_path, addresses, minimum):
         rows = {int(r["address"], 16): r for r in csv.DictReader(stream)}
     picks = addresses or [va for va, r in rows.items() if int(r["size"]) >= minimum]
     text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-    callers = direct_callers(text.get_data(), base + text.VirtualAddress, picks)
+    text_data = text.get_data()[:text.Misc_VirtualSize]
+    callers = direct_callers(text_data, base + text.VirtualAddress, picks, sorted(rows))
     sections = [(base + s.VirtualAddress, base + s.VirtualAddress + s.Misc_VirtualSize,
                  s.Name.rstrip(b"\0").decode()) for s in pe.sections]
     report = []
@@ -95,8 +121,9 @@ def audit(exe, csv_path, addresses, minimum):
         prologues = [va + m.start() for m in re.finditer(re.escape(PROLOGUE), data)
                      if (va + m.start()) % 16 == 0]
         hotpatch = [va + m.start() for m in re.finditer(re.escape(HOTPATCH), data)]
-        verdict = "one body" if code >= 0.99 * size and returns == 1 and len(prologues) + len(hotpatch) <= 1 \
-            else "needs review"
+        entries = sorted(set(prologues) | set(hotpatch))
+        starts_here = entries == [va] or (hotpatch == [va] and prologues in ([], [va + 2]))
+        verdict = "one body" if code >= 0.99 * size and returns == 1 and starts_here else "needs review"
         report.append(dict(address=f"{va:#010x}", size=size,
                            section=next(n for lo, hi, n in sections if lo <= va < hi),
                            aligned=va % 16 == 0, code_bytes=code, returns=returns,

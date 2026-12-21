@@ -8,15 +8,16 @@ Reproduce with:
 python3 tools/range_audit.py /path/to/Psychonauts.exe
 ```
 
-The tool follows control flow from the start of every row of at least 10,000 bytes,
-without leaving the row, and counts reachable code bytes, returns, prologues and
-direct callers. It prints only addresses and counts.
+The tool accepts only the pinned reference. It follows control flow from the start of
+every row of at least 10,000 bytes, without leaving the row, and counts reachable code
+bytes, returns, prologues (which must sit at the row's start) and direct callers. It
+prints only addresses and counts.
 
 ## Result: every range is one function body
 
 | Address | Size | Section | Reachable code | Returns | Callers | Verdict |
 | --- | ---: | --- | ---: | ---: | ---: | --- |
-| `0x006c4a43` | 46,880 | `.text` | 100.0% | 1 | 2 | one body, DirectX SDK library code |
+| `0x006c4a43` | 46,880 | `.text` | 100.0% | 1 | 1 | one body, DirectX SDK library code |
 | `0x004db540` | 30,120 | `.text` | 99.9% | 1 | 1 | one body |
 | `0x006fc000` | 15,694 | `.dfluatx` | 100.0% | 1 | 1 | one body, the whole section |
 | `0x006449f0` | 11,644 | `.text` | 100.0% | 1 | 1 | one body |
@@ -25,7 +26,8 @@ direct callers. It prints only addresses and counts.
 | `0x004caef0` | 10,169 | `.text` | 100.0% | 1 | 12 | one body |
 
 Each range has exactly one return, a single prologue at its start and no second
-function entry. The few unreached bytes (at most 36) are most likely dead code after
+function entry. Callers are near calls decoded from a map row; `0x006c4a43` has a second
+caller in unmapped code (below), which is not counted. The few unreached bytes (at most 36) are most likely dead code after
 calls that do not return. None of the ranges is data or padding, and none needs splitting, so the
 original denominators stay as they are.
 
