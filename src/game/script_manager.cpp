@@ -214,7 +214,8 @@ bool EScriptManager::KillTimer(EScriptObject *so, unsigned short id, const char 
     return result;
 }
 
-// 0x005cae50. Reads the script table's Name field; null when it is not a string.
+// 0x005cae50. Reads the script table's Name field. lua_isstring also accepts
+// numbers, which lua_tostring converts in place; any other type gives null.
 const char *EScriptObject::GetName()
 {
     lua_State *L = GetScriptManager()->GetState();
