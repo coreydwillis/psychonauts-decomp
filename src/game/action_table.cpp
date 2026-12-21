@@ -4,6 +4,7 @@
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
+#include <stdarg.h>
 
 // Eight-byte header row.
 struct EActionRow {
@@ -274,4 +275,18 @@ bool ELookTrigger::SwitchAction(int index, bool flag, const char *state) // 0x00
             AdvanceStep(*m_actionCursor, false);
         return true;
     }
+}
+// true when the entity runs one of the listed actions (indexes 1 to 150)
+bool IsInAnyAction(ELookTrigger *ent, int action, ...) // 0x00441c10
+{
+    va_list args;
+    va_start(args, action);
+    while (action) {
+        if (action < 0 || action > 150)
+            return false;
+        if (ent->m_currentAction == action)
+            return true;
+        action = va_arg(args, int);
+    }
+    return false;
 }

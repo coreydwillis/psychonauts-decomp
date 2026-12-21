@@ -28,3 +28,38 @@ EMenuPage *EMenuManager::GetPage(const char *name) // 0x00654030
     }
     return 0;
 }
+
+void EMenuPage::SetCheck(const char *name, bool check) // 0x00627e30
+{
+    int count = m_list->m_count;
+    for (int i = 0; i < count; i++) {
+        EMenuItem *item = m_list->GetItem(i);
+        if (!item)
+            continue;
+        const char *itemName = item->m_name;
+        if (!_stricmp(name, itemName)) {
+            item->m_checked = check;
+            break;
+        }
+    }
+}
+
+// look through the five lists for the item and select it
+bool EMenuPage::Select(const char *name) // 0x00627ec0
+{
+    for (int i = 0; i < 5; i++) {
+        EMenuList *list = m_lists->GetList(g_menuListNames[i]);
+        int count = list->m_count;
+        for (int j = 0; j < count; j++) {
+            EMenuItem *item = list->GetItem(j);
+            if (!item)
+                continue;
+            const char *itemName = item->m_name;
+            if (!_stricmp(name, itemName)) {
+                item->Select();
+                return true;
+            }
+        }
+    }
+    return false;
+}

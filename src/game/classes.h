@@ -59,7 +59,7 @@ struct EPowerButton {
 };
 
 // The player: powers, inventory, thought bubble.
-class EPlayer {
+class EPlayer : public EControlHandler {
 public:
     void ItemRemoved(const char *name);
     void AddItem(const char *name, bool flag);
@@ -70,11 +70,13 @@ public:
     void SetInvisibilityShader(float a, float b, float c, float d);
     bool IsPowerCoolingDown(int power);
     void DisablePower(int power);
-    void EnablePower(int power, bool quiet);
+    void EnablePower(int power, bool coolDown);
     bool CanMapPower(int power);
-    bool IsPowerBlocked(int power);    // 0x004c97a0, provisional name: reads bBrainMode
+    bool IsPowerBlocked(int power);
+    int GetButtonPower(int button);   // 0x004c5610, provisional name    // 0x004c97a0, provisional name: reads bBrainMode
     void StartClairvoyance();
-    void CancelPsiBlast();
+    bool CancelPsiBlast();
+    void AssignPowerButton(bool show, int power);   // 0x004c5c30, provisional name
     void MapButton(int button, int power) { m_buttons[button].m_power = power; }
     EEntity *GetBubbleItem() { return m_bubbleItem; }
     int GetNumPowers() { return m_numPowers; }
@@ -92,7 +94,7 @@ public:
     static bool s_powerCoolDown[8];
     static bool s_powerHasCoolDown[8];  // 0x00787928, provisional name: powers that can cool down
 
-    char pad0[0x23c];
+    char pad1c[0x23c - 0x1c];
     EEntity *m_bubbleItem;          // 0x23c
     int m_powerState;               // 0x240
     char pad244[0x24c - 0x244];
@@ -138,6 +140,8 @@ public:
     void SetColor(int index, const Color &color);
     void SetTexture(int index, void *texture);
     bool Detonate(const Vector3 &pos, int owner);
+    int FindBlast(class EPlayerControl *owner, int flags);  // 0x005f3260, provisional name
+    void Explode(const Vector3 &pos, int owner);            // 0x005f3520, provisional name
     int Launch(const Vector3 &pos, const Vector3 &dir, int owner, float speed, bool homing, float delay);
     void Fire(EEntity *target, float range, EEntity **ignore, int numIgnore, int chain);
     class EPsiBlast *GetBlast(int index)
@@ -161,10 +165,11 @@ public:
 };
 
 struct EPowerSlot {
-    int m_power;                    // 0x00
-    char pad4[0x8 - 0x4];
-    bool m_shown;                   // 0x08
-    char pad9[0x14 - 0x9];
+    char pad0[0x8];
+    int m_power;                    // 0x08
+    char padc[0x10 - 0xc];
+    bool m_shown;                   // 0x10
+    char pad11[0x14 - 0x11];
 };
 
 // the three powers shown in the corner of the screen
@@ -186,8 +191,8 @@ public:
         }
     }
 
-    char pad0[0x20];
-    EPowerSlot m_slots[3];          // 0x20
+    char pad0[0x18];
+    EPowerSlot m_slots[3];          // 0x18
 };
 
 class EPsiBlast {
@@ -251,7 +256,7 @@ public:
 // control handler 8
 class ETKControlHandler : public EControlHandler {
 public:
-    char pad4[0x170 - 4];
+    char pad1c[0x170 - 0x1c];
     int m_previousHandler;          // 0x170
     char pad174[0x254 - 0x174];
     bool m_holding;                 // 0x254
@@ -265,7 +270,7 @@ class ELevitationControlHandler : public EControlHandler {
 public:
     void InhibitJump(float secs);
 
-    char pad4[0x260 - 4];
+    char pad1c[0x260 - 0x1c];
     float m_jumpInhibitUntil;       // 0x260, game time in seconds
 };
 
@@ -601,13 +606,26 @@ public:
     char pad7c[0x170 - 0x7c];
 };
 
+struct ETextureInfo {
+    char pad0[0x10];
+    int m_width;                    // 0x10
+    int m_height;                   // 0x14
+};
+
+struct ETextureTable {
+    ETextureInfo *Get(void *texture);   // 0x0067d730, provisional name
+};
+
+bool IsRenderTargetTexture(void *texture);  // 0x00686ec0, provisional name
+
 struct ERenderer {
     void GetViewport(unsigned int *width, unsigned int *height);
     void GetTextureSize(void *texture, int *width, int *height);
     bool FogSupported() { return m_fogSupported; }
     void *CreateTexture(int a, unsigned int width, unsigned int height, int levels, int format, int flags);
 
-    char pad0[0x2c4 - 0x0];
+    struct ETextureTable *m_textures;   // 0x00
+    char pad4[0x2c4 - 0x4];
 
     unsigned int m_viewportWidth;   // 0x2c4
 
@@ -651,6 +669,8 @@ public:
     Vector3 &GetScale() { return m_scale; }
 
     struct EBone *FindBone(const char *name);
+    Vector3 GetBonePosition(const char *name);          // 0x00438e00
+    Vector3 GetBonePosition(struct EBone *bone);        // 0x00438d80, provisional name
     void SetBaseTexture(void *texture, void *alt, bool flag);
     float GetTextureFrame(void *texture);
     float GetTextureFramerate(void *texture);
@@ -755,6 +775,8 @@ struct ETimer {
 
 double GetScriptTime();
 
+bool IsInAnyAction(class ELookTrigger *ent, int action, ...);   // 0x00441c10, provisional name: list ends with 0
+
 class ELookTrigger {
 public:
     EMatrix *GetLookMatrix() { return m_lookMatrix; }
@@ -834,32 +856,24 @@ class EScriptControlHandler : public EControlHandler {
 public:
     void SetScript(EScriptObject *so);
 
-    char pad4[0x230 - 4];
+    char pad1c[0x230 - 0x1c];
     EScriptObject *m_script;        // 0x230
 };
 
-class EActionItems {
+class EActionItems : public EControlHandler {
 public:
     void LockInputTransform(bool on);
     float GetCameraRelativeVector(const float *input, Vector3 *out, int a, int b);
     void PassItem(const char *name);
     void SetLadderEntity(EEntity *ent);
     bool OpenThoughtBubble(EEntity *item, int flags);
-    virtual void Vf00();
-    virtual void Vf04();
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void Vf14();
-    virtual void Vf18();
-    virtual int GetMode();          // 0x1c
     virtual void Vf20();
     virtual void Vf24();
     virtual void Vf28();
     virtual void Vf2c();
     virtual EEntity *GetItem();             // 0x30
 
-    char pad4[0x1d4 - 4];
+    char pad1c[0x1d4 - 0x1c];
     float m_blink1;                 // 0x1d4
     float m_blink2;                 // 0x1d8
     float m_blink3;                 // 0x1dc

@@ -833,7 +833,7 @@ address,size,origin,name,status,object
 0x00438be0,187,pointer,ETriggerA8::FindJoint,matching,game/mesh.cpp
 0x00438ca0,213,gap,,,
 0x00438d80,113,pointer,,,
-0x00438e00,41,pointer,,,
+0x00438e00,41,pointer,ETriggerA8::GetBonePosition,matching,game/meshentity.cpp
 0x00438e30,254,gap,,,
 0x00438f30,89,pointer,,,
 0x00438f90,335,pointer,,,
@@ -943,7 +943,7 @@ address,size,origin,name,status,object
 0x004418f0,522,pointer,,,
 0x00441b00,234,pointer,ELookTrigger::AdvanceStep,matching,action_table.obj
 0x00441bf0,32,pointer,ELookTrigger::IsCurrentAction,matching,action_table.obj
-0x00441c10,79,pointer,,,
+0x00441c10,79,pointer,IsInAnyAction,matching,game/action_table.cpp
 0x00441c60,61,pointer,,,
 0x00441ca0,402,pointer,,,
 0x00441e40,1126,pointer,,,
@@ -1317,7 +1317,7 @@ address,size,origin,name,status,object
 0x00466f10,376,pointer,,,
 0x00467090,278,pointer,,,
 0x004671b0,235,pointer,,,
-0x004672a0,126,pointer,,,
+0x004672a0,126,pointer,EPhysics::MoveToPosition,matching,game/physics.cpp
 0x00467320,40,gap,,,
 0x00467350,119,pointer,,,
 0x004673d0,37,gap,,,
@@ -2300,7 +2300,7 @@ address,size,origin,name,status,object
 0x004c2c00,543,pointer,,,
 0x004c2e20,277,pointer,,,
 0x004c2f40,370,pointer,,,
-0x004c30c0,113,pointer,,,
+0x004c30c0,113,pointer,EPlayer::CancelPsiBlast,matching,game/powers.cpp
 0x004c3140,1161,pointer,,,
 0x004c35d0,13,pointer,,,
 0x004c35e0,51,pointer,,,
@@ -2338,7 +2338,7 @@ address,size,origin,name,status,object
 0x004c5b20,128,pointer,,,
 0x004c5ba0,136,pointer,,,
 0x004c5c30,253,pointer,,,
-0x004c5d30,117,gap,,,
+0x004c5d30,117,gap,EPlayer::EnablePower,matching,game/powers.cpp
 0x004c5db0,589,gap,,,
 0x004c6000,142,gap,,,
 0x004c6090,245,pointer,,,
@@ -2530,7 +2530,7 @@ address,size,origin,name,status,object
 0x004e5d30,16,pointer,,,
 0x004e5d40,45,pointer,,,
 0x004e5d70,20,pointer,,,
-0x004e5d90,31,pointer,,,
+0x004e5d90,31,pointer,EControlHandler::GetPlayerControl,matching,game/powers.cpp
 0x004e5db0,199,pointer,,,
 0x004e5e80,54,pointer,,,
 0x004e5ec0,207,pointer,,,
@@ -2584,7 +2584,7 @@ address,size,origin,name,status,object
 0x004e99d0,199,pointer,,,
 0x004e9aa0,316,pointer,,,
 0x004e9be0,137,pointer,,,
-0x004e9c70,119,pointer,,,
+0x004e9c70,119,pointer,EActionItems::SetLadderEntity,matching,game/powers.cpp
 0x004e9cf0,145,pointer,,,
 0x004e9d90,231,pointer,,,
 0x004e9e80,426,pointer,,,
@@ -3541,7 +3541,7 @@ address,size,origin,name,status,object
 0x00559da0,61,gap,EText3DManager::FadeOnHUD,matching,game/dialog_lua.cpp
 0x00559de0,436,gap,,,
 0x00559fa0,81,gap,EText3DManager::Remove,matching,game/dialog_lua.cpp
-0x0055a000,103,gap,,,
+0x0055a000,103,gap,EText3DManager::AttachToBone,matching,game/dialog_lua.cpp
 0x0055a070,414,gap,,,
 0x0055a210,36,gap,EText3DManager::Find,matching,game/dialog_lua.cpp
 0x0055a240,247,gap,,,
@@ -6608,7 +6608,7 @@ address,size,origin,name,status,object
 0x00612ed0,472,gap,,,
 0x006130b0,1273,gap,,,
 0x006135b0,68,gap,,,
-0x00613600,119,gap,,,
+0x00613600,119,gap,ETrampolineEntity::OnEntered,matching,game/trampoline_lua.cpp
 0x00613680,79,pointer,,,
 0x006136d0,420,pointer,,,
 0x00613880,2293,pointer,,,
@@ -6744,7 +6744,7 @@ address,size,origin,name,status,object
 0x00621450,205,gap,,,
 0x00621520,85,gap,,,
 0x00621580,120,gap,,,
-0x00621600,118,pointer,,,
+0x00621600,118,pointer,EPowerHUD::SetButton,matching,game/powers.cpp
 0x00621680,425,pointer,,,
 0x00621830,86,pointer,,,
 0x00621890,13,pointer,,,
@@ -6849,8 +6849,8 @@ address,size,origin,name,status,object
 0x00627dd0,11,pointer,,,
 0x00627de0,45,pointer,,,
 0x00627e10,20,pointer,,,
-0x00627e30,137,gap,,,
-0x00627ec0,189,gap,,,
+0x00627e30,137,gap,EMenuPage::SetCheck,matching,game/menus.cpp
+0x00627ec0,189,gap,EMenuPage::Select,matching,game/menus.cpp
 0x00627f80,72,pointer,,,
 0x00627fd0,189,gap,,,
 0x00628090,112,pointer,,,
@@ -7034,7 +7034,7 @@ address,size,origin,name,status,object
 0x00641490,248,pointer,,,
 0x00641590,172,pointer,,,
 0x00641640,11,pointer,,,
-0x00641650,24,gap,,,
+0x00641650,24,gap,EGameMenuPage::ShowAll,matching,game/dialog_lua.cpp
 0x00641670,154,gap,,,
 0x00641710,2244,pointer,,,
 0x00641fe0,24,pointer,,,
@@ -7180,7 +7180,7 @@ address,size,origin,name,status,object
 0x00653600,701,pointer,,,
 0x006538c0,147,gap,,,
 0x00653960,661,pointer,,,
-0x00653c00,116,gap,,,
+0x00653c00,116,gap,EMenuManager::ShowQuickPickMenu,matching,game/dialog_lua.cpp
 0x00653c80,22,pointer,EPages_655ba0::ResetIdle,matching,game/small_objects.cpp
 0x00653ca0,252,pointer,,,
 0x00653da0,39,pointer,,,
@@ -7887,7 +7887,7 @@ address,size,origin,name,status,object
 0x006858e0,67,gap,,,
 0x00685930,61,gap,,,
 0x00685970,64,gap,,,
-0x006859b0,103,gap,,,
+0x006859b0,103,gap,ERenderer::GetTextureSize,matching,game/particles.cpp
 0x00685a20,435,gap,,,
 0x00685bf0,176,gap,,,
 0x00685cb0,169,pointer,,,

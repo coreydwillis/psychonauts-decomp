@@ -50,3 +50,17 @@ bool EPhysics::MoveTo(const Vector3 &pos, unsigned short mode, bool flags) // 0x
     ApplyMove(delta, true);
     return true;
 }
+
+// flag 4: the entity is placed at once instead of moving there
+void EPhysics::MoveToPosition(const Vector3 &pos, bool teleport) // 0x004672a0
+{
+    if (IsPhysFlagSet(4)) {
+        if (teleport)
+            ApplyMove(pos, true);
+    } else {
+        m_moveTarget = pos;
+        SetMode(0x20000, true);
+        if (teleport)
+            SetMode(0x40000, true);
+    }
+}

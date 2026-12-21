@@ -167,3 +167,16 @@ void EParticleEmitter::RestartTexAnim(int frame)
             anim->m_frame = frame - 1;
     }
 }
+
+// render targets report the viewport size
+void ERenderer::GetTextureSize(void *texture, int *width, int *height) // 0x006859b0
+{
+    if (IsRenderTargetTexture(texture)) {
+        *width = m_viewportWidth;
+        *height = m_viewportHeight;
+    } else {
+        ETextureInfo *info = m_textures->Get(texture);
+        *width = info->m_width;
+        *height = info->m_height;
+    }
+}

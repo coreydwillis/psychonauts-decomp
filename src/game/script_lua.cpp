@@ -69,7 +69,7 @@ LUA_FUNCTION(PassItemToPsack)
         return 0;
     const char *item = GetStringArg(L, 1, false);
     bool bFlag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    if (g_game->m_actionItems && g_game->m_actionItems->GetMode() == 2)
+    if (g_game->m_actionItems && g_game->m_actionItems->GetId() == 2)
         g_game->GetActionItems()->PassItem(item);
     if (1)
         g_game->GetPlayer()->AddItem(item, bFlag);
