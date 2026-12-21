@@ -400,6 +400,7 @@ struct ECamera {
     void SetAltitude(float altitude);
     void SetRadius(float radius);
     void SetRailPaths(void *a, void *b);
+    float ComputeRailLength();      // 0x00548e80, provisional name
     void SetFreePosition(bool on);
     void SetFloatingTarget(const Vector3 &pos);
     void SetFixedTarget(const Vector3 &pos, bool snap);
@@ -476,22 +477,24 @@ struct ECamera {
     float m_radius;                 // 0x968
     float m_altitude;               // 0x96c
     float m_targetHeight;           // 0x970
-    char pad974[0xa08 - 0x974];
-    unsigned char m_heightFlags;    // 0xa08
+    char pad974[0x990 - 0x974];
+    float m_targetHeightOffset;     // 0x990
+    char pad994[0xa08 - 0x994];
+    bool m_defaultTargetHeight : 1; // 0xa08
     char pada09[0xa38 - 0xa09];
     bool m_zLock : 1;               // 0xa38
-    char pada39[0xa48 - 0xa39];
+    char pada39[0xa3c - 0xa39];
+    void *m_railPathA;              // 0xa3c
+    void *m_railPathB;              // 0xa40
+    char pada44[0xa48 - 0xa44];
     float m_railRadius;             // 0xa48
     char pada4c[0xa50 - 0xa4c];
     float m_railAltitude;           // 0xa50
-    char pada54[0xab0 - 0xa54];
+    float m_railLength;             // 0xa54
+    char pada58[0xab0 - 0xa58];
 };
 
-class ECameraPathManager {
-public:
-    void *Find(unsigned int ref);
-    void Delete(void *path);
-};
+class ECameraPathManager;
 
 class ELightmaps {
 public:
@@ -512,7 +515,8 @@ public:
     Vector3 GetPosition(int a, int b);
     void Update();
 
-    char pad0[0x8];
+    unsigned int m_dataId;          // 0x00, id in ELightManager's pool
+    char pad4[0x8 - 0x4];
     int m_type;                     // 0x08
     unsigned int m_flags;           // 0x0c
     char pad10[0x14 - 0x10];
@@ -527,6 +531,7 @@ public:
     float m_fadeTime;               // 0x70
     char pad74[0x78 - 0x74];
     ELightShadow *m_shadow;         // 0x78
+    char pad7c[0x170 - 0x7c];
 };
 
 struct ERenderer {
@@ -940,25 +945,16 @@ extern int g_controlsPausedCount;
 
 inline bool ControlsPaused() { return g_controlsPausedCount > 0; }
 
-// Pool of elements that are found by an id (DFUtil/DataArray.inl). The id of
-// a free element is 0.
-template <class T>
-class EDataArray {
-public:
-    unsigned int ElementNew();
-    T *ElementGet(unsigned int id);
-    T *ElementTryToGet(unsigned int id);
-    void ElementDeleteByID(unsigned int id);
-    bool ElementIsUsed(const T *element) { return element->m_dataId != 0; }
+// a camera path, partial view
+struct ECameraPath {
+    unsigned int m_dataId;          // 0x00
+    char pad4[0x28 - 4];
+};
 
-    char pad0[0xc];
-    int m_capacity;                 // 0x0c
-    int m_count;                    // 0x10
-    int m_lastIndex;                // 0x14
-    T *m_data;                      // 0x18
-    char pad1c[0x20 - 0x1c];
-    int m_firstFree;                // 0x20
-    int m_nextKey;                  // 0x24
+class ECameraPathManager : public EDataArray<ECameraPath> {
+public:
+    void *Find(unsigned int ref);
+    void Delete(void *path);
 };
 
 // A spline an entity can move along. Paths are shared and counted by EPathManager.

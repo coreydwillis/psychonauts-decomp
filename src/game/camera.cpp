@@ -79,3 +79,25 @@ Vector3 ECamera::GetTargetPosition() // 0x004cfb20
     Vector3 position = m_position;
     return position + view * kTargetDistance;
 }
+
+static const float kDefaultTargetHeight = 190.0f;
+
+float ECamera::GetTargetHeight() // 0x004cdfc0
+{
+    if (m_defaultTargetHeight)
+        return kDefaultTargetHeight;
+    return m_targetHeight;
+}
+
+void ECamera::SetTargetHeight(float height) // 0x004cdf80
+{
+    m_targetHeightOffset = GetTargetHeight() - height + m_targetHeightOffset;
+    m_targetHeight = height;
+}
+
+void ECamera::SetRailPaths(void *a, void *b) // 0x00548e40
+{
+    m_railPathA = a;
+    m_railPathB = b;
+    m_railLength = ComputeRailLength();
+}
