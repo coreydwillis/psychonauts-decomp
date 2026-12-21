@@ -37,7 +37,7 @@ The game is split into two very different parts:
 - **The engine** (`Psychonauts.exe`): 32-bit x86 C++. Rendering, physics, audio, loading, and the Lua runtime. **In progress:** the Lua 4.0 runtime matches completely, the script-function glue is done, the script functions themselves are in progress, and native file, streaming, resource, mesh, and skeleton code is actively being matched.
 
 > [!NOTE]
-> This repository contains reconstruction source code, documentation, and tooling — **no original game binaries or assets**. You need your own copy of *Psychonauts* (purchase it from [GOG](https://www.gog.com/en/game/psychonauts) or [Steam](https://store.steampowered.com/app/3830/Psychonauts/) to support [Double Fine Productions](https://www.doublefine.com/), the original developer) and a separately acquired original compiler for native matching. The engine is currently an object-level reconstruction and is **not yet linked or playable**.
+> This repository contains reconstruction source code, documentation, and tooling, with **no original game binaries or assets**. You need your own copy of *Psychonauts* (purchase it from [GOG](https://www.gog.com/en/game/psychonauts) or [Steam](https://store.steampowered.com/app/3830/Psychonauts/) to support [Double Fine Productions](https://www.doublefine.com/), the original developer) and a separately acquired original compiler for native matching. The engine is currently an object-level reconstruction and is **not yet linked or playable**.
 
 ## Progress
 
@@ -130,7 +130,7 @@ python3 tools/psyinstall.py restore "/path/to/Psychonauts" backup
 
 `psypack.py` only recompiles the files you changed. `psyinstall.py` saves the originals to `backup/` before overwriting anything.
 
-Tested so far: text changes in localization tables show up in-game, and a rebuilt `common.ppf` with a shorter script pack loads fine. A change to Raz's gravity in `Dart.lua` showed no effect in the main menu — there are three copies of `Dart` in the game files and it is not clear yet which one is used when.
+Tested so far: text changes in localization tables show up in-game, and a rebuilt `common.ppf` with a shorter script pack loads fine. A change to Raz's gravity in `Dart.lua` showed no effect in the main menu. There are three copies of `Dart` in the game files and it is not clear yet which one is used when.
 
 The `.lua` files are Latin-1 like the originals, so save them as "ANSI" or "Western (Windows 1252)" if you edit on Windows.
 
@@ -262,19 +262,19 @@ Additional compiler behaviors affecting C++ matching:
 
 ## Documentation
 
-- **[Documentation Home](docs/README.md)** — index of all fork checkpoints, native reconstruction logs, and format research.
-- **[Fork Development Handoff](docs/fork-development.md)** — current combined upstream + fork verification status and next targets.
-- **[Native Reconstruction](docs/native-reconstruction.md)** — strict build, read-only comparison, differential test methodology, and limitations.
-- **[Engine Backlog](docs/engine-backlog.md)** — baseline audit and prioritized matching targets.
-- **[Original-Format Reference Tools](docs/reference-formats.md)** — mesh, rig, animation, and collision format research and synthetic tests.
-- **[Asset Survey](docs/asset-survey.md)** & **[Model Export Correctness](docs/model-export-correctness.md)** — portable GLB tooling coverage and export verification notes.
+- **[Documentation Home](docs/README.md):** index of all fork checkpoints, native reconstruction logs, and format research.
+- **[Fork Development Handoff](docs/fork-development.md):** current combined upstream + fork verification status and next targets.
+- **[Native Reconstruction](docs/native-reconstruction.md):** strict build, read-only comparison, differential test methodology, and limitations.
+- **[Engine Backlog](docs/engine-backlog.md):** baseline audit and prioritized matching targets.
+- **[Original-Format Reference Tools](docs/reference-formats.md):** mesh, rig, animation, and collision format research and synthetic tests.
+- **[Asset Survey](docs/asset-survey.md)** & **[Model Export Correctness](docs/model-export-correctness.md):** portable GLB tooling coverage and export verification notes.
 
 ## Related Projects
 
-- **[psycoopdx](https://github.com/coreydwillis/psycoopdx)** — online cooperative and multiplayer mod for *Psychonauts* (2005, PC).
-- **[Psychonauts Launcher](https://github.com/coreydwillis/psychonauts-launcher)** — pre-launch graphics, display, and compatibility configurator for *Psychonauts*.
-- **[Psychonauts Lua API Documentation](https://psycholuaapi.readthedocs.io/)** — reference for the functions the engine exposes to Lua.
-- **Double Fine Explorer** by Quick and Easy Software — inspector for `.pkg` and `.ppf` containers.
+- **[psycoopdx](https://github.com/coreydwillis/psycoopdx):** online cooperative and multiplayer mod for *Psychonauts* (2005, PC).
+- **[Psychonauts Launcher](https://github.com/coreydwillis/psychonauts-launcher):** pre-launch graphics, display, and compatibility configurator for *Psychonauts*.
+- **[Psychonauts Lua API Documentation](https://psycholuaapi.readthedocs.io/):** reference for the functions the engine exposes to Lua.
+- **Double Fine Explorer** by Quick and Easy Software: inspector for `.pkg` and `.ppf` containers.
 
 ## Contributing
 
@@ -286,10 +286,10 @@ Game archives, extracted assets, compiler files, private reports, and unfinished
 
 Maintained by [Corey Willis](https://github.com/coreydwillis) as a fork of [jrwheels/psychonauts-decomp](https://github.com/jrwheels/psychonauts-decomp), built upon the work of:
 
-- **[DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp)** — original upstream decompilation, Lua script reconstruction, compiler tooling, and engine foundation.
-- **[jrwheels](https://github.com/jrwheels)** — native file, streaming, resource, mesh, animation, and skeleton reconstruction milestones and differential verification infrastructure.
-- **[Double Fine Productions](https://www.doublefine.com/)** — creators of *Psychonauts*.
-- **TeCGraf, PUC-Rio** — authors of Lua 4.0.
+- **[DrDecki/psychonauts-decomp](https://github.com/DrDecki/psychonauts-decomp):** original upstream decompilation, Lua script reconstruction, compiler tooling, and engine foundation.
+- **[jrwheels](https://github.com/jrwheels):** native file, streaming, resource, mesh, animation, and skeleton reconstruction milestones and differential verification infrastructure.
+- **[Double Fine Productions](https://www.doublefine.com/):** creators of *Psychonauts*.
+- **TeCGraf, PUC-Rio:** authors of Lua 4.0.
 
 ## License
 
