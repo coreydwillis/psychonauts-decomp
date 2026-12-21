@@ -43,6 +43,7 @@ class Function:
         self.offset = offset
         self.size = size
         self.static = static
+        self._relocs = None
 
     @property
     def code(self):
@@ -50,10 +51,14 @@ class Function:
 
     def relocs(self):
         """(offset inside function, size, symbol name, type)"""
+        # the matcher asks once per candidate address, so parse only once
+        if self._relocs is not None:
+            return self._relocs
         out = []
         for va, sym, typ, name in self.section.relocs:
             if self.offset <= va < self.offset + self.size:
                 out.append((va - self.offset, REL_SIZES.get(typ, 4), name, typ))
+        self._relocs = out
         return out
 
 

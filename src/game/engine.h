@@ -1570,7 +1570,8 @@ public:
     ELevelManager *m_levels;            // 0x1cc
     char pad1d0[0x1dc - 0x1d0];
     EFreezeManager *m_freeze;           // 0x1dc
-    char pad1e0[0x209 - 0x1e0];
+    class ELanguageLayout *m_languageLayout; // 0x1e0
+    char pad1e4[0x209 - 0x1e4];
     bool m_skipSounds;                  // 0x209
     char pad20a[0x8140 - 0x20a];
     void *m_deeLiteTexture;             // 0x8140
@@ -1602,7 +1603,11 @@ public:
     char pad829c[0x82b0 - 0x829c];
     bool m_skipDialog;                  // 0x82b0
     char pad82b1[0x8398 - 0x82b1];
-    char m_levelFilter[0x80];           // 0x8398
+    char m_levelFilter[0x18];           // 0x8398, at most this long: 0x83b0 is used on its own
+    void *m_83b0;                       // 0x83b0
+    void *m_83b4;                       // 0x83b4
+    void *m_83b8;                       // 0x83b8
+    char pad83bc[0x8418 - 0x83bc];
     char pad8418[0x8420 - 0x8418];
     void *m_clawCloseSound;             // 0x8420
     void *m_clawOpenSound;              // 0x8424
