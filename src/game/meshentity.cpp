@@ -39,3 +39,8 @@ void ETriggerA8::SetBaseTexture(void *texture, void *alt, bool flag) // 0x0043af
         part->SetBaseTexture(texture, alt, flag);
     }
 }
+
+Vector3 ETriggerA8::GetBonePosition(const char *name) // 0x00438e00
+{
+    return GetBonePosition(FindBone(name));
+}

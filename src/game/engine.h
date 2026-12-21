@@ -761,6 +761,7 @@ public:
     void SetModeOff(int mode);      // 0x0046b8d0, provisional name
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
+    bool IsPhysFlagSet(unsigned int flag) { return !!(flag & m_physFlags); }
     Vector3 &GetVelocity() { return m_velocity; }
     Vector3 &GetAnimVelocity() { return m_animVelocity; }
     Vector3 GetTotalVelocity() { return m_velocity + m_animVelocity; }
@@ -822,7 +823,7 @@ public:
     Vector3 m_surfaceNormal;        // 0x118
     Vector3 m_smoothSurfaceNormal;  // 0x124
     float m_surfaceDistance;        // 0x130
-    char pad134[0x140 - 0x134];
+    Vector3 m_moveTarget;           // 0x134, where MoveToPosition sends the entity
     ECollideSphere m_spheres[3];    // 0x140
     int m_numSpheres;               // 0x170
 
@@ -1094,6 +1095,7 @@ public:
 class EPlayerControl {
 public:
     EBubble *GetBubble() { return m_bubble; }
+    class ETriggerA8 *GetMesh() { return m_mesh; }
     EScriptObject *GetScriptObject() { return m_scriptObject; }
     EPhysics *GetPhysics() { return m_player; }
     EBackpack *GetBackpack() { return m_backpack; }
@@ -1112,7 +1114,9 @@ public:
     EPhysics *m_player;        // 0x10
     char pad14[0x80 - 0x14];
     EEntity *m_lockTarget;              // 0x80
-    char pad84[0x118 - 0x84];
+    char pad84[0xa8 - 0x84];
+    class ETriggerA8 *m_mesh;       // 0xa8
+    char padac[0x118 - 0xac];
     EBubble *m_bubble;              // 0x118
     float m_lookBoxDepth;               // 0x11c
     float m_movementScale;          // 0x120
@@ -1140,6 +1144,11 @@ public:
     virtual void Deactivate();          // 0x14
     virtual void Vf18();
     virtual int GetId();            // 0x1c
+
+    class EPlayerControl *GetPlayerControl();  // 0x004e5d90
+
+    char pad4[0x18 - 0x4];
+    class GameApp *m_game;          // 0x18
 };
 
 class EFreezeManager {
@@ -1391,13 +1400,41 @@ struct EMapDisplay {
     void Show(bool on);                 // 0x00533510, provisional name
 };
 
+struct EMenuItem {
+    void Select();                      // 0x00629690, provisional name
+
+    char pad0[0x18];
+    bool m_checked;                     // 0x18
+    char pad19[0x24 - 0x19];
+    const char *m_name;                 // 0x24
+};
+
+struct EMenuList {
+    EMenuItem *GetItem(int index);      // 0x00628ec0, provisional name
+
+    char pad0[0x14];
+    unsigned int m_category : 5;
+    unsigned int m_count : 27;          // 0x14
+};
+
+struct EMenuListSet {
+    EMenuList *GetList(const char *name);   // 0x00627fd0, provisional name
+};
+
+extern const char *g_menuListNames[5];  // 0x00780fdc, provisional name
+
 class EMenuPage {
 public:
     const char *GetName();              // 0x00655f80
     void Reset();
     void Append(const char *name, const char *arg3, const char *arg2);
     void SetCheck(const char *name, bool check);
-    void Select(const char *name);
+    bool Select(const char *name);
+
+    char pad0[0x130];
+    EMenuListSet *m_lists;              // 0x130
+    char pad134[0x13c - 0x134];
+    EMenuList *m_list;                  // 0x13c
 };
 class EMenuManager {
 public:
@@ -1407,16 +1444,18 @@ public:
     void ShowMap();
     EMenuPage *GetPage(const char *name);
     void ToggleInGameMenu();
-    void ShowQuickPickMenu(int flags);
+    void ShowQuickPickMenu(bool all);
     void HideQuickPickMenu();
     void ExitJournal();
 
-    char pad0[0x1a0];
+    int m_state;                        // 0x00, 2 while the quick pick menu is up
+    char pad4[0x1a0 - 0x4];
     struct EListNode *m_pages;          // 0x1a0
-    char pad1a4[0x1cc - 0x1a4];
+    char pad1a4[0x1c8 - 0x1a4];
+    struct EGameMenuPage *m_quickPickPage;  // 0x1c8
     struct EMainMenuPage *m_mainPage;   // 0x1cc
     struct EScavengerSheet *m_scavenger;    // 0x1d0
-    char pad1d4[0x1d5 - 0x1d4];
+    bool m_quickPickAll;                // 0x1d4, provisional
     bool m_mapVisible;                  // 0x1d5
     char pad1d6[0x1d8 - 0x1d6];
     class ETriggerA8 *m_map;            // 0x1d8
@@ -1760,6 +1799,7 @@ public:
     void SetChannelCamera(struct ECamera *cam, int channel);
     void ResetMainCamera();         // 0x00503870, provisional name
     void RefreshCameraState();          // 0x00503870, provisional name
+    void PauseForMenu();                // 0x00503e10, provisional name
     void DumpEntityInfo();
     const char *GetLocalizedText(const char *id);
     EHUD *GetHUD() { return &m_hud; }
