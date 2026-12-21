@@ -928,6 +928,8 @@ public:
     void SetAlpha(float alpha, float ms);
     void SetAmbientLight(const Vector3 &color);
     void SetSolidColor(const Color &color);
+    void SetRenderValue6c(int value);   // 0x00445260, provisional name
+    void SetRenderValue70(int value);   // 0x004452d0, provisional name
     void SetGlow(float scale, float ms);
     void MakeGlowUnique();          // provisional name
     void MakeRenderPropsUnique();   // provisional name
@@ -968,7 +970,9 @@ struct ERenderProps {
     float m_distortionScale;        // 0x50
     Vector3 m_distortionColor;      // 0x54
     Vector3 m_lightRigScale;        // 0x60
-    char pad6c[0xc0 - 0x6c];
+    int m_6c;                       // 0x6c
+    int m_70;                       // 0x70
+    char pad74[0xc0 - 0x74];
     bool m_dirty : 1;               // 0xc0
 };
 
