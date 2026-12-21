@@ -58,3 +58,8 @@ void EPsiBlastManager::SetTexture(int index, void *texture)
 {
     EPsiBlast *blast = GetBlast(index);
 }
+
+void ELevitationControlHandler::InhibitJump(float secs) // 0x004b7c60
+{
+    m_jumpInhibitUntil = Max(m_jumpInhibitUntil, (float)g_game->GetTime() + secs);
+}

@@ -496,7 +496,7 @@ address,size,origin,name,status,object
 0x004205e0,131,pointer,,,
 0x00420670,72,pointer,,,
 0x004206c0,153,pointer,,,
-0x00420760,82,pointer,,,
+0x00420760,82,pointer,EClassInfo::EClassInfo,matching,game/classinfo.cpp
 0x004207c0,139,pointer,,,
 0x00420850,147,pointer,,,
 0x00420920,54,pointer,EClassInfo::IsDerivedFrom,matching,game/particles.cpp
@@ -923,7 +923,7 @@ address,size,origin,name,status,object
 0x0043db70,1049,pointer,,,
 0x0043df90,498,pointer,,,
 0x0043e190,703,pointer,,,
-0x0043e450,84,pointer,,,
+0x0043e450,84,pointer,EMeshEntity::UpdateCollisionMesh,matching,game/meshentity.cpp
 0x0043e4b0,5697,pointer,,,
 0x0043fb00,1360,gap,,,
 0x00440050,2580,pointer,,,
@@ -935,8 +935,8 @@ address,size,origin,name,status,object
 0x00440c00,108,pointer,ELookTrigger::SetNewAction,matching,action_table.obj
 0x00440c70,734,pointer,ELookTrigger::SwitchAction,matching,action_table.obj
 0x00440f50,51,pointer,ELookTrigger::ResetIdleAnimationTimer,matching,game/action_table.cpp
-0x00440f90,104,gap,,,
-0x00441000,116,gap,,,
+0x00440f90,104,gap,ELookTrigger::IsSkelAnimDone,matching,game/lookanim.cpp
+0x00441000,116,gap,ELookTrigger::GetLastSkelAnimLenSecs,matching,game/lookanim.cpp
 0x00441080,247,pointer,,,
 0x00441190,172,pointer,,,
 0x00441240,1664,pointer,,,
@@ -2104,13 +2104,13 @@ address,size,origin,name,status,object
 0x004a7400,44,gap,,,
 0x004a7430,1999,pointer,,,
 0x004a7c00,109,pointer,,,
-0x004a7c70,85,pointer,,,
+0x004a7c70,85,pointer,EParticleEmitter::SetMaxStartOffset,matching,game/particles.cpp
 0x004a7cd0,572,pointer,,,
 0x004a7f10,319,pointer,,,
 0x004a8050,96,gap,,,
 0x004a80b0,103,gap,,,
 0x004a8120,234,pointer,,,
-0x004a8210,91,pointer,,,
+0x004a8210,91,pointer,EParticleEmitter::SetParticleSize,matching,game/particles.cpp
 0x004a8270,226,pointer,,,
 0x004a8360,168,pointer,,,
 0x004a8410,48,pointer,,,
@@ -2166,7 +2166,7 @@ address,size,origin,name,status,object
 0x004b3f40,152,gap,,,
 0x004b3fe0,54,gap,,,
 0x004b4020,324,gap,,,
-0x004b4170,93,gap,,,
+0x004b4170,93,gap,EParticleEmitter::SetScale,matching,game/particles.cpp
 0x004b41d0,41,gap,EParticleEmitter::GetScale,matching,game/particles.cpp
 0x004b4200,180,gap,,,
 0x004b42c0,732,pointer,,,
@@ -2239,7 +2239,7 @@ address,size,origin,name,status,object
 0x004b7780,28,pointer,,,
 0x004b77a0,59,pointer,,,
 0x004b77e0,1140,pointer,,,
-0x004b7c60,97,gap,,,
+0x004b7c60,97,gap,ELevitationControlHandler::InhibitJump,matching,game/powers.cpp
 0x004b7cd0,893,pointer,,,
 0x004b8050,97,pointer,,,
 0x004b80c0,2928,pointer,,,
@@ -2374,8 +2374,8 @@ address,size,origin,name,status,object
 0x004cdf40,59,pointer,,,
 0x004cdf80,54,pointer,,,
 0x004cdfc0,47,pointer,,,
-0x004cdff0,106,gap,,,
-0x004ce060,118,gap,,,
+0x004cdff0,106,gap,ECamera::StartShake,matching,game/camera.cpp
+0x004ce060,118,gap,ECamera::StartShakePeriodic,matching,game/camera.cpp
 0x004ce0e0,564,gap,,,
 0x004ce320,174,gap,,,
 0x004ce3d0,188,pointer,,,
@@ -2390,7 +2390,7 @@ address,size,origin,name,status,object
 0x004cf8f0,62,gap,ECamera::SetFloatingTarget,matching,game/camera.cpp
 0x004cf930,86,pointer,,,
 0x004cf990,393,pointer,,,
-0x004cfb20,127,gap,,,
+0x004cfb20,127,gap,ECamera::GetTargetPosition,matching,game/camera.cpp
 0x004cfba0,155,pointer,,,
 0x004cfc40,466,pointer,,,
 0x004cfe20,337,pointer,,,
@@ -3526,8 +3526,8 @@ address,size,origin,name,status,object
 0x00558b80,1274,pointer,,,
 0x00559080,85,gap,,,
 0x005590e0,186,gap,,,
-0x005591a0,90,gap,,,
-0x00559200,103,gap,,,
+0x005591a0,90,gap,EOverlay::FadeSprite,matching,game/overlay.cpp
+0x00559200,103,gap,EOverlay::SetSpriteColor,matching,game/overlay.cpp
 0x00559270,277,gap,,,
 0x00559390,34,pointer,,,
 0x005593c0,11,gap,,,
@@ -5912,7 +5912,7 @@ address,size,origin,name,status,object
 0x005cb740,629,pointer,,,
 0x005cb9c0,122,pointer,,,
 0x005cba40,54,pointer,,,
-0x005cba80,89,pointer,,,
+0x005cba80,89,pointer,EScriptObject::GetId,matching,game/script_state.cpp
 0x005cbae0,138,gap,,,
 0x005cbb70,282,code,,,
 0x005cbc90,146,gap,,,
@@ -6119,12 +6119,12 @@ address,size,origin,name,status,object
 0x005dc090,392,pointer,,,
 0x005dc220,270,pointer,,,
 0x005dc330,3084,pointer,,,
-0x005dcf40,91,gap,,,
+0x005dcf40,91,gap,ESaylineManager::GetSpeaker,matching,game/sayline.cpp
 0x005dcfa0,34,gap,,,
 0x005dcfd0,2141,gap,,,
 0x005dd830,258,gap,,,
 0x005dd940,72,gap,,,
-0x005dd990,95,gap,,,
+0x005dd990,95,gap,ESaylineManager::IsDone,matching,game/sayline.cpp
 0x005dd9f0,1343,gap,,,
 0x005ddf30,123,gap,,,
 0x005ddfb0,8567,pointer,,,
@@ -6701,7 +6701,7 @@ address,size,origin,name,status,object
 0x00619710,3248,pointer,,,
 0x0061a3c0,912,gap,,,
 0x0061a750,278,gap,,,
-0x0061a870,86,gap,,,
+0x0061a870,86,gap,EHUDCounter::Rankup,matching,game/dialog_lua.cpp
 0x0061a8d0,264,pointer,,,
 0x0061a9e0,139,pointer,,,
 0x0061aa70,176,pointer,,,
@@ -7536,7 +7536,7 @@ address,size,origin,name,status,object
 0x00671e90,98,gap,,,
 0x00671f00,670,pointer,,,
 0x006721a0,312,pointer,,,
-0x006722e0,105,pointer,,,
+0x006722e0,105,pointer,ECheer::Set,matching,game/dialog_lua.cpp
 0x00672350,4131,pointer,,,
 0x00673380,20,pointer,ECheer::Remove,matching,game/dialog_lua.cpp
 0x006733a0,119,pointer,,,

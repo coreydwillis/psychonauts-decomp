@@ -248,6 +248,9 @@ public:
 class ELevitationControlHandler : public EControlHandler {
 public:
     void InhibitJump(float secs);
+
+    char pad4[0x260 - 4];
+    float m_jumpInhibitUntil;       // 0x260, game time in seconds
 };
 
 struct EModelBounds {
@@ -286,13 +289,32 @@ struct ESkelBone {
     unsigned char m_index;          // 0xac
 };
 
+// a skeletal animation playing on a joint, partial view
+struct ESkelAnimInstance {
+    char pad0[8];
+    float m_frame;                  // 0x08
+    char padc[0x40 - 0xc];
+    int m_numFrames;                // 0x40, at 30 frames per second
+};
+
+struct ESkelAnimQueue {
+    char pad0[8];
+    ESkelAnimInstance *m_last;      // 0x08, the animation started last
+};
+
 struct EJoint {
     void Update();
+    bool HasNoSkelAnim() { return m_skelAnimCount == 0; }
+    ESkelAnimQueue *GetSkelAnims() { return m_skelAnims; }
 
     char pad0[8];
     ESkelBone *m_bone;              // 0x08
     char padc[0x14 - 0xc];
     Vector3 m_scale;                // 0x14
+    char pad20[0x24 - 0x20];
+    int m_skelAnimCount;            // 0x24
+    char pad28[0x38 - 0x28];
+    ESkelAnimQueue *m_skelAnims;    // 0x38
 };
 
 inline const char *GetBoneName(ESkelBone *bone) { return bone->GetInfo()->GetName(); }
@@ -408,7 +430,19 @@ struct ECamera {
     EMatrix m_matrix;               // 0x50
     char pad90[0x190 - 0x90];
     EMatrix m_view;                 // 0x190
-    char pad1d0[0x458 - 0x1d0];
+    char pad1d0[0x3d4 - 0x1d0];
+    float m_shakeTime;              // 0x3d4, milliseconds
+    float m_shakePeriod;            // 0x3d8, milliseconds
+    float m_shakePhase;             // 0x3dc, milliseconds
+    float m_shakeElapsed;           // 0x3e0
+    Vector3 m_shakeAmount;          // 0x3e4
+    float m_periodicShakeTime;      // 0x3f0, milliseconds
+    float m_periodicShakeA;         // 0x3f4, milliseconds
+    float m_periodicShakeB;         // 0x3f8, milliseconds
+    float m_periodicShakeElapsed;   // 0x3fc
+    Vector3 m_periodicShakeAmount;  // 0x400
+    float m_periodicShakePeriod;    // 0x40c
+    char pad410[0x458 - 0x410];
     float m_idealBlend;             // 0x458
     char pad45c[0x47c - 0x45c];
     EEntity *m_primaryTarget;       // 0x47c
@@ -674,7 +708,8 @@ public:
     EMatrix *m_lookMatrix;          // 0x6c
     EQuat m_lookRot;                // 0x70
     struct ELookAtInfo *m_lookAt;   // 0x80
-    char pad84[0xac - 0x84];
+    char pad84[0xa8 - 0x84];
+    ETriggerA8 *m_mesh;             // 0xa8
     struct EActionTable *m_actionTable; // 0xac, see action_table.cpp
     int m_currentAction;            // 0xb0
     int m_previousAction;           // 0xb4
@@ -831,8 +866,17 @@ public:
     ETriggerA8 *m_mesh;             // 0xa8
     char padac[0xd8 - 0xac];
     float m_animMovementScale;      // 0xd8
-    char paddc[0x10c - 0xdc];
+    char paddc[0xfc - 0xdc];
+    struct ECollisionMesh *m_collisionMesh;     // 0xfc
+    struct ECollisionMesh *m_collisionMesh2;    // 0x100
+    char pad104[0x10c - 0x104];
     bool m_meshBackwards : 1;       // 0x10c
+};
+
+// collision geometry of a mesh entity, partial view
+struct ECollisionMesh {
+    char pad0[0x60];
+    int m_cachedFrame;              // 0x60, -1 forces a rebuild
 };
 
 struct EPhysicsAnims {
