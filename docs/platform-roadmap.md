@@ -5,7 +5,7 @@ the builds this project produces:
 
 | Build | Platforms | Status in this repo |
 | --- | --- | --- |
-| Steam | Windows, macOS, Linux | Windows executable is the matching reference; macOS and Linux to inventory (#41) |
+| Steam | Windows, macOS, Linux | Windows executable is the matching reference; macOS and Linux to inventory (#41, [store and OS matrix](binary-versions.md)) |
 | GOG | Windows, macOS, Linux | Windows executable is byte-identical to Steam's; macOS and Linux to inventory (#41) |
 | Static recompilation of the Windows executable | Windows, Linux, macOS (arm64) | Feasibility not yet evaluated (#43) |
 | Linked decomp engine | Windows, Linux, macOS (arm64) | Needs #16, then #17 and #26 |
@@ -23,6 +23,9 @@ to keep playing at all. #42 compares two routes:
    portable renderer (#26). This is the long-term goal and reuses everything the recomp
    needs to replace.
 
+This page does not choose between them. #42 records the choice and its milestones in #1
+once #43 shows whether a recomp is practical.
+
 Both routes run on a platform without Windows, so the imports listed in
 [import thunks and static runtime code](runtime-imports.md) need a substitute on macOS and
 Linux. The multimedia and store ones need real replacements: Direct3D 9 and D3DX9,
@@ -34,9 +37,10 @@ The DirectInput data formats the game uses are the stock mouse, keyboard and joy
 
 ## Version differences that matter
 
-- **Addresses.** Hook points differ per build. #44 keeps one table of them (starting with
-  `g_game` at `0x0078bc20`, the main frame function at `0x004fbda0`, level loading, the input
-  recorder and Raz's physics) with the address in each build.
+- **Addresses.** Hook points differ per build. #44 keeps one table of them in
+  [multiplayer hooks](multiplayer-hooks.md) (starting with `g_game` at `0x0078bc20`, the main
+  frame function at `0x004fbda0`, level loading, the input recorder and Raz's physics), with
+  the address in each build.
 - **Symbols.** The Linux and macOS ports may carry symbol names the Windows build lacks;
   #4 uses them to name Windows functions, and they speed up every route above.
 - **Store integration.** The Windows executable imports the Steam API by name. A GOG build
