@@ -1396,12 +1396,12 @@ address,size,origin,name,status,object
 0x0046e640,1085,pointer,,,
 0x0046ea80,159,pointer,,,
 0x0046eb20,1534,pointer,,,
-0x0046f120,135,pointer,,,
+0x0046f120,135,pointer,EPhysics::SetMatrix,matching,game/physics.cpp
 0x0046f1b0,287,pointer,,,
 0x0046f2d0,301,pointer,,,
 0x0046f400,286,pointer,,,
-0x0046f520,149,pointer,,,
-0x0046f5c0,133,pointer,,,
+0x0046f520,149,pointer,EPhysics::SetPosition,matching,game/physics.cpp
+0x0046f5c0,133,pointer,EPhysics::SetLocalRotation,matching,game/physics.cpp
 0x0046f650,91,pointer,,,
 0x0046f6b0,418,pointer,,,
 0x0046f860,207,pointer,,,
@@ -4287,7 +4287,7 @@ address,size,origin,name,status,object
 0x00582b10,94,gap,FindPathToEntity,matching,game/navigation_lua.cpp
 0x00582b70,1610,gap,FindPathToEntity_impl,,
 0x005831c0,1669,gap,,,
-0x00583850,148,gap,,,
+0x00583850,148,gap,EPhysics::SetNavGroup,matching,game/physics.cpp
 0x005838f0,94,gap,FindPathToPosition,matching,game/navigation_lua.cpp
 0x00583950,1794,gap,FindPathToPosition_impl,,
 0x00584060,94,gap,IsPositionOnPath,matching,game/navigation_lua.cpp
@@ -5885,7 +5885,7 @@ address,size,origin,name,status,object
 0x005cabe0,280,gap,,,
 0x005cad00,160,pointer,,,
 0x005cada0,162,pointer,,,
-0x005cae50,162,pointer,,,
+0x005cae50,162,pointer,EScriptObject::GetName,matching,game/script_manager.cpp
 0x005caf00,19,pointer,,,
 0x005caf20,13,pointer,,,
 0x005caf30,84,pointer,,,
@@ -5967,7 +5967,7 @@ address,size,origin,name,status,object
 0x005cf8c0,115,gap,,,
 0x005cf940,229,gap,,,
 0x005cfa30,79,pointer,,,
-0x005cfa80,147,pointer,,,
+0x005cfa80,147,pointer,EScriptManager::KillScript,matching,game/script_manager.cpp
 0x005cfb20,412,pointer,,,
 0x005cfcc0,350,pointer,,,
 0x005cfe20,178,gap,,,

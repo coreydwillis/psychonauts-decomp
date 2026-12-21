@@ -1,6 +1,22 @@
 // EScriptManager value setters; names follow script callers and stay provisional.
 #include "engine.h"
 
+// Scheduled-timer queue owned by the script manager; 0x005d44e0 removes the
+// entry at an index. Names provisional.
+struct ETimerQueue {
+    void RemoveAt(int index);
+};
+
+// Allocation view of ETimer: destroyed with 0x005ca980 and freed aligned.
+struct ScriptTimer {
+    ~ScriptTimer();
+#ifdef _MSC_VER
+    void operator delete(void *block) { _aligned_free(block); }
+#else
+    void operator delete(void *block) { free(block); }
+#endif
+};
+
 // Each setter resolves the dotted path inside the object's script table
 // (PushPath leaves the table and key on the stack), stores the value and
 // restores the Lua stack. They return whether the path resolved.
@@ -163,4 +179,53 @@ bool EScriptManager::GetString(EScriptObject *so, const char *path, const char *
     }
     lua_settop(m_L, top);
     return result;
+}
+
+// 0x005cfa80. A dead object only has its name looked up (the report that used
+// it is compiled out); otherwise its gLSO entry is cleared and it is marked dead.
+void EScriptManager::KillScript(EScriptObject *so)
+{
+    if (so->m_dead) {
+        so->GetName();
+    } else {
+        lua_getglobal(m_L, "gLSO");
+        lua_pushstring(m_L, so->GetName());
+        lua_pushnil(m_L);
+        lua_rawset(m_L, -3);
+        lua_settop(m_L, -2);
+        so->m_dead = true;
+    }
+}
+
+// 0x005ce670. Removes and frees one matching timer.
+bool EScriptManager::KillTimer(EScriptObject *so, unsigned short id, const char *name)
+{
+    bool result = true;
+    do {
+        int index;
+        ScriptTimer *timer = (ScriptTimer *)FindTimer(so, id, name, &index);
+        if (!timer) {
+            result = false;
+            break;
+        }
+        m_timerQueue->RemoveAt(index);
+        delete timer;
+    } while (0);
+    return result;
+}
+
+// 0x005cae50. Reads the script table's Name field. lua_isstring also accepts
+// numbers, which lua_tostring converts in place; any other type gives null.
+const char *EScriptObject::GetName()
+{
+    lua_State *L = GetScriptManager()->GetState();
+    int top = lua_gettop(L);
+    const char *name = 0;
+    lua_getref(L, m_ref);
+    lua_pushstring(L, "Name");
+    lua_gettable(L, -2);
+    if (lua_isstring(L, -1))
+        name = lua_tostring(L, -1);
+    lua_settop(L, top);
+    return name;
 }

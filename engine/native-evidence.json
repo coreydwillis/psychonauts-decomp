@@ -10026,6 +10026,162 @@
       "unresolved": [
         "Second parameter is compared with the slot texture (zero means all slots); kept as int to match the existing caller declaration."
       ]
+    },
+    "0x0046f120": {
+      "signature": "void EPhysics::SetMatrix(const EMatrix &m, int flags)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/physics.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-ph1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "With the frame at +0xb8 the matrix is multiplied by that frame's inverse (0x0046f860, declared) before 0x0046eb20 (ApplyTransform, declared) applies it; names provisional."
+      ]
+    },
+    "0x0046f520": {
+      "signature": "void EPhysics::SetPosition(const Vector3 &pos, bool teleport)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/physics.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-ph1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Copies the local matrix, replaces the translation and applies it with flags (teleport ? 8 : 4) | 1."
+      ]
+    },
+    "0x0046f5c0": {
+      "signature": "void EPhysics::SetLocalRotation(const EMatrix &rot, bool teleport)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/physics.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-ph1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Second parameter is a bool (observed movzx); flags (teleport ? 8 : 4) | 2. Rotation copy helper 0x0046ddb0 declared, not reconstructed."
+      ]
+    },
+    "0x00583850": {
+      "signature": "void EPhysics::SetNavGroup(unsigned int group)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/physics.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-ph1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Bitfield names at +0x8c, +0x90 and +0xa4 are provisional; group 0 is always in the mask."
+      ]
+    },
+    "0x005cfa80": {
+      "signature": "void EScriptManager::KillScript(EScriptObject *so)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/script_manager.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-ph1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "For an already dead object only GetName is called (its report is compiled out)."
+      ]
+    },
+    "0x005cae50": {
+      "signature": "const char *EScriptObject::GetName()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/script_manager.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/full-ph1/verification.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Scratch object compare against the pinned Steam exe with relocations masked"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Reads the Name field of the object's script table; null when not a string."
+      ]
     }
   }
 }
