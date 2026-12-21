@@ -35,6 +35,7 @@ add_library(psychonauts_core STATIC
     src/game/script_state.cpp
     src/game/vector3.cpp
     src/platform/d3dx9_math_compat.cpp
+    src/platform/psycoop_hooks.cpp
 )
 target_include_directories(psychonauts_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/game"

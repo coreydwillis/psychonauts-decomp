@@ -25,6 +25,7 @@
 #include "d3dx9_math_compat.h"
 #include "diagnostic.h"
 #include "engine.h"
+#include "psycoop_hooks.h"
 
 extern "C" {
 #include "lauxlib.h"
@@ -1084,6 +1085,64 @@ static void test_d3dx9_math_compat()
     CHECK(nearf(pNear.z / pNear.w, 0.0f) && nearf(pFar.z / pFar.w, 1.0f));
 }
 
+static const char *g_last_hud_msg = NULL;
+static void test_hud_cb(void *user_data, const char *message)
+{
+    (void)user_data;
+    g_last_hud_msg = message;
+}
+
+static void test_psycoop_hooks_bridge()
+{
+    PsyCoopEngineHooks hooks;
+    memset(&hooks, 0, sizeof(hooks));
+    PsyCoopPopulateDecompHooks(&hooks, test_hud_cb, NULL);
+    CHECK(hooks.is_complete() == true);
+
+    // Before g_game is bound, get_global_lua_state returns NULL
+    g_game = NULL;
+    CHECK(hooks.get_global_lua_state(hooks.user_data) == NULL);
+
+    alignas(16) static unsigned char coopGameBuf[sizeof(GameApp)];
+    memset(coopGameBuf, 0, sizeof(coopGameBuf));
+    g_game = (GameApp *)coopGameBuf;
+
+    lua_State *L = lua_open(0);
+    CHECK(L != NULL);
+    if (!L) {
+        g_game = NULL;
+        return;
+    }
+    g_game->m_scripts.m_L = L;
+
+    void *gotL = hooks.get_global_lua_state(hooks.user_data);
+    CHECK(gotL == L);
+
+    // Exercise exact DecompEngineAdapter read_global_float / read_global_string sequence
+    CHECK(hooks.lua_dostring(gotL, "__psycoop_level = 'CABH'; __psycoop_px = 12.5") == 0);
+
+    int top = hooks.lua_gettop(gotL);
+    hooks.lua_getglobal(gotL, "__psycoop_px");
+    CHECK(hooks.lua_type(gotL, -1) == 2); // kLuaTNumber == LUA_TNUMBER == 2
+    CHECK(nearf(hooks.lua_tonumber(gotL, -1), 12.5f));
+    hooks.lua_settop(gotL, top);
+    CHECK(hooks.lua_gettop(gotL) == top);
+
+    hooks.lua_getglobal(gotL, "__psycoop_level");
+    CHECK(hooks.lua_type(gotL, -1) == 3); // kLuaTString == LUA_TSTRING == 3
+    const char *lvl = hooks.lua_tostring(gotL, -1);
+    CHECK(lvl != NULL && strcmp(lvl, "CABH") == 0);
+    hooks.lua_settop(gotL, top);
+    CHECK(hooks.lua_gettop(gotL) == top);
+
+    g_last_hud_msg = NULL;
+    hooks.on_hud_message(hooks.user_data, "Player 2 joined");
+    CHECK(g_last_hud_msg != NULL && strcmp(g_last_hud_msg, "Player 2 joined") == 0);
+
+    lua_close(L);
+    g_game = NULL;
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -1097,6 +1156,7 @@ int main()
     test_file_manager_reconstructed();
     test_diagnostic_reconstructed();
     test_d3dx9_math_compat();
+    test_psycoop_hooks_bridge();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);
