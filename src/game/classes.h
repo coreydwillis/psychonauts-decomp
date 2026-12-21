@@ -637,13 +637,20 @@ public:
     void ResetIdleAnimationTimer();
     bool SetActionTable(const char *name, bool flag, int a);
     void ApplyRelativeVelocity(Vector3 *v);
-    bool SetNewAction(const char *action, int flags);
-    bool SetNewActionState(const char *action, int a, int b, const char *state);
+    bool SetNewAction(const char *action, bool flag);
+    bool SetNewActionState(const char *action, int debug, bool flag, const char *state);
+    bool ChangeAction(int index, int debug, bool flag, const char *state);
+    bool SwitchAction(int index, bool flag, const char *state);
+    bool ExecuteStep(struct EActionStep *step, bool flag);
+    bool AdvanceStep(struct EActionStep *step, bool flag);
 
     char pad0[0x6c];
     EMatrix *m_lookMatrix;          // 0x6c
     EQuat m_lookRot;                // 0x70
     struct ELookAtInfo *m_lookAt;   // 0x80
+    char pad84[0xac - 0x84];
+    struct EActionTable *m_actionTable; // 0xac, see action_table.cpp
+    int m_currentAction;            // 0xb0
 };
 
 class EPlayerControlVirtuals {

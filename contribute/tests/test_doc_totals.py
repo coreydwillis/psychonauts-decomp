@@ -26,8 +26,8 @@ def make_fixture_repo(base: Path, matched=2, total=4, mbytes=100, tbytes=400,
     want = check_doc_totals.expected_snippets(totals)
 
     readme = readme_override if readme_override is not None else (
-        f'<img src="https://img.shields.io/badge/{want["readme_func_badge"]}">\n'
-        f'<img src="https://img.shields.io/badge/{want["readme_code_badge"]}">\n'
+        f'<img src="https://img.shields.io/badge/{want["readme_func_badge"]}" {want["readme_func_alt"]}>\n'
+        f'<img src="https://img.shields.io/badge/{want["readme_code_badge"]}" {want["readme_code_alt"]}>\n'
         f'{want["readme_table"]} Notes |\n'
     )
     (base / 'README.md').write_text(readme, encoding='utf-8')
@@ -52,8 +52,8 @@ class DocTotalsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             stale_readme = (
-                '<img src="https://img.shields.io/badge/Engine-10.00%25%20(1%2F10)-orange">\n'
-                '<img src="https://img.shields.io/badge/Engine%20code-5.00%25-red">\n'
+                '<img src="https://img.shields.io/badge/Engine-10.00%25%20(1%2F10)-orange" alt="Engine functions: 10.00% (1/10)">\n'
+                '<img src="https://img.shields.io/badge/Engine%20code-5.00%25-red" alt="Engine code: 5.00%">\n'
                 '| **Engine** | 1 / 10 functions (10.00%), 5.00% of code | Notes |\n'
             )
             stale_recon = (
@@ -65,7 +65,7 @@ class DocTotalsTests(unittest.TestCase):
 
             before = check_doc_totals.check_or_update(root=base, update=False)
             self.assertFalse(before['success'])
-            self.assertEqual(len(before['drift']), 4)
+            self.assertEqual(len(before['drift']), 6)
 
             after = check_doc_totals.check_or_update(root=base, update=True)
             self.assertTrue(after['success'])

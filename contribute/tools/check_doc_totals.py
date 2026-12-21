@@ -13,8 +13,14 @@ CSV_PATH = ROOT / 'engine' / 'functions.csv'
 README_FUNC_BADGE_RE = re.compile(
     r'Engine-[0-9]+\.[0-9]+%25%20\([0-9]+%2F[0-9]+\)-orange'
 )
+README_FUNC_ALT_RE = re.compile(
+    r'alt="Engine functions: [0-9]+\.[0-9]+% \([0-9]+/[0-9]+\)"'
+)
 README_CODE_BADGE_RE = re.compile(
     r'Engine%20code-[0-9]+\.[0-9]+%25-red'
+)
+README_CODE_ALT_RE = re.compile(
+    r'alt="Engine code: [0-9]+\.[0-9]+%"'
 )
 README_TABLE_RE = re.compile(
     r'\| \*\*Engine\*\* \| [0-9,]+ / [0-9,]+ functions \([0-9]+\.[0-9]+%\), [0-9]+\.[0-9]+% of code \|'
@@ -59,7 +65,9 @@ def expected_snippets(totals):
     bp = totals['byte_pct']
     return dict(
         readme_func_badge=f'Engine-{ep}%25%20({me}%2F{te})-orange',
+        readme_func_alt=f'alt="Engine functions: {ep}% ({me}/{te})"',
         readme_code_badge=f'Engine%20code-{bp}%25-red',
+        readme_code_alt=f'alt="Engine code: {bp}%"',
         readme_table=f'| **Engine** | {me:,} / {te:,} functions ({ep}%), {bp}% of code |',
         recon_line=(
             f'Current function map (`engine/functions.csv`): '
@@ -81,7 +89,9 @@ def check_or_update(root=ROOT, csv_path=None, update=False):
 
     for label, pattern, target in (
         ('README.md:engine_func_badge', README_FUNC_BADGE_RE, want['readme_func_badge']),
+        ('README.md:engine_func_alt', README_FUNC_ALT_RE, want['readme_func_alt']),
         ('README.md:engine_code_badge', README_CODE_BADGE_RE, want['readme_code_badge']),
+        ('README.md:engine_code_alt', README_CODE_ALT_RE, want['readme_code_alt']),
         ('README.md:progress_table', README_TABLE_RE, want['readme_table']),
     ):
         match = pattern.search(new_readme)
