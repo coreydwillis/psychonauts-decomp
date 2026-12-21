@@ -14,6 +14,9 @@ add_library(psychonauts_lua STATIC ${PSYCHONAUTS_LUA_SOURCES})
 target_include_directories(psychonauts_lua PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua"
 )
+if(MSVC)
+    target_compile_definitions(psychonauts_lua PUBLIC _CRT_SECURE_NO_WARNINGS)
+endif()
 if(UNIX)
     target_link_libraries(psychonauts_lua PUBLIC m)
 endif()
