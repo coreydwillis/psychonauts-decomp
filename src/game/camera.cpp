@@ -49,3 +49,33 @@ void ECamera::SetFloatingTarget(const Vector3 &pos)
     m_hasFloatingTarget = true;
     m_floatingTarget = pos;
 }
+
+static const float kShakeMsPerSec = 1000.0f;
+
+void ECamera::StartShake(const Vector3 &amount, float secs, float period, float phase) // 0x004cdff0
+{
+    m_shakeTime = secs * kShakeMsPerSec;
+    m_shakePeriod = period * kShakeMsPerSec;
+    m_shakePhase = phase * kShakeMsPerSec;
+    m_shakeElapsed = 0.0f;
+    m_shakeAmount = amount;
+}
+
+void ECamera::StartShakePeriodic(const Vector3 &amount, float period, float secs, float a, float b) // 0x004ce060
+{
+    m_periodicShakeTime = secs * kShakeMsPerSec;
+    m_periodicShakeA = a * kShakeMsPerSec;
+    m_periodicShakeB = b * kShakeMsPerSec;
+    m_periodicShakeElapsed = 0.0f;
+    m_periodicShakeAmount = amount;
+    m_periodicShakePeriod = period;
+}
+
+static const float kTargetDistance = 800.0f;
+
+Vector3 ECamera::GetTargetPosition() // 0x004cfb20
+{
+    Vector3 view = GetView();
+    Vector3 position = m_position;
+    return position + view * kTargetDistance;
+}

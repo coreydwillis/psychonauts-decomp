@@ -66,3 +66,12 @@ void EScriptManager::ReleaseThread(EScriptThread *thread) // 0x005ce220, 147
         }
     }
 }
+
+int EScriptObject::GetId() // 0x005cba80
+{
+    lua_State *L = g_game->GetScriptManager()->GetState();
+    lua_getref(L, m_ref);
+    int id = (int)(size_t)lua_topointer(L, -1);
+    lua_pop(L, 1);
+    return id;
+}

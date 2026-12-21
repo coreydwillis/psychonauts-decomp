@@ -448,6 +448,8 @@ public:
     EEntity *(*m_create)(class EDomain *domain, const char *name);  // 0x10
 };
 
+extern EClassInfo *g_classList;         // 0x007831f4, newest class first, chained by m_next
+
 extern EClassInfo g_meshEntityClass;    // "EntityType_Mesh", the parent of most entity classes
 
 class EEntity {
@@ -544,6 +546,7 @@ public:
     EEntity *GetEntity();
 
     bool IsDead() { return m_dead; }
+    bool IsPendingKill() { return m_pendingKill != 0; }
 
     EEntity *m_entity;      // 0x00
     char pad4[0x1c - 4];
@@ -553,7 +556,8 @@ public:
     bool m_1c_3 : 1;
     bool m_1c_4 : 1;
     bool m_paused : 1;
-    char pad1d[0x1f - 0x1d];
+    char pad1d[0x1e - 0x1d];
+    unsigned char m_pendingKill; // 0x1e, provisional name: set objects are not reported as speakers
     unsigned char m_threadIndex; // 0x1f: one-based script-thread token
     short m_ref;            // 0x20 lua_ref of the script table
 };
@@ -593,6 +597,7 @@ public:
 
     char pad0[8];
     lua_State *m_L;         // 0x08
+    lua_State *GetState() { return m_L; }
     char pad0c[0x138 - 0x0c];
     struct EScriptThread *m_threads[64]; // 0x138
     unsigned int m_threadUsed[2];      // 0x238
@@ -787,6 +792,21 @@ public:
     void SetSpriteColor(void *sprite, Color color);
     void FadeSprite(void *sprite, bool in, int frames);
     void RemoveSprite(void *sprite);
+    struct EListNode *GetSprites() { return m_sprites; }
+
+    char pad0[0x10];
+    struct EListNode *m_sprites;    // 0x10, nodes hold EOverlaySprite
+};
+
+// one sprite on the 2D overlay, partial view
+struct EOverlaySprite {
+    char pad0[4];
+    void *m_handle;                 // 0x04, what Display returned
+    char pad8[0x30 - 8];
+    Color m_color;                  // 0x30
+    char pad40[0x50 - 0x40];
+    bool m_fadeIn;                  // 0x50
+    int m_fadeFrames;               // 0x54
 };
 
 extern Color g_white;
@@ -1063,6 +1083,17 @@ public:
     virtual void Set2DAttenuation(int value);   // 0x10c
 };
 
+// one queued line of dialogue, partial view
+struct ESayline {
+    bool IsDone() { return m_done; }
+    EScriptObject *GetSpeaker() { return m_speaker; }
+
+    char pad0[0x18];
+    bool m_done;                    // 0x18
+    char pad19[0x58 - 0x19];
+    EScriptObject *m_speaker;       // 0x58
+};
+
 struct ESaylineManager {
     bool IsDone(EScriptObject *speaker);
     void Remove(bool all);
@@ -1072,6 +1103,8 @@ struct ESaylineManager {
     bool m_resetPosition;           // 0x0c
     char padd[0x1c - 0xd];
     Vector2 m_position;             // 0x1c
+    char pad24[0x3c - 0x24];
+    ESayline *m_lines[1];           // 0x3c, the loops run over one slot
 };
 
 struct EInputRecorder {
@@ -1240,7 +1273,9 @@ public:
     bool m_waterEnabled;                // 0x65
     char pad66[0x72 - 0x66];
     bool m_debugLookAt;                 // 0x72
-    char pad73[0xa2 - 0x73];
+    char pad73[0x92 - 0x73];
+    bool m_92;                          // 0x92, provisional: keeps the main collision mesh cache
+    char pad93[0xa2 - 0x93];
     unsigned char m_editableLightMode;          // 0xa2
     char pada3[0xb2 - 0xa3];
     bool m_camerasEnabled;          // 0xb2
@@ -1391,6 +1426,7 @@ public:
     char m_levelName[0x9a30 - 0x989a];  // 0x989a
     int m_gameState;                    // 0x9a30
     EScriptManager m_scripts;           // 0x9a34
+    EScriptManager *GetScriptManager() { return &m_scripts; }
     // end of GameApp
 };
 

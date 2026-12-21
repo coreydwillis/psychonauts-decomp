@@ -40,3 +40,30 @@ bool EClassInfo::IsDerivedFrom(EClassInfo *base)
             return true;
     return false;
 }
+
+void EParticleEmitter::SetMaxStartOffset(float offset)
+{
+    m_maxStartOffset = offset;
+    if (offset != 0.0)
+        m_flags |= 0x40;
+    else
+        m_flags &= ~0x40;
+}
+
+void EParticleEmitter::SetParticleSize(float start, float end)
+{
+    m_sizeStart = start;
+    m_sizeEnd = Max(end, start);
+    m_flags &= ~0x400;
+}
+
+void EParticleEmitter::SetScale(float x, float y)
+{
+    if (x >= 0.0 && y >= 0.0) {
+        m_scaleX = x;
+        m_scaleY = y;
+    } else {
+        m_scaleX = 0.0f;
+        m_scaleY = 0.0f;
+    }
+}

@@ -102,11 +102,32 @@ struct ECheer {
 
     int m_0;
     int m_4;
+    char pad8[0x150 - 8];
+    unsigned char m_show;           // 0x150
+    float m_time;                   // 0x154
+    float m_elapsed;                // 0x158
+    float m_delay;                  // 0x15c
+    bool m_active;                  // 0x160
 };
 
 void ECheer::Remove()
 {
     m_0 = 0;
+}
+
+static const float kCheerDefaultTime = 100.0f;
+
+void ECheer::Set(float time, int show, float delay) // 0x006722e0
+{
+    if (!m_0)
+        return;
+    if (time <= 0.0)
+        time = kCheerDefaultTime;
+    m_show = show;
+    m_time = time;
+    m_delay = delay;
+    m_elapsed = 0.0f;
+    m_active = true;
 }
 
 struct EHUDCounterExtra;
@@ -174,7 +195,25 @@ struct EHUDCounter {
     bool m_shown;                   // 0x20
     char pad21[0x74 - 0x21];
     float m_fadeTime;               // 0x74
+    char pad78[0x1f8 - 0x78];
+    float m_rankupTime;             // 0x1f8
+    Vector2 m_rankupPos;            // 0x1fc
+    bool m_rankupDone;              // 0x204
+    char pad205[0x20c - 0x205];
+    int m_rank;                     // 0x20c
 };
+
+static const float kRankupFadeTime = 3000.0f;
+
+void EHUDCounter::Rankup(Vector2 pos, int rank) // 0x0061a870
+{
+    m_rankupTime = 0.0f;
+    m_fadeTime = kRankupFadeTime;
+    m_animating = false;
+    m_rankupPos = pos;
+    m_rankupDone = false;
+    m_rank = rank;
+}
 
 void EHUDCounter::Show(bool show)
 {
