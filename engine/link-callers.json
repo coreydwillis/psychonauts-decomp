@@ -1,0 +1,1364 @@
+{
+  "schema_version": 1,
+  "callers": {
+    "0x004130b0": {
+      "total_callers": 124,
+      "named_callers": [
+        "ApplyVelocity_impl"
+      ]
+    },
+    "0x004135c0": {
+      "total_callers": 160,
+      "named_callers": [
+        "FindPathToEntity_impl",
+        "FindPathToPosition_impl",
+        "FindTrajectory_impl"
+      ]
+    },
+    "0x004137f0": {
+      "total_callers": 67,
+      "named_callers": [
+        "GetHeadForwardVector_impl",
+        "LoadCameraPath_impl"
+      ]
+    },
+    "0x00418a10": {
+      "total_callers": 86,
+      "named_callers": [
+        "CrossProduct_impl",
+        "RotateTowards3D",
+        "Spline_GetRight_impl"
+      ]
+    },
+    "0x00434400": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddLineCollision"
+      ]
+    },
+    "0x00434710": {
+      "total_callers": 1,
+      "named_callers": [
+        "CreateTightropeCollision"
+      ]
+    },
+    "0x00434b70": {
+      "total_callers": 1,
+      "named_callers": [
+        "Spline_AddSkip"
+      ]
+    },
+    "0x00434ef0": {
+      "total_callers": 1,
+      "named_callers": [
+        "Spline_GetRight"
+      ]
+    },
+    "0x00435070": {
+      "total_callers": 1,
+      "named_callers": [
+        "Spline_FindClosestTo"
+      ]
+    },
+    "0x00435260": {
+      "total_callers": 1,
+      "named_callers": [
+        "Spline_FindClosest"
+      ]
+    },
+    "0x0056bf50": {
+      "total_callers": 1,
+      "named_callers": [
+        "PointVisibleFromCamera"
+      ]
+    },
+    "0x0056c0f0": {
+      "total_callers": 1,
+      "named_callers": [
+        "EntityVisibleFromCamera"
+      ]
+    },
+    "0x0056d660": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetChaseCameraAzimuth"
+      ]
+    },
+    "0x0056e710": {
+      "total_callers": 1,
+      "named_callers": [
+        "CreateCameraPath"
+      ]
+    },
+    "0x0056ef20": {
+      "total_callers": 1,
+      "named_callers": [
+        "LoadCameraPath"
+      ]
+    },
+    "0x0056f700": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x00570510": {
+      "total_callers": 1,
+      "named_callers": [
+        "DrawLine"
+      ]
+    },
+    "0x005706e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "DrawSphere"
+      ]
+    },
+    "0x00570870": {
+      "total_callers": 1,
+      "named_callers": [
+        "DrawText"
+      ]
+    },
+    "0x005709e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "DrawCircle"
+      ]
+    },
+    "0x00570d60": {
+      "total_callers": 1,
+      "named_callers": [
+        "DrawCylinder"
+      ]
+    },
+    "0x00571120": {
+      "total_callers": 1,
+      "named_callers": [
+        "DebugDumpCollisionMem"
+      ]
+    },
+    "0x00571bf0": {
+      "total_callers": 1,
+      "named_callers": [
+        "DebugResetRaz"
+      ]
+    },
+    "0x00571f70": {
+      "total_callers": 1,
+      "named_callers": [
+        "DumpSkeletonInfo"
+      ]
+    },
+    "0x00572220": {
+      "total_callers": 1,
+      "named_callers": [
+        "DebugHookVars"
+      ]
+    },
+    "0x005739b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "TestBitfields"
+      ]
+    },
+    "0x00573d40": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetTriCache"
+      ]
+    },
+    "0x00574280": {
+      "total_callers": 1,
+      "named_callers": [
+        "DebugDumpMemory"
+      ]
+    },
+    "0x00575410": {
+      "total_callers": 1,
+      "named_callers": [
+        "FragDebug_CanSee"
+      ]
+    },
+    "0x00575720": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetPCDisplayOptions"
+      ]
+    },
+    "0x005762a0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetupWaterTextures"
+      ]
+    },
+    "0x0057b1c0": {
+      "total_callers": 1,
+      "named_callers": [
+        "LPEDrawWaveyCircle"
+      ]
+    },
+    "0x0057b440": {
+      "total_callers": 1,
+      "named_callers": [
+        "LPEDrawWaveyEllipse"
+      ]
+    },
+    "0x0057b6e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "LPEDrawWaveyHelix"
+      ]
+    },
+    "0x0057c050": {
+      "total_callers": 1,
+      "named_callers": [
+        "LPEDrawWaveySkeleton"
+      ]
+    },
+    "0x0057c2d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "LPEDrawWaveyCurve"
+      ]
+    },
+    "0x0057ca40": {
+      "total_callers": 1,
+      "named_callers": [
+        "PESetDistribution"
+      ]
+    },
+    "0x0057ec10": {
+      "total_callers": 1,
+      "named_callers": [
+        "PESetGlare"
+      ]
+    },
+    "0x00582b70": {
+      "total_callers": 1,
+      "named_callers": [
+        "FindPathToEntity"
+      ]
+    },
+    "0x00583950": {
+      "total_callers": 1,
+      "named_callers": [
+        "FindPathToPosition"
+      ]
+    },
+    "0x005840c0": {
+      "total_callers": 1,
+      "named_callers": [
+        "IsPositionOnPath"
+      ]
+    },
+    "0x00584520": {
+      "total_callers": 1,
+      "named_callers": [
+        "IsEntityOnPath"
+      ]
+    },
+    "0x005846f0": {
+      "total_callers": 1,
+      "named_callers": [
+        "IsPathToEntitySolid"
+      ]
+    },
+    "0x00584b70": {
+      "total_callers": 1,
+      "named_callers": [
+        "IsPathToPositionSolid"
+      ]
+    },
+    "0x00585010": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetPathInfo"
+      ]
+    },
+    "0x005854d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SlerpVectors"
+      ]
+    },
+    "0x005856f0": {
+      "total_callers": 1,
+      "named_callers": [
+        "RegisterNavLink"
+      ]
+    },
+    "0x00585b80": {
+      "total_callers": 1,
+      "named_callers": [
+        "ConnectNavLinks"
+      ]
+    },
+    "0x00585d70": {
+      "total_callers": 1,
+      "named_callers": [
+        "DisconnectNavLink"
+      ]
+    },
+    "0x005861e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "RegisterNavObstacle"
+      ]
+    },
+    "0x005865d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "DeregisterNavObstacle"
+      ]
+    },
+    "0x00586800": {
+      "total_callers": 1,
+      "named_callers": [
+        "ListNavObstacles"
+      ]
+    },
+    "0x00586970": {
+      "total_callers": 1,
+      "named_callers": [
+        "RenderReachable"
+      ]
+    },
+    "0x00586c70": {
+      "total_callers": 1,
+      "named_callers": [
+        "CheckForCollision"
+      ]
+    },
+    "0x00587010": {
+      "total_callers": 1,
+      "named_callers": [
+        "MultiCheckCollision"
+      ]
+    },
+    "0x005874d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetSwitchableCollisionEnable"
+      ]
+    },
+    "0x00587640": {
+      "total_callers": 1,
+      "named_callers": [
+        "SnapEntityToGround"
+      ]
+    },
+    "0x00587960": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetEntityGround"
+      ]
+    },
+    "0x00588310": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetEntityCollideCylinder"
+      ]
+    },
+    "0x005884b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetEntityCollideSphere"
+      ]
+    },
+    "0x00588e70": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetPhysicsState"
+      ]
+    },
+    "0x00588ff0": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetPhysicsState"
+      ]
+    },
+    "0x00589880": {
+      "total_callers": 1,
+      "named_callers": [
+        "CubeGravityForAll"
+      ]
+    },
+    "0x00589a60": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetPhysicsConstant"
+      ]
+    },
+    "0x00589b70": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetMass"
+      ]
+    },
+    "0x00589ed0": {
+      "total_callers": 1,
+      "named_callers": [
+        "Rail_ShowClosestPoints"
+      ]
+    },
+    "0x0058a090": {
+      "total_callers": 1,
+      "named_callers": [
+        "PrecomputeTrajectory"
+      ]
+    },
+    "0x0058d680": {
+      "total_callers": 1,
+      "named_callers": [
+        "CreateTKClaw"
+      ]
+    },
+    "0x0058ff20": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetVolumeFogColor"
+      ]
+    },
+    "0x00590810": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetShadowColor"
+      ]
+    },
+    "0x00591020": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetLightRigBoost"
+      ]
+    },
+    "0x00591590": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetGlareColor"
+      ]
+    },
+    "0x005918e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetMotionBlurInput"
+      ]
+    },
+    "0x00592320": {
+      "total_callers": 1,
+      "named_callers": [
+        "RenderSpline"
+      ]
+    },
+    "0x005927d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "RenderLightTrail"
+      ]
+    },
+    "0x005931b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "PlayVideo"
+      ]
+    },
+    "0x00593bf0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetEntityColor"
+      ]
+    },
+    "0x005943d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetEntityAura"
+      ]
+    },
+    "0x00594790": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetEntitySolidColor"
+      ]
+    },
+    "0x00595500": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetLightColor"
+      ]
+    },
+    "0x005980d0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x0059f110": {
+      "total_callers": 1,
+      "named_callers": [
+        "SplineSetValues"
+      ]
+    },
+    "0x005a0030": {
+      "total_callers": 1,
+      "named_callers": [
+        "Trigger_GetListeners"
+      ]
+    },
+    "0x005a0e40": {
+      "total_callers": 1,
+      "named_callers": [
+        "TriggerOBB_SetExtent"
+      ]
+    },
+    "0x005a1090": {
+      "total_callers": 1,
+      "named_callers": [
+        "TriggerMesh_New"
+      ]
+    },
+    "0x005a1500": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetTriggerVolumeBounds"
+      ]
+    },
+    "0x005a1860": {
+      "total_callers": 1,
+      "named_callers": [
+        "RegisterTriggerVolume"
+      ]
+    },
+    "0x005a1a10": {
+      "total_callers": 1,
+      "named_callers": [
+        "UnregisterTriggerVolume"
+      ]
+    },
+    "0x005a1c40": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005a2cc0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetMeshSayLineParams"
+      ]
+    },
+    "0x005a3130": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetPrintMessageParams"
+      ]
+    },
+    "0x005a34d0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005a4230": {
+      "total_callers": 1,
+      "named_callers": [
+        "DisplayText3"
+      ]
+    },
+    "0x005a4730": {
+      "total_callers": 1,
+      "named_callers": [
+        "AdjustColor3"
+      ]
+    },
+    "0x005a4c90": {
+      "total_callers": 1,
+      "named_callers": [
+        "DrawStringWorldSpace"
+      ]
+    },
+    "0x005a4e90": {
+      "total_callers": 1,
+      "named_callers": [
+        "DisplayText"
+      ]
+    },
+    "0x005a5ae0": {
+      "total_callers": 1,
+      "named_callers": [
+        "AdjustTextLine"
+      ]
+    },
+    "0x005a6350": {
+      "total_callers": 1,
+      "named_callers": [
+        "CollectiblePickedUp"
+      ]
+    },
+    "0x005a6af0": {
+      "total_callers": 1,
+      "named_callers": [
+        "UI_AddFigment"
+      ]
+    },
+    "0x005a6dc0": {
+      "total_callers": 1,
+      "named_callers": [
+        "RecordControllerInput"
+      ]
+    },
+    "0x005a77c0": {
+      "total_callers": 1,
+      "named_callers": [
+        "Add2DLine"
+      ]
+    },
+    "0x005a7ac0": {
+      "total_callers": 1,
+      "named_callers": [
+        "Draw2DLine"
+      ]
+    },
+    "0x005a7cb0": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddSprite"
+      ]
+    },
+    "0x005a7eb0": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddSpriteHandle"
+      ]
+    },
+    "0x005a8380": {
+      "total_callers": 1,
+      "named_callers": [
+        "SpriteAdjust"
+      ]
+    },
+    "0x005a8e20": {
+      "total_callers": 1,
+      "named_callers": [
+        "RegisterCollectible"
+      ]
+    },
+    "0x005a9070": {
+      "total_callers": 1,
+      "named_callers": [
+        "DialogChoiceAddOatmealTextures"
+      ]
+    },
+    "0x005a9210": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005a96a0": {
+      "total_callers": 1,
+      "named_callers": [
+        "DialogChoiceSetLineColor"
+      ]
+    },
+    "0x005a9a70": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetDialogBubbleFontColors"
+      ]
+    },
+    "0x005a9dd0": {
+      "total_callers": 1,
+      "named_callers": [
+        "JournalAddGoal"
+      ]
+    },
+    "0x005aa3d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "JournalAddMovie"
+      ]
+    },
+    "0x005ab660": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetQuickMenuTextColor"
+      ]
+    },
+    "0x005ab8b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddTutorialBox"
+      ]
+    },
+    "0x005abc20": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddMapLabel"
+      ]
+    },
+    "0x005abec0": {
+      "total_callers": 1,
+      "named_callers": [
+        "CollectibleToJournalDisplay"
+      ]
+    },
+    "0x005adf50": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddCreditsTextToMesh"
+      ]
+    },
+    "0x005ae200": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetCreditsText"
+      ]
+    },
+    "0x005ae630": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetStringDims"
+      ]
+    },
+    "0x005aee20": {
+      "total_callers": 1,
+      "named_callers": [
+        "AddFontTexturedMesh"
+      ]
+    },
+    "0x005b0ce0": {
+      "total_callers": 1,
+      "named_callers": [
+        "AttachInventoryEntityToPlayer"
+      ]
+    },
+    "0x005b13b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "AttachKnapsackToPlayer"
+      ]
+    },
+    "0x005b1690": {
+      "total_callers": 2,
+      "named_callers": [
+        "GetBoneWorldPosition",
+        "GetJointWorldPos_impl"
+      ]
+    },
+    "0x005b1a80": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005b1f00": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005b2450": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetEntityOrientationVector"
+      ]
+    },
+    "0x005b2bb0": {
+      "total_callers": 1,
+      "named_callers": [
+        "RotateEntityY"
+      ]
+    },
+    "0x005b3400": {
+      "total_callers": 1,
+      "named_callers": [
+        "VectorToEuler"
+      ]
+    },
+    "0x005b3c10": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetAngleBetween"
+      ]
+    },
+    "0x005b3e20": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetAxisAngleBetween"
+      ]
+    },
+    "0x005b4070": {
+      "total_callers": 1,
+      "named_callers": [
+        "RotateLike"
+      ]
+    },
+    "0x005b42b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "MathRotateY"
+      ]
+    },
+    "0x005b4490": {
+      "total_callers": 1,
+      "named_callers": [
+        "ApplyOrientation"
+      ]
+    },
+    "0x005b4730": {
+      "total_callers": 1,
+      "named_callers": [
+        "InvertOrientation"
+      ]
+    },
+    "0x005b50b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "ShootEntityAtTarget"
+      ]
+    },
+    "0x005b54b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "LaunchEntity"
+      ]
+    },
+    "0x005b5790": {
+      "total_callers": 1,
+      "named_callers": [
+        "FindTrajectory"
+      ]
+    },
+    "0x005b6fa0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetMeshLookAtParams"
+      ]
+    },
+    "0x005b73b0": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetHeadForwardVector"
+      ]
+    },
+    "0x005b7eb0": {
+      "total_callers": 1,
+      "named_callers": [
+        "SpawnScript"
+      ]
+    },
+    "0x005b8930": {
+      "total_callers": 1,
+      "named_callers": [
+        "SendMessageEx"
+      ]
+    },
+    "0x005b8f20": {
+      "total_callers": 1,
+      "named_callers": [
+        "FindScriptObject"
+      ]
+    },
+    "0x005b9d10": {
+      "total_callers": 1,
+      "named_callers": [
+        "FindNearestEntity"
+      ]
+    },
+    "0x005ba7d0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005baca0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005bb2f0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005bb4c0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005bc710": {
+      "total_callers": 1,
+      "named_callers": [
+        "XSayLine"
+      ]
+    },
+    "0x005bca70": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetSkeletonScale"
+      ]
+    },
+    "0x005bf2a0": {
+      "total_callers": 1,
+      "named_callers": [
+        "FadeToColor"
+      ]
+    },
+    "0x005bf680": {
+      "total_callers": 1,
+      "named_callers": [
+        "MakeDialogFile"
+      ]
+    },
+    "0x005bfbb0": {
+      "total_callers": 1,
+      "named_callers": [
+        "LoadBlendAnim"
+      ]
+    },
+    "0x005c17c0": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetOrientation"
+      ]
+    },
+    "0x005c2a40": {
+      "total_callers": 1,
+      "named_callers": [
+        "LoadMesh"
+      ]
+    },
+    "0x005c2c60": {
+      "total_callers": 1,
+      "named_callers": [
+        "LoadWorldMesh"
+      ]
+    },
+    "0x005c2f60": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetWorldMeshActive"
+      ]
+    },
+    "0x005c31e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "DebugDumpDomainEntities"
+      ]
+    },
+    "0x005c3520": {
+      "total_callers": 1,
+      "named_callers": [
+        "LoadAnim"
+      ]
+    },
+    "0x005c3a20": {
+      "total_callers": 1,
+      "named_callers": [
+        "LoadPriorityAnim"
+      ]
+    },
+    "0x005c3f20": {
+      "total_callers": 1,
+      "named_callers": [
+        "IsPlayingAnim"
+      ]
+    },
+    "0x005c41a0": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetAnimCompletion"
+      ]
+    },
+    "0x005c4480": {
+      "total_callers": 1,
+      "named_callers": [
+        "SetAnimCompletion"
+      ]
+    },
+    "0x005c4710": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetCurrentAnimName"
+      ]
+    },
+    "0x005c4c70": {
+      "total_callers": 1,
+      "named_callers": [
+        "CreateObject"
+      ]
+    },
+    "0x005c4fa0": {
+      "total_callers": 1,
+      "named_callers": [
+        "GetDirectoryListing"
+      ]
+    },
+    "0x005c50f0": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x005c5850": {
+      "total_callers": 1,
+      "named_callers": [
+        "AttachDecal"
+      ]
+    },
+    "0x005c6aa0": {
+      "total_callers": 1,
+      "named_callers": [
+        "EvaluateCurve"
+      ]
+    },
+    "0x005c6e70": {
+      "total_callers": 1,
+      "named_callers": [
+        "NudgeTowardPosition"
+      ]
+    },
+    "0x005c7ec0": {
+      "total_callers": 1,
+      "named_callers": [
+        "NativeMulQuatVec"
+      ]
+    },
+    "0x005ca370": {
+      "total_callers": 1,
+      "named_callers": [
+        "RotateBraintank"
+      ]
+    },
+    "0x005ed9d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "MoverAddSpring"
+      ]
+    },
+    "0x005edeb0": {
+      "total_callers": 1,
+      "named_callers": [
+        "MoverAddTorqueSpring"
+      ]
+    },
+    "0x005ee6d0": {
+      "total_callers": 1,
+      "named_callers": [
+        "MoverAddWaterSpring"
+      ]
+    },
+    "0x005ee8e0": {
+      "total_callers": 1,
+      "named_callers": [
+        "RelativeRazPos"
+      ]
+    },
+    "0x005f2920": {
+      "total_callers": 1,
+      "named_callers": [
+        "PlayerGetSuckStatus_LLLL"
+      ]
+    },
+    "0x006eb98e": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006eccd0": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006eccd6": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006eccdc": {
+      "total_callers": 2,
+      "named_callers": []
+    },
+    "0x006ecce2": {
+      "total_callers": 2,
+      "named_callers": []
+    },
+    "0x006ecce8": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006eccee": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006eccf4": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006eccfa": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd00": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd06": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd0c": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd12": {
+      "total_callers": 3,
+      "named_callers": []
+    },
+    "0x006ecd18": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd1e": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd24": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd2a": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd36": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd7e": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd84": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ecd8a": {
+      "total_callers": 3,
+      "named_callers": []
+    },
+    "0x006ecd90": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ed06e": {
+      "total_callers": 80,
+      "named_callers": [
+        "CreateCameraPath_impl"
+      ]
+    },
+    "0x006ed080": {
+      "total_callers": 221,
+      "named_callers": [
+        "ActivateLevitation_impl",
+        "ActivateSlideshowControlHandler_impl",
+        "AddCreditsTextToMesh_impl"
+      ]
+    },
+    "0x006ed156": {
+      "total_callers": 118,
+      "named_callers": [
+        "EReadBufferedFile::Read",
+        "EWin32StreamingFile::Read",
+        "EWriteBufferedFile::Write"
+      ]
+    },
+    "0x006ed1d6": {
+      "total_callers": 1,
+      "named_callers": [
+        "atexit"
+      ]
+    },
+    "0x006ed272": {
+      "total_callers": 1,
+      "named_callers": [
+        "_onexit"
+      ]
+    },
+    "0x006ed27b": {
+      "total_callers": 23,
+      "named_callers": [
+        "dynamic initializer for g_lineNormals",
+        "dynamic initializer for g_linePoints"
+      ]
+    },
+    "0x006ed292": {
+      "total_callers": 27,
+      "named_callers": [
+        "FindTrajectory_impl",
+        "SetMeshLookAtParams_impl",
+        "math_sqrt"
+      ]
+    },
+    "0x006ed2b0": {
+      "total_callers": 70,
+      "named_callers": [
+        "math_cos"
+      ]
+    },
+    "0x006ed2b6": {
+      "total_callers": 7,
+      "named_callers": [
+        "math_exp"
+      ]
+    },
+    "0x006ed2bc": {
+      "total_callers": 10,
+      "named_callers": [
+        "math_mod"
+      ]
+    },
+    "0x006ed2c2": {
+      "total_callers": 5,
+      "named_callers": [
+        "math_acos"
+      ]
+    },
+    "0x006ed2c8": {
+      "total_callers": 4,
+      "named_callers": [
+        "AlignY_impl",
+        "math_atan2"
+      ]
+    },
+    "0x006ed2d4": {
+      "total_callers": 69,
+      "named_callers": [
+        "math_sin"
+      ]
+    },
+    "0x006ed2e0": {
+      "total_callers": 4,
+      "named_callers": [
+        "math_asin"
+      ]
+    },
+    "0x006ed2f0": {
+      "total_callers": 2,
+      "named_callers": []
+    },
+    "0x006ed330": {
+      "total_callers": 8,
+      "named_callers": []
+    },
+    "0x006ed386": {
+      "total_callers": 3,
+      "named_callers": [
+        "math_floor"
+      ]
+    },
+    "0x006ed392": {
+      "total_callers": 6,
+      "named_callers": [
+        "math_tan"
+      ]
+    },
+    "0x006ed398": {
+      "total_callers": 4,
+      "named_callers": [
+        "math_log10"
+      ]
+    },
+    "0x006ed3b6": {
+      "total_callers": 7,
+      "named_callers": [
+        "math_pow"
+      ]
+    },
+    "0x006ed3d4": {
+      "total_callers": 3,
+      "named_callers": [
+        "FindTrajectory_impl",
+        "math_atan"
+      ]
+    },
+    "0x006ed41c": {
+      "total_callers": 3,
+      "named_callers": [
+        "luaD_runprotected"
+      ]
+    },
+    "0x006ed480": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x006ed79f": {
+      "total_callers": 0,
+      "named_callers": []
+    },
+    "0x006ed7c0": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ed7f0": {
+      "total_callers": 1,
+      "named_callers": []
+    },
+    "0x006ed8ca": {
+      "total_callers": 1,
+      "named_callers": [
+        "math_log"
+      ]
+    },
+    "0x006edb2c": {
+      "total_callers": 1,
+      "named_callers": [
+        "_onexit$finally"
+      ]
+    },
+    "0x006edb32": {
+      "total_callers": 1,
+      "named_callers": [
+        "_onexit"
+      ]
+    },
+    "0x006edb3e": {
+      "total_callers": 1,
+      "named_callers": [
+        "_onexit"
+      ]
+    },
+    "0x006edb4c": {
+      "total_callers": 2,
+      "named_callers": [
+        "__tmainCRTStartup",
+        "_onexit"
+      ]
+    },
+    "0x006edb91": {
+      "total_callers": 2,
+      "named_callers": [
+        "__tmainCRTStartup",
+        "_onexit"
+      ]
+    },
+    "0x006edc1a": {
+      "total_callers": 1,
+      "named_callers": [
+        "__tmainCRTStartup"
+      ]
+    },
+    "0x006edc90": {
+      "total_callers": 1,
+      "named_callers": [
+        "_IsNonwritableInCurrentImage"
+      ]
+    },
+    "0x006edcd0": {
+      "total_callers": 1,
+      "named_callers": [
+        "_IsNonwritableInCurrentImage"
+      ]
+    },
+    "0x006edd20": {
+      "total_callers": 1,
+      "named_callers": [
+        "__tmainCRTStartup"
+      ]
+    },
+    "0x006eddde": {
+      "total_callers": 1,
+      "named_callers": [
+        "__tmainCRTStartup"
+      ]
+    },
+    "0x006edde4": {
+      "total_callers": 1,
+      "named_callers": [
+        "__tmainCRTStartup"
+      ]
+    },
+    "0x006ede5e": {
+      "total_callers": 1,
+      "named_callers": [
+        "WinMainCRTStartup"
+      ]
+    }
+  }
+}
