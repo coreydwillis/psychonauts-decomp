@@ -63,6 +63,7 @@ public:
     void DisablePower(int power);
     void EnablePower(int power, bool quiet);
     bool CanMapPower(int power);
+    bool IsPowerBlocked(int power);    // 0x004c97a0, provisional name: reads bBrainMode
     void StartClairvoyance();
     void CancelPsiBlast();
     void MapButton(int button, int power) { m_buttons[button].m_power = power; }
@@ -80,6 +81,7 @@ public:
 
     static bool s_powerEnabled[32];
     static bool s_powerCoolDown[8];
+    static bool s_powerHasCoolDown[8];  // 0x00787928, provisional name: powers that can cool down
 
     char pad0[0x23c];
     EEntity *m_bubbleItem;          // 0x23c
@@ -253,6 +255,10 @@ public:
     float m_jumpInhibitUntil;       // 0x260, game time in seconds
 };
 
+struct EMeshPart {
+    void SetBaseTexture(void *texture, void *alt, bool flag);  // 0x00447b00, provisional name
+};
+
 struct EModelBounds {
     char pad0[0x20];
     EAABB m_box;                    // 0x20
@@ -337,6 +343,7 @@ struct EScriptHolder {
 class EMeshManager {
 public:
     bool PreloadMesh(const char *name, int mode);
+    ETriggerA8 *LoadMesh(const char *name, int flags);  // 0x00454bc0, provisional name
 };
 extern EMeshManager *g_meshManager;
 void CreateMeshManager();
@@ -372,6 +379,7 @@ struct ECamera {
     Vector3 WorldToScreen(const Vector3 &pos, int flags);
     EMatrix &GetViewMatrix() { return m_view; }
     int GetType() { return m_type; }
+    void SetType(unsigned int type);    // 0x004cada0, provisional name
     Vector3 GetPosition() { return m_position; }
     EQuat GetOrientation() { return m_orientation; }
     Vector3 GetRight() { return Vector3(m_matrix.m[0][0], m_matrix.m[1][0], m_matrix.m[2][0]); }
@@ -487,7 +495,9 @@ struct ECamera {
     bool m_ir : 1;
     char pad531[0x534 - 0x531];
     void *m_path;                   // 0x534
-    char pad538[0x90c - 0x538];
+    float m_time;                   // 0x538, provisional: a running clock in seconds
+    float GetTime() { return m_time; }
+    char pad53c[0x90c - 0x53c];
     unsigned int m_secondaryMode;   // 0x90c
     char pad910[0x914 - 0x910];
     float m_hintAzimuth;            // 0x914
@@ -617,7 +627,7 @@ public:
     Vector3 &GetScale() { return m_scale; }
 
     struct EBone *FindBone(const char *name);
-    void SetBaseTexture(void *texture, void *alt, int flags);
+    void SetBaseTexture(void *texture, void *alt, bool flag);
     float GetTextureFrame(void *texture);
     float GetTextureFramerate(void *texture);
     int GetTexturePlayMode(void *texture);
@@ -630,6 +640,7 @@ public:
     void StopMeshAnim(bool now);
     void LockLODLevel(unsigned char level);
     void SetScale(const Vector3 &scale);
+    void ApplyScale();              // 0x00439fb0, provisional name
     void StopBlendAnim(const char *name, float blend);
     void StopBlendAnimNow(const char *name);
     void UnloadPriorityAnim(int anim, float blend);  // 0x0043aee0
@@ -643,7 +654,9 @@ public:
     char pad0[0x18 - 0x0];
     struct EModel *m_model;             // 0x18
     EAABB m_box;                        // 0x1c
-    char pad34[0x54 - 0x34];
+    char pad34[0x3c - 0x34];
+    TArray<struct EMeshPart *> m_parts; // 0x3c
+    char pad48[0x54 - 0x48];
     TArray<struct EJoint *> m_joints;   // 0x54
     char pad60[0x94 - 0x60];
     bool m_94_0 : 1;                // 0x94
@@ -690,6 +703,7 @@ class EScriptEntity {
 public:
     EEntity *GetParent() { return m_parent; }
     EDomain *GetDomain() { return m_domain; }
+    bool TestSimFlag(unsigned int flag) { return !!(m_simFlags & flag); }
     bool IsSimulationCulled();
     void SetSimulationCullDistance(float dist);
 
@@ -817,6 +831,7 @@ struct EPhysicsVel {
 class EMeshAnimManager {
 public:
     ETriggerA8 *Find(const char *name);
+    void UpdateDomainSleep();       // 0x0041d390, provisional name
 };
 
 class EScriptControlHandler : public EControlHandler {
@@ -910,6 +925,7 @@ void __cdecl DebugOutput(const char *msg);  // 0x006a4a90, provisional name
 
 extern EConsole g_console;
 int __cdecl FormatString(char *buf, const char *fmt, ...);
+int __cdecl SafeSnprintf(char *buf, int size, const char *fmt, ...);   // 0x00505b00, provisional name
 
 struct ELevelSelectPage {
     void Refresh();                 // 0x00657160, provisional name
@@ -995,7 +1011,9 @@ float GetKnapsackConstant(int id);
 
 class EAnimManager {
 public:
-    void PreloadAnim(const char *name, float priority, int flags);
+    struct EAnimData *PreloadAnim(const char *name, float priority, int flags);
+    struct EAnimData *LoadAnim(const char *name, float priority, int flags);   // 0x00409a40, provisional name
+    void ReleaseAnim(struct EAnimData *anim);   // 0x0040a150, provisional name
     void SetCacheSize(unsigned int size);
     void TrimCache(int flags);      // 0x0040a490, provisional name
 

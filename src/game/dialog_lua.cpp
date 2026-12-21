@@ -1,9 +1,11 @@
 // Script functions, file name made up.
 
 #include <stdio.h>
+#include <string.h>
 
 #include "engine.h"
 #include "luafunc.h"
+#include "classes.h"
 
 struct EDialogBubble {
     void SetSelection(int index);
@@ -53,6 +55,10 @@ struct EGameMenuList {
     void Remove();
 };
 
+struct EGameMenuItems {
+    void Clear();                   // 0x0064ac30, provisional name
+};
+
 struct EGameMenuPage {
     EJournal *GetJournal() { return m_journal; }
     void Open(int flags);
@@ -61,7 +67,12 @@ struct EGameMenuPage {
     void AddItem(const char *name, const char *command);
     void Clear();
 
-    char pad0[0x154];
+    char pad0[0xe4];
+    int m_selected;                 // 0xe4, provisional
+    char pade8[0x130 - 0xe8];
+    struct EGameMenuItems *m_items; // 0x130
+    char *m_text;                   // 0x134, 100 bytes
+    char pad138[0x154 - 0x138];
     int m_font;                     // 0x154
     char pad158[0x184 - 0x158];
     EJournal *m_journal;            // 0x184
@@ -85,7 +96,9 @@ struct EBunkhouseUI {
     bool m_animDone;                // 0x231
     char pad232[0x61c - 0x232];
     int m_targetBunk;               // 0x61c, provisional
-    char pad620[0x63c - 0x620];
+    char pad620[0x624 - 0x620];
+    float m_animStartTime;          // 0x624, camera clock when the bunk animation starts
+    char pad628[0x63c - 0x628];
     float m_animTime;               // 0x63c
     char pad640[0x644 - 0x640];
     int m_currentBunk;              // 0x644, provisional
@@ -123,10 +136,15 @@ struct ECheer {
     void NoPower(Vector2 pos, const char *text);
     void NewPower(Vector2 pos, const char *text, void *tex);
     void Remove();
+    void Start(Vector2 pos);        // provisional name, 0x00671c50
 
-    int m_0;
+    int m_0;                        // 1 = no power, 2 = new power
     int m_4;
-    char pad8[0x150 - 8];
+    char pad8[0x14 - 8];
+    char m_text[0xff];              // 0x14
+    char pad113[0x138 - 0x113];
+    void *m_icon;                   // 0x138
+    char pad13c[0x150 - 0x13c];
     unsigned char m_show;           // 0x150
     float m_time;                   // 0x154
     float m_elapsed;                // 0x158
@@ -137,6 +155,27 @@ struct ECheer {
 void ECheer::Remove()
 {
     m_0 = 0;
+}
+
+void ECheer::NoPower(Vector2 pos, const char *text) // 0x00671e20
+{
+    m_0 = 1;
+    m_icon = 0;
+    if (text) {
+        strncpy(m_text, g_game->GetLocalizedText(text), 0xff);
+        m_text[sizeof(m_text) - 1] = 0;
+    }
+    Start(pos);
+}
+
+// the text argument is not used: a new power always shows the same line
+void ECheer::NewPower(Vector2 pos, const char *text, void *tex) // 0x00671e90
+{
+    m_0 = 2;
+    m_icon = tex;
+    strncpy(m_text, g_game->GetLocalizedText("/GLZF027TO/"), 0xff);
+    m_text[sizeof(m_text) - 1] = 0;
+    Start(pos);
 }
 
 static const float kCheerDefaultTime = 100.0f;
@@ -178,8 +217,6 @@ struct ECredits {
     char pad0[0x30];
     bool m_done;                    // 0x30
 };
-
-#include <string.h>
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -1128,6 +1165,21 @@ LUA_FUNCTION(JournalRemoveGameMenuItem)
             list->Remove();
     }
     return 0;
+}
+
+void EGameMenuPage::Clear() // 0x00641450
+{
+    m_items->Clear();
+    memset(m_text, 0, 100);
+    m_selected = 0;
+}
+
+bool EBunkhouseUI::IsAnimating() // 0x005447c0
+{
+    bool animating = false;
+    if (g_game->GetCamera()->GetTime() >= m_animStartTime)
+        animating = true;
+    return animating;
 }
 
 void EBunkhouseUI::AnimComplete(bool done) // 0x00544ff0

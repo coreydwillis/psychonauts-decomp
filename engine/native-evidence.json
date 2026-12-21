@@ -11772,6 +11772,1295 @@
         "Angle in degrees; the degrees-to-radians double at 0x00795328 is declared external."
       ]
     },
+    "0x0040a110": {
+      "signature": "EAnimManager::PreloadAnim",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00420e80": {
+      "signature": "EScriptEntity::SetSimulationCullDistance",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00420ee0": {
+      "signature": "EScriptEntity::IsSimulationCulled",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00439d40": {
+      "signature": "ETriggerA8::SetScale",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/meshentity.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0043afd0": {
+      "signature": "ETriggerA8::SetBaseTexture",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/meshentity.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0043bf20": {
+      "signature": "IsNear",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/meshentity.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0046ca80": {
+      "signature": "EPhysics::MoveTo",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/physics.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004c76a0": {
+      "signature": "EPlayer::CanMapPower",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/powers.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004c9710": {
+      "signature": "EPlayer::IsPowerCoolingDown",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/powers.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004ea720": {
+      "signature": "EControllerInput::EControllerInput",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/keypad.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa390": {
+      "signature": "GameApp::ReturnToStartMenu",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa400": {
+      "signature": "GameApp::SetCameraType",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004fa440": {
+      "signature": "GameApp::SetCurrentCamera",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004ff9c0": {
+      "signature": "GameApp::UpdateDomainSleep",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x004ffa40": {
+      "signature": "GameApp::ResetLevel",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00502250": {
+      "signature": "GameApp::GetControlHandler",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005022c0": {
+      "signature": "GameApp::GetCurrentControlHandlerId",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00505b00": {
+      "signature": "SafeSnprintf",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00506da0": {
+      "signature": "GameApp::GetGameTimePlayed",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/gameapp.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005447c0": {
+      "signature": "EBunkhouseUI::IsAnimating",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb330": {
+      "signature": "EScriptObject::CanHandleMessage",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb380": {
+      "signature": "EScriptObject::HasFunction",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb410": {
+      "signature": "EScriptObject::GetFloatField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb4a0": {
+      "signature": "EScriptObject::GetObjectField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb4d0": {
+      "signature": "EScriptObject::SetFloatField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb510": {
+      "signature": "EScriptObject::SetIntField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb540": {
+      "signature": "EScriptObject::SetStringField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x005cb570": {
+      "signature": "EScriptObject::SetObjectField",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/smallmethods.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00641450": {
+      "signature": "EGameMenuPage::Clear",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0064b130": {
+      "signature": "EKeypad::Exit",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/keypad.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x0064b1b0": {
+      "signature": "EKeypad::AddNumber",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/keypad.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00654030": {
+      "signature": "EMenuManager::GetPage",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/menus.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x006558e0": {
+      "signature": "EMenuManager::ShowMap",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/menus.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00655920": {
+      "signature": "EMenuManager::InitMap",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/menus.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00671e20": {
+      "signature": "ECheer::NoPower",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00671e90": {
+      "signature": "ECheer::NewPower",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/dialog_lua.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x006aaea0": {
+      "signature": "EFile::Open",
+      "calling_convention": "see source",
+      "parent": null,
+      "source": "src/game/game_constants.cpp",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "unique fresh full-object RTM match under Wine; name and signature come from already matched callers",
+      "compiler_generated": false,
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": null,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/full-b8c/verification.json"
+      ],
+      "verification_method": [
+        "Fresh strict RTM build of all source objects with unchanged flags (WineHQ Wine 11.0 on Linux)",
+        "Full-object matching retains all 4234 previous addresses and adds exactly this batch"
+      ],
+      "vtable_relationships": [],
+      "unresolved": []
+    },
+    "0x00407c40": {
+      "signature": "EOwner_407c40::EOwner_407c40()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00407c90": {
+      "signature": "EOwner_407c40::~EOwner_407c40()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004087c0": {
+      "signature": "TArray<EItem_407c20>::TArray<EItem_407c20>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00408880": {
+      "signature": "TArray<EItem_407b00>::TArray<EItem_407b00>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00408960": {
+      "signature": "void EArrayBase::Reserve(int,int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/animation_stub.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00408a80": {
+      "signature": "void TArray<EItem_407c20>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00408b00": {
+      "signature": "void TArray<EItem_407b00>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x0040bb00": {
+      "signature": "TArray<char>::~TArray<char>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0040f060": {
+      "signature": "EOwner_40f060::~EOwner_40f060()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00412730": {
+      "signature": "TArray<EItem_4127a0>::TArray<EItem_4127a0>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x004127a0": {
+      "signature": "TArray<EItem_4127a0>::~TArray<EItem_4127a0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00412bf0": {
+      "signature": "TArray<EItem_412bf0>::~TArray<EItem_412bf0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00418c30": {
+      "signature": "EOwner_418c30::EOwner_418c30() : m_0(0), m_4(0, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00418c60": {
+      "signature": "EOwner_418c30::~EOwner_418c30()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
     "0x0041b8c0": {
       "signature": "EDataArray<EDecal>::EDataArray(const char *name, int capacity, int flags, int category)",
       "calling_convention": "thiscall",
@@ -11787,7 +13076,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11813,7 +13102,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11839,7 +13128,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11865,7 +13154,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11891,7 +13180,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11917,7 +13206,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11943,7 +13232,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11969,7 +13258,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -11978,6 +13267,84 @@
       "vtable_relationships": [],
       "unresolved": [
         "Method names of the pool template are provisional."
+      ]
+    },
+    "0x00420370": {
+      "signature": "EOwner_420370::EOwner_420370() : m_0(6, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004226b0": {
+      "signature": "TArray<EItem_4226b0>::TArray<EItem_4226b0>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x004228c0": {
+      "signature": "TArray<EItem_4228c0>::~TArray<EItem_4228c0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00428940": {
@@ -11995,7 +13362,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12021,7 +13388,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12047,7 +13414,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12073,7 +13440,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12099,7 +13466,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12125,7 +13492,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12151,7 +13518,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12177,7 +13544,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12203,7 +13570,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12229,7 +13596,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12255,7 +13622,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12281,7 +13648,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12307,7 +13674,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12333,7 +13700,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12359,7 +13726,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12385,7 +13752,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12394,6 +13761,84 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00433730": {
+      "signature": "TArray<EItem_422650 *>::TArray<EItem_422650 *>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x0043b710": {
+      "signature": "TArray<EItem_43b780 *>::TArray<EItem_43b780 *>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x0043b780": {
+      "signature": "TArray<EItem_43b780 *>::~TArray<EItem_43b780 *>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x004540c0": {
@@ -12411,7 +13856,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12437,7 +13882,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12463,7 +13908,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12489,7 +13934,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12515,7 +13960,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12541,7 +13986,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12567,7 +14012,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12576,6 +14021,188 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00454aa0": {
+      "signature": "EOwner_454aa0::EOwner_454aa0() : EHashMap(0), m_20(0, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00454ad0": {
+      "signature": "EOwner_454aa0::~EOwner_454aa0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0045a1d0": {
+      "signature": "EOwner_45a1d0::EOwner_45a1d0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0045a3c0": {
+      "signature": "TArray<int>::TArray<int>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0045a480": {
+      "signature": "TArray<unsigned int>::TArray<unsigned int>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0045a4f0": {
+      "signature": "TArray<unsigned int>::~TArray<unsigned int>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0045a540": {
+      "signature": "TArray<EItem_45a5b0 *>::TArray<EItem_45a5b0 *>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x0045a610": {
@@ -12593,7 +14220,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12619,7 +14246,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12645,7 +14272,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12671,7 +14298,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12680,6 +14307,110 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00464a30": {
+      "signature": "TArray<long>::~TArray<long>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0046df00": {
+      "signature": "TArray<EItem_46dfe0 *>::TArray<EItem_46dfe0 *>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x0046df70": {
+      "signature": "TArray<EItem_46e040 *>::TArray<EItem_46e040 *>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x0046dfe0": {
+      "signature": "TArray<EItem_46dfe0 *>::~TArray<EItem_46dfe0 *>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00478950": {
@@ -12697,7 +14428,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12723,7 +14454,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12749,7 +14480,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12775,7 +14506,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12801,7 +14532,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12827,7 +14558,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12853,7 +14584,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12879,7 +14610,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12905,7 +14636,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12931,7 +14662,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12957,7 +14688,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -12983,7 +14714,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13009,7 +14740,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13035,7 +14766,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13061,7 +14792,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13087,7 +14818,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13113,7 +14844,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13139,7 +14870,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13165,7 +14896,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13191,7 +14922,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13217,7 +14948,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13243,7 +14974,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13269,7 +15000,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13295,7 +15026,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13321,7 +15052,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13347,7 +15078,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13356,6 +15087,32 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00484550": {
+      "signature": "TArray<EItem_485280>::TArray<EItem_485280>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00484c80": {
@@ -13373,7 +15130,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13399,7 +15156,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13425,7 +15182,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13434,6 +15191,110 @@
       "vtable_relationships": [],
       "unresolved": [
         "Method names of the pool template are provisional."
+      ]
+    },
+    "0x00485280": {
+      "signature": "void TArray<EItem_485280>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00485c20": {
+      "signature": "EOwner_485c20::EOwner_485c20() : m_28(21, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00486780": {
+      "signature": "virtual void * EOwner_4867b0::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x004867b0": {
+      "signature": "EOwner_4867b0::~EOwner_4867b0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
       ]
     },
     "0x0048fae0": {
@@ -13451,7 +15312,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13477,7 +15338,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13503,7 +15364,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13512,6 +15373,110 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x004914a0": {
+      "signature": "EOwner_4914a0::EOwner_4914a0() : m_items(10, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004914c0": {
+      "signature": "EOwner_4914a0::~EOwner_4914a0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00491620": {
+      "signature": "TArray<EItem_491690 *>::TArray<EItem_491690 *>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00491690": {
+      "signature": "TArray<EItem_491690 *>::~TArray<EItem_491690 *>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x004b5070": {
@@ -13529,7 +15494,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13538,6 +15503,110 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x004b5af0": {
+      "signature": "EOwner_4b5af0::EOwner_4b5af0(int a, int b) : EOwner_420960(a, b), m_6c(12, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004b5b40": {
+      "signature": "virtual void * EOwner_4b5af0::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x004b5d50": {
+      "signature": "TArray<EItem_4b5dc0>::TArray<EItem_4b5dc0>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x004b5dc0": {
+      "signature": "TArray<EItem_4b5dc0>::~TArray<EItem_4b5dc0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x004d3740": {
@@ -13555,7 +15624,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13581,7 +15650,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13590,6 +15659,84 @@
       "vtable_relationships": [],
       "unresolved": [
         "Class, member and function names are provisional."
+      ]
+    },
+    "0x004f2f50": {
+      "signature": "virtual void * EOwner_4f2f80::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x004f2f80": {
+      "signature": "EOwner_4f2f80::~EOwner_4f2f80()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004f6a90": {
+      "signature": "TArray<EItem_4f6a90>::~TArray<EItem_4f6a90>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00507370": {
@@ -13607,7 +15754,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13633,7 +15780,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13659,7 +15806,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13685,7 +15832,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13694,6 +15841,58 @@
       "vtable_relationships": [],
       "unresolved": [
         "Method names of the pool template are provisional."
+      ]
+    },
+    "0x00508af0": {
+      "signature": "EOwner_508af0::~EOwner_508af0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0050ab50": {
+      "signature": "TArray<EItem_50ab50 *>::~TArray<EItem_50ab50 *>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x0050ae00": {
@@ -13711,7 +15910,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13737,7 +15936,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13763,7 +15962,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13789,7 +15988,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13815,7 +16014,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13841,7 +16040,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13867,7 +16066,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13893,7 +16092,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13919,7 +16118,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13945,7 +16144,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13971,7 +16170,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -13997,7 +16196,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14023,7 +16222,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14049,7 +16248,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14075,7 +16274,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14101,7 +16300,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14127,7 +16326,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14153,7 +16352,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14179,7 +16378,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14205,7 +16404,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14231,7 +16430,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14257,7 +16456,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14283,7 +16482,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14309,7 +16508,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14335,7 +16534,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14361,7 +16560,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14387,7 +16586,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14413,7 +16612,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14439,7 +16638,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14465,7 +16664,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14491,7 +16690,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14517,7 +16716,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14543,7 +16742,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14569,7 +16768,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14595,7 +16794,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14621,7 +16820,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14647,7 +16846,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14673,7 +16872,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14699,7 +16898,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14725,7 +16924,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14751,7 +16950,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14777,7 +16976,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14803,7 +17002,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14829,7 +17028,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14855,7 +17054,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14881,7 +17080,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14907,7 +17106,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14933,7 +17132,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14959,7 +17158,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -14985,7 +17184,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15011,7 +17210,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15037,7 +17236,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15063,7 +17262,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15089,7 +17288,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15115,7 +17314,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15141,7 +17340,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15167,7 +17366,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15193,7 +17392,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15219,7 +17418,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15245,7 +17444,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15271,7 +17470,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15297,7 +17496,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15323,7 +17522,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15349,7 +17548,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15375,7 +17574,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15401,7 +17600,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15427,7 +17626,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15453,7 +17652,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15479,7 +17678,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15505,7 +17704,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15531,7 +17730,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15557,7 +17756,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15583,7 +17782,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15609,7 +17808,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15635,7 +17834,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15661,7 +17860,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15687,7 +17886,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15713,7 +17912,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15739,7 +17938,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15765,7 +17964,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15791,7 +17990,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15817,7 +18016,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15843,7 +18042,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15869,7 +18068,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15895,7 +18094,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15921,7 +18120,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15947,7 +18146,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15973,7 +18172,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -15999,7 +18198,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16025,7 +18224,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16051,7 +18250,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16077,7 +18276,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16103,7 +18302,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16129,7 +18328,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16138,6 +18337,32 @@
       "vtable_relationships": [],
       "unresolved": [
         "Class, member and function names are provisional."
+      ]
+    },
+    "0x00536a40": {
+      "signature": "void TArray<EItem_536a40>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00546ef0": {
@@ -16155,7 +18380,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16181,7 +18406,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16207,7 +18432,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16233,7 +18458,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16259,7 +18484,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16285,7 +18510,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16311,7 +18536,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16337,7 +18562,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16363,7 +18588,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16389,7 +18614,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16415,7 +18640,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16441,7 +18666,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16467,7 +18692,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16493,7 +18718,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16519,7 +18744,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16545,7 +18770,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16571,7 +18796,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16597,7 +18822,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16623,7 +18848,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16649,7 +18874,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16675,7 +18900,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16684,6 +18909,240 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x005d9480": {
+      "signature": "void TArray<EItem_5d9480>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x005e1e70": {
+      "signature": "TArray<EItem_5e1e70>::~TArray<EItem_5e1e70>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x005e1f40": {
+      "signature": "TArray<EItem_5e1f40>::~TArray<EItem_5e1f40>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x005e85a0": {
+      "signature": "EOwner_5e85a0::EOwner_5e85a0(int a, int b) : EOwner_43c2e0(a, b), m_124(0, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e8600": {
+      "signature": "virtual void * EOwner_5e85a0::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x005e8630": {
+      "signature": "EOwner_5e85a0::~EOwner_5e85a0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e9440": {
+      "signature": "TArray<EItem_5e9530>::TArray<EItem_5e9530>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x005e9530": {
+      "signature": "void TArray<EItem_5e9530>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x005eba40": {
+      "signature": "EOwner_5eba40::EOwner_5eba40(int a, int b) : EOwner_43c2e0(a, b), m_110(0, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
       ]
     },
     "0x00615c60": {
@@ -16701,7 +19160,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16710,6 +19169,84 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00623e70": {
+      "signature": "EOwner_623e70::EOwner_623e70() : m_c(0, false), m_18(0, false), m_34(0, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00626330": {
+      "signature": "TArray<EItem_6263f0>::TArray<EItem_6263f0>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x006263f0": {
+      "signature": "void TArray<EItem_6263f0>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00626630": {
@@ -16727,7 +19264,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16753,7 +19290,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16779,7 +19316,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16805,7 +19342,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16831,7 +19368,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16857,7 +19394,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16883,7 +19420,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16892,6 +19429,58 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00628d00": {
+      "signature": "EPoolElement0x34()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/idpool.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x0062a800": {
+      "signature": "TArray<EPoolElement0x34::Item>::TArray<EPoolElement0x34::Item>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/idpool.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
       ]
     },
     "0x0062aad0": {
@@ -16909,7 +19498,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16918,6 +19507,292 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00637e00": {
+      "signature": "EOwner_637e00::EOwner_637e00() : m_10(-1), m_14(15, false), m_20(15, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00638a00": {
+      "signature": "EOwner_638a00::EOwner_638a00() : m_208(15, false), m_214(15, false), m_220(15, false)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0063eab0": {
+      "signature": "EOwner_63eab0::~EOwner_63eab0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00649b20": {
+      "signature": "void TArray<EItem_649b20>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00649ba0": {
+      "signature": "TArray<EItem_649c10>::TArray<EItem_649c10>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00649c10": {
+      "signature": "TArray<EItem_649c10>::~TArray<EItem_649c10>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00649c70": {
+      "signature": "TArray<EItem_649ce0>::TArray<EItem_649ce0>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00649ce0": {
+      "signature": "TArray<EItem_649ce0>::~TArray<EItem_649ce0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x00649d40": {
+      "signature": "TArray<EOwner_638a00>::TArray<EOwner_638a00>(int,bool)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00649e10": {
+      "signature": "void TArray<EOwner_638a00>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00649e90": {
+      "signature": "EOwner_638a00::~EOwner_638a00()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
       ]
     },
     "0x0064a460": {
@@ -16935,7 +19810,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16961,7 +19836,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -16987,7 +19862,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17013,7 +19888,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17039,7 +19914,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17065,7 +19940,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17091,7 +19966,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17117,7 +19992,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17143,7 +20018,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17152,6 +20027,240 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x0064c6c0": {
+      "signature": "EOwner_64c6c0::~EOwner_64c6c0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00653060": {
+      "signature": "EOwner_653060::~EOwner_653060()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006637c0": {
+      "signature": "TArray<EItem_6637c0>::~TArray<EItem_6637c0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x006674a0": {
+      "signature": "virtual void * EOwner_6674d0::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x006674d0": {
+      "signature": "EOwner_6674d0::~EOwner_6674d0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006685f0": {
+      "signature": "TArray<EItem_6685f0>::~TArray<EItem_6685f0>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
+      ]
+    },
+    "0x0066a0e0": {
+      "signature": "virtual void * EOwner_66a110::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x0066a110": {
+      "signature": "EOwner_66a110::~EOwner_66a110()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0066a660": {
+      "signature": "TArray<EItem_66a660 *>::~TArray<EItem_66a660 *>()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x00671270": {
@@ -17169,7 +20278,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17195,7 +20304,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17221,7 +20330,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17247,7 +20356,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17273,7 +20382,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17299,7 +20408,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17308,6 +20417,110 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x00678ca0": {
+      "signature": "virtual void * EOwner_678cd0::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Compiler-generated deleting destructor; class name is provisional."
+      ]
+    },
+    "0x00678cd0": {
+      "signature": "EOwner_678cd0::~EOwner_678cd0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00679330": {
+      "signature": "void EOwner_678cd0::ClearItems()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00679da0": {
+      "signature": "void TArray<EItem_679da0>::Clear()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/array_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "The element type is named by address and size; its owner is not identified."
       ]
     },
     "0x0067d760": {
@@ -17325,7 +20538,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17351,7 +20564,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17377,7 +20590,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17403,7 +20616,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17429,7 +20642,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17455,7 +20668,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17481,7 +20694,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17507,7 +20720,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17533,7 +20746,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17559,7 +20772,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17585,7 +20798,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17611,7 +20824,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17637,7 +20850,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17663,7 +20876,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17689,7 +20902,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17715,7 +20928,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17741,7 +20954,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17767,7 +20980,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17793,7 +21006,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17819,7 +21032,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17845,7 +21058,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17871,7 +21084,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17897,7 +21110,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17923,7 +21136,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17949,7 +21162,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -17975,7 +21188,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18001,7 +21214,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18027,7 +21240,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18053,7 +21266,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18079,7 +21292,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18105,7 +21318,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18131,7 +21344,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18157,7 +21370,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18183,7 +21396,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18209,7 +21422,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18235,7 +21448,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18261,7 +21474,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18287,7 +21500,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18313,7 +21526,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18339,7 +21552,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18365,7 +21578,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18391,7 +21604,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18417,7 +21630,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18443,7 +21656,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18469,7 +21682,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18495,7 +21708,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18521,7 +21734,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18547,7 +21760,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18573,7 +21786,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18599,7 +21812,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18625,7 +21838,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18651,7 +21864,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18677,7 +21890,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797893854/comparison.json"
+        "build/workflow/pending"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -18686,6 +21899,32 @@
       "vtable_relationships": [],
       "unresolved": [
         "The element type is named by its size; its owner is not identified."
+      ]
+    },
+    "0x006a84e0": {
+      "signature": "void CollectNativeFiles(char const *,char const *,NativeNameList *)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/native_file.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/workflow/pending"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
       ]
     }
   }
