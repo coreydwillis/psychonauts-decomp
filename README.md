@@ -267,6 +267,7 @@ Additional compiler behaviors affecting C++ matching:
 - **[Documentation Home](docs/README.md):** index of all fork checkpoints, native reconstruction logs, and format research.
 - **[Fork Development Handoff](docs/fork-development.md):** current combined upstream + fork verification status and next targets.
 - **[Native Reconstruction](docs/native-reconstruction.md):** strict build, read-only comparison, differential test methodology, and limitations.
+- **[Original Game Bugs](docs/original-bugs.md):** bugs in the original code, with addresses and suggested fixes for launchers and mods.
 - **[Engine Backlog](docs/engine-backlog.md):** baseline audit and prioritized matching targets.
 - **[Platform Roadmap](docs/platform-roadmap.md):** Steam/GOG builds on every platform, recomp and the native Apple Silicon plan.
 - **[Original-Format Reference Tools](docs/reference-formats.md):** mesh, rig, animation, and collision format research and synthetic tests.

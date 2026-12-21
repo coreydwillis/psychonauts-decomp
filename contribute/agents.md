@@ -13,6 +13,7 @@ files. Reconstruct real C++; never patch compiler output or weaken matching.
 - Select bounded related batches; coordinate shared headers and claimed addresses.
 - Use targeted development checks, then strict full verification before promotion.
 - Keep every previous match. Never use objmatch --write on partial object sets.
+- Keep bugs in the original code and list them in docs/original-bugs.md.
 - Add independent behavioral checks where meaningful; report mocks/exclusions.
 - Required tooling tests cannot skip. Rust is optional and reported separately.
 - Keep differential suites in tools/test_*.py until a verified migration is approved.
