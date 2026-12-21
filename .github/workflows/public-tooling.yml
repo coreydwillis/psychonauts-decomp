@@ -45,6 +45,8 @@ jobs:
         run: python -B contribute/tools/check_doc_totals.py
       - name: Check native link symbol table against function map
         run: python -B contribute/tools/native_link_table.py
+      - name: Check multiplayer hook table against function map
+        run: python -B contribute/tools/check_mp_hooks.py
       - name: Review publication tree and reachable history
         run: |
           python -B contribute/tools/publication_check.py --tree HEAD
