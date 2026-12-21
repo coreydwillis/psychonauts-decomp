@@ -43,3 +43,9 @@ void ECamera::SetTertiaryTarget(EMeshEntity *ent)
     m_tertiaryTarget = (EEntity *)ent;
 }
 
+
+void ECamera::SetFloatingTarget(const Vector3 &pos)
+{
+    m_hasFloatingTarget = true;
+    m_floatingTarget = pos;
+}
