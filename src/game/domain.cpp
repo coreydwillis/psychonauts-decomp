@@ -114,3 +114,25 @@ EEntity *EDomain::FindEntity(const char *name)
     }
     return 0;
 }
+
+// 0x0041cb20. This manager's meshes first, then its children's.
+ETriggerA8 *EMeshAnimManager::Find(const char *name)
+{
+    ETriggerA8 *found;
+    EListNode *child;
+    EListNode *node = GetMeshes();
+    while (node) {
+        ETriggerA8 *mesh = (ETriggerA8 *)ListNext(node);
+        found = mesh->FindByName(name);
+        if (found)
+            return found;
+    }
+    child = GetChildren();
+    while (child) {
+        EMeshAnimManager *manager = (EMeshAnimManager *)ListNext(child);
+        found = manager->Find(name);
+        if (found)
+            return found;
+    }
+    return 0;
+}

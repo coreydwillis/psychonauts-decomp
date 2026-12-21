@@ -1676,25 +1676,29 @@ public:
 // one queued line of dialogue, partial view
 struct ESayline {
     bool IsDone() { return m_done; }
+    bool IsFinished() { return m_finished; }
     EScriptObject *GetSpeaker() { return m_speaker; }
 
     char pad0[0x18];
     bool m_done;                    // 0x18
     char pad19[0x58 - 0x19];
     EScriptObject *m_speaker;       // 0x58
+    char pad5c[0x60 - 0x5c];
+    bool m_finished;                // 0x60, provisional: the line has played out
 };
 
 struct ESaylineManager {
     bool IsDone(EScriptObject *speaker);
-    void Remove(bool all);
+    bool Remove(bool all);
     EScriptObject *GetSpeaker();
+    void RemoveSpeaker(EScriptObject *speaker);     // 0x005dd830, provisional name
 
     char pad0[0xc];
     bool m_resetPosition;           // 0x0c
     char padd[0x1c - 0xd];
     Vector2 m_position;             // 0x1c
     char pad24[0x3c - 0x24];
-    ESayline *m_lines[1];           // 0x3c, the loops run over one slot
+    ESayline *m_lines[2];           // 0x3c, the loops run over one slot; Remove checks both
 };
 
 struct EInputRecorder {
@@ -1796,6 +1800,7 @@ public:
     struct ECamera *GetCameraByIndex(int index);
     struct ERenderChannel *GetChannel(unsigned int index);
     void SetCameraType(struct ECamera *cam, unsigned int type);
+    void SetCameraTypeByIndex(int index, unsigned int type);    // 0x004fa3d0, provisional name
     void SetChannelCamera(struct ECamera *cam, int channel);
     void ResetMainCamera();         // 0x00503870, provisional name
     void RefreshCameraState();          // 0x00503870, provisional name
@@ -1848,7 +1853,7 @@ public:
     struct EScriptHolder *GetGameScript() { return m_gameScript; }
     void SetClairvoyanceMask(void *texture) { m_clairvoyanceMask = texture; }
     void SetClairvoyanceFilter(unsigned int filter) { m_clairvoyanceFilter = filter; }
-    void SetClairvoyanceTarget(EEntity *ent, bool fade);
+    void SetClairvoyanceTarget(EEntity *ent, bool camera);
     void SetSoundCameraRelative(bool relative, bool second)
     {
         m_soundCameraRelative = relative;
@@ -1985,7 +1990,8 @@ public:
     char pad8464[0x8468 - 0x8464];
     void *m_clairvoyanceMask;           // 0x8468
     unsigned int m_clairvoyanceFilter;  // 0x846c
-    char pad8470[0x8498 - 0x8470];
+    EEntity *m_clairvoyanceTarget;      // 0x8470
+    char pad8474[0x8498 - 0x8474];
     char pad8498[0x88c4 - 0x8498];
     struct EBunkhouseUI *m_bunkhouse;   // 0x88c4
     struct EMainMenu *m_mainMenu;       // 0x88c8
