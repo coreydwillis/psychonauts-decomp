@@ -4,7 +4,7 @@ The fork combines upstream's script reconstruction with its own native engine
 work. See the [current fork handoff](docs/fork-development.md).
 
 ![Lua scripts](https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen)
-![Engine](https://img.shields.io/badge/Engine-36.26%25%20(3963%2F10930)-orange)
+![Engine](https://img.shields.io/badge/Engine-36.37%25%20(3975%2F10930)-orange)
 ![Engine code](https://img.shields.io/badge/Engine%20code-13.74%25-red)
 
 A work-in-progress decompilation of Psychonauts (2005, PC).
@@ -23,7 +23,7 @@ acquired original compiler for native matching. The engine is not linked or play
 | Part | Matching | Notes |
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
-| Engine | 3963 / 10930 functions (36.26 %), 13.74 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
+| Engine | 3975 / 10930 functions (36.37 %), 13.79 % of the code | Lua 4.0 runtime in `src/lua` complete, script functions in `src/game` in progress |
 
 ![Progress map](engine/progress.svg)
 
