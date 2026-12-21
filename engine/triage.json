@@ -42,6 +42,12 @@
       "description": "Batch 7: GameApp/PCGameApp RTTI vtable slots (#15) plus 3 rounds of neighbors, pair_neighbors, sole_caller, all_callers, 2/3 calls, all_callees, and sole_callee propagation.",
       "count": 1109,
       "bytes": 350181
+    },
+    "batch-08": {
+      "issue": 24,
+      "description": "Batch 8: targeted string keywords, CRT/runtime (#21) unanimous callers/neighbors, and 3 rounds of non-conflicting gap_neighbors (1-4), sole_caller, all_callers, 2/3 calls, all_callees, sole_callee, and neighbor-consistent single_edge propagation (brings #22 below 500 entries, completing #24).",
+      "count": 293,
+      "bytes": 88342
     }
   },
   "entries": {
@@ -68,6 +74,54 @@
       "batch": "batch-03",
       "basis": "caller",
       "evidence": "called by 0x0043e4b0"
+    },
+    "0x00401a30": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00694980"
+    },
+    "0x00401a70": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00694b30"
+    },
+    "0x00401ab0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00694980"
+    },
+    "0x00401af0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00694b30"
+    },
+    "0x00401b30": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x0069efb0 (no neighbor conflict)"
+    },
+    "0x00401d00": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x00401ed0": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r3",
+      "evidence": "sole classified edge 0x00401b30 (no neighbor conflict)"
+    },
+    "0x00401f90": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00694ea0 (no neighbor conflict)"
     },
     "0x00401fd0": {
       "issue": 12,
@@ -134,6 +188,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x00402340"
+    },
+    "0x00402530": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00576bc0 (no neighbor conflict)"
     },
     "0x004025b0": {
       "issue": 13,
@@ -465,6 +525,12 @@
       "basis": "calls r3",
       "evidence": "4 of 6 classified callers and callees"
     },
+    "0x00405e50": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00402b00"
+    },
     "0x004062e0": {
       "issue": 15,
       "batch": "batch-07",
@@ -531,11 +597,23 @@
       "basis": "string",
       "evidence": "single-subsystem physics .rdata string ref"
     },
+    "0x00407b00": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00408b00"
+    },
     "0x00407ba0": {
       "issue": 8,
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x407f50"
+    },
+    "0x00407c20": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00408a80"
     },
     "0x00407c40": {
       "issue": 11,
@@ -885,17 +963,47 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x40a640"
     },
+    "0x0040b4c0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048da80"
+    },
+    "0x0040b510": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
     "0x0040b8e0": {
       "issue": 8,
       "batch": "batch-06",
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x48fa10"
     },
+    "0x0040b980": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048fa10 (no neighbor conflict)"
+    },
+    "0x0040b9f0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x0048da80 (no neighbor conflict)"
+    },
     "0x0040bb00": {
       "issue": 9,
       "batch": "batch-01",
       "basis": "caller_cluster",
       "evidence": "called by DoFileDirectory"
+    },
+    "0x0040bcf0": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 2 known caller(s) in runtime #21"
     },
     "0x0040bef0": {
       "issue": 15,
@@ -1323,6 +1431,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x40ffc0"
     },
+    "0x004129d0": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
     "0x00412a40": {
       "issue": 12,
       "batch": "batch-06",
@@ -1377,6 +1491,12 @@
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
     },
+    "0x00412f30": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0040c2b0 (no neighbor conflict)"
+    },
     "0x00412f60": {
       "issue": 12,
       "batch": "batch-06",
@@ -1388,6 +1508,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x00412f60"
+    },
+    "0x00412ff0": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00412f30"
     },
     "0x00413050": {
       "issue": 13,
@@ -1562,6 +1688,30 @@
       "batch": "batch-07",
       "basis": "calls r1",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00415c00": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00415af0 and 0x00416730"
+    },
+    "0x00415ee0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00415af0 and 0x00416730"
+    },
+    "0x00416130": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00415af0 and 0x00416730"
+    },
+    "0x00416390": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00415af0 and 0x00416730"
     },
     "0x00416730": {
       "issue": 11,
@@ -1797,6 +1947,12 @@
       "basis": "caller",
       "evidence": "called by 0x004191b0"
     },
+    "0x00419790": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "all_callees r3",
+      "evidence": "all 2 classified non-utility callees agree"
+    },
     "0x004197d0": {
       "issue": 8,
       "batch": "batch-06",
@@ -1832,6 +1988,12 @@
       "batch": "batch-07",
       "basis": "sole_callee r3",
       "evidence": "sole callee 0x0041bc00"
+    },
+    "0x0041b4c0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "neighbors r1",
+      "evidence": "1-entry gap between 0x0041b430 and 0x0041b510"
     },
     "0x0041b510": {
       "issue": 13,
@@ -1893,11 +2055,23 @@
       "basis": "sole_callee r2",
       "evidence": "sole callee 0x0041b5d0"
     },
+    "0x0041bcb0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0041bc00 (no neighbor conflict)"
+    },
     "0x0041bce0": {
       "issue": 8,
       "batch": "batch-06",
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x418fd0"
+    },
+    "0x0041bd90": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
     },
     "0x0041bdd0": {
       "issue": 13,
@@ -2115,6 +2289,12 @@
       "basis": "caller",
       "evidence": "called by 0x0041ffa0"
     },
+    "0x00420370": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
     "0x004203a0": {
       "issue": 11,
       "batch": "batch-07",
@@ -2169,6 +2349,12 @@
       "basis": "vtable",
       "evidence": "slot 0 of EEntity and 1 more"
     },
+    "0x00420b60": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'Deleted entity'"
+    },
     "0x00420ce0": {
       "issue": 12,
       "batch": "batch-01",
@@ -2216,6 +2402,18 @@
       "batch": "batch-01",
       "basis": "caller_cluster",
       "evidence": "called by LoadWorldMesh_impl"
+    },
+    "0x00421170": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0041cd10"
+    },
+    "0x004211d0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0043c890"
     },
     "0x00421240": {
       "issue": 8,
@@ -2313,6 +2511,30 @@
       "basis": "caller",
       "evidence": "called by 0x0043e4b0"
     },
+    "0x00421e50": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "2-entry gap between 0x00421e20 and 0x00421eb0"
+    },
+    "0x00421e80": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "2-entry gap between 0x00421e20 and 0x00421eb0"
+    },
+    "0x00421eb0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_callee r1",
+      "evidence": "sole callee 0x004450f0"
+    },
+    "0x00421f20": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00421f40 (no neighbor conflict)"
+    },
     "0x00421f40": {
       "issue": 12,
       "batch": "batch-07",
@@ -2354,6 +2576,12 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x5ec760"
+    },
+    "0x00422540": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'SupportingExit'"
     },
     "0x00422590": {
       "issue": 12,
@@ -2432,6 +2660,12 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x422e40"
+    },
+    "0x00422f80": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00422ee0 (no neighbor conflict)"
     },
     "0x00423040": {
       "issue": 13,
@@ -2564,6 +2798,12 @@
       "batch": "batch-01",
       "basis": "caller_cluster",
       "evidence": "called by GetStringDims_impl"
+    },
+    "0x00426e00": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00459eb0"
     },
     "0x00426ee0": {
       "issue": 13,
@@ -2707,6 +2947,12 @@
       "issue": 8,
       "batch": "batch-07",
       "basis": "all_callers r3",
+      "evidence": "all 2 classified callers agree"
+    },
+    "0x004283f0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "all_callers r1",
       "evidence": "all 2 classified callers agree"
     },
     "0x00428470": {
@@ -3033,6 +3279,12 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x42ce40"
     },
+    "0x0042c630": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00429fc0"
+    },
     "0x0042c640": {
       "issue": 8,
       "batch": "batch-07",
@@ -3056,6 +3308,18 @@
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x0050bd50"
+    },
+    "0x0042c880": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "all_callees r1",
+      "evidence": "all 2 classified non-utility callees agree"
+    },
+    "0x0042c8c0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_callee r1",
+      "evidence": "sole callee 0x0042df60"
     },
     "0x0042c8f0": {
       "issue": 9,
@@ -3825,6 +4089,12 @@
       "basis": "sole_callee r2",
       "evidence": "sole callee 0x0042ae90"
     },
+    "0x0043a060": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x0048da80"
+    },
     "0x0043a0b0": {
       "issue": 8,
       "batch": "batch-04",
@@ -3999,6 +4269,12 @@
       "basis": "caller",
       "evidence": "called by 0x006402b0"
     },
+    "0x0043c180": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00441e40"
+    },
     "0x0043c520": {
       "issue": 10,
       "batch": "batch-04",
@@ -4028,6 +4304,18 @@
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "4 of 4 classified callers and callees"
+    },
+    "0x0043c890": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'DomainSleep'"
+    },
+    "0x0043c900": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'DomainSleep'"
     },
     "0x0043cad0": {
       "issue": 10,
@@ -4178,6 +4466,12 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x4e60d0"
+    },
+    "0x00441e40": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0046a200 (no neighbor conflict)"
     },
     "0x00442300": {
       "issue": 11,
@@ -4454,6 +4748,30 @@
       "batch": "batch-04",
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00445340": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00445320 and 0x004453c0"
+    },
+    "0x00445360": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00445320 and 0x004453c0"
+    },
+    "0x00445380": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00445320 and 0x004453c0"
+    },
+    "0x004453a0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x00445320 and 0x004453c0"
     },
     "0x004453c0": {
       "issue": 13,
@@ -4857,6 +5175,18 @@
       "basis": "sole_callee r3",
       "evidence": "sole callee 0x00489c50"
     },
+    "0x0044d790": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "2-entry gap between 0x0044d750 and 0x0044d800"
+    },
+    "0x0044d7e0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "2-entry gap between 0x0044d750 and 0x0044d800"
+    },
     "0x0044d800": {
       "issue": 13,
       "batch": "batch-04",
@@ -4935,6 +5265,24 @@
       "basis": "calls r1",
       "evidence": "3 of 3 classified callers and callees"
     },
+    "0x0044e690": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x0044ecb0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00418cb0 (no neighbor conflict)"
+    },
+    "0x0044eda0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
     "0x0044edf0": {
       "issue": 13,
       "batch": "batch-07",
@@ -5012,6 +5360,18 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x44f030"
+    },
+    "0x004527a0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "3 of 4 classified callers and callees"
+    },
+    "0x00452910": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "3 of 4 classified callers and callees"
     },
     "0x00452a80": {
       "issue": 9,
@@ -5157,6 +5517,12 @@
       "basis": "calls r2",
       "evidence": "2 of 3 classified callers and callees"
     },
+    "0x00454990": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
     "0x00454aa0": {
       "issue": 12,
       "batch": "batch-03",
@@ -5253,6 +5619,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x435f40"
     },
+    "0x004556c0": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
     "0x00455760": {
       "issue": 9,
       "batch": "batch-04",
@@ -5306,6 +5678,12 @@
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00455e10": {
+      "issue": 10,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'Blend Geometry'"
     },
     "0x00456f40": {
       "issue": 13,
@@ -5361,6 +5739,12 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x00455bf0"
     },
+    "0x0045a3c0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0045a1d0"
+    },
     "0x0045a430": {
       "issue": 13,
       "batch": "batch-07",
@@ -5372,6 +5756,12 @@
       "batch": "batch-04",
       "basis": "calls r3",
       "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x0045a540": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0045a1d0"
     },
     "0x0045a5b0": {
       "issue": 13,
@@ -5925,6 +6315,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller SetPhysicsConstant_impl"
     },
+    "0x004660a0": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00421f20"
+    },
     "0x004660e0": {
       "issue": 11,
       "batch": "batch-06",
@@ -6405,11 +6801,23 @@
       "basis": "caller_cluster",
       "evidence": "called by SetWorldMeshActive_impl"
     },
+    "0x0046df70": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x005eba40 (no neighbor conflict)"
+    },
     "0x0046dfe0": {
       "issue": 12,
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x0046e040": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x005eba80 (no neighbor conflict)"
     },
     "0x0046e0a0": {
       "issue": 11,
@@ -7269,6 +7677,12 @@
       "basis": "caller",
       "evidence": "called by 0x0047fcc0"
     },
+    "0x00480580": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'Procedural'"
+    },
     "0x00480620": {
       "issue": 13,
       "batch": "batch-02",
@@ -7317,11 +7731,23 @@
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x004578e0"
     },
+    "0x00481c70": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00424410 (no neighbor conflict)"
+    },
     "0x00481cf0": {
       "issue": 23,
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x00424410"
+    },
+    "0x00481d60": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
     },
     "0x00482490": {
       "issue": 13,
@@ -7478,6 +7904,24 @@
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "18 of 24 classified callers and callees"
+    },
+    "0x004847b0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x00484810": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00688680 (no neighbor conflict)"
+    },
+    "0x00484860": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
     },
     "0x00484b30": {
       "issue": 13,
@@ -8037,6 +8481,12 @@
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x00488b60"
     },
+    "0x00488ca0": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
     "0x00488d30": {
       "issue": 13,
       "batch": "batch-04",
@@ -8120,6 +8570,12 @@
       "batch": "batch-07",
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x00489af0"
+    },
+    "0x00489ca0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004cdc60 (no neighbor conflict)"
     },
     "0x00489d90": {
       "issue": 10,
@@ -8217,6 +8673,24 @@
       "basis": "caller_cluster",
       "evidence": "called by AttachDecal_impl"
     },
+    "0x0048bbb0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "all_callers r1",
+      "evidence": "all 2 classified callers agree"
+    },
+    "0x0048bc10": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00496050 (no neighbor conflict)"
+    },
+    "0x0048bcf0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x0048bc10 (no neighbor conflict)"
+    },
     "0x0048bd90": {
       "issue": 7,
       "batch": "batch-07",
@@ -8235,11 +8709,131 @@
       "basis": "calls r1",
       "evidence": "2 of 2 classified callers and callees"
     },
+    "0x0048c1c0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x0048c560": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r3",
+      "evidence": "3-entry gap between 0x0048c1c0 and 0x0048c760"
+    },
+    "0x0048c5f0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r3",
+      "evidence": "3-entry gap between 0x0048c1c0 and 0x0048c760"
+    },
+    "0x0048c700": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r3",
+      "evidence": "3-entry gap between 0x0048c1c0 and 0x0048c760"
+    },
+    "0x0048c760": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0040adf0 (no neighbor conflict)"
+    },
+    "0x0048c850": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0048e4a0"
+    },
+    "0x0048c8a0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048c850"
+    },
+    "0x0048ca30": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048e910"
+    },
+    "0x0048cc60": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r3",
+      "evidence": "sole classified edge 0x0048d310 (no neighbor conflict)"
+    },
+    "0x0048ccf0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048e4a0 (no neighbor conflict)"
+    },
+    "0x0048cde0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048e4a0 (no neighbor conflict)"
+    },
+    "0x0048cf70": {
+      "issue": 14,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048e010 (no neighbor conflict)"
+    },
+    "0x0048d020": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048f550 (no neighbor conflict)"
+    },
+    "0x0048d0d0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x0048d260": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0048f660"
+    },
+    "0x0048d290": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00494b50 (no neighbor conflict)"
+    },
     "0x0048d2b0": {
       "issue": 7,
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x494e00"
+    },
+    "0x0048d310": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "3 of 4 classified callers and callees"
+    },
+    "0x0048d330": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x0048d360": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0048bcf0"
+    },
+    "0x0048d420": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0048ca30"
     },
     "0x0048d730": {
       "issue": 7,
@@ -8253,6 +8847,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x48c000"
     },
+    "0x0048d8a0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048c760"
+    },
     "0x0048d990": {
       "issue": 10,
       "batch": "batch-06",
@@ -8264,6 +8864,12 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x435ac0"
+    },
+    "0x0048da80": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r1",
+      "evidence": "3 of 4 classified callers and callees"
     },
     "0x0048e010": {
       "issue": 14,
@@ -8295,11 +8901,35 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x004e7460"
     },
+    "0x0048e910": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0043a180"
+    },
     "0x0048eb00": {
       "issue": 7,
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x005f06c0"
+    },
+    "0x0048ee50": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048f550 (no neighbor conflict)"
+    },
+    "0x0048ef70": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048da00 (no neighbor conflict)"
+    },
+    "0x0048efe0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x0048ef70"
     },
     "0x0048f0a0": {
       "issue": 7,
@@ -8361,6 +8991,30 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller DebugDumpBlendShapes_impl"
     },
+    "0x0048f760": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048da80"
+    },
+    "0x0048f7a0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048da80"
+    },
+    "0x0048f7e0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "all_callers r2",
+      "evidence": "all 2 classified callers agree"
+    },
+    "0x0048f910": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 2 classified callers and callees"
+    },
     "0x0048fa10": {
       "issue": 8,
       "batch": "batch-06",
@@ -8372,6 +9026,24 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x48f0a0"
+    },
+    "0x0048fbb0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0048f760"
+    },
+    "0x0048fd80": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048fa10 (no neighbor conflict)"
+    },
+    "0x0048fe30": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0048f760"
     },
     "0x0048fea0": {
       "issue": 7,
@@ -8481,17 +9153,41 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x490840"
     },
+    "0x00490920": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching '.pbx'"
+    },
+    "0x004909b0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching '.pbx'"
+    },
     "0x00490a50": {
       "issue": 9,
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "2 of 2 classified callers and callees"
     },
+    "0x00490b00": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "all_callers r1",
+      "evidence": "all 2 classified callers agree"
+    },
     "0x00490d40": {
       "issue": 13,
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "5 of 5 classified callers and callees"
+    },
+    "0x00490e80": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048ccf0"
     },
     "0x00490ef0": {
       "issue": 10,
@@ -8534,6 +9230,18 @@
       "batch": "batch-06",
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x4914c0"
+    },
+    "0x004916f0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00490b00"
+    },
+    "0x00491840": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00490b00"
     },
     "0x00491cc0": {
       "issue": 9,
@@ -8721,6 +9429,24 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x494db0"
     },
+    "0x004953e0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048da80"
+    },
+    "0x00495400": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x0048d260"
+    },
+    "0x00495460": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004954c0 (no neighbor conflict)"
+    },
     "0x004954c0": {
       "issue": 7,
       "batch": "batch-04",
@@ -8895,6 +9621,12 @@
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x00496190"
     },
+    "0x004975e0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x004974c0"
+    },
     "0x00497850": {
       "issue": 7,
       "batch": "batch-07",
@@ -8936,6 +9668,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x00497bf0"
+    },
+    "0x00498370": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r1",
+      "evidence": "2 of 3 classified callers and callees"
     },
     "0x004983b0": {
       "issue": 11,
@@ -8996,6 +9734,18 @@
       "batch": "batch-04",
       "basis": "vtable",
       "evidence": "slot 0 of EArrayWriter"
+    },
+    "0x00499480": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x004975e0"
+    },
+    "0x004994c0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x004975e0"
     },
     "0x00499500": {
       "issue": 7,
@@ -11325,6 +12075,18 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x4bc3a0"
     },
+    "0x004c6650": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004c6390 (no neighbor conflict)"
+    },
+    "0x004c6730": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
     "0x004c76a0": {
       "issue": 11,
       "batch": "batch-04",
@@ -11570,6 +12332,12 @@
       "batch": "batch-04",
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x004cff80": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "calls r1",
+      "evidence": "2 of 3 classified callers and callees"
     },
     "0x004d0130": {
       "issue": 13,
@@ -12471,6 +13239,12 @@
       "basis": "calls r1",
       "evidence": "5 of 5 classified callers and callees"
     },
+    "0x004e6c70": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "calls r1",
+      "evidence": "4 of 6 classified callers and callees"
+    },
     "0x004e6dd0": {
       "issue": 15,
       "batch": "batch-07",
@@ -12567,11 +13341,23 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x53a120"
     },
+    "0x004e8580": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'PowerFailed'"
+    },
     "0x004e89e0": {
       "issue": 7,
       "batch": "batch-03",
       "basis": "caller",
       "evidence": "called by 0x004b9650"
+    },
+    "0x004e8a20": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'Railslide'"
     },
     "0x004e8f10": {
       "issue": 8,
@@ -12801,6 +13587,12 @@
       "basis": "strings",
       "evidence": "30 string(s) matching 'Camera'"
     },
+    "0x004ec320": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "2 string(s) matching 'Performance Info'"
+    },
     "0x004ecd30": {
       "issue": 11,
       "batch": "batch-04",
@@ -12830,6 +13622,12 @@
       "batch": "batch-04",
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x004ed9c0": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "2 string(s) matching 'Paused'"
     },
     "0x004ee860": {
       "issue": 13,
@@ -12909,6 +13707,24 @@
       "basis": "string",
       "evidence": "single-subsystem animation .rdata string ref"
     },
+    "0x004f1940": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004f2670 (no neighbor conflict)"
+    },
+    "0x004f21e0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x004f1940"
+    },
+    "0x004f2230": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00682970 (no neighbor conflict)"
+    },
     "0x004f2380": {
       "issue": 23,
       "batch": "batch-06",
@@ -12932,6 +13748,18 @@
       "batch": "batch-04",
       "basis": "vtable",
       "evidence": "slot 1 of DisplayTextHelper"
+    },
+    "0x004f24b0": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x004ed9c0"
+    },
+    "0x004f2560": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x004f1940"
     },
     "0x004f2670": {
       "issue": 7,
@@ -13071,6 +13899,24 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x4cada0"
     },
+    "0x004f6b70": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "2-entry gap between 0x004f6b50 and 0x004f6ce0"
+    },
+    "0x004f6c80": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "2-entry gap between 0x004f6b50 and 0x004f6ce0"
+    },
+    "0x004f6ce0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "1 string(s) matching 'fov='"
+    },
     "0x004f7d60": {
       "issue": 9,
       "batch": "batch-07",
@@ -13208,6 +14054,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x004faca0"
+    },
+    "0x004fb260": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004fb420 (no neighbor conflict)"
     },
     "0x004fb2d0": {
       "issue": 15,
@@ -13467,6 +14319,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x504280"
     },
+    "0x00504700": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "strings",
+      "evidence": "2 string(s) matching 'Localization/'"
+    },
     "0x00504ac0": {
       "issue": 8,
       "batch": "batch-02",
@@ -13599,6 +14457,18 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x004f8f60"
     },
+    "0x00507160": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x00507230": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00507a50 (no neighbor conflict)"
+    },
     "0x00507320": {
       "issue": 23,
       "batch": "batch-06",
@@ -13718,6 +14588,12 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x500100"
+    },
+    "0x00507cb0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00422f80"
     },
     "0x00507d40": {
       "issue": 11,
@@ -14439,11 +15315,23 @@
       "basis": "sole_callee r2",
       "evidence": "sole callee 0x00405b90"
     },
+    "0x00517f90": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "neighbors r1",
+      "evidence": "1-entry gap between 0x00517d30 and 0x00518390"
+    },
     "0x00518390": {
       "issue": 23,
       "batch": "batch-07",
       "basis": "all_callees r3",
       "evidence": "all 2 classified non-utility callees agree"
+    },
+    "0x00518570": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00517f90"
     },
     "0x00518680": {
       "issue": 15,
@@ -15140,6 +16028,18 @@
       "batch": "batch-03",
       "basis": "caller",
       "evidence": "called by 0x00545050"
+    },
+    "0x0052ab50": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0055cf30"
+    },
+    "0x0052abd0": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0055cf30"
     },
     "0x0052ac50": {
       "issue": 23,
@@ -17019,6 +17919,12 @@
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x00508260"
     },
+    "0x0054dde0": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x0054dd60"
+    },
     "0x0054de30": {
       "issue": 15,
       "batch": "batch-07",
@@ -17655,6 +18561,12 @@
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x006a50e0"
     },
+    "0x005588e0": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00558970 (no neighbor conflict)"
+    },
     "0x00558970": {
       "issue": 23,
       "batch": "batch-01",
@@ -17792,6 +18704,12 @@
       "batch": "batch-01",
       "basis": "caller_cluster",
       "evidence": "called by AdjustColor3_impl"
+    },
+    "0x0055a240": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0055b010 (no neighbor conflict)"
     },
     "0x0055a340": {
       "issue": 23,
@@ -19389,6 +20307,30 @@
       "basis": "calls r1",
       "evidence": "2 of 3 classified callers and callees"
     },
+    "0x005d07c0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x005d07a0 and 0x005d0880"
+    },
+    "0x005d07e0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x005d07a0 and 0x005d0880"
+    },
+    "0x005d0800": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x005d07a0 and 0x005d0880"
+    },
+    "0x005d0840": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x005d07a0 and 0x005d0880"
+    },
     "0x005d0880": {
       "issue": 8,
       "batch": "batch-07",
@@ -19833,6 +20775,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x00500100"
     },
+    "0x005d6640": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x005d6720 (no neighbor conflict)"
+    },
     "0x005d6670": {
       "issue": 23,
       "batch": "batch-01",
@@ -19844,6 +20792,12 @@
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x005d7690": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x005d6640"
     },
     "0x005d8d10": {
       "issue": 15,
@@ -19982,6 +20936,12 @@
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'Texture'"
+    },
+    "0x005d9d50": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "all_callers r1",
+      "evidence": "all 2 classified callers agree"
     },
     "0x005d9ec0": {
       "issue": 23,
@@ -20229,6 +21189,12 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x005dbdd0"
     },
+    "0x005e1f40": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005dbf90"
+    },
     "0x005e1fa0": {
       "issue": 23,
       "batch": "batch-06",
@@ -20259,6 +21225,12 @@
       "basis": "calls r1",
       "evidence": "2 of 2 classified callers and callees"
     },
+    "0x005e2330": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x006a2bc0"
+    },
     "0x005e4e60": {
       "issue": 11,
       "batch": "batch-07",
@@ -20282,6 +21254,12 @@
       "batch": "batch-04",
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x005e5300": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0040a010 (no neighbor conflict)"
     },
     "0x005e5340": {
       "issue": 9,
@@ -20307,17 +21285,41 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x5e5340"
     },
+    "0x005e55e0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "calls r1",
+      "evidence": "3 of 4 classified callers and callees"
+    },
+    "0x005e5890": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "neighbors r2",
+      "evidence": "1-entry gap between 0x005e55e0 and 0x005e59b0"
+    },
     "0x005e59b0": {
       "issue": 7,
       "batch": "batch-07",
       "basis": "calls r3",
       "evidence": "2 of 2 classified callers and callees"
     },
+    "0x005e5b00": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "neighbors r1",
+      "evidence": "1-entry gap between 0x005e59b0 and 0x005e5c10"
+    },
     "0x005e5c10": {
       "issue": 7,
       "batch": "batch-07",
       "basis": "sole_callee r2",
       "evidence": "sole callee 0x006ab1c0"
+    },
+    "0x005e5d70": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
     },
     "0x005e5e10": {
       "issue": 15,
@@ -20337,6 +21339,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller MakeEventFile_impl"
     },
+    "0x005e6560": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x005e55e0"
+    },
     "0x005e6590": {
       "issue": 9,
       "batch": "batch-07",
@@ -20355,11 +21363,29 @@
       "basis": "sole_callee r2",
       "evidence": "sole callee 0x006ab1c0"
     },
+    "0x005e66c0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e59b0"
+    },
     "0x005e6720": {
       "issue": 15,
       "batch": "batch-07",
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x00509b50"
+    },
+    "0x005e6840": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "2-entry gap between 0x005e6720 and 0x005e69a0"
+    },
+    "0x005e6930": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "2-entry gap between 0x005e6720 and 0x005e69a0"
     },
     "0x005e69a0": {
       "issue": 15,
@@ -20372,6 +21398,84 @@
       "batch": "batch-07",
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x005e7d50"
+    },
+    "0x005e6a70": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e69b0"
+    },
+    "0x005e6bb0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e69b0"
+    },
+    "0x005e6d40": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e69b0"
+    },
+    "0x005e6ff0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e69b0"
+    },
+    "0x005e72a0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "neighbors r2",
+      "evidence": "1-entry gap between 0x005e6ff0 and 0x005e75e0"
+    },
+    "0x005e75e0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e69b0"
+    },
+    "0x005e7750": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x005e69b0"
+    },
+    "0x005e7a00": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "neighbors r2",
+      "evidence": "1-entry gap between 0x005e7750 and 0x005e7b00"
+    },
+    "0x005e7b00": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_callee r1",
+      "evidence": "sole callee 0x005e8110"
+    },
+    "0x005e7b40": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "4-entry gap between 0x005e7b00 and 0x005e7d50"
+    },
+    "0x005e7bc0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "4-entry gap between 0x005e7b00 and 0x005e7d50"
+    },
+    "0x005e7c40": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "4-entry gap between 0x005e7b00 and 0x005e7d50"
+    },
+    "0x005e7c80": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "4-entry gap between 0x005e7b00 and 0x005e7d50"
     },
     "0x005e7d50": {
       "issue": 13,
@@ -20510,6 +21614,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x005e8980"
+    },
+    "0x005e95f0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "sole_callee r1",
+      "evidence": "sole callee 0x005e85a0"
     },
     "0x005e9640": {
       "issue": 11,
@@ -20817,6 +21927,12 @@
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x005eaea0"
     },
+    "0x005eba30": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
     "0x005eba40": {
       "issue": 12,
       "batch": "batch-07",
@@ -20900,6 +22016,12 @@
       "batch": "batch-06",
       "basis": "pair_neighbors r2",
       "evidence": "pair between 0x005ec2c0 and 0x005ec3d0"
+    },
+    "0x005ec670": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
     },
     "0x005ec680": {
       "issue": 11,
@@ -22053,6 +23175,12 @@
       "basis": "calls r2",
       "evidence": "2 of 3 classified callers and callees"
     },
+    "0x0060e9b0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0049b820 (no neighbor conflict)"
+    },
     "0x0060eb50": {
       "issue": 11,
       "batch": "batch-07",
@@ -23001,6 +24129,12 @@
       "basis": "caller",
       "evidence": "called by 0x004bf850"
     },
+    "0x00621830": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x004e8580"
+    },
     "0x006218b0": {
       "issue": 11,
       "batch": "batch-07",
@@ -23918,6 +25052,12 @@
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'levelScript'"
+    },
+    "0x0062feb0": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00555fa0 (no neighbor conflict)"
     },
     "0x00630000": {
       "issue": 23,
@@ -27465,6 +28605,12 @@
       "basis": "string",
       "evidence": "single-subsystem ui .rdata string ref"
     },
+    "0x006709e0": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0066fee0 (no neighbor conflict)"
+    },
     "0x00670a60": {
       "issue": 15,
       "batch": "batch-07",
@@ -27476,6 +28622,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x00508260"
+    },
+    "0x00670b30": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x006709e0"
     },
     "0x00670bc0": {
       "issue": 23,
@@ -28371,6 +29523,18 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x40ef80"
     },
+    "0x0067a0a0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r3",
+      "evidence": "sole classified edge 0x0067a5c0 (no neighbor conflict)"
+    },
+    "0x0067a160": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x0067a5c0 (no neighbor conflict)"
+    },
     "0x0067a310": {
       "issue": 11,
       "batch": "batch-07",
@@ -28394,6 +29558,30 @@
       "batch": "batch-07",
       "basis": "all_callers r2",
       "evidence": "all 2 classified callers agree"
+    },
+    "0x0067a580": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
+    "0x0067a5c0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0067a310 (no neighbor conflict)"
+    },
+    "0x0067a670": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0067a160"
+    },
+    "0x0067a6e0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0067a160"
     },
     "0x0067a750": {
       "issue": 13,
@@ -29427,6 +30615,12 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x5017b0"
     },
+    "0x006838c0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00683680 (no neighbor conflict)"
+    },
     "0x006839f0": {
       "issue": 13,
       "batch": "batch-07",
@@ -29960,6 +31154,12 @@
       "batch": "batch-06",
       "basis": "all_callers r2",
       "evidence": "all 4 callers in #8"
+    },
+    "0x00689420": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00683680 (no neighbor conflict)"
     },
     "0x00689490": {
       "issue": 13,
@@ -31245,6 +32445,12 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x004ce570"
     },
+    "0x00692700": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004923d0 (no neighbor conflict)"
+    },
     "0x00692720": {
       "issue": 15,
       "batch": "batch-07",
@@ -31293,6 +32499,18 @@
       "basis": "all_callers r3",
       "evidence": "all 2 classified callers agree"
     },
+    "0x00692f20": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00692760 (no neighbor conflict)"
+    },
+    "0x00692f80": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00692760 (no neighbor conflict)"
+    },
     "0x00693100": {
       "issue": 11,
       "batch": "batch-04",
@@ -31305,6 +32523,12 @@
       "basis": "caller_cluster",
       "evidence": "called by AttachInventoryEntityToPlayer_impl"
     },
+    "0x00693280": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "all_callers r1",
+      "evidence": "all 2 classified callers agree"
+    },
     "0x006932c0": {
       "issue": 12,
       "batch": "batch-01",
@@ -31316,6 +32540,18 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller EMatrix::TransformPoint"
+    },
+    "0x00693680": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00401640 (no neighbor conflict)"
+    },
+    "0x00693710": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00693680"
     },
     "0x00693750": {
       "issue": 11,
@@ -31389,6 +32625,30 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x00487000"
     },
+    "0x00694790": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "single_edge r3",
+      "evidence": "sole classified edge 0x00401b30 (no neighbor conflict)"
+    },
+    "0x006948e0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r1",
+      "evidence": "2 of 3 classified callers and callees"
+    },
+    "0x00694980": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00416b70 (no neighbor conflict)"
+    },
+    "0x00694b30": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00416b70 (no neighbor conflict)"
+    },
     "0x00694ea0": {
       "issue": 12,
       "batch": "batch-07",
@@ -31406,6 +32666,18 @@
       "batch": "batch-07",
       "basis": "sole_callee r3",
       "evidence": "sole callee 0x00693960"
+    },
+    "0x00695520": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x004138a0 (no neighbor conflict)"
+    },
+    "0x00696240": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00489a60 (no neighbor conflict)"
     },
     "0x00696300": {
       "issue": 13,
@@ -31431,11 +32703,35 @@
       "basis": "calls r3",
       "evidence": "2 of 3 classified callers and callees"
     },
+    "0x00696830": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00696d40"
+    },
+    "0x00696cc0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "2-entry gap between 0x00696830 and 0x00696d40"
+    },
+    "0x00696d00": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r2",
+      "evidence": "2-entry gap between 0x00696830 and 0x00696d40"
+    },
     "0x00696d40": {
       "issue": 11,
       "batch": "batch-07",
       "basis": "calls r3",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x006970c0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "neighbors r1",
+      "evidence": "1-entry gap between 0x00696d40 and 0x00697130"
     },
     "0x00697130": {
       "issue": 11,
@@ -31467,11 +32763,197 @@
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x40d630"
     },
+    "0x006977b0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x00696d40"
+    },
+    "0x00697c10": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00401640 (no neighbor conflict)"
+    },
+    "0x00697d20": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "neighbors r3",
+      "evidence": "1-entry gap between 0x00697c10 and 0x00697db0"
+    },
+    "0x00697db0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00697c10"
+    },
+    "0x00697e60": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x006997d0 (no neighbor conflict)"
+    },
+    "0x00697ee0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x006997d0 (no neighbor conflict)"
+    },
+    "0x00697ef0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x006992b0 (no neighbor conflict)"
+    },
+    "0x00697f50": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x006992b0 (no neighbor conflict)"
+    },
+    "0x00698140": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x006992b0 (no neighbor conflict)"
+    },
+    "0x00698880": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x006992b0 (no neighbor conflict)"
+    },
+    "0x00698890": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x006992b0 (no neighbor conflict)"
+    },
+    "0x00698c40": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x006992b0 (no neighbor conflict)"
+    },
+    "0x00698ed0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00698f20": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00698f70": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00698fc0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00699020": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "5 of 5 classified callers and callees"
+    },
+    "0x006990f0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "3 of 3 classified callers and callees"
+    },
+    "0x00699160": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "3 of 3 classified callers and callees"
+    },
+    "0x006991d0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "3 of 3 classified callers and callees"
+    },
+    "0x00699240": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "3 of 3 classified callers and callees"
+    },
+    "0x006992b0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x006997d0 (no neighbor conflict)"
+    },
+    "0x006993a0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00699410": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00699480": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x006994f0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x00699560": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r3",
+      "evidence": "5 of 5 classified callers and callees"
+    },
+    "0x00699650": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "3 of 3 classified callers and callees"
+    },
     "0x006997d0": {
       "issue": 11,
       "batch": "batch-04",
       "basis": "calls r3",
       "evidence": "3 of 3 classified callers and callees"
+    },
+    "0x00699950": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "3-entry gap between 0x006997d0 and 0x00699be0"
+    },
+    "0x00699ad0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "3-entry gap between 0x006997d0 and 0x00699be0"
+    },
+    "0x00699b00": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "3-entry gap between 0x006997d0 and 0x00699be0"
     },
     "0x00699be0": {
       "issue": 11,
@@ -31479,11 +32961,53 @@
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x0067a530"
     },
+    "0x00699c10": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00699b00"
+    },
+    "0x00699c40": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00699b00"
+    },
+    "0x00699c70": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00699b00"
+    },
+    "0x00699ca0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x00699b00"
+    },
     "0x00699cd0": {
       "issue": 13,
       "batch": "batch-03",
       "basis": "caller",
       "evidence": "called by 0x0042ea10, 0x00479230"
+    },
+    "0x00699d90": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "3-entry gap between 0x00699cd0 and 0x0069a980"
+    },
+    "0x00699fb0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "3-entry gap between 0x00699cd0 and 0x0069a980"
+    },
+    "0x0069a4a0": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "3-entry gap between 0x00699cd0 and 0x0069a980"
     },
     "0x0069a980": {
       "issue": 13,
@@ -31502,6 +33026,36 @@
       "batch": "batch-04",
       "basis": "calls r3",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x0069b4c0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r2",
+      "evidence": "sole classified edge 0x0069d410 (no neighbor conflict)"
+    },
+    "0x0069b910": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
+    "0x0069b940": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
+    "0x0069b950": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
+    "0x0069b960": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x00696830"
     },
     "0x0069ba10": {
       "issue": 13,
@@ -31581,17 +33135,53 @@
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
     },
+    "0x0069c6e0": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0067a160"
+    },
     "0x0069c750": {
       "issue": 11,
       "batch": "batch-04",
       "basis": "calls r3",
       "evidence": "3 of 3 classified callers and callees"
     },
+    "0x0069d410": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00414a40 (no neighbor conflict)"
+    },
     "0x0069e930": {
       "issue": 12,
       "batch": "batch-07",
       "basis": "sole_caller r2",
       "evidence": "sole caller 0x004158a0"
+    },
+    "0x0069efb0": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x0069e930 and 0x0069f1d0"
+    },
+    "0x0069f020": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x0069e930 and 0x0069f1d0"
+    },
+    "0x0069f0e0": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x0069e930 and 0x0069f1d0"
+    },
+    "0x0069f160": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x0069e930 and 0x0069f1d0"
     },
     "0x0069f1d0": {
       "issue": 12,
@@ -31773,6 +33363,24 @@
       "basis": "caller",
       "evidence": "called by 0x006a3390"
     },
+    "0x006a2970": {
+      "issue": 11,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0059e080 (no neighbor conflict)"
+    },
+    "0x006a2bc0": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x00430130 (no neighbor conflict)"
+    },
+    "0x006a2c30": {
+      "issue": 8,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x006a2bc0"
+    },
     "0x006a2d60": {
       "issue": 11,
       "batch": "batch-04",
@@ -31808,6 +33416,12 @@
       "batch": "batch-07",
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x00430130"
+    },
+    "0x006a3c20": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 3 known caller(s) in runtime #21"
     },
     "0x006a3c70": {
       "issue": 13,
@@ -31850,6 +33464,12 @@
       "batch": "batch-06",
       "basis": "sole_caller r1",
       "evidence": "sole caller GamePrint_impl"
+    },
+    "0x006a4370": {
+      "issue": 23,
+      "batch": "batch-08",
+      "basis": "sole_callee r1",
+      "evidence": "sole callee 0x006a43a0"
     },
     "0x006a43a0": {
       "issue": 23,
@@ -31899,6 +33519,18 @@
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x004ea8a0"
     },
+    "0x006a4ac0": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 2 known caller(s) in runtime #21"
+    },
+    "0x006a4b70": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x006fbd20 (no neighbor conflict)"
+    },
     "0x006a4c70": {
       "issue": 15,
       "batch": "batch-07",
@@ -31934,6 +33566,12 @@
       "batch": "batch-07",
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x0041d510"
+    },
+    "0x006a5b60": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048d800 (no neighbor conflict)"
     },
     "0x006a5e70": {
       "issue": 9,
@@ -32121,17 +33759,59 @@
       "basis": "sole_caller r3",
       "evidence": "sole caller 0x00508260"
     },
+    "0x006a73f0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "calls r2",
+      "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x006a7490": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "neighbors r3",
+      "evidence": "1-entry gap between 0x006a73f0 and 0x006a7540"
+    },
+    "0x006a7540": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x006ae5b0"
+    },
+    "0x006a7560": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x006a73f0"
+    },
     "0x006a7570": {
       "issue": 13,
       "batch": "batch-04",
       "basis": "calls r1",
       "evidence": "10 of 15 classified callers and callees"
     },
+    "0x006a7580": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
+    },
+    "0x006a75b0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_caller r2",
+      "evidence": "sole caller 0x004f1940"
+    },
     "0x006a75c0": {
       "issue": 13,
       "batch": "batch-04",
       "basis": "strings",
       "evidence": "1 string(s) matching 'Camera'"
+    },
+    "0x006a7640": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_callers",
+      "evidence": "all 1 known caller(s) in runtime #21"
     },
     "0x006a7b60": {
       "issue": 9,
@@ -32240,6 +33920,12 @@
       "batch": "batch-04",
       "basis": "vtable",
       "evidence": "slot 7 of EFile and 4 more"
+    },
+    "0x006a9730": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x006a8490 (no neighbor conflict)"
     },
     "0x006a9760": {
       "issue": 7,
@@ -32385,6 +34071,18 @@
       "basis": "neighbors r1",
       "evidence": "between 0x006aab40 and 0x006aabb0"
     },
+    "0x006aaca0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0040b510"
+    },
+    "0x006aacc0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_caller r3",
+      "evidence": "sole caller 0x0040b510"
+    },
     "0x006aadb0": {
       "issue": 9,
       "batch": "batch-04",
@@ -32439,11 +34137,29 @@
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x006aaf30"
     },
+    "0x006ab020": {
+      "issue": 13,
+      "batch": "batch-08",
+      "basis": "neighbors r1",
+      "evidence": "1-entry gap between 0x006aaf90 and 0x006ab040"
+    },
     "0x006ab040": {
       "issue": 13,
       "batch": "batch-07",
       "basis": "calls r3",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x006ab0e0": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x006ab160"
+    },
+    "0x006ab160": {
+      "issue": 7,
+      "batch": "batch-08",
+      "basis": "single_edge r1",
+      "evidence": "sole classified edge 0x0048bdd0 (no neighbor conflict)"
     },
     "0x006ab1c0": {
       "issue": 7,
@@ -32667,6 +34383,30 @@
       "basis": "sole_caller r1",
       "evidence": "sole caller 0x6adb20"
     },
+    "0x006ae5b0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x006ae540 and 0x006ae750"
+    },
+    "0x006ae5c0": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x006ae540 and 0x006ae750"
+    },
+    "0x006ae650": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x006ae540 and 0x006ae750"
+    },
+    "0x006ae700": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "gap_neighbors r1",
+      "evidence": "4-entry gap between 0x006ae540 and 0x006ae750"
+    },
     "0x006ae750": {
       "issue": 9,
       "batch": "batch-07",
@@ -32708,6 +34448,12 @@
       "batch": "batch-04",
       "basis": "calls r2",
       "evidence": "2 of 2 classified callers and callees"
+    },
+    "0x006ae990": {
+      "issue": 15,
+      "batch": "batch-08",
+      "basis": "sole_caller r1",
+      "evidence": "sole caller 0x006ae7a0"
     },
     "0x006aea90": {
       "issue": 15,
@@ -32780,6 +34526,12 @@
       "batch": "batch-04",
       "basis": "neighbors r1",
       "evidence": "between 0x006c2f30 and 0x006c3470"
+    },
+    "0x006eb9a0": {
+      "issue": 21,
+      "batch": "batch-08",
+      "basis": "crt_neighbors",
+      "evidence": "between #21 entries 0x006eb98e and 0x006eccd0"
     },
     "0x006ee060": {
       "issue": 21,
@@ -35505,6 +37257,12 @@
       "basis": "sole_callee r1",
       "evidence": "sole callee 0x0046dfe0"
     },
+    "0x006fbc60": {
+      "issue": 12,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x0046e040"
+    },
     "0x006fbce0": {
       "issue": 14,
       "batch": "batch-07",
@@ -35528,6 +37286,12 @@
       "batch": "batch-07",
       "basis": "neighbors r2",
       "evidence": "between 0x006fbd00 and 0x006fbd30"
+    },
+    "0x006fbd90": {
+      "issue": 9,
+      "batch": "batch-08",
+      "basis": "sole_callee r2",
+      "evidence": "sole callee 0x006a4b70"
     }
   }
 }

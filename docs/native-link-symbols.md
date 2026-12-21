@@ -18,19 +18,19 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 1,316 | 530,356 |
-| #23 | UI | 1,285 | 489,054 |
-| #11 | Entities | 708 | 352,225 |
-| #8 | Scripts | 575 | 215,988 |
-| #15 | Input and saves | 618 | 212,655 |
-| #22 | Unclassified | 776 | 186,604 |
+| #13 | Rendering | 1,369 | 549,283 |
+| #23 | UI | 1,301 | 505,378 |
+| #11 | Entities | 790 | 375,054 |
+| #8 | Scripts | 600 | 219,571 |
+| #15 | Input and saves | 629 | 214,959 |
+| #7 | Animation | 271 | 137,206 |
 | #20 | Boundary review | 7 | 135,921 |
-| #7 | Animation | 253 | 131,862 |
-| #12 | Physics | 369 | 118,612 |
-| #9 | Resources | 313 | 78,285 |
-| #14 | Audio | 207 | 44,759 |
-| #10 | Meshes | 69 | 17,556 |
-| #21 | Imports and runtime | 451 | 14,037 |
+| #12 | Physics | 387 | 121,227 |
+| #22 | Unclassified | 483 | 98,262 |
+| #9 | Resources | 364 | 88,578 |
+| #14 | Audio | 208 | 44,921 |
+| #10 | Meshes | 70 | 21,874 |
+| #21 | Imports and runtime | 468 | 15,680 |
 | #6 | Dispatcher | 2 | 1,911 |
 
 ## Named Unresolved Symbols (234 entries)
