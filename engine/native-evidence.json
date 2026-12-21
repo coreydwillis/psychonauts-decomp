@@ -22392,6 +22392,1852 @@
       "unresolved": [
         "The pushed handler lives at GameApp +0x8234; control handler virtual slots 0x10/0x14 are named Activate/Deactivate (provisional)."
       ]
+    },
+    "0x00409340": {
+      "signature": "void *EBase_409340::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00445260": {
+      "signature": "void ETriggerBase::SetRenderValue6c(int value)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triggerbase.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004452d0": {
+      "signature": "void ETriggerBase::SetRenderValue70(int value)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triggerbase.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0048bc10": {
+      "signature": "EOwner_48bc10::~EOwner_48bc10()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0048bcf0": {
+      "signature": "void *EItem_48d360::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0048d360": {
+      "signature": "EItem_48d360::~EItem_48d360()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00490460": {
+      "signature": "EItem_490460::~EItem_490460()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004905a0": {
+      "signature": "void *EOwner_4905d0::`scalar deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004905d0": {
+      "signature": "EOwner_4905d0::~EOwner_4905d0()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004906d0": {
+      "signature": "void *EItem_4906d0::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x004907a0": {
+      "signature": "void *EItem_490460::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00499af0": {
+      "signature": "SkeletonData::~SkeletonData()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/skeleton_input.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00499b50": {
+      "signature": "void *BoneInfo::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/skeleton_input.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e5340": {
+      "signature": "EOwner_5e5340::~EOwner_5e5340()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e53c0": {
+      "signature": "void *EItem_5e53c0::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e54b0": {
+      "signature": "void *EItem_5e54b0::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e5540": {
+      "signature": "void *EItem_5e6590::`vector deleting destructor'(unsigned int)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005e6590": {
+      "signature": "EItem_5e6590::~EItem_5e6590()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/buffer_owners.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005eee50": {
+      "signature": "void EEntity_5eee50::OnDelete()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x005f9560": {
+      "signature": "void EEntity_5f9560::OnDelete()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00653c80": {
+      "signature": "void EPages_655ba0::ResetIdle()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00655ba0": {
+      "signature": "void EPages_655ba0::Forward0c()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00655c20": {
+      "signature": "void EPages_655ba0::Forward10()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00655ca0": {
+      "signature": "void EPages_655ba0::Forward14()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00655d20": {
+      "signature": "void EPages_655ba0::Forward1c()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00655da0": {
+      "signature": "void EPages_655ba0::Forward18()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00655e20": {
+      "signature": "void EPages_655ba0::Forward20()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680740": {
+      "signature": "void ERenderStates::SetDepthCompare(int compare)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680830": {
+      "signature": "void ERenderStates::SetAlphaCompare(int compare)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680c50": {
+      "signature": "void ERenderStates::SetBlendOp(int op)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680ca0": {
+      "signature": "void ERenderStates::SetSourceBlend(int blend)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680cf0": {
+      "signature": "void ERenderStates::SetDestBlend(int blend)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680d80": {
+      "signature": "void ERenderStates::SetStencilCompare(int compare)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680dd0": {
+      "signature": "void ERenderStates::SetStencilPass(int op)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680e20": {
+      "signature": "void ERenderStates::SetStencilFail(int op)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00680e70": {
+      "signature": "void ERenderStates::SetStencilDepthFail(int op)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00688e80": {
+      "signature": "unsigned long TranslateBlendOp(int op)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00688eb0": {
+      "signature": "unsigned long TranslateBlend(int blend)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00688f40": {
+      "signature": "unsigned long TranslateCompare(int compare)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00688fd0": {
+      "signature": "unsigned long TranslateStencilOp(int op)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/render_state.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697e60": {
+      "signature": "EEigenSolver::EEigenSolver(int size)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697ee0": {
+      "signature": "EEigenSolver::~EEigenSolver()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697ef0": {
+      "signature": "void EEigenSolver::Tridiagonal2(float **mat, float *diag, float *subd)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697f50": {
+      "signature": "void EEigenSolver::Tridiagonal3(float **mat, float *diag, float *subd)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698140": {
+      "signature": "void EEigenSolver::Tridiagonal4(float **mat, float *diag, float *subd)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698880": {
+      "signature": "void EEigenSolver::TridiagonalN(int, float **, float *, float *)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698890": {
+      "signature": "bool EEigenSolver::QLAlgorithm(int size, float *diag, float *subd, float **mat)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698c40": {
+      "signature": "void EEigenSolver::DecreasingSort(int size, float *eigval, float **eigvec)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698d50": {
+      "signature": "void EEigenSolver::IncreasingSort(int size, float *eigval, float **eigvec)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698e60": {
+      "signature": "void EEigenSolver::SetMatrix(float **mat)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698ed0": {
+      "signature": "void EEigenSolver::Solve2()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698f20": {
+      "signature": "void EEigenSolver::Solve3()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698f70": {
+      "signature": "void EEigenSolver::Solve4()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00698fc0": {
+      "signature": "void EEigenSolver::SolveN()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699020": {
+      "signature": "void EEigenSolver::Solve()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006990f0": {
+      "signature": "void EEigenSolver::SolveDecreasing2()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699160": {
+      "signature": "void EEigenSolver::SolveDecreasing3()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006991d0": {
+      "signature": "void EEigenSolver::SolveDecreasing4()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699240": {
+      "signature": "void EEigenSolver::SolveDecreasingN()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006992b0": {
+      "signature": "void EEigenSolver::SolveDecreasing()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006993a0": {
+      "signature": "void EEigenSolver::SolveIncreasing2()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699410": {
+      "signature": "void EEigenSolver::SolveIncreasing3()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699480": {
+      "signature": "void EEigenSolver::SolveIncreasing4()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006994f0": {
+      "signature": "void EEigenSolver::SolveIncreasingN()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699560": {
+      "signature": "void EEigenSolver::SolveIncreasing()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699650": {
+      "signature": "void EEigenMatrix2::GetEigen(float *values, EEigenMatrix2 &vectors)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006997d0": {
+      "signature": "void EEigenMatrix3::GetEigen(float *values, EEigenMatrix3 &vectors)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699950": {
+      "signature": "void EEigenMatrix4::GetEigen(float *values, EEigenMatrix4 &vectors)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/eigen.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006aea90": {
+      "signature": "float ETimers_6aea90::GetCurrentTime(const char *name)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006aeae0": {
+      "signature": "float ETimers_6aea90::GetTotalTime(const char *name)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006aebe0": {
+      "signature": "__int64 ETimer_6aebe0::GetTotal()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/small_objects.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
     }
   }
 }
