@@ -2,9 +2,10 @@
 
 Findings for [#22](https://github.com/coreydwillis/psychonauts-decomp/issues/22) against
 the pinned executable (SHA-1 `21e9b89c80347c8360a8ce4b17ce45e7cd1d4a07`). The five
-addresses are the ones `contribute/tools/engine_backlog.py --index` ranks first: unnamed
-pointer entries of 32–256 bytes with no observed calls, most distinct unmatched callers
-first, action helpers (#5) excluded.
+addresses are the ones `contribute/tools/engine_backlog.py --index` ranked first at map
+`3833131`, before this change named four of them: unnamed pointer entries of 32–256
+bytes with no observed calls, most distinct unmatched callers first, action helpers
+(#5) excluded. Rerunning the command now ranks the next five (listed at the end).
 
 ## Boundaries
 
@@ -23,8 +24,8 @@ alignment, so the mapped sizes are right. None calls anything (true leaves).
 
 | Address | Proposed name | Subsystem | Confidence | Evidence |
 | --- | --- | --- | --- | --- |
-| `0x004130b0` | `Vector3::operator+=` | math | verified caller | Matched `ApplyVelocity_impl` (`0x005be080`) calls it for `m_velocity += vel`. Adds the three floats of the argument into `this` and returns `this`, so the real return type is `Vector3 &`, not the `void` declared in `src/game/engine.h`. |
-| `0x00418a10` | `Vector3::Cross` | math | verified caller | Matched `CrossProduct_impl` (`0x005b3850`) calls it for `pA.Cross(b)`. Hidden result pointer, `this` and one `const Vector3 &`; computes `(y·b.z − z·b.y, z·b.x − x·b.z, x·b.y − y·b.x)`. |
+| `0x004130b0` | `Vector3::operator+=` (provisional) | math | high | Adds the three floats of its argument into the three floats at `this` and returns `this` (so `Vector3 &`, not `void`). Its one matched caller, `ApplyVelocity_impl` (`0x005be080`), applies it to `EPhysics+0x68`, which `engine.h` declares as `Vector3 m_velocity`; the checked-in source reaches it through a stand-in `EVelocity::operator+=` (`src/game/classes.h`). Reconcile the two declarations before defining it. |
+| `0x00418a10` | `Vector3::Cross` | math | verified caller | Matched `CrossProduct_impl` (`0x005b3850`) calls it as `Vector3::Cross` for `pA.Cross(b)`. Hidden result pointer, `this` and one `const Vector3 &`; computes `(y·b.z − z·b.y, z·b.x − x·b.z, x·b.y − y·b.x)`. |
 | `0x004135c0` | `operator*(float, const Vector3 &)` | math | high | Non-member (cdecl, plain `ret`): hidden result pointer, a float, then a vector reference; multiplies each component by the float. The member `Vector3::operator*(float)` already in `engine.h` has the opposite argument order and is a different function. |
 | `0x004137f0` | `EMatrix::TransformVector` (provisional) | math | medium | `thiscall` on a 4×4 row-major matrix with a hidden result and one vector: `out[i] = m[0][i]·v.x + m[1][i]·v.y + m[2][i]·v.z`. Same as `EMatrix::TransformPoint` in `engine.h` without the translation row and without the SSE path, so it rotates a direction. The x87 code adds the z term first, which the C++ expression order will have to reproduce. |
 | `0x00408d40` | scoped scratch-memory mark, constructor (provisional) | memory | medium | Stores an owner pointer, saves `owner+0x08` (current top), takes the next slot from the count at `owner+0x94` and writes `this` into the 32-entry array at `owner+0x14`. Its partner at `0x00408db0` (104 bytes) pops the slot, restores `owner+0x08` and calls `0x006a4b80`, which page-rounds the saved top and releases the pages above it with `VirtualFree(..., MEM_DECOMMIT)`. So the owner is a page-committed linear (stack) allocator and this object is a RAII mark that frees temporary allocations at scope end. Callers include `ForEachEntityInRadius` and `foreach_entity_unsafe`, which build temporary entity lists. |
@@ -40,7 +41,8 @@ stay unnamed until the class is identified. No status, address or size changed.
 ## Next steps
 
 - `Vector3::operator+=` and `Vector3::Cross` are declared in `src/game/engine.h` but not
-  defined. Defining them (with `operator+=` returning `Vector3 &`) should match quickly
+  defined (`operator+=` also exists as the `EVelocity` stand-in). Defining them, with
+  `operator+=` returning `Vector3 &`, should match quickly
   and also unblocks every caller, since 123 and 85 unmatched functions call them. That
   needs the pinned compiler, which this audit did not run.
 - The Linux symbol crosswalk in #4 could confirm the provisional names; it was not

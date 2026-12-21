@@ -338,7 +338,7 @@ address,size,origin,name,status,object
 0x004134e0,71,pointer,Vector3::Length,matching,game/script_lua.cpp
 0x00413530,57,pointer,,,
 0x00413570,71,pointer,,,
-0x004135c0,74,pointer,operator*(float; const Vector3 &),,
+0x004135c0,74,pointer,"operator*(float, const Vector3 &)",,
 0x00413610,187,pointer,,,
 0x004136d0,284,pointer,EMatrix::TransformPoint,matching,game/freeze_lua.cpp
 0x004137f0,169,pointer,EMatrix::TransformVector,,
