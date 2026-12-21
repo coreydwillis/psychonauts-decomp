@@ -77,11 +77,10 @@ def close3(a, b, tol=1e-5):
 
 
 def close(got, want):
+    """Exact float32 agreement, sign of zero included; any NaN matches NaN."""
     if math.isnan(want):
         return math.isnan(got)
-    if math.isinf(want) or want==0.0:
-        return got==want
-    return abs(got-want) <= max(abs(want)*2.0**-22, 2.0**-149)
+    return bits(got)==bits(want)
 
 
 def execute(pe, code, address, convention, a, b, s):
