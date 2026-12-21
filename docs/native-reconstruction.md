@@ -1,6 +1,6 @@
 # Native reconstruction status
 
-Current fork checkpoint at `340e67f` has **3,963 matching functions and 403,495 mapped bytes**.
+Current function map (`engine/functions.csv`): **3,963 / 10,930 matching functions (36.26%)** and **403,495 / 2,935,679 mapped bytes (13.74%)**.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

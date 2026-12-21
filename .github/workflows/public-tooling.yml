@@ -41,6 +41,8 @@ jobs:
             args+=(--compare "$PREVIOUS")
           fi
           python -B contribute/tools/engine_backlog.py "${args[@]}"
+      - name: Check documentation totals against function map
+        run: python -B contribute/tools/check_doc_totals.py
       - name: Review publication tree and reachable history
         run: |
           python -B contribute/tools/publication_check.py --tree HEAD
