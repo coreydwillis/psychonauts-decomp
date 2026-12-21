@@ -79,6 +79,19 @@ EFile::~EFile()
 {
 }
 
+// the mode argument is not used
+bool EFile::Open(const char *path, int mode) // 0x006aaea0
+{
+    if (g_fileManagerReady) {
+        m_handle = g_diagnosticFileFactory->Open(path, 0x400, 0);
+        if (m_handle) {
+            m_open = true;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool EFile::Close()
 {
     m_open = false;

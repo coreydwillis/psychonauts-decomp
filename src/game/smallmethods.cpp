@@ -4,6 +4,7 @@
 #include "classes.h"
 #include <ctype.h>
 #include <stdarg.h>
+#include <stdio.h>
 
 void EProfile::Save() // 0x005536f0
 {
@@ -20,6 +21,15 @@ void EMenuManager2::RefreshLevels() // 0x00653dd0
     m_levelSelect->Refresh();
 }
 
+// load an animation into the cache without keeping a reference to it
+EAnimData *EAnimManager::PreloadAnim(const char *name, float priority, int flags) // 0x0040a110
+{
+    EAnimData *anim = LoadAnim(name, priority, flags);
+    if (anim)
+        ReleaseAnim(anim);
+    return anim;
+}
+
 void EAnimManager::SetCacheSize(unsigned int size) // 0x00409a20
 {
     m_cacheSize = size;
@@ -30,6 +40,23 @@ void EScriptEntity::Detach() // 0x00421e00
 {
     m_physics->DetachFromParent();
     m_parent = 0;
+}
+
+void EScriptEntity::SetSimulationCullDistance(float dist) // 0x00420e80
+{
+    if (dist <= 0.0) {
+        SetFlag(0x40000, false);
+        m_cullDistSq = dist;
+    } else {
+        SetFlag(0x40000, true);
+        m_cullDistSq = dist * dist;
+    }
+}
+
+// flag 1 is set while the entity is simulated
+bool EScriptEntity::IsSimulationCulled() // 0x00420ee0
+{
+    return !TestSimFlag(1);
 }
 
 void ESplineCollision::setRadius(float radius) // 0x00430840
@@ -136,6 +163,43 @@ bool EScriptObject::GetStringField(const char *key, const char **out) // 0x005cb
     return g_game->GetScriptManager()->GetString(this, key, out);
 }
 
+// _vsnprintf that always ends the string; -1 when it was cut
+int __cdecl SafeSnprintf(char *buf, int size, const char *fmt, ...) // 0x00505b00
+{
+    va_list args;
+    va_start(args, fmt);
+    int n = _vsnprintf(buf, size, fmt, args);
+    if (n == size) {
+        buf[size - 1] = 0;
+        n = -1;
+    }
+    va_end(args);
+    return n;
+}
+
+// true when the script table has a function with this name
+bool EScriptObject::HasFunction(const char *name) // 0x005cb380
+{
+    lua_State *L = g_game->GetScriptManager()->GetState();
+    lua_getref(L, m_ref);
+    lua_pushstring(L, name);
+    lua_gettable(L, -2);
+    if (lua_type(L, -1) != LUA_TFUNCTION) {
+        lua_pop(L, 2);
+        return false;
+    }
+    lua_pop(L, 2);
+    return true;
+}
+
+// messages are handled by script functions named on<Message>
+bool EScriptObject::CanHandleMessage(const char *msg) // 0x005cb330
+{
+    char name[300];
+    SafeSnprintf(name, 300, "on%s", msg);
+    return HasFunction(name);
+}
+
 EScriptObject *EScriptManager::FindById(int id) // 0x005d0570
 {
     EListNode *node = GetObjects();
@@ -157,6 +221,36 @@ void StrToLower(char *s) // 0x006a6f20
 bool EScriptObject::GetIntField(const char *path, int *out) // 0x005cb440
 {
     return g_game->GetScriptManager()->GetValue(this, path, out);
+}
+
+bool EScriptObject::GetFloatField(const char *path, float *out) // 0x005cb410
+{
+    return g_game->GetScriptManager()->GetNumber(this, path, out);
+}
+
+bool EScriptObject::GetObjectField(const char *path, EScriptObject **out) // 0x005cb4a0
+{
+    return g_game->GetScriptManager()->GetObject(this, path, out);
+}
+
+bool EScriptObject::SetFloatField(const char *path, float value) // 0x005cb4d0
+{
+    return g_game->GetScriptManager()->SetValue(this, path, value);
+}
+
+bool EScriptObject::SetIntField(const char *path, int value) // 0x005cb510
+{
+    return g_game->GetScriptManager()->SetValue(this, path, value);
+}
+
+bool EScriptObject::SetStringField(const char *path, const char *value) // 0x005cb540
+{
+    return g_game->GetScriptManager()->SetValue(this, path, value);
+}
+
+bool EScriptObject::SetObjectField(const char *path, EScriptObject *value) // 0x005cb570
+{
+    return g_game->GetScriptManager()->SetValue(this, path, value);
 }
 
 EScriptObject *EScriptManager::GetGameScriptObject() // 0x005d4330

@@ -105,6 +105,12 @@ struct Vector3 {
 Vector3 operator*(float s, const Vector3 &v);
 float DistanceSq(const Vector3 &a, const Vector3 &b);   // provisional name
 
+// MSVC keeps an out-of-line copy of this one (0x0043bf20 in the mesh code)
+inline bool IsNear(const Vector3 &a, const Vector3 &b, float eps)
+{
+    return IsNear(a.x, b.x, eps) && IsNear(a.y, b.y, eps) && IsNear(a.z, b.z, eps);
+}
+
 struct EAABB {
     Vector3 GetCenter() const { return (max + min) * 0.5f; }
     Vector3 GetExtent() const { return (max - min) * 0.5f; }
@@ -533,7 +539,9 @@ public:
     EMatrix &GetLocalMatrix() { return m_localMatrix ? *m_localMatrix : m_matrix; }
     void ResetSplineDelta();
     void SetPosition(const Vector3 &pos, bool teleport);
-    void MoveTo(const Vector3 &pos, int mode, int flags);
+    bool MoveTo(const Vector3 &pos, unsigned short mode, bool flags);
+    bool ComputeMove(Vector3 *delta, const Vector3 &pos, unsigned short mode, bool flags, int unknown); // 0x0046c760, provisional name
+    void ApplyMove(const Vector3 &delta, bool unknown);  // 0x0046f1b0, provisional name
     void MoveToPosition(const Vector3 &pos, bool teleport);
     void SetAbsPosition(const Vector3 &pos, bool collide);
     void SetRotation(const EMatrix &rot, int flags);
@@ -744,8 +752,15 @@ public:
     int GetId();
     void SetState(lua_State *L);
     bool CanHandleMessage(const char *msg);
+    bool HasFunction(const char *name);     // 0x005cb380, provisional name
     bool GetStringField(const char *key, const char **out);
     bool GetIntField(const char *path, int *out);
+    bool GetFloatField(const char *path, float *out);
+    bool GetObjectField(const char *path, EScriptObject **out);
+    bool SetFloatField(const char *path, float value);
+    bool SetIntField(const char *path, int value);
+    bool SetStringField(const char *path, const char *value);
+    bool SetObjectField(const char *path, EScriptObject *value);
     EEntity *GetEntity();
 
     bool IsDead() { return m_dead; }
@@ -889,6 +904,13 @@ public:
 class EControlHandler {
 public:
     virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual int GetId();            // 0x1c
 };
 
 class EFreezeManager {
@@ -1075,11 +1097,35 @@ public:
 };
 #pragma pack(pop)
 
+// one frame of pad and keyboard input, 0x80 bytes
+struct EControllerInput {
+    EControllerInput();
+
+    char pad0[0x1c];
+    bool m_accept;                      // 0x1c, provisional: the confirm button
+    char pad1d[0x4c - 0x1d];
+    int m_stickA[4];                    // 0x4c, -1 when unused
+    int m_stickB[4];                    // 0x5c, -1 when unused
+    int m_stickC[4];                    // 0x6c, -1 when unused
+    bool m_7c;                          // 0x7c
+    char pad7d[0x80 - 0x7d];
+};
+
 class EKeypad {
 public:
     void Init(const char *name, bool flag, EScriptObject *listener);
     void Exit();
     void AddNumber(int number);
+    void HandleInput(EControllerInput *input);  // provisional name
+
+    char pad0[0x18];
+    int m_digitTextures[6];             // 0x18, texture ids
+    char pad30[0x240 - 0x30];
+    int m_selected;                     // 0x240, zero based key
+    char pad244[0x24c - 0x244];
+    bool m_active;                      // 0x24c
+    char pad24d[0x26c - 0x24d];
+    EScriptObject *m_listener;          // 0x26c
 };
 
 // HUD elements, embedded in GameApp
@@ -1105,8 +1151,13 @@ public:
     struct ECheer *m_cheering;          // 0x20
 };
 
+struct EMapDisplay {
+    void Show(bool on);                 // 0x00533510, provisional name
+};
+
 class EMenuPage {
 public:
+    const char *GetName();              // 0x00655f80
     void Reset();
     void Append(const char *name, const char *arg3, const char *arg2);
     void SetCheck(const char *name, bool check);
@@ -1115,6 +1166,7 @@ public:
 class EMenuManager {
 public:
     struct EScavengerSheet *GetScavengerSheet() { return m_scavenger; }
+    struct EListNode *GetPages() { return m_pages; }
     void InitMap(const char *name);
     void ShowMap();
     EMenuPage *GetPage(const char *name);
@@ -1123,9 +1175,15 @@ public:
     void HideQuickPickMenu();
     void ExitJournal();
 
-    char pad0[0x1cc];
+    char pad0[0x1a0];
+    struct EListNode *m_pages;          // 0x1a0
+    char pad1a4[0x1cc - 0x1a4];
     struct EMainMenuPage *m_mainPage;   // 0x1cc
     struct EScavengerSheet *m_scavenger;    // 0x1d0
+    char pad1d4[0x1d5 - 0x1d4];
+    bool m_mapVisible;                  // 0x1d5
+    char pad1d6[0x1d8 - 0x1d6];
+    class ETriggerA8 *m_map;            // 0x1d8
 };
 class ESoundManager;
 class EBlendShapeManager;
@@ -1140,6 +1198,7 @@ public:
     void *Load(const char *name, int flags, int unknown);
     void SetTrapTextureString(const char *str);
     void *GetTexture(void *handle, int flags);
+    void ReleaseTexture(int id, bool destroy);  // provisional name
 
     char pad0[0x20];
     EDataArray<EResource> *m_resources; // 0x20
@@ -1434,6 +1493,7 @@ public:
     EControlHandler *GetControlHandler(int id);
     struct ECamera *GetCamera();
     struct ECamera *GetRenderCamera();
+    char *GetLevelName() { return m_levelName; }
     void SetRenderCamera(struct ECamera *cam);   // provisional name
     bool CamerasEnabled();
     void SetCurrentCamera(unsigned int index, unsigned int channel);
@@ -1441,6 +1501,7 @@ public:
     struct ERenderChannel *GetChannel(unsigned int index);
     void SetCameraType(struct ECamera *cam, unsigned int type);
     void SetChannelCamera(struct ECamera *cam, int channel);
+    void RefreshCameraState();          // 0x00503870, provisional name
     void DumpEntityInfo();
     const char *GetLocalizedText(const char *id);
     EHUD *GetHUD() { return &m_hud; }
@@ -1470,7 +1531,7 @@ public:
     bool IsOXMBuild() { return m_oxmBuild; }
     void ExitClairvoyanceCloud();
     void EnterClairvoyanceCloud(Color color);
-    void ResetLevel(const char *path, int flags);
+    void ResetLevel(const char *name, bool keepState);
     float GetRealFrameSecs() { return m_realFrameSecs; }
     int GetCurrentControlHandlerId();
     struct EActionItems *GetActionItems() { return m_actionItems; }
@@ -1553,7 +1614,9 @@ public:
     float m_frameSecs;                  // 0x148
     float m_realFrameSecs;              // 0x14c
     double m_time;                      // 0x150
-    char pad158[0x190 - 0x158];
+    char pad158[0x160 - 0x158];
+    double m_sessionStart;              // 0x160, m_time when this session started
+    char pad168[0x190 - 0x168];
     unsigned int m_frameCount;          // 0x190
     struct ERenderer *m_renderer;       // 0x194
     ESoundManager *m_sound;             // 0x198
@@ -1597,7 +1660,7 @@ public:
     struct EActionItems *m_actionItems; // 0x8238
     class EPlayer *m_player;                  // 0x823c
     class ETelekinesis *m_telekinesis;  // 0x8240
-    char pad8244[0x8294 - 0x8244];
+    EControlHandler *m_controlHandlers[20]; // 0x8244
     float m_moveInput[2];               // 0x8294
     char pad829c[0x82b0 - 0x829c];
     bool m_skipDialog;                  // 0x82b0
@@ -1644,7 +1707,9 @@ public:
     ERenderChannel m_channels[12];      // 0x8c98
     char pad8f98[0x8f9c - 0x8f98];
     class ECameraPathManager *m_cameraPaths; // 0x8f9c
-    char pad8fa0[0x9035 - 0x8fa0];
+    struct EMapDisplay *m_mapDisplay;   // 0x8fa0, provisional name
+    char pad8fa4[0x9034 - 0x8fa4];
+    bool m_levelChangePending;          // 0x9034, provisional
     union {
         struct {
             bool m_9035_0 : 1;                  // 0x9035
@@ -1671,7 +1736,12 @@ public:
     bool m_productionLoading;           // 0x9584
     char pad9585[0x95a0 - 0x9585];
     EHUD m_hud;                         // 0x95a0
-    char m_levelName[0x9a30 - 0x989a];  // 0x989a
+    char m_levelName[0x98fe - 0x989a];  // 0x989a
+    bool m_resetKeepState;              // 0x98fe, provisional: second argument of ResetLevel
+    bool m_returnToStartMenu;           // 0x98ff
+    bool m_resetPending;                // 0x9900
+    char m_resetLevelName[300];         // 0x9901
+    char pad9a2d[0x9a30 - 0x9a2d];
     int m_gameState;                    // 0x9a30
     EScriptManager m_scripts;           // 0x9a34
     EScriptManager *GetScriptManager() { return &m_scripts; }

@@ -75,6 +75,7 @@ typedef EFileManager DiagnosticFileFactory; // preserve existing source spelling
 // Reference pointer initially targets 0x00795a38. Storage/initialization of that
 // object is not reconstructed; keep this global external, without a zero stub.
 extern EFileManager *g_diagnosticFileFactory; // 0x00781d90
+extern bool g_fileManagerReady; // 0x00781e78, provisional name: EFile::Open checks it first
 
 class DiagnosticStream {
 public:
