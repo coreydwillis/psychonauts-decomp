@@ -28,6 +28,17 @@ class NativeLinkTableTests(unittest.TestCase):
             (base / 'engine' / 'native-evidence.json').write_text(
                 json.dumps({'schema_version': 1, 'functions': {}}), encoding='utf-8'
             )
+            (base / 'engine' / 'link-callers.json').write_text(
+                json.dumps({
+                    'schema_version': 1,
+                    'callers': {
+                        '0x00402000': {'total_callers': 1, 'named_callers': ['Foo']},
+                        '0x00403000': {'total_callers': 4, 'named_callers': ['MatchedFn']},
+                        '0x00404000': {'total_callers': 12, 'named_callers': []},
+                    },
+                }),
+                encoding='utf-8',
+            )
             (base / 'src' / 'game' / 'sample_lua.cpp').write_text(
                 'LUA_FUNCTION_TODO(Foo)\n', encoding='latin-1'
             )
@@ -38,9 +49,9 @@ class NativeLinkTableTests(unittest.TestCase):
 
             doc = (base / 'docs' / 'native-link-symbols.md').read_text(encoding='utf-8')
             self.assertIn('includes 1 Lua 4.0 runtime functions', doc)
-            self.assertIn('`src/game/sample_lua.cpp`', doc)
-            self.assertIn('`import table`', doc)
-            self.assertIn('`VC++ 2008 CRT`', doc)
+            self.assertIn('1 (Foo)', doc)
+            self.assertIn('4 (MatchedFn)', doc)
+            self.assertIn('12 (unnamed)', doc)
             self.assertIn('stub (LUA_FUNCTION_TODO)', doc)
             self.assertIn('DLL import', doc)
             self.assertIn('static CRT', doc)

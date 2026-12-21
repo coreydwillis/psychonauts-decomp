@@ -43,11 +43,39 @@ def classify_substitute(row, stubs):
     return 'original code'
 
 
+def load_callers(root=ROOT):
+    path = root / 'engine' / 'link-callers.json'
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if data.get('schema_version') != 1 or not isinstance(data.get('callers'), dict):
+        raise ValueError('invalid link-callers.json schema')
+    return data['callers']
+
+
+def format_callers(addr, row, stubs, callers_map):
+    entry = callers_map.get(addr)
+    if entry is not None:
+        total = entry.get('total_callers', 0)
+        named = entry.get('named_callers', [])
+        if named:
+            return f'{total} ({", ".join(named)})'
+        if total > 0:
+            return f'{total} (unnamed)'
+        if row['name'] in stubs:
+            return f'0 (Lua reg in `src/game/{stubs[row["name"]][0]}`)'
+        return '0'
+    if row['name'] in stubs:
+        return f'stub in `src/game/{stubs[row["name"]][0]}`'
+    return 'unindexed'
+
+
 def render_table(root=ROOT):
     rows = engine_backlog.read_map((root / engine_backlog.MAP).read_text(encoding='utf-8'))
     evidence = json.loads((root / 'engine' / 'native-evidence.json').read_text(encoding='utf-8'))
     triage = engine_backlog.load_triage(root / engine_backlog.TRIAGE, set(rows))
     stubs = scan_todo_stubs(root)
+    callers_map = load_callers(root)
 
     total_entries = len(rows)
     total_bytes = sum(int(r['size']) for r in rows.values())
@@ -76,26 +104,14 @@ def render_table(root=ROOT):
         queue_counts[issue] += 1
         queue_bytes[issue] += sz
         if row['name']:
-            if row['name'] in stubs:
-                provenance = f'src/game/{stubs[row["name"]][0]}'
-            elif sub == 'DLL import':
-                provenance = 'import table'
-            elif sub == 'static CRT':
-                provenance = 'VC++ 2008 CRT'
-            elif basis.startswith('triage:'):
-                provenance = basis
-            elif basis in ('documented lead', 'evidence'):
-                provenance = basis
-            else:
-                provenance = f'unindexed ({row.get("origin") or "-"})'
-            named_rows.append((row['address'], row['name'], sz, provenance, sub, issue))
+            caller_text = format_callers(row['address'], row, stubs, callers_map)
+            named_rows.append((row['address'], row['name'], sz, caller_text, sub, issue))
 
     lines = [
         '# Native Link Unresolved Symbols & Substitutes (#27)',
         '',
-        '> Generated from `engine/functions.csv`, `engine/native-evidence.json`, `engine/triage.json`, and `src/game/*.cpp` by `contribute/tools/native_link_table.py`.',
+        '> Generated from `engine/functions.csv`, `engine/native-evidence.json`, `engine/triage.json`, `engine/link-callers.json`, and `src/game/*.cpp` by `contribute/tools/native_link_table.py`.',
         '> Re-run `python -B contribute/tools/native_link_table.py --write` after matching, triaging, or stubbing symbols; CI checks this file for drift.',
-        '> Note: per-symbol call-graph caller counts live in the local `build/native-index/` (not committed to Git); this table tracks checked-in source/provenance, substitutes, and owning queues.',
         '',
         '## Link Readiness Overview',
         '',
@@ -122,12 +138,13 @@ def render_table(root=ROOT):
         '',
         'Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:',
         '',
-        '| Address | Symbol | Bytes | Source / Provenance | Current Substitute | Owning Issue |',
+        '| Address | Symbol | Bytes | Callers | Current Substitute | Owning Issue |',
         '| :--- | :--- | ---: | :--- | :--- | :--- |',
     ]
-    for addr, name, sz, provenance, sub, issue in named_rows:
+    for addr, name, sz, caller_text, sub, issue in named_rows:
         safe_name = name.replace('|', '\\|')
-        lines.append(f'| `{addr}` | `{safe_name}` | {sz:,} | `{provenance}` | {sub} | #{issue} ({engine_backlog.GROUPS[issue]}) |')
+        safe_callers = caller_text.replace('|', '\\|')
+        lines.append(f'| `{addr}` | `{safe_name}` | {sz:,} | {safe_callers} | {sub} | #{issue} ({engine_backlog.GROUPS[issue]}) |')
 
     lines.append('')
     return '\n'.join(lines)
