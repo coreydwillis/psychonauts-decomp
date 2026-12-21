@@ -216,7 +216,10 @@ struct ResourceCacheHandle {
     };
 };
 
+class ResourceCache;
+
 struct ResourceCacheEntry {
+    void *operator new(size_t size, ResourceCache *cache, unsigned int *handle);
     char *m_name;
     void *m_value;
     unsigned int m_next;
@@ -226,6 +229,10 @@ unsigned int ResourceCacheHash(const unsigned char *name);
 
 class ResourceCache {
 public:
+    ResourceCache() {}
+    ResourceCache(int category);
+    void *Insert(const char *name, void *value);
+    unsigned int Rehash(unsigned int bucketCount);
     ResourceCacheHandle *Find(const char *name, unsigned int *bucket);
     void *Lookup(const char *name, void *fallback);
     bool TryGet(const char *name, void **output);
@@ -243,6 +250,109 @@ public:
     ResourceCacheHandle *m_buckets;
     unsigned int m_bucketCount;
 };
+
+// Storage for the reference constants that resource_cache.cpp keeps external.
+extern const unsigned int g_resourceCachePrimes[12] = {
+    17, 43, 101, 251, 601, 1201, 2503, 5003, 10007, 20011, 40009, 80021
+};
+extern const double g_resourceCacheLoadFactor = 1.25;
+
+// Synthetic stand-in for the unreconstructed sparse-entry allocator (0x006a69c0):
+// reuse the free list first, otherwise append within the caller-provided capacity.
+void *ResourceCacheEntry::operator new(size_t, ResourceCache *cache, unsigned int *handle)
+{
+    unsigned int index;
+    if (cache->m_freeHead == 0x7fffffffu) {
+        if (cache->m_count >= cache->m_capacity)
+            return NULL;
+        index = cache->m_count;
+        cache->m_count = cache->m_count + 1;
+    } else {
+        index = cache->m_freeHead;
+        cache->m_freeHead = (*(unsigned int *)&cache->m_entries[index] >> 1) & 0x7fffffffu;
+    }
+    ResourceCacheEntry *entry = &cache->m_entries[index];
+    unsigned short generation = cache->m_generation++;
+    *(unsigned int *)entry = (generation & 0x7fffffffu) << 1;
+    ++cache->m_live;
+    *handle = index & 0x7fffffffu;
+    return entry;
+}
+
+static void test_resource_cache_insert_rehash()
+{
+    // Constructor initializes only the sparse storage; buckets come from Rehash.
+    ResourceCache cache(0x1a);
+    CHECK(cache.m_category == 0x1au);
+    CHECK(cache.m_count == 0u && cache.m_capacity == 0u && cache.m_storageFlag == 0u);
+    CHECK(cache.m_entries == NULL && cache.m_live == 0u);
+    CHECK(cache.m_freeHead == 0x7fffffffu && cache.m_generation == 0u);
+
+    ResourceCacheEntry entries[32];
+    memset(entries, 0, sizeof(entries));
+    cache.m_entries = entries;
+    cache.m_capacity = 32;
+    cache.m_buckets = NULL;
+    cache.m_bucketCount = 0;
+
+    // Rehash(0) on an empty cache picks the first prime above the live count.
+    CHECK(cache.Rehash(0) == 17u);
+    CHECK(cache.m_bucketCount == 17u);
+    for (unsigned int i = 0; i < 17; ++i)
+        CHECK(cache.m_buckets[i].m_raw == 0xffffffffu);
+    // Asking for the current size changes nothing.
+    ResourceCacheHandle *before = cache.m_buckets;
+    CHECK(cache.Rehash(17) == 17u);
+    CHECK(cache.m_buckets == before);
+
+    // Missing key inserts and returns 0; duplicate key overwrites and returns the old value.
+    static int values[24];
+    char names[24][16];
+    int fallback = -1;
+    for (int i = 0; i < 21; ++i) {
+        snprintf(names[i], sizeof(names[i]), "res/%02d.plb", i);
+        CHECK(cache.Insert(names[i], &values[i]) == NULL);
+    }
+    CHECK(cache.m_live == 21u);
+    CHECK(cache.m_bucketCount == 17u); // 21 is not above 17 * 1.25 truncated
+    int replacement = 7;
+    CHECK(cache.Insert("res/03.plb", &replacement) == &values[3]);
+    CHECK(cache.Lookup("res/03.plb", &fallback) == &replacement);
+    CHECK(cache.m_live == 21u);
+
+    // The 22nd live entry exceeds the load factor and rehashes to the next prime.
+    snprintf(names[21], sizeof(names[21]), "res/%02d.plb", 21);
+    CHECK(cache.Insert(names[21], &values[21]) == NULL);
+    CHECK(cache.m_live == 22u);
+    CHECK(cache.m_bucketCount == 43u);
+    for (int i = 0; i < 22; ++i) {
+        void *expected = i == 3 ? (void *)&replacement : (void *)&values[i];
+        CHECK(cache.Lookup(names[i], &fallback) == expected);
+    }
+    CHECK(cache.Lookup("res/missing.plb", &fallback) == &fallback);
+
+    // Removing frees the key and recycles the slot through the free list.
+    CHECK(cache.Remove("res/05.plb", &fallback) == &values[5]);
+    CHECK(cache.m_live == 21u);
+    CHECK(cache.Insert("res/new.plb", &values[22]) == NULL);
+    CHECK(cache.m_freeHead == 0x7fffffffu);
+    CHECK(cache.Lookup("res/new.plb", &fallback) == &values[22]);
+
+    for (unsigned int b = 0; b < cache.m_bucketCount; ++b) {
+        unsigned int link = cache.m_buckets[b].m_raw;
+        while (link != 0xffffffffu) {
+            ResourceCacheEntry *entry = &entries[link & 0x7fffffffu];
+            link = entry->m_next;
+            FreeFileName(entry->m_name, 0x1a, 0);
+        }
+    }
+    // Buckets come from Rehash's aligned allocation.
+#ifdef _MSC_VER
+    _aligned_free(cache.m_buckets);
+#else
+    free(cache.m_buckets);
+#endif
+}
 
 static void test_resource_cache_reconstructed()
 {
@@ -1148,6 +1258,7 @@ int main()
     test_vector3_reconstructed();
     test_lua40_reconstructed();
     test_resource_cache_reconstructed();
+    test_resource_cache_insert_rehash();
     test_resource_node_reconstructed();
     test_script_state_reconstructed();
     test_resource_array_reconstructed();

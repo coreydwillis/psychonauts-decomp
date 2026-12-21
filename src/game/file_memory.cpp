@@ -11,6 +11,18 @@ char *StrDup(const char *s, int category)
     return p;
 }
 
+// 0x006a6dd0: category 0x1a copy used by the resource cache; name provisional.
+char *CopyResourceName(const char *s)
+{
+    return StrDup(s, 0x1a);
+}
+
+// 0x006a6df0: one-argument free beside FreeFileName; name provisional.
+void FreeResourceName(void *block)
+{
+    MemFree(block);
+}
+
 char *CopyFileName(const char *s, int category)
 {
     return StrDup(s, category);
