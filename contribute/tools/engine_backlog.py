@@ -18,7 +18,14 @@ GROUPS = {
     5: "Action helpers", 6: "Dispatcher", 7: "Animation", 8: "Scripts",
     9: "Resources", 10: "Meshes", 11: "Entities", 12: "Physics",
     13: "Rendering", 14: "Audio", 15: "Input and saves",
-    20: "Boundary review", 21: "Imports", 22: "Unclassified", 23: "UI",
+    20: "Boundary review", 21: "Imports and runtime", 22: "Unclassified", 23: "UI",
+}
+# Statically linked VC++ 2008 runtime helpers named in docs/runtime-imports.md.
+RUNTIME = {
+    "_ftol2_sse", "_onexit", "_onexit$finally", "atexit", "_allmul", "_chkstk",
+    "__tmainCRTStartup", "WinMainCRTStartup", "_allshr", "_alldiv", "__SEH_prolog4",
+    "__SEH_epilog4", "_ValidateImageBase", "_FindPESection", "_IsNonwritableInCurrentImage",
+    "__security_init_cookie",
 }
 # Provisional routes from docs/native-boyd-actions.md and docs/model-loading-next.md.
 TARGETS = {
@@ -60,6 +67,8 @@ def classify(va, row, note):
     name = row["name"] or note.get("signature") or ""
     if ".dll!" in name.lower():
         return 21, "runtime import" if name.lower().startswith("msvcr") else "DLL import"
+    if name in RUNTIME:
+        return 21, "static runtime"
     if int(row["size"]) >= 10000:
         return 20, "check extent"
     if va in TARGETS:
