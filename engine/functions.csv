@@ -23,7 +23,7 @@ address,size,origin,name,status,object
 0x00401850,92,pointer,DistanceSq,matching,game/vector3.cpp
 0x004018b0,46,gap,,,
 0x004018e0,32,gap,,,
-0x00401900,59,gap,,,
+0x00401900,59,gap,Vector3::Dot,matching,game/vector3.cpp
 0x00401940,72,gap,,,
 0x00401990,150,pointer,,,
 0x00401a30,52,gap,,,
@@ -330,7 +330,7 @@ address,size,origin,name,status,object
 0x00413050,87,pointer,,,
 0x004130b0,67,pointer,Vector3::operator+=,matching,game/vector3.cpp
 0x00413100,67,pointer,Vector3::operator-=,matching,game/vector3.cpp
-0x00413150,59,pointer,,,
+0x00413150,59,pointer,Vector3::operator*=,matching,game/vector3.cpp
 0x00413190,183,pointer,,,
 0x00413250,183,pointer,,,
 0x00413310,249,gap,Vector3::Normalize,matching,game/script_lua.cpp
@@ -552,7 +552,7 @@ address,size,origin,name,status,object
 0x004228c0,84,pointer,,,
 0x00422920,72,pointer,,,
 0x00422970,146,pointer,,,
-0x00422a10,57,pointer,,,
+0x00422a10,57,pointer,Vector3::LengthSq,matching,game/vector3.cpp
 0x00422a50,620,pointer,,,
 0x00422cc0,183,pointer,,,
 0x00422d80,87,pointer,EPathManager::releasePath,matching,game/splinepath_lua.cpp

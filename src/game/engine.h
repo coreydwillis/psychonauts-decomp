@@ -66,6 +66,7 @@ struct Vector3 {
     }
     Vector3 &operator+=(const Vector3 &v);
     Vector3 &operator-=(const Vector3 &v);
+    Vector3 &operator*=(float s);
     void EulerToVector(Vector3 *out) const;
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     void Set(const Vector3 &v)

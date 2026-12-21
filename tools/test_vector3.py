@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Original/rebuilt Vector3 helpers against independent float expectations.
 
-Covers operator+=, operator-=, Cross, the scalar-first operator* and DistanceSq
+Covers operator+=, operator-=, operator*=, Cross, Dot, LengthSq, the scalar-first
+operator* and DistanceSq
 with ordinary, signed-zero, huge, tiny, infinite and NaN components. Original and
 rebuilt results must agree bit for bit, and each must agree with a float32 model
 computed here. Synthetic memory only; this is not gameplay verification.
@@ -30,6 +31,9 @@ TARGETS = {
     'Cross': ('?Cross@Vector3@@QBE?AU1@ABU1@@Z', 0x00418a10, 'cross'),
     'operator*': ('??D@YA?AUVector3@@MABU0@@Z', 0x004135c0, 'scale'),
     'DistanceSq': ('?DistanceSq@@YAMABUVector3@@0@Z', 0x00401850, 'distance'),
+    'Dot': ('?Dot@Vector3@@QBEMABU1@@Z', 0x00401900, 'dot'),
+    'LengthSq': ('?LengthSq@Vector3@@QBEMXZ', 0x00422a10, 'lengthsq'),
+    'operator*=': ('??XVector3@@QAEAAU0@M@Z', 0x00413150, 'scaleassign'),
 }
 VECTORS = [
     (0.0, 0.0, 0.0),
@@ -68,6 +72,12 @@ def model(name, a, b, s):
         return [r(a[1]*b[2]-a[2]*b[1]), r(a[2]*b[0]-a[0]*b[2]), r(a[0]*b[1]-a[1]*b[0])]
     if name=='operator*':
         return [r(s*b[i]) for i in range(3)]
+    if name=='Dot':
+        return [r(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])]
+    if name=='LengthSq':
+        return [r(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])]
+    if name=='operator*=':
+        return [r(a[i]*s) for i in range(3)]
     d = [a[i]-b[i] for i in range(3)]
     return [r(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])]
 
@@ -111,6 +121,15 @@ def execute(pe, code, address, convention, a, b, s):
         uc.reg_write(UC_X86_REG_ECX, A)
     elif convention=='scale':
         args, pops = [OUT, bits(s), B], 0
+    elif convention=='dot':
+        args, pops = [B], 4
+        uc.reg_write(UC_X86_REG_ECX, A)
+    elif convention=='lengthsq':
+        args, pops = [], 0
+        uc.reg_write(UC_X86_REG_ECX, A)
+    elif convention=='scaleassign':
+        args, pops = [bits(s)], 4
+        uc.reg_write(UC_X86_REG_ECX, A)
     else:
         args, pops = [A, B], 0
     uc.mem_write(sp, struct.pack('<%dI' % (len(args)+1), STOP, *args))
@@ -119,13 +138,13 @@ def execute(pe, code, address, convention, a, b, s):
     for reg, value in saved.items():
         uc.reg_write(reg, value)
     uc.reg_write(UC_X86_REG_ESP, sp)
-    end = STOP+6 if convention=='distance' else STOP
+    end = STOP+6 if convention in ('distance', 'dot', 'lengthsq') else STOP
     uc.emu_start(start, end, count=10000)
     assert uc.reg_read(UC_X86_REG_EIP)==end
     assert uc.reg_read(UC_X86_REG_ESP)==sp+4+pops
     assert all(uc.reg_read(reg)==value for reg, value in saved.items())
     eax = uc.reg_read(UC_X86_REG_EAX)
-    if convention=='compound':
+    if convention in ('compound', 'scaleassign'):
         assert eax==A
         raw = bytes(uc.mem_read(A, 12))
         assert bytes(uc.mem_read(B, 12))==struct.pack('<3f', *b)
@@ -135,6 +154,8 @@ def execute(pe, code, address, convention, a, b, s):
         assert bytes(uc.mem_read(A, 12))==struct.pack('<3f', *a)
         assert bytes(uc.mem_read(B, 12))==struct.pack('<3f', *b)
     else:
+        assert bytes(uc.mem_read(A, 12))==struct.pack('<3f', *a)
+        assert bytes(uc.mem_read(B, 12))==struct.pack('<3f', *b)
         raw = bytes(uc.mem_read(SPILL, 4))
     return raw
 

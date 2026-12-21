@@ -18,6 +18,24 @@ Vector3 &Vector3::operator-=(const Vector3 &v)
     return *this;
 }
 
+Vector3 &Vector3::operator*=(float s)
+{
+    x *= s;
+    y *= s;
+    z *= s;
+    return *this;
+}
+
+float Vector3::Dot(const Vector3 &v) const
+{
+    return x * v.x + y * v.y + z * v.z;
+}
+
+float Vector3::LengthSq() const
+{
+    return x * x + y * y + z * z;
+}
+
 Vector3 Vector3::Cross(const Vector3 &v) const
 {
     return Vector3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x);

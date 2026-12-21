@@ -51,6 +51,12 @@ original bodies and the rebuilt `build/game/vector3.obj` side by side on 884 inp
 helper (signed zeros, huge, tiny, infinite, NaN and random components). Both agree bit for
 bit and match an independent float32 model.
 
+Three more `Vector3` members found by caller count also match from `src/game/vector3.cpp`:
+`Vector3::Dot` (`0x00401900`, 399 call sites), `Vector3::operator*=` (`0x00413150`) and
+`Vector3::LengthSq` (`0x00422a10`). The same 57-byte `LengthSq` body also sits at
+`0x00413530`; the matcher assigns ours to `0x00422a10`, so the twin may belong to a
+layout-identical type. `tools/test_vector3.py` covers all eight `Vector3` helpers.
+
 ## Next steps
 
 - Reconcile the `EVelocity` stand-in in `src/game/classes.h` with `Vector3` so
