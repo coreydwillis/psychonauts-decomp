@@ -5,8 +5,11 @@
 //   - src/game/vector3.cpp (5 matched out-of-line Vector3 functions)
 //   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
 //   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
+//   - src/game/resource_array.cpp (matched SwapResourceArrays)
 //   - src/game/resource_cache.cpp (matched ResourceCache hash/find/lookup/remove)
 //   - src/game/resource_node.cpp (matched ResourceNode::SetOwner)
+//   - src/game/buffered_file.cpp (matched EReadBufferedFile & EWriteBufferedFile)
+//   - src/game/resource_stream.cpp (matched EStream, EFileReader & ResourceList)
 //   - src/game/script_state.cpp (matched EScriptObject::SetState & EScriptManager thread ops)
 //   - src/lua/*.c (reconstructed Lua 4.0 runtime, 510 matched functions)
 
@@ -15,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "diagnostic.h"
 #include "engine.h"
 
 extern "C" {
@@ -469,6 +473,339 @@ static void test_resource_array_reconstructed()
     CHECK(b.m_data == bufA && b.m_category == 5 && b.m_count == 2 && b.m_flag == 1 && b.m_capacity == 4);
 }
 
+// External symbols required by src/game/buffered_file.cpp and src/game/resource_stream.cpp
+EFileManager *g_diagnosticFileFactory = NULL;
+
+void DiagnosticFile::Close() {}
+
+class SyntheticMemFile : public DiagnosticFile {
+public:
+    SyntheticMemFile(const char *name, const unsigned char *initial, unsigned int len)
+        : m_len(len), m_pos(0), m_closed(false)
+    {
+        m_name = (char *)name;
+        memset(m_data, 0, sizeof(m_data));
+        if (initial && len <= sizeof(m_data))
+            memcpy(m_data, initial, len);
+    }
+    void Close() { m_closed = true; }
+    unsigned int Read(void *data, unsigned int size)
+    {
+        if (m_pos >= m_len)
+            return 0;
+        unsigned int avail = m_len - m_pos;
+        unsigned int n = size < avail ? size : avail;
+        memcpy(data, m_data + m_pos, n);
+        m_pos += n;
+        return n;
+    }
+    unsigned int Write(const void *data, unsigned int size)
+    {
+        if (m_pos + size > sizeof(m_data))
+            size = (unsigned int)sizeof(m_data) - m_pos;
+        memcpy(m_data + m_pos, data, size);
+        m_pos += size;
+        if (m_pos > m_len)
+            m_len = m_pos;
+        return size;
+    }
+    unsigned int Seek(int offset, int origin)
+    {
+        int next = (origin == 0) ? offset : (int)m_pos + offset;
+        if (next < 0)
+            next = 0;
+        m_pos = (unsigned int)next;
+        return m_pos;
+    }
+    unsigned int Size() { return m_len; }
+
+    unsigned char m_data[512];
+    unsigned int m_len;
+    unsigned int m_pos;
+    bool m_closed;
+};
+
+struct EReadBufferedFile : DiagnosticFile {
+    EReadBufferedFile(DiagnosticFile *file, unsigned int capacity);
+    ~EReadBufferedFile()
+    {
+        if (m_file)
+            m_file->Close();
+        if (m_buffer)
+            _aligned_free(m_buffer);
+        if (m_name)
+            FreeFileName(m_name, 0x18, 1);
+    }
+    DiagnosticFile *m_file;
+    void *m_buffer;
+    unsigned int m_capacity;
+    unsigned int m_valid;
+    unsigned int m_position;
+
+    unsigned int Read(void *data, unsigned int size);
+    void Refill();
+    unsigned int Size();
+    unsigned int Write(const void *data, unsigned int size) { return 0; }
+    unsigned int Seek(int offset, int origin) { return 0; }
+    __int64 Vf18();
+};
+
+struct EWriteBufferedFile : DiagnosticFile {
+    EWriteBufferedFile(DiagnosticFile *file, unsigned int capacity);
+    ~EWriteBufferedFile()
+    {
+        Flush();
+        if (m_file)
+            m_file->Close();
+        if (m_buffer)
+            _aligned_free(m_buffer);
+        if (m_name)
+            FreeFileName(m_name, 0x18, 1);
+    }
+    DiagnosticFile *m_file;
+    unsigned int m_capacity, m_pending, m_start;
+    void *m_buffer;
+    unsigned int Write(const void *data, unsigned int size);
+    void Flush()
+    {
+        if (m_pending == 0)
+            return;
+        m_file->Write(m_buffer, m_pending);
+        m_pending = 0;
+        m_start = 0;
+    }
+    unsigned int Seek(int offset, int origin);
+    unsigned int Read(void *data, unsigned int size);
+    unsigned int Size();
+    __int64 Vf18();
+};
+
+static void test_buffered_file_reconstructed()
+{
+    // Buffered reader: small buffered reads, refill, direct large bypass, and truncated EOF
+    const char payload[] = "PSYCHONAUTS_SYNTHETIC_STREAM_0123456789";
+    unsigned int payloadLen = (unsigned int)strlen(payload);
+    SyntheticMemFile backing("synthetic.pkg", (const unsigned char *)payload, payloadLen);
+
+    {
+        EReadBufferedFile reader(&backing, 8);
+        CHECK(reader.Size() == payloadLen);
+
+        char out[64];
+        memset(out, 0, sizeof(out));
+        CHECK(reader.Read(out, 5) == 5u);
+        CHECK(memcmp(out, "PSYCH", 5) == 0);
+
+        // Second read crosses the 8-byte buffer boundary and triggers Refill()
+        CHECK(reader.Read(out + 5, 6) == 6u);
+        CHECK(memcmp(out, "PSYCHONAUTS", 11) == 0);
+
+        // Large read (> capacity 8) drains remaining buffered bytes then bypasses buffer
+        CHECK(reader.Read(out + 11, 18) == 18u);
+        CHECK(memcmp(out, "PSYCHONAUTS_SYNTHETIC_STREAM_", 29) == 0);
+
+        // Truncated read past EOF returns only remaining 10 bytes
+        CHECK(reader.Read(out + 29, 32) == 10u);
+        CHECK(memcmp(out, payload, payloadLen) == 0);
+        CHECK(reader.Read(out, 4) == 0u);
+    }
+    CHECK(backing.m_closed == true);
+
+    // Buffered writer: coalesces small writes, flushes on Seek/Size/large write
+    SyntheticMemFile outBacking("out.pkg", NULL, 0);
+    {
+        EWriteBufferedFile writer(&outBacking, 8);
+        CHECK(writer.Write("ABCD", 4) == 4u);
+        CHECK(outBacking.m_len == 0u); // still buffered
+        CHECK(writer.Write("EF", 2) == 2u);
+        CHECK(outBacking.m_len == 0u); // still buffered
+        CHECK(writer.Size() == 6u);    // Size() flushes pending bytes
+        CHECK(outBacking.m_len == 6u);
+        CHECK(writer.Write("0123456789", 10) == 10u); // >= capacity writes directly
+        CHECK(outBacking.m_len == 16u);
+    }
+    CHECK(outBacking.m_closed == true);
+    CHECK(memcmp(outBacking.m_data, "ABCDEF0123456789", 16) == 0);
+}
+
+// Forward declarations matching src/game/resource_stream.cpp
+class EStream {
+public:
+    EStream() : m_flags(0), m_error(false) {}
+    virtual ~EStream() {}
+    void operator delete(void *block) { _aligned_free(block); }
+    virtual const char *GetName() { return 0; }
+    virtual void Read(void *data, unsigned int size) = 0;
+
+    void ReadString(char *data, int capacity);
+    void ReadString2b(char *data, int capacity);
+    char *ReadAllocatedString(int category);
+
+    unsigned int m_flags;
+    unsigned int m_unknown8;
+    bool m_error;
+};
+
+class EFileStream : public EStream {
+public:
+    EFileStream(DiagnosticFile *file, int mode) : m_file(file), m_owned(mode == 1) {}
+    ~EFileStream();
+    const char *GetName();
+
+    DiagnosticFile *m_file;
+    bool m_owned;
+};
+
+class EFileReader : public EFileStream {
+public:
+    EFileReader(DiagnosticFile *file, int mode) : EFileStream(file, mode) {}
+    void Read(void *data, unsigned int size);
+    void ReadBytes(void *data, unsigned int size);
+};
+
+class MeshResourceReader {
+public:
+    void *LoadFile(const char *name, int flags);
+    void *ReadResource(EFileReader *reader, int flags);
+};
+
+void *MeshResourceReader::ReadResource(EFileReader *reader, int flags)
+{
+    (void)reader;
+    (void)flags;
+    return NULL;
+}
+
+struct ResourceListPool {
+    ResourceListPool *m_next;
+    char opaque4[4];
+    void Release();
+};
+
+struct ResourceListNode {
+    ResourceListNode *m_prev;
+    ResourceListNode *m_next;
+    void *m_data;
+};
+
+class ResourceList {
+public:
+    void AppendList(const ResourceList *source);
+    void PrependList(const ResourceList *source);
+    void RefillNodes();
+    ResourceListNode *InsertBefore(ResourceListNode *position, void *data);
+    void RemoveNode(ResourceListNode *position);
+    void *PopFront();
+    ResourceListNode *GetFromBack(unsigned int index);
+    void ReleaseNode(ResourceListNode *node);
+    void Clear();
+    ResourceListNode *AllocateNode(ResourceListNode *next, ResourceListNode *prev);
+    ResourceListNode *PushBack(void *data);
+    ResourceListNode *PushFront(void *data);
+    void *PopBack();
+    ResourceListNode *InsertAfter(ResourceListNode *position, void *data);
+
+    unsigned int m_count;
+    ResourceListPool *m_pool;
+    unsigned int m_growth;
+    ResourceListNode *m_free;
+    ResourceListNode *m_last;
+    ResourceListNode *m_first;
+};
+
+void ResourceList::Clear()
+{
+    m_count = 0;
+    m_first = 0;
+    m_last = 0;
+    m_free = 0;
+    if (m_pool) {
+        m_pool->Release();
+        m_pool = 0;
+    }
+}
+
+static void test_resource_stream_reconstructed()
+{
+    // Construct a synthetic binary stream with:
+    //   1. 4-byte length string "raz\0" (len=4)
+    //   2. 2-byte length string "boyd\0" (len=5)
+    //   3. 2-byte oversized string "overflow\0" (len=9, read with capacity=4 -> skipped & out[0]=0)
+    //   4. 4-byte allocated string "camp\0" (len=5)
+    unsigned char buf[64];
+    unsigned int off = 0;
+    auto put_u32 = [&](unsigned int v) {
+        buf[off++] = (unsigned char)(v & 0xff);
+        buf[off++] = (unsigned char)((v >> 8) & 0xff);
+        buf[off++] = (unsigned char)((v >> 16) & 0xff);
+        buf[off++] = (unsigned char)((v >> 24) & 0xff);
+    };
+    auto put_u16 = [&](unsigned short v) {
+        buf[off++] = (unsigned char)(v & 0xff);
+        buf[off++] = (unsigned char)((v >> 8) & 0xff);
+    };
+    auto put_str = [&](const char *s) {
+        size_t n = strlen(s) + 1;
+        memcpy(buf + off, s, n);
+        off += (unsigned int)n;
+    };
+
+    put_u32(4); put_str("raz");
+    put_u16(5); put_str("boyd");
+    put_u16(9); put_str("overflow");
+    put_u32(5); put_str("camp");
+
+    SyntheticMemFile streamFile("scene.plb", buf, off);
+    {
+        EFileReader reader(&streamFile, 0);
+        CHECK(strcmp(reader.GetName(), "scene.plb") == 0);
+
+        char s1[16];
+        reader.ReadString(s1, sizeof(s1));
+        CHECK(strcmp(s1, "raz") == 0);
+        CHECK(reader.m_error == false);
+
+        char s2[16];
+        reader.ReadString2b(s2, sizeof(s2));
+        CHECK(strcmp(s2, "boyd") == 0);
+
+        char s3[4] = { 'X', 'Y', 'Z', 0 };
+        reader.ReadString2b(s3, sizeof(s3)); // len=9 >= capacity=4 -> skip + clear s3[0]
+        CHECK(s3[0] == '\0');
+
+        char *allocStr = reader.ReadAllocatedString(0x1a);
+        CHECK(allocStr != NULL && strcmp(allocStr, "camp") == 0);
+        MemFree(allocStr);
+
+        // Reading past end marks m_error = true (truncated stream fixture)
+        unsigned int tail = 0;
+        reader.Read(&tail, 4);
+        CHECK(reader.m_error == true);
+    }
+    CHECK(streamFile.m_closed == false); // mode=0 is non-owning
+
+    // ResourceList doubly-linked pooled container operations
+    ResourceList list;
+    memset(&list, 0, sizeof(list));
+    list.m_growth = 4;
+
+    int a = 10, b = 20, c = 30, d = 40;
+    ResourceListNode *na = list.PushBack(&a);
+    list.PushBack(&c);
+    list.InsertAfter(na, &b);
+    list.PushFront(&d);
+    CHECK(list.m_count == 4u);
+    CHECK(list.GetFromBack(0)->m_data == &c);
+    CHECK(list.GetFromBack(3)->m_data == &d);
+    CHECK(list.GetFromBack(4) == NULL);
+    CHECK(list.PopFront() == &d);
+    CHECK(list.PopBack() == &c);
+    CHECK(list.PopFront() == &a);
+    CHECK(list.PopFront() == &b);
+    CHECK(list.m_count == 0u);
+    CHECK(list.m_pool == NULL); // ReleaseNode calls Clear() when count hits 0
+}
+
 int main()
 {
     test_vector3_reconstructed();
@@ -477,6 +814,8 @@ int main()
     test_resource_node_reconstructed();
     test_script_state_reconstructed();
     test_resource_array_reconstructed();
+    test_buffered_file_reconstructed();
+    test_resource_stream_reconstructed();
 
     if (g_failures != 0) {
         fprintf(stderr, "native_synthetic_harness: %d/%d checks failed\n", g_failures, g_checks);

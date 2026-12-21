@@ -132,7 +132,11 @@ struct ResourceListPool {
 ResourceListPool *AllocateResourceListPool(ResourceListPool **head,
                                          unsigned int count, unsigned int stride)
 {
+#ifdef _MSC_VER
     void *pool = _aligned_malloc(count * stride + 8, 16);
+#else
+    void *pool = _aligned_malloc(count * stride + sizeof(ResourceListPool), 16);
+#endif
     ResourceListPool *memory = (ResourceListPool *)pool;
     memory->m_next = *head;
     *head = memory;
