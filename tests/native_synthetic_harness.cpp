@@ -25,7 +25,10 @@
 #include "d3dx9_math_compat.h"
 #include "diagnostic.h"
 #include "engine.h"
+#include "geometry.h"
 #include "psycoop_hooks.h"
+
+Color UnpackColor(unsigned int packed);
 
 extern "C" {
 #include "lauxlib.h"
@@ -1226,9 +1229,70 @@ static void test_psycoop_hooks_bridge()
     g_game = NULL;
 }
 
+static void test_geometry_and_math_helpers()
+{
+    // SqrDistanceToTriangle & ETriangle helpers (src/game/triangle.cpp)
+    ETriangle tri;
+    tri.v0 = Vector3(0.0f, 0.0f, 0.0f);
+    tri.v1 = Vector3(4.0f, 0.0f, 0.0f);
+    tri.v2 = Vector3(0.0f, 4.0f, 0.0f);
+
+    float s = -1.0f, t = -1.0f;
+    // Point directly above the interior of the triangle
+    float sqd = SqrDistanceToTriangle(Vector3(1.0f, 1.0f, 3.0f), tri, &s, &t);
+    CHECK(nearf(sqd, 9.0f, 1e-4f));
+    CHECK(nearf(s, 0.25f, 1e-4f) && nearf(t, 0.25f, 1e-4f));
+
+    // Point closest to vertex v0
+    sqd = SqrDistanceToTriangle(Vector3(-3.0f, -4.0f, 0.0f), tri, &s, &t);
+    CHECK(nearf(sqd, 25.0f, 1e-4f));
+    CHECK(nearf(s, 0.0f, 1e-4f) && nearf(t, 0.0f, 1e-4f));
+
+    // Point closest to edge v0-v1 midpoint
+    sqd = SqrDistanceToTriangle(Vector3(2.0f, -2.0f, 0.0f), tri, &s, &t);
+    CHECK(nearf(sqd, 4.0f, 1e-4f));
+    CHECK(nearf(s, 0.5f, 1e-4f) && nearf(t, 0.0f, 1e-4f));
+
+    // ETriangle::GetPoint and CountSharedVertices
+    Vector3 mid = tri.GetPoint(Vector2(0.25f, 0.25f));
+    CHECK(nearf(mid.x, 1.0f) && nearf(mid.y, 1.0f) && nearf(mid.z, 0.0f));
+
+    ETriangle shared;
+    shared.v0 = Vector3(0.0f, 0.0f, 0.0f);
+    shared.v1 = Vector3(4.0f, 0.0f, 0.0f);
+    shared.v2 = Vector3(0.0f, -4.0f, 0.0f);
+    CHECK(tri.CountSharedVertices(shared, 1e-3f) == 2);
+
+    // ETriangle2::GetPoint & GetBarycentric (src/game/triangle.cpp)
+    ETriangle2 tri2;
+    tri2.v0 = Vector2(0.0f, 0.0f);
+    tri2.v1 = Vector2(2.0f, 0.0f);
+    tri2.v2 = Vector2(0.0f, 2.0f);
+    Vector2 p2 = tri2.GetPoint(Vector2(0.25f, 0.5f));
+    CHECK(nearf(p2.x, 0.5f) && nearf(p2.y, 1.0f));
+    Vector2 uv2 = tri2.GetBarycentric(p2);
+    CHECK(nearf(uv2.x, 0.25f, 1e-4f) && nearf(uv2.y, 0.5f, 1e-4f));
+
+    // UnpackColor & EQuat::SetAxisAngle (src/game/math_helpers.cpp)
+    Color packed = UnpackColor(0x80ff0080u);
+    CHECK(nearf(packed.r, 1.0f, 1e-3f));
+    CHECK(nearf(packed.g, 0.0f, 1e-3f));
+    CHECK(nearf(packed.b, 128.0f / 255.0f, 1e-3f));
+    CHECK(nearf(packed.a, 128.0f / 255.0f, 1e-3f));
+
+    EQuat q;
+    EAxisAngle aa;
+    aa.axis = Vector3(0.0f, 1.0f, 0.0f);
+    aa.angle = 90.0f;
+    q.SetAxisAngle(aa);
+    CHECK(nearf(q.x, 0.0f, 1e-4f) && nearf(q.y, 0.70710678f, 1e-4f) &&
+          nearf(q.z, 0.0f, 1e-4f) && nearf(q.w, 0.70710678f, 1e-4f));
+}
+
 int main()
 {
     test_vector3_reconstructed();
+    test_geometry_and_math_helpers();
     test_lua40_reconstructed();
     test_resource_cache_reconstructed();
     test_resource_cache_insert_rehash();

@@ -21,20 +21,25 @@ if(UNIX)
     target_link_libraries(psychonauts_lua PUBLIC m)
 endif()
 
-# Portable 64-bit-clean subset of reconstructed engine C++ modules (#16, #17)
+# Portable 64-bit-clean subset of reconstructed engine C++ modules (#16, #17, #74)
 add_library(psychonauts_core STATIC
     src/game/buffered_file.cpp
     src/game/color.cpp
     src/game/diagnostic.cpp
+    src/game/eigen.cpp
     src/game/file_manager.cpp
     src/game/file_memory.cpp
+    src/game/geometry.cpp
+    src/game/math_helpers.cpp
     src/game/resource_array.cpp
     src/game/resource_cache.cpp
     src/game/resource_node.cpp
     src/game/resource_stream.cpp
     src/game/script_state.cpp
+    src/game/triangle.cpp
     src/game/vector3.cpp
     src/platform/d3dx9_math_compat.cpp
+    src/platform/engine_globals.cpp
     src/platform/psycoop_hooks.cpp
 )
 target_include_directories(psychonauts_core PUBLIC
