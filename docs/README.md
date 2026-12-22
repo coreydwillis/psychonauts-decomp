@@ -12,6 +12,7 @@ Start here for the current state of the fork, verified matching totals, and supp
 - **[Platform Roadmap](platform-roadmap.md)**: Steam/GOG builds on every platform, recomp and the native Apple Silicon plan.
 - **[Apple Silicon Plan](apple-silicon-plan.md)**: routes to a native arm64 build for macOS.
 - **[Static Recompilation Feasibility](static-recompilation-feasibility.md)**: translating the Windows executable to portable C/C++.
+- **[Recompiler](../recomp/README.md)**: the tool that translates your own executable, how it works and how it is checked.
 - **[Rendering and Platform Abstraction](rendering-platform-abstraction.md)**: the rendering and platform backend decision.
 - **[Baseline](baseline.md)**: reference executable baseline notes.
 - **[Binary Versions](binary-versions.md)**: comparison of known *Psychonauts* PC executable builds.
