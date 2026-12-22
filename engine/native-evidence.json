@@ -1407,7 +1407,7 @@
 "0x00445fa0":{"profile":"83c60c11","signature":"static EEntity *EMeshEntity::Create(class EDomain *domain, const char *name)","source":"src/game/entity_mesh.cpp"},
 "0x004660e0":{"profile":"83c60c11","signature":"EPhysics *NewPlayerPhysics(EEntity *entity)","source":"src/game/entity_types.cpp"},
 "0x004859f0":{"profile":"bc4f3939","signature":"void EMeshLight::SetScene(EScene *scene)","source":"src/game/entity_mesh.cpp"},
-"0x00485a40":{"profile":"bc4f3939","signature":"void EMeshLight::SetOff(bool on)","source":"src/game/entity_mesh.cpp"},
+"0x00485a40":{"profile":"bc4f3939","signature":"void EMeshLight::SetOff(bool off)","source":"src/game/entity_mesh.cpp"},
 "0x004a3d20":{"profile":"bc4f3939","signature":"EMeshEmitterMeshEntity::EMeshEmitterMeshEntity(EDomain *domain, const char *name)","source":"src/game/entity_types.cpp"},
 "0x004a3d60":{"profile":"bc4f3939","signature":"EAABB EMeshEmitterMeshEntity::GetLookBox()","source":"src/game/entity_types.cpp"},
 "0x004cad80":{"profile":"bc4f3939","signature":"ECamera::~ECamera()","source":"src/game/camera.cpp"},
