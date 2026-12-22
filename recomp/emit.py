@@ -589,6 +589,10 @@ class Emitter:
             body.append((va, text))
             m = mnemonic(ins)
             nxt = va + ins.size
+            if va in self.p.switches:
+                self.called.add(nxt)
+                body[-1] = (va, text + ' rc_new_stack(c, sub_%08x);' % nxt)
+                continue
             if m == 'call' and live[va]:
                 # Flags are local to a C function, so a callee can't hand them back.
                 self.unsupported.append((va, ins.mnemonic, ins.op_str, 'flags used after the call'))

@@ -1,4 +1,5 @@
 #include "runtime.h"
+#include "shims.h"
 
 #include <pthread.h>
 #include <signal.h>
@@ -239,6 +240,11 @@ void rc_bind_imports(const RcShim *const *lists) {
     if (missing) rc_log("%d imports have no replacement yet", missing);
 }
 
+void rc_bind_data(const char *dll, const char *name, u32 va) {
+    for (u32 i = 0; rc_imports[i].name; i++)
+        if (!strcmp(rc_imports[i].name, name) && !strcmp(rc_imports[i].dll, dll)) *GPTR(u32, rc_imports[i].slot) = va;
+}
+
 /* Threads ------------------------------------------------------------------------ */
 void rc_lock(void) { pthread_mutex_lock(&guest_lock); }
 void rc_unlock(void) { pthread_mutex_unlock(&guest_lock); }
@@ -282,38 +288,94 @@ u32 rc_invoke(Cpu *c, u32 va, int argc, const u32 *argv) {
     return c->a.e;
 }
 
-/* setjmp and longjmp ----------------------------------------------------------------- */
-typedef struct Jump { struct Jump *next; u32 buffer, handlers; Cpu saved; jmp_buf host; } Jump;
-static Jump *jumps[256];
+/* setjmp, longjmp and script threads --------------------------------------------------
+ *
+ * The game gives each running script a stack of its own and moves between them with setjmp and
+ * longjmp. It copies jump buffers around and reuses old ones that hold the right values, so a
+ * buffer has to mean what its contents say, not where it is. The contents are the same as
+ * Microsoft's. The matching C jump buffer is the newest one made for that stack position and
+ * return address: anything older at the same position is gone. */
+enum { J_EBP, J_EBX, J_EDI, J_ESI, J_ESP, J_EIP, J_HANDLERS, J_WORDS = 16 };
+typedef struct Jump { struct Jump *next; u32 esp, eip; jmp_buf host; } Jump;
+static Jump *jumps[1024];
 
-static Jump *jump_for(u32 buffer, int create) {
-    Jump **list = &jumps[(buffer >> 4) & 255], *j;
+static Jump *jump_for(u32 esp, u32 eip, bool create) {
+    Jump **list = &jumps[(esp >> 2 ^ eip) & 1023], *j;
     for (j = *list; j; j = j->next)
-        if (j->buffer == buffer) return j;
+        if (j->esp == esp && j->eip == eip) return j;
     if (!create) return NULL;
     j = calloc(1, sizeof *j);
-    j->buffer = buffer;
+    if (!j) rc_fatal(NULL, "out of memory");
+    j->esp = esp;
+    j->eip = eip;
     j->next = *list;
     return *list = j;
 }
 
 /* Entered with the return address pushed, as for any call. */
 jmp_buf *rc_setjmp_prepare(Cpu *c) {
-    Jump *j = jump_for(ARG(0), 1);
+    u32 eip = rd32(c, c->sp.e), *buffer = GPTR(u32, ARG(0));
     c->sp.e += 4;
-    j->saved = *c;
-    j->handlers = rd32(c, c->fs);
-    return &j->host;
+    memset(buffer, 0, 4 * J_WORDS);
+    buffer[J_EBP] = c->bp.e;
+    buffer[J_EBX] = c->b.e;
+    buffer[J_EDI] = c->di.e;
+    buffer[J_ESI] = c->si.e;
+    buffer[J_ESP] = c->sp.e;
+    buffer[J_EIP] = eip;
+    buffer[J_HANDLERS] = rd32(c, c->fs);
+    return &jump_for(c->sp.e, eip, true)->host;
 }
 void rc_setjmp_done(Cpu *c, int value) { c->a.e = (u32)value; }
 
 void rc_longjmp(Cpu *c) {
-    u32 buffer = ARG(0), value = ARG(1);
-    Jump *j = jump_for(buffer, 0);
-    if (!j) rc_fatal(c, "longjmp to unknown buffer %08x", buffer);
-    *c = j->saved;
-    wr32(c, c->fs, j->handlers);
+    const u32 *buffer = GPTR(u32, ARG(0));
+    u32 value = ARG(1);
+    Jump *j = jump_for(buffer[J_ESP], buffer[J_EIP], false);
+    if (!j) rc_fatal(c, "longjmp with an unknown buffer at %08x", ARG(0));
+    c->bp.e = buffer[J_EBP];
+    c->b.e = buffer[J_EBX];
+    c->di.e = buffer[J_EDI];
+    c->si.e = buffer[J_ESI];
+    c->sp.e = buffer[J_ESP];
+    wr32(c, c->fs, buffer[J_HANDLERS]);
     _longjmp(j->host, value ? (int)value : 1);
+}
+
+/* Call fn(c) on another C stack. It never returns. */
+_Noreturn void rc_call_on_stack(void *top, void (*fn)(Cpu *restrict), Cpu *c);
+#ifdef __APPLE__
+#define SYMBOL(x) "_" x
+#else
+#define SYMBOL(x) x
+#endif
+__asm__(".text\n.globl " SYMBOL("rc_call_on_stack") "\n.p2align 4\n" SYMBOL("rc_call_on_stack") ":\n"
+#if defined __x86_64__
+        "    movq %rdi, %rsp\n    movq %rdx, %rdi\n    xorl %ebp, %ebp\n    callq *%rsi\n    ud2\n"
+#elif defined __aarch64__
+        "    mov sp, x0\n    mov x0, x2\n    mov x29, xzr\n    mov x30, xzr\n    blr x1\n    brk #1\n"
+#else
+#error "write rc_call_on_stack for this processor"
+#endif
+);
+
+void rc_new_stack(Cpu *c, void (*fn)(Cpu *restrict)) {
+    /* The game keeps its stacks and gives them to one script after another. When it starts at the
+     * top of one again, whatever ran there is over, so its C stack is free too. */
+    enum { SIZE = 8 << 20, MOST = 1024 };
+    static struct { u32 guest; char *memory; } stacks[MOST];
+    static int count;
+    int i = 0;
+    while (i < count && stacks[i].guest != c->sp.e) i++;
+    if (i == count) {
+        if (count == MOST) rc_fatal(c, "too many script threads");
+        char *memory = mmap(NULL, SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (memory == MAP_FAILED || mprotect(memory, 16384, PROT_NONE)) rc_fatal(c, "no memory for a script thread");
+        stacks[i].guest = c->sp.e;
+        stacks[i].memory = memory;
+        count++;
+    }
+    rc_call_on_stack(stacks[i].memory + SIZE, fn, c);
 }
 
 /* Instruction helpers ------------------------------------------------------------------- */

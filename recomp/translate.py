@@ -15,6 +15,11 @@ from image import Image, Program, map_starts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Replaced by hand in runtime/native.c.
+NATIVE = (0x00406930,)
+# Where a script thread moves to its own stack.
+SWITCHES = (0x005CE9B8,)
+
 
 def private_directory(path):
     path = Path(path).resolve()
@@ -89,12 +94,12 @@ def main():
                     metavar='ADDRESS', help='leave this function to a native replacement')
     args = ap.parse_args()
     out = private_directory(args.out)
-    program = Program(Image.from_pe(args.exe), map_starts(args.map))
+    program = Program(Image.from_pe(args.exe), map_starts(args.map), SWITCHES)
     program.discover()
     missing = [a for a in args.override if a not in program.functions]
     if missing:
         ap.error('no function at ' + ', '.join('0x%08x' % a for a in missing))
-    emitter = translate(program, out, args.files, set(args.override))
+    emitter = translate(program, out, args.files, {*NATIVE, *args.override})
     insns = sum(len(f.insns) for f in program.functions.values())
     print('%d functions, %d instructions, %d import thunks -> %s'
           % (len(program.functions), insns, len(program.thunks), os.path.relpath(out)))

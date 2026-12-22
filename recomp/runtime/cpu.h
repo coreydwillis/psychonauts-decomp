@@ -66,6 +66,7 @@ void rc_import(Cpu *c, u32 index);            /* call through the import table *
 RC_COLD void rc_trap(Cpu *c, u32 va, const char *what);
 RC_COLD void rc_bad_return(Cpu *c, u32 expected);
 jmp_buf *rc_setjmp_prepare(Cpu *c);
+_Noreturn void rc_new_stack(Cpu *c, void (*fn)(Cpu *restrict));
 void rc_setjmp_done(Cpu *c, int value);
 void rc_cpuid(Cpu *c);
 u64 rc_tsc(void);

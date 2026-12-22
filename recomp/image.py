@@ -83,8 +83,11 @@ class Function:
 
 
 class Program:
-    def __init__(self, image, starts):
+    def __init__(self, image, starts, switches=()):
+        """switches: instructions that move esp to another stack for good. What follows each one
+        becomes a function of its own as well, because it needs a new C stack to run on."""
         self.image = image
+        self.switches = set(switches)
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
         self.starts = sorted({s for s in starts if image.is_code(s)} | {image.entry})
@@ -130,6 +133,10 @@ class Program:
                     continue
                 queue += self.trace(start)
             queue += self.sweep_pointers()
+            for va in self.switches:
+                rest = va + next(fn.insns[va].size for fn in self.functions.values() if va in fn.insns)
+                if rest not in self.functions:
+                    queue += self.trace(rest)
 
     def trace(self, start):
         """Follow every path from start. Returns function starts found on the way."""
