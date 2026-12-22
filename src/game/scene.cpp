@@ -406,3 +406,19 @@ ESphere EPhysics::GetWorldSphere(int i) // 0x0046a200
         return ESphere(m_matrix.GetPosition(), 0.1f);
     }
 }
+
+// The navigation data of the first mesh that has triangles to hit, or the one of the level.
+EMeshNode80 *ELevel::GetNavigation() // 0x0047c3f0
+{
+    if (GetMeshAnims()->HasNoChildren())
+        return m_navigation;
+    EMeshAnimManager *manager = (EMeshAnimManager *)ListData(GetMeshAnims()->GetChildren());
+    EListNode *node = manager->GetMeshes();
+    ETriggerA8 *found = 0;
+    while (node) {
+        ETriggerA8 *mesh = (ETriggerA8 *)ListNext(node);
+        if (mesh->m_94_0 && mesh->m_model->m_collide)
+            return mesh->m_34;
+    }
+    return m_navigation;
+}

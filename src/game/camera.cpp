@@ -1,6 +1,7 @@
 // Out-of-line ECamera helpers and the camera globals they touch.
 #include "engine.h"
 #include "classes.h"
+#include "geometry.h"
 
 extern ECamera *g_pvsCamera;          // 0x00788cb0, camera used for visibility culling
 extern float g_cameraPhysicsRadius[];       // 0x00788db0, per camera physics slot
@@ -200,4 +201,24 @@ void ECamera::SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, b
     } else {
         MoveToIdeal();
     }
+}
+
+Vector3 ECamera::WorldToScreen(const Vector3 &pos, bool scaled) // 0x004cfe20
+{
+    EVector4 myFrom;
+    myFrom.x = pos.x;
+    myFrom.y = pos.y;
+    myFrom.z = pos.z;
+    myFrom.w = 1.0f;
+    EVector4 result = m_viewProjection.Transform(myFrom);
+    Vector3 at(SafeDivide(result.x, result.w), SafeDivide(result.y, result.w), result.z);
+    unsigned int halfWidth = m_width / 2;
+    unsigned int halfH = m_height / 2;
+    at.x = halfWidth + halfWidth * at.x;
+    at.y = halfH - halfH * at.y;
+    if (scaled) {
+        at.x *= 640.0f / m_width;
+        at.y *= 480.0f / m_height;
+    }
+    return at;
 }

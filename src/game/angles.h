@@ -29,4 +29,11 @@ inline float ACosDeg(float x) // 0x0042e1e0
     return NormalizeAngle(deg);
 }
 
+inline float ATan2Deg(float y, float x) // 0x0042e260
+{
+    float rad = atan2f(y, x);
+    float deg = rad * g_rotationRadToDeg;
+    return NormalizeAngle(deg);
+}
+
 #endif

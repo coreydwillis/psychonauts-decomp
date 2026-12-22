@@ -381,3 +381,9 @@ void EEntity::LoadChunk(unsigned int *chunk) // 0x004215f0
         UpdateCollision();
     }
 }
+
+// A message with one string.
+void EScriptObject::SendMessage(const char *msg, EScriptObject *from, const char *data, int delay) // 0x005cff20
+{
+    SendScriptMessage(this, msg, from, delay, "s", data);
+}

@@ -423,6 +423,7 @@ LUA_FUNCTION(InvisibilityHopThroughLasso)
     return 0;
 }
 
+// OB-040: does not check that the entity has a mesh.
 LUA_FUNCTION(SetEntityInvisibility)
 {
     if (lua_gettop(L) < 2 || lua_gettop(L) > 3)
@@ -438,7 +439,7 @@ LUA_FUNCTION(SetEntityInvisibility)
     EEntity *theEnt = so->GetEntity();
     if (theEnt) {
         g_game->m_invisibility->SetTime(theEnt, secs);
-        theEnt->SetInvisibility(fAmount);
+        ((EMeshEntity *)theEnt)->SetInvisibility(fAmount);
     }
     return 0;
 }
@@ -453,16 +454,17 @@ LUA_FUNCTION(SetPlayerInvisibility)
         secs = lua_tonumber(L, 2);
     if (secs > 0)
         g_game->m_invisibility->SetTime(g_game->GetPlayerControl(), secs);
-    g_game->GetPlayerControl()->SetInvisibility(fAmount);
+    ((EMeshEntity *)g_game->GetPlayerControl())->SetInvisibility(fAmount);
     return 0;
 }
 
 LUA_FUNCTION(GetPlayerInvisibility)
 {
-    lua_pushnumber(L, g_game->GetPlayerControl()->GetInvisibility());
+    lua_pushnumber(L, ((EMeshEntity *)g_game->GetPlayerControl())->GetInvisibility());
     return 1;
 }
 
+// OB-040: does not check that the entity has a mesh.
 LUA_FUNCTION(GetEntityInvisibility)
 {
     int nId = (int)lua_topointer(L, 1);
@@ -472,13 +474,13 @@ LUA_FUNCTION(GetEntityInvisibility)
     EEntity *ent = so->GetEntity();
     if (!ent)
         return 0;
-    lua_pushnumber(L, ent->GetInvisibility());
+    lua_pushnumber(L, ((EMeshEntity *)ent)->GetInvisibility());
     return 1;
 }
 
 LUA_FUNCTION(GetDartInvisibility)
 {
-    lua_pushnumber(L, g_game->GetPlayerControl()->GetInvisibility());
+    lua_pushnumber(L, ((EMeshEntity *)g_game->GetPlayerControl())->GetInvisibility());
     return 1;
 }
 

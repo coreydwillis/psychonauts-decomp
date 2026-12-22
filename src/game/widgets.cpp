@@ -1,6 +1,8 @@
 // The widgets of the menus.
 #include "widgets.h"
+#include "font.h"
 #include "classes.h"
+#include "lines2d.h"
 
 bool IsMouseButtonPressed(int button);      // 0x00405db0, provisional name
 void ClearMouseInput(int button);           // 0x004058e0, provisional name
@@ -10,19 +12,6 @@ extern Color g_widgetColor;                 // 0x0078d318
 extern Color g_widgetDisabledColor;         // 0x0078d2f8
 extern Color g_widgetShadowColor;           // 0x0079155c
 extern ERect g_wholeTexture;                // 0x007915fc
-
-// Lines on the screen.
-struct ELine2DManager {
-    void Add(Vector2 from, Vector2 to, float width, const Color &color, int layer);     // 0x00555fa0
-};
-
-// provisional name
-class EFont {
-public:
-    float DrawText(float x, float y, const char *text, int flags, const Color &color, const Color &shadowColor, const Vector2 &scale, int layer, float unknown1, int unknown2, int unknown3, float unknown4, int unknown5);  // 0x00424d20
-    float GetTextSize(const char *text, int *height, int *lines);   // 0x004234f0
-    unsigned int GetTextWidth(const char *text);                    // 0x00423f00
-};
 
 EWidget::EWidget() // 0x00676740, not matched yet: the original reserves three more stack slots
     : m_flags(0), m_color(g_widgetColor), m_hoverColor(g_white), m_scale(0.75f, 0.75f), m_58(0), m_parent(0)
@@ -268,7 +257,7 @@ void EWidget::SetScale(const Vector2 &scale) // 0x006774f0
 
 void EWidget::DrawLine(const Vector2 &from, const Vector2 &to, const Color &color, float width) // 0x00677510
 {
-    g_game->m_lines2d->Add(from, to, width, color, m_layer);
+    g_game->m_lines2d->DrawLine(from, to, width, color, m_layer);
 }
 
 void EWidget::DrawFrame(const ERect &rect, const Color &color) // 0x00677560
@@ -408,7 +397,7 @@ void ETextButton::OnDraw() // 0x00677e30
     if (m_centered) {
         at.x = m_screenRect.x0 + m_screenRect.GetWidth() * 0.5f;
         at.y = m_screenRect.y1;
-        align |= 8;
+        align |= EFont::CENTER;
     } else {
         at.x = m_screenRect.x0;
         at.y = m_screenRect.y1;
@@ -418,7 +407,7 @@ void ETextButton::OnDraw() // 0x00677e30
         color = &g_widgetDisabledColor;
     else
         color = HasFlag(HOVERED) ? &m_hoverColor : &m_color;
-    m_font->DrawText(at.x, at.y, str, align, *color, m_shadowColor, m_scale, m_layer, 0.0f, 0, 0, 0.0f, 0);
+    m_font->DrawText(at.x, at.y, str, align, color, &m_shadowColor, &m_scale, m_layer, 0.0f, false, 0, 0.0f, 0);
 }
 
 void ETextButton::FitToText() // 0x00677fd0

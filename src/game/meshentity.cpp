@@ -2,6 +2,7 @@
 #include "engine.h"
 #include "classes.h"
 #include "mesh_anim_state.h"
+#include "mesh_fragments.h"
 
 void EMeshEntity::UpdateCollisionMesh() // 0x0043e450
 {
@@ -36,7 +37,7 @@ void ETriggerA8::SetScale(const Vector3 &scale) // 0x00439d40
 void ETriggerA8::SetBaseTexture(void *texture, void *alt, bool flag) // 0x0043afd0
 {
     for (unsigned int i = 0; i < m_parts.m_count; i++) {
-        EMeshPart *part = m_parts[i];
+        EMeshFragment *part = m_parts[i];
         part->SetBaseTexture(texture, alt, flag);
     }
 }

@@ -231,12 +231,6 @@ public:
     float m_jumpInhibitUntil;       // 0x260, game time in seconds
 };
 
-struct EMeshPart {
-    void Invalidate();                  // 0x0044d790, provisional name
-
-    void SetBaseTexture(void *texture, void *alt, bool flag);  // 0x00447b00, provisional name
-};
-
 struct ECollideTriangle {
     unsigned int m_flags;           // 0x00
     unsigned short m_vertices[3];   // 0x04
@@ -352,6 +346,7 @@ struct ESkelAnimInstance {
 
 struct EJoint {
     void Update();
+    EJoint *GetJoint(unsigned int number);  // 0x0049a9b0, provisional name
     bool HasNoSkelAnim() { return m_skelAnims.m_count == 0; }
     // the animation started last
     ESkelAnimInstance *GetNewestSkelAnim() { return (ESkelAnimInstance *)m_skelAnims.GetFirst()->m_data; }
@@ -399,7 +394,8 @@ struct EEaseCurve {
 // camera path, type 2 is the chase camera.
 
 struct ECamera {
-    Vector3 WorldToScreen(const Vector3 &pos, int flags);
+    // In pixels, or for a screen of 640 by 480. z is the distance.
+    Vector3 WorldToScreen(const Vector3 &pos, bool scaled); // 0x004cfe20
     EMatrix &GetViewMatrix() { return m_view; }
     int GetType() { return m_type; }
     EEntity *GetPrimaryTarget() { return m_primaryTarget; }
@@ -476,9 +472,13 @@ struct ECamera {
     char pad14[0x20 - 0x14];
     EQuat m_orientation;            // 0x20
     float m_fieldOfView;            // 0x30
-    char pad34[0x50 - 0x34];
+    char pad34[0x40 - 0x34];
+    unsigned int m_width;           // 0x40, of the picture in pixels; provisional name
+    unsigned int m_height;          // 0x44
+    char pad48[0x50 - 0x48];
     EMatrix m_matrix;               // 0x50
-    char pad90[0x190 - 0x90];
+    char pad90[0x150 - 0x90];
+    EMatrix m_viewProjection;       // 0x150, provisional name
     EMatrix m_view;                 // 0x190
     char pad1d0[0x210 - 0x1d0];
     EMeshEntity *m_attachEntity;   // 0x210
@@ -573,9 +573,16 @@ struct ECamera {
 
 class ECameraPathManager;
 
-class ELightmaps {
+struct EFragmentGeometry;
+
+// It also owns the geometry of all fragments. All names are provisional.
+class ELightmaps : public EDataArray<EFragmentGeometry> {
 public:
+    ELightmaps();                                           // 0x00455950
+    ~ELightmaps();                                          // 0x00455980
     void Palettize();
+    EFragmentGeometry *NewGeometry();                       // 0x004559a0
+    void DeleteGeometry(EFragmentGeometry *geometry);       // 0x004559d0
 };
 
 struct ELightShadow {
@@ -686,6 +693,8 @@ struct ERenderer {
     unsigned int GetPrimitiveCount(int type, unsigned int vertices);
     void SetStreams(struct EPoolElement0x24 **buffers, unsigned int *firsts, int count);
     void PrepareDraw();             // 0x00680190
+    bool BeginScene();              // 0x0067e5e0
+    void EndScene();                // 0x0067e630
     void SetVertexShader(unsigned int id);
     void SetPixelShader(unsigned int id);
     void SetVertexConstants(int first, const EShaderConstant *data, int count);
@@ -849,7 +858,7 @@ struct ERenderer {
     unsigned int m_targetHeight;    // 0x594
     bool m_targetConstantsSet;      // 0x598
     int m_59c;                      // 0x59c, bit 2: the target has half its height only
-    char pad5a0;
+    bool m_inScene;                 // 0x5a0
     bool m_screenLocked;            // 0x5a1
     char pad5a2[0x5a4 - 0x5a2];
     BitArray *m_vertexConstantsSet; // 0x5a4
@@ -967,6 +976,7 @@ public:
     bool HasCollideGeometry();
     ETriggerA8 *FindByName(const char *name);   // 0x00438ca0, provisional name
     bool Contains(Vector3 *point, int flags);
+    struct EJoint *GetJointByNumber(unsigned short number);     // 0x00438f30, provisional name
     void StartMeshAnim(int anim, bool loop);
     void StopMeshAnim(bool now);
     void LockLODLevel(unsigned char level);
@@ -1005,8 +1015,8 @@ public:
     struct EModel *m_model;             // 0x18
     EAABB m_box;                        // 0x1c
     struct EMeshNode80 *m_34;           // 0x34, holds on to entities
-    char pad38[0x3c - 0x38];
-    TArray<struct EMeshPart *> m_parts; // 0x3c
+    int m_drawList;                 // 0x38, list of the fragments, 0 to 3; provisional name
+    TArray<struct EMeshFragment *> m_parts; // 0x3c
     TArray<ETriggerA8 *> m_children;    // 0x48
     TArray<struct EJoint *> m_joints;   // 0x54
     char pad60[0x70 - 0x60];
@@ -1096,8 +1106,11 @@ public:
     void UpdateDomainSleep();       // 0x0041d390, provisional name
     EListNode *GetChildren() { return m_children; }
     EListNode *GetMeshes() { return m_meshes; }
+    bool HasNoChildren() { return m_childCount == 0; }
 
-    char pad0[0x14];
+    char pad0[0x4];
+    unsigned int m_childCount;      // 0x04
+    char pad8[0x14 - 0x8];
     EListNode *m_children;          // 0x14
     char pad18[0x2c - 0x18];
     EListNode *m_meshes;            // 0x2c
@@ -1191,8 +1204,10 @@ public:
 
 // collision geometry of a mesh entity, partial view
 struct ECollisionMesh {
+    void Clear();                   // 0x00489c50
     POOL_ELEMENT_DELETE
-    char pad0[0x60];
+    int m_0[4];                     // 0x00
+    char pad10[0x60 - 0x10];
     int m_cachedFrame;              // 0x60, -1 forces a rebuild
 };
 
