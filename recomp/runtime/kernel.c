@@ -23,7 +23,7 @@ enum { ERROR_FILE_NOT_FOUND = 2, ERROR_INVALID_HANDLE = 6, ERROR_NO_MORE_FILES =
 static void set_error(Cpu *c, u32 e) { wr32(c, c->fs + 0x34, e); }
 
 /* Handles -------------------------------------------------------------------- */
-enum Kind { FREE, H_FILE, H_FIND, H_THREAD, H_OTHER };
+enum Kind { FREE, H_FILE, H_FIND, H_THREAD, H_CLOSED_THREAD, H_OTHER };
 typedef struct {
     enum Kind kind;
     int fd;
@@ -292,10 +292,10 @@ SHIM(k_FindClose) {
 }
 SHIM(k_CloseHandle) {
     u32 i = (ARG(0) - 0x100u) / 4;
-    if (ARG(0) < 0x100 || i >= 4096 || handles[i].kind == FREE) { set_error(c, ERROR_INVALID_HANDLE); RET_STD(1, 0); }
+    if (ARG(0) < 0x100 || i >= 4096 || handles[i].kind == FREE || handles[i].kind == H_CLOSED_THREAD) { set_error(c, ERROR_INVALID_HANDLE); RET_STD(1, 0); }
     if (handles[i].kind == H_FILE) close(handles[i].fd);
-    /* A running thread still writes its exit code, so its entry is not reused. */
-    if (handles[i].kind != H_THREAD) handles[i].kind = FREE;
+    /* A running thread still writes its exit code, so it frees its own entry when it ends. */
+    handles[i].kind = handles[i].kind == H_THREAD && handles[i].code == STILL_ACTIVE ? H_CLOSED_THREAD : FREE;
     RET_STD(1, 1);
 }
 
@@ -330,7 +330,9 @@ static void *thread_main(void *p) {
     Cpu *c = rc_new_cpu(t.stack < RC_STACK_SIZE ? RC_STACK_SIZE : t.stack);
     wr32(c, c->fs + 0x24, t.id);
     u32 code = rc_invoke(c, t.start, 1, &t.argument);
-    handles[(t.handle - 0x100) / 4].code = code;
+    Handle *h = &handles[(t.handle - 0x100) / 4];
+    h->code = code;
+    if (h->kind == H_CLOSED_THREAD) h->kind = FREE;
     rc_free_cpu(c);
     rc_unlock();
     return NULL;
