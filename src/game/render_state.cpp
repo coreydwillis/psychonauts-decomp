@@ -821,7 +821,7 @@ bool IsRenderTargetTexture(void *texture) // 0x00686ec0
     return texture >= SCREEN_TEXTURE_3 && texture <= SCREEN_TEXTURE;
 }
 
-static EDirect3DTexture *g_screenCopy;  // 0x0078d388, provisional name
+static EDirect3DTexture *g_screenCopy;  // 0x0078d388, made by code that is not rebuilt yet (0x0067be3c); provisional name
 
 // Copies what is on the screen to a texture and returns it, or 0.
 void *ERenderer::CopyScreen() // 0x0067c720

@@ -834,7 +834,7 @@ public:
     void SetScene(struct EScene *scene); // 0x004859f0, provisional name
 
     char pad4[0xc - 0x4];
-    unsigned short m_sceneIndex;        // 0x0c, provisional name
+    unsigned short m_sceneIndex;        // 0x0c, 0xffff at first (0x00485550, not rebuilt yet); provisional name
     unsigned short m_off;               // 0x0e
     char pad10[0x24 - 0x10];
     struct EScene *m_scene;             // 0x24

@@ -124,7 +124,7 @@ static bool IsDrawnLater(ESprite *a, ESprite *b) // 0x0047d990
         return first->m_texture > second->m_texture;
 }
 
-// Sorts the images and makes two triangles of each.
+// Sorts the images and makes two triangles of each. Does not check that they fit (OB-027).
 void ESpriteManager::FillVertices() // 0x0047d010
 {
     if (m_sprites->m_count == 0)

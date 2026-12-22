@@ -5,6 +5,7 @@
 #include "tri_cache.h"
 #include "line_query.h"
 
+// The scenes are static objects, so what is not set here is 0.
 EScene::EScene(bool disabled) // 0x0040bcf0
     : m_items(13), m_links(13), m_numCells(disabled ? 0 : NUM_CELLS), m_stamp(0), m_disabled(disabled)
 {
@@ -258,6 +259,7 @@ static bool GetCellsOfBox(const EBox &box, ECellArray *cells, unsigned int limit
             }
         }
     }
+    // Nothing in the original sets this switch. The array would keep its old length.
     if (g_sortCells) {
         qsort(found, total, sizeof(unsigned short), CompareCells);
         int last = 0;

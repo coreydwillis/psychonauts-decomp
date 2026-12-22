@@ -107,6 +107,7 @@ inline void EBox::Include(const Vector3 &point) // 0x00413b50
         max.z = point.z;
 }
 
+// Moves only the low side if the sphere sticks out on both, as in the original (OB-028).
 inline void EBox::Include(const ESphere &sphere) // 0x00413d00
 {
     if (sphere.center.x - sphere.radius < min.x)
