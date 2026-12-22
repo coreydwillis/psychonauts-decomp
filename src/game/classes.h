@@ -57,7 +57,7 @@ public:
     static bool s_powerCoolDown[8];
     static bool s_powerHasCoolDown[8];  // 0x00787928, provisional name: powers that can cool down
 
-    char pad1c[0x23c - 0x1c];
+    char pad230[0x23c - 0x230];
     EEntity *m_bubbleItem;          // 0x23c
     int m_powerState;               // 0x240
     char pad244[0x24c - 0x244];
@@ -213,9 +213,7 @@ public:
 // control handler 8
 class ETKControlHandler : public EControlHandler {
 public:
-    char pad1c[0x170 - 0x1c];
-    int m_previousHandler;          // 0x170
-    char pad174[0x254 - 0x174];
+    char pad230[0x254 - 0x230];
     bool m_holding;                 // 0x254
     bool m_requireHeldButton;       // 0x255
     bool m_requireTarget;           // 0x256
@@ -227,7 +225,7 @@ class ELevitationControlHandler : public EControlHandler {
 public:
     void InhibitJump(float secs);
 
-    char pad1c[0x260 - 0x1c];
+    char pad230[0x260 - 0x230];
     float m_jumpInhibitUntil;       // 0x260, game time in seconds
 };
 
@@ -299,6 +297,8 @@ struct ESkelAnimInstance {
     void SetBlendState(unsigned int state, bool all);   // 0x00495590, provisional name
     void FinishBlend();                                 // 0x00495540, provisional name
     void SetStopping(bool on) { Changed(); m_stopping = on; }
+    void Keep() { m_kept = true; }
+    void Release() { m_kept = false; }
     void SetBit5(bool on) { Changed(); m_48_5 = on; }
     struct EJoint *GetJoint() { return m_joint; }
     bool IsDone() { return m_frame >= m_numFrames; }
@@ -320,7 +320,7 @@ struct ESkelAnimInstance {
     int m_numFrames;                // 0x40, at 30 frames per second
     int m_channel;                  // 0x44, provisional name
     unsigned char m_looping : 1;    // 0x48
-    unsigned char m_48_1 : 1;
+    unsigned char m_kept : 1;       // provisional name: a control handler still uses it
     unsigned char m_48_2 : 1;
     unsigned char m_48_3 : 1;
     unsigned char m_stopping : 1;   // provisional name
@@ -760,13 +760,17 @@ struct EScene {
     void UpdateEntity(EEntity *entity); // 0x0040c410, provisional name
     void Remove(EMeshLight *light, int unknown);    // 0x0040c180, provisional name
     void Add(EMeshLight *light);        // 0x0040c0c0, provisional name
+    void UpdateTriggers(EPhysics *physics, bool inside);    // 0x0040cd90, provisional name
 };
+
+inline EScene *EEntity::GetScene() { return m_domain->m_scene; }
 
 class ETriggerA8 {
 public:
     float GetAnimSpeedScale() { return m_animSpeedScale; }
     ESkelAnimInstance *PlayAnim(const char *name, float blend, bool looping, EAnimPlayParams *params);   // 0x00437260, provisional name
     void SetSleeping(bool sleeping);                    // 0x00437060, provisional name
+    void RemoveBlendShape(void *shape);                 // 0x0043a0e0, provisional name
     void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name; from is not used
     EAABB GetBox();                                     // 0x00438900, provisional name
     Vector3 &GetScale() { return m_scale; }
@@ -913,7 +917,6 @@ class EScriptControlHandler : public EControlHandler {
 public:
     void SetScript(EScriptObject *so);
 
-    char pad1c[0x230 - 0x1c];
     EScriptObject *m_script;        // 0x230
 };
 
@@ -924,16 +927,6 @@ public:
     void PassItem(const char *name);
     void SetLadderEntity(EEntity *ent);
     bool OpenThoughtBubble(EEntity *item, int flags);
-    virtual void Vf20();
-    virtual void Vf24();
-    virtual void Vf28();
-    virtual void Vf2c();
-    virtual EEntity *GetItem();             // 0x30
-
-    char pad1c[0x1d4 - 0x1c];
-    float m_blink1;                 // 0x1d4
-    float m_blink2;                 // 0x1d8
-    float m_blink3;                 // 0x1dc
 };
 
 struct EFadeInfo {
@@ -1318,7 +1311,8 @@ public:
     void setRadius(float radius);
     void clearSkips();
     Vector3 parametricToPoint(float t, int flags);
-    void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int a, int b, int c);
+    void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int type, TArray<float> *lengths, bool looping);   // 0x004302d0
+    void setLengths(int type, TArray<float> *lengths);  // 0x00430330, provisional name
     void rebuild(bool full);        // 0x00430860, provisional name
 
     EEntity *m_owner;               // 0x00
@@ -1440,6 +1434,8 @@ public:
     void SetListener(EScriptObject *listener) { m_listener = listener; }
     ESplinePath *getSplinePath() const { return m_path; }
     void setActive(bool on) { m_active = on; }
+    bool IsActive() { return m_active; }
+    void Update(EEntity *entity, float secs);           // 0x005e2370, provisional name
     void setRelativeSplineFlag(bool on) { m_relative = on; }
     void setCharacterSplineFlag(bool on) { m_character = on; }
     void setDisplaySplineFlag(bool on) { m_display = on; }

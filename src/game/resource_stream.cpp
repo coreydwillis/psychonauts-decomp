@@ -1,30 +1,8 @@
 // File-backed resource input; stream class names are confirmed by RTTI.
 #include "diagnostic.h"
 #include "engine.h"
+#include "stream.h"
 #include <string.h>
-
-class EStream {
-public:
-    EStream() : m_flags(0), m_error(false) {}
-    virtual ~EStream() {}
-    void operator delete(void *block) { _aligned_free(block); }
-    virtual const char *GetName() { return 0; }
-    virtual void Read(void *data, unsigned int size) = 0;
-
-    bool IsReading() { return m_flags == 0; }
-    bool IsWriting() { return m_flags == 1; }
-    void ReadString(char *data, int capacity);
-    void ReadString2b(char *data, int capacity);
-    char *ReadAllocatedString(int category);
-    template <class T> void Transfer(T *data, int count)
-    {
-        Read(data, sizeof(T) * count);
-    }
-
-    unsigned int m_flags;          // +0x04
-    unsigned int m_unknown8;
-    bool m_error;                  // +0x0c
-};
 
 void EStream::ReadString(char *data, int capacity)
 {

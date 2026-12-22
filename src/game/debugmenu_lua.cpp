@@ -74,7 +74,7 @@ struct ETriCache {
 
 LUA_FUNCTION(DbgMenuReset)
 {
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
     if (page)
         page->Reset();
     return 0;
@@ -88,7 +88,7 @@ LUA_FUNCTION(DbgMenuAppend)
     const char *name = GetStringArg(L, 1, false);
     const char *pszCommand1 = GetStringArg(L, 2, false);
     const char *szArg2 = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
     if (page)
         page->Append(name, szArg2, pszCommand1);
     return 0;
@@ -101,7 +101,7 @@ LUA_FUNCTION(DBGMenuSetCheck)
         return 0;
     const char *name = GetStringArg(L, 1, false);
     bool bCheck2 = GetNumberArg(L, 2, false) != 0;
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
     if (page)
         page->SetCheck(name, bCheck2);
     return 0;
@@ -113,7 +113,7 @@ LUA_FUNCTION(DBGMenuSelect)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *name = GetStringArg(L, 1, false);
-    EMenuPage *page = g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
     if (page)
         page->Select(name);
     return 0;

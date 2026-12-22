@@ -12,11 +12,6 @@ extern Color g_widgetShadowColor;           // 0x0079155c
 extern ERect g_wholeTexture;                // 0x007915fc
 extern Vector2 g_origin;                    // 0x007952b0
 
-// Drawing of flat images.
-struct ESpriteManager {
-    void Draw(void *texture, float x, float y, int layer, const ERect &part, const Color &color, const Vector2 &center, const Vector2 &scale, float angle, int unknown1, int unknown2, int unknown3, int unknown4);   // 0x0047c7c0
-};
-
 // Lines on the screen.
 struct ELine2DManager {
     void Add(Vector2 from, Vector2 to, float width, const Color &color, int layer);     // 0x00555fa0
@@ -251,10 +246,10 @@ void EWidget::DrawTexture(void *texture, const ERect &rect, const Color &color, 
         Color shadowColor = color;
         shadowColor *= 0.25f;
         shadowColor.a = color.a;
-        g_game->m_sprites->Draw(texture, position.x + offset, position.y + offset, layer, g_wholeTexture, shadowColor, pivot, stretch, angle, 0, 0, 0, 0);
+        g_game->m_sprites->Draw(texture, position.x + offset, position.y + offset, layer, g_wholeTexture, &shadowColor, &pivot, &stretch, angle, 0, 0, 0, 0);
         layer++;
     }
-    g_game->m_sprites->Draw(texture, position.x, position.y, layer, g_wholeTexture, color, pivot, stretch, angle, 0, 0, 0, 0);
+    g_game->m_sprites->Draw(texture, position.x, position.y, layer, g_wholeTexture, &color, &pivot, &stretch, angle, 0, 0, 0, 0);
 }
 
 void EWidget::SetLayer(int layer) // 0x006773a0

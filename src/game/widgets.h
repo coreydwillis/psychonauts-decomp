@@ -5,24 +5,9 @@
 
 #include "engine.h"
 
-// Clears the sign bit. The original returns its own argument by reference, which only works
-// where the call is inlined: three functions do not match without it. Other compilers get a
-// version that returns the value.
-#if defined(_MSC_VER) && _MSC_VER == 1500
-inline float &AbsInPlace(float x) { *(unsigned int *)&x &= 0x7fffffff; return x; }
-#else
-inline float AbsInPlace(float x) { return x < 0.0f ? -x : x + 0.0f; }
-#endif
-struct ERect {
-    float x0, y0, x1, y1;
-    void Clear() { memset(this, 0, sizeof(*this)); }
-    float GetWidth() const { return AbsInPlace(x1 - x0); }
-    float GetHeight() const { return AbsInPlace(y1 - y0); }
-    Vector2 GetSize() const { return Vector2(GetWidth(), GetHeight()); }
-    Vector2 &TopLeft() { return *(Vector2 *)&x0; }
-    void Move(const ERect &by) { x0 += by.x0; y0 += by.y0; }
-    bool Contains(const Vector2 *point) const;  // 0x00679e20
-    bool Overlaps(const ERect *other) const;    // 0x00679ea0
+// Drawing of flat images.
+struct ESpriteManager {
+    void Draw(void *texture, float x, float y, int layer, const ERect &part, const Color *color, const Vector2 *center, const Vector2 *scale, float angle, int unknown1, int unknown2, int unknown3, int unknown4);   // 0x0047c7c0
 };
 
 struct EDataElement {

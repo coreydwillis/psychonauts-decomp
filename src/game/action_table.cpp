@@ -546,6 +546,14 @@ void EActionTable::PreloadAnims() // 0x004086f0
     }
 }
 
+bool EMeshEntity::IsCurrentActionNamed(const char *text) // 0x00441c60
+{
+    const char *name = GetActionState(-1);
+    if (!name)
+        return false;
+    return strstr(name, text) != 0;
+}
+
 // true when the entity runs one of the listed actions (indexes 1 to 150)
 bool IsInAnyAction(EMeshEntity *ent, int action, ...) // 0x00441c10
 {

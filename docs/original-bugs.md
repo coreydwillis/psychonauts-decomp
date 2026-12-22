@@ -28,6 +28,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-016](#ob-016-replacing-the-physics-of-an-entity-that-something-stands-on-can-hang) | Replacing the physics of an entity that something stands on can hang | Endless loop. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-017](#ob-017-the-player-does-not-release-the-lock-on-a-deleted-target) | The player does not release the lock on a deleted target | The code that ends the lock-on never runs there. Not checked in the game | Copilot review, confirmed in the original code | No |
 | [OB-018](#ob-018-showing-a-widget-clears-its-other-flags) | Showing a widget clears its other flags | A shown widget loses every flag except visible. Not checked in the game | Found while matching | No |
+| [OB-019](#ob-019-a-read-past-the-end-of-a-memory-block-copies-too-much) | A read past the end of a memory block copies too much | The game reads memory behind the block. Only happens with a damaged file | Found while matching | No |
+| [OB-020](#ob-020-a-long-script-message-name-in-an-animation-event-overflows-a-buffer) | A long script message name in an animation event overflows a buffer | Overwrites the stack if the name has 256 letters or more. Not seen in the game | Copilot review, confirmed in the original code | No |
+| [OB-021](#ob-021-the-hud-counter-swell-is-never-applied) | The HUD counter swell is never applied | The counters do not grow with each step. Not checked in the game | Copilot review, confirmed in the original code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -431,6 +434,42 @@ The last check was probably meant for `0x80`.
 **Fix in source:** use `m_flags |= VISIBLE`.
 
 **Fix for a mod or launcher:** at `0x006770c5`, the instruction `and edx, 0x10` (`83 E2 10`) can become `or edx, 0x10` (`83 CA 10`). It has not been tried.
+
+## OB-019: A Read Past the End of a Memory Block Copies Too Much
+
+**Where:** `EMemReader::ReadBytes` at `0x006a6070`, in [`src/game/mem_stream.cpp`](../src/game/mem_stream.cpp).
+
+**What the code does:** the function works out how many bytes are left, and limits the size to that number. Only the position uses the limited number. The copy (`memcpy`) still uses the size that the caller asked for.
+
+**Effect:** when a file asks for more bytes than its block has, the copy reads the memory behind the block. The game then gets data that is not from the file, or it crashes. This only happens with a damaged or badly made file. No file of the game that does this is known.
+
+**Fix in source:** copy `count` bytes in place of `size`, and set the rest to zero.
+
+**Fix for a mod or launcher:** replace the function with one that copies the limited number of bytes. It has not been tried.
+
+## OB-020: A Long Script Message Name in an Animation Event Overflows a Buffer
+
+**Where:** `EEntity::OnAnimEvent` at `0x00421c20`, in [`src/game/entity_base.cpp`](../src/game/entity_base.cpp).
+
+**What the code does:** an animation event can send a message to the script of an entity. The function reads the name of the message with `sscanf(text, "%s", name)` into a buffer of 256 bytes on the stack. The format has no width, so the length of the name is not limited. The result of `sscanf` is not checked either.
+
+**Effect:** a name with 256 letters or more overwrites the stack behind the buffer. If the text of the event is empty, the function uses the buffer without setting it. The text comes from the animation files, so this needs a modified or damaged file. No file of the game that does this is known.
+
+**Fix in source:** use `"%255s"`, and return when `sscanf` does not return 1.
+
+**Fix for a mod or launcher:** make the `push 0x7039a0` before the `sscanf` call use the address of a `"%255s"` string. It has not been tried.
+
+## OB-021: The HUD Counter Swell Is Never Applied
+
+**Where:** `EUserItems::Update` at `0x00618520`, in [`src/game/hud_items.cpp`](../src/game/hud_items.cpp).
+
+**What the code does:** when a counter goes down by one, the function works out how much the counter should swell: `sin(20 * time) * 0.3`. It stores that number in a local variable at `[ebp-4]` and compares it with zero. When it is below zero, the function sets the scale at `0x68` back to 1. It never adds the number to the scale.
+
+**Effect:** the scale is 1 during the whole swell, so this function does not make the counter grow. That the counter was meant to grow is a conclusion from the code. It has not been checked in the game.
+
+**Fix in source:** set `m_scale = 1.0f + swell` before the comparison.
+
+**Fix for a mod or launcher:** replace the function with one that sets the scale. It has not been tried.
 
 ## Adding a Bug
 

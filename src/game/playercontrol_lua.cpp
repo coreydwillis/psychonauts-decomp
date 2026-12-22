@@ -16,7 +16,7 @@ extern float *g_slideTime;
 // control handler 0
 class ESlideHandler : public EControlHandler {
 public:
-    char pad1c[0x284 - 0x1c];
+    char pad230[0x284 - 0x230];
     float m_slideEndTime;           // 0x284
     float m_slideStartTime;         // 0x288
 };

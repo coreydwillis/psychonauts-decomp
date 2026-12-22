@@ -4,6 +4,8 @@
 #include "classes.h"
 #include "resource_cache.h"
 #include "entity_table.h"
+#include <stdio.h>
+#include <string.h>
 
 void SendScriptMessage(EScriptObject *to, const char *msg, EScriptObject *from, int delay, const char *fmt, ...);
 
@@ -14,7 +16,7 @@ EPhysics *NewPhysics(EEntity *entity);      // 0x004660a0, provisional name
 EEntity::EEntity(EDomain *domain, const char *name) // 0x00420960
     : m_entityFlags(1), m_simFlags(1), m_scriptObject(0), m_physics(0), m_cullDistSq(0.0f),
       m_parent(0), m_class((EClassInfo *)0xcccccccc), m_name(0), m_tableIndex(0xffff), m_26(0xffff),
-      m_simFrame(0), m_echoSound(0), m_30(0), m_domain(0), m_soundInstance(0), m_splineController(0),
+      m_simFrame(0), m_echoSound(0), m_soundShape(0), m_domain(0), m_soundInstance(0), m_splineController(0),
       m_lookOffset(0.0f, 0.0f, 0.0f), m_4c(0.0f, 0.0f, 0.0f), m_interestLevel(0), m_5c(0.0f),
       m_maxViewDistance(600.0f)
 {
@@ -244,4 +246,110 @@ bool EEntity::Load(const char *type, const char *name, int a, bool b, bool c, bo
     if (!m_scriptObject)
         return false;
     return true;
+}
+
+// Updates what this entity stands on and its parent first, once in each frame.
+void EEntity::Simulate(float ms) // 0x00421930
+{
+    unsigned int frameCount = g_game->m_frameCount;
+    float seconds = ms * 0.001;
+    m_simFrame = g_game->m_frameCount;
+    EEntity *ent = GetPhysics() ? GetPhysics()->GetGroundEntity() : 0;
+    if (ent && ent->m_simFrame != frameCount) {
+        float frameMs = g_game->GetFrameMs();
+        float realMs = g_game->GetRealFrameMs();
+        ent->Simulate(ent->HasFlag(0x1000) ? realMs : frameMs);
+    }
+    if (m_parent && m_parent->m_simFrame != frameCount) {
+        float frameMs = g_game->GetFrameMs();
+        float realMs = g_game->GetRealFrameMs();
+        m_parent->Simulate(m_parent->HasFlag(0x1000) ? realMs : frameMs);
+    }
+    g_game->m_simulatedEntity = this;
+    if (m_splineController && m_splineController->IsActive())
+        m_splineController->Update(this, seconds);
+    UpdateSoundInstance();
+    if (m_64_3 && !g_game->m_sound->IsPlaying(m_echoSound)) {
+        m_64_3 = 0;
+        if (HasMesh()) {
+            EMeshEntity *self = (EMeshEntity *)this;
+            ETriggerA8 *body = self->GetMesh();
+            if (body && m_soundShape) {
+                body->RemoveBlendShape(m_soundShape);
+                m_soundShape = 0;
+            }
+        }
+    }
+}
+
+// Plays a sound, or sends a script message: its name comes first and its data after a blank.
+bool EEntity::OnAnimEvent(const EAnimEvent *event) // 0x00421c20
+{
+    const char *text = event->m_text;
+    unsigned int what = event->m_type;
+    int flags = event->m_flags;
+    float time = event->m_time;
+    if (what < 8) {
+        switch (what) {
+        case 0:
+            if (g_game->m_sound) {
+                void *sound = g_game->m_sound->FindSound(text);
+                PlaySound(sound, true, false);
+            }
+            break;
+        case 1:
+            if (g_game->m_sound) {
+                void *sound = g_game->m_sound->FindSound(text);
+                PlaySound(sound, false, false);
+            }
+            break;
+        }
+    } else if (m_scriptObject) {
+        char name[256];
+        // OB-020 (docs/original-bugs.md): the length of the name is not limited
+        sscanf(text, "%s", name);
+        const char *p = strchr(text, ' ');
+        while (p && *p && *p == ' ')
+            p++;
+        if (!m_scriptObject->CanHandleMessage(name)) {
+            // a debug message in the original, compiled out
+        } else
+            g_game->GetScriptManager()->SendMessage(name, p, m_scriptObject, 0, 0);
+    }
+    return false;
+}
+
+void *EEntity::PlaySound(void *sound, bool a, bool b) // 0x004212e0
+{
+    if (a) {
+        m_64_4 = 0;
+        return g_game->m_sound->Play(sound, 0, b);
+    }
+    if (!m_soundInstance) {
+        Vector3 pos = GetPhysics()->GetPosition();
+        EEntity *replaced;
+        m_soundInstance = g_game->m_sound->NewInstance(this, pos, (void **)&replaced);
+        if (!m_soundInstance)
+            return 0;
+        else {
+            if (replaced)
+                replaced->ClearSoundInstance();
+            g_game->m_sound->SetEcho(m_soundInstance, m_echo);
+            if (m_sleeping)
+                g_game->m_sound->MuteInstance(this, m_sleeping);
+        }
+    }
+    if (m_64_4) {
+        m_64_4 = 0;
+        return g_game->m_sound->Play(sound, 0, b);
+    } else
+        return g_game->m_sound->Play(sound, m_soundInstance, b);
+}
+
+void *EEntity::PlaySoundOnce(void *sound, bool a) // 0x004214c0
+{
+    m_64_3 = 1;
+    m_64_4 = a;
+    m_echoSound = sound;
+    return PlaySound(sound, a, true);
 }
