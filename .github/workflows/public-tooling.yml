@@ -83,8 +83,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Check out PsyCoopDX headers for the Lua adapter test
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: coreydwillis/psycoopdx
+          ref: 30e983c09491a0556397478aeaf7fbc7047373b1
+          path: build/psycoopdx
+          persist-credentials: false
+          sparse-checkout: src
       - name: Configure, build and test portable 64-bit engine subset
         run: |
-          cmake -S . -B build/native-64bit -DCMAKE_BUILD_TYPE=Release
+          cmake -S . -B build/native-64bit -DCMAKE_BUILD_TYPE=Release -DPSYCOOPDX_SOURCE_DIR:PATH=build/psycoopdx
           cmake --build build/native-64bit --config Release --parallel
           ctest --test-dir build/native-64bit -C Release --output-on-failure

@@ -71,6 +71,27 @@ class MultiplayerHooksTests(unittest.TestCase):
         res = check_mp_hooks.check_or_write(root=ROOT, write=False)
         self.assertTrue(res["success"], msg=f"MP hooks drift: {res}")
 
+    def test_cannot_remove_or_repeat_a_required_column(self):
+        for column in ("win_steam_gog", "linux_steam_gog", "decomp"):
+            with self.subTest(column=column):
+                data = self._sample_manifest()
+                data["builds"].remove("linux_steam_gog")
+                if column != "linux_steam_gog":
+                    data["builds"].insert(1, column)
+                with self.assertRaisesRegex(ValueError, "builds must list"):
+                    check_mp_hooks.validate_manifest(data, {0x006aef20: {"status": "matching"}})
+
+    def test_rejects_nontext_or_malformed_build_cells(self):
+        for cell in ({"status": "verified", "value": 123},
+                     {"status": [], "value": "pending"},
+                     {"status": "pending", "value": "  "},
+                     {"status": "verified", "value": "symbol|another column"}):
+            with self.subTest(cell=cell):
+                data = self._sample_manifest()
+                data["hooks"][0]["linux_steam_gog"] = cell
+                with self.assertRaisesRegex(ValueError, "invalid build entry 'linux_steam_gog'"):
+                    check_mp_hooks.validate_manifest(data, {0x006aef20: {"status": "matching"}})
+
 
 if __name__ == "__main__":
     unittest.main()
