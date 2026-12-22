@@ -197,6 +197,23 @@ static void test(void) {
     PIXEL(48, 56, 0x80008000);
     PIXEL(24, 24, 0xFF123456);
 
+    /* A large buffer that is rewritten between two draws of one frame. Each keeps its own data. */
+    enum { LARGE = 5 << 20 };
+    u32 large = (CALL(device, 26, LARGE, 0x200, 0, 0, scratch, 0), rd32(c, scratch));
+    CALL(device, 100, 0, large, 0, sizeof(Vertex));
+    CALL(device, 104, 0);
+    CLEAR(3, 0xFF000000);
+    for (int i = 0; i < 2; i++) {
+        quad((float)i - 1, 1, (float)i, -1, 0.5f, i ? 0xFF000080 : 0xFF800000);
+        CALL(large, 11, 0, 0, scratch, 0x2000);
+        memcpy(GPTR(u8, rd32(c, scratch)), corners, sizeof corners);
+        CALL(large, 12);
+        CALL(device, 81, 6, 0, 2);
+    }
+    read_target(target);
+    PIXEL(8, 32, 0x80800000);
+    PIXEL(48, 32, 0x80000080);
+
     /* Copy to the window. */
     u32 back = (CALL(device, 18, 0, 0, 0, scratch), rd32(c, scratch));
     CALL(device, 34, target, 0, back, 0, 2);

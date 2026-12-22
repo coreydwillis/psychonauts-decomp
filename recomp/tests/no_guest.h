@@ -2,7 +2,7 @@
 #include "runtime.h"
 #include "shims.h"
 
-const u32 rc_entry = 0;
+const u32 rc_entry = 0, rc_exe_crc = 0;
 const RcFunction rc_functions[] = {{0, 0}};
 const RcThunk rc_thunks[] = {{0, 0}};
 const RcImport rc_imports[] = {{0, 0, 0}};

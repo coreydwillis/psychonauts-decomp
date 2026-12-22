@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static const char *arguments = "";
+static char arguments[900];
 
 static void *run(void *unused) {
     (void)unused;
@@ -24,7 +24,16 @@ static void *run(void *unused) {
 
 static u32 le32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 
-/* The translated code only fits the executable it came from. translate.py checked the hash. */
+static u32 crc32(const u8 *p, size_t size) {
+    u32 crc = ~0u;
+    while (size--) {
+        crc ^= *p++;
+        for (int i = 0; i < 8; i++) crc = crc >> 1 ^ (crc & 1 ? 0xEDB88320u : 0);
+    }
+    return ~crc;
+}
+
+/* The translated code only fits the executable it came from. */
 static void load(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) { perror(path); exit(1); }
@@ -35,8 +44,7 @@ static void load(const char *path) {
     if (size < 4096 || fread(data, 1, (size_t)size, f) != (size_t)size) { fprintf(stderr, "can't read %s\n", path); exit(1); }
     fclose(f);
     u32 pe = le32(data + 0x3C);
-    if (pe > (u32)size - 0x200 || memcmp(data + pe, "PE\0\0", 4) || le32(data + pe + 24 + 28) != 0x400000 ||
-        le32(data + pe + 24 + 16) + 0x400000 != rc_entry) {
+    if (crc32(data, (size_t)size) != rc_exe_crc) {
         fprintf(stderr, "%s is not the executable this program was translated from\n", path);
         exit(1);
     }
@@ -57,7 +65,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: %s GAME_FOLDER SAVE_FOLDER [game arguments]\n", argv[0]);
         return 2;
     }
-    if (argc > 3) arguments = argv[3];
+    for (int i = 3, n = 0; i < argc; i++) {
+        n += snprintf(arguments + n, sizeof arguments - (size_t)n, strchr(argv[i], ' ') ? "\"%s\" " : "%s ", argv[i]);
+        if (n >= (int)sizeof arguments) { fprintf(stderr, "too many arguments\n"); return 2; }
+    }
     if (!window_start()) return 1;
     path_init(argv[1], argv[2]);
     rc_init();

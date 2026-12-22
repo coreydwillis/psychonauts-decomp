@@ -7,6 +7,7 @@ import struct
 import capstone
 from capstone import x86_const as X
 import pefile
+import zlib
 
 REFERENCE_SHA256 = 'cec69da17e9a5a385f88b8667f9370bf25198a12604a4c251459f68ca077a7e3'
 
@@ -27,6 +28,8 @@ class Image:
         self.imports = imports  # IAT slot -> (dll, name)
         self.code = [(va, va + len(data)) for _, va, data, _, x in sections if x]
         self.data_in_text = list(data_in_text)
+
+    crc = 0     # of the executable file, so the runtime can tell that it has the same one
 
     @classmethod
     def from_pe(cls, path):
@@ -49,8 +52,10 @@ class Image:
             for imp in lib.imports:
                 name = imp.name.decode() if imp.name else 'ord_%d' % imp.ordinal
                 imports[imp.address] = (dll, name)
-        return cls(base, base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, sections, imports,
-                   DATA_IN_TEXT)
+        image = cls(base, base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, sections, imports,
+                    DATA_IN_TEXT)
+        image.crc = zlib.crc32(raw)
+        return image
 
     def read(self, va, size):
         for _, start, data, _, _ in self.sections:

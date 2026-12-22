@@ -71,6 +71,7 @@ def translate(program, out, files=64, overrides=()):
     write_if_changed(out / 'guest_tables.c', '\n'.join([
         '#include "guest.h"', '#include "runtime.h"', '',
         'const u32 rc_entry = 0x%08xu;' % program.image.entry,
+        'const u32 rc_exe_crc = 0x%08xu;' % program.image.crc,
         'const RcFunction rc_functions[] = {', *rows, '    {0, 0}', '};',
         'const RcThunk rc_thunks[] = {', *thunks, '    {0, 0}', '};',
         'const RcImport rc_imports[] = {', *imports, '    {0, 0, 0}', '};', '']))
