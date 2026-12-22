@@ -724,7 +724,7 @@ class ETriggerA8 {
 public:
     float GetAnimSpeedScale() { return m_animSpeedScale; }
     void SetSleeping(bool sleeping);                    // 0x00437060, provisional name
-    void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name
+    void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name; from is not used
     EAABB GetBox();                                     // 0x00438900, provisional name
     Vector3 &GetScale() { return m_scale; }
 

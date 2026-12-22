@@ -96,6 +96,7 @@ ETelekinesisEntity::ETelekinesisEntity(EDomain *domain, const char *name) : EMes
     m_14c(0.0f, 0.0f, 0.0f), m_159(false), m_15a(false), m_15e(true), m_15f(true),
     m_168(100.0f), m_16c(1000.0f), m_210(EMatrix::IDENTITY), m_2a0(true), m_310(0.0f)
 {
+    // the other owned entities are set in Init, 0x005f8b40
 }
 
 ETelekinesisEntity::~ETelekinesisEntity() // 0x005f9980
@@ -105,6 +106,7 @@ ETelekinesisEntity::~ETelekinesisEntity() // 0x005f9980
 EThoughtBubbleEntity::EThoughtBubbleEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x00608e10
     m_trail(0), m_190(EMatrix::IDENTITY)
 {
+    // the owned entities are set in Init, 0x00609000
 }
 
 void EThoughtBubbleEntity::Vf48() // 0x0060bc50
@@ -340,6 +342,7 @@ void EPlayerEntity::Update() // 0x005eef00
         m_110 = 0;
     if (m_114 && m_114->IsDeleted())
         m_114 = 0;
+    // OB-017: tests 0x118 again, which was cleared above; probably meant for m_80
     if (m_lookTarget && m_lookTarget->IsDeleted()) {
         m_80 = 0;
         SetLookTarget(0);

@@ -26,6 +26,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-014](#ob-014-negative-affector-numbers-are-not-refused) | Negative affector numbers are not refused | A script that passes `-1` writes outside the list. Not tried | Copilot review, confirmed in the original code | No |
 | [OB-015](#ob-015-replacing-the-physics-of-an-attached-entity-leaves-a-stale-pointer) | Replacing the physics of an attached entity leaves a stale pointer | The parent keeps a pointer to deleted memory. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-016](#ob-016-replacing-the-physics-of-an-entity-that-something-stands-on-can-hang) | Replacing the physics of an entity that something stands on can hang | Endless loop. Not seen in the game | Copilot review, confirmed in the original code | No |
+| [OB-017](#ob-017-the-player-does-not-release-the-lock-on-a-deleted-target) | The player does not release the lock on a deleted target | The code that ends the lock-on never runs there. Not checked in the game | Copilot review, confirmed in the original code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -391,6 +392,32 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 **Fix in source:** in the loop, call `SetGround(0, false)` for an object that is still first in the list after `SetGround(this, false)`.
 
 **Fix for a mod or launcher:** clear both flags before the physics is replaced and set them again afterwards. This has not been tried in the game.
+
+## OB-017: The Player Does Not Release the Lock on a Deleted Target
+
+**Where:** `EPlayerEntity::Update` at `0x005eef00`, in [`src/game/entity_types.cpp`](../src/game/entity_types.cpp).
+
+**What happens:** the function forgets every entity the player holds once that entity is deleted. The last check also clears the look-at target at `0x80` and ends the lock-on, but it tests the field at `0x118`, which an earlier check has just cleared:
+
+```text
+005eef3c  cmp dword ptr [eax + 0x118], 0
+          ...                              ; if that entity is deleted
+005eef67  mov dword ptr [edx + 0x118], 0
+          ...
+005ef013  cmp dword ptr [eax + 0x118], 0   ; the same field, now always 0 in that case
+          ...
+005ef03b  mov dword ptr [edx + 0x80], 0    ; never reached
+          push 0
+          call 0x5f0c70                    ; never reached
+```
+
+The last check was probably meant for `0x80`.
+
+**Effect:** the lock-on is not ended here when its target is deleted. `EMeshEntity::Update` runs right after and clears `0x80` itself, so no pointer to the deleted entity is left there. The lock-on flag at `0x184` stays set until something else clears it. What this looks like in the game has not been checked.
+
+**Fix in source:** test the field at `0x80` in the last check.
+
+**Fix for a mod or launcher:** after the player's update, call the function at `0x005f0c70` with 0 when the flag at `0x184` is set and the field at `0x80` is null. The game may lock on without a target on purpose, so this needs a test in the game first. It has not been tried.
 
 ## Adding a Bug
 

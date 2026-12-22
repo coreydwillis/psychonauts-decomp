@@ -138,7 +138,7 @@ public:
         else
             return m_link;
     }
-    void OnDomainChange(int flags, void *context);
+    void OnDomainChange(class EDomain *from, class EDomain *to);    // 0x004370f0, from is not used
     bool HasCollideGeometry();
     void SetTexturePlayMode(void *texture, int mode, float timeMs, int loops);
     int GetTexturePlayMode(void *texture);
