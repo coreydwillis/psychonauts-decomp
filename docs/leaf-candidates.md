@@ -69,7 +69,7 @@ from `build/game/matrix.obj`.
   `tools/test_math_helpers.py` against the rebuilt object: `EMatrix::TransformVector`
   (`0x004137f0`, the rotation rows only), `Color::operator/=` (`0x005061a0`, now declared
   as returning `Color &`, one reciprocal times four channels) and
-  `ELookTrigger::IsCurrentAction` (`0x00441bf0`, provisional name) in `action_table.cpp`.
+  `EMeshEntity::IsCurrentAction` (`0x00441bf0`, provisional name) in `action_table.cpp`.
 - The Linux symbol crosswalk in #4 could confirm the provisional names (`DistanceSq`,
   `EMatrix::TransformVector`, and the scratch-memory mark class at `0x00408d40`); it was
   not available for this pass.
@@ -78,6 +78,6 @@ from `build/game/matrix.obj`.
 
 After these names, the ranking moved to five more rows. Four of them now match:
 `Vector3::operator-=` (`0x00413100`) and `DistanceSq` (`0x00401850`) from `vector3.cpp`,
-`Color::operator/=` (`0x005061a0`) and `ELookTrigger::IsCurrentAction` (`0x00441bf0`).
+`Color::operator/=` (`0x005061a0`) and `EMeshEntity::IsCurrentAction` (`0x00441bf0`).
 The one left is the scratch-memory mark at `0x00408d40` (104 bytes), which stays unnamed
 until its class is identified.

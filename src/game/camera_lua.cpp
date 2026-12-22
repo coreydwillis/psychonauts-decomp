@@ -736,7 +736,7 @@ LUA_FUNCTION(DebugBossCamera)
     if (g_game->GetCamera()->GetType() != 2)
         return 0;
     if (on) {
-        EEntity *target = g_game->GetPlayerControl()->GetLockTarget();
+        EEntity *target = g_game->GetPlayerControl()->GetLookTarget();
         if (!target || !(target)->HasMesh())
             return 0;
         g_game->GetCamera()->SetSecondaryTarget(target, 1, true);

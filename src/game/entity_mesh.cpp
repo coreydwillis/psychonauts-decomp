@@ -17,18 +17,18 @@ EClassInfo EMeshEntity::s_class("EntityType_Mesh", 1, &EMeshEntity::Create, &g_b
 
 EMeshEntity::EMeshEntity(EDomain *domain, const char *name) : EEntity(domain, name) // 0x0043c2e0
 {
-    m_6c = 0;
-    m_70.Set(0.0f, 0.0f, 0.0f, 1.0f);
-    m_80 = 0;
+    m_lookMatrix = 0;
+    m_lookRot.Set(0.0f, 0.0f, 0.0f, 1.0f);
+    m_lookAt = 0;
     m_88.Zero();
     m_viewCone = 0.0f;
     m_9c = 1.0f;
     m_a0 = 1.0f;
     m_a4 = 0.0f;
     m_mesh = 0;
-    m_ac = 0;
-    m_b0 = -1;
-    m_b4 = -1;
+    m_actionTable = 0;
+    m_currentAction = -1;
+    m_previousAction = -1;
     m_c4.Zero();
     m_d4 = -1;
     m_animMovementScale = 1.0f;
@@ -59,8 +59,8 @@ EMeshEntity::~EMeshEntity() // 0x0043c5d0
     m_collisionMesh2 = 0;
     SetMesh(0, false);
     m_mesh = (ETriggerA8 *)0xdeadbeef;
-    delete m_ac;
-    m_ac = (EOwner_407c40 *)0xdeadbeef;
+    delete m_actionTable;
+    m_actionTable = (EActionTable *)0xdeadbeef;
 }
 
 void EMeshEntity::Init(EDomain *domain) // 0x0043c550
@@ -100,22 +100,22 @@ bool EMeshEntity::HasMesh() // 0x00445f30
 // Forgets the other entity it holds on to when that is being deleted.
 void EMeshEntity::Update() // 0x0043c7f0
 {
-    if (m_80 && m_80->IsDeleted()) {
+    if (m_lookAt && m_lookAt->IsDeleted()) {
         SetFlag(0x80, false);
         SetFlag(0x100, false);
-        m_80 = 0;
+        m_lookAt = 0;
     }
     if (m_mesh && m_mesh->m_34)
         m_mesh->m_34->RemoveDeleted();
     EEntity::Update();
 }
 
-bool EMeshEntity::Vf64(int unknown1, int unknown2, int unknown3) // 0x00445ea0
+bool EMeshEntity::ReplaceAnim(const char *name, TArray<char> *file, float *speed) // 0x00445ea0
 {
     return false;
 }
 
-bool EMeshEntity::Vf68(int unknown) // 0x00445eb0
+bool EMeshEntity::OnActionEvent(EActionCursor *cursor) // 0x00445eb0
 {
     return false;
 }
@@ -150,7 +150,7 @@ void EMeshEntity::Vf50(const Vector3 &delta, int unknown) // 0x00445620
 }
 
 // Only the rotation is applied, as in the original; EEntity's also leaves out the position.
-Vector3 EMeshEntity::GetLookOffsetPos() // 0x004455e0, not matched yet
+Vector3 EMeshEntity::GetLookOffsetPos() // 0x004455e0
 {
     const EMatrix &matrix = m_mesh->GetWorldMatrix();
     return matrix.TransformVector(m_lookOffset);
@@ -160,11 +160,11 @@ Vector3 EMeshEntity::GetLookOffsetPos() // 0x004455e0, not matched yet
 void EMeshEntity::LookAt(EEntity *target, bool on, bool smooth) // 0x00442300
 {
     if (!HasFlag(0x40) || !target) {
-        m_80 = 0;
+        m_lookAt = 0;
         SetFlag(0x80, false);
         SetFlag(0x100, false);
     } else {
-        m_80 = target;
+        m_lookAt = target;
         SetFlag(0x80, on);
         SetFlag(0x100, on && !smooth);
     }

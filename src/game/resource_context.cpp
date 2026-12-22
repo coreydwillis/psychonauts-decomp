@@ -6,20 +6,6 @@ public:
     void Release();
 };
 
-class ContextListBase {
-public:
-    ContextListBase(int mode);
-    ~ContextListBase();
-    void Clear();
-    void *PushFront(void *data);    // 0x006a5300, ResourceList::PushFront
-    unsigned int m_count;
-    void *m_pool;
-    unsigned int m_growth;
-    void *m_cursor;
-    void *m_last;
-    void *m_first;
-};
-
 class ContextList : public ContextListBase {
 public:
     ContextList() : ContextListBase(1) {}

@@ -41,13 +41,6 @@ float DistanceSq(const Vector3 &a, const Vector3 &b)
     return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z);
 }
 
-Vector3 EMatrix::TransformVector(const Vector3 &v) const
-{
-    return Vector3(v.x * m[0][0] + v.y * m[1][0] + v.z * m[2][0],
-                   v.x * m[0][1] + v.y * m[1][1] + v.z * m[2][1],
-                   v.x * m[0][2] + v.y * m[1][2] + v.z * m[2][2]);
-}
-
 // 0x00445ad0. The first three rows of the matrix.
 void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)
 {

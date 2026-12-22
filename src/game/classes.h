@@ -97,7 +97,7 @@ public:
     void SetColor(int index, const Color &color);
     void SetTexture(int index, void *texture);
     bool Detonate(const Vector3 &pos, int owner);
-    int FindBlast(class EPlayerControl *owner, int flags);  // 0x005f3260, provisional name
+    int FindBlast(class EPlayerEntity *owner, int flags);  // 0x005f3260, provisional name
     void Explode(const Vector3 &pos, int owner);            // 0x005f3520, provisional name
     int Launch(const Vector3 &pos, const Vector3 &dir, int owner, float speed, bool homing, float delay);
     void Fire(EEntity *target, float range, EEntity **ignore, int numIgnore, int chain);
@@ -275,32 +275,74 @@ struct ESkelBone {
     unsigned char m_index;          // 0xac
 };
 
-// a skeletal animation playing on a joint, partial view
-struct ESkelAnimInstance {
-    char pad0[8];
-    float m_frame;                  // 0x08
-    char padc[0x40 - 0xc];
-    int m_numFrames;                // 0x40, at 30 frames per second
+// how EMeshEntity::PlayAnim plays an animation
+struct EAnimPlayParams {
+    EAnimPlayParams() : m_priority(0.0f), m_channel(0), m_position(-1), m_c(false), m_d(false), m_reused(0) {}
+
+    float m_priority;               // 0x00, provisional name
+    int m_channel;                  // 0x04, provisional name
+    int m_position;                 // 0x08, place in the list for an animation that already plays, or -1
+    bool m_c;                       // 0x0c
+    bool m_d;                       // 0x0d
+    bool *m_reused;                 // 0x10, optional: set when the animation was already playing
 };
 
-struct ESkelAnimQueue {
-    char pad0[8];
-    ESkelAnimInstance *m_last;      // 0x08, the animation started last
+const char *GetFileName(const char *path);  // 0x00495460, provisional name: the part after the last slash
+
+// a skeletal animation playing on a joint, partial view
+struct ESkelAnimInstance {
+    const char *GetName();              // 0x004954c0, without the folder
+    const char *GetPath();              // 0x004954e0
+    bool HasReached(float fraction);    // 0x00495500, provisional name
+    void Changed();                     // 0x00494c10, empty in the release build
+    void SetPosition(unsigned short position);          // 0x00495600, provisional name
+    void SetBlendState(unsigned int state, bool all);   // 0x00495590, provisional name
+    void FinishBlend();                                 // 0x00495540, provisional name
+    void SetStopping(bool on) { Changed(); m_stopping = on; }
+    void SetBit5(bool on) { Changed(); m_48_5 = on; }
+    struct EJoint *GetJoint() { return m_joint; }
+    bool IsDone() { return m_frame >= m_numFrames; }
+    void SetRotation(const EQuat &q);   // 0x00445f40, provisional name
+
+    float m_weight;                 // 0x00
+    class AnimationStub *m_anim;    // 0x04
+    float m_frame;                  // 0x08
+    char padc[0xf - 0xc];
+    unsigned char m_f_0 : 1;        // 0x0f
+    unsigned char m_hasRootOffset : 1;
+    unsigned char m_blendState : 2;
+    unsigned char m_f_4 : 4;
+    char pad10[0x14 - 0x10];
+    Vector3 m_rootOffset;           // 0x14, provisional name
+    EQuat m_rotation;               // 0x20
+    struct EJoint *m_joint;         // 0x30
+    char pad34[0x40 - 0x34];
+    int m_numFrames;                // 0x40, at 30 frames per second
+    int m_channel;                  // 0x44, provisional name
+    unsigned char m_looping : 1;    // 0x48
+    unsigned char m_48_1 : 1;
+    unsigned char m_48_2 : 1;
+    unsigned char m_48_3 : 1;
+    unsigned char m_stopping : 1;   // provisional name
+    unsigned char m_48_5 : 1;
+    unsigned char m_48_6 : 1;
+    unsigned char m_48_7 : 1;
+    char pad49[0x4c - 0x49];
+    float m_speed;                  // 0x4c
 };
 
 struct EJoint {
     void Update();
-    bool HasNoSkelAnim() { return m_skelAnimCount == 0; }
-    ESkelAnimQueue *GetSkelAnims() { return m_skelAnims; }
+    bool HasNoSkelAnim() { return m_skelAnims.m_count == 0; }
+    // the animation started last
+    ESkelAnimInstance *GetNewestSkelAnim() { return (ESkelAnimInstance *)m_skelAnims.GetFirst()->m_data; }
 
     char pad0[8];
     ESkelBone *m_bone;              // 0x08
     char padc[0x14 - 0xc];
     Vector3 m_scale;                // 0x14
     char pad20[0x24 - 0x20];
-    int m_skelAnimCount;            // 0x24
-    char pad28[0x38 - 0x28];
-    ESkelAnimQueue *m_skelAnims;    // 0x38
+    TList<ESkelAnimInstance> m_skelAnims;   // 0x24, the newest one first
 };
 
 inline const char *GetBoneName(ESkelBone *bone) { return bone->GetInfo()->GetName(); }
@@ -723,6 +765,7 @@ struct EScene {
 class ETriggerA8 {
 public:
     float GetAnimSpeedScale() { return m_animSpeedScale; }
+    ESkelAnimInstance *PlayAnim(const char *name, float blend, bool looping, EAnimPlayParams *params);   // 0x00437260, provisional name
     void SetSleeping(bool sleeping);                    // 0x00437060, provisional name
     void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name; from is not used
     EAABB GetBox();                                     // 0x00438900, provisional name
@@ -801,13 +844,6 @@ public:
     EAABB m_worldBox;               // 0x1dc, provisional name
 };
 
-struct ELookAtInfo {
-    EScriptObject *GetTarget() { return m_target; }
-
-    char pad0[0xc];
-    EScriptObject *m_target;        // 0x0c
-};
-
 // a file on disk, only used here to see if one exists
 class EFile {
 public:
@@ -815,10 +851,28 @@ public:
     ~EFile();
     bool Open(const char *path, int mode);
     bool Close();
+    unsigned int Read(void *data, unsigned int size, unsigned int count);   // 0x006aaf30
+    unsigned int GetSize();             // 0x006aaf70
 
     class DiagnosticFile *m_handle; // 0x00
     bool m_open;                    // 0x04
     char pad5[8 - 5];
+};
+
+// Reads from a block of memory. The class name is made up.
+class EMemFile {
+public:
+    EMemFile();                     // 0x006ab0b0
+    ~EMemFile();                    // 0x006ab0e0
+    bool Open(void *data, unsigned int size, bool unknown, bool owned);    // 0x006ab100
+    void Close();                   // 0x006ab160
+
+    bool m_open;                    // 0x00
+    char *m_data;                   // 0x04
+    unsigned int m_size;            // 0x08
+    char *m_current;                // 0x0c
+    unsigned int m_position;        // 0x10
+    bool m_owned;                   // 0x14
 };
 
 #pragma pack(push, 4)
@@ -830,63 +884,7 @@ struct ETimer {
 
 double GetScriptTime();
 
-bool IsInAnyAction(class ELookTrigger *ent, int action, ...);   // 0x00441c10, provisional name: list ends with 0
-
-class ELookTrigger {
-public:
-    EMatrix *GetLookMatrix() { return m_lookMatrix; }
-
-    bool SetHeadJoint(const char *joint);
-    bool IsSkelAnimDone();
-    void SetLastSkelAnimTranslateMode(int mode);
-    float GetLastSkelAnimLenSecs();
-    void ResetAction();
-    const char *GetActionState(int index);
-    void ResetIdleAnimationTimer();
-    bool SetActionTable(const char *name, bool flag, int a);
-    void ApplyRelativeVelocity(Vector3 *v);
-    bool SetNewAction(const char *action, bool flag);
-    bool SetNewActionState(const char *action, int debug, bool flag, const char *state);
-    bool ChangeAction(int index, int debug, bool flag, const char *state);
-    bool SwitchAction(int index, bool flag, const char *state);
-    bool ExecuteStep(struct EActionCursor &cursor, bool flag);
-    bool AdvanceStep(struct EActionCursor &cursor, bool flag);
-    bool IsCurrentAction(int index);   // provisional name
-
-    char pad0[0x6c];
-    EMatrix *m_lookMatrix;          // 0x6c
-    EQuat m_lookRot;                // 0x70
-    struct ELookAtInfo *m_lookAt;   // 0x80
-    char pad84[0xa8 - 0x84];
-    ETriggerA8 *m_mesh;             // 0xa8
-    struct EActionTable *m_actionTable; // 0xac, see action_table.cpp
-    int m_currentAction;            // 0xb0
-    int m_previousAction;           // 0xb4
-    const char *m_actionState;      // 0xb8
-    struct EActionCursor *m_actionCursor; // 0xbc
-    float m_idleAnimationTime;      // 0xc0, script time of the next idle animation
-};
-
-class EPlayerControlVirtuals {
-public:
-    virtual void Vf00();
-    virtual void Vf04();
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void Vf14();
-    virtual void Vf18();
-    virtual void Vf1c();
-    virtual void Vf20();
-    virtual void Vf24();
-    virtual void Vf28();
-    virtual void Vf2c();
-    virtual void Vf30();
-    virtual void Vf34();
-    virtual void Vf38();
-    virtual void Vf3c();
-    virtual void IdleBeat(int a);    // 0x40
-};
+bool IsInAnyAction(EMeshEntity *ent, int action, ...);   // 0x00441c10, provisional name: list ends with 0
 
 void MakeSharedTableWritableImpl(lua_State *L);
 
@@ -1034,15 +1032,8 @@ void PhysicsChanged(EPhysics *phys, const char *reason);
 bool SetPlayerControlsPaused(bool pause, bool flag);
 
 // the action the player control switches to for a forced jump
-extern const char *g_jumpActionName;
-extern const char *g_dontRunActionName;
 void ResetPlayerInput(int flags);
 bool SetPlayerDontRun(bool on);
-
-class EPlayerControlActions {
-public:
-    void SetAction(const char *name, int a, bool b, int c);
-};
 
 class ENormalControlHandler : public EControlHandler {
 public:
@@ -1208,33 +1199,111 @@ struct EActionCursor {
     POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
     EActionCursor(EActionInstruction *instruction);
-    EActionInstruction *m_instruction; // 0x0, null when finished
-    int m_elapsed;                     // 0x4
-    bool m_active;                     // 0x8
+    EActionInstruction *m_instruction;  // 0x00, null when finished
+    union {
+        ESkelAnimInstance *m_anim;      // 0x04, the animation it waits for
+        float m_startTime;              // 0x04, for an event that waits
+    };
+    bool m_done;                        // 0x08, provisional name: go on although the wait is not over
 };
 
 // array elements with a destructor, named by the address of the array's Clear or of the
 // destructor; Clear is in array_owners.cpp
-struct EItem_407c20 { ~EItem_407c20(); POOL_ELEMENT_DELETE char m_bytes[8]; };
-struct EItem_407b00 { ~EItem_407b00(); POOL_ELEMENT_DELETE char m_bytes[0x18]; };
+// Eight-byte header row of an action table.
+struct EActionRow {
+    ~EActionRow();                  // 0x00407c20
+    POOL_ELEMENT_DELETE
+
+    const char *m_name;             // 0x0
+    bool m_locked;                  // 0x4, blocks switching away
+    char pad05[3];
+};
+
+// What a play animation instruction holds.
+struct EPlayAnimStep {
+    const char *m_name;             // 0x00, owned by the instruction
+    float m_blend;                  // 0x04
+    int m_channel;                  // 0x08, provisional name
+    unsigned char m_looping : 1;    // 0x0c
+    unsigned char m_1 : 1;          // see AdvanceStep
+    unsigned char m_atFront : 1;    // provisional name
+    unsigned char m_3 : 1;
+    unsigned char m_fixRoot : 1;    // provisional name
+    unsigned char m_replaceable : 1;    // provisional name
+    unsigned char m_stopOthers : 1; // provisional name
+};
+
+// Changes a bit of the physics object, or one of its modes.
+struct ESetPhysicsStep {
+    int m_bit;                      // 0x00
+    int m_mode;                     // 0x04
+    bool m_isBit;                   // 0x08
+    bool m_on;                      // 0x09
+    bool m_warn;                    // 0x0a, provisional name: only used for a message the game leaves out
+};
+
+struct EActionEventStep {
+    int m_kind;                     // 0x00, 1 to 4
+    int m_value;                    // 0x04
+    int m_8;                        // 0x08
+    float m_seconds;                // 0x0c
+};
+
+// 24-byte instruction record selected by the transition matrix.
+struct EActionInstruction {
+    enum Opcode { NOTHING, PLAY_ANIM, CHANGE_ACTION, CALL_SCRIPT, WAIT, SET_PHYSICS, EVENT, PRELOAD_ANIM, END };
+
+    ~EActionInstruction();          // 0x00407b00
+    POOL_ELEMENT_DELETE
+
+    int m_opcode;                   // 0x00
+    union {                         // 0x04
+        EPlayAnimStep m_play;       // PLAY_ANIM and PRELOAD_ANIM
+        unsigned short m_action;    // CHANGE_ACTION
+        int m_ref;                  // CALL_SCRIPT, a Lua reference
+        ESetPhysicsStep m_physics;  // SET_PHYSICS
+        EActionEventStep m_event;   // EVENT
+    };
+    int m_14;                       // 0x14
+};
+
 // an array of bytes, probably a string
 struct EItem_485280 {
     TArray<char> m_0;               // 0x00
     POOL_ELEMENT_DELETE
 };
-template <> void TArray<EItem_407c20>::Clear();
-template <> void TArray<EItem_407b00>::Clear();
-template <> void TArray<EItem_485280>::Clear();
+template <> inline void TArray<EActionRow>::Clear();
+template <> inline void TArray<EActionInstruction>::Clear();
+template <> inline void TArray<EItem_485280>::Clear();
 
-struct EOwner_407c40 {
+// A loaded action table: the actions, and what to run between any two of them.
+struct EActionTable {
+    POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
-    EOwner_407c40();
-    ~EOwner_407c40();
-    TArray<EItem_407c20> m_0;       // 0x00
-    void *m_buffer;                 // 0x0c, owned
-    TArray<EItem_407b00> m_10;      // 0x10
-    unsigned short m_1c;            // 0x1c
-    unsigned short m_1e;            // 0x1e
+    EActionTable();                 // 0x00407c40
+    ~EActionTable();                // 0x00407c90
+    bool Load(class EMemFile &file);    // 0x00407f50, provisional name
+    void PreloadAnims();                // 0x004086f0, provisional name
+    EActionRow *GetRow(unsigned short index);
+    const char *GetName(unsigned short index);
+    unsigned short FindAction(const char *name);
+    EActionInstruction *GetEntryTransition(unsigned short action);
+    EActionInstruction *GetExitTransition(unsigned short action);
+    EActionInstruction *GetTransition(unsigned short from, unsigned short to);
+
+    // Row-major matrix offset.
+    unsigned int GetMatrixIndex(unsigned short from, unsigned short to) {
+        return from * m_rows.m_count + to;
+    }
+    bool IsValidPair(unsigned short from, unsigned short to) {
+        return from < m_rows.m_count && to < m_rows.m_count;
+    }
+
+    TArray<EActionRow> m_rows;      // 0x00
+    unsigned short *m_transitions;  // 0x0c, owned, row-major count x count
+    TArray<EActionInstruction> m_instructions;  // 0x10
+    unsigned short m_entryAction;   // 0x1c
+    unsigned short m_exitAction;    // 0x1e
 };
 
 // a list element nothing is known of but its size

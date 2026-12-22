@@ -307,7 +307,12 @@ struct ENGINE_ALIGN(16) EMatrix {
                            v.x * m[0][2] + v.y * m[1][2] + v.z * m[2][2] + m[3][2]);
         }
     }
-    Vector3 TransformVector(const Vector3 &v) const;   // rotation only, no translation
+    Vector3 TransformVector(const Vector3 &v) const // 0x004137f0, rotation only, no translation
+    {
+        return Vector3(v.x * m[0][0] + v.y * m[1][0] + v.z * m[2][0],
+                       v.x * m[0][1] + v.y * m[1][1] + v.z * m[2][1],
+                       v.x * m[0][2] + v.y * m[1][2] + v.z * m[2][2]);
+    }
     Vector3 &GetTranslation() { return *(Vector3 *)m[3]; }
     void SetRotationPart(const EMatrix &rot); // 0x0046ddb0
     EMatrix *GetInverse(EMatrix *out) const; // 0x0046f860
@@ -336,6 +341,7 @@ struct EAxisAngle {
 struct EQuat {
     EQuat() {}
     EQuat(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+    void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
     EQuat(const EMatrix &m);
     explicit EQuat(const Vector3 &euler) { SetEuler(euler); }
     EQuat(const EQuat &q)
@@ -414,6 +420,8 @@ inline void MemFree(void *block)
 
 class EArrayBase {
 public:
+    EArrayBase() {}
+    EArrayBase(int category, bool flag);    // 0x0042b7d0
     // not inlined by MSVC either, but its locals take stack space in the callers
     void Reserve(int elemSize, int count)
     {
@@ -461,6 +469,9 @@ template <class T> struct ArrayClearUsesElementLoop<T *> {
 template <class T> class TArray : public EArrayBase {
 public:
     TArray(int category, bool flag);
+    // The game sets up some arrays through the base class. Which ones is only known by reading.
+    enum BaseInit { VIA_BASE };
+    TArray(int category, bool flag, BaseInit) : EArrayBase(category, flag) { m_data = 0; }
     ~TArray() { Clear(); Reserve(0, 0); }
     void Clear()
     {
@@ -817,6 +828,62 @@ public:
     ResourceListNode *m_first;      // +0x14
 };
 
+// A list that releases its nodes when it goes away.
+class ContextListBase {
+public:
+    ContextListBase(int mode);
+    ~ContextListBase();
+    void Clear();
+    void *PushFront(void *data);    // 0x006a5300, ResourceList::PushFront
+    unsigned int m_count;
+    void *m_pool;
+    unsigned int m_growth;
+    void *m_cursor;
+    void *m_last;
+    void *m_first;
+};
+
+// A position in a list and the list it belongs to.
+struct ListCursor {
+    ListCursor(ResourceListNode *&position, ContextListBase &list) : m_position(position), m_list(list) {}
+
+    ResourceListNode *&m_position;  // 0x00
+    ContextListBase &m_list;        // 0x04
+};
+
+template <class T> class TList : public ContextListBase {
+public:
+    TList() : ContextListBase(1) {}
+    ResourceListNode *GetFirst() { return (ResourceListNode *)m_first; }
+    ResourceListNode *GetLast() { return (ResourceListNode *)m_last; }
+    ResourceListNode *Begin(bool forward) { return !forward ? GetLast() : GetFirst(); }
+    bool IsValid(ResourceListNode *position) { return position != 0; }
+    T *Get(ResourceListNode *position) { return (T *)position->m_data; }
+    // Both return the node they leave.
+    ResourceListNode *StepForward(ResourceListNode *&position)
+    {
+        ListCursor cursor(position, *this);
+        ResourceListNode *previous = cursor.m_position;
+        cursor.m_position = cursor.m_position->m_next;
+        return previous;
+    }
+    ResourceListNode *StepBack(ResourceListNode *&position)
+    {
+        ListCursor cursor(position, *this);
+        ResourceListNode *previous = cursor.m_position;
+        cursor.m_position = cursor.m_position->m_prev;
+        return previous;
+    }
+    void PushFront(T *item) { ((ResourceList *)this)->PushFront(item); }
+    // The item at the position, which moves on to the one before it.
+    static T *Next(ResourceListNode *&position)
+    {
+        ResourceListNode *node = position;
+        position = position->m_prev;
+        return (T *)node->m_data;
+    }
+};
+
 struct EBitSet {
     void Set(int bit)
     {
@@ -911,6 +978,7 @@ public:
     void UpdateMode1();             // 0x0046bb80, provisional name
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
+    unsigned int *GetFlagWords() { return m_flags.m_bits; }
     bool IsPhysFlagSet(unsigned int flag) { return !!(flag & m_physFlags); }
     Vector3 &GetVelocity() { return m_velocity; }
     Vector3 &GetAnimVelocity() { return m_animVelocity; }
@@ -1142,8 +1210,9 @@ public:
     virtual void Vf50(const Vector3 &delta, int unknown);
     virtual bool Vf54(int unknown);
     virtual Vector3 GetLookOffsetPos();
-    virtual bool Vf64(int unknown1, int unknown2, int unknown3);
-    virtual bool Vf68(int unknown);
+    // 0x64, provisional name: may play another file at another speed
+    virtual bool ReplaceAnim(const char *name, TArray<char> *file, float *speed);
+    virtual bool OnActionEvent(struct EActionCursor *cursor);   // 0x68, provisional name
     virtual bool LoadMesh(const char *name, int flags);     // 0x6c
     virtual void GetMatrix(EMatrix *out);                   // 0x70, provisional name
     virtual EAABB GetLookBox();                             // 0x74
@@ -1177,11 +1246,67 @@ public:
     void SetGlow(float scale, float ms);
     void MakeGlowUnique();          // provisional name
     void MakeRenderPropsUnique();   // provisional name
+    EMatrix *GetLookMatrix() { return m_lookMatrix; }
+    EEntity *GetLookTarget() { return m_lookAt; }
+    bool SetHeadJoint(const char *joint);
+
+    // the last skeletal animation
+    void PreloadAnim(const char *name, float priority, bool unknown);
+    struct ESkelAnimInstance *PlayAnim(const char *name, float blend, bool looping, struct EAnimPlayParams *params);
+    struct ESkelAnimInstance *FindSkelAnim(const char *name);
+    bool HasSkelAnim(struct ESkelAnimInstance *anim);
+    void SetNewestAnimBlendState(int state);
+    void FinishAnimBlends();
+    void SetPhysicsBit(int bit)    // 0x00445de0, provisional name
+    {
+        EPhysics *phys = m_physics;
+        unsigned int *words = phys->GetFlagWords();
+        int index = bit >> 5;
+        unsigned int theMask = 1 << (bit & 31);
+        words[index] |= theMask;
+    }
+    void ClearPhysicsBit(int bit)    // 0x00445e40, provisional name
+    {
+        EPhysics *phys = m_physics;
+        unsigned int *words = phys->GetFlagWords();
+        int index = bit >> 5;
+        unsigned int theMask = 1 << (bit & 31);
+        words[index] &= ~theMask;
+    }
+    bool HasPhysicsBit(int bit)
+    {
+        EPhysics *phys = m_physics;
+        int index = bit >> 5;
+        unsigned int theMask = 1 << (bit & 31);
+        bool on = (phys->m_flags.m_bits[index] & theMask) != 0;
+        return on;
+    }
+    int FindAction(const char *name);   // 0x00440a70, provisional name
+    bool HasReachedActionAnim(float fraction);  // 0x00441190, provisional name
+    bool RunActionEvent(struct EActionCursor *cursor, bool flag, struct EActionInstruction *instruction);
+    bool IsSkelAnimDone();
+    void SetLastSkelAnimTranslateMode(int mode);
+    float GetLastSkelAnimLenSecs();
+
+    // actions, see action_table.cpp
+    void ResetAction();
+    const char *GetActionState(int index);
+    void ResetIdleAnimationTimer();
+    bool SetActionTable(const char *name, bool flag, int a);
+    void ApplyRelativeVelocity(Vector3 *v);
+    bool SetNewAction(const char *action, bool flag);
+    bool SetNewActionState(const char *action, int debug, bool flag, const char *state);
+    bool ChangeAction(int index, int debug, bool flag, const char *state);
+    bool SwitchAction(int index, bool flag, const char *state);
+    bool ExecuteStep(struct EActionCursor &cursor, bool flag);
+    bool AdvanceStep(struct EActionCursor &cursor, bool flag);
+    bool IsCurrentAction(int index);    // provisional name
+
     static EClassInfo s_class;
 
-    int m_6c;                       // 0x6c
-    Color m_70;                     // 0x70
-    EEntity *m_80;                  // 0x80, flags 0x80 and 0x100 go with it
+    EMatrix *m_lookMatrix;          // 0x6c
+    EQuat m_lookRot;                // 0x70
+    EEntity *m_lookAt;              // 0x80, flags 0x80 and 0x100 go with it
     char m_headConstraint[3];       // 0x84
     Vector3 m_88;                   // 0x88
     char pad94[0x98 - 0x94];
@@ -1190,12 +1315,12 @@ public:
     float m_a0;                     // 0xa0
     float m_a4;                     // 0xa4
     class ETriggerA8 *m_mesh;       // 0xa8
-    struct EOwner_407c40 *m_ac;     // 0xac, owned
-    int m_b0;                       // 0xb0
-    int m_b4;                       // 0xb4
-    char padb8[0xbc - 0xb8];
+    struct EActionTable *m_actionTable; // 0xac, owned, see action_table.cpp
+    int m_currentAction;            // 0xb0
+    int m_previousAction;           // 0xb4
+    const char *m_actionState;      // 0xb8
     struct EActionCursor *m_actionCursor; // 0xbc, owned
-    char padc0[0xc4 - 0xc0];
+    float m_idleAnimationTime;      // 0xc0, script time of the next idle animation
     Vector3 m_c4;                   // 0xc4
     char padd0[0xd4 - 0xd0];
     int m_d4;                       // 0xd4
@@ -1376,58 +1501,62 @@ public:
 
 
 
-class EBackpack {
+// the player, also called the player control
+class EPlayerEntity : public EMeshEntity {
 public:
-    char pad0[0x6d];
-    bool m_bounceDisabled;          // 0x6d
-};
+    EPlayerEntity(class EDomain *domain, const char *name); // 0x005eea70
+    virtual void Update();
+    virtual void OnDelete();
+    virtual void Simulate(float ms);
+    virtual void CreatePhysics();
+    virtual void Vf40(int unknown);
+    static EEntity *Create(class EDomain *domain, const char *name) { return new EPlayerEntity(domain, name); }
 
-class EBubble {
-public:
-    char pad0[0x158];
-    float m_squish;                 // 0x158
-};
-
-// player input settings
-class EPlayerControl {
-public:
-    EBubble *GetBubble() { return m_bubble; }
-    class ETriggerA8 *GetMesh() { return m_mesh; }
-    EScriptObject *GetScriptObject() { return m_scriptObject; }
-    EPhysics *GetPhysics() { return m_player; }
-    EBackpack *GetBackpack() { return m_backpack; }
+    class EThoughtBubbleEntity *GetBubble() { return m_bubble; }
+    class EKnapsackEntity *GetBackpack() { return m_backpack; }
     bool IsZLocked() { return m_zLocked; }
-    void SetZLock(bool on);
-    void GetScriptValue(const char *name, int *out);
-    float GetInvisibility();
-    void SetInvisibility(float amount);
+    void SetZLock(bool on);                 // 0x005f0c70
     void ClearExtraIdles();
-    void LoadMesh(const char *name, int flags, bool keep);
     void AddExtraIdle(const char *anim, bool a, bool b);
-    EEntity *GetLockTarget() { return m_lockTarget; }
+    bool LoadPlayerMesh(const char *name, int flags, bool keep);    // 0x005ef390, provisional name
+    void UpdateMoveSpeed(float secs);       // 0x005eff90, provisional name
+    void UpdateHead();                      // 0x005efdb0, provisional name
+    void UpdateFace();                      // 0x005f06c0, provisional name
 
-    char pad0[0xc - 0x0];
-    EScriptObject *m_scriptObject;      // 0xc
-    EPhysics *m_player;        // 0x10
-    char pad14[0x80 - 0x14];
-    EEntity *m_lockTarget;              // 0x80
-    char pad84[0xa8 - 0x84];
-    class ETriggerA8 *m_mesh;       // 0xa8
-    char padac[0x118 - 0xac];
-    EBubble *m_bubble;              // 0x118
-    float m_lookBoxDepth;               // 0x11c
+    EEntity *m_110;                 // 0x110, deleted with the player
+    EEntity *m_114;                 // 0x114, the same
+    class EThoughtBubbleEntity *m_bubble;   // 0x118
+    float m_lookTargetSearchDist;   // 0x11c
     float m_movementScale;          // 0x120
     bool m_noFallOffBall;           // 0x124
     unsigned char m_wallMaterial;   // 0x125
-    char pad126[0x128 - 0x126];
-    EBackpack *m_backpack;          // 0x128
-    char pad12c[0x184 - 0x12c];
+    class EKnapsackEntity *m_backpack;      // 0x128, deleted with the player
+    int m_12c;                      // 0x12c
+    EEntity *m_130;                 // 0x130
+    float m_134;                    // 0x134
+    TArray<struct EItem_485280> m_138;     // 0x138
+    bool m_144;                     // 0x144
+    bool m_145;                     // 0x145
+    bool m_146;                     // 0x146
+    int m_148;                      // 0x148
+    int m_14c;                      // 0x14c
+    char pad150[0x154 - 0x150];
+    Vector3 m_154;                  // 0x154
+    Vector3 m_160;                  // 0x160
+    Vector3 m_16c;                  // 0x16c
+    float m_178;                    // 0x178
+    float m_17c;                    // 0x17c
+    float m_averageSpeed;           // 0x180, provisional name
     bool m_zLocked;                 // 0x184
     bool m_confused;                // 0x185
     bool m_jumpingEnabled;          // 0x186
-    char pad187;
+    bool m_187_0 : 1;               // 0x187
+    bool m_187_1 : 1;
+    bool m_187_2 : 1;
     float m_lookBoxWidth;           // 0x188
     float m_lookBoxHeight;          // 0x18c
+
+    static EClassInfo s_class;
 };
 
 // one per player state (slide, ladder, ...), RTTI names like ELadderControlHandler
@@ -1442,7 +1571,7 @@ public:
     virtual void Vf18();
     virtual int GetId();            // 0x1c
 
-    class EPlayerControl *GetPlayerControl();  // 0x004e5d90
+    class EPlayerEntity *GetPlayerControl();  // 0x004e5d90
 
     char pad4[0x18 - 0x4];
     class GameApp *m_game;          // 0x18
@@ -2101,7 +2230,7 @@ public:
     virtual void Vf38();
     virtual void Vf3c();
     virtual void Vf40();
-    virtual void Vf44();
+    virtual const Vector2 *GetMousePosition();           // 0x44, provisional name
     virtual void Vf48();
     virtual void Vf4c();
     virtual void UnlockAchievement(const char *name);   // 0x50
@@ -2110,7 +2239,7 @@ public:
     double GetTime() { return m_time; }
     void DeleteLater(EEntity *entity);          // provisional name
     void DeleteLater(EScriptObject *so);        // provisional name
-    EPlayerControl *GetPlayerControl() { return m_playerControl; }
+    EPlayerEntity *GetPlayerControl() { return m_playerControl; }
     struct EScriptHolder *Get8190() { return m_8190; }
     EWater *GetWater() { return m_water; }
     ELevel *GetLevel() { return GetLevelManager()->m_level; }
@@ -2144,6 +2273,7 @@ public:
     EMenuManager *GetMenus() { return m_menus; }
     int GetLanguage() { return m_language; }
     bool SetControlHandler(int id, int flags);
+    const char *GetText(const char *id);        // 0x00504bf0, provisional name
     void SaveProfiles();            // 0x004faca0, provisional name
     void PushControlHandler(int id);
     float GetGameTimePlayed();
@@ -2250,7 +2380,8 @@ public:
     ESoundManager *m_sound;             // 0x198
     EResourceManager *m_resources;      // 0x19c
     EWater *m_water;                    // 0x1a0
-    char pad1a4[0x1ac - 0x1a4];
+    struct ESpriteManager *m_sprites;   // 0x1a4, provisional name
+    char pad1a8[0x1ac - 0x1a8];
     class ELightmaps *m_lightmaps;      // 0x1ac
     char pad1b0[0x1b4 - 0x1b0];
     class EParticleManager *m_particles;    // 0x1b4
@@ -2268,7 +2399,7 @@ public:
     void *m_deeLiteTexture;             // 0x8140
     char pad8144[0x8188 - 0x8144];
     struct EScriptHolder *m_gameScript; // 0x8188, owns the global game script object
-    EPlayerControl *m_playerControl;    // 0x818c
+    EPlayerEntity *m_playerControl;    // 0x818c
     struct EScriptHolder *m_8190;       // 0x8190
     class EFirestarting *m_firestarting; // 0x8194
     class EInvisibilityEntity *m_invisibility; // 0x8198
@@ -2326,7 +2457,9 @@ public:
     EHUDElements m_hudElements;         // 0x8930
     char pad8954[0x895c - 0x8954];
     struct ECredits *m_credits;         // 0x895c
-    char pad8960[0x89f4 - 0x8960];
+    char pad8960[0x89e0 - 0x8960];
+    void *m_menuTexture;                // 0x89e0, provisional name
+    char pad89e4[0x89f4 - 0x89e4];
     bool m_hudOverlayHidden;            // 0x89f4
     char pad89f5[0x8c64 - 0x89f5];
     EMenuManager *m_menus;              // 0x8c64

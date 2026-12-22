@@ -1,6 +1,7 @@
 // Small psi-power manager helpers.
 #include "engine.h"
 #include "classes.h"
+#include "player_actions.h"
 #include <string.h>
 
 void EFirestarting::PunchBalloon()
@@ -110,7 +111,7 @@ void EPlayer::SetInvisibilityShader(float a, float b, float c, float d)
         m_invisShader->m_paramC = c;
 }
 
-EPlayerControl *EControlHandler::GetPlayerControl() // 0x004e5d90
+EPlayerEntity *EControlHandler::GetPlayerControl() // 0x004e5d90
 {
     return m_game->GetPlayerControl();
 }
@@ -129,7 +130,7 @@ void EPlayer::EnablePower(int power, bool coolDown) // 0x004c5d30
 // set off the psi blast the player launched, at the player's head
 bool EPlayer::CancelPsiBlast() // 0x004c30c0
 {
-    EPlayerControl *pc = GetPlayerControl();
+    EPlayerEntity *pc = GetPlayerControl();
     int slot = g_game->m_psiBlasts->FindBlast(pc, 0);
     if (slot == -1)
         return false;
@@ -159,16 +160,15 @@ void EPowerHUD::SetButton(int button) // 0x00621600
     }
 }
 
-extern int g_ladderAction;  // 0x0077e980, provisional name: action index of the ladder grab
 
 // hand control to the ladder handler and stop the player
 void EActionItems::SetLadderEntity(EEntity *ent) // 0x004e9c70
 {
     if (!ent)
         return;
-    EPlayerControl *pc = GetPlayerControl();
+    EPlayerEntity *pc = GetPlayerControl();
     g_game->SetControlHandler(15, (int)(size_t)ent);
-    ((ELookTrigger *)pc)->ChangeAction(g_ladderAction, 0, true, 0);   // the player control is a look trigger
+    pc->ChangeAction(g_actionLadderStill, 0, true, 0);
     pc->GetPhysics()->GetVelocity() = Vector3(0.0f, 0.0f, 0.0f);
 }
 

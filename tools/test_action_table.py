@@ -46,14 +46,14 @@ ORIGINAL = {
     'EActionTable::GetEntryTransition': (0x407e20, 4),
     'EActionTable::GetExitTransition': (0x407e50, 4),
     'EActionTable::GetTransition': (0x407e80, 8),
-    'ELookTrigger::GetActionState': (0x440ac0, 4),
-    'ELookTrigger::ChangeAction': (0x440b30, 16),
-    'ELookTrigger::SetNewActionState': (0x440bb0, 16),
-    'ELookTrigger::SetNewAction': (0x440c00, 8),
-    'ELookTrigger::AdvanceStep': (0x441b00, 8),
-    'ELookTrigger::SwitchAction': (0x440c70, 12),
+    'EMeshEntity::GetActionState': (0x440ac0, 4),
+    'EMeshEntity::ChangeAction': (0x440b30, 16),
+    'EMeshEntity::SetNewActionState': (0x440bb0, 16),
+    'EMeshEntity::SetNewAction': (0x440c00, 8),
+    'EMeshEntity::AdvanceStep': (0x441b00, 8),
+    'EMeshEntity::SwitchAction': (0x440c70, 12),
 }
-MOCKS = {'ELookTrigger::SwitchAction': (0x440c70, 12), 'ELookTrigger::ExecuteStep': (0x441240, 8)}
+MOCKS = {'EMeshEntity::SwitchAction': (0x440c70, 12), 'EMeshEntity::ExecuteStep': (0x441240, 8)}
 NAME_SETS = [
     [b'Idle', b'Walk', b'Run', b'Jump', b'Fall', b'Land', b'Talk', b'Wave'],
     [b'Idle', b'idle', b'Idle', b'', b'Id', b'IdleLong'],
@@ -107,16 +107,16 @@ class Runner:
         self.entries = {name: (CODE+i*0x400 if rebuilt else va)
                         for i, (name, (va, _)) in enumerate(ORIGINAL.items())}
         self.mocks = {name: va for name, (va, _) in MOCKS.items()
-                      if not (real_switch and name == 'ELookTrigger::SwitchAction')}
+                      if not (real_switch and name == 'EMeshEntity::SwitchAction')}
         if not real_switch:
-            self.entries['ELookTrigger::SwitchAction'] = MOCKS['ELookTrigger::SwitchAction'][0]
+            self.entries['EMeshEntity::SwitchAction'] = MOCKS['EMeshEntity::SwitchAction'][0]
         for name, va in self.mocks.items():
             uc.mem_write(va, b'\xc2'+struct.pack('<H', MOCKS[name][1]))
         uc.mem_write(VIRTUAL, b'\xc3')
         if rebuilt:
-            functions = {demangle(f.name): f for f in obj.functions}
+            functions = {demangle(f.name): f for f in obj.functions if demangle(f.name) in self.entries}
             symbols = {}
-            for f in obj.functions:
+            for f in functions.values():
                 for _, _, symbol, _ in f.relocs():
                     name = demangle(symbol)
                     if name in self.entries:
@@ -125,7 +125,7 @@ class Runner:
                         symbols[symbol] = MOCKS[name][0]
                     elif symbol in GLOBALS:
                         symbols[symbol] = GLOBALS[symbol]
-            referenced = {symbol for f in obj.functions for _, _, symbol, _ in f.relocs()}
+            referenced = {symbol for f in functions.values() for _, _, symbol, _ in f.relocs()}
             for sym in obj.symbols:
                 name = obj.qualified(sym)
                 if sym.name.startswith('$SG') and sym.section > 0 and name in referenced:
@@ -146,10 +146,10 @@ class Runner:
         if address == VIRTUAL:
             self.trace.append(['virtual', uc.reg_read(UC_X86_REG_ECX)])
             result = 0
-        elif address == self.mocks.get('ELookTrigger::SwitchAction'):
+        elif address == self.mocks.get('EMeshEntity::SwitchAction'):
             self.trace.append(['switch', uc.reg_read(UC_X86_REG_ECX), arg(1), arg(2), arg(3)])
             result = self.s.get('switch_result', 1)
-        elif address == MOCKS['ELookTrigger::ExecuteStep'][0]:
+        elif address == MOCKS['EMeshEntity::ExecuteStep'][0]:
             step = arg(1)
             instruction, elapsed = struct.unpack('<II', uc.mem_read(step, 8))
             where = step if HEAP <= step < HEAP+SIZE else 'stack'
@@ -250,7 +250,7 @@ def actor_cases():
         memory, pointers = actor_memory(names, table, current)
         resolved = (current if index == -1 else index) & 0xffff
         want = pointers[resolved] if table and resolved < len(names) else 0
-        yield (dict(function='ELookTrigger::GetActionState', table=table, current=current, index=index),
+        yield (dict(function='EMeshEntity::GetActionState', table=table, current=current, index=index),
                memory, ACTOR, [index], None, want, [])
     for table, current, query, flag, result in itertools.product(
             (False, True), (1, 0xffff, 0x10001), (b'Walk', b'Missing', b'walk'), (0, 1), (0, 1)):
@@ -263,7 +263,7 @@ def actor_cases():
                 want = 1
             elif index != 0xffff:
                 trace, want = [['switch', ACTOR, index, flag, 0]], result
-        yield (dict(function='ELookTrigger::SetNewAction', table=table, current=current,
+        yield (dict(function='EMeshEntity::SetNewAction', table=table, current=current,
                     query=query.decode(), flag=flag, switch_result=result),
                memory, ACTOR, [QUERY, 0xffffff00 | flag], 0xff, want, trace)
     for table, current, query, debug, flag, state in itertools.product(
@@ -277,7 +277,7 @@ def actor_cases():
                 want = 1
             else:
                 trace, want = [['switch', ACTOR, index, flag, state]], 1
-        yield (dict(function='ELookTrigger::SetNewActionState', table=table, current=current,
+        yield (dict(function='EMeshEntity::SetNewActionState', table=table, current=current,
                     query=query.decode(), debug=debug, flag=flag, state=state),
                memory, ACTOR, [QUERY, debug, 0xffffff00 | flag, state], 0xff, want, trace)
     for table, current, index, debug, flag, state in itertools.product(
@@ -287,7 +287,7 @@ def actor_cases():
             trace, want = [], 1
         else:
             trace, want = [['switch', ACTOR, index & 0xffffffff, flag, state]], 1
-        yield (dict(function='ELookTrigger::ChangeAction', table=table, current=current, index=index,
+        yield (dict(function='EMeshEntity::ChangeAction', table=table, current=current, index=index,
                     debug=debug, flag=flag, state=state),
                memory, ACTOR, [index, debug, 0xffffff00 | flag, state], 0xff, want, trace)
 
@@ -348,7 +348,7 @@ def step_cases():
             continue
         memory = step_memory(opcodes, flags, start, elapsed)
         want_memory, trace, want = expected_step(opcodes, flags, start, elapsed, flag, script)
-        yield (dict(function='ELookTrigger::AdvanceStep', opcodes=opcodes, flags=flags, start=start,
+        yield (dict(function='EMeshEntity::AdvanceStep', opcodes=opcodes, flags=flags, start=start,
                     elapsed=elapsed, flag=flag, script=script),
                memory, ACTOR, [STEP, 0xffffff00 | flag], 0xff, want, trace, want_memory)
 
@@ -447,7 +447,7 @@ def switch_cases():
         matrix = matrices[m]
         memory = switch_memory(names, table, current, locked, matrix)
         script = [(1, 'retarget'), (1, None)] if retarget is not None else [(1, None)]
-        s = dict(function='ELookTrigger::SwitchAction', names=[n.decode() for n in names], table=table,
+        s = dict(function='EMeshEntity::SwitchAction', names=[n.decode() for n in names], table=table,
                  current=current, index=index, flag=flag, debug=debug, locked=list(locked),
                  retarget=retarget, state=state, matrix=m, script=script,
                  globals={hex(DEBUG_CHANNELS+11*8): debug, '0x77e958': 0, '0x77e968': 2,

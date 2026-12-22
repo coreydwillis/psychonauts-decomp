@@ -23,12 +23,12 @@ Every run also passed all 110 required tooling tests and 44 separate original-on
 | `0x00407e20` | 34 | `EActionTable::GetEntryTransition` | Transition from the entry action at `+0x1c` |
 | `0x00407e50` | 34 | `EActionTable::GetExitTransition` | Transition from the exit action at `+0x1e` |
 | `0x00407e80` | 197 | `EActionTable::GetTransition` | Row-major matrix lookup. `0xffff` means no transition |
-| `0x00440ac0` | 79 | `ELookTrigger::GetActionState` | Action name, where `-1` means the current action |
-| `0x00440b30` | 117 | `ELookTrigger::ChangeAction` | Repeat check, compiled-out debug trace, then forwards to the main switch |
-| `0x00440bb0` | 80 | `ELookTrigger::SetNewActionState` | Looks up the name, then calls `ChangeAction` |
-| `0x00440c00` | 108 | `ELookTrigger::SetNewAction` | Looks up the name and handles repeats and misses, then calls the main switch |
-| `0x00440c70` | 734 | `ELookTrigger::SwitchAction` | Main switch: exit transition, commit, entry transition, notify |
-| `0x00441b00` | 234 | `ELookTrigger::AdvanceStep` | Runs instructions until one waits. Opcode 8 ends the sequence |
+| `0x00440ac0` | 79 | `EMeshEntity::GetActionState` | Action name, where `-1` means the current action |
+| `0x00440b30` | 117 | `EMeshEntity::ChangeAction` | Repeat check, compiled-out debug trace, then forwards to the main switch |
+| `0x00440bb0` | 80 | `EMeshEntity::SetNewActionState` | Looks up the name, then calls `ChangeAction` |
+| `0x00440c00` | 108 | `EMeshEntity::SetNewAction` | Looks up the name and handles repeats and misses, then calls the main switch |
+| `0x00440c70` | 734 | `EMeshEntity::SwitchAction` | Main switch: exit transition, commit, entry transition, notify |
+| `0x00441b00` | 234 | `EMeshEntity::AdvanceStep` | Runs instructions until one waits. Opcode 8 ends the sequence |
 
 The callers of `0x00440ac0`, `0x00440bb0` and `0x00440c00` are the existing matched `GetActionState_impl` and `SetNewAction_impl` Lua bindings. Their declarations in `classes.h` had parameter types that the bodies contradict, so they now use `bool` flags. The binding objects are unchanged.
 

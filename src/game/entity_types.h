@@ -138,57 +138,6 @@ public:
     static EClassInfo s_class;
 };
 
-class EPlayerEntity : public EMeshEntity {
-public:
-    EPlayerEntity(class EDomain *domain, const char *name); // 0x005eea70
-    virtual void Update();
-    virtual void OnDelete();
-    virtual void Simulate(float ms);
-    virtual void CreatePhysics();
-    virtual void Vf40(int unknown);
-    ENTITY_CREATE(EPlayerEntity)
-
-    void SetLookTarget(EEntity *target);    // 0x005f0c70, provisional name
-    void UpdateMoveSpeed(float secs);       // 0x005eff90, provisional name
-    void UpdateHead();                      // 0x005efdb0, provisional name
-    void UpdateFace();                      // 0x005f06c0, provisional name
-
-    EEntity *m_110;                 // 0x110, deleted with the player
-    EEntity *m_114;                 // 0x114, the same
-    EEntity *m_lookTarget;          // 0x118, provisional name
-    float m_lookTargetSearchDist;   // 0x11c
-    float m_120;                    // 0x120
-    bool m_124;                     // 0x124
-    bool m_125;                     // 0x125
-    EEntity *m_128;                 // 0x128, deleted with the player
-    int m_12c;                      // 0x12c
-    EEntity *m_130;                 // 0x130
-    float m_134;                    // 0x134
-    TArray<EItem_485280> m_138;     // 0x138
-    bool m_144;                     // 0x144
-    bool m_145;                     // 0x145
-    bool m_146;                     // 0x146
-    int m_148;                      // 0x148
-    int m_14c;                      // 0x14c
-    char pad150[0x154 - 0x150];
-    Vector3 m_154;                  // 0x154
-    Vector3 m_160;                  // 0x160
-    Vector3 m_16c;                  // 0x16c
-    float m_178;                    // 0x178
-    float m_17c;                    // 0x17c
-    float m_averageSpeed;           // 0x180, provisional name
-    bool m_184;                     // 0x184
-    bool m_185;                     // 0x185
-    bool m_186;                     // 0x186
-    bool m_187_0 : 1;               // 0x187
-    bool m_187_1 : 1;
-    bool m_187_2 : 1;
-    float m_188;                    // 0x188
-    float m_18c;                    // 0x18c
-
-    static EClassInfo s_class;
-};
-
 class EPsiBlastEntity : public EMeshEntity {
 public:
     EPsiBlastEntity(class EDomain *domain, const char *name); // 0x005f3e50
@@ -304,7 +253,9 @@ public:
     EZeroVector3 m_138;                 // 0x138
     EZeroVector3 m_144;                 // 0x144
     float m_averageSpeed;           // 0x150
-    char pad154[0x160 - 0x154];
+    char pad154[0x158 - 0x154];
+    float m_squish;                 // 0x158
+    char pad15c[0x160 - 0x15c];
     EZeroVector3 m_160;                 // 0x160
     EZeroVector3 m_16c;                 // 0x16c
     char pad178[0x190 - 0x178];
@@ -400,7 +351,7 @@ public:
     virtual bool Vf64(int unknown);
 
     bool m_6c;                      // 0x6c
-    bool m_6d;                      // 0x6d
+    bool m_bounceDisabled;          // 0x6d
     int m_70;                       // 0x70
     Vector3 m_74;                   // 0x74
     Vector3 m_80;                   // 0x80
