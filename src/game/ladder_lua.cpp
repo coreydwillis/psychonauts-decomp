@@ -10,7 +10,6 @@ class ELadderControlHandler : public EControlHandler {
 public:
     EEntity *GetLadder() { return m_ladder; }
 
-    char pad1c[0x230 - 0x1c];
     EEntity *m_ladder;              // 0x230
     char pad234[0x290 - 0x234];
     float m_290;

@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 5,317 / 10,930 | 586,909 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 5,384 | 2,228,720 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 156 | 103,199 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 5,389 / 10,930 | 597,949 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 5,313 | 2,217,960 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 155 | 102,919 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,21 +18,21 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 1,113 | 514,952 |
-| #23 | UI | 1,017 | 472,053 |
-| #11 | Entities | 597 | 342,133 |
-| #8 | Scripts | 484 | 205,893 |
-| #15 | Input and saves | 558 | 205,682 |
+| #13 | Rendering | 1,112 | 514,777 |
+| #23 | UI | 1,005 | 470,310 |
+| #11 | Entities | 595 | 341,099 |
+| #15 | Input and saves | 550 | 205,124 |
+| #8 | Scripts | 480 | 204,254 |
 | #20 | Boundary review | 7 | 135,921 |
-| #7 | Animation | 242 | 132,860 |
-| #12 | Physics | 319 | 111,673 |
-| #22 | Unclassified | 375 | 83,258 |
-| #9 | Resources | 310 | 81,557 |
-| #14 | Audio | 69 | 27,309 |
+| #7 | Animation | 229 | 131,391 |
+| #12 | Physics | 293 | 108,162 |
+| #22 | Unclassified | 373 | 82,973 |
+| #9 | Resources | 308 | 81,483 |
+| #14 | Audio | 67 | 26,757 |
 | #10 | Meshes | 57 | 19,907 |
 | #21 | Imports and runtime | 465 | 15,572 |
 
-## Named Unresolved Symbols (231 entries)
+## Named Unresolved Symbols (230 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -119,7 +119,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005a1090` | `TriggerMesh_New_impl` | 714 | 1 (TriggerMesh_New) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a1500` | `GetTriggerVolumeBounds_impl` | 312 | 1 (GetTriggerVolumeBounds) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a1860` | `RegisterTriggerVolume_impl` | 326 | 1 (RegisterTriggerVolume) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x005a1a10` | `UnregisterTriggerVolume_impl` | 280 | 1 (UnregisterTriggerVolume) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a1c40` | `SayLine` | 3,070 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x005a2cc0` | `SetMeshSayLineParams_impl` | 522 | 1 (SetMeshSayLineParams) | stub (LUA_FUNCTION_TODO) | #14 (Audio) |
 | `0x005a3130` | `SetPrintMessageParams_impl` | 536 | 1 (SetPrintMessageParams) | stub (LUA_FUNCTION_TODO) | #23 (UI) |

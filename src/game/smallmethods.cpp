@@ -60,6 +60,16 @@ bool EEntity::IsSimulationCulled() // 0x00420ee0
     return !TestSimFlag(1);
 }
 
+// Takes the contents of the arrays, the caller gets the old ones.
+void ESplineCollision::createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int type, TArray<float> *lengths, bool looping) // 0x004302d0
+{
+    SwapArrays(points, &m_bc);
+    SwapArrays(normals, &m_c8);
+    setLengths(type, lengths);
+    m_f0 = looping;
+    rebuild(false);
+}
+
 void ESplineCollision::setRadius(float radius) // 0x00430840
 {
     m_radius = radius;

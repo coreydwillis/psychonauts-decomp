@@ -12,7 +12,7 @@ EPhysics *NewPhysics(EEntity *entity) // 0x004660a0
 // everything that stands on it.
 void EPhysics::TakeOver(EPhysics *other) // 0x00466590
 {
-    m_58 = other->m_58;
+    m_scene = other->m_scene;
     SetMatrix(other->m_matrix, 0xb);
     m_gravityDir = other->m_gravityDir;
     m_triCache = other->m_triCache;

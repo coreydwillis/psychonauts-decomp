@@ -1,0 +1,252 @@
+// The base class of the player's control handlers, one for each state such as walking,
+// climbing or hanging. Names marked provisional in the headers are guesses.
+#include <stdarg.h>
+#include <string.h>
+#include "engine.h"
+#include "classes.h"
+#include "player_actions.h"
+
+extern int g_playerDontRun;             // 0x0078bb10
+extern int g_playerControlsPaused;      // 0x0078bb14
+extern EEntity *g_controlTarget;        // 0x0078bb00, provisional name
+extern float g_controlTimes[12];        // 0x0078bad0, provisional name
+extern float g_controlTimes2[2];        // 0x0078bac8, provisional name
+
+void ResetControlTimes() // 0x004e5c10, provisional name
+{
+    for (int i = 0; i < 12; i++)
+        g_controlTimes[i] = -10.0f;
+    for (unsigned int j = 0; j < 2; j++)
+        g_controlTimes2[j] = -10.0f;
+}
+
+EControlHandler::EControlHandler(GameApp *game) // 0x004e5c70
+{
+    m_10 = -1;
+    m_14 = 0;
+    m_game = game;
+    m_1d = false;
+    m_130 = g_identityMatrix;
+    m_previousHandler = -1;
+    m_178.Zero();
+    m_190 = g_identityMatrix;
+    Reset();
+}
+
+int EControlHandler::GetId() // 0x004e5d20
+{
+    return -1;
+}
+
+const char *EControlHandler::GetName() // 0x004e5d30
+{
+    return "none";
+}
+
+EControlHandler::~EControlHandler() // 0x004e5d70
+{
+}
+
+void EControlHandler::Reset() // 0x004e5db0
+{
+    m_1e = false;
+    m_210 = 0.0f;
+    m_leftAnim = 0;
+    m_rightAnim = 0;
+    m_20c = 0;
+    m_sideAnimAction = 0;
+    m_218 = 0.0f;
+    m_224 = 1.0f;
+    m_228 = 1.0f;
+    m_1d0 = 0.0f;
+    m_blink1 = 0.25f;
+    m_blink2 = 3.0f;
+    m_blink3 = 0.5f;
+    m_1e0 = 0.0f;
+    m_active = false;
+    m_activateTime = 0.0f;
+}
+
+void EControlHandler::Update() // 0x004e5e80
+{
+    if (g_controlTarget && g_controlTarget->IsDeleted())
+        g_controlTarget = 0;
+}
+
+bool EControlHandler::Activate(int flags) // 0x004e5ec0
+{
+    EControlHandler *active = g_game->m_activeHandler;
+    const bool again = this == active;
+    if (!again) {
+        g_playerDontRun = 0;
+        g_playerControlsPaused = 0;
+    }
+    m_1d0 = 2.0f;
+    m_active = true;
+    m_124 = 0;
+    m_130 = g_identityMatrix;
+    m_activateTime = g_game->GetTime();
+    m_174 = false;
+    m_178 = g_zeroVector;
+    return true;
+}
+
+bool EControlHandler::Deactivate() // 0x004e5f90
+{
+    m_active = false;
+    return true;
+}
+
+void EControlHandler::Vf0c()
+{
+}
+
+void EControlHandler::Vf18()
+{
+}
+
+void EControlHandler::Vf24(int unknown)
+{
+}
+
+void EControlHandler::Vf28(int unknown)
+{
+}
+
+void EControlHandler::Vf2c(int unknown1, int unknown2)
+{
+}
+
+EEntity *EControlHandler::GetItem()
+{
+    return 0;
+}
+
+void EControlHandler::Vf3c(int unknown) // 0x004bc780
+{
+}
+
+bool IsPowerEnabled(int power) // 0x004e5fb0, provisional name
+{
+    EPlayer *player = g_game->GetPlayer();
+    return player->IsPowerEnabled(power);
+}
+
+bool EControlHandler::IsPlayerOnFire() // 0x004e6010
+{
+    int fire = 0;
+    EScriptManager *scripts = g_game->GetScriptManager();
+    EPlayerEntity *plyr = g_game->GetPlayerControl();
+    EScriptObject *script = plyr->m_scriptObject;
+    if (script)
+        scripts->GetValue(script, "bOnFire", &fire);
+    return fire == 1;
+}
+
+bool EControlHandler::HasPlayerPhysicsBit(int bit) // 0x004e6070
+{
+    EPlayerEntity *player = g_game->GetPlayerControl();
+    return player->HasPhysicsBit(bit);
+}
+
+bool EControlHandler::IsCurrentActionNamed(const char *text) // 0x004e60d0
+{
+    EPlayerEntity *player = m_game->GetPlayerControl();
+    return player->IsCurrentActionNamed(text);
+}
+
+bool EControlHandler::IsCurrentAction(int action) // 0x004e6100
+{
+    EPlayerEntity *player = m_game->GetPlayerControl();
+    return player->IsCurrentAction(action);
+}
+
+bool IsInAnyAction(EControlHandler *handler, int action, ...) // 0x004e6130
+{
+    EPlayerEntity *player = handler->m_game->GetPlayerControl();
+    va_list args;
+    va_start(args, action);
+    while (!player->IsCurrentAction(action)) {
+        action = va_arg(args, int);
+        if (!action)
+            return false;
+        if (action == -1)
+            return false;
+        if (action < 0 || action > 150)
+            return false;
+    }
+    return true;
+}
+
+ESkelAnimInstance *EControlHandler::FindAnimOnChannel(int channel) // 0x004e61a0
+{
+    TList<ESkelAnimInstance> *list = &GetPlayerControl()->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnimInstance> &jointAnims = *list;
+    ResourceListNode *entry;
+    for (entry = jointAnims.Begin(true); jointAnims.IsValid(entry); jointAnims.StepForward(entry)) {
+        if (jointAnims.Get(entry)->m_channel == channel)
+            return jointAnims.Get(entry);
+    }
+    return 0;
+}
+
+bool EControlHandler::IsSideAnimAction() // 0x004e6270
+{
+    if (!m_sideAnimAction)
+        return false;
+    return !_stricmp(m_sideAnimAction, GetPlayerControl()->GetActionState(-1));
+}
+
+bool EControlHandler::IsSideAnimAction(const char *action) // 0x004e62c0
+{
+    if (m_sideAnimAction)
+        return !_stricmp(action, m_sideAnimAction);
+    else
+        return false;
+}
+
+void EControlHandler::ClearSideAnims() // 0x004e6300
+{
+    if (m_leftAnim) {
+        m_leftAnim->Release();
+        m_leftAnim = 0;
+    }
+    if (m_rightAnim) {
+        m_rightAnim->Release();
+        m_rightAnim = 0;
+    }
+    m_210 = 0.0f;
+    for (int i = 0; i < 10; i++)
+        m_1e4[i] = 0.0f;
+    m_20c = 0;
+    m_sideAnimAction = 0;
+    m_218 = 0.0f;
+}
+
+void EControlHandler::SetSideAnims(const char *action, ESkelAnimInstance *left, ESkelAnimInstance *right) // 0x004e65d0
+{
+    ClearSideAnims();
+    m_sideAnimAction = action;
+    m_218 = 0.0f;
+    m_leftAnim = left;
+    m_rightAnim = right;
+    m_leftAnim->Keep();
+    left->SetStopping(true);
+    m_rightAnim->Keep();
+    right->SetStopping(true);
+}
+
+// Always false. The checks have no effect.
+bool EControlHandler::Vf34() // 0x004ea690
+{
+    if (!IsInAnyAction(this, g_actionMovement, g_actionStand, g_actionStandReady, g_actionIdleGeneral, g_actionLand, 0))
+        return false;
+    if (IsPlayerOnFire())
+        return false;
+    int monsterActive = 0;
+    EPlayerEntity *ent = g_game->GetPlayerControl();
+    ent->GetScriptInt("bTKMonsterActive", &monsterActive);
+    if (monsterActive)
+        return false;
+    return false;
+}

@@ -120,7 +120,9 @@ public:
     void Unregister(EEntity *ent);
     void DoWork();
 
-    TArray<EEntity *> m_entities;   // 0x110
+    void RemoveDeleted();                   // 0x005ebac0, provisional name
+
+    TArray<EPhysics *> m_bodies;    // 0x110
 
     static EClassInfo s_class;
 };

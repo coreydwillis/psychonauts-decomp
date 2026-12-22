@@ -28,6 +28,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-016](#ob-016-replacing-the-physics-of-an-entity-that-something-stands-on-can-hang) | Replacing the physics of an entity that something stands on can hang | Endless loop. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-017](#ob-017-the-player-does-not-release-the-lock-on-a-deleted-target) | The player does not release the lock on a deleted target | The code that ends the lock-on never runs there. Not checked in the game | Copilot review, confirmed in the original code | No |
 | [OB-018](#ob-018-showing-a-widget-clears-its-other-flags) | Showing a widget clears its other flags | A shown widget loses every flag except visible. Not checked in the game | Found while matching | No |
+| [OB-019](#ob-019-a-read-past-the-end-of-a-memory-block-copies-too-much) | A read past the end of a memory block copies too much | The game reads memory behind the block. Only happens with a damaged file | Found while matching | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -431,6 +432,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** use `m_flags |= VISIBLE`.
 
 **Fix for a mod or launcher:** at `0x006770c5`, the instruction `and edx, 0x10` (`83 E2 10`) can become `or edx, 0x10` (`83 CA 10`). It has not been tried.
+
+## OB-019: A Read Past the End of a Memory Block Copies Too Much
+
+**Where:** `EMemReader::ReadBytes` at `0x006a6070`, in [`src/game/mem_stream.cpp`](../src/game/mem_stream.cpp).
+
+**What the code does:** the function works out how many bytes are left, and limits the size to that number. Only the position uses the limited number. The copy (`memcpy`) still uses the size that the caller asked for.
+
+**Effect:** when a file asks for more bytes than its block has, the copy reads the memory behind the block. The game then gets data that is not from the file, or it crashes. This only happens with a damaged or badly made file. No file of the game that does this is known.
+
+**Fix in source:** copy `count` bytes in place of `size`, and set the rest to zero.
+
+**Fix for a mod or launcher:** replace the function with one that copies the limited number of bytes. It has not been tried.
 
 ## Adding a Bug
 

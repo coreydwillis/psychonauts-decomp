@@ -2,47 +2,12 @@
 
 #include "engine.h"
 #include "luafunc.h"
+#include "trigger_volume.h"
 
 enum {
     TRIGGER_OBB = 1,
     TRIGGER_SPHERE = 2,
     TRIGGER_MESH = 4
-};
-
-class ETriggerVolume {
-public:
-    virtual ~ETriggerVolume();                          // 0x00
-    virtual bool AddListener(EScriptObject *listener);  // 0x04
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void GetAABB(EAABB *box);                   // 0x14
-    virtual void Vf18();
-    virtual void Vf1c();
-    virtual void Vf20();
-    virtual void Vf24();
-    virtual void Vf28();
-    virtual void Vf2c();
-    virtual const char *GetName();                      // 0x30
-
-    bool ContainsEntity(EEntity *ent);
-    bool RemoveListener(EScriptObject *listener);
-    int GetType() { return m_type; }
-    int GetHandle() { return m_handle; }
-
-    struct ETriggerSet *GetSet() { return m_set; }
-
-    EEntity *m_owner;               // 0x04
-    char pad8[0x10 - 8];
-    TArray<EScriptObject *> m_listeners;    // 0x10
-    int m_type;                     // 0x1c
-    int m_handle;                   // 0x20
-    struct ETriggerSet *m_set;      // 0x24, provisional
-};
-
-// whatever keeps the trigger volumes sorted for queries; name provisional
-struct ETriggerSet {
-    void Update(ETriggerVolume *volume);    // 0x0040c530, provisional name
 };
 
 struct ESphere {
@@ -60,7 +25,6 @@ public:
     void SetSphere(const ESphere &sphere);
     float GetRadius() { return m_radius; }
 
-    char pad28[0x34 - 0x28];
     Vector3 m_center;               // 0x34, relative to the owner
     Vector3 m_worldCenter;          // 0x40
     float m_radius;                 // 0x4c
@@ -73,7 +37,7 @@ struct EOBBShape {
 
 class ETriggerOBB : public ETriggerVolume {
 public:
-    char pad28[0x38 - 0x28];
+    char pad34[0x38 - 0x34];
     EOBBShape *m_shape;             // 0x38
     char pad3c[0x80 - 0x3c];
     unsigned int m_pointCheck : 1;  // 0x80
@@ -417,7 +381,31 @@ LUA_FUNCTION_TODO(GetTriggerVolumeBounds)
 
 LUA_FUNCTION_TODO(RegisterTriggerVolume)
 
-LUA_FUNCTION_TODO(UnregisterTriggerVolume)
+LUA_FUNCTION(UnregisterTriggerVolume)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EScriptObject *obj = GetScriptObjectArg(L, 1, false, false);
+    if (!obj)
+        return 0;
+    const char *str = GetStringArg(L, 2, false);
+    bool quiet = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    if (!str)
+        return 0;
+    ETriggerVolume *t = FindTriggerVolume(str, 0, obj, false);
+    if (!t) {
+        if (!quiet)
+            obj->GetName();
+        return 0;
+    }
+    if (!t->RemoveListener(obj)) {
+        if (!quiet)
+            obj->GetName();
+        return 0;
+    }
+    return 0;
+}
 
 LUA_FUNCTION(GetTriggerVolumeOrientation)
 {

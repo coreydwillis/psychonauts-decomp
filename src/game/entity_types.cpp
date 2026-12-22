@@ -316,8 +316,30 @@ void EBallTrailEntity::UpdateCollision() // 0x005e8740
 }
 
 EMMGravityEntity::EMMGravityEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x005eba40
-    m_entities(0, false)
+    m_bodies(0, false)
 {
+}
+
+void EMMGravityEntity::RemoveDeleted() // 0x005ebac0
+{
+    TArrayIterator<EPhysics *> it(m_bodies);
+    while (it.IsValid()) {
+        if (it.Get()->GetEntity()->IsDeleted())
+            it.Remove();
+        else
+            it.Next();
+    }
+}
+
+void EMMGravityEntity::Unregister(EEntity *ent) // 0x005ebc00
+{
+    EPhysics *body = ent->m_physics;
+    for (TArrayIterator<EPhysics *> it(m_bodies); it.IsValid(); it.Next()) {
+        if (body == it.Get()) {
+            it.RemoveLast();
+            break;
+        }
+    }
 }
 
 void EPlayerEntity::OnDelete() // 0x005eee50
