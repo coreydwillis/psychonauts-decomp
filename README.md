@@ -29,7 +29,7 @@
 
 ## What Is This?
 
-**Psychonauts Decomp** is a byte-matching decompilation project for the original 2005 PC version of *Psychonauts*. This fork combines upstream's Lua script reconstruction with continued native engine matching, verification tooling, and original-format research. See the [current fork handoff](docs/fork-development.md) for the latest verified checkpoint.
+**Psychonauts Decomp** is a byte-matching decompilation project for the original 2005 PC version of *Psychonauts*. This fork combines upstream's Lua script reconstruction with continued native engine matching, verification tooling, and original-format research. See [Native Reconstruction](docs/native-reconstruction.md) for the current status.
 
 The game is split into two very different parts:
 
@@ -265,7 +265,7 @@ Additional compiler behaviors affecting C++ matching:
 ## Documentation
 
 - **[Documentation Home](docs/README.md):** index of all fork checkpoints, native reconstruction logs, and format research.
-- **[Fork Development Handoff](docs/fork-development.md):** current combined upstream + fork verification status and next targets.
+- **[Fork Development Handoff](docs/fork-development.md):** how upstream was merged, and earlier verified checkpoints.
 - **[Native Reconstruction](docs/native-reconstruction.md):** strict build, read-only comparison, differential test methodology, and limitations.
 - **[Original Game Bugs](docs/original-bugs.md):** bugs in the original code, with addresses and suggested fixes for launchers and mods.
 - **[Engine Backlog](docs/engine-backlog.md):** baseline audit and prioritized matching targets.
