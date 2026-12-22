@@ -3,6 +3,31 @@
 #include "classes.h"
 #include <string.h>
 
+// Which channel draws the texture: the name of the file tells it.
+int GameApp::FindTextureChannel(const char *name) // 0x0050e6c0
+{
+    if (strstr(name, "_ch1."))
+        return 1;
+    if (strstr(name, "_ch2."))
+        return 2;
+    if (strstr(name, "_ch3."))
+        return 3;
+    if (strstr(name, "_ch4."))
+        return 4;
+    return -1;
+}
+
+void GameApp::SetChannelSize(int channel, void *texture) // 0x0050e750
+{
+    ERenderChannel *target = g_game->GetChannel(channel);
+    if (texture) {
+        g_game->m_renderer->GetTextureSize(texture, &target->m_width, &target->m_height);
+    } else {
+        target->m_width = 128;
+        target->m_height = 128;
+    }
+}
+
 ECamera *GameApp::GetCameraByIndex(int index)
 {
     return &m_cameras[index];
