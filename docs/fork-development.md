@@ -1,5 +1,8 @@
 # Fork development checkpoint
 
+> This page records earlier checkpoints, and its totals are from those dates. For current totals, see
+> [Native Reconstruction](native-reconstruction.md).
+
 ## Upstream integration
 
 The fork merge combines the previous fork tip `135c50b` with upstream
