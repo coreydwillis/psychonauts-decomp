@@ -346,7 +346,7 @@ struct ESkelAnimInstance {
 
 struct EJoint {
     void Update();
-    EJoint *GetJoint(unsigned short number);  // 0x0049a9b0, provisional name
+    EBone *GetBone(unsigned short number);  // 0x0049a9b0, provisional name
     bool HasNoSkelAnim() { return m_skelAnims.m_count == 0; }
     // the animation started last
     ESkelAnimInstance *GetNewestSkelAnim() { return (ESkelAnimInstance *)m_skelAnims.GetFirst()->m_data; }
@@ -1034,7 +1034,7 @@ public:
     bool HasCollideGeometry();
     ETriggerA8 *FindByName(const char *name);   // 0x00438ca0, provisional name
     bool Contains(Vector3 *point, int flags);
-    struct EJoint *GetJointByNumber(unsigned short number);     // 0x00438f30, provisional name
+    struct EBone *GetBoneByNumber(unsigned short number);   // 0x00438f30, provisional name
     void StartMeshAnim(int anim, bool loop);
     void StopMeshAnim(bool now);
     void LockLODLevel(unsigned char level);
@@ -1302,6 +1302,7 @@ float GetKnapsackConstant(int id);
 class EAnimManager;
 extern EAnimManager *g_animManager;
 
+// A bone of a skeleton. mesh.cpp has its own partial view of the same class.
 struct EBone {
     unsigned short GetId();
     EMatrix GetMatrix() const;      // 0x00492b70, with the scale of the skeleton; provisional name

@@ -41,7 +41,7 @@ struct EBone {
     EBone *GetNext();
     unsigned short GetId();
 
-    char pad0[0xa8];
+    char pad0[0xa8];                // starts with the matrix, see classes.h
     ESkeleton *m_skeleton;          // 0xa8
     unsigned char m_index;          // 0xac
     unsigned char m_ad;

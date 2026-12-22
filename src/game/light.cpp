@@ -36,7 +36,7 @@ void ELight::UpdateWorld() // 0x0042af60
     m_flags |= 0x20000;
 }
 
-// A light rig turns with the camera, around the main joint of the entity.
+// A light rig turns with the camera, around the main bone of the entity.
 Vector3 ELight::GetPosition(const Vector3 *viewer, EMeshEntity *entity) // 0x0042b2a0
 {
     UpdateWorld();
@@ -44,14 +44,14 @@ Vector3 ELight::GetPosition(const Vector3 *viewer, EMeshEntity *entity) // 0x004
         return *viewer - GetDirection() * FAR_AWAY;
     if ((m_flags & 0x100) && entity) {
         Vector3 center = entity->GetPhysics()->GetPosition();
-        EJoint *curJoint = 0;
+        EBone *mainBone = 0;
         if (entity->GetMesh()) {
-            curJoint = (EJoint *)entity->GetMesh()->FindBone("rootJ_1");
-            if (!curJoint)
-                curJoint = entity->GetMesh()->GetJointByNumber(0);
+            mainBone = entity->GetMesh()->FindBone("rootJ_1");
+            if (!mainBone)
+                mainBone = entity->GetMesh()->GetBoneByNumber(0);
         }
-        if (curJoint)
-            center = entity->GetMesh()->GetBonePosition((EBone *)curJoint);
+        if (mainBone)
+            center = entity->GetMesh()->GetBonePosition(mainBone);
         Vector3 view = g_game->GetRenderCamera()->ToSpherical(center - g_game->GetRenderCamera()->GetPosition());
         Vector3 offset = m_worldPosition.Scale(entity->GetLightRigScale());
         Vector3 angles = offset.ToSpherical();
