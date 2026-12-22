@@ -12,14 +12,22 @@ import engine_backlog  # noqa: E402
 
 VALID_STATUSES = {"verified", "provisional", "pending"}
 VALID_KINDS = {"function", "global", "offset"}
+BUILD_COLUMNS = {
+    "win_steam_gog": "Windows (Steam/GOG)",
+    "linux_steam_gog": "Linux (Steam/GOG)",
+    "macos_steam_gog": "macOS (Steam/GOG)",
+    "recomp": "Recomp",
+    "decomp": "Decomp",
+}
 
 
 def validate_manifest(data, rows):
     if data.get("schema_version") != 1 or not isinstance(data.get("hooks"), list):
         raise ValueError("invalid multiplayer-hooks.json schema")
     builds = data.get("builds")
-    if not isinstance(builds, list) or not builds:
-        raise ValueError("builds list must be non-empty")
+    if (not isinstance(builds, list) or len(builds) != len(BUILD_COLUMNS)
+            or any(build not in builds for build in BUILD_COLUMNS)):
+        raise ValueError("builds must list each schema build column exactly once")
     seen = set()
     for hook in data["hooks"]:
         hid = hook.get("id")
@@ -29,9 +37,15 @@ def validate_manifest(data, rows):
         kind = hook.get("kind")
         if kind not in VALID_KINDS:
             raise ValueError(f"invalid kind {kind!r} for {hid}")
-        for b in builds:
+        for b in BUILD_COLUMNS:
             cell = hook.get(b)
-            if not isinstance(cell, dict) or cell.get("status") not in VALID_STATUSES or not cell.get("value"):
+            if not isinstance(cell, dict):
+                raise ValueError(f"invalid build entry {b!r} for {hid}")
+            status = cell.get("status")
+            value = cell.get("value")
+            if (not isinstance(status, str) or status not in VALID_STATUSES
+                    or not isinstance(value, str) or not value.strip()
+                    or any(char in value for char in "|\r\n`")):
                 raise ValueError(f"invalid build entry {b!r} for {hid}")
         if kind == "function":
             win_val = hook["win_steam_gog"]["value"]
@@ -61,8 +75,8 @@ def render_doc(data):
         lines += [
             f"## {cat}",
             "",
-            "| Hook | Purpose | Windows (Steam/GOG) | Linux (Steam/GOG) | macOS (Steam/GOG) | Recomp | Decomp |",
-            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+            "| Hook | Purpose | " + " | ".join(BUILD_COLUMNS.values()) + " |",
+            "| :--- | :--- |" + " :--- |" * len(BUILD_COLUMNS),
         ]
         for h in data["hooks"]:
             if h["category"] != cat:
@@ -70,10 +84,8 @@ def render_doc(data):
             def fmt(b):
                 c = h[b]
                 return f"`{c['value']}` ({c['status']})"
-            lines.append(
-                f"| `{h['id']}` | {h['purpose']} | {fmt('win_steam_gog')} | "
-                f"{fmt('linux_steam_gog')} | {fmt('macos_steam_gog')} | {fmt('recomp')} | {fmt('decomp')} |"
-            )
+            cells = " | ".join(fmt(build) for build in BUILD_COLUMNS)
+            lines.append(f"| `{h['id']}` | {h['purpose']} | {cells} |")
         lines.append("")
     return "\n".join(lines)
 
