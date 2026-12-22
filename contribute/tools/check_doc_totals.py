@@ -144,20 +144,9 @@ def check_or_update(root=ROOT, csv_path=None, update=False):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--update', action='store_true',
-                    help='update README, reconstruction totals and STATUS.md')
+                    help='rewrite managed summary lines in README.md and docs/native-reconstruction.md')
     args = ap.parse_args()
     result = check_or_update(root=ROOT, update=args.update)
-    from progress_report import report_for_checkout
-
-    report = ROOT / 'STATUS.md'
-    expected = report_for_checkout(ROOT)
-    if args.update:
-        report.write_text(expected, encoding='utf-8')
-    elif not report.is_file() or report.read_text(encoding='utf-8') != expected:
-        result['drift'].append(dict(check='STATUS.md', reason='stale or missing',
-                                    update='python -B contribute/tools/check_doc_totals.py --update'))
-        result['success'] = False
-
     print(json.dumps(result, indent=2))
     return 0 if result['success'] else 1
 
