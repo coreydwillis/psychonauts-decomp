@@ -399,7 +399,8 @@ struct EEaseCurve {
 // camera path, type 2 is the chase camera.
 
 struct ECamera {
-    Vector3 WorldToScreen(const Vector3 &pos, int flags);
+    // In pixels, or for a screen of 640 by 480. z is the distance.
+    Vector3 WorldToScreen(const Vector3 &pos, bool scaled); // 0x004cfe20
     EMatrix &GetViewMatrix() { return m_view; }
     int GetType() { return m_type; }
     EEntity *GetPrimaryTarget() { return m_primaryTarget; }
@@ -476,9 +477,13 @@ struct ECamera {
     char pad14[0x20 - 0x14];
     EQuat m_orientation;            // 0x20
     float m_fieldOfView;            // 0x30
-    char pad34[0x50 - 0x34];
+    char pad34[0x40 - 0x34];
+    unsigned int m_width;           // 0x40, of the picture in pixels; provisional name
+    unsigned int m_height;          // 0x44
+    char pad48[0x50 - 0x48];
     EMatrix m_matrix;               // 0x50
-    char pad90[0x190 - 0x90];
+    char pad90[0x150 - 0x90];
+    EMatrix m_viewProjection;       // 0x150, provisional name
     EMatrix m_view;                 // 0x190
     char pad1d0[0x210 - 0x1d0];
     EMeshEntity *m_attachEntity;   // 0x210

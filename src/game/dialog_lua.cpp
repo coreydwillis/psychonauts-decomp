@@ -936,6 +936,7 @@ LUA_FUNCTION(Remove2DLine)
 }
 
 // x1, y1, x2, y2, red, green, blue, optional width and alpha. The line is drawn for one frame.
+// OB-034: returns 1 but does not push a result.
 LUA_FUNCTION(Draw2DLine)
 {
     int nArgs = lua_gettop(L);
