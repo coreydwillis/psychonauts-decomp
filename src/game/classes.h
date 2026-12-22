@@ -1488,7 +1488,7 @@ template <class T> inline T *CreateEntity(class EDomain *domain, const char *nam
     T *result;
     EEntity *e = T::s_class.m_create(domain, name);
     e->m_class = &T::s_class;
-    ((EMeshEntity *)e)->Init(domain);
+    e->Init(domain);
     result = (T *)e;
     return result;
 }
