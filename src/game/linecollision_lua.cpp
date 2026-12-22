@@ -26,7 +26,17 @@ LUA_FUNCTION(StartLineCollision)
     return 0;
 }
 
-LUA_FUNCTION_TODO(AddLineCollision)
+LUA_FUNCTION(AddLineCollision)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    Vector3 pt(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 norm(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    g_linePoints.Add(pt);
+    g_lineNormals.Add(norm);
+    return 0;
+}
 
 LUA_FUNCTION(EndLineCollision)
 {

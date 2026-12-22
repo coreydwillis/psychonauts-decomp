@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **5,119 / 10,930 matching functions (46.83%)** and **555,338 / 2,935,679 mapped bytes (18.92%)**.
-Latest matched batches: the sound manager (`src/game/sound_manager.cpp`), and the renderer buffers and id pools (`gpu_buffers.cpp`, `idpool.cpp`, `pool_users.cpp`).
+Current function map (`engine/functions.csv`): **5,123 / 10,930 matching functions (46.87%)** and **556,143 / 2,935,679 mapped bytes (18.94%)**.
+Latest matched batches: the scratch-memory stack allocator (`src/game/mem_stack.cpp`) and `AddLineCollision` (`src/game/linecollision_lua.cpp`), plus `EVelocity` reconciliation in `src/game/classes.h`.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
