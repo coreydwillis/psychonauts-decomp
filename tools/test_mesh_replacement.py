@@ -44,7 +44,7 @@ EXTERNALS = {
     '??0ETriggerA8@@QAE@XZ': 'mesh_ctor',
     '??0EMeshAnimState@@QAE@XZ': 'state_ctor',
     '?SetHeadBone@EMeshEntity@@QAEXPBD@Z': 'head',
-    '?OnDomainChange@ETriggerA8@@QAEXPAVEDomain@@0@Z': 'context'}
+    '?OnDomainChange@ETriggerA8@@QAEXPAUEDomain@@0@Z': 'context'}
 
 
 def fixture(s):
