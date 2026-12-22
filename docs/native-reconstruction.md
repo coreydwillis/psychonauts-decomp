@@ -1,7 +1,7 @@
 # Native reconstruction status
 
 Current function map (`engine/functions.csv`): **5,450 / 10,930 matching functions (49.86%)** and **609,103 / 2,935,679 mapped bytes (20.75%)**.
-Latest matched batches: the scratch-memory stack allocator (`src/game/mem_stack.cpp`) and `AddLineCollision` (`src/game/linecollision_lua.cpp`), plus `EVelocity` reconciliation in `src/game/classes.h`.
+Latest matched batches: the texture list, text lookup, random numbers, spline search and entity world matrix, after the entity core, the scratch-memory stack allocator (`src/game/mem_stack.cpp`) and `AddLineCollision` (`src/game/linecollision_lua.cpp`).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
