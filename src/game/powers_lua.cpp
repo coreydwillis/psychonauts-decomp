@@ -423,6 +423,7 @@ LUA_FUNCTION(InvisibilityHopThroughLasso)
     return 0;
 }
 
+// OB-040: does not check that the entity has a mesh.
 LUA_FUNCTION(SetEntityInvisibility)
 {
     if (lua_gettop(L) < 2 || lua_gettop(L) > 3)

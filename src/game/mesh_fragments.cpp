@@ -336,6 +336,7 @@ bool EMeshFragment::Load(EStream *in, int version, int c, int d) // 0x00447a90
 }
 
 // Does nothing if another texture than the given old one is used.
+// OB-039: without a texture, the channel gets the wrong size.
 void EMeshFragment::SetBaseTexture(void *texture, void *old, bool keepFlags) // 0x00447b00
 {
     if (old && (m_texture ? m_texture : m_geometry->m_texture) != old)

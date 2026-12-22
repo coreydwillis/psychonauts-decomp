@@ -48,6 +48,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-036](#ob-036-text-with-a-hard-space-is-measured-wrong) | Text with a hard space is measured wrong | The measured width differs from the drawn width. Not checked in the game | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-037](#ob-037-a-line-without-a-comma-in-the-icon-list-crashes) | A line without a comma in the icon list crashes | Reads from address 0. Only with a changed `IconPrefsPC.ini`. Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-038](#ob-038-wrapped-lines-with-icons-can-be-too-wide) | Wrapped lines with icons can be too wide | A line can be wider than the limit by the space next to its icons. Not checked in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-039](#ob-039-restoring-a-texture-channel-uses-the-wrong-size) | Restoring a texture channel uses the wrong size | The channel becomes 128 by 128 points, whatever the size of its texture. Not checked in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-040](#ob-040-setentityinvisibility-accepts-an-entity-without-a-mesh) | `SetEntityInvisibility` accepts an entity without a mesh | Reads and writes memory that does not belong to the entity. Not tried | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -697,6 +699,30 @@ The last check was probably meant for `0x80`.
 **Fix in source:** add the value that includes the space.
 
 **Fix for a mod or launcher:** none known.
+
+## OB-039: Restoring a Texture Channel Uses the Wrong Size
+
+**Where:** `EMeshFragment::SetBaseTexture` at `0x00447b00`, in [`src/game/mesh_fragments.cpp`](../src/game/mesh_fragments.cpp).
+
+**What the code does:** without a texture, the function goes back to the texture of the geometry and finds its channel. To set the size of the channel it passes the missing texture to `EResourceManager::GetTexture` (`0x00447c55` to `0x00447c65`), not the texture it found. That returns 0, and `GameApp::SetChannelSize` (`0x0050e750`) then uses 128 by 128.
+
+**Effect:** after the script function `RestoreBaseTexture`, a channel with a texture of another size has the wrong size. This has not been checked in the game.
+
+**Fix in source:** pass the texture of the geometry when none is given.
+
+**Fix for a mod or launcher:** use `SetBaseTexture` with the original texture instead of `RestoreBaseTexture`. Not tested.
+
+## OB-040: `SetEntityInvisibility` Accepts an Entity Without a Mesh
+
+**Where:** the script function `SetEntityInvisibility` at `0x0058cbb0`, in [`src/game/powers_lua.cpp`](../src/game/powers_lua.cpp).
+
+**What the code does:** it gets any entity from the script object (`0x0058cc50`) and calls `EMeshEntity::SetInvisibility` (`0x0058cc83`) without a check of its class. That function uses the pointer at `0x108`, which only entities with a mesh have.
+
+**Effect:** with an entity such as the knapsack, it reads and writes memory that does not belong to the entity, and may crash. No script is known to do this, and it has not been tried.
+
+**Fix in source:** check that the entity has a mesh.
+
+**Fix for a mod or launcher:** call it only for entities with a mesh.
 
 ## Adding a Bug
 
