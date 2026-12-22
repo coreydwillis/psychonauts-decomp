@@ -17,6 +17,7 @@ extern "C" {
 #include "../lua/lua.h"
 #include "../lua/lstate.h"
 }
+#include "portable.h"
 #ifdef _MSC_VER
 // Placement new without <new>: that header makes VC++ 2008 emit an unused
 // "bad allocation" string into every object. Same guard as the CRT header.
@@ -2942,16 +2943,16 @@ public:
     Vector2 GetTexCoordVel() { return *(Vector2 *)m_texCoordVel; }
     Vector2 GetTexCoordScale() { return *(Vector2 *)m_texCoordScale; }
     // Shaders, see shader_files.cpp. The names are provisional.
-    char *ReadShaderFile(const char *name, unsigned int *size, __int64 *time, bool isPixelShader);  // 0x00519d70
+    char *ReadShaderFile(const char *name, unsigned int *size, long long *time, bool isPixelShader);  // 0x00519d70
     unsigned int LoadVertexShader(const char *name, const int *vertexFormats);  // 0x00519f20
     unsigned int LoadPixelShader(const char *name);                             // 0x0051a0c0
     bool LoadVertexShaders();                   // 0x0051a260
     bool LoadPixelShaders();                    // 0x0051a390
     void LoadMeshShaders();                     // 0x0051b660
-    char *ReadGeometryModule(int geometry, unsigned int *size, __int64 *time);  // 0x0051cbd0
-    char *ReadDiffuseModule(int diffuse, unsigned int *size, __int64 *time);    // 0x0051cc60
-    char *ReadFogModule(int fog, unsigned int *size, __int64 *time);            // 0x0051cd80
-    char *ReadTextureModule(int texture, unsigned int *size, __int64 *time);    // 0x0051cdd0
+    char *ReadGeometryModule(int geometry, unsigned int *size, long long *time);  // 0x0051cbd0
+    char *ReadDiffuseModule(int diffuse, unsigned int *size, long long *time);    // 0x0051cc60
+    char *ReadFogModule(int fog, unsigned int *size, long long *time);            // 0x0051cd80
+    char *ReadTextureModule(int texture, unsigned int *size, long long *time);    // 0x0051cdd0
     void *GetScreenCopy();                      // 0x0050d000
     void *GetScreenCopyDepth();                 // 0x0050d020
     void *Get80f8();                            // 0x0050d040
