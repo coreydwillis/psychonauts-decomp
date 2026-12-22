@@ -46,13 +46,13 @@ void EPhysics::SetMatrix(const EMatrix &m, int flags)
 
 bool EPhysics::MoveTo(const Vector3 &pos, unsigned short mode, bool flags) // 0x0046ca80
 {
-    Vector3 delta;
-    delta.z = 0.0f;     // the original clears z first
-    delta.y = 0.0f;
-    delta.x = 0.0f;
-    if (!ComputeMove(&delta, pos, mode, flags, 0))
+    Vector3 place;
+    place.z = 0.0f;     // the original clears z first
+    place.y = 0.0f;
+    place.x = 0.0f;
+    if (!FindFreePlace(&place, pos, mode, flags, 0))
         return false;
-    ApplyMove(delta, true);
+    ApplyMove(place, true);
     return true;
 }
 

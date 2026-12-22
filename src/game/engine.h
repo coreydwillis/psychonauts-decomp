@@ -1221,7 +1221,8 @@ public:
     void ResetSplineDelta();
     void SetPosition(const Vector3 &pos, bool teleport);
     bool MoveTo(const Vector3 &pos, unsigned short mode, bool flags);
-    bool ComputeMove(Vector3 *delta, const Vector3 &pos, unsigned short mode, bool flags, int unknown); // 0x0046c760, provisional name
+    // The result is a place in the world: pos, or one near it when something is in the way.
+    bool FindFreePlace(Vector3 *place, const Vector3 &pos, unsigned short mode, bool flags, int unknown);  // 0x0046c760, provisional name
     void ApplyMove(const Vector3 &pos, bool teleport);      // 0x0046f1b0, provisional name
     void ApplyRotation(const EMatrix &rot, bool teleport);  // 0x0046f400, provisional name
     void MoveToPosition(const Vector3 &pos, bool teleport);
