@@ -48,6 +48,12 @@ struct PsyCoopEngineHooks {
     }
 };
 
+class EScriptManager;
+
+// Override the EScriptManager source used by the hooks bridge (e.g. in tests).
+// Passing null restores the default g_game->m_scripts lookup.
+void PsyCoopBindScriptManager(EScriptManager *scripts);
+
 // Populate a PsyCoopEngineHooks table bound to the live reconstructed engine
 // (g_game->m_scripts.m_L) and embedded Lua 4.0 runtime (src/lua/*.c).
 void PsyCoopPopulateDecompHooks(PsyCoopEngineHooks *out,

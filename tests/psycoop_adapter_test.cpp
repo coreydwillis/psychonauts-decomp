@@ -51,11 +51,11 @@ int main()
     };
     psycoop::DecompEngineAdapter adapter(hooks);
     require(adapter.initialize() && !adapter.is_lua_ready(), "unbound state");
-    alignas(GameApp) static unsigned char storage[sizeof(GameApp)] = {};
-    g_game = reinterpret_cast<GameApp *>(storage);
+    EScriptManager scripts{};
     lua_State *vm = lua_open(0);
     require(vm != nullptr, "VM creation");
-    g_game->m_scripts.m_L = vm;
+    scripts.m_L = vm;
+    PsyCoopBindScriptManager(&scripts);
     lua_baselibopen(vm);
     lua_mathlibopen(vm);
     lua_strlibopen(vm);
@@ -85,6 +85,6 @@ int main()
     require(lua_gettop(vm) == initial_top && lua_tonumber(vm, -1) == 42, "stack sentinel");
     adapter.shutdown();
     require(!adapter.is_lua_ready(), "shutdown");
-    g_game = nullptr;
+    PsyCoopBindScriptManager(nullptr);
     lua_close(vm);
 }
