@@ -5,8 +5,14 @@
 
 #include "engine.h"
 
-// Returns its own argument by reference; code that uses it copies the value first.
+// Clears the sign bit. The original returns its own argument by reference, which only works
+// where the call is inlined: three functions do not match without it. Other compilers get a
+// version that returns the value.
+#if defined(_MSC_VER) && _MSC_VER == 1500
 inline float &AbsInPlace(float x) { *(unsigned int *)&x &= 0x7fffffff; return x; }
+#else
+inline float AbsInPlace(float x) { return x < 0.0f ? -x : x + 0.0f; }
+#endif
 struct ERect {
     float x0, y0, x1, y1;
     void Clear() { memset(this, 0, sizeof(*this)); }
