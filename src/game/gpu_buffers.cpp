@@ -350,6 +350,7 @@ void EVertexRange::Unlock() // 0x006839a0
     buffer->Unlock();
 }
 
+// OB-005: a failed lock still counts, and returns an uninitialized pointer. See docs/original-bugs.md.
 void *EIndexBuffer::Lock(unsigned int count, unsigned int first, unsigned int flags) // 0x006839f0
 {
     ERendererLock deviceLock;

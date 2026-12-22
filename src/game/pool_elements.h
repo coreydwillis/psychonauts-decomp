@@ -85,25 +85,6 @@ struct EPoolElement0xc_0 {
     void *m_data;                   // 0x08
 };
 
-struct EPoolElement0x34 {
-    EPoolElement0x34();             // 0x00628d00
-    void Init(int key, int index);  // 0x00628d60
-    void SetItems(int key, int value);  // 0x00629270
-    int GetKey() { return m_20; }
-    const char *GetName() { return m_2c; }
-    unsigned int m_dataId;          // 0x00
-    char pad4[0xc - 4];
-    Vector2 m_c;                    // 0x0c
-    struct Item { char m_bytes[0x12c]; };
-    TArray<Item> m_items;           // 0x14
-    int m_20;                       // 0x20, key
-    int m_24;                       // 0x24
-    int m_28;                       // 0x28
-    const char *m_2c;               // 0x2c, name
-    int m_30;                       // 0x30
-    POOL_ELEMENT_DELETE
-};
-
 struct EPoolElement0x10_68f530 {
     EPoolElement0x10_68f530();
     ~EPoolElement0x10_68f530();
@@ -121,20 +102,20 @@ struct EPoolElement0x28_68f600 {
     EPoolElement0x28_68f600();
     ~EPoolElement0x28_68f600();
     POOL_ELEMENT_DELETE
-    int GetKey() { return m_18; }
 
     unsigned int m_dataId;          // 0x00
     int m_4;                        // 0x04
-    int m_8;                        // 0x08
+    int m_8;                        // 0x08, times it is playing
     int m_c;                        // 0x0c
-    int m_10;                       // 0x10
+    int m_10;                       // 0x10, cue length
     bool m_14;                      // 0x14
-    int m_18;                       // 0x18
+    int m_18;                       // 0x18, category
     int m_1c;                       // 0x1c
     void *m_buffer20;               // 0x20, owned
     void *m_buffer24;               // 0x24, owned
 };
 
+// What sounds are played on, such as an entity.
 struct EPoolElement0x24_68fcd0 {
     EPoolElement0x24_68fcd0();      // 0x0068fcd0
     ~EPoolElement0x24_68fcd0();     // 0x0068fd30
@@ -150,12 +131,12 @@ struct EPoolElement0x1c {
     ~EPoolElement0x1c();            // 0x0068f6d0
     POOL_ELEMENT_DELETE
     EPoolElement0x28_68f600 *GetSound() { return m_sound; }
-    EPoolElement0x24_68fcd0 *GetGroup() { return m_group; }
+    EPoolElement0x24_68fcd0 *GetInstance() { return m_instance; }
 
     unsigned int m_dataId;          // 0x00
     char pad4[0x10 - 4];
     EPoolElement0x28_68f600 *m_sound;   // 0x10
-    EPoolElement0x24_68fcd0 *m_group;   // 0x14
+    EPoolElement0x24_68fcd0 *m_instance;    // 0x14
     char pad18[4];
 };
 

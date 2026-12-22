@@ -154,12 +154,12 @@ ECameraPath::~ECameraPath() // 0x004d37a0
     m_points = 0;
 }
 
-EPoolElement0x34::EPoolElement0x34() : m_items(15, false) // 0x00628d00
+EMenuList::EMenuList() : m_items(15, false) // 0x00628d00
 {
-    m_20 = 0;
+    m_index = 0;
     m_24 = 0;
     m_28 = 0;
-    m_2c = 0;
+    m_name = 0;
     m_c.Set(0.0f, 0.0f);
 }
 
@@ -421,8 +421,8 @@ template EPoolElement0x2c *EDataArray<EPoolElement0x2c>::ElementTryToGet(unsigne
 template bool EDataArray<EPoolElement0x2c>::SetCapacity(int capacity, bool force); // 0x00681c70
 template void EDataArray<EPoolElement0x2c>::ResetCapacity(bool force); // 0x006811d0
 
-// EPoolElement0x34
-template unsigned int EDataArray<EPoolElement0x34>::ElementNew(); // 0x0062aad0
+// EMenuList
+template unsigned int EDataArray<EMenuList>::ElementNew(); // 0x0062aad0
 
 // EPoolElement0x18_67d140
 template void EDataArray<EPoolElement0x18_67d140>::Dispose(); // 0x00681a00

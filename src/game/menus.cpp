@@ -31,7 +31,7 @@ EMenuPage *EMenuManager::GetPage(const char *name) // 0x00654030
 
 void EMenuPage::SetCheck(const char *name, bool check) // 0x00627e30
 {
-    int count = m_list->m_count;
+    int count = m_list->m_items.m_count;
     for (int i = 0; i < count; i++) {
         EMenuItem *item = m_list->GetItem(i);
         if (!item)
@@ -49,7 +49,7 @@ bool EMenuPage::Select(const char *name) // 0x00627ec0
 {
     for (int i = 0; i < 5; i++) {
         EMenuList *list = m_lists->GetList(g_menuListNames[i]);
-        int count = list->m_count;
+        int count = list->m_items.m_count;
         for (int j = 0; j < count; j++) {
             EMenuItem *item = list->GetItem(j);
             if (!item)
