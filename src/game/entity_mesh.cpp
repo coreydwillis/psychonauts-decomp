@@ -149,6 +149,7 @@ void EMeshEntity::Vf50(const Vector3 &delta, int unknown) // 0x00445620
         GetMesh()->UpdateCollision();
 }
 
+// Only the rotation is applied, as in the original; EEntity's also leaves out the position.
 Vector3 EMeshEntity::GetLookOffsetPos() // 0x004455e0, not matched yet
 {
     const EMatrix &matrix = m_mesh->GetWorldMatrix();
@@ -169,18 +170,19 @@ void EMeshEntity::LookAt(EEntity *target, bool on, bool smooth) // 0x00442300
     }
 }
 
-void EMeshLight::SetOn(bool on) // 0x00485a40
+// Takes the light out of its scene, or puts it back.
+void EMeshLight::SetOff(bool off) // 0x00485a40
 {
-    if (on == (m_on != 0)) {
+    if (off == (m_off != 0)) {
         return;
     } else {
-        m_on = on;
+        m_off = off;
         if (!m_scene)
             return;
-        if (m_on)
-            m_scene->Add(this, -1);
+        if (m_off)
+            m_scene->Remove(this, -1);
         else
-            m_scene->Remove(this);
+            m_scene->Add(this);
     }
 }
 
@@ -188,10 +190,10 @@ void EMeshLight::SetScene(EScene *scene) // 0x004859f0
 {
     if (m_scene == scene)
         return;
-    bool on = m_on != 0;
-    SetOn(true);
+    bool off = m_off != 0;
+    SetOff(true);
     m_scene = scene;
-    SetOn(on);
+    SetOff(off);
 }
 
 EDomain *ETriggerA8::GetDomain() // 0x00437bd0
@@ -207,9 +209,9 @@ void ETriggerA8::SetSleeping(bool sleeping) // 0x00437060
 {
     SetVisible(!sleeping);
     if (m_model->m_numLights) {
-        EScene *scene = GetDomain()->m_scene;
+        EScene *scene = GetDomain()->m_scene;   // the original does not use it either
         for (unsigned int i = 0; i < m_model->m_numLights; i++)
-            m_lights[i].SetOn(sleeping);
+            m_lights[i].SetOff(sleeping);
     }
 }
 

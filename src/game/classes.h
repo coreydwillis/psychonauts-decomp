@@ -701,13 +701,13 @@ struct EMeshEffect {
     unsigned int m_flags;               // 0x0c
 };
 
-// Belongs to a mesh and is on while the mesh is awake, 0x90 bytes; it is probably a light.
+// Belongs to a mesh and is off while the mesh sleeps, 0x90 bytes; it is probably a light.
 struct EMeshLight {
-    void SetOn(bool on);                // 0x00485a40, provisional name
+    void SetOff(bool off);              // 0x00485a40, provisional name
     void SetScene(struct EScene *scene); // 0x004859f0, provisional name
 
     char pad0[0xe - 0x0];
-    unsigned short m_on;                // 0x0e
+    unsigned short m_off;               // 0x0e
     char pad10[0x24 - 0x10];
     struct EScene *m_scene;             // 0x24
     char pad28[0x90 - 0x28];
@@ -716,8 +716,8 @@ struct EMeshLight {
 // The first member of a domain. What it is called in the game is not known.
 struct EScene {
     void UpdateEntity(EEntity *entity); // 0x0040c410, provisional name
-    void Add(EMeshLight *light, int unknown);   // 0x0040c180, provisional name
-    void Remove(EMeshLight *light);     // 0x0040c0c0, provisional name
+    void Remove(EMeshLight *light, int unknown);    // 0x0040c180, provisional name
+    void Add(EMeshLight *light);        // 0x0040c0c0, provisional name
 };
 
 class ETriggerA8 {

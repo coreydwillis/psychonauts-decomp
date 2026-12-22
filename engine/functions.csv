@@ -1627,7 +1627,7 @@ address,size,origin,name,status,object
 0x004858a0,217,pointer,,,
 0x00485980,112,gap,,,
 0x004859f0,76,pointer,EMeshLight::SetScene,matching,game/entity_mesh.cpp
-0x00485a40,106,pointer,EMeshLight::SetOn,matching,game/entity_mesh.cpp
+0x00485a40,106,pointer,EMeshLight::SetOff,matching,game/entity_mesh.cpp
 0x00485ab0,364,pointer,,,
 0x00485c20,46,pointer,EOwner_485c20::EOwner_485c20,matching,game/array_owners.cpp
 0x00485c50,27,pointer,,,
