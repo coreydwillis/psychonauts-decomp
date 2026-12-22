@@ -21,4 +21,18 @@ struct EMatrix3 {
     float m[9];
 };
 
+inline EMatrix3 EMatrix3::operator*(float s) const // 0x00433c40
+{
+    return EMatrix3(m[0] * s, m[1] * s, m[2] * s,
+                    m[3] * s, m[4] * s, m[5] * s,
+                    m[6] * s, m[7] * s, m[8] * s);
+}
+
+inline EMatrix3 EMatrix3::operator+(const EMatrix3 &b) const // 0x00433d10
+{
+    return EMatrix3(m[0] + b.m[0], m[1] + b.m[1], m[2] + b.m[2],
+                    m[3] + b.m[3], m[4] + b.m[4], m[5] + b.m[5],
+                    m[6] + b.m[6], m[7] + b.m[7], m[8] + b.m[8]);
+}
+
 #endif

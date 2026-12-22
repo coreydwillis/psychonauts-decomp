@@ -119,7 +119,7 @@ void ERenderer::ReleaseIndexBuffer(unsigned int id) // 0x00682ee0
 }
 
 // Sharing a buffer between owners is switched off: the flag is cleared first.
-unsigned int ERenderer::CreateVertices(int format, unsigned int count, unsigned int flags, int unused) // 0x00682f90
+unsigned int ERenderer::CreateVertices(int format, unsigned int count, unsigned int flags, const char *name) // 0x00682f90
 {
     ERendererLock renderLock;
     int k;

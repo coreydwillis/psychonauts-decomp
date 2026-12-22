@@ -11,8 +11,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen" alt="Lua scripts: 100%">
-  <img src="https://img.shields.io/badge/Engine-49.86%25%20(5450%2F10930)-orange" alt="Engine functions: 49.86% (5450/10930)">
-  <img src="https://img.shields.io/badge/Engine%20code-20.75%25-red" alt="Engine code: 20.75%">
+  <img src="https://img.shields.io/badge/Engine-51.33%25%20(5610%2F10930)-orange" alt="Engine functions: 51.33% (5610/10930)">
+  <img src="https://img.shields.io/badge/Engine%20code-21.78%25-red" alt="Engine code: 21.78%">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <a href="https://github.com/coreydwillis/psychonauts-decomp/actions/workflows/public-tooling.yml"><img src="https://github.com/coreydwillis/psychonauts-decomp/actions/workflows/public-tooling.yml/badge.svg" alt="Public tooling CI"></a>
 </p>
@@ -44,7 +44,7 @@ The game is split into two very different parts:
 | Part | Matching | Notes |
 | :--- | :--- | :--- |
 | **Lua scripts** | 106,607 / 106,607 functions (100%) | 9,955 bytecode chunks from `.lub`, `.lpf`, `.ppf`, and `.pkg` files |
-| **Engine** | 5,450 / 10,930 functions (49.86%), 20.75% of code | Lua 4.0 runtime in `src/lua/` complete; script functions and native subsystems in `src/game/` in progress |
+| **Engine** | 5,610 / 10,930 functions (51.33%), 21.78% of code | Lua 4.0 runtime in `src/lua/` complete; script functions and native subsystems in `src/game/` in progress |
 
 ![Progress map](engine/progress.svg)
 
@@ -268,6 +268,7 @@ Additional compiler behaviors affecting C++ matching:
 - **[Fork Development Handoff](docs/fork-development.md):** how upstream was merged, and earlier verified checkpoints.
 - **[Native Reconstruction](docs/native-reconstruction.md):** strict build, read-only comparison, differential test methodology, and limitations.
 - **[Original Game Bugs](docs/original-bugs.md):** bugs in the original code, with addresses and suggested fixes for launchers and mods.
+- **[Steps of a Frame](docs/frame-steps.md):** original names of the drawing and update functions, from the names of their time measurements.
 - **[Engine Backlog](docs/engine-backlog.md):** baseline audit and prioritized matching targets.
 - **[Platform Roadmap](docs/platform-roadmap.md):** Steam/GOG builds on every platform, recomp and the native Apple Silicon plan.
 - **[Original-Format Reference Tools](docs/reference-formats.md):** mesh, rig, animation, and collision format research and synthetic tests.

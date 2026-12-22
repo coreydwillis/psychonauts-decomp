@@ -5,6 +5,7 @@
 #define CLASSES_H
 
 #include "engine.h"
+#include "draw_state.h"
 #include "geometry.h"
 
 // shader settings for the player's invisibility effect; names provisional
@@ -364,10 +365,6 @@ struct EScriptHolder {
 
 
 // a Vector3 whose default constructor clears it (back to front)
-struct EZeroVector3 : public Vector3 {
-    EZeroVector3() { z = 0; y = 0; x = 0; }
-};
-
 // Ease-in/ease-out timing curve: accel and decel are the fractions of the
 // blend spent speeding up and slowing down.
 struct EEaseCurve {
@@ -387,6 +384,7 @@ struct ECamera {
     Vector3 WorldToScreen(const Vector3 &pos, int flags);
     EMatrix &GetViewMatrix() { return m_view; }
     int GetType() { return m_type; }
+    EEntity *GetPrimaryTarget() { return m_primaryTarget; }
     void SetType(unsigned int type);    // 0x004cada0, provisional name
     Vector3 GetPosition() { return m_position; }
     EQuat GetOrientation() { return m_orientation; }
@@ -508,7 +506,11 @@ struct ECamera {
     bool m_moved : 1;               // 0x530
     bool m_530_1 : 4;
     bool m_ir : 1;
-    char pad531[0x534 - 0x531];
+    bool m_530_6 : 2;
+    unsigned char m_531_0 : 1;      // 0x531
+    unsigned char m_531_1 : 1;
+    unsigned char m_flyCam : 1;     // provisional name
+    char pad532[0x534 - 0x532];
     void *m_path;                   // 0x534
     float m_time;                   // 0x538, provisional: a running clock in seconds
     float GetTime() { return m_time; }
@@ -595,16 +597,6 @@ public:
     char pad7c[0x170 - 0x7c];
 };
 
-struct ETextureInfo {
-    char pad0[0x10];
-    int m_width;                    // 0x10
-    int m_height;                   // 0x14
-};
-
-struct ETextureTable {
-    ETextureInfo *Get(void *texture);   // 0x0067d730, provisional name
-};
-
 bool IsRenderTargetTexture(void *texture);  // 0x00686ec0, provisional name
 
 // One bit for each index. The class name comes from the game's type information.
@@ -623,12 +615,17 @@ public:
 };
 
 struct EShaderConstant {
+    EShaderConstant() {}
+    EShaderConstant(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
     bool operator!=(const EShaderConstant &c) const;
     float x, y, z, w;
 };
 
 struct ERenderer {
+    enum { NUM_TEXTURES = 4 };
+
     void ReleaseTexture(unsigned int id, bool destroy); // 0x00685200, provisional name
+    int GetTextureFlags(void *texture);                 // 0x00685970, provisional name
     int GetTextureFormat(void *texture);                // 0x00685930, provisional name
     bool SaveTexture(void *texture, unsigned int palette, const char *path);    // 0x00687990, provisional name
     int GetTextureSize(void *texture, int level);       // 0x00685a20, provisional name
@@ -644,7 +641,7 @@ struct ERenderer {
     void UnlockIndices(unsigned int id);
     unsigned int GetIndexCount(unsigned int id);
     void ReleaseIndexBuffer(unsigned int id);
-    unsigned int CreateVertices(int format, unsigned int count, unsigned int flags, int unused);
+    unsigned int CreateVertices(int format, unsigned int count, unsigned int flags, const char *name);
     void *LockVertices(unsigned int id, unsigned int count, unsigned int first, unsigned int flags);
     void UnlockVertices(unsigned int id);
     unsigned int GetVertexCount(unsigned int id);
@@ -666,7 +663,61 @@ struct ERenderer {
     void SetPixelShader(unsigned int id);
     void SetVertexConstants(int first, const EShaderConstant *data, int count);
 
-    struct ETextureTable *m_textures;   // 0x00
+    // the settings of the card, render_state.cpp
+    void SetDrawState(EDrawState &state);
+    void ApplyBlendMode(EDrawState &state, bool isSet);
+    void ApplyStencilMode(EDrawState &state, bool isSet);
+    void SetShadeMode(int mode);
+    void SetFillMode(int mode);
+    void SetCullMode(int mode);
+    void SetDepthTest(bool enabled);
+    void SetDepthWrite(bool enabled);
+    void SetDepthCompare(int compare);
+    void SetDepthBias(unsigned char bias);
+    void SetAlphaTest(bool enabled);
+    void SetAlphaCompare(int compare);
+    void SetAlphaReference(unsigned char value);
+    void SetPointSprites(bool enabled);
+    void SetPointSize(float size, float minSize, float scaleA, float scaleB, float scaleC);
+    void SetSpecular(bool enabled);
+    void SetFog(bool enabled);
+    void SetFogColor(int color);
+    void Set4c(float value);
+    void SetHalfSize(bool halfSize);
+    void SetColorWrite(int mode);
+    void SetBlend(bool enabled);
+    void SetBlendOp(int op);
+    void SetSourceBlend(int blend);
+    void SetDestBlend(int blend);
+    void SetStencil(bool enabled);
+    void SetStencilCompare(int compare);
+    void SetStencilPass(int op);
+    void SetStencilFail(int op);
+    void SetStencilDepthFail(int op);
+    void SetStencilReference(unsigned char value);
+    void SetStencilMask(unsigned char mask);
+    void SetStencilWriteMask(unsigned char mask);
+    void SetTextureStates(ETextureState *states, unsigned int count);
+    void SetTexture(unsigned int stage, void *texture);
+    void SetTextureWrap(unsigned int stage, int wrap);
+    void SetTextureFilter(unsigned int stage, int filter);
+    void SetTextureMipFilter(unsigned int stage, int filter);
+    void SetTextureColorOp(unsigned int stage, int op);
+    void SetTextureColorArg1(unsigned int stage, int arg);
+    void SetTextureColorArg2(unsigned int stage, int arg);
+    void SetTextureAlphaOp(unsigned int stage, int op);
+    void SetTextureAlphaArg1(unsigned int stage, int arg);
+    void SetTextureAlphaArg2(unsigned int stage, int arg);
+    void SetTextureBorderColor(unsigned int stage, int color);
+    void SetTextureMaxAnisotropy(unsigned int stage, int value);
+    void SetTextureMipBias(unsigned int stage, float bias);
+    void SetTexture38(unsigned int stage, bool value);
+    void SetTexture39(unsigned int stage, bool value);
+    void SetTexture3c(unsigned int stage, int value);
+    void SetTextureProjected(unsigned int stage, bool projected);
+    void *CopyScreen();             // 0x0067c720
+
+    EDataArray<struct ETexture> *m_textures;    // 0x00
     char pad4[4];
     EDataArray<struct EPoolElement0x18> *m_ranges;         // 0x08
     EDataArray<struct EPoolElement0x14> *m_indexBuffers;   // 0x0c
@@ -693,9 +744,21 @@ struct ERenderer {
 
     unsigned int m_viewportHeight;  // 0x2c8
 
-    char pad2cc[0x324 - 0x2cc];
+    char pad2cc[0x31e - 0x2cc];
+    bool m_borderSupported;         // 0x31e
+    char pad31f[0x322 - 0x31f];
+    bool m_anisotropicMinSupported; // 0x322
+    bool m_anisotropicMagSupported; // 0x323
     bool m_fogSupported;            // 0x324
-    char pad325[0x5a4 - 0x325];
+    bool m_filterCopies;            // 0x325, copies of the screen may be made with a filter
+    char pad326[0x330 - 0x326];
+    EDrawState m_drawState;         // 0x330, the last settings given to the card
+    ETextureState m_textureStates[NUM_TEXTURES];    // 0x3b0
+    void *m_target;                 // 0x4c0, the texture that is drawn on
+    char pad4c4[0x598 - 0x4c4];
+    bool m_targetConstantsSet;      // 0x598
+    int m_59c;                      // 0x59c, bit 2: the target has half its height only
+    char pad5a0[0x5a4 - 0x5a0];
     BitArray *m_vertexConstantsSet; // 0x5a4
     EShaderConstant m_vertexConstants[256]; // 0x5a8, the last values sent to the device
     char pad15a8[0x15b8 - 0x15a8];
@@ -727,11 +790,16 @@ struct EDecal {
 
 class EDecalManager {
 public:
+    EDecalManager();                // 0x00418ee0
     void RemoveDecal(void *id);
     void RemoveDecalNow(void *id);
     bool RemoveAll(class ETriggerA8 *mesh, void *texture);
 
     EDataArray<EDecal> *m_decals;   // 0x00
+    int m_4;                        // 0x04
+    int m_8;                        // 0x08
+    int m_c;                        // 0x0c
+    int m_10;                       // 0x10
 };
 
 // One node of a tree that belongs to a mesh, 0x80 bytes. What it is for is not known.
@@ -747,24 +815,30 @@ struct EMeshEffect {
     unsigned int m_flags;               // 0x0c
 };
 
-// Belongs to a mesh and is off while the mesh sleeps, 0x90 bytes; it is probably a light.
-struct EMeshLight {
+// A light of a mesh, off while the mesh sleeps. Only the virtual functions that the scene calls have names, and those are
+// provisional.
+class EMeshLight {
+public:
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual EAABB GetBox();             // 0x14
+    virtual void AddEntity(struct ELightQuery *query, bool unknown);    // 0x18
+    virtual void RemoveEntity(EEntity *entity);     // 0x1c
+    virtual void Update();              // 0x20
+    virtual void OnMove(const EAABB &box);  // 0x24
+
     void SetOff(bool off);              // 0x00485a40, provisional name
     void SetScene(struct EScene *scene); // 0x004859f0, provisional name
 
-    char pad0[0xe - 0x0];
+    char pad4[0xc - 0x4];
+    unsigned short m_sceneIndex;        // 0x0c, 0xffff at first (0x00485550, not rebuilt yet); provisional name
     unsigned short m_off;               // 0x0e
     char pad10[0x24 - 0x10];
     struct EScene *m_scene;             // 0x24
     char pad28[0x90 - 0x28];
-};
-
-// The first member of a domain. What it is called in the game is not known.
-struct EScene {
-    void UpdateEntity(EEntity *entity); // 0x0040c410, provisional name
-    void Remove(EMeshLight *light, int unknown);    // 0x0040c180, provisional name
-    void Add(EMeshLight *light);        // 0x0040c0c0, provisional name
-    void UpdateTriggers(EPhysics *physics, bool inside);    // 0x0040cd90, provisional name
 };
 
 inline EScene *EEntity::GetScene() { return m_domain->m_scene; }
@@ -773,6 +847,7 @@ class ETriggerA8 {
 public:
     float GetAnimSpeedScale() { return m_animSpeedScale; }
     ESkelAnimInstance *PlayAnim(const char *name, float blend, bool looping, EAnimPlayParams *params);   // 0x00437260, provisional name
+    struct ELineHit *FindHit(class ELineQuery *query, struct ELineHit *hit);    // 0x004391d0, provisional name
     void SetSleeping(bool sleeping);                    // 0x00437060, provisional name
     void RemoveBlendShape(void *shape);                 // 0x0043a0e0, provisional name
     void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name; from is not used
@@ -818,6 +893,7 @@ public:
     EDomain *GetDomain();               // 0x00437bd0, provisional name
     void SetVisible(bool visible);      // 0x00439fd0, provisional name
     const EMatrix &GetWorldMatrix();    // 0x00438390, provisional name
+    bool TestLine(class ELineQuery *query);     // 0x004395d0, provisional name
     void UpdateCollision();             // 0x00439f10, provisional name
     void SetRotation(const Vector3 &degrees);   // 0x00439cc0, provisional name
 
@@ -836,14 +912,21 @@ public:
     char pad74[0x94 - 0x74];
     bool m_94_0 : 1;                // 0x94
     bool m_meshAnimPlaying : 1;
-    bool m_94_2 : 4;
+    bool m_94_2 : 1;
+    bool m_followsEntity : 1;       // provisional name
+    bool m_94_4 : 2;
     bool m_worldBoxValid : 1;       // provisional name
     bool m_matrixValid : 1;         // provisional name
-    char pad95[0x98 - 0x95];
-    struct EMeshLight *m_lights;        // 0x98, one for each of the model's; provisional name
-    char pad9c[0xb0 - 0x9c];
+    bool m_95_0 : 1;                // 0x95
+    bool m_95_1 : 1;
+    bool m_worldMatrixIsIdentity : 1;   // provisional name
+    char pad96[0x98 - 0x96];
+    class EMeshLight *m_lights;        // 0x98, one for each of the model's; provisional name
+    Vector3 m_offset;                   // 0x9c, provisional name
+    char pada8[0xb0 - 0xa8];
     EMatrix m_animMatrix;               // 0xb0
-    char padf0[0x1b0 - 0xf0];
+    EMatrix m_worldMatrix;              // 0xf0, provisional name
+    char pad130[0x1b0 - 0x130];
     Vector3 m_scale;                // 0x1b0
     char pad1bc[0x1d0 - 0x1bc];
     EDomain *m_domain;                  // 0x1d0, used without an entity

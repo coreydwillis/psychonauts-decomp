@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **5,450 / 10,930 matching functions (49.86%)** and **609,103 / 2,935,679 mapped bytes (20.75%)**.
-Latest matched batches: the texture list, text lookup, random numbers, spline search and entity world matrix, after the entity core, the scratch-memory stack allocator (`src/game/mem_stack.cpp`) and `AddLineCollision` (`src/game/linecollision_lua.cpp`).
+Current function map (`engine/functions.csv`): **5,610 / 10,930 matching functions (51.33%)** and **639,489 / 2,935,679 mapped bytes (21.78%)**.
+Latest matched batches: the settings of the graphics card, flat images, the scene grid, line queries and matrix functions, after the texture list, text lookup, random numbers and spline search.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

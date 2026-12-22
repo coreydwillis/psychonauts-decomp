@@ -12,12 +12,6 @@ inline Vector3 EBox::ClosestPoint(const Vector3 &point) const // 0x0042e5c0
     return Vector3(fX, fY, fZ);
 }
 
-inline EBox EBox::Expanded(float by) const // 0x00413e20
-{
-    Vector3 v(by, by, by);
-    return EBox(min - v, max + v);
-}
-
 // Separating axis test of a segment against a box around the origin. The segment is
 // given by its middle and half its length as a vector.
 inline bool CenteredSegmentTouchesBox(const Vector3 &extent, const Vector3 &half, const Vector3 &mid) // 0x00401b30
@@ -336,18 +330,19 @@ bool CylindersTouch(const ECylinder &a, const ECylinder &b) // 0x006967b0
     return true;
 }
 
-inline EBox::EBox(const ESphere &sphere) // 0x00402040
-{
-    min.Zero();
-    max.Zero();
-    Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
-    min = sphere.center - extent;
-    max = sphere.center + extent;
-}
-
 bool BoxTouchesFrustum(const EBox &box, const EFrustum &frustum);
 
 bool SphereTouchesFrustum(const ESphere &sphere, const EFrustum &frustum) // 0x00402010
 {
     return BoxTouchesFrustum(EBox(sphere), frustum);
+}
+
+void EBox::SetPoints(const Vector3 *points, int count) // 0x00699cd0
+{
+    min = points[0];
+    max = points[0];
+    for (int i = 1; i < count; i++) {
+        min = min.Min(points[i]);
+        max = max.Max(points[i]);
+    }
 }

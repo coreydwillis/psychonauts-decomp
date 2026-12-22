@@ -35,6 +35,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-023](#ob-023-a-long-text-without-line-codes-writes-past-its-buffer) | A long text without line codes writes past its buffer | Overwrites members of `GameApp`. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-024](#ob-024-the-script-stack-trace-has-an-open-quote) | The script stack trace has an open quote | A quote is missing in a debug message | Copilot review, confirmed in the original text | No |
 | [OB-025](#ob-025-a-long-texture-name-has-no-end-mark) | A long texture name has no end mark | Reads past a buffer if the name has 260 letters or more. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-026](#ob-026-a-line-query-never-skips-groups-of-its-own-entity) | A line query never skips groups of its own entity | A filter of the collision queries has no effect | Reconstruction, confirmed in the original instructions | No |
+| [OB-027](#ob-027-more-than-2730-flat-images-overflow-a-vertex-buffer) | More than 2730 flat images overflow a vertex buffer | Writes past a vertex buffer if that many images are drawn at once. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-028](#ob-028-a-box-does-not-grow-on-both-sides-for-a-sphere) | A box does not grow on both sides for a sphere | The box is too small if a sphere sticks out of it on both sides | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -522,6 +525,42 @@ The last check was probably meant for `0x80`.
 **Fix in source:** set the last byte of `out` to zero after the copy, and limit the first copy.
 
 **Fix for a mod or launcher:** replace the function, or refuse such long names before the call. Neither has been tried.
+
+## OB-026: A Line Query Never Skips Groups of Its Own Entity
+
+**Where:** `ELineQuery::ShouldSkip` at `0x00411ea0`, in [`src/game/line_query.cpp`](../src/game/line_query.cpp).
+
+**What the code does:** an entity has the groups it belongs to in bits 24 to 27 of its physics flags. The groups that it skips seem to be in bits 28 to 31. The function moves those four bits to compare them: `and ecx, 0xf0000000` at `0x004121a9`, then `shl ecx, 4` at `0x004121af`. The shift goes left, so all four bits are lost and the result is always 0. The comparison at `0x004121b8` is never true.
+
+**Effect:** a query for an entity does not skip the entities of the groups in those four bits. What the game shows because of this is not known.
+
+**Fix in source:** shift to the right: `(flags & 0xf0000000) >> 4`.
+
+**Fix for a mod or launcher:** change the shift at `0x004121af` from `shl` to `shr`. This has not been tried. Entities that collide today could then pass through each other, so test it with care.
+
+## OB-027: More Than 2730 Flat Images Overflow a Vertex Buffer
+
+**Where:** `ESpriteManager::FillVertices` at `0x0047d010`, in [`src/game/sprites.cpp`](../src/game/sprites.cpp).
+
+**What the code does:** the constructor makes vertex buffers of `0x4000` vertices (the `push` at `0x0047c6da`). Each image takes six vertices, so 2730 images fit. The list of images starts with room for `0x80` and may grow (flag 1 at `0x0047c693`). The function writes the vertices of every image in the list and never compares their number with the size of the buffer.
+
+**Effect:** with more than 2730 images in one frame, the function writes past the buffer. It is not known that the game ever draws that many.
+
+**Fix in source:** stop at `MAX_VERTICES / VERTICES_PER_SPRITE` images, or draw the list in parts.
+
+**Fix for a mod or launcher:** a mod that draws many images can limit their number. This has not been tried.
+
+## OB-028: A Box Does Not Grow on Both Sides for a Sphere
+
+**Where:** `EBox::Include` for a sphere at `0x00413d00`, in [`src/game/geometry.h`](../src/game/geometry.h).
+
+**What the code does:** for each axis, it first checks if the sphere sticks out on the low side. If so, it moves that side and jumps over the check of the high side (the `jmp` at `0x00413d30`, for the x axis).
+
+**Effect:** if a sphere sticks out on both sides, the high side stays where it was and the box is too small. Collision queries for a list of spheres (`0x00412440`) and code at `0x00467520` use this function. What the game shows because of this is not known.
+
+**Fix in source:** replace each `else if` with `if`.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried.
 
 ## Adding a Bug
 
