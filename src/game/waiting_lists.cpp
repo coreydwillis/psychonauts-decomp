@@ -87,8 +87,7 @@ void EPhysics::SetCollideMode(int type) // 0x0046b7d0
     m_collideType = type;
     if (m_physFlags & 1) {
         if (type == 4) {
-            EAABB box;
-            AddToTriCaches((EMeshEntity *)GetEntity(), GetBox(&box, 0));
+            AddToTriCaches((EMeshEntity *)GetEntity(), &GetBox(0));
         } else if (old == 4)
             EmptyTriCaches((EMeshEntity *)GetEntity());
     }

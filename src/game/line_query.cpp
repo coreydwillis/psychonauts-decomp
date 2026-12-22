@@ -206,6 +206,11 @@ bool EDomain::TestLine(ELineQuery *query) // 0x0041fe50
     return m_scene->TestLine(query);
 }
 
+bool EDomain::TestSphere(const Vector3 &from, const Vector3 &to, ELineQuery *query, EEntity *entity, float radius) // 0x0041fe70
+{
+    return m_scene->TestSphere(from, to, query, entity, radius);
+}
+
 static int g_numEntitiesSkipped;            // 0x00782f6c, provisional names
 static int g_numEntitiesTested;             // 0x00782f70
 

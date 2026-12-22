@@ -161,3 +161,76 @@ float FindNearestToPoint(const Vector3 &point, ESplineCollision *spline, int *in
     *index = number;
     return Sqrt(bestDist);
 }
+
+// Finds the part of the line that t is in, and how far along it. The hint is where the last search ended.
+int ESplineCollision::FindSegment(float t, float *part, int *hint) // 0x00431ab0
+{
+    if (t < 0.0) {
+        *part = 0.0f;
+        return 0;
+    }
+    if (m_ec == 2) {
+        if (t >= m_bc.GetCount() - 1) {
+            *part = 1.0f;
+            return m_bc.GetCount() - 2;
+        } else {
+            *part = t - (unsigned int)t;
+            return (unsigned int)t;
+        }
+    }
+    if (!hint) {
+        for (unsigned int i = 1; i < m_e0.GetCount(); i++) {
+            if (t < m_e0[i]) {
+                float from = m_e0[i - 1];
+                float to = m_e0[i];
+                *part = (t - from) / (to - from);
+                return i - 1;
+            }
+        }
+        *part = 1.0f;
+        return m_bc.GetCount() - 2;
+    } else {
+        float start = m_e0[*hint];
+        if (t < start) {
+            for (int i = *hint; i > 0; i--) {
+                if (t >= m_e0[i - 1]) {
+                    float from = m_e0[i - 1];
+                    float to = m_e0[i];
+                    *part = (t - from) / (to - from);
+                    *hint = i - 1;
+                    return *hint;
+                }
+            }
+            *part = 0.0f;
+            return 0;
+        } else {
+            for (unsigned int i = *hint; i < m_e0.GetCount(); i++) {
+                if (t < m_e0[i]) {
+                    float from = m_e0[i - 1];
+                    float to = m_e0[i];
+                    *part = (t - from) / (to - from);
+                    return i - 1;
+                }
+            }
+            *part = 1.0f;
+            *hint = m_bc.GetCount() - 2;
+            return *hint;
+        }
+    }
+}
+
+Vector3 ESplineCollision::GetPoint(float t, int *hint) // 0x00431dc0
+{
+    float t2;
+    int segment = FindSegment(t, &t2, hint);
+    Vector3 result = Lerp(t2, m_bc[segment], m_bc[segment + 1]);
+    return GetOwner()->GetPhysics()->GetMatrix().TransformPoint(result);
+}
+
+EAABB ESplineCollision::GetBox() // 0x00431a00
+{
+    EAABB box = m_box;
+    EMatrix toWorld = m_owner->GetPhysics()->GetMatrix() * m_60;
+    box.TransformBy(toWorld);
+    return box;
+}

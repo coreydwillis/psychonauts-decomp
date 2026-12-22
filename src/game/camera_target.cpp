@@ -107,3 +107,21 @@ Vector3 ECamera::GetTargetHeightOffset() // 0x004cfba0
         offset += m_targetOffset;
     return offset;
 }
+
+EQuat ECamera::GetRotationTo(const Vector3 &direction) // 0x004d1710
+{
+    Vector3 angles = VectorToAngles(direction);
+    Vector3 euler;
+    euler.x = angles.x;
+    euler.y = angles.y;
+    euler.z = angles.z;
+    EMatrix rotation = EulerToMatrix(euler);
+    EMatrix world = m_tilted ? m_fromTilted * rotation : rotation;
+    return EQuat(world);
+}
+
+void ECamera::LookAt(const Vector3 &target) // 0x004d1800
+{
+    m_orientation = GetRotationTo(target - m_position).WithUp(GetUp());
+    m_lookOrientation = m_orientation;
+}

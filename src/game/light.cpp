@@ -32,7 +32,7 @@ void ELight::UpdateWorld() // 0x0042af60
     if (m_type == 5)
         m_box = m_shadow->m_frustum.m_box;
     else
-        m_box = ESphereBox(ESphere(m_worldPosition, m_radius));
+        m_box = EAABB(ESphere(m_worldPosition, m_radius));
     m_flags |= 0x20000;
 }
 

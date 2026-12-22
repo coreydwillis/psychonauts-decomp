@@ -27,6 +27,7 @@ public:
     int m_firstFree;                // 0x0c
 };
 
+// m_data is not set here. That does no harm in the game, whose two scenes are global objects and start as zero.
 template <class T> TFreeArray<T>::TFreeArray(int category) : EArrayBase(category, false)
 {
     m_firstFree = END_OF_LIST;

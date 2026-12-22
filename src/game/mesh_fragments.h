@@ -94,6 +94,12 @@ struct EMeshFragment : public EFragmentBase {
     void DrawDistortion(int a, int b, bool c);      // 0x0044cfd0
     void DrawCoyote();
     void DrawBasic(int a, int b);                   // 0x0044d550
+    const EAABB &GetLocalBox()
+    {
+        const EAABB *box = m_skin ? (EAABB *)m_skin : (EAABB *)&m_geometry->m_skin;
+        return *box;
+    }
+    EBox GetWorldBox();                             // 0x0044d800, provisional name
     void Invalidate();
     void InvalidateAll();
     void Invalidate40();

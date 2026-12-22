@@ -294,3 +294,38 @@ bool EScriptManager::PushPath(const char *path, bool forSet) // 0x005d1520
         lua_pushstring(m_L, split.Get(i));
     return true;
 }
+
+// Runs script text. "self" is the given object, or nil, while it runs. With a size
+// the text does not have to end with a zero.
+bool EScriptManager::RunText(const char *code, EScriptObject *self, float *result, int size) // 0x005cf250
+{
+    void *old24 = m_L->unknown24;
+    void *saved20 = m_L->unknown20;
+    m_L->unknown24 = 0;
+    m_L->unknown20 = self;
+    lua_getglobal(m_L, "self");
+    int base = lua_gettop(m_L);
+    if (self) {
+        lua_getref(m_L, self->m_ref);
+        lua_setglobal(m_L, "self");
+    } else {
+        lua_pushnil(m_L);
+        lua_setglobal(m_L, "self");
+    }
+    int status;
+    if (size)
+        status = lua_dobuffer(m_L, code, size, "buff");
+    else
+        status = lua_dostring(m_L, code);
+    m_L->unknown24 = old24;
+    m_L->unknown20 = saved20;
+    if (result) {
+        if (status == 0 && lua_gettop(m_L) != base && lua_isnumber(m_L, -1))
+            *result = lua_tonumber(m_L, -1);
+        else
+            *result = 0.0f;
+    }
+    lua_settop(m_L, base);
+    lua_setglobal(m_L, "self");
+    return status ? false : true;
+}

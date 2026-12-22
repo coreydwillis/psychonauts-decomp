@@ -172,3 +172,65 @@ void EActionItems::SetLadderEntity(EEntity *ent) // 0x004e9c70
     pc->GetPhysics()->GetVelocity() = Vector3(0.0f, 0.0f, 0.0f);
 }
 
+
+int EPlayer::GetCurrentPower(int unused) // 0x004c5840
+{
+    int power = -1;
+    return m_wheel->m_power;
+}
+
+int EPlayer::GetPowerPosition(int power) // 0x004c5870
+{
+    int count = 0;
+    int found = 0;
+    for (int i = 0; i < m_numPowers; i++) {
+        if (power == i)
+            return count;
+        count++;
+    }
+    return -1;
+}
+
+// Above the head of the player.
+Vector3 EPlayer::GetBubblePosition() // 0x004c57a0
+{
+    EMatrix world = g_game->GetPlayerControl()->GetMesh()->GetWorldMatrix();
+    float height = 237.0f;
+    Vector3 result = world.TransformPoint(Vector3(0.0f, height, 0.0f));
+    return result;
+}
+
+void EPlayer::EndBubbleView() // 0x004c5a00
+{
+    if (!m_bubbleView)
+        return;
+    ECamera *camera = g_game->GetCamera();
+    if (g_game->GetCamera()->GetType() != m_savedCameraType)
+        g_game->SetCameraType(g_game->GetCamera(), m_savedCameraType);
+    camera->SetDefaultTargetHeight(false);
+    camera->m_idealBlend = 0.0f;
+    camera->SetA08_2(true);
+    if (m_bubbleSource)
+        camera->SetPrimaryTarget(g_game->GetPlayerControl(), true);
+    m_bubbleView = false;
+    g_game->GetMainChannel()->m_deeLiteTexture = 0;
+    g_game->GetMainChannel()->m_deeLiteEntity = 0;
+}
+
+void EPlayer::FreezeWorld() // 0x004c5b20
+{
+    m_savedGameSpeed = g_game->m_gameSpeed;
+    g_game->m_gameSpeed = 0.0f;
+    ECamera *camera = g_game->GetCamera();
+    camera->SetFrozenWorld(true);
+    g_game->GetPlayerControl()->GetPhysics()->SetMode(4, true);
+}
+
+void EPlayer::UnfreezeWorld() // 0x004c5ba0
+{
+    g_game->m_gameSpeed = m_savedGameSpeed;
+    g_game->m_gameSpeed2 = g_game->m_gameSpeed;
+    ECamera *camera = g_game->GetCamera();
+    camera->SetFrozenWorld(false);
+    g_game->GetPlayerControl()->GetPhysics()->SetMode(4, false);
+}

@@ -224,3 +224,60 @@ void GameApp::SetClairvoyanceTarget(EEntity *ent, bool camera)
         }
     }
 }
+
+// Both motors get a curve that has ended.
+void GameApp::StopRumble() // 0x00503e10
+{
+    m_rumbleLeftStart = m_time / 2.0;
+    m_rumbleLeftEnd = m_time + 2.0;
+    m_rumbleLeftKeys[0].Set(0.0f, 0.0f);
+    m_rumbleLeftKeys[1].Set(0.0f, 0.0f);
+    m_rumbleLeftKeys[2].Set(0.0f, 0.0f);
+    m_rumbleLeftKeys[3].Set(0.01f, 0.0f);
+    m_rumbleRightStart = GetSeconds() / 2.0;
+    m_rumbleRightEnd = GetSeconds() + 2.0;
+    m_rumbleRightKeys[0].Set(0.0f, 0.0f);
+    m_rumbleRightKeys[1].Set(0.0f, 0.0f);
+    m_rumbleRightKeys[2].Set(0.0f, 0.0f);
+    m_rumbleRightKeys[3].Set(0.01f, 0.0f);
+    m_rumbleLeftInvLength = 1.0f;
+    m_rumbleRightInvLength = 1.0f;
+    Vf34(1.0f);
+}
+
+extern int g_savedGameState;                // 0x0078be1c, provisional name
+extern bool g_gameStateOverridden;          // 0x0078be20, provisional name
+
+void GameApp::OverrideGameState(bool on) // 0x005065b0
+{
+    if (on == g_gameStateOverridden)
+        return;
+    if (on) {
+        g_savedGameState = m_gameState;
+        m_gameState = 0;
+    } else
+        m_gameState = g_savedGameState;
+    g_gameStateOverridden = on;
+}
+
+bool GameApp::IsHandlerActive(int id) // 0x00506540
+{
+    if (m_actionItems && m_actionItems->GetId() == id)
+        return true;
+    if (m_activeHandler && m_activeHandler->GetId() == id)
+        return true;
+    return false;
+}
+
+void GameApp::SetFlag9e04(unsigned int flag, bool on) // 0x00508b20
+{
+    if (on)
+        m_9e04 |= flag;
+    else
+        m_9e04 &= ~flag;
+}
+
+void GameApp::ClearLevelStrings() // 0x00504ac0
+{
+    m_scripts.RunText("Global.StringTable.Level = {}", 0, 0, 0);
+}

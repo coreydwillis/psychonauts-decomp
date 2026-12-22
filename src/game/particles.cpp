@@ -87,6 +87,16 @@ void EParticleEmitter::SetTexAnimInfo(int a, int b, int c, float rate, bool flag
     SetTexAnimInfo2D(a, 1, b, c, rate, flag);
 }
 
+void EParticleEmitter::SetSpawning(bool on) // 0x0049c0e0
+{
+    m_meshBits0 = on;
+    if (m_meshLoaded) {
+        m_meshLoaded = false;
+        SetMaxParticles(m_wantedMaxParticles);
+    }
+    ((EEntity *)this)->SetFlag(0x80000, false);
+}
+
 // 0x004a8590
 void EParticleEmitter::SetActive(bool on)
 {
@@ -204,4 +214,15 @@ void ERenderer::GetTextureSize(void *texture, int *width, int *height) // 0x0068
         *width = info->m_width;
         *height = info->m_height;
     }
+}
+
+static const float HALF_TURN = 3.14159265f;
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+void EParticleEmitter::SetConeAngle(float a, float b) // 0x004a8440
+{
+    m_coneAngle1 = MAX(MIN(a, HALF_TURN), 0.0f);
+    m_coneAngle2 = MAX(MIN(b, HALF_TURN), m_coneAngle1);
 }

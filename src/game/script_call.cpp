@@ -224,3 +224,11 @@ failed:
     lua_settop(L, base);
     return false;
 }
+
+EMeshEntity *EScriptObject::GetMeshEntity() // 0x005cba40
+{
+    if (m_entity && m_entity->HasMesh())
+        return (EMeshEntity *)m_entity;
+    else
+        return 0;
+}

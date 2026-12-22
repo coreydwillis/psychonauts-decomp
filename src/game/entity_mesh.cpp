@@ -2,6 +2,7 @@
 // information; most of the method names are provisional.
 #include "engine.h"
 #include "classes.h"
+#include "angles.h"
 #include "mesh_fragments.h"
 #include "mesh_manager.h"
 #include "scene.h"
@@ -172,32 +173,6 @@ void EMeshEntity::LookAt(EEntity *target, bool on, bool smooth) // 0x00442300
     }
 }
 
-// Takes the light out of its scene, or puts it back.
-void EMeshLight::SetOff(bool off) // 0x00485a40
-{
-    if (off == (m_off != 0)) {
-        return;
-    } else {
-        m_off = off;
-        if (!m_scene)
-            return;
-        if (m_off)
-            m_scene->Remove(this, -1);
-        else
-            m_scene->Add(this);
-    }
-}
-
-void EMeshLight::SetScene(EScene *scene) // 0x004859f0
-{
-    if (m_scene == scene)
-        return;
-    bool off = m_off != 0;
-    SetOff(true);
-    m_scene = scene;
-    SetOff(off);
-}
-
 EDomain *ETriggerA8::GetDomain() // 0x00437bd0
 {
     EMeshEntity *entity = GetRoot()->m_entity;
@@ -210,10 +185,10 @@ EDomain *ETriggerA8::GetDomain() // 0x00437bd0
 void ETriggerA8::SetSleeping(bool sleeping) // 0x00437060
 {
     SetVisible(!sleeping);
-    if (m_model->m_numLights) {
+    if (m_model->m_numTriggers) {
         EScene *scene = GetDomain()->m_scene;   // the original does not use it either
-        for (unsigned int i = 0; i < m_model->m_numLights; i++)
-            m_lights[i].SetOff(sleeping);
+        for (unsigned int i = 0; i < m_model->m_numTriggers; i++)
+            m_triggers[i].SetOff(sleeping);
     }
 }
 
@@ -262,6 +237,67 @@ void ETriggerA8::SetVisible(bool visible) // 0x00439fd0
         m_children[i]->SetVisible(visible);
 }
 
+void ETriggerA8::SetOffset(const Vector3 &offset) // 0x00439bb0
+{
+    if (!IsNear(m_offset, offset, 1e-5f))
+        OnMatrixChange();
+    m_offset = offset;
+}
+
+// The offset is kept apart from the matrix.
+void ETriggerA8::SetAnimMatrix(const EMatrix &matrix) // 0x00439c10
+{
+    if (m_animMatrix != matrix)
+        OnMatrixChange();
+    m_animMatrix = matrix;
+    m_animMatrix.SetTranslation(Vector3(0.0f, 0.0f, 0.0f));
+}
+
+// The matrices are computed again when they are needed.
+void ETriggerA8::InvalidateMatrices() // 0x00439da0
+{
+    m_matrixValid = false;
+    m_inverseMatrixValid = false;
+    m_95_1 = false;
+    m_worldBoxValid = false;
+    if ((ECollisionMesh *)m_1f4)
+        ((ECollisionMesh *)m_1f4)->Clear();
+    for (EListNode *node = GetEffects(); node;) {
+        ELight *light = (ELight *)ListAdvance(node)->m_data;
+        light->Update();
+    }
+    for (unsigned int i = 0; i < m_parts.m_count; i++)
+        m_parts[i]->Invalidate40();
+    for (unsigned int j = 0; j < m_joints.m_count; j++)
+        m_joints[j]->m_pose.m_changed = true;
+    for (unsigned int k = 0; k < m_children.m_count; k++)
+        m_children[k]->InvalidateMatrices();
+}
+
+void ETriggerA8::OnMatrixChange() // 0x00439fb0
+{
+    InvalidateMatrices();
+    UpdateCollision();
+}
+
+EAABB ETriggerA8::GetCollisionBox() // 0x0043a360
+{
+    if (!m_model->m_collide)
+        return EAABB(Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f));
+    if (WorldMatrixIsIdentity())
+        return m_model->m_collide->m_box;
+    else
+        return m_model->m_collide->GetBox().Transform(GetWorldMatrix());
+}
+
+bool ETriggerA8::ContainsPoint(const Vector3 &point, bool unknown) // 0x00439170
+{
+    if (!m_model->m_collide)
+        return false;
+    Vector3 local = TransformPoint(GetInverseWorldMatrix(), point);
+    return m_model->m_collide->ContainsPoint(local, unknown);
+}
+
 // The mesh moved or changed shape.
 void ETriggerA8::UpdateCollision() // 0x00439f10
 {
@@ -287,4 +323,79 @@ bool ETriggerA8::WorldMatrixIsIdentity() // 0x004387f0
     if (!m_matrixValid)
         GetWorldMatrix();
     return m_worldMatrixIsIdentity;
+}
+
+void ETriggerA8::SetRotation(const Vector3 &degrees) // 0x00439cc0
+{
+    Vector3 angles = degrees;
+    angles.NormalizeAngles();
+    SetAnimMatrix(EulerToMatrix(angles));
+}
+
+void ETriggerA8::SetRotationRadians(const Vector3 &angles) // 0x00439d10
+{
+    SetRotation(angles.ToDegrees());
+}
+
+// With the meshes that are attached to the entity.
+EAABB ETriggerA8::GetFullBox() // 0x00438830
+{
+    if (!m_entity)
+        return GetBox();
+    EAABB box = GetBox();
+    for (EPhysics *child = m_entity->GetPhysics()->m_firstChild; child; child = child->m_nextSibling) {
+        EMeshEntity *entity = child->GetMeshEntity();
+        if (entity)
+            ((EBox &)box).Include((const EBox &)entity->GetMesh()->GetFullBox());
+    }
+    return box;
+}
+
+// The bone that turns when the entity looks at something.
+bool EMeshEntity::SetHeadJoint(const char *joint) // 0x0043cc00
+{
+    m_lookMatrix = (EMatrix *)GetMesh()->FindBone(joint);
+    if (!m_lookMatrix)
+        return false;
+    if (this == g_game->GetPlayerControl()) {
+        EQuat rot(0.463829f, 0.48467f, 0.53479f, 0.513767f);
+        m_lookRot = rot;
+    } else {
+        EQuat rot(((ESkelBone *)GetLookMatrix())->GetInfo()->GetMatrix());
+        m_lookRot = rot.Conjugate();
+    }
+    return true;
+}
+
+inline EMatrix Multiply(const EMatrix &a, const EMatrix &b) { return a * b; }
+
+EMatrix EMeshEntity::GetHeadMatrix() // 0x00443410
+{
+    if (!m_mesh)
+        return g_identityMatrix;
+    if (!m_lookMatrix)
+        return m_mesh->GetWorldMatrix();
+    EMatrix bone = Multiply(m_mesh->GetWorldMatrix(), *GetLookMatrix());
+    return Multiply(bone, m_lookRot.Conjugate().ToMatrix());
+}
+
+// The distance is to the camera that draws, whichever camera is passed.
+unsigned char ETriggerA8::GetLODLevel(ECamera *camera) // 0x00437a70
+{
+    unsigned int slot = camera - g_game->m_cameras;
+    if (slot < 0 || slot >= 9)
+        return m_model->m_lowestLOD;
+    if (m_lodLocked)
+        return m_lockedLOD;
+    float distance = DistanceToBox(g_game->GetRenderCamera()->GetPosition(), (const EBox &)GetBox());
+    if (g_game->GetLODBias()) {
+        float bias = g_game->GetLODBias()->m_distance;
+        distance += bias;
+    }
+    unsigned char level;
+    for (level = 1; level < m_model->m_lowestLOD; level++) {
+        if (distance < m_model->m_lodDistances[level - 1])
+            break;
+    }
+    return level;
 }

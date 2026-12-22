@@ -5,7 +5,7 @@
 #include "collide_mesh.h"
 
 ETriCache *ETriCache::s_first;          // 0x00782f7c
-static EScene s_noScene(false);         // 0x00782f80, stands in for a missing scene
+EScene g_noScene(false);                // 0x00782f80, stands in for a missing scene
 static EScene s_noDomain(true);         // 0x00782fb4, the scene without a domain
 
 void EmptyTriCaches(EMeshEntity *entity) // 0x0040edd0
@@ -49,7 +49,7 @@ ETriCache::ETriCache(float maxRadius, unsigned int triangleFlags, const char *na
       m_sphere(Vector3(0.0f, 0.0f, 0.0f), 0.0f), m_scene(scene), m_triangles(13, false), m_sources(13, false)
 {
     if (!m_scene)
-        m_scene = &s_noScene;
+        m_scene = &g_noScene;
     m_next = s_first;
     s_first = this;
 }
@@ -105,7 +105,7 @@ void ETriCache::SetSphere(const ESphere &sphere) // 0x0040ffc0
         return;
     AddMesh(m_scene->m_domain->GetLevelMesh());
     EMemStackMark mark(GetThreadMemStack());
-    ESceneIterator entities(m_scene, ESphereBox(sphere), ESceneItem::ENTITY, GetThreadMemStack(), -1, false);
+    ESceneIterator entities(m_scene, (const EBox &)EAABB(sphere), ESceneItem::ENTITY, GetThreadMemStack(), -1, false);
     for (; entities.IsValid(); entities.Next()) {
         EPhysics *physics = entities.GetItem().GetEntity()->m_physics;
         if (physics->m_collideType == 4 && (m_allEntities || !physics->TestPhysFlag(0x400)))

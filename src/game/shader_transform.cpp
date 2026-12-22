@@ -10,6 +10,8 @@ EMatrix TranslationMatrix(float x, float y, float z);   // 0x00691d70
 extern Color g_widgetShadowColor;           // 0x0079155c, black
 extern Color g_black;                       // 0x007952c4, not visible
 
+struct EMatrixRows { float m[3][4]; };
+
 inline int Smaller(int a, int b) { return a < b ? a : b; }
 
 // List 1 is drawn at the far end of the depth range, behind everything else.
@@ -782,4 +784,45 @@ void GameApp::SetShader_523270(const Color &color, float value, void *texture, E
     ETextureState state;
     state.m_texture = texture;
     g_game->m_renderer->SetTextureStates(&state, 1);
+}
+
+void GameApp::SetUnlitShader(const Color &color, void *texture, bool fog) // 0x00522780
+{
+    ELevel *level = g_game->GetLevels()->GetLevel();
+    int bones = m_bonesPerVertex;
+    int layered = fog ? (level->m_distanceFog || level->m_heightFog ? FOG_LAYERED : FOG_NONE) : FOG_NONE;
+    int coords = texture != 0;
+    m_renderer->SetVertexShader(m_meshShaders[bones][DIFFUSE_MATERIAL][layered][coords]);
+    SetScreenColor(color);
+    SetTransformConstants();
+    if (fog)
+        SetFogConstants();
+    if (texture)
+        m_renderer->SetPixelShader(m_diffuseColorAlphaShader);
+    else
+        m_renderer->SetPixelShader(m_diffuseColorShader);
+    if (texture) {
+        ETextureState state;
+        state.m_texture = texture;
+        m_renderer->SetTextureStates(&state, 1);
+    } else
+        g_game->m_renderer->SetTextureStates(0, 0);
+}
+
+// Three constants for each bone. A bone that is not there gets the identity matrix.
+void GameApp::SetBoneConstants(unsigned int count) // 0x00524950
+{
+    const int first = 96;
+    if (m_renderer->m_caps.m_softwareVertexShaders)
+        return;
+    static EShaderConstant constants[96];
+    for (unsigned int i = 0; i < count; i++) {
+        if (m_boneList && m_boneList[i])
+            *(EMatrixRows *)&constants[i * 3] = *(const EMatrixRows *)&m_boneList[i]->m_skinMatrix.Transposed();
+        else
+            *(EMatrixRows *)&constants[i * 3] = *(const EMatrixRows *)&g_identityMatrix;
+    }
+    m_renderer->SetVertexConstants(first, constants, count * 3);
+    EShaderConstant scale(766.5f, 96.0f, 0.0f, 0.0f);
+    m_renderer->SetVertexConstants(23, &scale, 1);
 }

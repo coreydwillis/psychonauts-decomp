@@ -1226,7 +1226,7 @@ void EGameMenuPage::ShowAll() // 0x00641650
 void EMenuManager::ShowQuickPickMenu(bool all) // 0x00653c00
 {
     m_state = 2;
-    g_game->PauseForMenu();
+    g_game->StopRumble();
     g_game->m_sound->PauseNonMenu();
     m_quickPickAll = all;
     if (!all)

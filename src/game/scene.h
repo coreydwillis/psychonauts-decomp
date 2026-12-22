@@ -1,9 +1,10 @@
-// The first member of a domain. It finds the entities and lights that are near a place: space is
+// The first member of a domain. It finds the entities and triggers that are near a place: space is
 // divided into cells, and each cell has a list of what is in it. Names are provisional.
 #ifndef PSY_SCENE_H
 #define PSY_SCENE_H
 
 #include "engine.h"
+#include "trigger_volume.h"
 #include "classes.h"
 #include "geometry.h"
 #include "free_array.h"
@@ -13,9 +14,9 @@ typedef TStackArray<unsigned short> ECellArray;
 
 enum { NO_SCENE_INDEX = 0xffff };
 
-// An entity or a light.
+// An entity or a trigger.
 struct ESceneItem {
-    enum EType { ENTITY = 1, SPLINE_ENTITY = 2, LIGHT = 3 };
+    enum EType { ENTITY = 1, SPLINE_ENTITY = 2, TRIGGER = 3 };
 
     ESceneItem(int type, void *object)
     {
@@ -33,7 +34,7 @@ struct ESceneItem {
     union {
         void *m_object;             // 0x04
         EEntity *m_entity;
-        EMeshLight *m_light;
+        ETriggerBase *m_trigger;
     };
     union {
         int m_stamp;                // 0x08, of the last search that found it
@@ -58,24 +59,24 @@ struct EScene {
     enum { NUM_CELLS = 0x800 };
 
     EScene(bool disabled);              // 0x0040bcf0
-    void UpdateLights();                // 0x0040be00
-    void LinkLights();                  // 0x0040be70
+    void EmptyTriggers();                // 0x0040be00
+    void LinkTriggers();                // 0x0040be70
     void SetDomain(EDomain *domain);    // 0x0040bef0
     void UpdateLevelMesh(EDomain *domain);  // 0x0040bf20
     void Close(int unknown);            // 0x0040bf70
     void Add(EEntity *entity);          // 0x0040bf90
     void Remove(EEntity *entity);       // 0x0040c060
-    void Add(EMeshLight *light);        // 0x0040c0c0
-    void Remove(EMeshLight *light, int unknown);    // 0x0040c180
+    void Add(ETriggerBase *trigger);        // 0x0040c0c0
+    void Remove(ETriggerBase *trigger, int unknown);    // 0x0040c180
     int Unlink(unsigned short index);   // 0x0040c1e0
     void Link(unsigned short index, const EBox &box);   // 0x0040c2b0
     void UpdateEntity(EEntity *entity); // 0x0040c410
-    void UpdateLight(EMeshLight *light);    // 0x0040c530
+    void UpdateTrigger(ETriggerBase *trigger);    // 0x0040c530
     void GetCells(EEntity *entity, ECellArray *cells);      // 0x0040c5e0
     void GetCells(const EBox &box, ECellArray *cells);      // 0x0040c650
     void GetSearchCells(class ELineQuery *query, ECellArray *cells);    // 0x0040c980
     void GetSearchCells(const EBox &box, ECellArray *cells);            // 0x0040c9b0
-    void SetLight(EMeshLight *light);   // 0x0040ca50
+    void SetTrigger(ETriggerBase *trigger);   // 0x0040ca50
     void UpdateTriggers(EPhysics *physics, bool inside);    // 0x0040cd90
     bool TestLine(class ELineQuery *query);                 // 0x0040db70
     bool TestSphere(const Vector3 &from, const Vector3 &to, class ELineQuery *query, EEntity *entity, float radius);    // 0x0040da10
@@ -95,23 +96,6 @@ struct EScene {
     unsigned short m_numCells;          // 0x28
     int m_stamp;                        // 0x2c, of the last search
     bool m_disabled;                    // 0x30
-};
-
-// Asks the lights for the light on an entity.
-struct ELightQuery {
-    ELightQuery() // 0x0040d000
-    {
-        m_center.Zero();
-        m_18.Zero();
-    }
-
-    EEntity *m_entity;              // 0x00
-    int m_4;                        // 0x04, not set
-    int m_8;                        // 0x08, not set
-    Vector3 m_center;               // 0x0c
-    Vector3 m_18;                   // 0x18
-    float m_24;                     // 0x24
-    float m_radius;                 // 0x28
 };
 
 ESphere GetEntitySphere(EEntity *entity);   // 0x004857d0
@@ -150,5 +134,7 @@ inline void ESceneIterator::Start(int stamp) // 0x0040cbe0
     m_stamp = stamp == -1 ? ++m_scene->m_stamp : stamp;
     Next();
 }
+
+extern EScene g_noScene;            // 0x00782f80, stands in for a missing scene
 
 #endif

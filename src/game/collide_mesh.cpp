@@ -46,7 +46,7 @@ void ECollideMesh::FindTriangles(const ESphere &sphere, EMemStack *stack, unsign
     query.m_sphere = sphere;
     query.m_number = m_numQueries;
     query.m_count = 0;
-    ESphereBox box(sphere);
+    EAABB box(sphere);
     *triangles = (int *)stack->Alloc(0, sizeof(int));
     m_tree->Visit(0, AddTrianglesInSphere, &query, &box);
     *count = query.m_count;

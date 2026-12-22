@@ -121,3 +121,20 @@ void EFileManager::ReportError(int code)
     if (m_errorCallback)
         m_errorCallback(code);
 }
+
+bool NativePathExists(const char *path);    // 0x006a8490
+
+// A file in a package is always there. Modes 1 and 2 only return a path that exists.
+bool EFileManager::FileExists(const char *name, int mode) // 0x006a9210
+{
+    void *package = 0;
+    void *entry = 0;
+    const char *found = ResolvePath(name, mode, &package, &entry);
+    if (package && entry)
+        return true;
+    if (!found)
+        return false;
+    if (mode == 1 || mode == 2)
+        return true;
+    return NativePathExists(found);
+}

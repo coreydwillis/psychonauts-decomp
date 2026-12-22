@@ -6,6 +6,8 @@
 #include "classes.h"
 #include "player_actions.h"
 
+bool CallScriptFunction(EScriptObject *so, const char *name, const char *fmt, ...); // 0x005ceb20
+
 extern int g_playerDontRun;             // 0x0078bb10
 extern int g_playerControlsPaused;      // 0x0078bb14
 extern EEntity *g_controlTarget;        // 0x0078bb00, provisional name
@@ -49,7 +51,7 @@ EControlHandler::~EControlHandler() // 0x004e5d70
 
 void EControlHandler::Reset() // 0x004e5db0
 {
-    m_1e = false;
+    m_handsNeeded = 0;
     m_210 = 0.0f;
     m_leftAnim = 0;
     m_rightAnim = 0;
@@ -249,4 +251,49 @@ bool EControlHandler::Vf34() // 0x004ea690
     if (monsterActive)
         return false;
     return false;
+}
+
+// Tells the player's script how many hands are in use. Psi Float leaves one free.
+void EControlHandler::SetHandsNeeded(bool on) // 0x004ea320
+{
+    signed char hands = !on ? 0 : GetId() == 0 && IsCurrentAction(g_actionPsiFloat) ? 1 : 2;
+    if (hands != m_handsNeeded) {
+        m_handsNeeded = hands;
+        EScriptObject *so = GetPlayerControl()->GetScriptObject();
+        CallScriptFunction(so, "onControlsNeedBothHands", "bb", m_handsNeeded > 0, m_handsNeeded == 1);
+    }
+}
+
+extern float g_jumpTime;                    // 0x0078bb0c, game time in milliseconds; provisional name
+extern float g_jumpBackDelay;               // 0x0077f3f8, provisional name
+extern float g_jumpBackLength;              // 0x0077f3fc, provisional name
+
+void SetJumpTime(float secs) // 0x004ea550, provisional name
+{
+    g_jumpTime = g_game->GetTimeMs() + secs * 1000.0;
+}
+
+void EControlHandler::SetPhysics10c(float value) // 0x004ea580
+{
+    GetPlayerControl()->GetPhysics()->m_10c = value;
+}
+
+void SetNormalTimes(float delay, float length) // 0x004e63d0, provisional name
+{
+    ENormalControlHandler *handler = (ENormalControlHandler *)g_game->GetControlHandler(0);
+    handler->m_2a4 = delay + g_game->GetTime();
+    handler->m_2a8 = handler->m_2a4 + length;
+}
+
+// Jumps up and away from what the player hangs on.
+void EControlHandler::JumpBack() // 0x004ea440
+{
+    static Vector3 jump(0.0f, 800.0f, -300.0f);
+    SetJumpTime(0.6f);
+    EPhysics *body = GetPlayerControl()->GetPhysics();
+    const EMatrix &rot = body->GetMatrix();
+    Vector3 impulse = rot.TransformVector(jump);
+    body->m_velocity += impulse;
+    GetPlayerControl()->ChangeAction(g_actionFall, 0, true, 0);
+    SetNormalTimes(g_jumpBackDelay, g_jumpBackLength);
 }

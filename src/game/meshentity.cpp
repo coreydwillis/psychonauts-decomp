@@ -30,7 +30,7 @@ static const float kScaleEpsilon = 1e-5f;
 void ETriggerA8::SetScale(const Vector3 &scale) // 0x00439d40
 {
     if (!IsNear(m_scale, scale, kScaleEpsilon))
-        ApplyScale();
+        OnMatrixChange();
     m_scale = scale;
 }
 

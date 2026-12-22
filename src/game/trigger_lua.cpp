@@ -1,6 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
+#include "classes.h"
 #include "luafunc.h"
 #include "trigger_volume.h"
 
@@ -10,59 +11,20 @@ enum {
     TRIGGER_MESH = 4
 };
 
-struct ESphere {
-    ESphere() {}
-    ESphere(const Vector3 &c, float r) : center(c) { radius = r; }
-    Vector3 center;
-    float radius;
-};
-
-class ETriggerSphere : public ETriggerVolume {
-public:
-    ETriggerSphere(const ESphere &sphere, EEntity *owner);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    void operator delete(void *p) { _aligned_free(p); }
-    void SetSphere(const ESphere &sphere);
-    float GetRadius() { return m_radius; }
-
-    Vector3 m_center;               // 0x34, relative to the owner
-    Vector3 m_worldCenter;          // 0x40
-    float m_radius;                 // 0x4c
-};
-
-struct EOBBShape {
-    char pad0[4];
-    EAABB box;                      // 0x04
-};
-
-class ETriggerOBB : public ETriggerVolume {
-public:
-    char pad34[0x38 - 0x34];
-    EOBBShape *m_shape;             // 0x38
-    char pad3c[0x80 - 0x3c];
-    unsigned int m_pointCheck : 1;  // 0x80
-};
-
-class ETriggerA8 {
-public:
-    ETriggerOBB *FindOBB(const char *name);
-};
-
 class EOBBManager {
 public:
     ETriggerOBB *FindOBB(const char *name);
 };
 
-ETriggerVolume *LookupTriggerVolume(void *handle);
 int CreateTriggerSphere(const ESphere &sphere, EEntity *owner);    // returns the handle
 void DeleteTriggerSphere(ETriggerSphere *sphere);
 void DumpTriggerOBBList();
 
-static ETriggerVolume *GetTriggerVolumeArg(lua_State *L, int idx, bool optional)
+static ETriggerWithContents *GetTriggerVolumeArg(lua_State *L, int idx, bool optional)
 {
     void *handle = lua_torawvalue(L, idx);
-    ETriggerVolume *t = LookupTriggerVolume(handle);
-    ETriggerVolume *result = 0;
+    ETriggerWithContents *t = (ETriggerWithContents *)LookupTrigger((unsigned int)handle);
+    ETriggerWithContents *result = 0;
     if (t) {
         int type = t->m_type;
         if (type == TRIGGER_OBB || type == TRIGGER_SPHERE || type == TRIGGER_MESH)
@@ -80,7 +42,7 @@ static void PushTriggerSphere(lua_State *L, int handle)
 
 static ETriggerSphere *GetTriggerSphereArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerVolume *t = GetTriggerVolumeArg(L, idx, optional);
+    ETriggerWithContents *t = GetTriggerVolumeArg(L, idx, optional);
     if (t && t->GetType() == TRIGGER_SPHERE) {
         return (ETriggerSphere *)t;
     } else {
@@ -89,9 +51,6 @@ static ETriggerSphere *GetTriggerSphereArg(lua_State *L, int idx, bool optional)
         return 0;
     }
 }
-
-class ETriggerMesh : public ETriggerVolume {
-};
 
 static ETriggerMesh *GetTriggerMeshArg(lua_State *L, int idx, bool optional);
 
@@ -102,7 +61,7 @@ static void PushTriggerOBB(lua_State *L, ETriggerOBB *obb)
 
 static ETriggerOBB *GetTriggerOBBArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerVolume *t = GetTriggerVolumeArg(L, idx, optional);
+    ETriggerWithContents *t = GetTriggerVolumeArg(L, idx, optional);
     if (t && t->GetType() == TRIGGER_OBB) {
         return (ETriggerOBB *)t;
     } else {
@@ -129,7 +88,7 @@ LUA_FUNCTION(Trigger_ContainsEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerVolume *t = GetTriggerVolumeArg(L, 1, false);
+    ETriggerWithContents *t = GetTriggerVolumeArg(L, 1, false);
     if (!t)
         return 0;
     EEntity *ent = GetEntityArg(L, 2, false, 0);
@@ -145,7 +104,7 @@ LUA_FUNCTION(Trigger_RegisterListener)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerVolume *t = GetTriggerVolumeArg(L, 1, false);
+    ETriggerWithContents *t = GetTriggerVolumeArg(L, 1, false);
     if (!t)
         return 0;
     EScriptObject *obj = GetScriptObjectArg(L, 2, false, false);
@@ -167,7 +126,7 @@ LUA_FUNCTION(Trigger_UnregisterListener)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerVolume *t = GetTriggerVolumeArg(L, 1, false);
+    ETriggerWithContents *t = GetTriggerVolumeArg(L, 1, false);
     if (!t)
         return 0;
     EScriptObject *obj = GetScriptObjectArg(L, 2, false, false);
@@ -328,8 +287,7 @@ LUA_FUNCTION(TriggerOBB_GetAABB)
     ETriggerOBB *pTrig = GetTriggerOBBArg(L, 1, false);
     if (!pTrig)
         return 0;
-    EAABB box;
-    pTrig->GetAABB(&box);
+    EAABB box = pTrig->GetBox();
     PushVector(L, box.GetCenter());
     PushVector(L, box.GetExtent());
     return 6;
@@ -343,7 +301,7 @@ LUA_FUNCTION(TriggerOBB_GetExtent)
     ETriggerOBB *pObb = GetTriggerOBBArg(L, 1, false);
     if (!pObb)
         return 0;
-    EAABB *pBox2 = &pObb->m_shape->box;
+    const EAABB *pBox2 = (const EAABB *)&pObb->m_shape->m_box;
     Vector3 pExtent = pBox2->GetExtent();
     PushVector(L, pExtent);
     return 3;
@@ -367,7 +325,7 @@ LUA_FUNCTION(TriggerMesh_Delete)
 
 static ETriggerMesh *GetTriggerMeshArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerVolume *t = GetTriggerVolumeArg(L, idx, optional);
+    ETriggerWithContents *t = GetTriggerVolumeArg(L, idx, optional);
     if (t && t->GetType() == TRIGGER_MESH) {
         return (ETriggerMesh *)t;
     } else {
@@ -393,7 +351,7 @@ LUA_FUNCTION(UnregisterTriggerVolume)
     bool quiet = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
     if (!str)
         return 0;
-    ETriggerVolume *t = FindTriggerVolume(str, 0, obj, false);
+    ETriggerWithContents *t = FindTriggerVolume(str, 0, obj, false);
     if (!t) {
         if (!quiet)
             obj->GetName();
@@ -419,18 +377,4 @@ LUA_FUNCTION(DumpTriggerOBBs)
 {
     DumpTriggerOBBList();
     return 0;
-}
-
-// 0x00487cd0. The center is kept relative to the owner, with a world copy.
-void ETriggerSphere::SetSphere(const ESphere &sphere)
-{
-    m_center = sphere.center;
-    if (m_owner) {
-        Vector3 world = m_owner->GetPhysics()->m_matrix.TransformPoint(m_center);
-        m_worldCenter = world;
-    } else {
-        m_worldCenter = m_center;
-    }
-    m_radius = sphere.radius;
-    GetSet()->Update(this);
 }

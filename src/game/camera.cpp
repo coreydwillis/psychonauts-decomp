@@ -222,3 +222,83 @@ Vector3 ECamera::WorldToScreen(const Vector3 &pos, bool scaled) // 0x004cfe20
     }
     return at;
 }
+
+bool BoxTouchesFrustum(const EBox &box, const EFrustum &frustum);
+
+// With relative set the box is given from the position of the camera.
+bool ECamera::IsBoxVisible(EBox box, bool relative) // 0x004cdb70
+{
+    if (!m_cullsBoxes)
+        return true;
+    if (g_pvsCamera && this == g_game->GetCamera() && this != g_pvsCamera)
+        return g_pvsCamera->IsBoxVisible(box, relative);
+    if (relative) {
+        box.min += GetPosition();
+        box.max += GetPosition();
+    }
+    return BoxTouchesFrustum(box, m_frustum);
+}
+
+struct EVisibilityTree {
+    bool IsVisible(const EBox &box, unsigned int mask, const ESphere &viewer);     // 0x00489a60
+};
+
+void EVisibilityCache::Add(unsigned int mask, bool visible) // 0x00489bb0
+{
+    m_masks[m_next] = mask;
+    m_visible[m_next] = visible;
+    m_next++;
+    if (m_next >= 4)
+        m_next = 0;
+}
+
+bool EVisibilityCache::Find(unsigned int mask, bool *visible) // 0x00489c00
+{
+    for (unsigned int i = 0; i < 4; i++) {
+        if (mask == m_masks[i]) {
+            *visible = m_visible[i];
+            return true;
+        }
+    }
+    return false;
+}
+
+// Tests the precomputed visibility of the level first, then the view of the camera.
+bool ECamera::IsBoxInView(EBox box, EVisibilityCache *cache, bool relative) // 0x004cdc60
+{
+    if (!m_cullsBoxes)
+        return true;
+    if (g_pvsCamera && this == g_game->GetCamera() && this != g_pvsCamera)
+        return g_pvsCamera->IsBoxInView(box, cache, relative);
+    if (relative) {
+        box.min += GetPosition();
+        box.max += GetPosition();
+    }
+    if (m_visibilityMask != 0xffffffff && m_usesVisibility && g_game->m_visibilitySets) {
+        ELevel *level = g_game->GetLevels()->GetLevel();
+        if (cache) {
+            bool visible;
+            if (!cache->Find(m_visibilityMask, &visible)) {
+                visible = level->m_visibility->IsVisible(box, m_visibilityMask, m_visibilitySphere);
+                cache->Add(m_visibilityMask, visible);
+            }
+            if (!visible)
+                return false;
+        } else if (!level->m_visibility->IsVisible(box, m_visibilityMask, m_visibilitySphere))
+            return false;
+    }
+    if (!IsBoxVisible(box, false))
+        return false;
+    return true;
+}
+
+// The two parts are fractions of the time spent speeding up and slowing down.
+void EEaseCurve::Init(float accel, float decel) // 0x006a12d0
+{
+    m_accel = accel;
+    m_decel = decel;
+    float steady = 1.0f - (m_accel + m_decel);
+    m_peakRate = 1.0f / ((m_accel + m_decel) * 0.5 + steady);
+    m_accelArea = m_accel * m_peakRate * 0.5;
+    m_decelArea = m_decel * m_peakRate * 0.5;
+}

@@ -87,46 +87,6 @@ EOwner_45a1d0::EOwner_45a1d0() // 0x0045a1d0
 
 ARRAY_ITEM(46dfe0, 4);
 
-class EOwner_485550 {
-public:
-    EOwner_485550();
-    virtual ~EOwner_485550();       // 0x00485660
-    POOL_ELEMENT_DELETE
-    char pad4[0x28 - 4];
-};
-
-class EOwner_485c20 : public EOwner_485550 {
-public:
-    EOwner_485c20();
-    TArray<EItem_46dfe0 *> m_28;      // 0x28
-};
-
-EOwner_485c20::EOwner_485c20() : m_28(21, false) // 0x00485c20
-{
-}
-
-struct EOwned_4865b0 {
-    ~EOwned_4865b0();
-    POOL_ELEMENT_DELETE
-};
-
-class EOwner_4867b0 : public EOwner_485550 {
-public:
-    ~EOwner_4867b0();
-    TArray<EItem_46dfe0 *> m_28;      // 0x28
-    char pad34[4];
-    EOwned_4865b0 *m_38;            // 0x38
-    char pad3c[0x80 - 0x3c];
-    int m_80 : 1;                   // 0x80
-    int m_ownsObject : 1;
-};
-
-EOwner_4867b0::~EOwner_4867b0() // 0x004867b0
-{
-    if (m_ownsObject)
-        delete m_38;
-}
-
 ARRAY_ITEM(491690, 4);
 
 struct EOwner_4914a0 {

@@ -346,3 +346,23 @@ void EBox::SetPoints(const Vector3 *points, int count) // 0x00699cd0
         max = max.Max(points[i]);
     }
 }
+
+// The box around this box after it was turned and moved.
+EAABB EAABB::Transform(const EMatrix &matrix) const // 0x0069a980
+{
+    Vector3 alongX = (*(const Vector3 *)matrix.m[0]) * (max.x - min.x);
+    Vector3 stepY = (*(const Vector3 *)matrix.m[1]) * (max.y - min.y);
+    Vector3 forward = (*(const Vector3 *)matrix.m[2]) * (max.z - min.z);
+    Vector3 lo = matrix.TransformPoint(min);
+    Vector3 hi = lo;
+    if (alongX.x < 0.0) lo.x += alongX.x; else hi.x += alongX.x;
+    if (alongX.y < 0.0) lo.y += alongX.y; else hi.y += alongX.y;
+    if (alongX.z < 0.0) lo.z += alongX.z; else hi.z += alongX.z;
+    if (stepY.x < 0.0) lo.x += stepY.x; else hi.x += stepY.x;
+    if (stepY.y < 0.0) lo.y += stepY.y; else hi.y += stepY.y;
+    if (stepY.z < 0.0) lo.z += stepY.z; else hi.z += stepY.z;
+    if (forward.x < 0.0) lo.x += forward.x; else hi.x += forward.x;
+    if (forward.y < 0.0) lo.y += forward.y; else hi.y += forward.y;
+    if (forward.z < 0.0) lo.z += forward.z; else hi.z += forward.z;
+    return EAABB(lo, hi);
+}

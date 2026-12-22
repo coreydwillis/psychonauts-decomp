@@ -40,6 +40,16 @@ inline float SafeDivide(float a, float b) // 0x00401640
     return b != 0.0 ? (double)a / b : SignedHuge(a);
 }
 
+// The last four answers for one object, by the visibility mask they were for.
+struct EVisibilityCache {
+    void Add(unsigned int mask, bool visible);          // 0x00489bb0
+    bool Find(unsigned int mask, bool *visible);        // 0x00489c00
+
+    unsigned int m_masks[4];        // 0x00
+    bool m_visible[4];              // 0x10
+    unsigned int m_next;            // 0x14
+};
+
 // Unlike EAABB this one is cleared when it is made.
 struct EBox {
     operator const EAABB &() const { return *(const EAABB *)this; }
@@ -72,24 +82,20 @@ struct EBox {
     void SetPoints(const Vector3 *points, int count);   // 0x00699cd0
     void Include(const Vector3 &point);                 // 0x00413b50
     void Include(const ESphere &sphere);                // 0x00413d00
+    void Include(const EBox &box);                      // 0x00413c30
 
     Vector3 min;
     Vector3 max;
 };
 
-// The box around a sphere, like the constructor above. The game has both. The class name is made
-// up.
-struct ESphereBox : public EAABB {
-    explicit ESphereBox(const ESphere &sphere)  // 0x00413a90
-    {
-        min.Zero();
-        max.Zero();
-        Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
-        min = sphere.center - extent;
-        max = sphere.center + extent;
-    }
-    operator const EBox &() const { return *(const EBox *)this; }
-};
+inline EAABB::EAABB(const ESphere &sphere) // 0x00413a90
+{
+    min.Zero();
+    max.Zero();
+    Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
+    min = sphere.center - extent;
+    max = sphere.center + extent;
+}
 
 inline EBox::EBox(const ESphere &sphere) // 0x00402040
 {
@@ -120,6 +126,22 @@ inline void EBox::Include(const Vector3 &point) // 0x00413b50
         min.z = point.z;
     else if (point.z > max.z)
         max.z = point.z;
+}
+
+inline void EBox::Include(const EBox &box) // 0x00413c30
+{
+    if (min.x > box.min.x)
+        min.x = box.min.x;
+    if (min.y > box.min.y)
+        min.y = box.min.y;
+    if (min.z > box.min.z)
+        min.z = box.min.z;
+    if (max.x < box.max.x)
+        max.x = box.max.x;
+    if (max.y < box.max.y)
+        max.y = box.max.y;
+    if (max.z < box.max.z)
+        max.z = box.max.z;
 }
 
 // Moves only the low side if the sphere sticks out on both, as in the original (OB-028).
@@ -210,3 +232,28 @@ struct ECurve {
     EZeroVector3 m_points[2];               // 0x00
     EZeroVector3 m_tangents[2];             // 0x18
 };
+
+// A line from one point to another. The functions that take one as a box use it the same way.
+struct ELineSegment {
+    ELineSegment(const Vector3 &a, const Vector3 &b)
+    {
+        from = a;
+        to = b;
+    }
+    Vector3 GetPoint(float t) const { return from * (1.0f - t) + to * t; }     // 0x00475ea0, provisional name
+
+    Vector3 from;                   // 0x00
+    Vector3 to;                     // 0x0c
+};
+
+inline bool BoxContains(const Vector3 &point, const EBox &box) // 0x00401990, provisional name
+{
+    return point.x >= box.min.x && point.x <= box.max.x && point.y >= box.min.y && point.y <= box.max.y && point.z >= box.min.z && point.z <= box.max.z;
+}
+
+inline Vector3 Lerp(float t, const Vector3 &a, const Vector3 &b) { return a * (1.0f - t) + b * t; }
+
+float DistanceToBox(const Vector3 &point, const EBox &box);     // 0x00694520
+bool ClipLineToBox(const Vector3 &origin, const Vector3 &dir, float length, const EBox &box, float &tNear, float &tFar);    // 0x00694ea0
+bool SweptSphereHitsBox(const EBox &segment, float radius, const EBox &box, float &tNear);     // 0x00694730
+void IntersectPlane(const EBox &segment, const EPlane &plane, float &t, bool &behind);          // 0x006948e0

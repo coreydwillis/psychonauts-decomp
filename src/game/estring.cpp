@@ -48,3 +48,15 @@ EString::EString(int unused, const char *format, ...) // 0x0040a7c0
     va_start(args, format);
     FormatV(format, args);
 }
+
+// Not matched yet: the original has more unused stack.
+void EString::Append(const char *text, int length) // 0x004ea8a0
+{
+    if (length < 0)
+        length = strlen(text);
+    if (m_count)
+        m_count = m_count - 1;
+    int first = AddNew(length + 1);
+    strncpy(&(*this)[first], text, length);
+    (*this)[m_count - 1] = 0;
+}

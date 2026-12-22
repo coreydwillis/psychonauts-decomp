@@ -21,6 +21,20 @@ inline float NormalizeAngle(float degrees) // 0x0042e090
     return degrees;
 }
 
+inline void Vector3::NormalizeAngles() // 0x0043be60
+{
+    x = NormalizeAngle(x);
+    y = NormalizeAngle(y);
+    z = NormalizeAngle(z);
+}
+
+extern float g_vectorRadToDeg;              // 0x00783380, provisional name
+
+inline Vector3 Vector3::ToDegrees() const // 0x0043bec0
+{
+    return Vector3(g_vectorRadToDeg * x, g_vectorRadToDeg * y, g_vectorRadToDeg * z);
+}
+
 inline float ACosDeg(float x) // 0x0042e1e0
 {
     x = Clamp(x, -1.0f, 1.0f);

@@ -610,3 +610,13 @@ ELightmaps::ELightmaps() // 0x00455950
 ELightmaps::~ELightmaps() // 0x00455980
 {
 }
+
+EBox EMeshFragment::GetWorldBox() // 0x0044d800
+{
+    if (!(m_flags & 0x20000)) {
+        EAABB box = GetLocalBox();
+        *(EAABB *)&m_box = box.Transform(m_mesh->GetWorldMatrix());
+        m_flags |= 0x20000;
+    }
+    return m_box;
+}

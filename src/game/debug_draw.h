@@ -45,6 +45,7 @@ public:
     TArray<ESphere> m_spheres;      // 0x04
 };
 
+extern EDebugDraw *g_debugDraw;     // 0x0078bc1c, provisional name
 extern Color g_debugColor;          // 0x00786cb8
 
 #endif

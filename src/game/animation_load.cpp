@@ -650,7 +650,6 @@ template <class T> bool FindKeys(float time, const T *keys, unsigned short count
     return false;
 }
 
-inline Vector3 Lerp(const Vector3 &a, const Vector3 &b, float t) { return a * (1.0f - t) + b * t; }
 
 inline EQuat Slerp(const EQuat &a, const EQuat &b, float t) { return a.Slerp(b, t, true); }
 
@@ -661,7 +660,7 @@ Vector3 AnimationTrack::GetVector(float time, unsigned short *hint) // 0x0049785
     const EVectorKey *to;
     if (FindKeys(time, (const EVectorKey *)m_data, m_count, &from, &to, hint)) {
         float t = (time - from->m_time) / (to->m_time - from->m_time);
-        return Lerp(from->m_value, to->m_value, t);
+        return Lerp(t, from->m_value, to->m_value);
     } else {
         return from->m_value;
     }

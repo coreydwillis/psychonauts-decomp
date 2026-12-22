@@ -22,21 +22,21 @@ EScene::EScene(bool disabled) // 0x0040bcf0
     }
 }
 
-void EScene::UpdateLights() // 0x0040be00
+void EScene::EmptyTriggers() // 0x0040be00
 {
     for (int i = 0; i < (int)m_items.GetCount(); i++) {
         ESceneItem &item = m_items[i];
-        if (item.m_type == ESceneItem::LIGHT)
-            item.m_light->Update();
+        if (item.m_type == ESceneItem::TRIGGER)
+            item.m_trigger->RemoveAllEntities();
     }
 }
 
-void EScene::LinkLights() // 0x0040be70
+void EScene::LinkTriggers() // 0x0040be70
 {
     for (int i = 0; i < (int)m_items.GetCount(); i++) {
         ESceneItem &item = m_items[i];
-        if (item.m_type == ESceneItem::LIGHT)
-            item.m_light->OnMove(item.m_light->GetBox());
+        if (item.m_type == ESceneItem::TRIGGER)
+            item.m_trigger->UpdateEntities((const EBox &)item.m_trigger->GetBox());
     }
 }
 
@@ -87,28 +87,28 @@ void EScene::Remove(EEntity *entity) // 0x0040c060
     entity->m_sceneIndex = NO_SCENE_INDEX;
 }
 
-void EScene::Add(EMeshLight *light) // 0x0040c0c0
+void EScene::Add(ETriggerBase *trigger) // 0x0040c0c0
 {
     if (m_disabled)
         return;
-    if (light->m_sceneIndex != NO_SCENE_INDEX)
+    if (trigger->m_sceneIndex != NO_SCENE_INDEX)
         return;
     int place;
-    ESceneItem *added = new (m_items, &place) ESceneItem(ESceneItem::LIGHT, light);
+    ESceneItem *added = new (m_items, &place) ESceneItem(ESceneItem::TRIGGER, trigger);
     added->m_stamp = m_stamp;
-    light->m_sceneIndex = place;
-    UpdateLight(light);
+    trigger->m_sceneIndex = place;
+    UpdateTrigger(trigger);
 }
 
-void EScene::Remove(EMeshLight *light, int unknown) // 0x0040c180
+void EScene::Remove(ETriggerBase *trigger, int unknown) // 0x0040c180
 {
     if (m_disabled)
         return;
-    if (light->m_sceneIndex == NO_SCENE_INDEX)
+    if (trigger->m_sceneIndex == NO_SCENE_INDEX)
         return;
-    Unlink(light->m_sceneIndex);
-    m_items.Remove(light->m_sceneIndex);
-    light->m_sceneIndex = NO_SCENE_INDEX;
+    Unlink(trigger->m_sceneIndex);
+    m_items.Remove(trigger->m_sceneIndex);
+    trigger->m_sceneIndex = NO_SCENE_INDEX;
 }
 
 // Takes an item out of all its cells and returns how many there were.
@@ -167,21 +167,20 @@ void EScene::UpdateEntity(EEntity *entity) // 0x0040c410
         return;
     if (entity->IsSleeping())
         return;
-    EAABB box;
-    body->GetBox(&box, 0);
+    EAABB box = body->GetBox(0);
     Link(entity->m_sceneIndex, (const EBox &)box);
     if (now && !was && body->GetMode() == 4)
         AddToTriCaches((EMeshEntity *)entity, &box);
 }
 
-void EScene::UpdateLight(EMeshLight *light) // 0x0040c530
+void EScene::UpdateTrigger(ETriggerBase *trigger) // 0x0040c530
 {
-    if (m_disabled || light->m_sceneIndex == NO_SCENE_INDEX)
+    if (m_disabled || trigger->m_sceneIndex == NO_SCENE_INDEX)
         return;
-    Unlink(light->m_sceneIndex);
-    EAABB box = light->GetBox();
-    Link(light->m_sceneIndex, (const EBox &)box);
-    light->OnMove(box);
+    Unlink(trigger->m_sceneIndex);
+    EAABB box = trigger->GetBox();
+    Link(trigger->m_sceneIndex, (const EBox &)box);
+    trigger->UpdateEntities((const EBox &)box);
 }
 
 // for qsort
@@ -203,8 +202,7 @@ void EScene::GetCells(EEntity *entity, ECellArray *cells) // 0x0040c5e0
 {
     if (!entity->GetPhysics() || !entity->GetPhysics()->TestPhysFlag(1))
         return;
-    EAABB box;
-    GetCells(*(const EBox *)entity->GetPhysics()->GetBox(&box, 0), cells);
+    GetCells((const EBox &)entity->GetPhysics()->GetBox(0), cells);
 }
 
 // An item in too many cells goes into cell 0 instead, which each search looks at.
@@ -290,9 +288,9 @@ void EScene::GetSearchCells(const EBox &box, ECellArray *cells) // 0x0040c9b0
     cells->Add(0);
 }
 
-void EScene::SetLight(EMeshLight *light) // 0x0040ca50
+void EScene::SetTrigger(ETriggerBase *trigger) // 0x0040ca50
 {
-    m_items[light->m_sceneIndex].m_light = light;
+    m_items[trigger->m_sceneIndex].m_trigger = trigger;
 }
 
 ESceneIterator::ESceneIterator(EScene *scene, const EBox &box, int type, EMemStack *stack, int stamp, bool keepStamps) // 0x0040ca80
@@ -353,27 +351,26 @@ void ESceneIterator::Next() // 0x0040cc40
     }
 }
 
-// Tells the lights near an entity that it came or went.
+// Tells the triggers near an entity that it came or went.
 void EScene::UpdateTriggers(EPhysics *physics, bool inside) // 0x0040cd90
 {
     if (m_disabled)
         return;
     EEntity *entity = physics->m_entity;
-    EAABB box;
-    physics->GetBox(&box, 0);
+    EAABB box = physics->GetBox(0);
     if (inside) {
         const ESphere &extent = GetEntitySphere(entity);
-        ELightQuery query;
+        ETriggerQuery query;
         query.m_entity = entity;
-        query.m_center = extent.center;
-        query.m_18 = Vector3(0.0f, 0.0f, 0.0f);
-        query.m_24 = 1.0f;
+        query.m_start = extent.center;
+        query.m_dir = Vector3(0.0f, 0.0f, 0.0f);
+        query.m_length = 1.0f;
         query.m_radius = extent.radius;
-        for (ESceneIterator it(this, (const EBox &)box, ESceneItem::LIGHT, GetThreadMemStack(), -1, false); it.IsValid(); it.Next())
-            it.GetItem().m_light->AddEntity(&query, true);
+        for (ESceneIterator it(this, (const EBox &)box, ESceneItem::TRIGGER, GetThreadMemStack(), -1, false); it.IsValid(); it.Next())
+            it.GetItem().m_trigger->TestMove(&query, true);
     } else {
-        for (ESceneIterator it(this, (const EBox &)box, ESceneItem::LIGHT, GetThreadMemStack(), -1, false); it.IsValid(); it.Next())
-            it.GetItem().m_light->RemoveEntity(entity);
+        for (ESceneIterator it(this, (const EBox &)box, ESceneItem::TRIGGER, GetThreadMemStack(), -1, false); it.IsValid(); it.Next())
+            it.GetItem().m_trigger->RemoveEntity(entity);
     }
 }
 
