@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 5,016 / 10,930 | 540,722 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 5,683 | 2,274,322 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 158 | 103,784 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 5,119 / 10,930 | 555,338 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 5,581 | 2,259,927 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 157 | 103,563 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,22 +18,22 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 1,128 | 516,802 |
-| #23 | UI | 1,083 | 480,350 |
-| #11 | Entities | 664 | 353,677 |
-| #8 | Scripts | 503 | 208,892 |
-| #15 | Input and saves | 565 | 206,320 |
-| #7 | Animation | 258 | 135,993 |
+| #13 | Rendering | 1,123 | 515,902 |
+| #23 | UI | 1,076 | 479,696 |
+| #11 | Entities | 648 | 351,087 |
+| #8 | Scripts | 498 | 208,156 |
+| #15 | Input and saves | 558 | 205,682 |
 | #20 | Boundary review | 7 | 135,921 |
-| #12 | Physics | 360 | 118,004 |
-| #22 | Unclassified | 407 | 87,616 |
-| #9 | Resources | 331 | 84,545 |
-| #14 | Audio | 75 | 28,296 |
-| #10 | Meshes | 64 | 20,998 |
-| #21 | Imports and runtime | 467 | 15,632 |
+| #7 | Animation | 253 | 134,750 |
+| #12 | Physics | 344 | 115,718 |
+| #22 | Unclassified | 397 | 86,328 |
+| #9 | Resources | 311 | 81,945 |
+| #14 | Audio | 69 | 27,309 |
+| #10 | Meshes | 60 | 20,364 |
+| #21 | Imports and runtime | 465 | 15,572 |
 | #6 | Dispatcher | 2 | 1,911 |
 
-## Named Unresolved Symbols (233 entries)
+## Named Unresolved Symbols (232 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -56,7 +56,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x00570870` | `DrawText_impl` | 265 | 1 (DrawText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005709e0` | `DrawCircle_impl` | 790 | 1 (DrawCircle) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x00570d60` | `DrawCylinder_impl` | 859 | 1 (DrawCylinder) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00571120` | `DebugDumpCollisionMem_impl` | 221 | 1 (DebugDumpCollisionMem) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00571bf0` | `DebugResetRaz_impl` | 277 | 1 (DebugResetRaz) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00571f70` | `DumpSkeletonInfo_impl` | 208 | 1 (DumpSkeletonInfo) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
 | `0x00572220` | `DebugHookVars_impl` | 5,724 | 1 (DebugHookVars) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |

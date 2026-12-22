@@ -495,7 +495,31 @@ public:
         new (&((T *)m_data)[index]) T(value);
         return index;
     }
+    // A step of its own: the inliner stops here, which shows in the stack size of the callers.
+    int AddEmpty() { return AddRaw(sizeof(T), 1, false); }
+    // Adds an element with its default value.
+    __forceinline int AddNew()
+    {
+        int index = AddEmpty();
+        if (ArrayClearUsesElementLoop<T>::value) {
+            for (int i = index; i < index + 1; i++)
+                new (&((T *)m_data)[i]) T;
+        }
+        return index;
+    }
     bool IsValid(unsigned int i) { return i < m_count; }
+};
+
+// Goes through the elements of an array.
+template <class T> class TArrayIterator {
+public:
+    TArrayIterator(TArray<T> &array) : m_array(array), m_index(0) {}
+    bool IsValid() { return m_array.IsValid(m_index); }
+    void Next() { m_index++; }
+    T &Get() { return m_array[m_index]; }
+
+    TArray<T> &m_array;             // 0x00
+    int m_index;                    // 0x04
 };
 
 template <class T> TArray<T>::TArray(int category, bool flag)
@@ -521,6 +545,9 @@ template <class T>
 class EDataArray {
 public:
     EDataArray(const char *name, int capacity, int flags, int category);
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    POOL_ELEMENT_DELETE
+    ~EDataArray() { Dispose(); }
     unsigned int ElementNew();
     T *ElementGet(unsigned int id);
     T *ElementTryToGet(unsigned int id);
@@ -845,6 +872,8 @@ public:
     void SetMode(int mode, bool on);
     void SetModeOn(int mode);       // 0x0046b9e0, provisional name
     void SetModeOff(int mode);      // 0x0046b8d0, provisional name
+    void UpdateLater();             // provisional name
+    void UpdateMode1();             // 0x0046bb80, provisional name
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     bool IsPhysFlagSet(unsigned int flag) { return !!(flag & m_physFlags); }
@@ -872,9 +901,10 @@ public:
 
     char pad0[0x10];
     EMatrix m_matrix;               // 0x10
-    char pad50[0x54 - 0x50];
+    EEntity *m_entity;                  // 0x50
     unsigned int m_physFlags;           // 0x54
-    char pad58[0x68 - 0x58];
+    struct EPhysicsMode80 *m_58;        // 0x58
+    char pad5c[0x68 - 0x5c];
     Vector3 m_velocity;                 // 0x68
     Vector3 m_animVelocity;             // 0x74
     Vector3 m_splineDelta;              // 0x80
@@ -940,6 +970,7 @@ class EEntity {
 public:
     bool Load(const char *type, const char *name, int a, int b, int c, bool d);
     void StopSounds();            // local verified native 0x00421520; provisional name
+    void UpdateTableDomain();       // provisional name
     // Fields of the entity's script object; false without one. Provisional names.
     bool GetScriptNumber(const char *path, float *out);
     bool GetScriptString(const char *path, const char **out);
@@ -986,7 +1017,8 @@ public:
     char pad14[0x1c - 0x14];
     EClassInfo *m_class;            // 0x1c
     const char *m_name;             // 0x20
-    char pad24[0x34 - 0x24];
+    unsigned short m_tableIndex;    // 0x24, in the entity table
+    char pad26[0x34 - 0x26];
     class EDomain *m_domain;        // 0x34
     void *m_soundInstance;          // local binary-verified +0x38
     char pad3c[0x64 - 0x3c];
@@ -1090,6 +1122,7 @@ public:
 
     bool IsDead() { return m_dead; }
     bool IsPendingKill() { return m_pendingKill != 0; }
+    void ReleaseTable();            // provisional name
 
     EEntity *m_entity;      // 0x00
     char pad4[0x1c - 4];
@@ -1160,6 +1193,8 @@ public:
     unsigned int m_threadUsed[2];      // 0x238
     char pad240[0x258 - 0x240];
     ResourceList m_cutscenes;          // 0x258, script objects running a cutscene
+    char pad25c[0x2bc - 0x258 - sizeof(ResourceList)];
+    unsigned int m_baseClasses[8];     // 0x2bc, a TResourceCache<EScriptBaseClass>
 
     bool ThreadIsUsed(unsigned int index) const {
         return (m_threadUsed[index >> 5] & (1u << (index & 31))) ? 1 : 0;
@@ -1729,7 +1764,7 @@ public:
     virtual void *FindSound(const char *name); // 0x20; provisional name/handle type
     virtual void DeleteSound(void *sound);  // 0x24, provisional name
     virtual const char *GetSoundName(void *sound); // 0x28; observed pointer return
-    virtual void *Play(void *sound, int a, int b); // 0x2c
+    virtual void *Play(void *sound, void *sound_instance, bool force); // 0x2c
     virtual void Stop(void *sound, void *entity_instance, void *sound_instance); // 0x30; handle semantics provisional
     virtual bool IsPlaying(void *sound); // 0x34; provisional method name
     virtual void StopOnInstance(void *instance); // 0x38; provisional name
@@ -1904,6 +1939,8 @@ public:
 
     ELevelManager *GetLevelManager() { return m_levels; }
     double GetTime() { return m_time; }
+    void DeleteLater(EEntity *entity);          // provisional name
+    void DeleteLater(EScriptObject *so);        // provisional name
     EPlayerControl *GetPlayerControl() { return m_playerControl; }
     struct EScriptHolder *Get8190() { return m_8190; }
     EWater *GetWater() { return m_water; }
@@ -2065,7 +2102,7 @@ public:
     EPlayerControl *m_playerControl;    // 0x818c
     struct EScriptHolder *m_8190;       // 0x8190
     class EFirestarting *m_firestarting; // 0x8194
-    class EInvisibility *m_invisibility; // 0x8198
+    class EInvisibilityEntity *m_invisibility; // 0x8198
     char pad819c[0x81a4 - 0x819c];
     class EPsiBlastManager *m_psiBlasts; // 0x81a4
     char pad81a8[0x81b4 - 0x81a8];
@@ -2165,7 +2202,8 @@ public:
     char pad957a[0x9583 - 0x957a];
     bool m_skipLevelCheck;              // 0x9583
     bool m_productionLoading;           // 0x9584
-    char pad9585[0x95a0 - 0x9585];
+    TArray<EEntity *> m_deletedEntities;        // 0x9588, waiting to be deleted
+    TArray<EScriptObject *> m_deletedObjects;   // 0x9594, waiting to be deleted
     EHUD m_hud;                         // 0x95a0
     char m_levelName[0x98fe - 0x989a];  // 0x989a
     bool m_resetKeepState;              // 0x98fe, provisional: second argument of ResetLevel

@@ -24,12 +24,30 @@ EDomain *EDomain::FindDomain(const char *name)
 struct EEntityTableEntry {
     union {
         EEntity *m_entity;          // 0x00
-        unsigned char m_free : 1;
+        struct {
+            unsigned char m_free : 1;
+            unsigned short m_nextFree;      // 0x02, index of the next free slot
+        };
     };
     EDomain *m_domain;              // 0x04
 };
 
-extern TArray<EEntityTableEntry> g_entityTable;    // 0x007831f8
+void Unknown5ec670();
+void Unknown5eba30();
+
+class EEntityTable : public TArray<EEntityTableEntry> {
+public:
+    EEntityTable();
+    void Add(EEntity *entity);
+    void Remove(EEntity *entity);
+    unsigned short NewEntry();
+    void DeleteEntry(unsigned short index);
+
+    enum { NO_ENTRY = 0xffff };
+    unsigned short m_firstFree;     // 0x0c
+};
+
+EEntityTable g_entityTable;                 // 0x007831f8; 0x006ee970, 0x006fbb90
 extern int g_entityIterators;                       // 0x007831f0, iterators alive
 
 // Walks the entities of the table. With a domain, only entities whose domain
@@ -135,4 +153,69 @@ ETriggerA8 *EMeshAnimManager::Find(const char *name)
             return found;
     }
     return 0;
+}
+
+EEntityTable::EEntityTable() : TArray<EEntityTableEntry>(6, false) // 0x00420370
+{
+    m_firstFree = NO_ENTRY;
+    Unknown5ec670();
+    Unknown5eba30();
+}
+
+void EEntityTable::Add(EEntity *entity) // 0x004203a0
+{
+    unsigned int index = NewEntry();
+    EEntityTableEntry *entry = &(*this)[index];
+    entry->m_free = false;
+    entry->m_entity = entity;
+    entity->m_tableIndex = index;
+    entity->UpdateTableDomain();
+}
+
+void EEntityTable::Remove(EEntity *entity) // 0x00420400
+{
+    unsigned int index = entity->m_tableIndex;
+    entity->m_tableIndex = NO_ENTRY;
+    DeleteEntry(index);
+}
+
+unsigned short EEntityTable::NewEntry() // 0x00420440
+{
+    if (m_firstFree == NO_ENTRY) {
+        return AddNew();
+    } else {
+        unsigned short index = m_firstFree;
+        m_firstFree = (*this)[index].m_nextFree;
+        return index;
+    }
+}
+
+// Free slots at the end are cut off, so they also have to leave the list of free slots.
+void EEntityTable::DeleteEntry(unsigned short index) // 0x004204d0
+{
+    (*this)[index].m_free = true;
+    (*this)[index].m_nextFree = m_firstFree;
+    m_firstFree = index;
+    if (index == m_count - 1) {
+        unsigned short count = index;
+        while (count && (*this)[count - 1].m_free)
+            count--;
+        unsigned short *link = &m_firstFree;
+        while (*link != NO_ENTRY) {
+            if (*link < count)
+                link = &(*this)[*link].m_nextFree;
+            else
+                *link = (*this)[*link].m_nextFree;
+        }
+        SetCount(count, true);
+    }
+}
+
+// Keeps the copy of the domain in the table up to date.
+void EEntity::UpdateTableDomain() // 0x00420e40
+{
+    if (m_tableIndex != EEntityTable::NO_ENTRY) {
+        EEntityTableEntry *entry = &g_entityTable[m_tableIndex];
+        entry->m_domain = m_domain;
+    }
 }

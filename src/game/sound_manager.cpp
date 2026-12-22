@@ -8,6 +8,11 @@
 
 static const float EPSILON = 1e-5f;
 
+// Square of the distance at which sounds are no longer heard.
+static const float SOUND_RANGE_SQ = 9e6f;
+
+EDataArray<ERangeLimit> g_rangeLimits("looping sounds", 32, EDataArray<ERangeLimit>::CAN_GROW, 0);  // 0x006fb2d0, 0x006fbce0
+
 inline float Distance(const Vector3 &a, const Vector3 &b) { return Sqrt(DistanceSq(a, b)); }
 
 void EISACTSoundManager::Vf0c(void *handle) // 0x0068bba0
@@ -620,6 +625,58 @@ int EISACTSoundManager::GetPlayCount(void *handle) // 0x0068d1e0
     return sound->m_8;
 }
 
+// Without a handle to an instance, plays on the default one. Returns a handle or 0. A
+// sound that loops is not started again on the same instance while its range is checked.
+void *EISACTSoundManager::Play(void *handle, void *instanceHandle, bool force) // 0x0068ce30
+{
+    if (!IsAvailable() || !handle)
+        return 0;
+    ESound *sound = m_sounds->ElementTryToGet((unsigned int)(size_t)handle);
+    if (!sound)
+        return 0;
+    if (!CanPlay(sound))
+        return 0;
+    ESoundInstance *emitter = 0;
+    if (instanceHandle)
+        emitter = m_instances->ElementTryToGet((unsigned int)(size_t)instanceHandle);
+    else
+        emitter = m_instances->ElementTryToGet((unsigned int)(size_t)m_defaultInstance);
+    if (!emitter)
+        return 0;
+    if (emitter && emitter->IsPositional() && !force && !sound->m_14 && emitter->m_distanceSq > SOUND_RANGE_SQ)
+        return 0;
+    if (emitter && emitter->m_playing && sound->m_14) {
+        for (int i = 0; i <= g_rangeLimits.m_lastIndex; i++) {
+            ERangeLimit *limit = &g_rangeLimits.m_data[i];
+            if (!g_rangeLimits.ElementIsUsed(limit))
+                continue;
+            if (limit->m_instance == emitter && limit->m_sound == sound)
+                return 0;
+        }
+    }
+    unsigned int newId = m_playing->ElementNew();
+    if (!newId)
+        return 0;
+    EPlayingSound *channel = m_playing->ElementGet(newId);
+    if (emitter->IsRelative())
+        channel->MakeRelative();
+    if (!channel->Start(sound)) {
+        m_playing->ElementDelete(channel);
+        return 0;
+    }
+    channel->SetInstance(emitter);
+    emitter->m_playing++;
+    if (!force && emitter && emitter->IsPositional() && sound->m_14) {
+        unsigned int rangeLimitId = g_rangeLimits.ElementNew();
+        ERangeLimit *rangeLimit = g_rangeLimits.ElementGet(rangeLimitId);
+        rangeLimit->m_instance = emitter;
+        rangeLimit->m_rangeSq = SOUND_RANGE_SQ;
+        rangeLimit->m_playingId = channel->m_dataId;
+        rangeLimit->m_sound = sound;
+    }
+    return (void *)(size_t)channel->m_dataId;
+}
+
 int EISACTSoundManager::GetCueLength(void *handle) // 0x0068d230
 {
     if (!IsAvailable() || !handle)
@@ -796,7 +853,7 @@ bool EISACTSoundManager::FindCategory(void *group, int *category) // 0x0068ed60
     return false;
 }
 
-int EISACTSoundManager::CanPlay(ESound *sound) // 0x0068edb0
+bool EISACTSoundManager::CanPlay(ESound *sound) // 0x0068edb0
 {
     int freeVoices;
     int priority;
@@ -1002,7 +1059,7 @@ EPoolElement0x14_68fe60::EPoolElement0x14_68fe60() // 0x0068fe60
     m_rangeSq = 9e6f;
     m_instance = 0;
     m_playingId = 0;
-    m_10 = 0;
+    m_sound = 0;
 }
 
 void ERangeLimit::Pause() // 0x0068fea0

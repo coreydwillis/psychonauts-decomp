@@ -2,6 +2,7 @@
 // Callee names marked provisional in the headers are not confirmed.
 #include "engine.h"
 #include "classes.h"
+#include "anim_manager.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -22,9 +23,9 @@ void EMenuManager2::RefreshLevels() // 0x00653dd0
 }
 
 // load an animation into the cache without keeping a reference to it
-EAnimData *EAnimManager::PreloadAnim(const char *name, float priority, int flags) // 0x0040a110
+AnimationStub *EAnimManager::PreloadAnim(const char *name, float priority, int flags) // 0x0040a110
 {
-    EAnimData *anim = LoadAnim(name, priority, flags);
+    AnimationStub *anim = LoadAnim(name, priority, flags);
     if (anim)
         ReleaseAnim(anim);
     return anim;
@@ -33,7 +34,7 @@ EAnimData *EAnimManager::PreloadAnim(const char *name, float priority, int flags
 void EAnimManager::SetCacheSize(unsigned int size) // 0x00409a20
 {
     m_cacheSize = size;
-    TrimCache(0);
+    AddUsedBytes(0);
 }
 
 void EScriptEntity::Detach() // 0x00421e00

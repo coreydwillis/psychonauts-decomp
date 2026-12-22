@@ -4,6 +4,7 @@
 #include "luafunc.h"
 
 #include "classes.h"
+#include "invisibility.h"
 #include <math.h>
 
 // Constants the original gets from shared headers. Every file that includes them

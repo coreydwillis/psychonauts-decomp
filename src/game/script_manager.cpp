@@ -1,5 +1,7 @@
 // EScriptManager value setters; names follow script callers and stay provisional.
 #include "engine.h"
+#include "resource_cache.h"
+#include "diagnostic.h"
 
 // Scheduled-timer queue owned by the script manager; 0x005d44e0 removes the
 // entry at an index. Names provisional.
@@ -228,4 +230,19 @@ const char *EScriptObject::GetName()
         name = lua_tostring(L, -1);
     lua_settop(L, top);
     return name;
+}
+
+struct EScriptBaseClass {
+    char pad0[5];
+    unsigned char m_5;              // 0x05
+    unsigned short m_6;             // 0x06
+};
+
+void EScriptManager::DumpBaseClassHash() // 0x005cf940
+{
+    ScriptError("Dumping BaseClass Hash");
+    ScriptError("----------------------");
+    for (TResourceCache<EScriptBaseClass>::Iterator it((TResourceCache<EScriptBaseClass> *)m_baseClasses); it.IsValid(); it.Next())
+        NativeDiagnostic("%i %i %s", it.GetValue()->m_5, it.GetValue()->m_6, it.GetName());
+    ScriptError("All Done :)");
 }

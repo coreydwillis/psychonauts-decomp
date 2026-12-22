@@ -1,5 +1,5 @@
-// A growable string, streams over an array of bytes, and arrays of physics objects
-// waiting for an update. Class and function names are provisional.
+// A growable string and streams over an array of bytes. Class and function names are
+// provisional.
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -77,44 +77,4 @@ void EByteSource::ReadAll(EByteArray &bytes) // 0x006a9760
     int size = GetSize();
     bytes.SetCount(size, false);
     Read(&bytes[0], size);
-}
-
-// EPhysics has virtual functions, but engine.h does not declare them yet.
-struct EPhysicsVirtuals {
-    virtual void Unknown0();
-    virtual void Unknown4();
-    virtual void Unknown8();
-    virtual void Unknownc();
-    virtual void Unknown10();
-    virtual void Unknown14();
-    virtual void Unknown18();
-    virtual void Unknown1c();
-    virtual void Unknown20();
-    virtual void Unknown24();
-    virtual void Update(float dt);
-};
-
-typedef TArray<EPhysics *> EPhysicsArray;
-extern EPhysicsArray g_updatedPhysics; // 0x00786ad8
-
-template <class T> class TArrayIterator {
-public:
-    TArrayIterator(TArray<T> &array) : m_array(array), m_index(0) {}
-    bool IsValid() { return m_array.IsValid(m_index); }
-    void Next() { m_index++; }
-    T &Get() { return m_array[m_index]; }
-
-    TArray<T> &m_array;
-    int m_index;
-};
-
-// Updates every waiting object, then empties the list.
-void UpdateWaitingPhysics() // 0x00467e50
-{
-    float dt = g_game->m_frameSecs;
-    for (TArrayIterator<EPhysics *> it(g_updatedPhysics); it.IsValid(); it.Next()) {
-        it.Get()->SetMode(0x200000, false);
-        ((EPhysicsVirtuals *)it.Get())->Update(dt);
-    }
-    g_updatedPhysics.SetCount(0, false);
 }

@@ -2,6 +2,7 @@
 // not identified yet: a class or element type is named by the address of one of its
 // functions, and only the members these functions touch are known.
 #include "classes.h"
+#include "script_entity.h"
 
 // an element nothing is known of but its size
 #define ARRAY_ITEM(name, size) struct EItem_##name { char m_bytes[size]; }
@@ -93,23 +94,6 @@ EOwner_40f060::~EOwner_40f060() // 0x0040f060
     *link = (*link)->m_next;
 }
 
-ARRAY_ITEM(4226b0, 8);
-void Unknown5ec670();
-void Unknown5eba30();
-
-struct EOwner_420370 {
-    EOwner_420370();
-    TArray<EItem_4226b0> m_0;       // 0x00
-    unsigned short m_c;             // 0x0c
-};
-
-EOwner_420370::EOwner_420370() : m_0(6, false) // 0x00420370
-{
-    m_c = 0xffff;
-    Unknown5ec670();
-    Unknown5eba30();
-}
-
 ARRAY_ITEM(422650, 4);
 ARRAY_ITEM(4228c0, 1);
 
@@ -127,33 +111,7 @@ EOwner_420ce0::~EOwner_420ce0() // 0x00420ce0, not matched yet
 {
 }
 
-// A hash map: the entry storage of a ResourceCache with its bucket table.
-class EHashMap {
-public:
-    EHashMap(int category);         // 0x006a6100
-    ~EHashMap();                    // 0x006a6140
-    void Clear();                   // 0x006a6360
-    char pad0[0x20];
-};
-
 ARRAY_ITEM(43b780, 4);
-
-class EOwner_454aa0 : public EHashMap {
-public:
-    EOwner_454aa0();
-    ~EOwner_454aa0();
-    void Unknown455090(int a);
-    TArray<EItem_43b780 *> m_20;      // 0x20
-};
-
-EOwner_454aa0::EOwner_454aa0() : EHashMap(0), m_20(0, false) // 0x00454aa0
-{
-}
-
-EOwner_454aa0::~EOwner_454aa0() // 0x00454ad0
-{
-    Unknown455090(1);
-}
 
 ARRAY_ITEM(45a5b0, 4);
 
@@ -234,14 +192,6 @@ EOwner_4914a0::~EOwner_4914a0() // 0x004914c0
 }
 
 ARRAY_ITEM(4b5dc0, 0xc);
-
-class EOwner_420960 {
-public:
-    EOwner_420960(int a, int b);
-    virtual ~EOwner_420960();       // 0x00420b60
-    POOL_ELEMENT_DELETE
-    char pad4[0x6c - 4];
-};
 
 class EOwner_4b5af0 : public EOwner_420960 {
 public:

@@ -7,6 +7,7 @@
 // rigid body affectors, RTTI names
 class ERBAffector {
 public:
+    POOL_ELEMENT_DELETE
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     ERBAffector() {}
     virtual void Vf00();
@@ -34,11 +35,12 @@ public:
 
 class ERBSystem {
 public:
+    ~ERBSystem();
     void Reset();
     int Add(ERBAffector *affector);
 
-    char pad0[0x98];
-    ERBAffector **m_affectors;      // 0x98
+    char pad0[0x90];
+    TArray<ERBAffector *> m_affectors;      // 0x90, owned
 };
 
 class EMoverPhysics {
@@ -73,6 +75,25 @@ public:
     static EClassInfo s_class;
 };
 
+
+ERBSystem::~ERBSystem() // 0x005f5780
+{
+    Reset();
+}
+
+int ERBSystem::Add(ERBAffector *affector) // 0x005f57b0
+{
+    int index = m_affectors.AddNew();
+    m_affectors[index] = affector;
+    return index;
+}
+
+void ERBSystem::Reset() // 0x005f5830
+{
+    for (TArrayIterator<ERBAffector *> it(m_affectors); it.IsValid(); it.Next())
+        delete it.Get();
+    m_affectors.Clear();
+}
 
 void EMoverPhysics::Reset() // 0x005ed150
 {

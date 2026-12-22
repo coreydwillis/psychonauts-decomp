@@ -4,6 +4,7 @@
 
 #include "engine.h"
 #include "luafunc.h"
+#include "mesh_manager.h"
 
 #include "classes.h"
 #include "diagnostic.h"

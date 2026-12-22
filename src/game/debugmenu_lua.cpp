@@ -1,7 +1,10 @@
 // Script functions, file name made up.
 
 #include "engine.h"
+#include "blend_shapes.h"
 #include "luafunc.h"
+#include "anim_manager.h"
+#include "mesh_manager.h"
 
 #include "win32.h"
 #include <stdlib.h>
@@ -12,25 +15,9 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 // Shared ESoundManager layout is declared in engine.h.
 
-class EBlendShapeManager {
-public:
-    void DumpInfo();
-    void DumpUsage();
-};
-
 void EBlendShapeManager::DumpUsage()
 {
 }
-
-class EMeshManager {
-public:
-    void DumpInfo();
-};
-
-class EAnimManager {
-public:
-    void SetCacheSize(unsigned int bytes);
-};
 
 class ECrashHandler {
 public:
@@ -60,10 +47,7 @@ struct ECamera {
     unsigned char m_flyCam : 1;
 };
 
-extern EAnimManager *g_animManager;
-extern EMeshManager *g_meshManager;
 extern ECrashHandler g_crashHandler;
-void CreateMeshManager();
 extern float g_globalTimerMs;
 extern FILETIME g_globalTimerStart;
 extern int g_fragDebugCount;
@@ -145,7 +129,21 @@ LUA_FUNCTION_TODO(DrawCircle)
 
 LUA_FUNCTION_TODO(DrawCylinder)
 
-LUA_FUNCTION_TODO(DebugDumpCollisionMem)
+LUA_FUNCTION(DebugDumpCollisionMem)
+{
+    for (EMeshCache::Iterator it(GetMeshManager()); it.IsValid(); it.Next()) {
+        MeshOwnerLifetimeView *model = it.GetValue()->GetModel();
+        if (model && model->m_unknown80) {
+            const char *name = strrchr(model->GetName(), '\\');
+            if (name)
+                name++;
+            else
+                name = model->m_name;
+            model->m_unknown80->DumpMemory(name);
+        }
+    }
+    return 0;
+}
 
 LUA_FUNCTION(ShowTimingInfo)
 {

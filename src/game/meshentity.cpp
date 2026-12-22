@@ -1,6 +1,7 @@
 // Mesh entity helpers reconstructed from the supported Steam PE32.
 #include "engine.h"
 #include "classes.h"
+#include "mesh_anim_state.h"
 
 void EMeshEntity::UpdateCollisionMesh() // 0x0043e450
 {

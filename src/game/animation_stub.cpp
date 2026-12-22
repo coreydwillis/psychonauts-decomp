@@ -1,7 +1,6 @@
 // Versioned animation input; class/field names are provisional.
-#include "engine.h"
+#include "animation_stub.h"
 #include "diagnostic.h"
-#include <new>
 
 class EFileReader {
 public:
@@ -10,16 +9,6 @@ public:
     DiagnosticFile *GetFile() { return m_file; }
     char unknown0[0x10];
     DiagnosticFile *m_file;
-};
-
-struct AnimationHeader {
-    unsigned int m_version;
-    unsigned char m_field4, m_field5, m_field6, m_field7;
-    unsigned int m_field8, m_fieldc, m_field10;
-    union {
-        unsigned int m_flags;
-        struct { unsigned int m_format : 2; unsigned int m_otherFlags : 30; };
-    };
 };
 
 struct AnimationHeaderOld {
@@ -39,62 +28,6 @@ struct AnimationHeaderNew {
     unsigned char unknown;
 };
 #pragma pack(pop)
-
-struct AnimationTrack {
-    unsigned short m_count, m_capacity;
-    unsigned char *m_data;
-};
-struct AnimationTrackSet {
-    AnimationTrack *m_track;
-    unsigned int unknown4[3];
-};
-
-template <class T> class AnimationArray : public TArray<T> {
-public:
-    void Resize(unsigned int count, bool exact);
-};
-
-template <class T> void AnimationArray<T>::Resize(unsigned int count, bool exact)
-{
-    if (!__is_class(T)) {
-        if (exact || count > this->m_capacity)
-            this->Reserve(sizeof(T), count + (exact ? 0 : ((count * 3) >> 3) + 16));
-        this->m_count = count;
-    } else if (count > this->m_count) {
-        if (exact || count > this->m_capacity)
-            this->Reserve(sizeof(T), count + (exact ? 0 : ((count * 3) >> 3) + 16));
-        for (unsigned int i = this->m_count; i < count; ++i)
-            new (&((T *)this->m_data)[i]) T;
-        this->m_count = count;
-    } else if (count < this->m_count) {
-        for (unsigned int j = count; j < this->m_count; ++j)
-            ((T *)this->m_data)[j].~T();
-        this->m_count = count;
-        if (exact)
-            this->Reserve(sizeof(T), count);
-    }
-}
-
-char *CopyFileName(const char *name, int category);
-
-class AnimationStub {
-public:
-    void ReadHeader(EFileReader *reader);
-    void RecalculateBytes();
-    AnimationHeader m_header;
-    char *m_name;
-    char *m_sourceName;
-    unsigned int m_bytes;
-    unsigned short m_field24, m_field26;
-    char unknown28[0xc];
-    AnimationArray<AnimationTrackSet> m_sets;
-    AnimationArray<AnimationTrack> m_tracks;
-    AnimationArray<unsigned char> m_payload;
-    void *m_events;
-    void *m_blend;
-    unsigned int m_field60, m_field64;
-    unsigned char m_flags68;
-};
 
 void AnimationStub::ReadHeader(EFileReader *reader)
 {
@@ -143,6 +76,6 @@ void AnimationStub::RecalculateBytes()
     m_bytes += 0x6c;
 }
 
-template void AnimationArray<AnimationTrackSet>::Resize(unsigned int, bool);
-template void AnimationArray<AnimationTrack>::Resize(unsigned int, bool);
-template void AnimationArray<unsigned char>::Resize(unsigned int, bool);
+template void TArray<AnimationTrackSet>::SetCount(unsigned int, bool);
+template void TArray<AnimationTrack>::SetCount(unsigned int, bool);
+template void TArray<unsigned char>::SetCount(unsigned int, bool);

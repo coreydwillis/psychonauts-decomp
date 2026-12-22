@@ -203,7 +203,7 @@ struct EPoolElement0x14_68fe60 {
     float m_rangeSq;                // 0x04
     EPoolElement0x24_68fcd0 *m_instance;    // 0x08
     unsigned int m_playingId;       // 0x0c
-    int m_10;                       // 0x10
+    EPoolElement0x28_68f600 *m_sound;   // 0x10
 };
 
 #endif

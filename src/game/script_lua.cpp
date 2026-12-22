@@ -6,6 +6,8 @@
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
+#include "anim_manager.h"
+#include "mesh_manager.h"
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.

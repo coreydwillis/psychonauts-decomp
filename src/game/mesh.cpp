@@ -1,5 +1,7 @@
 // Native mesh joint lookup; names and partial layouts follow script callers.
 #include "engine.h"
+#include "mesh_manager.h"
+#include "mesh_anim_state.h"
 
 struct EBoneInfo {
     const char *GetName() { return m_name; }
@@ -76,13 +78,6 @@ struct EModel {
     void *m_association;            // 0xa4; entity slot +0x14 argument
 };
 
-// Collision geometry owned by a model; only the packed count is observed.
-struct EModelCollision {
-    char pad0[4];
-    unsigned int m_category : 5;
-    unsigned int m_count : 27;      // 0x04
-};
-
 struct EMeshMaterial {
     char pad0[0x26];
     short m_monitorChannel;         // 0x26
@@ -106,20 +101,6 @@ struct EMeshMaterialSlot {
     char pad14[0x68 - 0x14];
     ETextureAnim *m_anim;           // 0x68
     void *m_texture;                // 0x6c; overrides the material texture
-};
-
-class EMeshAnimState {
-public:
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    EMeshAnimState();
-    void SetBlendShapes(EBlendShapeManager *manager);
-    void SetSkeleton(void *skeleton) { m_skeleton = skeleton; }
-
-    char pad0[0x18];
-    EBlendShapeManager *m_blendShapes; // 0x18
-    char pad1c[4];
-    void *m_skeleton;               // 0x20
-    char pad24[0x224 - 0x24];
 };
 
 class ETriggerA8;
@@ -235,20 +216,6 @@ EBone *EBone::Find(const char *name)
     return 0;
 }
 
-class EMeshManager {
-public:
-    ETriggerA8 *Load(const char *name, int flags);
-    ETriggerA8 *Create(class EMeshEntity *entity);
-    void Destroy(ETriggerA8 *mesh);
-};
-extern EMeshManager *g_meshManager;
-void CreateMeshManager();
-inline EMeshManager *GetMeshManager()
-{
-    if (!g_meshManager)
-        CreateMeshManager();
-    return g_meshManager;
-}
 
 class EMeshEntity {
 public:
@@ -279,7 +246,7 @@ bool EMeshEntity::LoadMesh(const char *name, int flags)
     bool success = true;
     ETriggerA8 *actual = 0;
     if (name) {
-        actual = GetMeshManager()->Load(name, flags);
+        actual = GetMeshManager()->LoadMesh(name, flags);
         if (actual) {
             if (!actual->HasSkeleton()) {
             } else {
@@ -336,6 +303,14 @@ void ETriggerA8::EnsureAnimState()
     }
 }
 
+EMeshAnimState::EMeshAnimState() : m_shapes(11, 8) // 0x0048d990
+{
+    m_1c = 0;
+    m_blendShapes = 0;
+    for (unsigned int i = 0; i < 64; i++)
+        m_weights[i] = 0.0f;
+}
+
 void EMeshAnimState::SetBlendShapes(EBlendShapeManager *manager)
 {
     m_blendShapes = manager;
@@ -351,35 +326,6 @@ void EModel::SetName(const char *name)
         m_name = CopyFileName(name, 7);
 }
 
-// Partial lifetime-only views, derived from the six observed native predicates.
-// These offsets do not establish full layouts or reference-count semantics.
-struct MeshOwnerLifetimeView {
-    char pad0[0x80];
-    unsigned int m_unknown80;
-    char pad84[0xa0 - 0x84];
-    unsigned int m_unknowna0;
-};
-class MeshLifetimeView {
-public:
-    virtual ~MeshLifetimeView();
-    virtual void Vf04();
-    virtual void Vf08();
-    bool IsNullLink() { return m_link == 0; }
-    bool IsSentinel() { return m_link == (MeshLifetimeView *)-1; }
-    bool IsUnknown60Zero() { return m_unknown60 == 0; }
-    char pad4[4];
-    MeshLifetimeView *m_link;
-    char padc[0x18 - 0x0c];
-    MeshOwnerLifetimeView *m_owner;
-    char pad1c[0x3c - 0x1c];
-    unsigned int m_low3c : 5;
-    unsigned int m_high3c : 27;
-    char pad40[8];
-    unsigned int m_low48 : 5;
-    unsigned int m_high48 : 27;
-    char pad4c[0x60 - 0x4c];
-    unsigned int m_unknown60;
-};
 void DetachMeshForUnload(ETriggerA8 *mesh);
 void EMeshManager::Destroy(ETriggerA8 *mesh)
 {

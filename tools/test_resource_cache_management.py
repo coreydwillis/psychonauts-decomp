@@ -28,7 +28,7 @@ SIZE = 0x4000
 FREE_NAME, FREE_IMPORT, FREE_STUB = 0x6a6e30, 0x700298, STOP+0x100
 ORIGINAL = {'ResourceCacheHash': 0x6a6780, 'ResourceCache::Find': 0x6a66a0,
     'ResourceCache::TryGet': 0x6a65d0, 'ResourceCache::Remove': 0x6a6560,
-    'ResourceCache::Unlink': 0x6a6630, 'ResourceCache::Release': 0x6a6850}
+    'ResourceCache::Unlink': 0x6a6630, 'ResourceCacheStorage::Release': 0x6a6850}
 REBUILT = {name: CODE+i*0x1000 for i, name in enumerate(ORIGINAL)}
 
 
@@ -97,7 +97,7 @@ def expected(s):
         if hit is not None and s['output']:
             put(memory, OUTPUT, get(memory, ENTRIES+hit*12+4))
         return memory, trace, int(hit is not None)
-    if kind == 'ResourceCache::Release':
+    if kind == 'ResourceCacheStorage::Release':
         hit = s['index']
         result = None
     elif kind == 'ResourceCache::Unlink':
@@ -207,7 +207,7 @@ def scenarios():
         for kind in ('ResourceCache::Find', 'ResourceCache::TryGet', 'ResourceCache::Remove'):
             yield dict(base, function=kind, buckets=buckets, chain=[0, 1], name=name, flag=flag)
     for kind, index, flag, free_head, live in itertools.product(
-            ('ResourceCache::Release', 'ResourceCache::Unlink'), range(4),
+            ('ResourceCacheStorage::Release', 'ResourceCache::Unlink'), range(4),
             (0, 0x80000000), (0x7fffffff, 0, 3, 0xffffffff), (0, 4)):
         yield dict(base, function=kind, index=index, flag=flag, free_head=free_head, live=live)
 
@@ -239,7 +239,7 @@ def main():
                 want_calls.append('ResourceCache::Find')
             want_calls.append('ResourceCacheHash')
         if s['function'] in ('ResourceCache::Remove', 'ResourceCache::Unlink') and want_trace:
-            want_calls.append('ResourceCache::Release')
+            want_calls.append('ResourceCacheStorage::Release')
         assert all(result[3] == want_calls for result in results), (s, 'call graph', want_calls)
         cases.append(dict(function=s['function'], name_hex=s['name'].hex(),
                           chain=s['chain'], flag=s['flag'], output=s['output'],

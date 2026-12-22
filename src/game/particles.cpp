@@ -136,6 +136,29 @@ void EParticleEmitter::AttachChild(EParticleEmitter *child)
     child->m_parent = this;
 }
 
+// Puts an affector in a slot, or takes the one that is there out and moves the others
+// down.
+// OB-012: does not move an empty slot down. See docs/original-bugs.md.
+void EParticleEmitter::SetAffector(unsigned int index, EParticleAffector *aff) // 0x00531920
+{
+    if (index < 0)
+        return;
+    if (!aff) {
+        if (index < m_affectors.GetCount() && m_affectors[index]) {
+            while (index < m_affectors.GetCount() - 1) {
+                if (m_affectors[index + 1])
+                    m_affectors[index] = m_affectors[index + 1];
+                index++;
+            }
+            m_affectors.SetCount(m_affectors.GetCount() - 1, false);
+        }
+    } else {
+        if (index >= m_affectors.GetCount())
+            m_affectors.SetCount(index + 1, false);
+        m_affectors[index] = aff;
+    }
+}
+
 // 0x00531a40. Reuses the first empty slot; returns the affector's index.
 int EParticleEmitter::AddAffector(EParticleAffector *aff)
 {

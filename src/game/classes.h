@@ -23,7 +23,7 @@ public:
     virtual void Vf2c();
     virtual void Vf30();
     virtual void Vf34();
-    virtual void Vf38();
+    virtual void OnDelete();                    // 0x38, provisional name
     virtual void Vf3c();
     virtual void Vf40();
     virtual void Vf44();
@@ -124,12 +124,6 @@ public:
 
     char pad0[0x6c];
     int m_mode;                     // 0x6c, 2 after a balloon punch
-};
-
-class EInvisibility {
-public:
-    void HopThroughLasso();
-    void SetTime(void *ent, float secs);
 };
 
 class EPsiBlastManager {
@@ -359,19 +353,6 @@ struct EScriptHolder {
     EPhysics *m_physics;            // 0x10
 };
 
-class EMeshManager {
-public:
-    bool PreloadMesh(const char *name, int mode);
-    ETriggerA8 *LoadMesh(const char *name, int flags);  // 0x00454bc0, provisional name
-};
-extern EMeshManager *g_meshManager;
-void CreateMeshManager();
-inline EMeshManager *GetMeshManager()
-{
-    if (!g_meshManager)
-        CreateMeshManager();
-    return g_meshManager;
-}
 
 // a Vector3 whose default constructor clears it (back to front)
 struct EZeroVector3 : public Vector3 {
@@ -678,16 +659,24 @@ struct ERenderer {
 };
 
 // one projected decal, partial view
+struct EDecalPart {
+    char pad0[8];
+    unsigned int m_indexBuffer;     // 0x08, 0 or its id
+};
+
 struct EDecal {
     EDecal();                       // 0x0041b510
     ~EDecal();                      // 0x0041b5d0
+    void ReleaseBuffers();          // 0x0041b5f0, provisional name
     POOL_ELEMENT_DELETE
 
     unsigned int m_dataId;          // 0x00
     void *m_texture;                // 0x04
     char pad8[0x44 - 8];
     class ETriggerA8 *m_mesh;       // 0x44
-    char pad48[0x5c - 0x48];
+    TArray<EDecalPart> m_parts;     // 0x48
+    int m_partCount;                // 0x54
+    char pad58[0x5c - 0x58];
     float m_removeTime;             // 0x5c, game time when it fades out
     char pad60[0x6c - 0x60];
 };
@@ -699,13 +688,6 @@ public:
     bool RemoveAll(class ETriggerA8 *mesh, void *texture);
 
     EDataArray<EDecal> *m_decals;   // 0x00
-};
-
-// skeletal animation state of a mesh, partial view (mesh.cpp has its own)
-class EMeshAnimState {
-public:
-    void StopBlendAnim(const char *name, float blend);   // 0x0048e010
-    void StopBlendAnimNow(const char *name);             // 0x0048e2c0
 };
 
 class ETriggerA8 {
@@ -1073,17 +1055,7 @@ void SetPhysicsConstant(int id, float value);
 void SetKnapsackConstant(int id, float value);
 float GetKnapsackConstant(int id);
 
-class EAnimManager {
-public:
-    struct EAnimData *PreloadAnim(const char *name, float priority, int flags);
-    struct EAnimData *LoadAnim(const char *name, float priority, int flags);   // 0x00409a40, provisional name
-    void ReleaseAnim(struct EAnimData *anim);   // 0x0040a150, provisional name
-    void SetCacheSize(unsigned int size);
-    void TrimCache(int flags);      // 0x0040a490, provisional name
-
-    char pad0[0x30];
-    unsigned int m_cacheSize;       // 0x30, bytes
-};
+class EAnimManager;
 extern EAnimManager *g_animManager;
 
 struct EBone {
@@ -1500,7 +1472,7 @@ public:
     void SetPrimaryAffector(class EParticleAffector *aff);
     void SetSecondaryAffector(class EParticleAffector *aff);
     int AddAffector(class EParticleAffector *aff);
-    void SetAffector(int index, class EParticleAffector *aff);
+    void SetAffector(unsigned int index, class EParticleAffector *aff);
     void SetConeAngle(float a, float b);
     void UpdateLifetime();
     void SetParticleForce(float x, float y, float z);

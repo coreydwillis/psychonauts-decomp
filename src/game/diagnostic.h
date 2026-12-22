@@ -99,6 +99,7 @@ public:
 
 extern DiagnosticSink *g_diagnosticSink; // 0x00781fd8
 void NativeDiagnostic(const char *format, ...); // 0x00402300
+void ScriptError(const char *format, ...); // 0x004022e0
 DiagnosticSink *GetDiagnosticSink(); // 0x00402400
 
 #endif
