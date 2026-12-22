@@ -17,6 +17,14 @@ the tools only write under `build/` or `.local/`, which Git ignores.
 You need Python 3.10+, `pip install -r requirements.txt` and the Windows executable from Steam
 or GOG. They are the same file; anything else is refused.
 
+For a one-command build on Apple Silicon (macOS) or Linux:
+
+```sh
+./recomp/build_recomp.sh /path/to/game/folder [output_binary_path]
+```
+
+Or run the steps individually:
+
 ```sh
 python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/guest, about 40 s
 ```
