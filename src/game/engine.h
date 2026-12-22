@@ -1868,8 +1868,13 @@ struct ERunMode {
 struct EAnimTexture {
     EAnimTexture()                  // 0x00429590
         : m_frameCount(1), m_frame(0.0f), m_loopFrame(0.0f), m_startTime(0.0f), m_framerate(0.0f), m_playMode(LOOP), m_forward(true) {}
+#ifdef _MSC_VER
     void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
     void operator delete[](void *block) { _aligned_free(block); }
+#else
+    void *operator new[](size_t size) { return MemAlloc((int)size, 0); }
+    void operator delete[](void *block) { free(block); }
+#endif
     template <class T> void Transfer(T *stream) { stream->Transfer(this, sizeof(*this), 1); }
 
     // provisional names
@@ -1885,7 +1890,11 @@ struct EAnimTexture {
 };
 
 struct EFramePointer {
+#ifdef _MSC_VER
     void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+#else
+    void *operator new[](size_t size) { return MemAlloc((int)size, 0); }
+#endif
 
     void *m_texture;
 };
