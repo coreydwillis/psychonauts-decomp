@@ -21,6 +21,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-009](#ob-009-unknown-sound-bank-names-read-past-the-table) | Unknown sound bank names read past the table | Loading a bank with a new file name should crash the game. Not tried | Reading the code | No |
 | [OB-010](#ob-010-new-sound-instance-does-not-expect-to-find-none-to-replace) | New sound instance does not expect to find none to replace | Would crash if all 64 instances move with the listener. Not seen in the game | Reading the code | No |
 | [OB-011](#ob-011-sound-categories-from-scripts-can-be-out-of-range) | Sound categories from scripts can be out of range | A script that passes a category from 12 to 255 reads or changes other data. Not tried | Reading the code | No |
+| [OB-012](#ob-012-taking-out-a-particle-affector-can-leave-it-attached) | Taking out a particle affector can leave it attached | An affector right before an empty slot stays in the list. Not seen in the game | Reading the code | No |
+| [OB-013](#ob-013-no-room-for-an-eleventh-invisible-entity) | No room for an eleventh invisible entity | Should crash if 11 entities have an invisibility time at once. Not tried | Reading the code | No |
+| [OB-014](#ob-014-negative-affector-numbers-are-not-refused) | Negative affector numbers are not refused | A script that passes `-1` writes outside the list. Not tried | Copilot review, confirmed in the original code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -70,6 +73,7 @@ element->~T();
 | `EHUDText` | `0x164` | `0x0055aa20` |
 | `EText3D` | `0x1d4` | `0x0055aef0` |
 | Unknown | `0xc` | `0x005d4dd0` |
+| `EInvisible` | `0xc` | `0x005ea760` |
 | Unknown | `0x10` | `0x00626d20` |
 | Unknown | `0x34` | `0x00626db0` |
 | Unknown | `0x154` | `0x006715d0` |
@@ -79,6 +83,7 @@ element->~T();
 | Unknown | `0x24` | `0x006842f0` |
 | Unknown | `0x18` | `0x00684570` |
 | Unknown | `0x2c` | `0x00688dd0` |
+| Unknown | `0xc` | `0x00689a40` |
 | Unknown | `0x14` | `0x00690380` |
 | Unknown | `0x10` | `0x00690810` |
 | Unknown | `0x10` | `0x00690c60` |
@@ -289,6 +294,61 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 **Fix in source:** use the limit of `SoundResumeCategory` in the other five functions.
 
 **Fix for a mod or launcher:** only pass categories from 0 to 11, or change the limit in the five checks. Neither has been tried in the game.
+
+## OB-012: Taking Out a Particle Affector Can Leave It Attached
+
+**Where:** `EParticleEmitter::SetAffector` at `0x00531920`, in [`src/game/particles.cpp`](../src/game/particles.cpp).
+
+**What happens:** when the new affector is null, the function moves each later affector down one slot and then removes the last slot. It skips a move if the next slot is empty, so the affector before an empty slot is not overwritten.
+
+```text
+00531994  cmp dword ptr [edx + eax*4 + 4], 0   ; is the next slot empty?
+00531999  je  0x5319c2                         ; yes: leave this slot as it is
+```
+
+**Effect:** the affector that should be taken out stays in the list. For example, taking the first one out of A, empty, C leaves A, C. Whether the game ever does this has not been checked.
+
+**Fix in source:** move the next slot down even if it is empty.
+
+**Fix for a mod or launcher:** replace the `je` at `0x00531999` with two `nop` instructions. This has not been tried in the game.
+
+## OB-013: No Room for an Eleventh Invisible Entity
+
+**Where:** `EInvisibilityEntity::SetTime` at `0x005e99e0`, in [`src/game/invisibility.cpp`](../src/game/invisibility.cpp).
+
+**What happens:** the list of invisible entities has room for 10 and is made without the flag that lets it grow. When it is full, `ElementNew` returns 0 and `ElementGet` returns null. The result is used without a check.
+
+```text
+005e9b46  call 0x5ea800                    ; ElementGet, may return 0
+005e9b4b  mov dword ptr [ebp - 4], eax
+005e9b4e  mov edx, dword ptr [ebp - 4]
+005e9b51  mov eax, dword ptr [ebp + 8]
+005e9b54  mov dword ptr [edx + 4], eax
+```
+
+**Effect:** a crash when an eleventh entity is given a time while the other ten are still in the list. Whether the game ever has that many has not been checked.
+
+**Fix in source:** make the list with `CAN_GROW`, or return if there is no element.
+
+**Fix for a mod or launcher:** set bit 0 of the flags of the list, at offset `0x2c`, after it is made. This has not been tried in the game.
+
+## OB-014: Negative Affector Numbers Are Not Refused
+
+**Where:** `EParticleEmitter::SetAffector` at `0x00531920`, in [`src/game/particles.cpp`](../src/game/particles.cpp). Scripts reach it through `PESetAffector` at `0x00581180`.
+
+**What happens:** the function starts with a check for a number below 0, but it compares the number as unsigned. An unsigned number is never below 0, so the check always passes.
+
+```text
+00531929  cmp dword ptr [ebp + 8], 0
+0053192d  jae 0x531934                         ; always taken
+0053192f  jmp 0x531a35                         ; return, never reached
+```
+
+**Effect:** with `-1`, the list is resized to 0 entries and the affector is written to the 4 bytes before the list's data. Whether any script in the game passes a negative number has not been checked.
+
+**Fix in source:** make the parameter a signed `int`.
+
+**Fix for a mod or launcher:** change the byte at `0x0053192d` from `73` (`jae`) to `7D` (`jge`). This has not been tried in the game.
 
 ## Adding a Bug
 

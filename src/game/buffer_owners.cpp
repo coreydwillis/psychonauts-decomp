@@ -2,6 +2,8 @@
 // owners are not identified yet: each class is named by the address of one of its
 // functions, and only the members these functions touch are known.
 #include "classes.h"
+#include "buffer_owners.h"
+#include "blend_shapes.h"
 
 #define ARRAY_DELETE void operator delete[](void *block) { _aligned_free(block); }
 
@@ -21,20 +23,6 @@ EItem_48d360::~EItem_48d360() // 0x0048d360
     if (m_0)
         delete[] (EMemStorage *)m_0;
 }
-
-// registered with the blend shape manager
-struct EOwner_48bc10 {
-    ~EOwner_48bc10();
-    unsigned int m_count;           // 0x00
-    EItem_48d360 *m_items;          // 0x04, owned
-    char pad8[0x14 - 0x8];
-    void *m_buffer;                 // 0x14, owned, the items point into it
-};
-
-class EBlendShapeManager {
-public:
-    void Remove(EOwner_48bc10 *owner);  // 0x0048f7e0, provisional name
-};
 
 EOwner_48bc10::~EOwner_48bc10() // 0x0048bc10
 {
@@ -139,13 +127,6 @@ struct EItem_5e53c0 {
     ARRAY_DELETE
     char pad0[0x10];
     EItem_5e54b0 *m_10;             // 0x10, owned array
-};
-
-struct EOwner_5e5340 {
-    ~EOwner_5e5340();
-    char pad0[0xc];
-    EItem_5e53c0 *m_c;              // 0x0c, owned array
-    EItem_5e6590 *m_10;             // 0x10, owned array
 };
 
 EOwner_5e5340::~EOwner_5e5340() // 0x005e5340

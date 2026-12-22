@@ -39,3 +39,17 @@ bool EDecalManager::RemoveAll(ETriggerA8 *mesh, void *texture)
     }
     return removed;
 }
+
+EDecal::~EDecal() // 0x0041b5d0
+{
+    ReleaseBuffers();
+}
+
+void EDecal::ReleaseBuffers() // 0x0041b5f0
+{
+    for (int i = 0; i < m_partCount; i++) {
+        EDecalPart *part = &m_parts[i];
+        if (part->m_indexBuffer)
+            g_game->m_renderer->ReleaseIndexBuffer(part->m_indexBuffer);
+    }
+}

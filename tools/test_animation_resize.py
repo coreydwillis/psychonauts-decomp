@@ -18,9 +18,9 @@ ROOT=Path(__file__).resolve().parents[1]
 CODE,HEAP,STACK,STOP=0x1000000,0x2000000,0x3000000,0x2100000
 ARRAY,OLD,NEW=HEAP+0x100,HEAP+0x1000,HEAP+0x3000
 RESERVE=0x408960
-TARGETS=[('UAnimationTrackSet::?$AnimationArray::Resize',0x498f50,16,True),
-         ('UAnimationTrack::?$AnimationArray::Resize',0x4991c0,8,True),
-         ('E::?$AnimationArray::Resize',0x499920,1,False)]
+TARGETS=[('UAnimationTrackSet::?$TArray::SetCount',0x498f50,16,True),
+         ('UAnimationTrack::?$TArray::SetCount',0x4991c0,8,True),
+         ('E::?$TArray::SetCount',0x499920,1,False)]
 
 
 def reserve_model(memory,element_size,requested):

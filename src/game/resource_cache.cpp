@@ -1,103 +1,5 @@
 // Resource-cache lookup view; names and complete ownership remain provisional.
-#include "engine.h"
-
-#ifndef _MSC_VER
-#define __forceinline inline
-#endif
-
-struct ResourceCacheHandle {
-#ifdef _MSC_VER
-    void *operator new[](size_t size, int category) { return _aligned_malloc(size, 16); }
-    void operator delete[](void *block) { _aligned_free(block); }
-#else
-    void *operator new[](size_t size, int category) { return MemAlloc((int)size, category); }
-    void operator delete[](void *block) { MemFree(block); }
-#endif
-    union {
-        unsigned int m_raw;
-        struct {
-            unsigned int m_index : 31;
-            unsigned int m_flag : 1;
-        };
-    };
-};
-
-char *CopyFileName(const char *name, int category);
-void FreeFileName(char *block, int category, int flags);
-
-struct ResourceCacheEntry {
-#ifdef _MSC_VER
-    void operator delete(void *block) { _aligned_free(block); }
-#else
-    void operator delete(void *block) { free(block); }
-#endif
-    ResourceCacheEntry(const char *name)
-    {
-        m_name = 0;
-        m_value = 0;
-        m_next = 0xffffffff;
-        if (name && *name)
-            m_name = CopyFileName(name, 0x1a);
-    }
-    // 0x006a69a0 forwards to the sparse-entry allocator 0x006a69c0 (not reconstructed).
-    void *operator new(size_t size, class ResourceCache *cache, unsigned int *handle);
-    ~ResourceCacheEntry() { FreeFileName(m_name, 0x1a, 0); m_name = 0; }
-    char *m_name;
-    void *m_value;
-    unsigned int m_next;
-};
-
-unsigned int ResourceCacheHash(const unsigned char *name);
-
-// Observed sparse-array storage followed by hash buckets; names are provisional.
-class ResourceCache {
-public:
-    ResourceCache(int category);
-    __forceinline void InitStorage(int category, bool flag)
-    {
-        m_category = category;
-        m_count = 0;
-        m_storageFlag = flag;
-        m_capacity = 0;
-        m_entries = 0;
-    }
-    ResourceCacheHandle *Find(const char *name, unsigned int *bucket);
-    void *Lookup(const char *name, void *fallback);
-    void *Insert(const char *name, void *value);
-    unsigned int Rehash(unsigned int bucketCount);
-    unsigned int GetLive() const;
-
-    bool TryGet(const char *name, void **output);
-    void *Remove(const char *name, void *fallback);
-    void Unlink(unsigned int handle, unsigned int bucket);
-    void Release(unsigned int handle)
-    {
-        ResourceCacheEntry *pEntry;
-        unsigned int index = handle & 0x7fffffff;
-        pEntry = &m_entries[index];
-        pEntry->~ResourceCacheEntry();
-        *(unsigned int *)pEntry = ((m_freeHead & 0x7fffffff) << 1) | 1;
-        m_freeHead = index;
-        --m_live;
-    }
-
-    unsigned int m_category : 5;
-    unsigned int m_count : 27;
-    unsigned int m_storageFlag : 1;
-    unsigned int m_capacity : 31;
-    ResourceCacheEntry *m_entries; // +0x08; 12-byte entries
-    unsigned int m_live;
-    unsigned int m_freeHead;
-    unsigned short m_generation;
-    ResourceCacheHandle *m_buckets; // +0x18
-    unsigned int m_bucketCount;
-};
-
-inline unsigned int ResourceCache::GetLive() const
-{
-    unsigned int live = m_live;
-    return live;
-}
+#include "resource_cache.h"
 
 // Observed prime table at 0x00781d60; the last entry is the fallback size.
 extern const unsigned int g_resourceCachePrimes[12];
@@ -243,11 +145,30 @@ void ResourceCache::Unlink(unsigned int handle, unsigned int bucket)
     Release(handle);
 }
 
-// 0x006a67d0: initializes the sparse entry storage; the bucket fields are set elsewhere.
-ResourceCache::ResourceCache(int category)
+ResourceCacheStorage::ResourceCacheStorage(int category) // 0x006a67d0
 {
     InitStorage(category, false);
     m_live = 0;
     m_freeHead = 0x7fffffff;
     m_generation = 0;
+}
+
+ResourceCache::ResourceCache(int category) // 0x006a6100
+    : ResourceCacheStorage(category)
+{
+    m_buckets = 0;
+    m_bucketCount = 0;
+    Rehash(0);
+}
+
+ResourceCache::~ResourceCache() // 0x006a6140
+{
+    Clear();
+    delete[] m_buckets;
+}
+
+void ResourceCache::RemoveAll() // 0x006a6360
+{
+    Clear();
+    memset(m_buckets, 0xff, m_bucketCount * sizeof(ResourceCacheHandle));
 }

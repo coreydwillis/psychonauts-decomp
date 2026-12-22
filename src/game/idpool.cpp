@@ -439,9 +439,14 @@ template void EDataArray<EPoolElement0xc_0>::ResetCapacity(bool force); // 0x006
 template void EDataArray<EPoolElement0x10_615c60>::Dispose(); // 0x00626630
 template unsigned int EDataArray<EPoolElement0x10_615c60>::ElementNew(); // 0x006266a0
 template void EDataArray<EPoolElement0x10_615c60>::ElementDelete(EPoolElement0x10_615c60 *element); // 0x00626d20
+template void EDataArray<EPoolElement0x10_615c60>::ElementDeleteByID(unsigned int id); // 0x00626870
+template EPoolElement0x10_615c60 *EDataArray<EPoolElement0x10_615c60>::ElementTryToGet(unsigned int id); // 0x00626930
 template void EDataArray<EPoolElement0x10_615c60>::ElementDeleteAll(); // 0x006268a0
 
 // EPoolElement0x14_68fe60
+template EDataArray<EPoolElement0x14_68fe60>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00691b80
+template EPoolElement0x14_68fe60 *EDataArray<EPoolElement0x14_68fe60>::ElementGet(unsigned int id); // 0x006904a0
+template EPoolElement0x14_68fe60 *EDataArray<EPoolElement0x14_68fe60>::ElementTryToGet(unsigned int id); // 0x00691b00
 template void EDataArray<EPoolElement0x14_68fe60>::Dispose(); // 0x00691c50
 template unsigned int EDataArray<EPoolElement0x14_68fe60>::ElementNew(); // 0x006901b0
 template void EDataArray<EPoolElement0x14_68fe60>::ElementDelete(EPoolElement0x14_68fe60 *element); // 0x00690380
@@ -524,6 +529,8 @@ template EPoolElement0x204 *EDataArray<EPoolElement0x204>::ElementTryToGet(unsig
 template void EDataArray<EPoolElement0x34_626ab0>::Dispose(); // 0x00626a40
 template unsigned int EDataArray<EPoolElement0x34_626ab0>::ElementNew(); // 0x00626ab0
 template void EDataArray<EPoolElement0x34_626ab0>::ElementDelete(EPoolElement0x34_626ab0 *element); // 0x00626db0
+template void EDataArray<EPoolElement0x34_626ab0>::ElementDeleteByID(unsigned int id); // 0x00626cb0
+template EPoolElement0x34_626ab0 *EDataArray<EPoolElement0x34_626ab0>::ElementTryToGet(unsigned int id); // 0x00626ce0
 
 // EPoolElement0x74
 template EDataArray<EPoolElement0x74>::EDataArray(const char *name, int capacity, int flags, int category); // 0x004540c0

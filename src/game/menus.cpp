@@ -3,6 +3,7 @@
 
 #include "engine.h"
 #include "classes.h"
+#include "mesh_manager.h"
 
 void EMenuManager::ShowMap() // 0x006558e0
 {

@@ -39,8 +39,8 @@ CALLEES = {'manager': (0x454b10, 0), 'load': (0x454bc0, 8),
 STUBS = {name: STOP+(i+1)*0x100 for i, name in enumerate(CALLEES)}
 
 EXTERNALS = {
-    '?CreateMeshManager@@YAXXZ': 'manager',
-    '?Load@EMeshManager@@QAEPAVETriggerA8@@PBDH@Z': 'load',
+    '?CreateMeshManager@@YA_NXZ': 'manager',
+    '?LoadMesh@EMeshManager@@QAEPAVETriggerA8@@PBDH@Z': 'load',
     '??0ETriggerA8@@QAE@XZ': 'mesh_ctor',
     '??0EMeshAnimState@@QAE@XZ': 'state_ctor',
     '?SetHeadBone@EMeshEntity@@QAEXPBD@Z': 'head',

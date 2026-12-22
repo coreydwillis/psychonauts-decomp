@@ -1,6 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
+#include "anim_manager.h"
 #include "luafunc.h"
 
 // Constants the original gets from shared headers. Every file that includes them
@@ -20,14 +21,6 @@ static const float FRAMES_PER_SEC = 60.0f;
 static const float MS_PER_FRAME = MS_PER_SEC / FRAMES_PER_SEC;
 static const float FRAMES_PER_MS = FRAMES_PER_SEC / MS_PER_SEC;
 
-class EAnimManager {
-public:
-    void SetCacheSize(unsigned int bytes);
-    void PurgeCache(bool all);
-    void SqueezeCache(bool all);
-};
-
-extern EAnimManager *g_animManager;
 
 
 LUA_FUNCTION(AnimManager_SqueezeCache)

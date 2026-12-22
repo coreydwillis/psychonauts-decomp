@@ -111,6 +111,7 @@ public:
     virtual void ReleaseSample(void *sample);
     virtual void DeleteSound(void *sound);
     virtual const char *GetSoundName(void *sound);
+    virtual void *Play(void *sound, void *sound_instance, bool force);
     virtual void Stop(void *sound, void *entity_instance, void *sound_instance);
     virtual bool IsPlaying(void *sound);
     virtual void StopOnInstance(void *instance);
@@ -182,7 +183,7 @@ public:
     float ToGroupVolume(float volume);
     void FindGroups();
     bool FindCategory(void *group, int *category);
-    int CanPlay(ESound *sound);
+    bool CanPlay(ESound *sound);
 
     char pad4[8 - 4];
     bool m_available;                       // 0x08
@@ -202,7 +203,8 @@ public:
     Vector3 m_listenerUp;                   // 0x54
     EDataArray<EPlayingSound> *m_playing;   // 0x60
     ESoundBankName *m_banks[0x100];         // 0x64, the loaded ones
-    char pad464[0x470 - 0x464];
+    void *m_defaultInstance;                // 0x464, provisional name
+    char pad468[0x470 - 0x468];
     float m_masterVolume;                   // 0x470
     float m_musicParameter;                 // 0x474
 };
