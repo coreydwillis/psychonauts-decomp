@@ -5,8 +5,6 @@
 
 extern double g_matrixDegToRad;             // 0x00793448
 extern float g_matrixDegToRadF;             // 0x00793444
-extern EMatrix g_zeroMatrix;                // 0x00793450
-extern double g_matrixRadToDeg;             // 0x007036b8, provisional name
 
 static const float g_matrixEpsilon = 1e-5f;
 
@@ -204,9 +202,9 @@ void EMatrix::Orthonormalize() // 0x00693100
     if (Abs(pUp->z) < g_matrixEpsilon)
         pUp->z = 0.0f;
     pUp->Normalize();
-    *pRight -= pRight->Dot(*pUp) * *pUp;
+    *pRight -= (Dot(*pRight, *pUp)) * *pUp;
     pRight->Normalize();
-    *pDir = pRight->Cross(*pUp);
+    *pDir = Cross(*pRight, *pUp);
 }
 
 void EMatrix::RotateBy(const Vector3 &angles) // 0x00693220

@@ -24717,6 +24717,2606 @@
       "unresolved": [
         "The manager is laid out like a domain (children at +0x14, meshes at +0x2c); 0x00438ca0 is declared as ETriggerA8::FindByName (provisional)."
       ]
+    },
+    "0x00401b30": {
+      "signature": "inline bool CenteredSegmentTouchesBox(const Vector3 &extent, const Vector3 &half, const Vector3 &mid)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00413970": {
+      "signature": "EBox::EBox()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00413e20": {
+      "signature": "inline EBox EBox::Expanded(float by) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0042e1e0": {
+      "signature": "inline float ACosDeg(float x)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0042e260": {
+      "signature": "inline float ATan2Deg(float y, float x)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0042e5c0": {
+      "signature": "inline Vector3 EBox::ClosestPoint(const Vector3 &point) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00691d70": {
+      "signature": "EMatrix TranslationMatrix(float x, float y, float z)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00691e00": {
+      "signature": "EMatrix TranslationMatrix(const Vector3 &pos)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00691eb0": {
+      "signature": "EMatrix ScaleMatrix(float x, float y, float z)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00691f40": {
+      "signature": "EMatrix ScaleMatrix(const Vector3 &scale)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692060": {
+      "signature": "EMatrix RotationXMatrix(float angle)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692140": {
+      "signature": "EMatrix RotationYMatrix(float angle)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692220": {
+      "signature": "EMatrix RotationZMatrix(float angle)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692300": {
+      "signature": "EMatrix EulerToMatrix(const Vector3 &angles)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692480": {
+      "signature": "EMatrix LookAtMatrix(const Vector3 &eye, const Vector3 &at, const Vector3 &up)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006924d0": {
+      "signature": "EMatrix PerspectiveMatrix(float fov, float aspect, float zn, float zf)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692660": {
+      "signature": "EMatrix OrthoMatrix(float width, float height, float zn, float zf)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006926c0": {
+      "signature": "EMatrix ReflectionMatrix(const EVector4 &plane)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692700": {
+      "signature": "EMatrix::EMatrix(const EQuat &q)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692720": {
+      "signature": "EMatrix::EMatrix(const EQuat &q, const Vector3 &pos)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692760": {
+      "signature": "EMatrix EMatrix::Inverse() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692bb0": {
+      "signature": "void EMatrix::SetAxisAngle(const EAxisAngle &aa)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692c10": {
+      "signature": "EAxisAngle EMatrix::ToAxisAngle() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692f20": {
+      "signature": "EMatrix EMatrix::Conjugate(const EMatrix &b) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00692f80": {
+      "signature": "EMatrix EMatrix::ConjugateInverse(const EMatrix &b) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693100": {
+      "signature": "void EMatrix::Orthonormalize()",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693220": {
+      "signature": "void EMatrix::RotateBy(const Vector3 &angles)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693280": {
+      "signature": "EVector4 EMatrix::Transform(const EVector4 &v) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/matrix.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693430": {
+      "signature": "float DistanceToLine2(const Vector2 &point, const ELine2 &line, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693680": {
+      "signature": "float SqrDistanceToLine(const Vector3 &point, const ESegment &line, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693710": {
+      "signature": "float DistanceToLine(const Vector3 &point, const ESegment &line, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693750": {
+      "signature": "float SqrDistanceToSegment(const Vector3 &point, const ESegment &segment, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693820": {
+      "signature": "float DistanceToSegment(const Vector3 &point, const ESegment &segment, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693860": {
+      "signature": "float SqrDistanceToEndpoints(const Vector3 &point, const EBox &segment, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693920": {
+      "signature": "float DistanceToEndpoints(const Vector3 &point, const EBox &segment, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00693960": {
+      "signature": "float SqrDistanceToTriangle(const Vector3 &point, const ETriangle &tri, float *s, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694020": {
+      "signature": "float SqrDistanceBetweenLines(const ESegment &line0, const ESegment &line1, float *s, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006941c0": {
+      "signature": "float DistanceBetweenLines(const ESegment &line0, const ESegment &line1, float *s, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694480": {
+      "signature": "float DistanceToSphere(const Vector3 &point, const ESphere &sphere)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006944f0": {
+      "signature": "float SqrDistanceToBox(const Vector3 &point, const EBox &box)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694520": {
+      "signature": "float DistanceToBox(const Vector3 &point, const EBox &box)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694550": {
+      "signature": "float SqrDistanceBetweenBoxes(const EBox &a, const EBox &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694690": {
+      "signature": "float DistanceBetweenBoxes(const EBox &a, const EBox &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006946c0": {
+      "signature": "bool SweptSphereTouchesBox(const EBox &segment, float radius, const EBox &box)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694730": {
+      "signature": "bool SweptSphereHitsBox(const EBox &segment, float radius, const EBox &box, float &tNear)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694820": {
+      "signature": "bool SegmentCrossesPlane(const ESegment &segment, const EPlane &plane)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006948e0": {
+      "signature": "void IntersectPlane(const EBox &segment, const EPlane &plane, float &t, bool &behind)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694980": {
+      "signature": "int IntersectTriangle(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694b30": {
+      "signature": "int IntersectTriangleFront(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694ca0": {
+      "signature": "bool IntersectSphere(const ESegment &ray, const ESphere &sphere)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694cc0": {
+      "signature": "bool IntersectSphere(const ESegment &ray, const ESphere &sphere, float &t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694db0": {
+      "signature": "bool IntersectSphereAhead(const ESegment &ray, const ESphere &sphere, float &t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00694ea0": {
+      "signature": "bool ClipLineToBox(const Vector3 &origin, const Vector3 &dir, float length, const EBox &box, float &tNear, float &tFar)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00695400": {
+      "signature": "int SphereTouchesTriangle(const ETriangle &tri, const ESphere &sphere, float *sqrDist, float *s, float *t)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00695b20": {
+      "signature": "void ETriangle::Project(const Vector3 &axis, float &fMin, float &fMax) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00695be0": {
+      "signature": "bool TrianglesTouch(const ETriangle &tri0, const ETriangle &tri1)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00696190": {
+      "signature": "bool BoxTouchesCell(const EBox &box, const ECube &cell)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00696240": {
+      "signature": "bool BoxTouchesSphereBounds(const EBox &box, const ESphere &sphere)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00696300": {
+      "signature": "bool BoxesTouch(const EBox &a, const EBox &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006963a0": {
+      "signature": "bool IntersectBoxes(const EBox &a, const EBox &b, EBox &out)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00696520": {
+      "signature": "bool BoxTouchesCylinder(const EBox &box, const ECylinder &cylinder)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00696690": {
+      "signature": "bool BoxTouchesFrustum(const EBox &box, const EFrustum &frustum)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006967b0": {
+      "signature": "bool CylindersTouch(const ECylinder &a, const ECylinder &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/geometry.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006970c0": {
+      "signature": "Vector2 ESegment2::GetEnd() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697130": {
+      "signature": "Vector3 ETriangle::GetPoint(const Vector2 &uv) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006971f0": {
+      "signature": "int ETriangle::CountSharedVertices(const ETriangle &o, float eps) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697370": {
+      "signature": "Vector3 ETriangle::GetCircumcenter() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006974a0": {
+      "signature": "Vector3 ETriangle::GetBoundingCenter() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x006976d0": {
+      "signature": "Vector2 ETriangle::GetBarycentric(const Vector3 &point) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697c10": {
+      "signature": "Vector2 ETriangle2::GetBarycentric(const Vector2 &point) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697d20": {
+      "signature": "Vector2 ETriangle2::GetPoint(const Vector2 &uv) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00697db0": {
+      "signature": "inline Vector2 Vector2::ClampBarycentric() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/triangle.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699ad0": {
+      "signature": "void EMatrix2::SubtractOuterProduct(const Vector2 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699b00": {
+      "signature": "inline void AddScaledOuterProduct(int n, float scale, const float *v, float *m)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699be0": {
+      "signature": "void EMatrix3::SubtractOuterProduct(const Vector3 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699c10": {
+      "signature": "void EMatrix4::SubtractOuterProduct(const EVector4 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699c40": {
+      "signature": "void EMatrix2::AddOuterProduct(const Vector2 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699c70": {
+      "signature": "void EMatrix3::AddOuterProduct(const Vector3 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00699ca0": {
+      "signature": "void EMatrix4::AddOuterProduct(const EVector4 &v)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069b6d0": {
+      "signature": "EVector2Box &EVector2Box::SetPoints(const Vector2 *points, int count)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069b780": {
+      "signature": "inline Vector2 Vector2::Max(const Vector2 &v) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069b800": {
+      "signature": "inline Vector2 Vector2::Min(const Vector2 &v) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069b960": {
+      "signature": "int SolveQuadratic(float a, float b, float c, float *root0, float *root1)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069ba10": {
+      "signature": "float Vector3::GetYaw() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069ba40": {
+      "signature": "float Vector3::GetPitch() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bb70": {
+      "signature": "Vector3 Vector3::EulerToVector() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bbe0": {
+      "signature": "Vector3 Vector3::Rotate(const Vector3 &angles) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bc40": {
+      "signature": "Vector3 Vector3::CrossNormalized(const Vector3 &v) const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bd70": {
+      "signature": "EAxisAngle &EAxisAngle::operator=(const EQuat &q)",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bde0": {
+      "signature": "EMatrix Vector3::ToMatrix() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bf40": {
+      "signature": "EAxisAngle RotationAboutAxis(const Vector3 &from, const Vector3 &to, const Vector3 &axis)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bf90": {
+      "signature": "float AngleBetween(const Vector3 &a, const Vector3 &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069bfc0": {
+      "signature": "EAxisAngle RotationBetween(const Vector3 &from, const Vector3 &to)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c190": {
+      "signature": "Vector3 InterpolateDirection(const Vector3 &from, const Vector3 &to, float t, bool normalize)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c390": {
+      "signature": "Vector3 TurnDirection(const Vector3 &from, const Vector3 &to, float maxAngle, bool normalize)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c5b0": {
+      "signature": "Vector3 GetRandomVector(float maxCos, float minCos, float random0, float random1)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c6c0": {
+      "signature": "float OuterProduct1(float a, float b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c6e0": {
+      "signature": "EMatrix2 OuterProduct2(const Vector2 &a, const Vector2 &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c750": {
+      "signature": "EMatrix3 OuterProduct3(const Vector3 &a, const Vector3 &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x0069c830": {
+      "signature": "EMatrix4 OuterProduct4(const EVector4 &a, const EVector4 &b)",
+      "calling_convention": "cdecl",
+      "parent": null,
+      "source": "src/game/rotation.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
     }
   }
 }

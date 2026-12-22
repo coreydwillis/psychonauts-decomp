@@ -115,7 +115,20 @@ struct Vector3 {
     Vector3 &operator+=(const Vector3 &v);
     Vector3 &operator-=(const Vector3 &v);
     Vector3 &operator*=(float s);
-    void EulerToVector(Vector3 *out) const;
+    Vector3 EulerToVector() const;
+    struct EMatrix ToMatrix() const;
+    float GetYaw() const;
+    float GetPitch() const;
+    // Vectors that are too short give (0, 0, -1).
+    Vector3 Normalized() const      // 0x00413410
+    {
+        float len = Sqrt(x * x + y * y + z * z);
+        if (len < 1e-5f)
+            return Vector3(0.0f, 0.0f, -1.0f);
+        float inv = 1.0f / len;
+        return Vector3(inv * x, inv * y, inv * z);
+    }
+    Vector3 Normalized(float *length) const;    // 0x00433b50
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     void Set(const Vector3 &v)
     {
@@ -123,7 +136,7 @@ struct Vector3 {
         y = v.y;
         z = v.z;
     }
-    Vector3 Cross(const Vector3 &v) const;
+    Vector3 Cross(const Vector3 &v) const { return Vector3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
     Vector3 CrossNormalized(const Vector3 &v) const;   // cross product made unit length, with fallbacks for parallel vectors
     float Dot(const Vector3 &v) const;
     float LengthSq() const;
@@ -134,7 +147,9 @@ struct Vector3 {
     struct EAxisAngle ToAxisAngle() const;
 };
 
-Vector3 operator*(float s, const Vector3 &v);
+inline Vector3 operator*(float s, const Vector3 &v) { return Vector3(s * v.x, s * v.y, s * v.z); }
+inline float Dot(const Vector3 &a, const Vector3 &b) { return a.Dot(b); }
+inline Vector3 Cross(const Vector3 &a, const Vector3 &b) { return a.Cross(b); }
 float DistanceSq(const Vector3 &a, const Vector3 &b);   // provisional name
 
 // MSVC keeps an out-of-line copy of this one (0x0043bf20 in the mesh code)
@@ -146,8 +161,6 @@ inline bool IsNear(const Vector3 &a, const Vector3 &b, float eps)
 struct EAABB {
     Vector3 GetCenter() const { return (max + min) * 0.5f; }
     Vector3 GetExtent() const { return (max - min) * 0.5f; }
-    Vector3 ClosestPoint(const Vector3 &point) const;
-    EAABB Expanded(float by) const;
 
     Vector3 min;
     Vector3 max;
@@ -161,6 +174,32 @@ struct Vector2 {
     Vector2() {}
     Vector2(float x_, float y_) { x = x_; y = y_; }
     void Set(float x_, float y_) { x = x_; y = y_; }
+    Vector2 operator+(const Vector2 &v) const { return Vector2(x + v.x, y + v.y); }
+    Vector2 operator-(const Vector2 &v) const { return Vector2(x - v.x, y - v.y); }
+    Vector2 operator*(float s) const { return Vector2(x * s, y * s); }
+    float Dot(const Vector2 &v) const { return x * v.x + y * v.y; }
+    float Cross(const Vector2 &v) const { return x * v.y - y * v.x; }
+    float LengthSq() const { return x * x + y * y; }
+    float Length() const { return Sqrt(LengthSq()); }    // 0x00557930
+    float Normalize()   // 0x004c6650
+    {
+        static const float eps = 1e-5f;
+        float lenSq = x * x + y * y;
+        if (lenSq < Square(eps))
+            return 0.0f;
+        else if (IsNear(lenSq, 1.0f, eps))
+            return 1.0f;
+        else {
+            float len = Sqrt(lenSq);
+            float inv = 1.0f / len;
+            x *= inv;
+            y *= inv;
+            return len;
+        }
+    }
+    Vector2 ClampBarycentric() const;
+    Vector2 Max(const Vector2 &v) const;
+    Vector2 Min(const Vector2 &v) const;
 };
 
 struct Color {
@@ -191,6 +230,12 @@ inline float Clamp(float x, float lo, float hi)
         return x;
 }
 
+
+// limits a point in triangle coordinates to the triangle
+inline Vector2 Vector2::ClampBarycentric() const    // 0x00697db0
+{
+    return Vector2(Clamp(x, 0.0f, 1.0f), Clamp(y, 0.0f, 1.0f - x));
+}
 
 inline float Max(float a, float b) { return a > b ? a : b; }
 inline float Min(float a, float b) { return a < b ? a : b; }
@@ -271,6 +316,7 @@ struct EAxisAngle {
         angle = an;
     }
 
+    EAxisAngle &operator=(const struct EQuat &q);
     Vector3 ToEuler() const;
 
     Vector3 axis;
@@ -316,7 +362,7 @@ extern Vector3 g_upVector;
 EMatrix EulerToMatrix(const Vector3 &angles);
 EMatrix TranslationMatrix(const Vector3 &pos);
 EQuat QuatFromVectors(const Vector3 &from, const Vector3 &to);
-Vector3 GetRandomVector(float maxLen, float minLen, float a, float b);
+Vector3 GetRandomVector(float maxCos, float minCos, float random0, float random1);
 extern struct EMatrix g_identityMatrix;
 
 // growable array, the first two words are bit fields

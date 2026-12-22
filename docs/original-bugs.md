@@ -11,6 +11,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | ID | Bug | Effect | Found by | Fix tested |
 |---|---|---|---|---|
 | [OB-001](#ob-001-deleting-a-pool-element-loses-its-index) | Deleting a pool element loses its index | Extra work, no known visible effect | Reading the code | No |
+| [OB-002](#ob-002-triangle-overlap-test-ignores-the-second-triangle) | Triangle overlap test ignores the second triangle | Triangles that are close but apart can count as touching. The game does not appear to use it | Reading the code | No |
+| [OB-003](#ob-003-sphere-test-never-reports-one-triangle-edge) | Sphere test never reports one triangle edge | A contact on that edge is reported as a face contact. The game does not appear to use it | Reading the code | No |
+| [OB-004](#ob-004-random-directions-cover-a-quarter-of-the-range) | Random directions cover a quarter of the range | `x` and `z` are never negative | Reading the code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -75,6 +78,76 @@ element->~T();
 | Unknown | `0x28` | `0x006910f0` |
 | Unknown | `0x24` | `0x00691580` |
 | Unknown | `0x1c` | `0x006919e0` |
+
+## OB-002: Triangle Overlap Test Ignores the Second Triangle
+
+**Where:** `TrianglesTouch` at `0x00695be0`, in [`src/game/triangle.cpp`](../src/game/triangle.cpp). The name is provisional.
+
+**What happens:** the function looks for a direction in which the two triangles do not overlap. For each direction it should measure the first triangle, then the second. In two of its loops it measures the first triangle twice. A triangle always overlaps itself, so these directions never separate the triangles.
+
+The loop over pairs of edges:
+
+```text
+00695e2c  mov ecx, dword ptr [ebp + 8]   ; first triangle
+00695e2f  call 0x695b20                  ; measure it
+...
+00695e43  mov ecx, dword ptr [ebp + 8]   ; first triangle again, should be [ebp + 0xc]
+00695e46  call 0x695b20
+```
+
+The first loop for parallel triangles, at `0x00695e8b` to `0x00695f25`, does the same. The last loop, from `0x00695f33`, uses `[ebp + 0xc]` and is correct.
+
+**Effect:** triangles that are close but apart can be reported as touching. No call to the function and no stored pointer to it was found in the executable, so the game does not appear to use it.
+
+**Fix in source:** measure the second triangle in the second call of both loops.
+
+**Fix for a mod or launcher:** at `0x00695e43` and at `0x00695ef5`, change `8b 4d 08` to `8b 4d 0c`. This has not been tried in the game.
+
+## OB-003: Sphere Test Never Reports One Triangle Edge
+
+**Where:** `SphereTouchesTriangle` at `0x00695400`, in [`src/game/triangle.cpp`](../src/game/triangle.cpp). The name is provisional.
+
+**What happens:** the function returns which part of the triangle the sphere touched: a vertex, an edge or the face. A point on the edge between the second and third vertices has `u + v` equal to 1. The function subtracts its tolerance from `u + v` before comparing with 1, so the result is always below 1. The code for that edge never runs.
+
+```text
+006954b4  fld  dword ptr [ebp - 4]       ; u
+          fadd dword ptr [ebp - 0x10]    ; + v
+          fsub dword ptr [0x71d63c]      ; - 0.00001
+          fcomp qword ptr [0x7021e0]     ; below 1.0: face
+```
+
+**Effect:** a contact on this edge returns `0x3000` (face) instead of `0x2001` (edge). Whether the sphere touches at all, the distance, `u` and `v` are not affected. No call to the function and no stored pointer to it was found in the executable, so the game does not appear to use it.
+
+**Fix in source:** add the tolerance instead of subtracting it.
+
+**Fix for a mod or launcher:** at `0x006954ba`, change `d8 25` (`fsub`) to `d8 05` (`fadd`). The operand stays the same. This has not been tried in the game.
+
+## OB-004: Random Directions Cover a Quarter of the Range
+
+**Where:** `GetRandomVector` at `0x0069c5b0`, in [`src/game/rotation.cpp`](../src/game/rotation.cpp).
+
+**What happens:** the function picks two random angles and builds a direction from their sines and cosines. It works out each cosine as the square root of `1 - sine * sine`. A square root is never negative, but the cosine should be negative for half of the angles.
+
+```text
+0069c652  fld   dword ptr [ebp - 0x10]   ; sine
+0069c655  fmul  dword ptr [ebp - 0x10]
+0069c658  fld1
+0069c65a  fsubrp st(1)                   ; 1 - sine * sine
+0069c662  fsqrt                          ; the cosine, never negative
+```
+
+The same steps follow for the second angle, up to `0x0069c696`.
+
+**Effect:** `x` and `z` of the result are never negative. There are two direct callers:
+
+- The Lua function `RandomVector`, at `0x005b4b29`. With its default arguments, which ask for every direction, the result covers a quarter of them.
+- `0x00613ca4`, in a function that is not reconstructed yet. It asks for directions 20 to 30 degrees from the `x` axis, then swaps `x` and `y`. It gets half of that cone, with `z` never negative.
+
+What this looks like in the game has not been checked.
+
+**Fix in source:** use the cosine of each angle.
+
+**Fix for a mod or launcher:** replace the function. The game was tuned with the original result, so compare the affected effects before and after. This has not been tried in the game.
 
 ## Adding a Bug
 
