@@ -1,5 +1,6 @@
 """Run the same x86 function as translated C and in an emulator, and compare the results."""
 import ctypes
+import math
 import os
 from pathlib import Path
 import struct
@@ -115,6 +116,16 @@ class Pair:
         top = uc.reg_read(U.UC_X86_REG_FPSW) >> 11 & 7
         if top != cpu.top:
             out.append('x87 top %d, expected %d' % (cpu.top, top))
+        if uc.reg_read(U.UC_X86_REG_FPCW) & 0xF00 != cpu.fcw & 0xF00:
+            out.append('x87 control word %04x' % cpu.fcw)
+        if top == cpu.top:
+            tags = uc.reg_read(U.UC_X86_REG_FPTAG)
+            for i in range((8 - top) % 8):  # values the function left on the stack
+                if tags >> 2 * (top + i) & 3 == 3:
+                    continue  # empty
+                want, got = extended(*uc.reg_read(getattr(U, 'UC_X86_REG_FP%d' % (top + i)))), cpu.st[top + i]
+                if want != got and not (want != want and got != got):
+                    out.append('st(%d) %r, expected %r' % (i, got, want))
         if (uc.reg_read(U.UC_X86_REG_EFLAGS) >> 10 & 1) != cpu.df:
             out.append('direction flag %d' % cpu.df)
         for at, size in self.regions:
@@ -126,6 +137,17 @@ class Pair:
                         if len(out) > 8:
                             return out
         return out
+
+
+def extended(mantissa, exponent):
+    """An 80-bit x87 value as a double."""
+    sign, exponent = -1.0 if exponent & 0x8000 else 1.0, exponent & 0x7FFF
+    if exponent == 0x7FFF:
+        return sign * math.inf if mantissa << 1 & (1 << 64) - 1 == 0 else math.nan
+    try:
+        return sign * math.ldexp(mantissa, exponent - 16383 - 63)
+    except OverflowError:
+        return sign * math.inf
 
 
 def same_nan(a, b):

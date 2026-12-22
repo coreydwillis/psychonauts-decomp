@@ -62,8 +62,8 @@ python3 recomp/tests/test_translate.py                       # no game files
 python3 recomp/compare_original.py /path/to/Psychonauts.exe  # your copy, about 2 minutes
 ```
 
-The first runs 1,500 random programs four times each and compares registers, memory and x87
-results with the emulator. The programs store and branch on flags as they go, so a wrong flag
+The first runs 1,500 random programs four times each and compares registers, memory and what
+is left on the x87 stack with the emulator. The programs store and branch on flags as they go, so a wrong flag
 shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
 The second does the same with the game's functions that need nothing from Windows. On x86-64

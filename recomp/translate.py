@@ -55,7 +55,8 @@ def translate(program, out, files=64, overrides=()):
         if count >= total * (len(names) + 1) / files:
             flush()
     flush()
-    tail = ('#define RC_TAIL_CALL(va) do { RC_TAIL rc_call(c, va); } while (0)\n')
+    # rc_call takes a second argument, so this can't be a guaranteed tail call.
+    tail = '#define RC_TAIL_CALL(va) do { rc_call(c, va); return; } while (0)\n'
     write_if_changed(out / 'guest.h', '#include "cpu.h"\n' + tail + ''.join(
         'void sub_%08x(Cpu *restrict c);\n' % s for s in sorted(program.functions)))
     rows = ['    {0x%08xu, sub_%08x},' % (s, s) for s in sorted(program.functions)]

@@ -263,11 +263,15 @@ def handwritten():
     # indirect call through a register, then a tail jump to the caller at 0x40
     asm[0xE0] = b'\xb8' + struct.pack('<I', CODE + 0x80) + bytes.fromhex('ffd0') + \
         b'\xe9' + struct.pack('<i', 0x40 - 0xEC)
+    # jump through a register to the table above
+    asm[0x100] = b'\xb9' + struct.pack('<I', CODE + 0x80) + bytes.fromhex('ffe1')
+    # return 1 / 3 on the x87 stack
+    asm[0x110] = bytes.fromhex('d9e8d9e8d9e8dec1d9e8dec1def9c3')
     size = max(k + len(v) for k, v in asm.items())
     code = bytearray(b'\xcc' * size)
     for at, data in asm.items():
         code[at:at + len(data)] = data
-    return bytes(code), [CODE + k for k in (0x00, 0x40, 0x80, 0xE0)]
+    return bytes(code), [CODE + k for k in (0x00, 0x40, 0x80, 0xE0, 0x100, 0x110)]
 
 
 class TranslateTests(unittest.TestCase):
@@ -321,7 +325,8 @@ class TranslateTests(unittest.TestCase):
             self.assertEqual(pair.run(starts[1], {}), [])
             for i in range(4):
                 self.assertEqual(pair.run(starts[2], {'eax': i}), [])
-            self.assertEqual(pair.run(starts[3], {}), [])
+            for start in starts[3:]:
+                self.assertEqual(pair.run(start, {}), [])
 
     def test_override_is_left_out(self):
         code, starts = handwritten()
