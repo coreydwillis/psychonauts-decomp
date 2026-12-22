@@ -87,6 +87,28 @@ EControlHandler *GameApp::GetControlHandler(int id) // 0x00502250
     return 0;
 }
 
+void SendScriptMessage(EScriptObject *to, const char *msg, EScriptObject *from, int delay, const char *fmt, ...);
+
+// Switches to another control handler. One that refuses sends control back to 0.
+bool GameApp::SetControlHandler(int id, int flags) // 0x00502170
+{
+    if (id == GetCurrentControlHandlerId())
+        return true;
+    if (m_actionItems)
+        m_actionItems->Deactivate();
+    m_actionItems = (EActionItems *)GetControlHandler(id);
+    if (m_actionItems) {
+        bool activated = m_actionItems->Activate(flags);
+        if (!activated)
+            SetControlHandler(0, 0);
+        else
+            SendScriptMessage(GetPlayerControl()->GetScriptObject(), "ControlHandlerChanged", 0, 0, "i", id);
+        return activated;
+    } else {
+        return false;
+    }
+}
+
 // the action items handler doubles as the current control handler
 int GameApp::GetCurrentControlHandlerId() // 0x005022c0
 {

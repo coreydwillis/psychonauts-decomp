@@ -77,7 +77,7 @@ void GameApp::DeleteLater(EEntity *entity) // 0x004fa190
         if (entity->IsDeleted())
             return;
         m_deletedEntities[m_deletedEntities.AddNew()] = entity;
-        ((EEntityVirtuals *)entity)->OnDelete();
+        entity->OnDelete();
     }
 }
 

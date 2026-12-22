@@ -7,11 +7,11 @@ void SendScriptMessage(EScriptObject *to, const char *msg, EScriptObject *from, 
 
 static const float INVISIBILITY_EPSILON = 0.00001f;
 
-EInvisibilityEntity::EInvisibilityEntity(int a, int b) : EOwner_420960(a, b) // 0x005e9870
+EInvisibilityEntity::EInvisibilityEntity(EDomain *domain, const char *name) : EEntity(domain, name) // 0x005e9870
 {
     m_6c = 0;
-    ((EScriptEntity *)this)->SetFlag(1, false);
-    m_58 = 0;
+    SetFlag(1, false);
+    m_interestLevel = 0;
     m_list = new EDataArray<EInvisible>("Invisible List", 10, 0, 0);
 }
 
@@ -75,7 +75,7 @@ void EInvisibilityEntity::HopThroughLasso() // 0x005ea0d0
 // Forgets the entities that have been deleted.
 void EInvisibilityEntity::RemoveDeleted() // 0x005ea390
 {
-    Update();
+    EEntity::Update();
     EInvisible *item = 0;
     item = m_list->m_data;
     for (int i = 0; i <= m_list->m_lastIndex; i++, item++) {
@@ -84,7 +84,7 @@ void EInvisibilityEntity::RemoveDeleted() // 0x005ea390
     }
 }
 
-EInvisibilityEntity *NewInvisibilityEntity(int a, int b) // 0x005ea870
+EInvisibilityEntity *NewInvisibilityEntity(EDomain *domain, const char *name) // 0x005ea870
 {
-    return new EInvisibilityEntity(a, b);
+    return new EInvisibilityEntity(domain, name);
 }

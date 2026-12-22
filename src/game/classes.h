@@ -5,28 +5,12 @@
 #define CLASSES_H
 
 #include "engine.h"
+#include "geometry.h"
 
-// virtual functions of the entities, slots are known only where the scripts call them
-class EEntityVirtuals {
+// more virtual functions of the entities with a mesh, slots are known only where the
+// scripts call them
+class EEntityVirtuals : public EEntity {
 public:
-    virtual void Init(class EDomain *domain);   // 0x00
-    virtual ~EEntityVirtuals();                 // 0x04
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual bool HasMesh();         // 0x10
-    virtual void Vf14();
-    virtual void UpdateCollision();             // 0x18
-    virtual void Vf1c();
-    virtual void Vf20();
-    virtual void Vf24();
-    virtual void Vf28();
-    virtual void Vf2c();
-    virtual void Vf30();
-    virtual void Vf34();
-    virtual void OnDelete();                    // 0x38, provisional name
-    virtual void Vf3c();
-    virtual void Vf40();
-    virtual void Vf44();
     virtual void Vf48();
     virtual void Vf4c();
     virtual void Vf50();
@@ -596,6 +580,26 @@ struct ETextureTable {
 
 bool IsRenderTargetTexture(void *texture);  // 0x00686ec0, provisional name
 
+// One bit for each index. The class name comes from the game's type information.
+class BitArray {
+public:
+    virtual ~BitArray();
+    bool IsSet(unsigned int i) { return (m_words[i / 32] & (1 << (i % 32))) != 0; }
+    unsigned int &Word(unsigned int i) { return m_words[i / 32]; }
+    unsigned int &GetWord(unsigned int i) { return m_words[i / 32]; }
+    void Set(unsigned int i) { GetWord(i) |= 1 << (i % 32); }
+    void ClearAll() { memset(m_words, 0, m_wordCount * 4); }
+
+    unsigned int *m_words;          // 0x04
+    unsigned int m_bitCount;        // 0x08, provisional name
+    int m_wordCount;                // 0x0c
+};
+
+struct EShaderConstant {
+    bool operator!=(const EShaderConstant &c) const;
+    float x, y, z, w;
+};
+
 struct ERenderer {
     void GetViewport(unsigned int *width, unsigned int *height);
     void GetTextureSize(void *texture, int *width, int *height);
@@ -626,6 +630,9 @@ struct ERenderer {
     unsigned int GetPrimitiveCount(int type, unsigned int vertices);
     void SetStreams(struct EPoolElement0x24 **buffers, unsigned int *firsts, int count);
     void PrepareDraw();             // 0x00680190
+    void SetVertexShader(unsigned int id);
+    void SetPixelShader(unsigned int id);
+    void SetVertexConstants(int first, const EShaderConstant *data, int count);
 
     struct ETextureTable *m_textures;   // 0x00
     char pad4[4];
@@ -633,9 +640,9 @@ struct ERenderer {
     EDataArray<struct EPoolElement0x14> *m_indexBuffers;   // 0x0c
     EDataArray<struct EPoolElement0x24> *m_vertexBuffers; // 0x10
     EDataArray<struct EPoolElement0x18_67d140> *m_vertexShaders; // 0x14
-    char pad18[4];
+    EDataArray<struct EPoolElement0x4c_67d1e0> *m_pixelShaders; // 0x18
     unsigned int m_vertexShader;    // 0x1c
-    char pad20[4];
+    unsigned int m_pixelShader;     // 0x20
     struct EDeviceOwner *m_owner;          // 0x24
     unsigned int m_vertexBytes[10]; // 0x28, by category
     unsigned int m_vertexCapacity;  // 0x50
@@ -656,6 +663,11 @@ struct ERenderer {
 
     char pad2cc[0x324 - 0x2cc];
     bool m_fogSupported;            // 0x324
+    char pad325[0x5a4 - 0x325];
+    BitArray *m_vertexConstantsSet; // 0x5a4
+    EShaderConstant m_vertexConstants[256]; // 0x5a8, the last values sent to the device
+    char pad15a8[0x15b8 - 0x15a8];
+    BitArray *m_pixelConstantsSet;  // 0x15b8
 };
 
 // one projected decal, partial view
@@ -740,38 +752,6 @@ public:
     char pad1bc[0x1d4 - 0x1bc];
     class EMeshAnimState *m_animState;  // 0x1d4
     float m_animSpeedScale;         // 0x1d8
-};
-
-
-class EScriptEntity {
-public:
-    EEntity *GetParent() { return m_parent; }
-    EDomain *GetDomain() { return m_domain; }
-    bool TestSimFlag(unsigned int flag) { return !!(m_simFlags & flag); }
-    bool IsSimulationCulled();
-    void SetSimulationCullDistance(float dist);
-
-    void Detach();
-    void SetFlag(int flag, bool on);
-    void GetLookOffsetPos(Vector3 *pos);
-    void SetDomain(EDomain *domain);
-
-    char pad0[0x8 - 0x0];
-
-    unsigned int m_simFlags;        // 0x8
-
-    char padc[0x10 - 0xc];
-    EPhysics *m_physics;            // 0x10
-    float m_cullDistSq;             // 0x14
-    EEntity *m_parent;              // 0x18
-    char pad1c[0x34 - 0x1c];
-    EDomain *m_domain;              // 0x34
-    char pad38[0x40 - 0x38];
-    Vector3 m_lookOffset;           // 0x40
-    char pad4c[0x58 - 0x4c];
-    int m_interestLevel;            // 0x58
-    char pad5c[0x60 - 0x5c];
-    float m_maxViewDistance;        // 0x60
 };
 
 struct ELookAtInfo {
@@ -988,6 +968,7 @@ public:
 // the entities that have a mesh (field 0xa8)
 class EMeshEntity {
 public:
+    void SetAlpha(float alpha);     // 0x004450f0, provisional name
     ETriggerA8 *GetMesh() { return m_mesh; }
     EPhysics *GetPhysics() { return m_physics; }
     void DisableDeltaTransAnims();
@@ -1205,9 +1186,14 @@ public:
 };
 
 // Collision along a spline, used for rails and tightropes (EEntity +0x68)
+// a list element nothing is known of but its size
+struct EItem_4228c0 { char m_bytes[1]; };
+struct EItem_422650;
+
 class ESplineCollision {
 public:
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    POOL_ELEMENT_DELETE
     ESplineCollision(EEntity *owner);
     void setRadius(float radius);
     void clearSkips();
@@ -1215,14 +1201,82 @@ public:
     void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int a, int b, int c);
     void rebuild(bool full);        // 0x00430860, provisional name
 
-    char pad0[0x4];
+    EEntity *m_owner;               // 0x00
     float m_radius;                 // 0x04
-    char pad8[0x100 - 0x8];
+    EBox m_box;                     // 0x08
+    EMatrix m_20;                   // 0x20
+    EMatrix m_60;                   // 0x60
+    Color m_color;                  // 0xa0
+    TArray<EItem_4228c0> m_b0;      // 0xb0
+    TArray<Vector3> m_bc;           // 0xbc
+    TArray<Vector3> m_c8;           // 0xc8
+    TArray<Vector3> m_d4;           // 0xd4
+    TArray<EItem_422650 *> m_e0;    // 0xe0
+    int m_ec;                       // 0xec
+    bool m_f0;                      // 0xf0
+    char padf1[0x100 - 0xf1];
 };
 
 // Moves an entity along a spline path. Every entity can have one.
 class ESplineController {
 public:
+    ESplineController() // 0x00422a50
+    {
+        m_origin.Zero();
+        m_formationPosition.Zero();
+        m_worldOffset.Zero();
+        m_78.Zero();
+        m_84.Zero();
+        m_active = false;
+        m_relative = false;
+        m_character = false;
+        m_display = false;
+        m_displayUp = false;
+        m_displayAxis = false;
+        m_orientate = true;
+        m_follow = false;
+        m_formation = false;
+        m_animation = false;
+        m_fwdOrientate = false;
+        m_conformJoints = false;
+        m_forceMove = false;
+        m_5_5 = false;
+        m_hasWorldOffset = false;
+        m_5_6 = false;
+        m_2c = 0.0f;
+        m_30 = 0.0f;
+        m_rollFactor = 1.0f;
+        m_uniDirection = 0.0f;
+        m_10 = -1;
+        m_path = 0;
+        m_pathManager = 0;
+        m_controller = 0;
+        m_loopMode = 0;
+        m_speed = 0.0f;
+        m_offset = 0.0f;
+        m_period = 1.0f;
+        m_relSpeed = 1.0f;
+        m_direction = 1.0f;
+        m_90 = 0.0f;
+        m_94 = 0.0f;
+        m_splineEntity = 0;
+        m_listener = 0;
+        m_origin.Set(0.0f, 0.0f, 0.0f);
+        m_74 = 0.0f;
+        m_70 = 0.0f;
+    }
+    ~ESplineController() // 0x00422cc0
+    {
+        if (m_path && m_pathManager) {
+            unsigned int ref = m_pathManager->findPath(m_path);
+            if (ref)
+                m_pathManager->releasePath(ref);
+        }
+    }
+    POOL_ELEMENT_NEW
+    POOL_ELEMENT_DELETE
+    void RemoveDeleted();           // 0x005e2290, provisional name
+    void SetPathManager(EPathManager *manager) { m_pathManager = manager; }
     void releasePath()
     {
         if (m_path) {
@@ -1339,18 +1393,21 @@ public:
     bool m_fwdOrientate : 1;
     bool m_conformJoints : 1;
     bool m_forceMove : 1;
-    bool m_unknown5 : 2;
+    bool m_5_5 : 1;
+    bool m_5_6 : 1;
     bool m_hasWorldOffset : 1;
     char pad6[0x8 - 0x6];
     unsigned int m_loopMode;        // 0x08
-    char padc[0x14 - 0xc];
+    int m_c;                        // 0x0c
+    int m_10;                       // 0x10
     float m_period;                 // 0x14
     float m_speed;                  // 0x18
     float m_relSpeed;               // 0x1c
     float m_direction;              // 0x20
     float m_offset;                 // 0x24
     float m_uniDirection;           // 0x28
-    char pad2c[0x34 - 0x2c];
+    float m_2c;                     // 0x2c
+    float m_30;                     // 0x30
     float m_rollFactor;             // 0x34
     float m_chaseDistance;          // 0x38
     float m_chaseMinVelocity;       // 0x3c
@@ -1360,7 +1417,12 @@ public:
     EEntity *m_splineEntity;        // 0x5c
     Vector3 m_worldOffset;          // 0x60
     EScriptObject *m_listener;      // 0x6c
-    char pad70[0x98 - 0x70];
+    float m_70;                     // 0x70
+    float m_74;                     // 0x74
+    Vector3 m_78;                   // 0x78
+    Vector3 m_84;                   // 0x84
+    float m_90;                     // 0x90
+    float m_94;                     // 0x94
     ESplinePath *m_path;            // 0x98
     EPathManager *m_pathManager;    // 0x9c
 };

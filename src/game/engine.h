@@ -259,6 +259,7 @@ struct ENGINE_ALIGN(16) Vector3A : public Vector3 {
 // set when the CPU has SSE
 extern bool g_useSSE;
 struct EMatrix;
+extern struct EMatrix g_identityMatrix;
 void SSETransformPoint(Vector3 *out, const EMatrix *m, const Vector3 *v);
 
 // 16 byte aligned for the SSE code, like D3DXMATRIXA16
@@ -272,6 +273,8 @@ struct ENGINE_ALIGN(16) EMatrix {
         m[2][0] = m20; m[2][1] = m21; m[2][2] = m22; m[2][3] = m23;
         m[3][0] = m30; m[3][1] = m31; m[3][2] = m32; m[3][3] = m33;
     }
+    enum EIdentity { IDENTITY };
+    explicit EMatrix(EIdentity) { *this = g_identityMatrix; }
     EMatrix &operator=(const EMatrix &o)
     {
         memcpy(this, &o, sizeof(EMatrix));
@@ -368,7 +371,6 @@ EMatrix EulerToMatrix(const Vector3 &angles);
 EMatrix TranslationMatrix(const Vector3 &pos);
 EQuat QuatFromVectors(const Vector3 &from, const Vector3 &to);
 Vector3 GetRandomVector(float maxCos, float minCos, float random0, float random1);
-extern struct EMatrix g_identityMatrix;
 
 // growable array, the first two words are bit fields
 inline void *MemAlloc(int size, int category)
@@ -860,8 +862,30 @@ struct ECollideSphere {
     float m_radius;
 };
 
+// What an entity's physics is attached to, and where.
+struct EPhysicsAttachment : public EMatrix {
+    POOL_ELEMENT_DELETE
+
+    class EPhysics *m_parent;       // 0x40
+};
+
 class EPhysics {
 public:
+    EPhysics(EEntity *entity);                              // 0x00466120
+    virtual ~EPhysics();                                    // 0x00
+    virtual void SetSleeping(bool sleeping);                // 0x04, provisional name
+    virtual void OnDomainChange(class EDomain *from, class EDomain *to);    // 0x08, provisional name
+    virtual void OnDelete();                                // 0x0c, provisional name
+    virtual void Update();                                  // 0x10, provisional name
+    virtual void SetMass(float mass);                       // 0x14
+    virtual void UpdateCollision();                         // 0x18, provisional name
+    POOL_ELEMENT_NEW
+    POOL_ELEMENT_DELETE
+
+    void TakeOver(EPhysics *other);                         // 0x00466590, provisional name
+    void SetGround(EPhysics *ground, bool quiet);           // 0x00466850, provisional name
+    EPhysics *GetParent() { return m_localMatrix ? m_localMatrix->m_parent : 0; }
+    EEntity *GetEntity() { return m_entity; }
     bool TestPhysFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     struct ETriCache *GetTriCache(int index);
     unsigned int GetSurfaceFlags() { return *(unsigned int *)&m_surface; }
@@ -901,12 +925,14 @@ public:
         return GetLocalMatrix().GetTranslation();
     }
 
-    char pad0[0x10];
+    // the matrix is aligned, so the members start at 0x10
     EMatrix m_matrix;               // 0x10
     EEntity *m_entity;                  // 0x50
     unsigned int m_physFlags;           // 0x54
     struct EPhysicsMode80 *m_58;        // 0x58
-    char pad5c[0x68 - 0x5c];
+    EPhysics *m_ground;                 // 0x5c, what this stands on
+    EPhysics *m_nextOnGround;           // 0x60
+    EPhysics *m_firstOnGround;          // 0x64, what stands on this
     Vector3 m_velocity;                 // 0x68
     Vector3 m_animVelocity;             // 0x74
     Vector3 m_splineDelta;              // 0x80
@@ -918,18 +944,21 @@ public:
     char pad98[0x9c - 0x98];
     ESurfaceInfo m_surface;         // 0x9c
     int m_a0;                           // 0xa0
-    unsigned int m_a4Low : 5;
+    unsigned int m_a4Low : 4;
+    unsigned int m_a4_4 : 1;
     unsigned int m_navGroup : 3;        // 0xa4 bits 5-7
     unsigned int m_a4High : 24;
     EEntity *m_touching[4];         // 0xa8
 
-    EMatrix *m_localMatrix;             // 0xb8
-    char padbc[0xc8 - 0xbc];
+    EPhysicsAttachment *m_localMatrix;  // 0xb8
+    EPhysics *m_nextSibling;            // 0xbc
+    EPhysics *m_firstChild;             // 0xc0
+    char padc4[0xc8 - 0xc4];
     Vector3 m_forward;              // 0xc8
     char padd4[0xe0 - 0xd4];
     Vector3 m_up;                   // 0xe0
     Vector3 m_gravityDir;           // 0xec
-    char padf8[0xfc - 0xf8];
+    void *m_f8;                     // 0xf8, handed over by TakeOver
     EEntity *m_ignoreEntity;        // 0xfc
     float m_ignoreTime;             // 0x100
     char pad104[0x108 - 0x104];
@@ -944,6 +973,7 @@ public:
     Vector3 m_moveTarget;           // 0x134, where MoveToPosition sends the entity
     ECollideSphere m_spheres[3];    // 0x140
     int m_numSpheres;               // 0x170
+    char pad174[0x180 - 0x174];
 
     // 0x68 is the velocity
     void AddVelocity(const Vector3 &v);
@@ -970,6 +1000,38 @@ extern EClassInfo g_meshEntityClass;    // "EntityType_Mesh", the parent of most
 
 class EEntity {
 public:
+    EEntity(class EDomain *domain, const char *name);       // 0x00420960
+    virtual void Init(class EDomain *domain);               // 0x00
+    virtual ~EEntity();                                     // 0x04, 0x00420b60
+    virtual void UpdateSleeping();                          // 0x08, provisional name
+    virtual void OnDomainChange(class EDomain *from);       // 0x0c, provisional name
+    virtual bool HasMesh();                                 // 0x10
+    virtual void LoadChunk(unsigned int *chunk);            // 0x14, provisional name
+    virtual void UpdateCollision();                         // 0x18
+    virtual void Update();                                  // 0x1c, provisional name
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void OnCollide(EEntity *other, const Vector3 &direction, int unknown1, int unknown2, bool flip); // 0x28, provisional name
+    virtual void OnSupporting(EEntity *other);              // 0x2c, provisional name
+    virtual void OnSupportingExit(EEntity *other);          // 0x30, provisional name
+    virtual void OnGroundChange(EEntity *from, EEntity *to, bool quiet); // 0x34, provisional name
+    virtual void OnDelete();                                // 0x38, provisional name
+    virtual void CreatePhysics();                           // 0x3c, provisional name
+    virtual void Vf40(int unknown);
+    virtual void Simulate(float ms);                        // 0x44, provisional name
+    POOL_ELEMENT_DELETE
+
+    EEntity *GetParent() { return m_parent; }
+    EDomain *GetDomain() { return m_domain; }
+    bool TestSimFlag(unsigned int flag) { return !!(m_simFlags & flag); }
+    bool IsSimulationCulled();
+    void SetSimulationCullDistance(float dist);
+    void Detach();
+    void SetFlag(int flag, bool on);
+    void SetDomain(EDomain *domain);
+    bool SetPhysics(EPhysics *physics);                     // 0x00421f40, provisional name
+    void DetachScript();                                    // 0x004215c0, provisional name
+    void UpdateSoundInstance();                             // 0x00421ba0, provisional name
     bool Load(const char *type, const char *name, int a, int b, int c, bool d);
     void StopSounds();            // local verified native 0x00421520; provisional name
     void UpdateTableDomain();       // provisional name
@@ -1011,29 +1073,35 @@ public:
         return GetClass()->IsDerivedFrom(cls);
     }
 
-    char pad0[0x4 - 0x0];
-    unsigned int m_entityFlags;         // 0x4
-    char pad8[0xc - 0x8];
+    unsigned int m_entityFlags;     // 0x04
+    unsigned int m_simFlags;        // 0x08
     EScriptObject *m_scriptObject;  // 0x0c
     EPhysics *m_physics;            // 0x10
-    char pad14[0x1c - 0x14];
+    float m_cullDistSq;             // 0x14
+    EEntity *m_parent;              // 0x18
     EClassInfo *m_class;            // 0x1c
     const char *m_name;             // 0x20
     unsigned short m_tableIndex;    // 0x24, in the entity table
-    char pad26[0x34 - 0x26];
+    unsigned short m_26;            // 0x26
+    unsigned int m_simFrame;        // 0x28, provisional: the frame it was last simulated in
+    void *m_echoSound;              // 0x2c, provisional
+    int m_30;                       // 0x30
     class EDomain *m_domain;        // 0x34
-    void *m_soundInstance;          // local binary-verified +0x38
-    char pad3c[0x64 - 0x3c];
+    void *m_soundInstance;          // 0x38
+    class ESplineController *m_splineController; // 0x3c
+    Vector3 m_lookOffset;           // 0x40
+    Vector3 m_4c;                   // 0x4c
+    int m_interestLevel;            // 0x58
+    float m_5c;                     // 0x5c
+    float m_maxViewDistance;        // 0x60
     union {
         unsigned int m_flags;       // 0x64
         struct {
-            unsigned int m_flagBits : 5;
-            unsigned int m_sleeping : 1;
-        };
-        struct {
-            unsigned int m_unknownFlagsLow : 2;
+            unsigned int m_deleteState : 2; // 1 after OnDelete, 2 in the destructor
             unsigned int m_echo : 1;
-            unsigned int m_unknownFlagsHigh : 29;
+            unsigned int m_64_3 : 1;
+            unsigned int m_64_4 : 1;
+            unsigned int m_sleeping : 1;
         };
     };
     class ESplineCollision *m_splineCollision;     // 0x68
@@ -1112,6 +1180,7 @@ public:
     void SetState(lua_State *L);
     bool CanHandleMessage(const char *msg);
     bool HasFunction(const char *name);     // 0x005cb380, provisional name
+    bool CallV(const char *name, const char *fmt, char *args);  // 0x005ceb60, provisional name
     bool GetStringField(const char *key, const char **out);
     bool GetIntField(const char *path, int *out);
     bool GetFloatField(const char *path, float *out);
@@ -1134,15 +1203,26 @@ public:
     bool m_1c_3 : 1;
     bool m_1c_4 : 1;
     bool m_paused : 1;
-    char pad1d[0x1e - 0x1d];
+    unsigned char m_1d;         // 0x1d, bit 5: it gets no Destroyed message
     unsigned char m_pendingKill; // 0x1e, provisional name: set objects are not reported as speakers
     unsigned char m_threadIndex; // 0x1f: one-based script-thread token
     short m_ref;            // 0x20 lua_ref of the script table
 };
 
 // owns the Lua state and all script objects, embedded in GameApp
+struct EScriptThread {
+    void Reset();
+    char unknown00[0x40];
+    lua_State *m_L;             // 0x40
+    char unknown44[0x4c - 0x44];
+    int m_status;              // 0x4c
+    char unknown50[0x58 - 0x50];
+    unsigned int m_field58;     // 0x58
+};
+
 class EScriptManager {
 public:
+    void DeleteObject(EScriptObject *so, bool deleteEntity);    // 0x005cfb20, provisional name
     struct EScriptThread *GetThread(unsigned char index);
     void ReleaseThread(struct EScriptThread *thread);
     EScriptObject *FindById(int id);
@@ -1151,6 +1231,7 @@ public:
     void KillAllTimers(EScriptObject *so);
     void DoFile(const char *name, bool once);
     void KillScript(EScriptObject *so);
+    bool Call(const char *global, const char *fmt, char *args, EScriptObject *self);    // 0x005cec50, provisional name
     void GetTableArray(EScriptObject *so, const char *name, TArray<EScriptObject *> *out);
     void CreateTimer(EScriptObject *so, float secs, unsigned short id, int repeat, const char *name);
     bool KillTimer(EScriptObject *so, unsigned short id, const char *name);
@@ -1185,10 +1266,9 @@ public:
     char pad0[8];
     lua_State *m_L;         // 0x08
     lua_State *GetState() { return m_L; }
-    struct EListNode *GetObjects() { return m_objects; }
-    char pad0c[0x124 - 0x0c];
-    struct EListNode *m_objects;       // 0x124, every script object
-    char pad128[0x12c - 0x128];
+    struct EListNode *GetObjects() { return (struct EListNode *)m_objects.m_last; }
+    char pad0c[0x114 - 0x0c];
+    ResourceList m_objects;            // 0x114, every script object
     struct ETimerQueue *m_timerQueue; // 0x12c
     char pad130[0x138 - 0x130];
     struct EScriptThread *m_threads[64]; // 0x138
@@ -1625,7 +1705,7 @@ public:
     void *Find(const char *name);
     void *Load(const char *name, int flags, int unknown);
     void SetTrapTextureString(const char *str);
-    void *GetTexture(void *handle, int flags);
+    void *GetTexture(void *handle, struct EAnimTexture *anim);
     void ReleaseTexture(int id, bool destroy);  // provisional name
 
     char pad0[0x20];
@@ -1976,7 +2056,7 @@ public:
     ESaveManager *GetSave() { return m_save; }
     EMenuManager *GetMenus() { return m_menus; }
     int GetLanguage() { return m_language; }
-    void SetControlHandler(int id, int flags);
+    bool SetControlHandler(int id, int flags);
     void SaveProfiles();            // 0x004faca0, provisional name
     void PushControlHandler(int id);
     float GetGameTimePlayed();

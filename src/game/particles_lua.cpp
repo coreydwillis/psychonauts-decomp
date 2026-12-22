@@ -1748,7 +1748,7 @@ LUA_FUNCTION(CreateSphericalParticleDeflector)
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
-        delete (EEntityVirtuals *)theAff;
+        delete theAff;
         lua_pushnil(L);
     }
     return 1;
@@ -1780,7 +1780,7 @@ LUA_FUNCTION(CreateCylindricalParticleDeflector)
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
-        delete (EEntityVirtuals *)theAff;
+        delete theAff;
         lua_pushnil(L);
     }
     return 1;
@@ -1831,7 +1831,7 @@ LUA_FUNCTION(CreateSphericalParticleAffector)
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
-        delete (EEntityVirtuals *)theAff;
+        delete theAff;
         lua_pushnil(L);
     }
     return 1;
@@ -1866,7 +1866,7 @@ LUA_FUNCTION(CreateCylindricalParticleAffector)
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
-        delete (EEntityVirtuals *)theAff;
+        delete theAff;
         lua_pushnil(L);
     }
     return 1;

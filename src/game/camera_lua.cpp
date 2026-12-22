@@ -177,7 +177,7 @@ LUA_FUNCTION(SetCameraPrimaryTarget)
         return 0;
     }
     EEntity *theEnt = GetEntityArg(L, 1, false, 0);
-    if (!theEnt || !((EEntityVirtuals *)theEnt)->HasMesh()) {
+    if (!theEnt || !(theEnt)->HasMesh()) {
         int id = (int)lua_topointer(L, 1);
         Vector3 pos = GetScriptObjectPosition(L, id);
         theCam->SetFixedTarget(pos, false);
@@ -216,7 +216,7 @@ LUA_FUNCTION(SetCameraSecondaryTarget)
     EEntity *curEnt = GetEntityArg(L, 1, false, 0);
     if (!curEnt)
         return 0;
-    if (!((EEntityVirtuals *)curEnt)->HasMesh())
+    if (!(curEnt)->HasMesh())
         return 0;
     EMeshEntity *mesh = (EMeshEntity *)curEnt;
     theCam->SetSecondaryTarget(mesh, myMode, snap);
@@ -249,7 +249,7 @@ LUA_FUNCTION(SetCameraTertiaryTarget)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    if (!((EEntityVirtuals *)ent)->HasMesh())
+    if (!(ent)->HasMesh())
         return 0;
     EMeshEntity *mesh = (EMeshEntity *)ent;
     theCam->SetTertiaryTarget(mesh);
@@ -737,7 +737,7 @@ LUA_FUNCTION(DebugBossCamera)
         return 0;
     if (on) {
         EEntity *target = g_game->GetPlayerControl()->GetLockTarget();
-        if (!target || !((EEntityVirtuals *)target)->HasMesh())
+        if (!target || !(target)->HasMesh())
             return 0;
         g_game->GetCamera()->SetSecondaryTarget(target, 1, true);
     } else

@@ -7,8 +7,8 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 5,119 / 10,930 | 555,338 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 5,581 | 2,259,927 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 5,162 / 10,930 | 563,511 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 5,538 | 2,251,754 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_TODO) | 157 | 103,563 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
@@ -18,18 +18,18 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 1,123 | 515,902 |
+| #13 | Rendering | 1,120 | 515,500 |
 | #23 | UI | 1,076 | 479,696 |
-| #11 | Entities | 648 | 351,087 |
-| #8 | Scripts | 498 | 208,156 |
+| #11 | Entities | 638 | 349,615 |
+| #8 | Scripts | 488 | 206,282 |
 | #15 | Input and saves | 558 | 205,682 |
 | #20 | Boundary review | 7 | 135,921 |
-| #7 | Animation | 253 | 134,750 |
-| #12 | Physics | 344 | 115,718 |
-| #22 | Unclassified | 397 | 86,328 |
-| #9 | Resources | 311 | 81,945 |
+| #7 | Animation | 250 | 133,640 |
+| #12 | Physics | 335 | 113,778 |
+| #22 | Unclassified | 391 | 85,582 |
+| #9 | Resources | 310 | 81,557 |
 | #14 | Audio | 69 | 27,309 |
-| #10 | Meshes | 60 | 20,364 |
+| #10 | Meshes | 59 | 20,123 |
 | #21 | Imports and runtime | 465 | 15,572 |
 | #6 | Dispatcher | 2 | 1,911 |
 

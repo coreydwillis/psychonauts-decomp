@@ -507,7 +507,7 @@ LUA_FUNCTION(SetClairvoyanceTarget)
     EEntity *ent = n >= 1 ? GetEntityArg(L, 1, true, 0) : 0;
     bool activate = n >= 2 ? GetNumberArg(L, 2, true) != 0 : true;
     bool bFade = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    if (ent && ((EEntityVirtuals *)ent)->HasMesh()) {
+    if (ent && (ent)->HasMesh()) {
         g_game->SetClairvoyanceTarget(ent, bFade);
         if (activate && g_game->GetCurrentControlHandlerId() == 1) {
             g_game->m_clairvoyanceOn = true;

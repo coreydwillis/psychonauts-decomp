@@ -2,7 +2,7 @@
 // not identified yet: a class or element type is named by the address of one of its
 // functions, and only the members these functions touch are known.
 #include "classes.h"
-#include "script_entity.h"
+#include "engine.h"
 
 // an element nothing is known of but its size
 #define ARRAY_ITEM(name, size) struct EItem_##name { char m_bytes[size]; }
@@ -95,21 +95,6 @@ EOwner_40f060::~EOwner_40f060() // 0x0040f060
 }
 
 ARRAY_ITEM(422650, 4);
-ARRAY_ITEM(4228c0, 1);
-
-struct EOwner_420ce0 {
-    ~EOwner_420ce0();
-    char pad0[0xb0];
-    TArray<EItem_4228c0> m_b0;      // 0xb0
-    TArray<Vector3> m_bc;           // 0xbc
-    TArray<Vector3> m_c8;           // 0xc8
-    TArray<Vector3> m_d4;           // 0xd4
-    TArray<EItem_422650 *> m_e0;      // 0xe0
-};
-
-EOwner_420ce0::~EOwner_420ce0() // 0x00420ce0, not matched yet
-{
-}
 
 ARRAY_ITEM(43b780, 4);
 
@@ -193,13 +178,13 @@ EOwner_4914a0::~EOwner_4914a0() // 0x004914c0
 
 ARRAY_ITEM(4b5dc0, 0xc);
 
-class EOwner_4b5af0 : public EOwner_420960 {
+class EOwner_4b5af0 : public EEntity {
 public:
-    EOwner_4b5af0(int a, int b);
+    EOwner_4b5af0(EDomain *domain, const char *name);
     TArray<EItem_4b5dc0> m_6c;      // 0x6c
 };
 
-EOwner_4b5af0::EOwner_4b5af0(int a, int b) : EOwner_420960(a, b), m_6c(12, false) // 0x004b5af0
+EOwner_4b5af0::EOwner_4b5af0(EDomain *domain, const char *name) : EEntity(domain, name), m_6c(12, false) // 0x004b5af0
 {
 }
 

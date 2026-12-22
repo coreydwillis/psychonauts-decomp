@@ -67,13 +67,24 @@ struct EPoolElement0x14 {
 typedef EPoolElement0x14 EIndexBuffer;
 
 // A vertex shader, and the layout of the vertices it takes.
+struct EPoolElement0x4c_67d1e0 {
+    EPoolElement0x4c_67d1e0();      // 0x0067d1e0
+    ~EPoolElement0x4c_67d1e0();     // 0x0067d210
+    POOL_ELEMENT_DELETE
+
+    unsigned int m_dataId;          // 0x00
+    void *m_shader;                 // 0x04, pixel shader
+    char pad8[0x4c - 8];
+};
+
 struct EPoolElement0x18_67d140 {
     EPoolElement0x18_67d140();      // 0x0067d140
     ~EPoolElement0x18_67d140();     // 0x0067d170
     POOL_ELEMENT_DELETE
 
     unsigned int m_dataId;          // 0x00
-    char pad4[0x10 - 4];
+    void *m_shader;                 // 0x04
+    char pad8[0x10 - 8];
     void *m_declaration;            // 0x10
     char pad14[4];
 };

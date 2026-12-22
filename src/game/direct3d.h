@@ -49,12 +49,18 @@ struct EDirect3DDevice {
     DEVICE_VF(83) DEVICE_VF(84) DEVICE_VF(85) DEVICE_VF(86)
     virtual long __stdcall SetVertexDeclaration(void *declaration); // 0x15c
     DEVICE_VF(88) DEVICE_VF(89)
-    DEVICE_VF(90) DEVICE_VF(91) DEVICE_VF(92) DEVICE_VF(93) DEVICE_VF(94) DEVICE_VF(95)
+    DEVICE_VF(90) DEVICE_VF(91)
+    virtual long __stdcall SetVertexShader(void *shader); // 0x170
+    DEVICE_VF(93)
+    virtual long __stdcall SetVertexShaderConstantF(unsigned int first, const float *data, unsigned int count); // 0x178
+    DEVICE_VF(95)
     DEVICE_VF(96) DEVICE_VF(97) DEVICE_VF(98) DEVICE_VF(99)
     virtual long __stdcall SetStreamSource(unsigned int stream, EDirect3DBuffer *buffer, unsigned int offset,
         unsigned int stride);       // 0x190
     DEVICE_VF(101) DEVICE_VF(102) DEVICE_VF(103)
     virtual long __stdcall SetIndices(EDirect3DBuffer *buffer); // 0x1a0
+    DEVICE_VF(105) DEVICE_VF(106)
+    virtual long __stdcall SetPixelShader(void *shader); // 0x1ac
 };
 #undef DEVICE_VF
 

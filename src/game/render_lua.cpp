@@ -594,7 +594,7 @@ LUA_FUNCTION(SetEntityVisible)
     if (!ent)
         return 0;
     int nVisible = (int)GetNumberArg(L, 2, false);
-    ((EScriptEntity *)ent)->SetFlag(1, nVisible != 0);
+    ((EEntity *)ent)->SetFlag(1, nVisible != 0);
     return 0;
 }
 
