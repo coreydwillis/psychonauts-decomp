@@ -28,8 +28,6 @@
 #include "geometry.h"
 #include "psycoop_hooks.h"
 
-Color UnpackColor(unsigned int packed);
-
 extern "C" {
 #include "lauxlib.h"
 #include "lualib.h"
@@ -1272,21 +1270,6 @@ static void test_geometry_and_math_helpers()
     CHECK(nearf(p2.x, 0.5f) && nearf(p2.y, 1.0f));
     Vector2 uv2 = tri2.GetBarycentric(p2);
     CHECK(nearf(uv2.x, 0.25f, 1e-4f) && nearf(uv2.y, 0.5f, 1e-4f));
-
-    // UnpackColor & EQuat::SetAxisAngle (src/game/math_helpers.cpp)
-    Color packed = UnpackColor(0x80ff0080u);
-    CHECK(nearf(packed.r, 1.0f, 1e-3f));
-    CHECK(nearf(packed.g, 0.0f, 1e-3f));
-    CHECK(nearf(packed.b, 128.0f / 255.0f, 1e-3f));
-    CHECK(nearf(packed.a, 128.0f / 255.0f, 1e-3f));
-
-    EQuat q;
-    EAxisAngle aa;
-    aa.axis = Vector3(0.0f, 1.0f, 0.0f);
-    aa.angle = 90.0f;
-    q.SetAxisAngle(aa);
-    CHECK(nearf(q.x, 0.0f, 1e-4f) && nearf(q.y, 0.70710678f, 1e-4f) &&
-          nearf(q.z, 0.0f, 1e-4f) && nearf(q.w, 0.70710678f, 1e-4f));
 }
 
 int main()

@@ -30,7 +30,6 @@ add_library(psychonauts_core STATIC
     src/game/file_manager.cpp
     src/game/file_memory.cpp
     src/game/geometry.cpp
-    src/game/math_helpers.cpp
     src/game/resource_array.cpp
     src/game/resource_cache.cpp
     src/game/resource_node.cpp
@@ -39,7 +38,6 @@ add_library(psychonauts_core STATIC
     src/game/triangle.cpp
     src/game/vector3.cpp
     src/platform/d3dx9_math_compat.cpp
-    src/platform/engine_globals.cpp
     src/platform/psycoop_hooks.cpp
 )
 target_include_directories(psychonauts_core PUBLIC
