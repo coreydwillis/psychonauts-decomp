@@ -2,6 +2,7 @@
 // information; most of the method names are provisional.
 #include "engine.h"
 #include "classes.h"
+#include "mesh_fragments.h"
 #include "mesh_manager.h"
 #include "scene.h"
 

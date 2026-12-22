@@ -48,7 +48,7 @@ void EInvisibilityEntity::SetTime(void *entity, float secs) // 0x005e99e0
         if (m_list->ElementIsUsed(element) && element->m_entity == entity) {
             bFound = true;
             if (secs < INVISIBILITY_EPSILON) {
-                element->m_entity->SetInvisibility(0.0f);
+                ((EMeshEntity *)element->m_entity)->SetInvisibility(0.0f);
                 m_list->ElementDelete(element);
                 if (element->m_entity == (EEntity *)g_game->GetPlayerControl())
                     SendScriptMessage(g_game->GetPlayerControl()->GetScriptObject(), "InvisibilityEnded", 0, 0, 0);
@@ -79,8 +79,8 @@ void EInvisibilityEntity::HopThroughLasso() // 0x005ea0d0
     if (time > fDuration)
         time = fDuration;
     g_game->GetPlayerControl()->GetScriptObject()->SetFloatField("lastInvisibilityActivation", g_game->GetTime() - (fDuration - time));
-    float amount = g_game->GetPlayerControl()->GetInvisibility();
-    g_game->GetPlayerControl()->SetInvisibility(1.0f);
+    float amount = ((EMeshEntity *)g_game->GetPlayerControl())->GetInvisibility();
+    ((EMeshEntity *)g_game->GetPlayerControl())->SetInvisibility(1.0f);
     m_hopTime = g_game->GetTime();
     SetTime(g_game->GetPlayerControl(), time);
 }
