@@ -46,6 +46,8 @@ The game is split into two very different parts:
 | **Lua scripts** | 106,607 / 106,607 functions (100%) | 9,955 bytecode chunks from `.lub`, `.lpf`, `.ppf`, and `.pkg` files |
 | **Engine** | 4,851 / 10,930 functions (44.38%), 17.78% of code | Lua 4.0 runtime in `src/lua/` complete; script functions and native subsystems in `src/game/` in progress |
 
+See [progress by engine area](STATUS.md) for matching percentages across rendering, audio, physics, animation, and other systems.
+
 ![Progress map](engine/progress.svg)
 
 Every rectangle is one function of the engine, sized by its code. Green ones match, blue ones are known by name but not decompiled yet (mostly the script functions), and gray ones haven't been looked at. The eight big blocks split the code by address; inside them, functions are grouped by object file where known, and the rest are split into similar-sized pieces. Run `python3 tools/progressmap.py engine/functions.csv engine/progress.svg` to regenerate the map after a new match run.
