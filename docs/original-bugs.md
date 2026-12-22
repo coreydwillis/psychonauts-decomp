@@ -16,6 +16,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-004](#ob-004-random-directions-cover-a-quarter-of-the-range) | Random directions cover a quarter of the range | `x` and `z` are never negative | Reading the code | No |
 | [OB-005](#ob-005-a-failed-index-buffer-lock-returns-an-unset-pointer) | A failed index buffer lock returns an unset pointer | Possible crash if Direct3D refuses the lock. Not seen in the game | Reading the code | No |
 | [OB-006](#ob-006-category-check-falls-back-to-every-instance) | Category check falls back to every instance | Once an instance is gone, the same category playing on anything else counts | Reading the code | No |
+| [OB-007](#ob-007-indexed-draw-ignores-the-first-index) | Indexed draw ignores the first index | Any nonzero `firstIndex` still draws from index 0 | Reading the code | No |
+| [OB-008](#ob-008-dynamic-vertex-buffer-reset-ignores-recreation-failure) | Dynamic vertex buffer reset ignores recreation failure | Leaves `m_buffer` null if `CreateVertexBuffer` fails after a lost device | Reading the code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -192,6 +194,30 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 **Effect:** for an instance that is gone, the answer is true if a sound of the category is playing anywhere. Whether the game asks about such instances has not been checked.
 
 **Fix in source:** return false if the argument is not 0 and the instance was not found.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-007: Indexed Draw Ignores the First Index
+
+**Where:** `ERenderer::DrawBuffers` at `0x00683680`, in [`src/game/gpu_buffers.cpp`](../src/game/gpu_buffers.cpp). The name is provisional.
+
+**What happens:** `DrawBuffers` accepts `firstIndex` as its last parameter (forwarded by both indexed draw wrappers), but passes a literal `0` as the `StartIndex` argument to `IDirect3DDevice9::DrawIndexedPrimitive`.
+
+**Effect:** any indexed draw call with a nonzero `firstIndex` reads indices starting at `0` instead of `firstIndex`. Whether any caller in the game passes a nonzero `firstIndex` has not been checked.
+
+**Fix in source:** pass `firstIndex` as the `StartIndex` argument to `DrawIndexedPrimitive`.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-008: Dynamic Vertex Buffer Reset Ignores Recreation Failure
+
+**Where:** `EVertexBuffer::OnDeviceReset` at `0x00683de0`, in [`src/game/gpu_buffers.cpp`](../src/game/gpu_buffers.cpp). The name is provisional.
+
+**What happens:** `EVertexBuffer::OnDeviceLost` releases `m_buffer` and clears it to `0`. On reset, `OnDeviceReset` calls `IDirect3DDevice9::CreateVertexBuffer` to recreate the dynamic buffer, stores the `HRESULT` in a local variable, and returns without checking or reporting failure.
+
+**Effect:** if `CreateVertexBuffer` fails after a lost device, `m_buffer` remains null and later lock or draw calls dereference it. This needs a failed device-reset allocation, which has not been seen in the game.
+
+**Fix in source:** check `hr < 0`, call `ReportDirect3DError(hr)`, and guard callers against a null `m_buffer` (or propagate the reset failure).
 
 **Fix for a mod or launcher:** replace the function. This has not been tried in the game.
 

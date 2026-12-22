@@ -277,7 +277,7 @@ unsigned int ERenderer::CreateVertexBuffer(int format, unsigned int count, unsig
     return vB->m_dataId;
 }
 
-// Draws with the index buffer if there is one. The first index is not used.
+// Draws with the index buffer if there is one. The first index is not used (OB-007).
 void ERenderer::DrawBuffers(int type, int streams, EVertexBuffer **buffers, unsigned int vertexCount, // 0x00683680
     unsigned int *firsts, EIndexBuffer *indexBuffer, unsigned int indexCount, unsigned int firstIndex)
 {
@@ -440,6 +440,7 @@ void EVertexBuffer::OnDeviceLost() // 0x00683da0
     m_buffer = 0;
 }
 
+// Ignores the CreateVertexBuffer result on device reset (OB-008).
 void EVertexBuffer::OnDeviceReset() // 0x00683de0
 {
     if (!(m_flags & BUFFER_DYNAMIC))
