@@ -32,6 +32,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-020](#ob-020-a-long-script-message-name-in-an-animation-event-overflows-a-buffer) | A long script message name in an animation event overflows a buffer | Overwrites the stack if the name has 256 letters or more. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-021](#ob-021-the-hud-counter-swell-is-never-applied) | The HUD counter swell is never applied | The counters do not grow with each step. Not checked in the game | Copilot review, confirmed in the original code | No |
 | [OB-022](#ob-022-a-line-code-of-256-letters-writes-past-its-buffer) | A line code of 256 letters writes past its buffer | One byte of the stack is set to zero. Not seen in the game | Found while matching | No |
+| [OB-023](#ob-023-a-long-text-without-line-codes-writes-past-its-buffer) | A long text without line codes writes past its buffer | Overwrites members of `GameApp`. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-024](#ob-024-the-script-stack-trace-has-an-open-quote) | The script stack trace has an open quote | A quote is missing in a debug message | Copilot review, confirmed in the original text | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -483,6 +485,30 @@ The last check was probably meant for `0x80`.
 **Fix in source:** refuse a length of 256 or more.
 
 **Fix for a mod or launcher:** change the `jbe` after the comparison to `jb`. It has not been tried.
+
+## OB-023: A Long Text Without Line Codes Writes Past Its Buffer
+
+**Where:** `GameApp::GetText` at `0x00504bf0`, in [`src/game/text_lookup.cpp`](../src/game/text_lookup.cpp).
+
+**What the code does:** the function builds its result in a buffer of 1,024 bytes at `0x9154` in `GameApp`. It checks the space that is left before it copies the text of a line code. It does not check it when it copies a single letter that is not part of a code: the loop at `0x00504e3e` only stops at the end of the input.
+
+**Effect:** a text of 1,024 letters or more without a line code writes past the buffer, into the members of `GameApp` that follow it. No such text of the game is known.
+
+**Fix in source:** before each single letter, return `id` when `d` has reached `stop`.
+
+**Fix for a mod or launcher:** replace the function, or check the length of the text before the call. Neither has been tried.
+
+## OB-024: The Script Stack Trace Has an Open Quote
+
+**Where:** `PrintScriptStack` at `0x005caa10`, in [`src/game/script_stack.cpp`](../src/game/script_stack.cpp).
+
+**What the code does:** the format text at `0x00711d38` is `%d: %-25s (line %4d, file '%s) (%s)`. The quote before the file name has no partner after it.
+
+**Effect:** each line of the stack trace has a quote too few. The trace is only for debugging.
+
+**Fix in source:** write `file '%s')`.
+
+**Fix for a mod or launcher:** none needed.
 
 ## Adding a Bug
 

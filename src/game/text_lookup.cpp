@@ -44,6 +44,7 @@ const char *GameApp::GetText(const char *id) // 0x00504bf0
         if (*p == '/') {
             const char *close = strstr(p + 1, "/");
             if (!close) {
+                // OB-023 (docs/original-bugs.md): neither copy of a single letter checks the space
                 *d = *p;
                 p++;
                 d++;

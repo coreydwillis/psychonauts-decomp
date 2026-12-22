@@ -34,6 +34,7 @@ void PrintScriptStack(lua_State *L, int first, int count) // 0x005caa10
                 break;
             }
         }
+        // OB-024 (docs/original-bugs.md): the quote is not closed
         sink->Printf("%d: %-25s (line %4d, file '%s) (%s)", level, ar.name, ar.currentline, file, ar.namewhat);
         level++;
         if (level == last)

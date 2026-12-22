@@ -41,8 +41,10 @@ int ERandom::GetInt() // 0x006a3c70
     m_calls++;
     int number = y % RANGE;
     if (m_reader) {
-        int unused = 0;
-        unsigned int got = m_reader->ReadItems(&unused, sizeof(unused), 1) / sizeof(unused);
+        // The recorded number is read but not used: the generator repeats the same numbers when it
+        // starts from the same seed. A check of the two may have been left out of this version.
+        int recorded = 0;
+        unsigned int got = m_reader->ReadItems(&recorded, sizeof(recorded), 1) / sizeof(recorded);
     } else if (m_writer)
         m_writer->WriteItems(&number, sizeof(number), 1);
     return number;

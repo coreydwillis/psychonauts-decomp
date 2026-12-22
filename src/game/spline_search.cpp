@@ -47,7 +47,8 @@ void ESplineCollision::setLengths(int type, TArray<float> *lengths) // 0x0043033
     m_d4.Clear();
 }
 
-// The length between two places. It is negative when the first one is behind the second.
+// The length between two places. It is negative when the first one is behind the second. This is
+// always the length in the world, also when setLengths gave the points other positions.
 float ESplineCollision::GetLength(float from, float to) // 0x00433180
 {
     bool reversed = false;
@@ -103,7 +104,8 @@ bool FindNearestToSegment(const EBox &segment, ESplineCollision *spline, float *
         return false;
 }
 
-// Finds where a sphere is nearest to the spline. Only counts when they touch.
+// Finds where a sphere is nearest to the spline. Only counts when they overlap: a sphere that just
+// touches the spline does not, as in the original.
 bool FindNearestToSphere(const ESphere &sphere, ESplineCollision *spline, int *index, float *t, bool ignoreSkips) // 0x004334f0
 {
     float curT;
