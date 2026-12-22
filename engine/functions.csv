@@ -38,8 +38,8 @@ address,size,origin,name,status,object
 0x00401ed0,184,gap,,,
 0x00401f90,63,gap,,,
 0x00401fd0,49,gap,,,
-0x00402010,35,gap,,,
-0x00402040,191,gap,,,
+0x00402010,35,gap,SphereTouchesFrustum,matching,game/geometry.cpp
+0x00402040,191,gap,EBox::EBox,matching,game/geometry.cpp
 0x00402100,179,gap,,,
 0x004021c0,215,gap,,,
 0x004022a0,25,pointer,,,
@@ -225,9 +225,9 @@ address,size,origin,name,status,object
 0x0040b980,23,pointer,,,
 0x0040b9a0,73,pointer,,,
 0x0040b9f0,59,pointer,,,
-0x0040ba30,196,code,,,
+0x0040ba30,196,code,EString::Set,matching,game/estring.cpp
 0x0040bb00,79,gap,?$TArray::~?$TArray,matching,game/array_owners.cpp
-0x0040bb50,412,code,,,
+0x0040bb50,412,code,D::?$TArray::SetCount,matching,game/estring.cpp
 0x0040bcf0,260,gap,,,
 0x0040be00,98,gap,,,
 0x0040be70,122,gap,,,
@@ -522,10 +522,10 @@ address,size,origin,name,status,object
 0x00421560,90,pointer,,,
 0x004215c0,42,pointer,,,
 0x004215f0,500,pointer,,,
-0x004217f0,66,pointer,,,
-0x00421840,66,pointer,,,
-0x00421890,66,pointer,,,
-0x004218e0,66,pointer,,,
+0x004217f0,66,pointer,EEntity::GetScriptNumber,matching,game/smallmethods.cpp
+0x00421840,66,pointer,EEntity::GetScriptString,matching,game/smallmethods.cpp
+0x00421890,66,pointer,EEntity::GetScriptObjectField,matching,game/smallmethods.cpp
+0x004218e0,66,pointer,EEntity::GetScriptInt,matching,game/smallmethods.cpp
 0x00421930,616,pointer,,,
 0x00421ba0,115,pointer,,,
 0x00421c20,418,pointer,,,
@@ -1325,7 +1325,7 @@ address,size,origin,name,status,object
 0x00467520,973,pointer,,,
 0x00467910,59,pointer,,,
 0x00467950,1278,pointer,,,
-0x00467e50,151,pointer,,,
+0x00467e50,151,pointer,UpdateWaitingPhysics,matching,game/estring.cpp
 0x00467ef0,121,pointer,,,
 0x00467f70,392,pointer,,,
 0x00468100,469,pointer,,,
@@ -1379,7 +1379,7 @@ address,size,origin,name,status,object
 0x0046d4d0,308,pointer,,,
 0x0046d610,113,pointer,,,
 0x0046d690,1067,pointer,,,
-0x0046dac0,409,pointer,,,
+0x0046dac0,409,pointer,PAVEPhysics::?$TArray::SetCount,matching,game/estring.cpp
 0x0046dc60,85,pointer,,,
 0x0046dcc0,85,pointer,,,
 0x0046dd20,136,pointer,,,
@@ -1942,7 +1942,7 @@ address,size,origin,name,status,object
 0x00499160,84,pointer,,,
 0x004991c0,409,pointer,,,
 0x00499360,31,pointer,,,
-0x00499380,119,pointer,,,
+0x00499380,119,pointer,EByteArrayWriter::Write,matching,game/estring.cpp
 0x00499400,72,pointer,,,
 0x00499450,46,pointer,,,
 0x00499480,53,pointer,,,
@@ -1950,7 +1950,7 @@ address,size,origin,name,status,object
 0x00499500,351,pointer,,,
 0x00499660,351,pointer,,,
 0x004997c0,340,pointer,,,
-0x00499920,412,gap,,,
+0x00499920,412,gap,E::?$TArray::SetCount,matching,game/estring.cpp
 0x00499ac0,43,pointer,SkeletonData::SkeletonData,matching,game/skeleton_input.cpp
 0x00499af0,96,pointer,SkeletonData::~SkeletonData,matching,game/skeleton_input.cpp
 0x00499b50,147,pointer,?_EBoneInfo,matching,game/skeleton_input.cpp
@@ -6614,8 +6614,8 @@ address,size,origin,name,status,object
 0x00613880,2293,pointer,,,
 0x00614180,207,pointer,,,
 0x00614250,109,pointer,,,
-0x006142c0,33,gap,,,
-0x006142f0,33,pointer,,,
+0x006142c0,33,gap,GetScriptStringOr,matching,game/smallmethods.cpp
+0x006142f0,33,pointer,GetScriptNumberOr,matching,game/smallmethods.cpp
 0x00614320,75,pointer,,,
 0x00614370,66,gap,ETrampolineEntity::Create,matching,game/trampoline_lua.cpp
 0x006143c0,94,gap,Trampoline_onBeginLevel,matching,game/trampoline_lua.cpp
@@ -8473,7 +8473,7 @@ address,size,origin,name,status,object
 0x006a68e0,185,gap,,,
 0x006a69a0,22,gap,,,
 0x006a69c0,260,gap,,,
-0x006a6ad0,182,gap,,,
+0x006a6ad0,182,gap,EString::FormatV,matching,game/estring.cpp
 0x006a6b90,239,gap,,,
 0x006a6c80,51,gap,,,
 0x006a6cc0,94,gap,,,
@@ -8551,7 +8551,7 @@ address,size,origin,name,status,object
 0x006a9710,15,pointer,,,
 0x006a9720,15,pointer,,,
 0x006a9730,37,code,EFileManager::ReportError,matching,game/file_manager.cpp
-0x006a9760,69,gap,,,
+0x006a9760,69,gap,EByteSource::ReadAll,matching,game/estring.cpp
 0x006a97b0,103,gap,,,
 0x006a9820,173,gap,,,
 0x006a98d0,99,pointer,,,
