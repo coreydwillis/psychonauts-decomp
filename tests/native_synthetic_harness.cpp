@@ -172,6 +172,14 @@ static void test_lua40_reconstructed()
 
     // C function registration and invocation from Lua 4.0
     lua_register(L, "synthetic_add", synthetic_add_cb);
+    // A call above slot 31 needs an extended argument in the 16-bit Lua VM.
+    rc = lua_dostring(L,
+        "do local a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,aa,ab,ac,ad,ae,af "
+        "extended_call = synthetic_add(20, 22) end");
+    CHECK(rc == 0);
+    lua_getglobal(L, "extended_call");
+    CHECK(lua_isnumber(L, -1) && lua_tonumber(L, -1) == 42);
+    lua_pop(L, 1);
     rc = lua_dostring(L, "cb_result = synthetic_add(19, 23)");
     CHECK(rc == 0);
     lua_getglobal(L, "cb_result");
