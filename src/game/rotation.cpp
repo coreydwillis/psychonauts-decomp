@@ -1,26 +1,12 @@
 // Angles between vectors, rotations given by an axis, and small matrix helpers.
 // Angles are in degrees. Function names are provisional.
-#include <math.h>
 #include "engine.h"
+#include "angles.h"
 
 extern double g_rotationDegToRad;           // 0x00795308
 extern float g_rotationRadToDeg;            // 0x00783280
-extern const float g_fullTurnDegrees;       // 0x00703cbc
-extern const float g_halfTurnDegrees;       // 0x00703cc8
 
 static const float g_epsilon = 1e-5f;
-
-// Wraps to (-180, 180]; far-out values are reduced with fmod first.
-inline float NormalizeAngle(float degrees) // 0x0042e090
-{
-    if (degrees > g_fullTurnDegrees + g_halfTurnDegrees || degrees <= -(g_fullTurnDegrees + g_halfTurnDegrees))
-        degrees = fmodf(degrees, g_fullTurnDegrees);
-    if (degrees > g_halfTurnDegrees)
-        degrees -= g_fullTurnDegrees;
-    if (degrees <= -g_halfTurnDegrees)
-        degrees += g_fullTurnDegrees;
-    return degrees;
-}
 
 inline float ACosDeg(float x) // 0x0042e1e0
 {
@@ -309,10 +295,6 @@ struct EMatrix3 {
     void AddOuterProduct(const Vector3 &v);
 
     float m[9];
-};
-
-struct EVector4 {
-    float x, y, z, w;
 };
 
 struct EMatrix4 {

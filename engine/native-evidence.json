@@ -11464,7 +11464,7 @@
       "signature": "float NormalizeAngle(float degrees)",
       "calling_convention": "cdecl",
       "parent": null,
-      "source": "src/game/rotation.cpp",
+      "source": "src/game/angles.h",
       "confidence": "assembly derived; full RTM object matching",
       "last_analysis_date": "2026-12-21",
       "milestones": {
@@ -27308,6 +27308,32 @@
       },
       "evidence": [
         "build/pv-1797898884/comparison.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00413530": {
+      "signature": "float Vector3::SquaredLength() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "PVLABEL"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",

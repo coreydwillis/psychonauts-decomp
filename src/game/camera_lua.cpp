@@ -5,9 +5,9 @@
 #include "luafunc.h"
 
 #include "classes.h"
+#include "angles.h"
 
 extern bool g_cameraShakeEnabled;
-float NormalizeAngle(float degrees);
 void SetPVSCamera(ECamera *cam);
 void ScriptError(const char *fmt, ...);
 
