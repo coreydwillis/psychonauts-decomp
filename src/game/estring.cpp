@@ -7,19 +7,6 @@
 #include "classes.h"
 #include "estring.h"
 
-void EString::Set(const char *text, int length) // 0x0040ba30
-{
-    if (!text || !*text) {
-        Clear();
-    } else {
-        if (length < 0)
-            length = strlen(text);
-        SetCount(length + 1, true);
-        strncpy((char *)m_data, text, length);
-        (*this)[length] = 0;
-    }
-}
-
 void EString::FormatV(const char *format, va_list args) // 0x006a6ad0
 {
     if (m_capacity < 0x80)

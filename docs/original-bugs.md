@@ -43,6 +43,11 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-031](#ob-031-tga-textures-are-copied-only-in-part) | TGA textures are copied only in part | Pictures with 24 bits per point lose their last quarter, and scaled pictures are freed twice | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-032](#ob-032-the-hundredth-screen-line-cannot-be-removed) | The hundredth screen line cannot be removed | A script gets `-1` for it, the value for "no room". Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-033](#ob-033-removed-screen-lines-are-never-deleted) | Removed screen lines are never deleted | They become invisible but keep their place, so new lines fail after 100. Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-034](#ob-034-draw2dline-returns-a-value-it-does-not-have) | `Draw2DLine` returns a value it does not have | A script that uses the result gets the last argument. Not tried | Copilot review, confirmed in the original instructions | No |
+| [OB-035](#ob-035-long-text-can-write-past-buffers-of-the-font-code) | Long text can write past buffers of the font code | Two slashes 100 or more characters apart overwrite the stack. Not seen in the game | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-036](#ob-036-text-with-a-hard-space-is-measured-wrong) | Text with a hard space is measured wrong | The measured width differs from the drawn width. Not checked in the game | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-037](#ob-037-a-line-without-a-comma-in-the-icon-list-crashes) | A line without a comma in the icon list crashes | Reads from address 0. Only with a changed `IconPrefsPC.ini`. Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-038](#ob-038-wrapped-lines-with-icons-can-be-too-wide) | Wrapped lines with icons can be too wide | A line can be wider than the limit by the space next to its icons. Not checked in the game | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -632,6 +637,66 @@ The last check was probably meant for `0x80`.
 **Fix in source:** delete a marked line when its age has reached its fade time.
 
 **Fix for a mod or launcher:** scripts can pass a fade time of 0. This has not been tried.
+
+## OB-034: Draw2DLine Returns a Value It Does Not Have
+
+**Where:** the script function `Draw2DLine` at `0x005a7ac0`, in [`src/game/dialog_lua.cpp`](../src/game/dialog_lua.cpp).
+
+**What the code does:** a script function returns how many results it put on the Lua stack. This one returns 1 (`mov eax, 1` at `0x005a7c38`) but puts nothing there.
+
+**Effect:** Lua takes the last value on the stack as the result, which is the last argument. A script that ignores the result sees no difference. This has not been tried.
+
+**Fix in source:** return 0.
+
+**Fix for a mod or launcher:** change the four bytes at `0x005a7c39` from `01 00 00 00` to `00 00 00 00`. This has not been tried.
+
+## OB-035: Long Text Can Write Past Buffers of the Font Code
+
+**Where:** [`src/game/font.cpp`](../src/game/font.cpp). The functions are `EFont::IsIcon` (`0x00423df0`), `EFont::DrawIcon` (`0x00424410`) and `EFont::WrapText` (`0x00426580`).
+
+**What the code does:** text can hold icons as `/name/`. The three functions copy everything between two slashes into a buffer of 100 bytes without a check of the length (`0x00423e84`, `0x0042450d` and `0x0042671a`). `WrapText` also copies each finished line into 256 bytes without a check (`0x00426c5e`).
+
+**Effect:** text with two slashes that are 100 or more characters apart overwrites the stack, even if they are not meant as an icon. So does a line of 256 or more characters that fits the width. A crash is likely. This has not been seen in the game or tried. It matters for mods and translations with long text.
+
+**Fix in source:** check the length first. A name that does not fit is not an icon.
+
+**Fix for a mod or launcher:** do not use two slashes far apart in one text.
+
+## OB-036: Text With a Hard Space Is Measured Wrong
+
+**Where:** `EFont::GetTextWidth` at `0x00423f00` and `EFont::WrapText` at `0x00426580`, in [`src/game/font.cpp`](../src/game/font.cpp).
+
+**What the code does:** both have special widths for characters below 0, one of them for the hard space (`0xa0`). The character is read without its sign (`movzx` at `0x00423f45` and `0x004268ec`), so it is never below 0 and that code never runs. `EFont::DrawText` (`0x00424d20`) reads it with the sign and moves on by 6 for a hard space.
+
+**Effect:** the measured width uses the glyph of the hard space and not 6. Centered or wrapped text with hard spaces can be a little off. This has not been checked in the game.
+
+**Fix in source:** compare with `0xa0` directly.
+
+**Fix for a mod or launcher:** none known.
+
+## OB-037: A Line Without a Comma in the Icon List Crashes
+
+**Where:** `EFont::LoadIcons` at `0x00423320`, in [`src/game/font.cpp`](../src/game/font.cpp). The code is readable but does not match yet.
+
+**What the code does:** each line of `WorkResource\Textures\icons\UI_Icons\IconPrefsPC.ini` has a name, a comma and a texture. The function skips spaces before the texture (`0x00423485`) and only then checks if there is one (`0x00423498`).
+
+**Effect:** a line without a comma makes the game read from address 0. This can only happen with a changed file. It has not been tried.
+
+**Fix in source:** make the check first.
+
+**Fix for a mod or launcher:** keep a comma and a texture on every line.
+
+## OB-038: Wrapped Lines With Icons Can Be Too Wide
+
+**Where:** `EFont::WrapText` at `0x00426580`, in [`src/game/font.cpp`](../src/game/font.cpp).
+
+**What the code does:** for an icon it computes the width together with the space of the language layout (`0x004267a3` to `0x00426879`), but never uses that value. It adds only the width of the icon to the line (`0x004268ab`). `EFont::GetTextWidth` (`0x00423f00`) includes the space.
+
+**Effect:** a wrapped line with icons can be wider than the limit by that space. This has not been checked in the game.
+
+**Fix in source:** add the value that includes the space.
+
+**Fix for a mod or launcher:** none known.
 
 ## Adding a Bug
 

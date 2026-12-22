@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **5,890 / 10,930 matching functions (53.89%)** and **690,186 / 2,935,679 mapped bytes (23.51%)**.
-Latest matched batches: rotations (quaternions), curves, screen lines, entity class records and the fixed values set at the start, after textures, pictures, the start of the graphics card and the triangle caches.
+Current function map (`engine/functions.csv`): **5,912 / 10,930 matching functions (54.09%)** and **703,446 / 2,935,679 mapped bytes (23.96%)**.
+Latest matched batches: fonts, text and its icons, after rotations (quaternions), curves, screen lines, entity class records and the fixed values set at the start.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

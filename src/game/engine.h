@@ -695,6 +695,13 @@ public:
         new (&((T *)m_data)[index]) T(value);
         return index;
     }
+    // Adds an element that is made from something else.
+    template <class U> int AddFrom(U value)
+    {
+        int index = AddRaw(sizeof(T), 1, false);
+        new (&((T *)m_data)[index]) T(value);
+        return index;
+    }
     // A step of its own: the inliner stops here, which shows in the stack size of the callers.
     int AddEmpty() { return AddRaw(sizeof(T), 1, false); }
     // Adds an element with its default value.
@@ -2289,6 +2296,7 @@ public:
 };
 class EMenuManager {
 public:
+    bool IsOpen() { return m_state ? true : false; }
     struct EScavengerSheet *GetScavengerSheet() { return m_scavenger; }
     struct EListNode *GetPages() { return m_pages; }
     void InitMap(const char *name);
@@ -2300,7 +2308,9 @@ public:
     void ExitJournal();
 
     int m_state;                        // 0x00, 2 while the quick pick menu is up
-    char pad4[0x1a0 - 0x4];
+    char pad4[0x7c - 0x4];
+    TArray<struct ETextArea> m_textAreas;   // 0x7c
+    char pad88[0x1a0 - 0x88];
     struct EListNode *m_pages;          // 0x1a0
     char pad1a4[0x1c8 - 0x1a4];
     struct EGameMenuPage *m_quickPickPage;  // 0x1c8
@@ -2920,7 +2930,9 @@ public:
     char pad88cc[0x88d0 - 0x88cc];
     struct EDialogBubble *m_dialogBubble;// 0x88d0
     struct ESlideshow *m_slideshow;     // 0x88d4
-    char pad88d8[0x8930 - 0x88d8];
+    struct EScreenList88d8 *m_88d8;     // 0x88d8
+    struct EScreenList88dc *m_88dc;     // 0x88dc
+    char pad88e0[0x8930 - 0x88e0];
     EHUDElements m_hudElements;         // 0x8930
     char pad8954[0x895c - 0x8954];
     struct ECredits *m_credits;         // 0x895c
