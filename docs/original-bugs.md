@@ -47,6 +47,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-035](#ob-035-long-text-can-write-past-buffers-of-the-font-code) | Long text can write past buffers of the font code | Two slashes 100 or more characters apart overwrite the stack. Not seen in the game | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-036](#ob-036-text-with-a-hard-space-is-measured-wrong) | Text with a hard space is measured wrong | The measured width differs from the drawn width. Not checked in the game | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-037](#ob-037-a-line-without-a-comma-in-the-icon-list-crashes) | A line without a comma in the icon list crashes | Reads from address 0. Only with a changed `IconPrefsPC.ini`. Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-038](#ob-038-wrapped-lines-with-icons-can-be-too-wide) | Wrapped lines with icons can be too wide | A line can be wider than the limit by the space next to its icons. Not checked in the game | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -684,6 +685,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** make the check first.
 
 **Fix for a mod or launcher:** keep a comma and a texture on every line.
+
+## OB-038: Wrapped Lines With Icons Can Be Too Wide
+
+**Where:** `EFont::WrapText` at `0x00426580`, in [`src/game/font.cpp`](../src/game/font.cpp).
+
+**What the code does:** for an icon it computes the width together with the space of the language layout (`0x004267a3` to `0x00426879`), but never uses that value. It adds only the width of the icon to the line (`0x004268ab`). `EFont::GetTextWidth` (`0x00423f00`) includes the space.
+
+**Effect:** a wrapped line with icons can be wider than the limit by that space. This has not been checked in the game.
+
+**Fix in source:** add the value that includes the space.
+
+**Fix for a mod or launcher:** none known.
 
 ## Adding a Bug
 

@@ -114,7 +114,7 @@ inline char *NextLine(char **text) // 0x00426ee0
 void EFont::LoadIcons() // 0x00423320
 {
     TArray<char> contents(0, false);
-    DiagnosticFile *file = g_diagnosticFileFactory->Open("WorkResource\\Textures\\icons\\UI_Icons\\IconList.txt", 0x400, 1);
+    DiagnosticFile *file = g_diagnosticFileFactory->Open("WorkResource\\Textures\\icons\\UI_Icons\\IconPrefsPC.ini", 0x400, 1);
     if (!file) {
         m_iconCount = 0;
         return;
@@ -574,6 +574,7 @@ float EFont::DrawText(float x, float y, const char *text, int flags, const Color
 }
 
 // Breaks text into lines that are not wider than a width. Returns the width of the widest one.
+// OB-038: leaves out the space next to icons.
 float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, float scale) // 0x00426580
 {
     char work[500];
@@ -633,7 +634,8 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
             curI++;
         }
         if (work[curI] && work[curI + 1] && work[curI + 1] != ' ' && work[curI] != '\n') {
-            // goes back to a place where the line can break
+            // Goes back to a place where the line can break. Without one it also reads the character
+            // before the line, which has no effect.
             int at = curI;
             bool actionItems = g_game->m_actionItems == (void *)g_game->m_mainMenu;
             bool atSlash = actionItems && work[at] == '/';
