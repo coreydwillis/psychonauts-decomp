@@ -74,7 +74,6 @@ POOL_ELEMENT(0x194, 0x194);                     // 0x00637ca0, 0x00637d50
 POOL_ELEMENT(0x154, 0x154);                     // 0x0066f470, 0x0066f4b0
 POOL_ELEMENT_CTOR(0x520, 0x520);                // 0x0066e100
 POOL_ELEMENT_ZEROED(0x2c, 0x2c);
-POOL_ELEMENT(0x4c_67d1e0, 0x4c);                // 0x0067d1e0, 0x0067d210
 
 struct EPoolElement0x10_615c60 {
     EPoolElement0x10_615c60();

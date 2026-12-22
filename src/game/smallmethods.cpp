@@ -37,13 +37,13 @@ void EAnimManager::SetCacheSize(unsigned int size) // 0x00409a20
     AddUsedBytes(0);
 }
 
-void EScriptEntity::Detach() // 0x00421e00
+void EEntity::Detach() // 0x00421e00
 {
     m_physics->DetachFromParent();
     m_parent = 0;
 }
 
-void EScriptEntity::SetSimulationCullDistance(float dist) // 0x00420e80
+void EEntity::SetSimulationCullDistance(float dist) // 0x00420e80
 {
     if (dist <= 0.0) {
         SetFlag(0x40000, false);
@@ -55,7 +55,7 @@ void EScriptEntity::SetSimulationCullDistance(float dist) // 0x00420e80
 }
 
 // flag 1 is set while the entity is simulated
-bool EScriptEntity::IsSimulationCulled() // 0x00420ee0
+bool EEntity::IsSimulationCulled() // 0x00420ee0
 {
     return !TestSimFlag(1);
 }
@@ -321,4 +321,15 @@ void EPsiBlastManager::AdjustAmmo(int amount) // 0x005f3de0
         m_ammo = 0;
     else if (m_ammo > maxAmmo)
         m_ammo = maxAmmo;
+}
+
+// Turning flag 0x2000 off makes an entity with a mesh fully visible again.
+void EEntity::SetFlag(int flag, bool on) // 0x00421eb0
+{
+    if (on)
+        m_entityFlags |= flag;
+    else
+        m_entityFlags &= ~flag;
+    if ((flag & 0x2000) && !on && (this)->HasMesh())
+        ((EMeshEntity *)this)->SetVisibility(1.0f);
 }

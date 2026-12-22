@@ -17,6 +17,7 @@ class EMemStackMark;
 
 class EMemStack {
 public:
+    void *Alloc(unsigned int size, unsigned int align);
     bool Commit(unsigned int size);
     void PopTo(unsigned int size)
     {
@@ -42,6 +43,20 @@ public:
     int m_slot;                     // 0x04
     unsigned int m_savedTop;        // 0x08
 };
+
+// An alignment of 0 picks one that suits the size.
+void *EMemStack::Alloc(unsigned int size, unsigned int align) // 0x00408ca0
+{
+    align = align ? align : (size == 1 || size == 2) ? size : 4;
+    unsigned int offset = (m_used + align - 1) & ~(align - 1);
+    unsigned int top = offset + size;
+    if (top > m_committed && !Commit(top)) {
+        return 0;
+    } else {
+        m_used = top;
+        return m_base + offset;
+    }
+}
 
 EMemStackMark::EMemStackMark(EMemStack *stack) // 0x00408d40
 {

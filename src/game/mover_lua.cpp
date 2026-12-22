@@ -2,6 +2,7 @@
 
 #include <malloc.h>
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
 
 // rigid body affectors, RTTI names
@@ -32,49 +33,6 @@ public:
     char pad4[0xc - 4];
     EQuat m_restRot;                // 0x0c
 };
-
-class ERBSystem {
-public:
-    ~ERBSystem();
-    void Reset();
-    int Add(ERBAffector *affector);
-
-    char pad0[0x90];
-    TArray<ERBAffector *> m_affectors;      // 0x90, owned
-};
-
-class EMoverPhysics {
-public:
-    virtual void Vf00();
-    virtual void Vf04();
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void SetMass(float mass);   // 0x14
-    void Reset();
-    void CalculateMassDistribution(int mode);
-
-    char pad4[0x18c - 4];
-    ERBSystem m_rb;                 // 0x18c
-    bool m_debug;                   // 0x228, right after m_rb
-    char pad229[0x22c - 0x229];
-    int m_contactIndex;             // 0x22c, provisional: -1 when none
-};
-
-class EMoverEntity {
-public:
-    EMoverEntity(class EDomain *domain, const char *name);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new EMoverEntity(domain, name); }
-    EMoverPhysics *GetPhysics() { return m_physics; }
-
-    char pad0[0x10];
-    EMoverPhysics *m_physics;       // 0x10
-    char pad14[0x114 - 0x14];
-
-    static EClassInfo s_class;
-};
-
 
 ERBSystem::~ERBSystem() // 0x005f5780
 {
@@ -107,7 +65,7 @@ static const double PI = 3.14159265358979323846;
 static const double DEG_TO_RAD = PI / 180.0;
 static const float DEG_TO_RAD_F = (float)DEG_TO_RAD;
 
-EClassInfo EMoverEntity::s_class("EMoverEntity", -2, &EMoverEntity::Create, &g_meshEntityClass);
+EClassInfo EMoverEntity::s_class("EMoverEntity", -2, &EMoverEntity::Create, &EMeshEntity::s_class);
 
 LUA_FUNCTION(MoverReset)
 {

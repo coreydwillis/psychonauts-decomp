@@ -110,7 +110,9 @@ Milestones remain independent; a byte match alone is not behavioral coverage.
 The optional `workflow` object in `engine/native-evidence.json` adds subsystem,
 blockers, next action, deferred state and attempts without changing schema
 version 1 or existing milestone meanings. The file has one function record per
-line; tools that write it use `evidence_text` in `tools/native_index.py`. Attempts store method, input
+line. Values that many records share are stored once under `profiles`, and those
+records name their `profile`. Tools read the file with `load_evidence` and write it
+with `evidence_text`, both in `tools/native_index.py`. Attempts store method, input
 fingerprint, outcome and elapsed seconds only when measured.
 
 ```sh

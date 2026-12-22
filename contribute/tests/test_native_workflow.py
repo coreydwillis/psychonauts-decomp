@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'contribute/tools'))
 from native_workflow import rank, plan, record_attempt, validate_cache, safe_output, sha, fingerprint
-from native_index import evidence_text, validate_evidence, REFERENCE_SHA256
+from native_index import evidence_text, load_evidence, validate_evidence, REFERENCE_SHA256
 
 
 def record(va, size=60, status=None, calls=(), **extra):
@@ -67,6 +67,25 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(json.loads(text),evidence)
         self.assertEqual(list(json.loads(text)['functions']),list(evidence['functions']))
         self.assertEqual(sum(line.startswith('"0x') for line in text.splitlines()),2)
+
+    def test_evidence_profiles_are_lossless(self):
+        shared={'confidence':'c','milestones':{'binary_matched':True},'evidence':['b'],'verification_method':['m']}
+        functions={'0x%08x'%n:dict(shared,signature='void F%d()'%n,milestones=dict(shared['milestones'])) for n in range(1,7)}
+        functions['0x00000007']=dict(shared,signature='void G()',confidence='other')
+        evidence={'schema_version':1,'binary_sha256':REFERENCE_SHA256,'functions':functions}
+        text=evidence_text(evidence)
+        self.assertEqual(len(json.loads(text)['profiles']),1)
+        self.assertNotIn('profile',json.loads(text)['functions']['0x00000007'])
+        loaded=load_evidence(text)
+        self.assertEqual(loaded,evidence)
+        self.assertEqual(evidence_text(loaded),text)
+        loaded['functions']['0x00000001']['milestones']['binary_matched']=False
+        self.assertTrue(loaded['functions']['0x00000002']['milestones']['binary_matched'])
+
+    def test_evidence_rejects_bad_profiles(self):
+        for note in [{'profile':'x'},{'profile':'p','confidence':'twice'}]:
+            with self.assertRaises(ValueError):
+                load_evidence(json.dumps(dict(profiles={'p':{'confidence':'c'}},functions={'0x00000001':note})))
 
     def test_schema_rejects_malformed_workflow(self):
         for workflow in [[], {'attempts':1}, {'blockers':['']}, {'next_action':False},

@@ -92,7 +92,7 @@ LUA_FUNCTION(GetParentEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     PushEntity(L, ent->GetParent(), false);
@@ -142,7 +142,7 @@ LUA_FUNCTION(DetachEntityFromParent)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     EEntity *parent = n >= 2 ? GetEntityArg(L, 2, true, 0) : 0;
@@ -161,7 +161,7 @@ LUA_FUNCTION(DetachChildEntity)
     EEntity *parent = GetEntityArg(L, 1, false, 0);
     if (!parent)
         return 0;
-    EScriptEntity *child = (EScriptEntity *)GetEntityArg(L, 2, false, 0);
+    EEntity *child = (EEntity *)GetEntityArg(L, 2, false, 0);
     if (!child)
         return 0;
     if (child->GetParent() != parent)
@@ -501,7 +501,7 @@ LUA_FUNCTION(IsSimulationCulled)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     lua_pushnumber(L, ent->IsSimulationCulled());
@@ -513,7 +513,7 @@ LUA_FUNCTION(SetSimulationCullDistance)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     float dist = GetNumberArg(L, 2, false);
@@ -526,7 +526,7 @@ LUA_FUNCTION(GetSimulationCullDistance)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     float dist = ent->m_cullDistSq;
@@ -554,12 +554,12 @@ LUA_FUNCTION(SetEntityFlag)
         ent->GetPhysics()->SetMode(0x80, on);
         return 0;
     }
-    ((EScriptEntity *)ent)->SetFlag(type, on);
-    if (type == 0x200000 && ((EEntityVirtuals *)ent)->HasMesh()) {
+    ((EEntity *)ent)->SetFlag(type, on);
+    if (type == 0x200000 && ((EMeshEntity *)ent)->HasMesh()) {
         EMeshEntity *theMesh = (EMeshEntity *)ent;
         theMesh->UpdateCollisionMesh();
     }
-    if (type == 0x80000000 && ((EEntityVirtuals *)ent)->HasMesh() && on)
+    if (type == 0x80000000 && ((EMeshEntity *)ent)->HasMesh() && on)
         ((EMeshEntity *)ent)->FadeIn(0.001f);
     return 0;
 }
@@ -592,7 +592,7 @@ LUA_FUNCTION(SetMaxViewDistance)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetTriggerArg(L, 1, false);
+    EEntity *ent = (EEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float dist = GetNumberArg(L, 2, false);
@@ -605,7 +605,7 @@ LUA_FUNCTION(SetEntityInterestLevel)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     int nLevelNum = (int)GetNumberArg(L, 2, false);
@@ -618,7 +618,7 @@ LUA_FUNCTION(SetEntityLookOffsetPos)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
@@ -634,8 +634,7 @@ LUA_FUNCTION(GetEntityLookOffsetPos)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt;
-    ((EEntityVirtuals *)ent)->GetLookOffsetPos(&pt);
+    Vector3 pt = ent->GetLookOffsetPos();
     lua_pushnumber(L, pt.x);
     lua_pushnumber(L, pt.y);
     lua_pushnumber(L, pt.z);
@@ -650,8 +649,7 @@ LUA_FUNCTION(GetEntityLookOffsetPos_Local)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt;
-    ((EEntityVirtuals *)ent)->GetLookOffsetPosLocal(&pt);
+    Vector3 pt = ent->GetLookOffsetPosLocal();
     lua_pushnumber(L, pt.x);
     lua_pushnumber(L, pt.y);
     lua_pushnumber(L, pt.z);
@@ -663,11 +661,11 @@ LUA_FUNCTION(EnableLooking)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     bool bEnable = GetNumberArg(L, 2, false) != 0;
-    ((EScriptEntity *)ent)->SetFlag(0x40, bEnable);
+    ((EEntity *)ent)->SetFlag(0x40, bEnable);
     return 0;
 }
 
@@ -710,11 +708,11 @@ LUA_FUNCTION(LookAtEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    ETriggerBase *target = GetTriggerArg(L, 2, true);
-    ((EEntityVirtuals *)ent)->LookAt(target, 1, 1);
+    EMeshEntity *target = GetTriggerArg(L, 2, true);
+    ((EMeshEntity *)ent)->LookAt(target, 1, 1);
     return 0;
 }
 
@@ -723,7 +721,7 @@ LUA_FUNCTION(SetHeadJoint)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *target = GetTriggerArg(L, 1, false);
+    EMeshEntity *target = GetTriggerArg(L, 1, false);
     if (!target)
         return 0;
     const char *joint = GetStringArg(L, 2, false);
@@ -1104,7 +1102,7 @@ LUA_FUNCTION(SetEntityDomain)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EScriptEntity *e = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *e = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!e)
         return 0;
     const char *name = GetStringArg(L, 2, false);
@@ -1126,7 +1124,7 @@ LUA_FUNCTION(GetEntityDomain)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EScriptEntity *ent = (EScriptEntity *)GetEntityArg(L, 1, false, 0);
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
     lua_pushstring(L, ent->GetDomain()->GetName());
@@ -1475,7 +1473,7 @@ LUA_FUNCTION(IsSkelAnimDone)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     lua_pushint(L, ((ELookTrigger *)ent)->IsSkelAnimDone() != 0);
@@ -1487,7 +1485,7 @@ LUA_FUNCTION(SetLastSkelAnimTranslateMode)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *e = GetTriggerArg(L, 1, false);
+    EMeshEntity *e = GetTriggerArg(L, 1, false);
     if (!e)
         return 0;
     int nMode2 = (int)GetNumberArg(L, 2, false);
@@ -1500,7 +1498,7 @@ LUA_FUNCTION(GetLastSkelAnimLenSecs)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     lua_pushnumber(L, ((ELookTrigger *)ent)->GetLastSkelAnimLenSecs());
@@ -1627,7 +1625,7 @@ LUA_FUNCTION(ResetAction)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     ((ELookTrigger *)ent)->ResetAction();
@@ -1663,7 +1661,7 @@ LUA_FUNCTION(GetActionState)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *entity = GetTriggerArg(L, 1, false);
+    EMeshEntity *entity = GetTriggerArg(L, 1, false);
     if (!entity)
         return 0;
     const char *szState = ((ELookTrigger *)entity)->GetActionState(-1);
@@ -1676,7 +1674,7 @@ LUA_FUNCTION(ResetIdleAnimationTimer)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     ((ELookTrigger *)ent)->ResetIdleAnimationTimer();
@@ -1715,7 +1713,7 @@ LUA_FUNCTION(ApplyVelocity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
@@ -2033,7 +2031,7 @@ LUA_FUNCTION(GetBlendAnimCompletion)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *time = GetTriggerArg(L, 1, false);
+    EMeshEntity *time = GetTriggerArg(L, 1, false);
     if (!time)
         return 0;
     const char *szName1 = GetStringArg(L, 2, false);
@@ -2843,7 +2841,7 @@ LUA_FUNCTION(GetEntityLookCenter)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EEntityVirtuals *ent = (EEntityVirtuals *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     Vector3 center = ent->GetLookBox().GetCenter();

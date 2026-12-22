@@ -594,7 +594,7 @@ LUA_FUNCTION(SetEntityVisible)
     if (!ent)
         return 0;
     int nVisible = (int)GetNumberArg(L, 2, false);
-    ((EScriptEntity *)ent)->SetFlag(1, nVisible != 0);
+    ((EEntity *)ent)->SetFlag(1, nVisible != 0);
     return 0;
 }
 
@@ -605,7 +605,7 @@ LUA_FUNCTION(SetEntityAlpha)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float aAlphaVal = GetNumberArg(L, 2, false);
@@ -621,7 +621,7 @@ LUA_FUNCTION(GetEntityAlpha)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float theAlpha = ent->GetAlpha();
@@ -634,7 +634,7 @@ LUA_FUNCTION(SetEntityAmbientLight)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float r = GetNumberArg(L, 2, false);
@@ -650,12 +650,12 @@ LUA_FUNCTION(SetEntityGlow)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float theScale = Clamp(lua_tonumber(L, 2), 0.0f, 2.0f);
     float fMs = Max(lua_tonumber(L, 3) * kMs, 0.0f);
-    if (!g_game->m_noPlayerGlow && (ETriggerBase *)g_game->GetPlayerControl() == ent) {
+    if (!g_game->m_noPlayerGlow && (EMeshEntity *)g_game->GetPlayerControl() == ent) {
         Color color(1.0f, 0.8f, 0.0f, 1.0f);
         ent->SetSolidColor(color);
         ent->SetSolidColorIntensity(theScale * 0.25, fMs);
@@ -671,7 +671,7 @@ LUA_FUNCTION(SetEntityAuraColor)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 5, 5))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     Color theColor = GetColorArg(L, 2, false);
@@ -697,7 +697,7 @@ LUA_FUNCTION(SetEntitySolidColorIntensity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float newIntensity = GetNumberArg(L, 2, false);
@@ -712,7 +712,7 @@ LUA_FUNCTION(SetEntityTexCoordVel)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float fU = GetNumberArg(L, 2, false);
@@ -726,7 +726,7 @@ LUA_FUNCTION(GetEntityTexCoordVel)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     Vector2 vel = ent->GetTexCoordVel();
@@ -740,7 +740,7 @@ LUA_FUNCTION(SetEntitySortingSphere)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *trigVal = GetTriggerArg(L, 1, false);
+    EMeshEntity *trigVal = GetTriggerArg(L, 1, false);
     if (!trigVal)
         return 0;
     bool on = GetNumberArg(L, 2, false) != 0;
@@ -754,7 +754,7 @@ LUA_FUNCTION(SetEntityCameraAlphaRadius)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float fRadius = GetNumberArg(L, 2, false);
@@ -767,7 +767,7 @@ LUA_FUNCTION(SetEntityDistortionScale)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float fScale = GetNumberArg(L, 2, false);
@@ -780,7 +780,7 @@ LUA_FUNCTION(SetEntityDistortionColor)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float theX = GetNumberArg(L, 2, false);
@@ -795,7 +795,7 @@ LUA_FUNCTION(SetEntityLightRigScale)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     float x = GetNumberArg(L, 2, false);
@@ -963,7 +963,7 @@ LUA_FUNCTION(SetLightShadowEntity)
     if (!CheckArgs(L, 2, 2))
         return 0;
     unsigned int handle = (unsigned int)lua_torawvalue(L, 1);
-    ETriggerBase *ent = GetTriggerArg(L, 2, true);
+    EMeshEntity *ent = GetTriggerArg(L, 2, true);
     ELight *light = g_game->m_lights->Get(handle);
     if (!light)
         return 0;

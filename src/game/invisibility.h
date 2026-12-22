@@ -4,7 +4,7 @@
 #define INVISIBILITY_H
 
 #include <string.h>
-#include "script_entity.h"
+#include "engine.h"
 
 struct EInvisible {
     EInvisible() { memset(this, 0, sizeof(*this)); }
@@ -16,11 +16,14 @@ struct EInvisible {
     float m_endTime;                // 0x08
 };
 
-class EInvisibilityEntity : public EOwner_420960 {
+class EInvisibilityEntity : public EEntity {
 public:
-    EInvisibilityEntity(int a, int b);
+    EInvisibilityEntity(EDomain *domain, const char *name);
     virtual ~EInvisibilityEntity(); // 0x005e9950
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    virtual void Vf48();
+    virtual void Vf4c();
+    void Stop();                    // 0x005e99c0, provisional name
     void HopThroughLasso();
     void SetTime(void *entity, float secs);
     void RemoveDeleted();           // 0x005ea390, provisional name

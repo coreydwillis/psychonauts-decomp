@@ -8,7 +8,7 @@ import subprocess
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 
-from native_index import ROOT, REFERENCE_SHA256, evidence_text, load_reference, validate_evidence
+from native_index import ROOT, REFERENCE_SHA256, evidence_text, load_evidence, load_reference, validate_evidence
 
 
 def sha(data):
@@ -145,7 +145,7 @@ def main():
         data, pe = load_reference(args.exe)
         ep = ROOT/'engine/native-evidence.json'
         original_evidence = ep.read_bytes()
-        evidence = json.loads(original_evidence)
+        evidence = load_evidence(original_evidence)
         # Existing index owns observation caching and identity validation.
         subprocess.run([sys.executable, '-B', str(ROOT/'tools/native_index.py'), str(args.exe), '--out', str(args.index)], check=True)
         records = validate_cache(args.index, {'binary_sha256':sha(data), 'csv_sha256':sha((ROOT/'engine/functions.csv').read_bytes()), 'evidence_sha256':sha(ep.read_bytes())})

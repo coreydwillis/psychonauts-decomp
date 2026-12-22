@@ -3,21 +3,6 @@
 #include "engine.h"
 #include "classes.h"
 
-// EPhysics has virtual functions, but engine.h does not declare them yet.
-struct EPhysicsVirtuals {
-    virtual void Unknown0();
-    virtual void Unknown4();
-    virtual void Unknown8();
-    virtual void Unknownc();
-    virtual void Unknown10();
-    virtual void Unknown14();
-    virtual void Unknown18();
-    virtual void Unknown1c();
-    virtual void Unknown20();
-    virtual void Unknown24();
-    virtual void Update(float dt);
-};
-
 typedef TArray<EPhysics *> EPhysicsArray;
 EPhysicsArray g_updatedPhysics(0, false);   // 0x00786ad8; 0x006ef210, 0x006fbc60
 
@@ -27,7 +12,7 @@ void UpdateWaitingPhysics() // 0x00467e50
     float dt = g_game->m_frameSecs;
     for (TArrayIterator<EPhysics *> it(g_updatedPhysics); it.IsValid(); it.Next()) {
         it.Get()->SetMode(0x200000, false);
-        ((EPhysicsVirtuals *)it.Get())->Update(dt);
+        it.Get()->Simulate(dt);
     }
     g_updatedPhysics.SetCount(0, false);
 }
@@ -77,7 +62,7 @@ void GameApp::DeleteLater(EEntity *entity) // 0x004fa190
         if (entity->IsDeleted())
             return;
         m_deletedEntities[m_deletedEntities.AddNew()] = entity;
-        ((EEntityVirtuals *)entity)->OnDelete();
+        entity->OnDelete();
     }
 }
 

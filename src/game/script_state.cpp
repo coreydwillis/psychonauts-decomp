@@ -3,15 +3,6 @@
 #include "engine.h"
 
 // Partial, nonallocating view of the fields touched by these helpers.
-struct EScriptThread {
-    void Reset();
-    char unknown00[0x40];
-    lua_State *m_L;             // 0x40
-    char unknown44[0x4c - 0x44];
-    int m_status;              // 0x4c
-    char unknown50[0x58 - 0x50];
-    unsigned int m_field58;     // 0x58
-};
 
 void EScriptObject::SetState(lua_State *L) // 0x005cb1e0, 323 bytes
 {

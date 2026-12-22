@@ -79,7 +79,7 @@ LUA_FUNCTION(GetTriggerSurfaceNormal)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = GetTriggerArg(L, 1, false);
     if (!trig)
         return 0;
     bool smooth = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
@@ -94,7 +94,7 @@ LUA_FUNCTION(GetTriggerSurfaceDistance)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = GetTriggerArg(L, 1, false);
     if (!trig)
         return 0;
     lua_pushnumber(L, trig->GetPhysics()->m_surfaceDistance);
@@ -167,7 +167,7 @@ LUA_FUNCTION(SetEntityCollideGeometry)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = GetTriggerArg(L, 1, false);
     if (!trig)
         return 0;
     ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);

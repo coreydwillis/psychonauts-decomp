@@ -2,23 +2,9 @@
 
 #include <malloc.h>
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
 #include "classes.h"
-
-class ETrampolineEntity {
-public:
-    ETrampolineEntity(class EDomain *domain, const char *name);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new ETrampolineEntity(domain, name); }
-    void OnBeginLevel();
-    void OnEntered(ETriggerBase *trigger);
-    void SetBouncer(EEntity *bouncer);
-
-    char pad0[0x170];
-
-    static EClassInfo s_class;
-};
-
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -36,7 +22,7 @@ extern int g_actionBounce;      // 0x0077e930, provisional name
 extern int g_actionBounceAlt;   // 0x0077e8cc, provisional name: used under control handler 3
 
 // the bouncer is the entity that landed: start its bounce unless it already bounces
-void ETrampolineEntity::OnEntered(ETriggerBase *trigger) // 0x00613600
+void ETrampolineEntity::OnEntered(EMeshEntity *trigger) // 0x00613600
 {
     if (!IsInAnyAction((ELookTrigger *)trigger, g_actionBounce, g_actionBounceAlt, 0)) {
         if (g_game->GetCurrentControlHandlerId() == 3)
@@ -47,7 +33,7 @@ void ETrampolineEntity::OnEntered(ETriggerBase *trigger) // 0x00613600
     SetBouncer((EEntity *)trigger);
 }
 
-EClassInfo ETrampolineEntity::s_class("ETrampolineEntity", -2, &ETrampolineEntity::Create, &g_meshEntityClass);
+EClassInfo ETrampolineEntity::s_class("ETrampolineEntity", -2, &ETrampolineEntity::Create, &EMeshEntity::s_class);
 
 LUA_FUNCTION(Trampoline_onBeginLevel)
 {
@@ -69,7 +55,7 @@ LUA_FUNCTION(Trampoline_onEntered)
     ETrampolineEntity *trampoline = (ETrampolineEntity *)GetEntityArg(L, 1, false, &ETrampolineEntity::s_class);
     if (!trampoline)
         return 0;
-    ETriggerBase *trg = GetTriggerArg(L, 2, false);
+    EMeshEntity *trg = GetTriggerArg(L, 2, false);
     if (!trg)
         return 0;
     trampoline->OnEntered(trg);
@@ -84,7 +70,7 @@ LUA_FUNCTION(Trampoline_onExited)
     ETrampolineEntity *trampoline = (ETrampolineEntity *)GetEntityArg(L, 1, false, &ETrampolineEntity::s_class);
     if (!trampoline)
         return 0;
-    ETriggerBase *trg = GetTriggerArg(L, 2, false);
+    EMeshEntity *trg = GetTriggerArg(L, 2, false);
     if (!trg)
         return 0;
     return 0;

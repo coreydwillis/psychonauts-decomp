@@ -138,7 +138,7 @@ public:
         else
             return m_link;
     }
-    void SetContext(int flags, void *context);
+    void OnDomainChange(class EDomain *from, class EDomain *to);    // 0x004370f0, from is not used
     bool HasCollideGeometry();
     void SetTexturePlayMode(void *texture, int mode, float timeMs, int loops);
     int GetTexturePlayMode(void *texture);
@@ -217,29 +217,11 @@ EBone *EBone::Find(const char *name)
 }
 
 
-class EMeshEntity {
-public:
-    virtual void Vf00();
-    virtual void Vf04();
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void Vf14(void *association);
-    bool LoadMesh(const char *name, int flags);
-    void SetMesh(ETriggerA8 *mesh, bool flag);
-    void SetHeadBone(const char *name);
-    void *GetContext() { return m_context; }
-    ETriggerA8 *GetMesh()
-    {
-        ETriggerA8 *mesh = m_mesh->GetActual();
-        return mesh;
-    }
-
-    char pad4[0x34 - 4];
-    void *m_context;                // 0x34
-    char pad38[0xa8 - 0x38];
-    ETriggerA8 *m_mesh;             // 0xa8
-};
+inline ETriggerA8 *EMeshEntity::GetActualMesh()
+{
+    ETriggerA8 *mesh = m_mesh->GetActual();
+    return mesh;
+}
 
 bool EMeshEntity::LoadMesh(const char *name, int flags)
 {
@@ -264,11 +246,11 @@ bool EMeshEntity::LoadMesh(const char *name, int flags)
         success = false;
     }
     SetMesh(actual, false);
-    ETriggerA8 *newMesh = GetMesh();
+    ETriggerA8 *newMesh = GetActualMesh();
     if (newMesh->m_model->m_association)
-        Vf14(newMesh->m_model->m_association);
+        LoadChunk((unsigned int *)newMesh->m_model->m_association);
     SetHeadBone("headJA_1");
-    m_mesh->SetContext(0, GetContext());
+    m_mesh->OnDomainChange(0, GetDomain());
     return success;
 }
 

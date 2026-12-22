@@ -507,7 +507,7 @@ LUA_FUNCTION(SetClairvoyanceTarget)
     EEntity *ent = n >= 1 ? GetEntityArg(L, 1, true, 0) : 0;
     bool activate = n >= 2 ? GetNumberArg(L, 2, true) != 0 : true;
     bool bFade = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    if (ent && ((EEntityVirtuals *)ent)->HasMesh()) {
+    if (ent && (ent)->HasMesh()) {
         g_game->SetClairvoyanceTarget(ent, bFade);
         if (activate && g_game->GetCurrentControlHandlerId() == 1) {
             g_game->m_clairvoyanceOn = true;
@@ -600,7 +600,7 @@ LUA_FUNCTION(SetTKClawTarget)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     g_game->GetTelekinesis()->GetClaw()->SetMoving(false);
@@ -690,7 +690,7 @@ LUA_FUNCTION(SetThoughtBubbleSource)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, true);
+    EMeshEntity *ent = GetTriggerArg(L, 1, true);
     bool activate = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
     g_game->GetPlayer()->m_bubbleSource = ent;
     g_game->GetPsiBlasts()->m_source = ent;

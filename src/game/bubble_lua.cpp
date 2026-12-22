@@ -2,34 +2,8 @@
 
 #include <malloc.h>
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
-
-class EBallTrailEntity {
-public:
-    void SetTexture(void *tex);
-    void SetOwner(class EBubbleEntity *owner);   // 0x005e8920, provisional name
-    static EBallTrailEntity *Cast(EEntity *e) { return (EBallTrailEntity *)e; }
-
-    static EClassInfo s_class;
-};
-
-class EBubbleEntity {
-public:
-    EBubbleEntity(class EDomain *domain, const char *name);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new EBubbleEntity(domain, name); }
-    void SetTrail(EBallTrailEntity *trail);
-    float GetAverageSpeed() { return m_averageSpeed; }
-
-    char pad0[0x128];
-    EBallTrailEntity *m_trail;      // 0x128
-    char pad12c[0x150 - 0x12c];
-    float m_averageSpeed;           // 0x150
-    char pad154[0x1d0 - 0x154];
-
-    static EClassInfo s_class;
-};
-
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -40,9 +14,9 @@ static const float CONST_150 = 150.0f;
 static const float CONST_50 = 50.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-EClassInfo EBubbleEntity::s_class("EntityType_ThoughtBubble", 5, &EBubbleEntity::Create, &g_meshEntityClass);
+EClassInfo EThoughtBubbleEntity::s_class("EntityType_ThoughtBubble", 5, &EThoughtBubbleEntity::Create, &EMeshEntity::s_class);
 
-void EBubbleEntity::SetTrail(EBallTrailEntity *trail) // 0x006095f0
+void EThoughtBubbleEntity::SetTrail(EBallTrailEntity *trail) // 0x006095f0
 {
     m_trail = trail;
     if (m_trail)
@@ -64,7 +38,7 @@ LUA_FUNCTION(BubbleGetAverageSpeed_ForSpikyBall)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EBubbleEntity *bubble = (EBubbleEntity *)GetEntityArg(L, 1, false, &EBubbleEntity::s_class);
+    EThoughtBubbleEntity *bubble = (EThoughtBubbleEntity *)GetEntityArg(L, 1, false, &EThoughtBubbleEntity::s_class);
     lua_pushnumber(L, bubble->GetAverageSpeed());
     return 1;
 }
@@ -74,7 +48,7 @@ LUA_FUNCTION(BubbleSetTrailEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EBubbleEntity *bubble = (EBubbleEntity *)GetEntityArg(L, 1, false, &EBubbleEntity::s_class);
+    EThoughtBubbleEntity *bubble = (EThoughtBubbleEntity *)GetEntityArg(L, 1, false, &EThoughtBubbleEntity::s_class);
     EBallTrailEntity *pTrail = 0;
     if (lua_type(L, 2) != LUA_TNIL)
         pTrail = EBallTrailEntity::Cast(GetEntityArg(L, 2, false, &EBallTrailEntity::s_class));

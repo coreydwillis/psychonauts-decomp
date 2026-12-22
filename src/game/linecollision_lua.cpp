@@ -50,7 +50,7 @@ LUA_FUNCTION(EndLineCollision)
     ent->m_splineCollision = new ESplineCollision(ent);
     ent->m_splineCollision->m_radius = fRadius;
     ent->m_splineCollision->createFromPoints(&g_linePoints, &g_lineNormals, 3, 0, 0);
-    ((EEntityVirtuals *)ent)->UpdateCollision();
+    (ent)->UpdateCollision();
     return 0;
 }
 

@@ -8011,19 +8011,19 @@
       "issue": 12,
       "batch": "batch-04",
       "basis": "vtable",
-      "evidence": "slot 8 of ETriggerBase"
+      "evidence": "slot 8 of EMeshEntity"
     },
     "0x00485620": {
       "issue": 12,
       "batch": "batch-04",
       "basis": "vtable",
-      "evidence": "slot 9 of ETriggerBase"
+      "evidence": "slot 9 of EMeshEntity"
     },
     "0x00485630": {
       "issue": 12,
       "batch": "batch-04",
       "basis": "vtable",
-      "evidence": "slot 0 of ETriggerBase"
+      "evidence": "slot 0 of EMeshEntity"
     },
     "0x00485660": {
       "issue": 12,
@@ -8041,13 +8041,13 @@
       "issue": 12,
       "batch": "batch-04",
       "basis": "vtable",
-      "evidence": "slot 4 of ETriggerBase"
+      "evidence": "slot 4 of EMeshEntity"
     },
     "0x004857a0": {
       "issue": 12,
       "batch": "batch-04",
       "basis": "vtable",
-      "evidence": "slot 10 of ETriggerBase and 1 more"
+      "evidence": "slot 10 of EMeshEntity and 1 more"
     },
     "0x004857d0": {
       "issue": 12,
@@ -8059,7 +8059,7 @@
       "issue": 12,
       "batch": "batch-04",
       "basis": "vtable",
-      "evidence": "slot 1 of ETriggerBase"
+      "evidence": "slot 1 of EMeshEntity"
     },
     "0x00485980": {
       "issue": 12,
@@ -23035,7 +23035,7 @@
       "issue": 11,
       "batch": "batch-06",
       "basis": "sole_caller r1",
-      "evidence": "sole caller EBubbleEntity::Create"
+      "evidence": "sole caller EThoughtBubbleEntity::Create"
     },
     "0x00608f20": {
       "issue": 11,
