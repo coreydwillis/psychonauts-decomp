@@ -6,6 +6,10 @@
 #include "engine.h"
 #include "direct3d.h"
 
+struct EZeroVector : public Vector3 {
+    EZeroVector() { z = 0.0f; y = 0.0f; x = 0.0f; }
+};
+
 // Vertices of one buffer that belong together. Vertex data is asked for by the id of its range.
 struct EPoolElement0x18 {
     EPoolElement0x18() { memset(this, 0, sizeof(*this)); }
@@ -85,13 +89,25 @@ struct EPoolElement0xc_0 {
     void *m_data;                   // 0x08
 };
 
+struct EPoolElement0x10_68f4e0 {
+    EPoolElement0x10_68f4e0();
+    ~EPoolElement0x10_68f4e0();
+    POOL_ELEMENT_DELETE
+
+    unsigned int m_dataId;          // 0x00
+    void *m_buffer;                 // 0x04, owned
+    int m_8;                        // 0x08
+    char padc[0x10 - 0xc];
+};
+
 struct EPoolElement0x10_68f530 {
     EPoolElement0x10_68f530();
     ~EPoolElement0x10_68f530();
     POOL_ELEMENT_DELETE
+    void *FindCue(const char *name);
 
     unsigned int m_dataId;          // 0x00
-    void *m_handle;                 // 0x04, released through g_poolDevice
+    void *m_handle;                 // 0x04, released through g_soundDevice
     void *m_buffer;                 // 0x08, owned
     char padc;
     bool m_d;                       // 0x0d
@@ -115,29 +131,79 @@ struct EPoolElement0x28_68f600 {
     void *m_buffer24;               // 0x24, owned
 };
 
-// What sounds are played on, such as an entity.
+// Something that sounds are played on, such as an entity.
 struct EPoolElement0x24_68fcd0 {
-    EPoolElement0x24_68fcd0();      // 0x0068fcd0
-    ~EPoolElement0x24_68fcd0();     // 0x0068fd30
+    EPoolElement0x24_68fcd0();
+    ~EPoolElement0x24_68fcd0();
     POOL_ELEMENT_DELETE
+    bool IsRelative() const { return (m_flags & RELATIVE) != 0; }
+    bool IsPositional() const { return (m_flags & RELATIVE) == 0; }
+    bool HasMoved() const { return (m_flags & MOVED) != 0; }
+    void SetRelative(bool relative) { if (relative) m_flags |= RELATIVE; else m_flags &= ~RELATIVE; }
+    const Vector3 &GetPosition() const { return m_position; }
+    void *GetOwner() const { return m_owner; }
+    void *SetOwner(void *owner);
+    void SetPosition(const Vector3 &position, const Vector3 &listener, bool force);
+    int RemoveSound();
+    int EndUpdate();
 
+    enum { RELATIVE = 4, MOVED = 8 };   // bits of m_flags
     unsigned int m_dataId;          // 0x00
-    char pad4[0x24 - 4];
+    unsigned int m_flags;           // 0x04
+    EZeroVector m_position;         // 0x08
+    float m_distanceSq;             // 0x14, to the listener
+    void *m_owner;                  // 0x18
+    int m_playing;                  // 0x1c, sounds
+    bool m_muted;                   // 0x20
+    bool m_outOfRange;              // 0x21
+    char pad22[2];
 };
 
 // A sound that is playing.
 struct EPoolElement0x1c {
-    EPoolElement0x1c();             // 0x0068f700
-    ~EPoolElement0x1c();            // 0x0068f6d0
+    EPoolElement0x1c();
+    ~EPoolElement0x1c();
     POOL_ELEMENT_DELETE
+    bool IsActive() const { return (m_flags & ACTIVE) != 0; }
+    bool IsRelative() const { return (m_flags & RELATIVE) != 0; }
+    bool IsPaused() const { return (m_flags & PAUSED) != 0; }
     EPoolElement0x28_68f600 *GetSound() { return m_sound; }
     EPoolElement0x24_68fcd0 *GetInstance() { return m_instance; }
+    void *GetEntity() { return m_entity; }
+    void CreateVoice();
+    bool Start(EPoolElement0x28_68f600 *sound);
+    void SetInstance(EPoolElement0x24_68fcd0 *instance);
+    void Stop(bool now);
+    bool Update(const Vector3 &listener);
+    void Finish();
+    void UpdatePosition();
+    void MakeRelative();
+    void MakePositional();
+    void Pause();
+    void Resume();
 
+    enum { ACTIVE = 2, RELATIVE = 4, STARTING = 8, PAUSED = 0x10 };     // bits of m_flags
     unsigned int m_dataId;          // 0x00
-    char pad4[0x10 - 4];
+    unsigned int m_flags;           // 0x04
+    int m_frame;                    // 0x08, when it started
+    void *m_voice;                  // 0x0c, kept when the element is reused
     EPoolElement0x28_68f600 *m_sound;   // 0x10
     EPoolElement0x24_68fcd0 *m_instance;    // 0x14
-    char pad18[4];
+    void *m_entity;                 // 0x18
+};
+
+// Pauses a sound while its instance is too far away.
+struct EPoolElement0x14_68fe60 {
+    EPoolElement0x14_68fe60();
+    void Pause();
+    void Resume();
+    void Update();
+
+    unsigned int m_dataId;          // 0x00
+    float m_rangeSq;                // 0x04
+    EPoolElement0x24_68fcd0 *m_instance;    // 0x08
+    unsigned int m_playingId;       // 0x0c
+    int m_10;                       // 0x10
 };
 
 #endif

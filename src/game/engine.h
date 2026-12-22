@@ -1721,10 +1721,10 @@ public:
     virtual void Vf00();
     virtual void Vf04();
     virtual void Vf08();
-    virtual void Vf0c();
+    virtual void Vf0c(void *handle);
     virtual void Vf10();
     virtual void Vf14();
-    virtual void Vf18();
+    virtual void ReleaseSample(void *sample);  // 0x18, provisional name
     virtual void PurgeSoundData(const char *name, const char *suffix, bool all); // 0x1c
     virtual void *FindSound(const char *name); // 0x20; provisional name/handle type
     virtual void DeleteSound(void *sound);  // 0x24, provisional name
@@ -1737,12 +1737,12 @@ public:
     virtual int GetCueLength(void *sound); // 0x40; result type/units provisional
     virtual bool HasFlag(void *sound, int flag); // 0x44
     virtual bool IsAvailable();     // 0x48; provisional name, AL result observed
-    virtual void Vf4c();
-    virtual void Vf50();
+    virtual void Update(float seconds);     // 0x4c, provisional name
+    virtual int Vf50();
     virtual bool IsDolbyDigital();  // 0x54
     virtual void StopAll();         // 0x58; binding null-checks the manager
     virtual void StopCategory(int category);    // 0x5c
-    virtual void Vf60();
+    virtual void Vf60(int category);
     virtual void MuteCategory(int category, float seconds);    // 0x64
     virtual void Vf68();
     virtual void UnmuteCategory(int category);  // 0x6c
@@ -1753,40 +1753,42 @@ public:
     virtual void ResumeCategory(int category);  // 0x80
     virtual void PauseNonMenu();     // 0x84
     virtual void ResumeNonMenu();    // 0x88
-    virtual void Vf8c();
-    virtual void Vf90();
+    virtual void PauseWorld();       // 0x8c, provisional name
+    virtual void ResumeWorld();      // 0x90, provisional name
     virtual void SetCategoryVolume(int category, float volume, float time);  // 0x94
-    virtual void Vf98();
+    virtual void ApplyCategoryVolume(int category, float volume);   // 0x98, provisional name
     virtual void SetMusicVolume(float volume, float time);  // 0x9c
     virtual void SetFXVolume(float volume, float time);     // 0xa0
     virtual void SetVoiceVolume(float volume, float time);  // 0xa4
-    virtual void Vfa8();
-    virtual void Vfac();
-    virtual void Vfb0();
-    virtual void Vfb4();
-    virtual void Vfb8();
-    virtual void Vfbc();
+    virtual void SetMasterVolume(float volume, float time); // 0xa8, provisional name
+    virtual void SetDucking(bool enable);   // 0xac, provisional name
+    virtual float GetTargetVolume(int category);    // 0xb0, provisional name
+    virtual float GetVolume(int category);  // 0xb4, provisional name
+    virtual float GetBaseLevel(int category);   // 0xb8, decibels; provisional name
+    virtual int Vfbc(int category);
     // Third setter argument is an observed zero DWORD, semantic type unknown.
     virtual void SetTriggerVariable(unsigned int variable, float value, unsigned int unknown); // 0xc0
     virtual float GetTriggerVariable(unsigned int variable); // 0xc4
     virtual void SetParameterControl(const char *name, float value, void *instance, void *sound); // 0xc8; handle meanings provisional
-    virtual void Vfcc();
-    virtual void Vfd0();
-    virtual void Vfd4();
+    virtual void *NewInstance(void *owner, const Vector3 &position, void **replaced);    // 0xcc, provisional name
+    virtual void DeleteInstance(void *instance, void *owner);   // 0xd0, provisional name
+    virtual bool UpdateInstance(void *instance, const Vector3 &position);   // 0xd4, provisional name
     virtual void SetDistanceFactor(float factor);  // 0xd8
     virtual void SetRolloffFactor(float factor);   // 0xdc
     virtual void SetEcho(void *instance, bool enable);  // 0xe0
     virtual bool IsCategoryPlaying(void *instance, int category); // 0xe4
     virtual bool IsEntityPlayingCategory(EEntity *entity, int category); // 0xe8
     virtual void AttachInstance(EEntity *entity, void *sound_instance); // 0xec
-    virtual void Vff0();
-    virtual void Vff4();
-    virtual void Vff8();
+    virtual void MuteInstance(void *owner, bool mute);  // 0xf0, provisional name
+    virtual void SetListenerPosition(const Vector3 &position);  // 0xf4, provisional name
+    virtual void SetListenerOrientation(const Vector3 &dir, const Vector3 &up); // 0xf8, provisional name
     virtual void Vffc();
     virtual void DumpSounds(bool all); // upstream observed slot 0x100
     virtual void DumpChannels();       // upstream observed slot 0x104
     virtual void Vf108();
     virtual void Set2DAttenuation(int value);   // 0x10c
+    virtual int Vf110();
+    virtual bool Vf114(int);
 };
 
 // one queued line of dialogue, partial view

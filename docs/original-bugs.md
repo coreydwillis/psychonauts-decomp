@@ -18,6 +18,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-006](#ob-006-category-check-falls-back-to-every-instance) | Category check falls back to every instance | Once an instance is gone, the same category playing on anything else counts | Reading the code | No |
 | [OB-007](#ob-007-indexed-draw-ignores-the-first-index) | Indexed draw ignores the first index | Any nonzero `firstIndex` still draws from index 0 | Reading the code | No |
 | [OB-008](#ob-008-dynamic-vertex-buffer-reset-ignores-recreation-failure) | Dynamic vertex buffer reset ignores recreation failure | Leaves `m_buffer` null if `CreateVertexBuffer` fails after a lost device | Reading the code | No |
+| [OB-009](#ob-009-unknown-sound-bank-names-read-past-the-table) | Unknown sound bank names read past the table | Loading a bank with a new file name should crash the game. Not tried | Reading the code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -220,6 +221,27 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 **Fix in source:** check `hr < 0`, call `ReportDirect3DError(hr)`, and guard callers against a null `m_buffer` (or propagate the reset failure).
 
 **Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-009: Unknown Sound Bank Names Read Past the Table
+
+**Where:** `EISACTSoundManager::FindBank` at `0x0068eb00`, in [`src/game/sound_manager.cpp`](../src/game/sound_manager.cpp). The class name is original, and the method name is provisional.
+
+**What happens:** the function looks up a sound bank file name in the table at `0x00781880`. The table has 102 entries of 8 bytes, but the loop runs 256 times.
+
+```text
+0068eb5c  cmp dword ptr [ebp - 8], 0x100 ; the table has 0x66 entries
+0068eb63  jge 0x68eb8f
+...
+          mov eax, dword ptr [edx*8 + 0x781880] ; compared as a name
+```
+
+If the name is not in the table, the loop goes on into the data behind it. The next six entries are pairs of sound group names. Entry 109, at `0x00781be8`, starts with `0x56413f2e`, which is text and not an address.
+
+**Effect:** none for the banks that come with the game. A bank with any other file name should crash the game when it is loaded, because the comparison reads from that address. This follows from the data in the executable and has not been tried in the game.
+
+**Fix in source:** end the loop after 102 entries. The callers already handle a name that is not found.
+
+**Fix for a mod or launcher:** give a new bank one of the names in the table, or replace the function. Neither has been tried in the game.
 
 ## Adding a Bug
 
