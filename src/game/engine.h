@@ -152,6 +152,11 @@ inline float Dot(const Vector3 &a, const Vector3 &b) { return a.Dot(b); }
 inline Vector3 Cross(const Vector3 &a, const Vector3 &b) { return a.Cross(b); }
 float DistanceSq(const Vector3 &a, const Vector3 &b);   // provisional name
 
+struct EVector4 {
+    EVector4() {}
+    float x, y, z, w;
+};
+
 // MSVC keeps an out-of-line copy of this one (0x0043bf20 in the mesh code)
 inline bool IsNear(const Vector3 &a, const Vector3 &b, float eps)
 {

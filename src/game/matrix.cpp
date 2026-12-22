@@ -8,11 +8,6 @@ extern float g_matrixDegToRadF;             // 0x00793444
 
 static const float g_matrixEpsilon = 1e-5f;
 
-struct EVector4 {
-    EVector4() {}
-    float x, y, z, w;
-};
-
 extern "C" {
 EMatrix *__stdcall D3DXMatrixLookAtRH(EMatrix *out, const Vector3 *eye, const Vector3 *at, const Vector3 *up);
 EMatrix *__stdcall D3DXMatrixPerspectiveFovRH(EMatrix *out, float fovy, float aspect, float zn, float zf);

@@ -67,3 +67,9 @@ void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)
     c.z = m[2][2];
     dir->Set(c);
 }
+
+// A second copy of LengthSq.
+float Vector3::SquaredLength() const // 0x00413530
+{
+    return x * x + y * y + z * z;
+}

@@ -392,7 +392,6 @@ struct EEaseCurve {
 
 // One of the cameras of the game (Game/Camera.cpp). Type 1 follows a
 // camera path, type 2 is the chase camera.
-float NormalizeAngle(float degrees);
 
 struct ECamera {
     Vector3 WorldToScreen(const Vector3 &pos, int flags);
@@ -412,12 +411,10 @@ struct ECamera {
     float GetChaseAzimuth() { return GetChaseAngles().y; }
     void SetHintAzimuth(float azimuth)
     {
-        float old;
         m_hintAzimuth = azimuth;
     }
     void SetLadderAzimuth(float azimuth)
     {
-        float old;
         m_ladderAzimuth = azimuth;
     }
     void SetPosition(const Vector3 &pos) { m_position = pos; }

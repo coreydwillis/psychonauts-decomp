@@ -4509,27 +4509,26 @@
     "0x00499920": {
       "signature": "AnimationArray<unsigned char>::Resize",
       "source": "src/game/animation_stub.cpp",
-      "last_analysis_date": "2026-10-23",
-      "confidence": "compiled and bounded behavior verified; NOT counted as matching",
+      "last_analysis_date": "2026-12-21",
+      "confidence": "compiled and bounded behavior verified; full RTM object matching",
       "milestones": {
         "analyzed": true,
         "reconstructed": true,
         "compiled": true,
         "behaviorally_verified": true,
-        "binary_matched": true
+        "binary_matched": false
       },
       "evidence": [
         "docs/native-campaign-20261023.md",
         "build/campaign/full-03/test_animation_resize.json",
-        "build/campaign/full-03/comparison.json"
+        "build/campaign/full-03/comparison.json",
+        "PVLABEL"
       ],
       "workflow": {
         "subsystem": "resource/animation dependency campaign",
-        "deferred": true,
-        "blockers": [
-          "Development bytes compatible; multiple full-object candidates unresolved without matching caller"
-        ],
-        "next_action": "Recover typed caller or inline-local evidence before another bounded compiler probe."
+        "deferred": false,
+        "blockers": [],
+        "next_action": "None. The matched caller EByteArrayWriter::Write (0x00499380) settles which copy this is."
       }
     },
     "0x00491a90": {
@@ -11464,7 +11463,7 @@
       "signature": "float NormalizeAngle(float degrees)",
       "calling_convention": "cdecl",
       "parent": null,
-      "source": "src/game/rotation.cpp",
+      "source": "src/game/angles.h",
       "confidence": "assembly derived; full RTM object matching",
       "last_analysis_date": "2026-12-21",
       "milestones": {
@@ -24733,7 +24732,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24759,7 +24758,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24785,7 +24784,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24811,7 +24810,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24837,7 +24836,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24863,7 +24862,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24889,7 +24888,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24915,7 +24914,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24941,7 +24940,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24967,7 +24966,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -24993,7 +24992,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25019,7 +25018,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25045,7 +25044,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25071,7 +25070,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25097,7 +25096,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25123,7 +25122,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25149,7 +25148,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25175,7 +25174,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25201,7 +25200,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25227,7 +25226,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25253,7 +25252,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25279,7 +25278,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25305,7 +25304,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25331,7 +25330,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25357,7 +25356,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25383,7 +25382,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25409,7 +25408,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25435,7 +25434,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25461,7 +25460,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25487,7 +25486,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25513,7 +25512,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25539,7 +25538,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25565,7 +25564,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25591,7 +25590,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25617,7 +25616,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25643,7 +25642,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25669,7 +25668,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25695,7 +25694,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25721,7 +25720,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25747,7 +25746,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25773,7 +25772,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25799,7 +25798,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25825,7 +25824,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25851,7 +25850,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25877,7 +25876,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25903,7 +25902,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25929,7 +25928,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25955,7 +25954,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -25981,7 +25980,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26007,7 +26006,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26033,7 +26032,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26059,7 +26058,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26085,7 +26084,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26111,7 +26110,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26137,7 +26136,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26163,7 +26162,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26189,7 +26188,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26215,7 +26214,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26241,7 +26240,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26267,7 +26266,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26293,7 +26292,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26319,7 +26318,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26345,7 +26344,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26371,7 +26370,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26397,7 +26396,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26423,7 +26422,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26449,7 +26448,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26475,7 +26474,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26501,7 +26500,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26527,7 +26526,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26553,7 +26552,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26579,7 +26578,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26605,7 +26604,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26631,7 +26630,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26657,7 +26656,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26683,7 +26682,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26709,7 +26708,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26735,7 +26734,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26761,7 +26760,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26787,7 +26786,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26813,7 +26812,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26839,7 +26838,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26865,7 +26864,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26891,7 +26890,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26917,7 +26916,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26943,7 +26942,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26969,7 +26968,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -26995,7 +26994,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27021,7 +27020,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27047,7 +27046,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27073,7 +27072,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27099,7 +27098,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27125,7 +27124,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27151,7 +27150,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27177,7 +27176,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27203,7 +27202,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27229,7 +27228,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27255,7 +27254,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27281,7 +27280,7 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
@@ -27307,7 +27306,33 @@
         "binary_matched": true
       },
       "evidence": [
-        "build/pv-1797898884/comparison.json"
+        "build/pv-1797899579/comparison.json"
+      ],
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ],
+      "vtable_relationships": [],
+      "unresolved": [
+        "Class, member and function names are provisional."
+      ]
+    },
+    "0x00413530": {
+      "signature": "float Vector3::SquaredLength() const",
+      "calling_convention": "thiscall",
+      "parent": null,
+      "source": "src/game/vector3.cpp",
+      "confidence": "assembly derived; full RTM object matching",
+      "last_analysis_date": "2026-12-21",
+      "milestones": {
+        "analyzed": true,
+        "reconstructed": true,
+        "compiled": true,
+        "behaviorally_verified": false,
+        "binary_matched": true
+      },
+      "evidence": [
+        "build/pv-1797899579/comparison.json"
       ],
       "verification_method": [
         "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
