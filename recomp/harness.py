@@ -115,6 +115,8 @@ class Pair:
         top = uc.reg_read(U.UC_X86_REG_FPSW) >> 11 & 7
         if top != cpu.top:
             out.append('x87 top %d, expected %d' % (cpu.top, top))
+        if (uc.reg_read(U.UC_X86_REG_EFLAGS) >> 10 & 1) != cpu.df:
+            out.append('direction flag %d' % cpu.df)
         for at, size in self.regions:
             want, got = bytes(uc.mem_read(at, size)), ctypes.string_at(self.mem + at, size)
             if want != got:

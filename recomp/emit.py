@@ -584,6 +584,10 @@ class Emitter:
             body.append((va, text))
             m = mnemonic(ins)
             nxt = va + ins.size
+            if m == 'call' and live[va]:
+                # Flags are local to a C function, so a callee can't hand them back.
+                self.unsupported.append((va, ins.mnemonic, ins.op_str, 'flags used after the call'))
+                body[-1] = (va, text + ' rc_trap(c, 0x%08xu, "flags returned by a call"); return;' % va)
             following = order[i + 1] if i + 1 < len(order) else None
             if m not in ('ret', 'jmp', 'int3', 'retf') and following != nxt:
                 if nxt in fn.insns:

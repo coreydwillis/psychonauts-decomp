@@ -7,8 +7,8 @@ processors it was never built for. The first goal is Apple Silicon
 It is not playable yet. The translator works. The replacements for the Windows functions the
 game calls are the next part.
 
-The C it writes is the game's program in another form. Keep it private. The tools only write
-inside the repository under `build/` or `.local/`, which Git ignores.
+The C it writes is the game's program in another form. Keep it private. Inside this repository
+the tools only write under `build/` or `.local/`, which Git ignores.
 
 ## Use
 
@@ -42,6 +42,8 @@ python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/gue
   Code found only through pointers in data is translated too.
 - Imports get made-up addresses from `0xF0000000`. Calling one without a replacement stops the
   program and prints its name.
+- Flags are C variables inside each function. The translator stops at any call whose caller reads
+  the flags it left behind. The game has none.
 - x87 registers are 64-bit doubles. Windows runs the game with 53-bit precision, so ordinary
   results are the same. A 64-bit integer moved through `fild`/`fistp` loses bits past 2^53.
 - `cpuid` reports a processor without SSE, so the game picks its x87 code.
@@ -60,8 +62,9 @@ python3 recomp/tests/test_translate.py                       # no game files
 python3 recomp/compare_original.py /path/to/Psychonauts.exe  # your copy, about 2 minutes
 ```
 
-The first runs 1,500 random programs four times each and compares registers, flags, memory and
-x87 results with the emulator. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
+The first runs 1,500 random programs four times each and compares registers, memory and x87
+results with the emulator. The programs store and branch on flags as they go, so a wrong flag
+shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
 The second does the same with the game's functions that need nothing from Windows. On x86-64
 Linux on 2026-12-22, 4,159 qualified. 3,580 of them ran to the end on random input and none
