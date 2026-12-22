@@ -493,16 +493,6 @@ static void test_resource_node_reconstructed()
 // Storage for g_game used by GetScriptManager() in src/game/script_state.cpp
 GameApp *g_game = NULL;
 
-struct EScriptThread {
-    void Reset();
-    char unknown00[0x40];
-    lua_State *m_L;
-    char unknown44[0x4c - 0x44];
-    int m_status;
-    char unknown50[0x58 - 0x50];
-    unsigned int m_field58;
-};
-
 static EScriptObject *g_active_so = NULL;
 
 static int synthetic_set_state_cb(lua_State *L)
