@@ -809,7 +809,7 @@ void EISACTSoundManager::DumpSounds(bool all) // 0x0068f410
     for (int i = 0; i < m_playing->m_capacity; i++) {
         EPlayingSound *playing = &m_playing->m_data[i];
         if (m_playing->ElementIsUsed(playing)) {
-            SOUND_LOG((playing->IsRelative() ? "2D" : "3D", playing->IsPaused() ? "Paused" : "Playing"));
+            SOUND_LOG((playing->IsRelative() ? "2d" : "3d", playing->IsPaused() ? "PAUSED" : "PLAYING"));
             count++;
         }
     }
