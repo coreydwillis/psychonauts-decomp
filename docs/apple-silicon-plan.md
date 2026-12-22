@@ -31,7 +31,7 @@ The existing macOS release of *Psychonauts* has not been updated in years and wi
 ## 4. Milestones
 
 - **M0 (Complete):** Platform backend decided (`#26`: `SDL3` + `SDL_GPU`), static recomp feasibility verified (`#43`), unclassified queue triaged below 500 entries (`#24`), and native CI synthetic harness running (`#28`).
-- **M1 (Boot to Main Menu on arm64):** Static x86-32-to-C lifter generates private local C from the pinned Windows reference; minimal `SDL3` + `SDL_GPU` (Metal) + `MSVCR90`/`KERNEL32`/`USER32` shims boot the game through `EFileManager` and Lua 4.0 startup to a rendered main menu (audio/Bink stubbed).
+- **M1 (Boot to Main Menu on arm64, in progress):** The translator is done and checked against an emulator ([recomp](../recomp/README.md)). The replacements for Windows, Direct3D and input functions are next. Original scope: Static x86-32-to-C lifter generates private local C from the pinned Windows reference; minimal `SDL3` + `SDL_GPU` (Metal) + `MSVCR90`/`KERNEL32`/`USER32` shims boot the game through `EFileManager` and Lua 4.0 startup to a rendered main menu (audio/Bink stubbed).
 - **M2 (Playable Single Scene on arm64):** Full shader translation (`vs_1_1`/`vs_2_0`/`ps_1_1`/`ps_2_0` -> MSL), `SDL3` input/gamepad, `SDL3` audio + ISACT playback, and save-game I/O; playable Whispering Rock / Boyd scene.
 - **M3 (Multiplayer & Store Parity):** Wire PsyCoopDX hooks (`#18`, `#44`), Bink video playback, and Steam/GOG save/script compatibility (`#41`).
 - **M4 (Decomp Convergence):** Incrementally replace translated functions with matched C/C++ from `src/game/` and `src/lua/` as `#16` and `#17` advance.
