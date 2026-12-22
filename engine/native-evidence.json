@@ -4529,7 +4529,12 @@
         "deferred": false,
         "blockers": [],
         "next_action": "None. The matched caller EByteArrayWriter::Write (0x00499380) settles which copy this is."
-      }
+      },
+      "calling_convention": "thiscall",
+      "verification_method": [
+        "Fresh full VC++ 2008 RTM build with unchanged flags; 0 regressions",
+        "Masked object comparison against the pinned exe"
+      ]
     },
     "0x00491a90": {
       "signature": "BoneInfo::~BoneInfo()",
