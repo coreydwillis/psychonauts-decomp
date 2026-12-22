@@ -37,6 +37,7 @@ EMeshFragmentList::~EMeshFragmentList() // 0x004460c0
 }
 
 // Frees the unused geometry, and gives the fragments the new addresses.
+// OB-041: leaves out the last fragment.
 void EMeshFragmentList::Shrink(bool toFit) // 0x00446180
 {
     if (!g_game->m_productionLoading)

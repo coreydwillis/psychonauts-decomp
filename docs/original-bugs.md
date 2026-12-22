@@ -49,7 +49,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-037](#ob-037-a-line-without-a-comma-in-the-icon-list-crashes) | A line without a comma in the icon list crashes | Reads from address 0. Only with a changed `IconPrefsPC.ini`. Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-038](#ob-038-wrapped-lines-with-icons-can-be-too-wide) | Wrapped lines with icons can be too wide | A line can be wider than the limit by the space next to its icons. Not checked in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-039](#ob-039-restoring-a-texture-channel-uses-the-wrong-size) | Restoring a texture channel uses the wrong size | The channel becomes 128 by 128 points, whatever the size of its texture. Not checked in the game | Copilot review, confirmed in the original instructions | No |
-| [OB-040](#ob-040-setentityinvisibility-accepts-an-entity-without-a-mesh) | `SetEntityInvisibility` accepts an entity without a mesh | Reads and writes memory that does not belong to the entity. Not tried | Copilot review, confirmed in the original instructions | No |
+| [OB-040](#ob-040-invisibility-functions-accept-an-entity-without-a-mesh) | Invisibility functions accept an entity without a mesh | Read or write memory that does not belong to the entity. Not tried | Copilot review, confirmed in the original instructions | No |
+| [OB-041](#ob-041-freeing-unused-geometry-skips-the-last-mesh-fragment) | Freeing unused geometry skips the last mesh fragment | That fragment can keep the address of freed memory. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -712,17 +713,29 @@ The last check was probably meant for `0x80`.
 
 **Fix for a mod or launcher:** use `SetBaseTexture` with the original texture instead of `RestoreBaseTexture`. Not tested.
 
-## OB-040: `SetEntityInvisibility` Accepts an Entity Without a Mesh
+## OB-040: Invisibility Functions Accept an Entity Without a Mesh
 
-**Where:** the script function `SetEntityInvisibility` at `0x0058cbb0`, in [`src/game/powers_lua.cpp`](../src/game/powers_lua.cpp).
+**Where:** the script functions `SetEntityInvisibility` at `0x0058cbb0` and `GetEntityInvisibility` at `0x0058cec0`, in [`src/game/powers_lua.cpp`](../src/game/powers_lua.cpp).
 
-**What the code does:** it gets any entity from the script object (`0x0058cc50`) and calls `EMeshEntity::SetInvisibility` (`0x0058cc83`) without a check of its class. That function uses the pointer at `0x108`, which only entities with a mesh have.
+**What the code does:** each gets any entity from the script object (`0x0058cc50`, `0x0058cefb`) and calls a function of `EMeshEntity` (`0x0058cc83`, `0x0058cf10`) without a check of its class. Those functions use the pointer at `0x108`, which only entities with a mesh have.
 
-**Effect:** with an entity such as the knapsack, it reads and writes memory that does not belong to the entity, and may crash. No script is known to do this, and it has not been tried.
+**Effect:** with an entity such as the knapsack, they read or write memory that does not belong to the entity, and may crash. No script is known to do this, and it has not been tried.
 
 **Fix in source:** check that the entity has a mesh.
 
-**Fix for a mod or launcher:** call it only for entities with a mesh.
+**Fix for a mod or launcher:** call them only for entities with a mesh.
+
+## OB-041: Freeing Unused Geometry Skips the Last Mesh Fragment
+
+**Where:** `EMeshFragmentList::Shrink` at `0x00446180`, in [`src/game/mesh_fragments.cpp`](../src/game/mesh_fragments.cpp).
+
+**What the code does:** it moves the geometry to a smaller block of memory, then gives each mesh fragment the new address of its geometry. The loop ends when the index reaches the last used one (`0x0044620d` to `0x00446210`), so it never handles that fragment.
+
+**Effect:** if the memory moves, the last fragment still points at the freed block. This has not been seen in the game. It only runs while the flag at `0x9584` of the game object is set.
+
+**Fix in source:** include the last used index.
+
+**Fix for a mod or launcher:** change the `jge` at `0x00446210` to `jg`. Not tested.
 
 ## Adding a Bug
 

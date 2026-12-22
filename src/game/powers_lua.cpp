@@ -464,6 +464,7 @@ LUA_FUNCTION(GetPlayerInvisibility)
     return 1;
 }
 
+// OB-040: does not check that the entity has a mesh.
 LUA_FUNCTION(GetEntityInvisibility)
 {
     int nId = (int)lua_topointer(L, 1);
