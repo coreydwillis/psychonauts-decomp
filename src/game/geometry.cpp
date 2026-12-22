@@ -335,3 +335,19 @@ bool CylindersTouch(const ECylinder &a, const ECylinder &b) // 0x006967b0
         return false;
     return true;
 }
+
+inline EBox::EBox(const ESphere &sphere) // 0x00402040
+{
+    min.Zero();
+    max.Zero();
+    Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
+    min = sphere.center - extent;
+    max = sphere.center + extent;
+}
+
+bool BoxTouchesFrustum(const EBox &box, const EFrustum &frustum);
+
+bool SphereTouchesFrustum(const ESphere &sphere, const EFrustum &frustum) // 0x00402010
+{
+    return BoxTouchesFrustum(EBox(sphere), frustum);
+}

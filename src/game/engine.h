@@ -940,6 +940,11 @@ class EEntity {
 public:
     bool Load(const char *type, const char *name, int a, int b, int c, bool d);
     void StopSounds();            // local verified native 0x00421520; provisional name
+    // Fields of the entity's script object; false without one. Provisional names.
+    bool GetScriptNumber(const char *path, float *out);
+    bool GetScriptString(const char *path, const char **out);
+    bool GetScriptObjectField(const char *path, EScriptObject **out);
+    bool GetScriptInt(const char *path, int *out);
     class ESplineController *getSplineController();
     Vector3 GetPosition() { return GetPhysics()->GetPosition(); }
     void *GetSoundInstance() { return m_soundInstance; }

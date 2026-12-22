@@ -218,6 +218,49 @@ void StrToLower(char *s) // 0x006a6f20
         s[i] = tolower(s[i]);
 }
 
+bool EEntity::GetScriptNumber(const char *path, float *out) // 0x004217f0
+{
+    if (!m_scriptObject)
+        return false;
+    return g_game->GetScriptManager()->GetNumber(m_scriptObject, path, out);
+}
+
+bool EEntity::GetScriptString(const char *path, const char **out) // 0x00421840
+{
+    if (!m_scriptObject)
+        return false;
+    return g_game->GetScriptManager()->GetString(m_scriptObject, path, out);
+}
+
+bool EEntity::GetScriptObjectField(const char *path, EScriptObject **out) // 0x00421890
+{
+    if (!m_scriptObject)
+        return false;
+    return g_game->GetScriptManager()->GetObject(m_scriptObject, path, out);
+}
+
+bool EEntity::GetScriptInt(const char *path, int *out) // 0x004218e0
+{
+    if (!m_scriptObject)
+        return false;
+    return g_game->GetScriptManager()->GetValue(m_scriptObject, path, out);
+}
+
+// The field, or the given value if it is missing.
+float GetScriptNumberOr(EEntity *entity, const char *path, float value) // 0x006142f0
+{
+    float result = value;
+    entity->GetScriptNumber(path, &result);
+    return result;
+}
+
+const char *GetScriptStringOr(EEntity *entity, const char *path, const char *value) // 0x006142c0
+{
+    const char *result = value;
+    entity->GetScriptString(path, &result);
+    return result;
+}
+
 bool EScriptObject::GetIntField(const char *path, int *out) // 0x005cb440
 {
     return g_game->GetScriptManager()->GetValue(this, path, out);

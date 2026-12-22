@@ -46,6 +46,8 @@ struct EBox {
         min.Set(0.0f, 0.0f, 0.0f);
         max.Set(0.0f, 0.0f, 0.0f);
     }
+    // The box around a sphere.
+    explicit EBox(const struct ESphere &sphere);
     EBox(const Vector3 &a, const Vector3 &b)
     {
         min.Zero();

@@ -268,7 +268,7 @@ bool NativePathExists(const char *path)
 }
 
 // Owned string and string list used by CollectNativeFiles. Names are
-// provisional. Assign (0x0040ba30) and Add (0x00426da0) compile to the right
+// provisional. Assign (0x0040ba30, matched as EString::Set) and Add (0x00426da0) compile to the right
 // instructions but their frames are 0x18 bytes larger than the originals, so
 // they are not counted; they also emit TArray<char>::SetCount (0x0040bb50).
 class NativeName : public TArray<char> {
