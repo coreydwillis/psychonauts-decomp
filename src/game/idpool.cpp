@@ -3,6 +3,7 @@
 #include "engine.h"
 #include "classes.h"
 #include "pool_elements.h"
+#include "sound_manager.h"
 
 EResource *EResourceManager::Get(void *handle) // 0x00481b40
 {
@@ -65,10 +66,6 @@ void *ECameraPathManager::Find(unsigned int ref) // 0x004d4ab0
         char pad[size - 4]; \
     }
 
-struct EZeroVector : public Vector3 {
-    EZeroVector() { z = 0.0f; y = 0.0f; x = 0.0f; }
-};
-
 POOL_ELEMENT(0x54, 0x54);                       // 0x0042e820, 0x0042e890
 POOL_ELEMENT(0xac, 0xac);                       // 0x00455a00, 0x00455bf0
 POOL_ELEMENT(0x90, 0x90);                       // 0x00475fb0, 0x00476040
@@ -78,7 +75,6 @@ POOL_ELEMENT(0x154, 0x154);                     // 0x0066f470, 0x0066f4b0
 POOL_ELEMENT_CTOR(0x520, 0x520);                // 0x0066e100
 POOL_ELEMENT_ZEROED(0x2c, 0x2c);
 POOL_ELEMENT(0x4c_67d1e0, 0x4c);                // 0x0067d1e0, 0x0067d210
-POOL_ELEMENT_CTOR(0x14_68fe60, 0x14);           // 0x0068fe60
 
 struct EPoolElement0x10_615c60 {
     EPoolElement0x10_615c60();
@@ -86,33 +82,6 @@ struct EPoolElement0x10_615c60 {
     float m_4;                      // 0x04
     char pad8[0x10 - 8];
 };
-
-struct EPoolElement0x10_68f4e0 {
-    EPoolElement0x10_68f4e0();
-    ~EPoolElement0x10_68f4e0();
-    POOL_ELEMENT_DELETE
-
-    unsigned int m_dataId;          // 0x00
-    void *m_buffer;                 // 0x04, owned
-    int m_8;                        // 0x08
-    char padc[0x10 - 0xc];
-};
-
-// The object behind g_poolDevice is not identified. Only the slot that releases a
-// handle (vtable offset 0x68) is known; the names are provisional.
-class EPoolDevice {
-public:
-    virtual void Unknown00(); virtual void Unknown04(); virtual void Unknown08(); virtual void Unknown0c();
-    virtual void Unknown10(); virtual void Unknown14(); virtual void Unknown18(); virtual void Unknown1c();
-    virtual void Unknown20(); virtual void Unknown24(); virtual void Unknown28(); virtual void Unknown2c();
-    virtual void Unknown30(); virtual void Unknown34(); virtual void Unknown38(); virtual void Unknown3c();
-    virtual void Unknown40(); virtual void Unknown44(); virtual void Unknown48(); virtual void Unknown4c();
-    virtual void Unknown50(); virtual void Unknown54(); virtual void Unknown58(); virtual void Unknown5c();
-    virtual void Unknown60(); virtual void Unknown64();
-    virtual int ReleaseHandle(void *handle);
-};
-extern EPoolDevice *g_poolDevice;   // 0x007932f8
-extern int g_poolDeviceResult;      // 0x007932c0
 
 EResource::EResource() // 0x00428940
 {
@@ -189,7 +158,7 @@ EPoolElement0x10_68f530::EPoolElement0x10_68f530() // 0x0068f530
 EPoolElement0x10_68f530::~EPoolElement0x10_68f530() // 0x0068f560
 {
     if (m_handle)
-        g_poolDeviceResult = g_poolDevice->ReleaseHandle(m_handle);
+        g_soundResult = g_soundDevice->ReleaseSample(m_handle);
     delete[] (EMemStorage *)m_buffer;
     m_buffer = 0;
 }
@@ -506,6 +475,7 @@ template EPoolElement0x28_68f600 *EDataArray<EPoolElement0x28_68f600>::ElementTr
 template void EDataArray<EPoolElement0x24_68fcd0>::Dispose(); // 0x00691310
 template unsigned int EDataArray<EPoolElement0x24_68fcd0>::ElementNew(); // 0x006913b0
 template void EDataArray<EPoolElement0x24_68fcd0>::ElementDelete(EPoolElement0x24_68fcd0 *element); // 0x00691580
+template EPoolElement0x24_68fcd0 *EDataArray<EPoolElement0x24_68fcd0>::ElementGet(unsigned int id); // 0x00691670
 
 // EPoolElement0x44
 template EDataArray<EPoolElement0x44>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00429810

@@ -18,6 +18,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-006](#ob-006-category-check-falls-back-to-every-instance) | Category check falls back to every instance | Once an instance is gone, the same category playing on anything else counts | Reading the code | No |
 | [OB-007](#ob-007-indexed-draw-ignores-the-first-index) | Indexed draw ignores the first index | Any nonzero `firstIndex` still draws from index 0 | Reading the code | No |
 | [OB-008](#ob-008-dynamic-vertex-buffer-reset-ignores-recreation-failure) | Dynamic vertex buffer reset ignores recreation failure | Leaves `m_buffer` null if `CreateVertexBuffer` fails after a lost device | Reading the code | No |
+| [OB-009](#ob-009-unknown-sound-bank-names-read-past-the-table) | Unknown sound bank names read past the table | Loading a bank with a new file name should crash the game. Not tried | Reading the code | No |
+| [OB-010](#ob-010-new-sound-instance-does-not-expect-to-find-none-to-replace) | New sound instance does not expect to find none to replace | Would crash if all 64 instances move with the listener. Not seen in the game | Reading the code | No |
+| [OB-011](#ob-011-sound-categories-from-scripts-can-be-out-of-range) | Sound categories from scripts can be out of range | A script that passes a category from 12 to 255 reads or changes other data. Not tried | Reading the code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -179,7 +182,7 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 
 ## OB-006: Category Check Falls Back to Every Instance
 
-**Where:** `EISACTSoundManager::IsCategoryPlaying` at `0x0068e590`, in [`src/game/pool_users.cpp`](../src/game/pool_users.cpp). The class name is original, and the method name is provisional.
+**Where:** `EISACTSoundManager::IsCategoryPlaying` at `0x0068e590`, in [`src/game/sound_manager.cpp`](../src/game/sound_manager.cpp). The class name is original, and the method name is provisional.
 
 **What happens:** the function reports whether a sound of a category is playing on an instance. With 0 as the instance, it accepts any instance. It looks up the instance first, and then tests the result instead of the value it was given. An instance that no longer exists gives 0, so it is treated the same as asking for any instance.
 
@@ -220,6 +223,72 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 **Fix in source:** check `hr < 0`, call `ReportDirect3DError(hr)`, and guard callers against a null `m_buffer` (or propagate the reset failure).
 
 **Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-009: Unknown Sound Bank Names Read Past the Table
+
+**Where:** `EISACTSoundManager::FindBank` at `0x0068eb00`, in [`src/game/sound_manager.cpp`](../src/game/sound_manager.cpp). The class name is original, and the method name is provisional.
+
+**What happens:** the function looks up a sound bank file name in the table at `0x00781880`. The table has 102 entries of 8 bytes, but the loop runs 256 times.
+
+```text
+0068eb5c  cmp dword ptr [ebp - 8], 0x100 ; the table has 0x66 entries
+0068eb63  jge 0x68eb8f
+...
+          mov eax, dword ptr [edx*8 + 0x781880] ; compared as a name
+```
+
+If the name is not in the table, the loop goes on into the data behind it. The next six entries are pairs of sound group names. Entry 109, at `0x00781be8`, starts with `0x56413f2e`, which is text and not an address.
+
+**Effect:** none for the banks that come with the game. A bank with any other file name should crash the game when it is loaded, because the comparison reads from that address. This follows from the data in the executable and has not been tried in the game.
+
+**Fix in source:** end the loop after 102 entries. The callers already handle a name that is not found.
+
+**Fix for a mod or launcher:** give a new bank one of the names in the table, or replace the function. Neither has been tried in the game.
+
+## OB-010: New Sound Instance Does Not Expect to Find None to Replace
+
+**Where:** `EISACTSoundManager::NewInstance` at `0x0068e2e0`, in [`src/game/sound_manager.cpp`](../src/game/sound_manager.cpp). The class name is original, and the method name is provisional.
+
+**What happens:** there is room for 64 sound instances. When all are taken, the function replaces the one that is farthest from the listener. The search leaves out instances that move with the listener, and returns 0 if there are no others. The result is used without a check.
+
+```text
+          call EISACTSoundManager::FindFarthestInstance
+          mov dword ptr [ebp - 0xc], eax
+          ...
+          mov eax, dword ptr [ebp - 0xc]       ; may be 0
+          fld dword ptr [eax + 0x14]
+```
+
+**Effect:** a crash if all 64 instances move with the listener. The sound manager makes two of these itself. Whether the game can ever make the rest has not been checked.
+
+**Fix in source:** return 0 if there is no instance to replace. The function already returns 0 when the new instance is too far away.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-011: Sound Categories From Scripts Can Be Out of Range
+
+**Where:** these script functions, in [`src/game/sound_lua.cpp`](../src/game/sound_lua.cpp):
+
+| Function | Address of the check |
+|---|---|
+| `SoundStopCategory` | `0x005994ba` |
+| `SoundVolumeCategory` | `0x005997d3` |
+| `SoundMuteCategory` | `0x00599ca0` |
+| `SoundUnmuteCategory` | `0x00599df0` |
+| `SoundPauseCategory` | `0x0059a03a` |
+
+**What happens:** each accepts a category from 0 to 255, but the tables in the sound manager have 12 entries. The sound manager does not check the number again. `SoundResumeCategory` has the right limit, 11.
+
+```text
+005997d3  cmp dword ptr [ebp - 0x10], 0x100    ; SoundVolumeCategory
+0059a1ea  cmp dword ptr [ebp - 8], 0xb         ; SoundResumeCategory
+```
+
+**Effect:** depends on the function. `EISACTSoundManager::SetCategoryVolume` at `0x0068db60` writes to `0x00781cd8 + category * 4` and `0x00793354 + category * 4`, so a larger number changes other data. `GetGroup` at `0x0068ecc0` returns whatever is behind the table as a sound group. Whether a script in the game passes such a number has not been checked.
+
+**Fix in source:** use the limit of `SoundResumeCategory` in the other five functions.
+
+**Fix for a mod or launcher:** only pass categories from 0 to 11, or change the limit in the five checks. Neither has been tried in the game.
 
 ## Adding a Bug
 

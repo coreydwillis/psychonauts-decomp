@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **4,935 / 10,930 matching functions (45.15%)** and **531,179 / 2,935,679 mapped bytes (18.09%)**.
-Latest matched batches: [Vector3 math helpers](leaf-candidates.md#matched) (+5 / +427 over `3,976 / 405,427`) and [action-table helpers and main switch](native-action-table.md) (+13 / +1,932 over `340e67f`'s 3,963 / 403,495).
+Current function map (`engine/functions.csv`): **5,016 / 10,930 matching functions (45.89%)** and **540,722 / 2,935,679 mapped bytes (18.42%)**.
+Latest matched batches: the sound manager (`src/game/sound_manager.cpp`), and the renderer buffers and id pools (`gpu_buffers.cpp`, `idpool.cpp`, `pool_users.cpp`).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
