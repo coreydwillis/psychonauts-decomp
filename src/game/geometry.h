@@ -139,7 +139,7 @@ inline void EBox::Include(const ESphere &sphere) // 0x00413d00
         max.z = sphere.center.z + sphere.radius;
 }
 
-inline Vector3 TransformPoint(EMatrix &matrix, const Vector3 &point) { return matrix.TransformPoint(point); }
+inline Vector3 TransformPoint(const EMatrix &matrix, const Vector3 &point) { return matrix.TransformPoint(point); }
 
 struct ETriangle {
     ETriangle() {}

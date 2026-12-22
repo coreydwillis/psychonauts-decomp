@@ -373,7 +373,7 @@ struct ENGINE_ALIGN(16) EMatrix {
     EMatrix GetRotation() const;
     void GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir);
     Vector3 ToEuler() const;
-    Vector3 TransformPoint(const Vector3 &v)
+    Vector3 TransformPoint(const Vector3 &v) const
     {
         if (g_useSSE) {
             Vector3A out;

@@ -341,6 +341,7 @@ void GameApp::SetFilter_528f20(ETextureState *states, int count) // 0x00528f20
     }
 }
 
+// Original bug OB-044: "end" does not take "first" into account, so later lights can be missing.
 void GameApp::SetLights(ELightList *lights, int first, const Color &color, bool cones, bool fewer) // 0x0051d6a0
 {
     ELevel *level = g_game->m_levels->GetLevel();

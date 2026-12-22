@@ -53,6 +53,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-041](#ob-041-freeing-unused-geometry-skips-the-last-mesh-fragment) | Freeing unused geometry skips the last mesh fragment | That fragment can keep the address of freed memory. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-042](#ob-042-a-mesh-fragment-that-failed-to-load-crashes-when-deleted) | A mesh fragment that failed to load crashes when deleted | Crash when the fragments are deleted, after a failed load. Not tried | Copilot review, confirmed in the original instructions | No |
 | [OB-043](#ob-043-one-shader-setup-never-sends-the-detail-texture) | One shader setup never sends the detail texture | Surfaces drawn this way use the wrong or no detail texture. Not seen in the game | Reading the original instructions | No |
+| [OB-044](#ob-044-lights-after-the-first-group-can-be-missing) | Lights after the first group can be missing | Surfaces with many lights lose some of them when they are lit in more than one step. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -762,6 +763,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** send three textures when there is a detail texture.
 
 **Fix for a mod or launcher:** change the `2` at `0x00521acf` to `3`. Without a detail texture, the third entry is empty. Not tested.
+
+## OB-044: Lights After the First Group Can Be Missing
+
+**Where:** a function at `0x0051d6a0`, provisionally `GameApp::SetLights`, in [`src/game/shader_transform.cpp`](../src/game/shader_transform.cpp).
+
+**What the code does:** it sends up to 8 lights (or 5) of a list, starting at a given one. The loop starts there (`0x0051d84a`), but its end for existing lights is the smaller of the list's count and 8 or 5 (`0x0051d7f9`, compared at `0x0051d885`). It should be counted from the first light sent.
+
+**Effect:** with a start other than 0, lights with an index of 8 (or 5) and higher are sent as black. The loop for light cones uses the same end (`0x0051dcf8`). This has not been seen in the game, and it is not known how often a surface has that many lights.
+
+**Fix in source:** use the smaller of the list's count and the first light plus 8 or 5.
+
+**Fix for a mod or launcher:** none yet. The correction needs an extra addition, so it does not fit in place.
 
 ## Adding a Bug
 
