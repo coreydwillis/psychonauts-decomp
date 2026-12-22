@@ -1654,10 +1654,10 @@ public:
     void InjectParticles(int count);
     void SetParticleSize(float start, float end);
     void SetParticleStartEndSize(float start, float end);
-    void SetPrimaryAffector(class EParticleAffector *aff);
-    void SetSecondaryAffector(class EParticleAffector *aff);
-    int AddAffector(class EParticleAffector *aff);
-    void SetAffector(unsigned int index, class EParticleAffector *aff);
+    void SetPrimaryAffector(class EParticleAffectorEntity *aff);
+    void SetSecondaryAffector(class EParticleAffectorEntity *aff);
+    int AddAffector(class EParticleAffectorEntity *aff);
+    void SetAffector(unsigned int index, class EParticleAffectorEntity *aff);
     void SetConeAngle(float a, float b);
     void UpdateLifetime();
     void SetParticleForce(float x, float y, float z);
@@ -1748,7 +1748,7 @@ public:
     float m_scaleX;                 // 0x160
     float m_scaleY;                 // 0x164
     Color m_materialColor;          // 0x168
-    TArray<class EParticleAffector *> m_affectors;  // 0x178
+    TArray<class EParticleAffectorEntity *> m_affectors;  // 0x178
     EParticleEmitter *m_parent;     // 0x184
     TArray<EParticleEmitter *> m_children;  // 0x188
     EMeshEntity *m_sortBuddy;      // 0x194
@@ -1839,8 +1839,19 @@ public:
     static EClassInfo s_class;
 };
 
-class EParticleAffector : public EEntity {
+// Pushes the particles that are near it.
+class EParticleAffectorEntity : public EEntity {
 public:
+    enum { SPHERE = 1, CYLINDER = 2, SPHERE_2 = 8, CYLINDER_2 = 0x10 };
+
+    EParticleAffectorEntity(class EDomain *domain, const char *name);     // 0x004a4950
+    virtual ~EParticleAffectorEntity();
+    virtual void Init(class EDomain *domain);
+    virtual void Simulate(float ms);
+    virtual void Vf48();
+    virtual void Vf4c();
+    virtual void Vf64(int unknown);
+    static EEntity *Create(class EDomain *domain, const char *name) { return new EParticleAffectorEntity(domain, name); }    // 0x004a4fe0
     static EClassInfo s_class;
 
     void Setup(int type, float radius, float falloff, float x, float y, float z);
@@ -1853,7 +1864,8 @@ public:
     }
 
     unsigned int m_type;            // 0x6c
-    char pad70[0x88 - 0x70];
+    Vector3 m_70;                   // 0x70
+    Vector3 m_direction;            // 0x7c
     float m_force1;                 // 0x88
     float m_force3;                 // 0x8c
     float m_force2;                 // 0x90
@@ -1876,7 +1888,7 @@ public:
 
 struct EEmitterEntry {
     EParticleEmitter *m_emitter;
-    EParticleAffector *m_affectors[2];
+    EParticleAffectorEntity *m_affectors[2];
 };
 
 // holds particle emitters and affectors for scripts, the TE* functions

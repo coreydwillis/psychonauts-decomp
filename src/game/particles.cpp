@@ -140,7 +140,7 @@ void EParticleEmitter::AttachChild(EParticleEmitter *child)
 // down.
 // OB-012: does not move an empty slot down. OB-014: the check for a negative index never
 // refuses one. See docs/original-bugs.md.
-void EParticleEmitter::SetAffector(unsigned int index, EParticleAffector *aff) // 0x00531920
+void EParticleEmitter::SetAffector(unsigned int index, EParticleAffectorEntity *aff) // 0x00531920
 {
     if (index < 0)
         return;
@@ -161,12 +161,12 @@ void EParticleEmitter::SetAffector(unsigned int index, EParticleAffector *aff) /
 }
 
 // 0x00531a40. Reuses the first empty slot; returns the affector's index.
-int EParticleEmitter::AddAffector(EParticleAffector *aff)
+int EParticleEmitter::AddAffector(EParticleAffectorEntity *aff)
 {
     unsigned int i = 0;
     while (i < m_affectors.m_count) {
-        if (((EParticleAffector **)m_affectors.m_data)[i] == 0) {
-            ((EParticleAffector **)m_affectors.m_data)[i] = aff;
+        if (((EParticleAffectorEntity **)m_affectors.m_data)[i] == 0) {
+            ((EParticleAffectorEntity **)m_affectors.m_data)[i] = aff;
             return i;
         } else {
             i++;

@@ -374,7 +374,7 @@ void EResourceManager::GetCacheName(char *out, const char *name) // 0x00484220
     }
     if (*s == '\\' || *s == '/')
         s++;
-    strncpy(out, s, 0x104);
+    strncpy(out, s, 0x104);     // no end mark after 0x104 letters or more (OB-025)
     ReplaceLetter(out, '/', '\\');
     int len = strlen(out);
     if (len > 4 && out[len - 4] == '.')

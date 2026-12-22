@@ -1732,7 +1732,7 @@ LUA_FUNCTION(CreateSphericalParticleDeflector)
     float newZCur = lua_tonumber(L, 5);
     if (!name)
         return 0;
-    EParticleAffector *theAff = 0;
+    EParticleAffectorEntity *theAff = 0;
     EDomain *domain = 0;
     EScriptObject *soPtr = GetThreadScript(L);
     if (soPtr) {
@@ -1742,7 +1742,7 @@ LUA_FUNCTION(CreateSphericalParticleDeflector)
     }
     if (!domain)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
-    theAff = CreateEntity<EParticleAffector>(domain, name);
+    theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(8, radius, curFalloffVal, x, y, newZCur);
     bool newOkVal = theAff->Load("ParticleEmitter", name, 0, 0, 0, true);
     if (newOkVal == true)
@@ -1764,7 +1764,7 @@ LUA_FUNCTION(CreateCylindricalParticleDeflector)
     float height = GetNumberArg(L, 3, false);
     if (!name)
         return 0;
-    EParticleAffector *theAff = 0;
+    EParticleAffectorEntity *theAff = 0;
     EDomain *domain = 0;
     EScriptObject *soPtr = GetThreadScript(L);
     if (soPtr) {
@@ -1774,7 +1774,7 @@ LUA_FUNCTION(CreateCylindricalParticleDeflector)
     }
     if (!domain)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
-    theAff = CreateEntity<EParticleAffector>(domain, name);
+    theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(0x10, height, radius, 0.0f, 0.0f, 0.0f);
     bool newOkVal = theAff->Load("dummy", name, 0, 0, 0, true);
     if (newOkVal == true)
@@ -1791,7 +1791,7 @@ LUA_FUNCTION(PASetInverse)
     int iN = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EParticleAffector *aff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!aff)
         return 0;
     bool on = GetNumberArg(L, 2, false) != 0;
@@ -1815,7 +1815,7 @@ LUA_FUNCTION(CreateSphericalParticleAffector)
     float newZCur = lua_tonumber(L, 5);
     if (!name)
         return 0;
-    EParticleAffector *theAff = 0;
+    EParticleAffectorEntity *theAff = 0;
     EDomain *domain = 0;
     EScriptObject *soPtr = GetThreadScript(L);
     if (soPtr) {
@@ -1825,7 +1825,7 @@ LUA_FUNCTION(CreateSphericalParticleAffector)
     }
     if (!domain)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
-    theAff = CreateEntity<EParticleAffector>(domain, name);
+    theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(1, radius, curFalloffVal, x, y, newZCur);
     bool newOkVal = theAff->Load("dummy", name, 0, 0, 0, true);
     if (newOkVal == true)
@@ -1850,7 +1850,7 @@ LUA_FUNCTION(CreateCylindricalParticleAffector)
     float newZCur = lua_tonumber(L, 6);
     if (!name)
         return 0;
-    EParticleAffector *theAff = 0;
+    EParticleAffectorEntity *theAff = 0;
     EDomain *domain = 0;
     EScriptObject *soPtr = GetThreadScript(L);
     if (soPtr) {
@@ -1860,7 +1860,7 @@ LUA_FUNCTION(CreateCylindricalParticleAffector)
     }
     if (!domain)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
-    theAff = CreateEntity<EParticleAffector>(domain, name);
+    theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(2, radius, curFalloffVal, x, y, newZCur);
     bool newOkVal = theAff->Load("dummy", name, 0, 0, 0, true);
     if (newOkVal == true)
@@ -1880,7 +1880,7 @@ LUA_FUNCTION(SetPrimaryAffector)
     EParticleEmitter *pe = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!pe)
         return 0;
-    EParticleAffector *aff = (EParticleAffector *)GetEntityArg(L, 2, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aff = (EParticleAffectorEntity *)GetEntityArg(L, 2, false, &EParticleAffectorEntity::s_class);
     if (!aff)
         return 0;
     pe->SetPrimaryAffector(aff);
@@ -1898,7 +1898,7 @@ LUA_FUNCTION(SetSecondaryAffector)
     EParticleEmitter *pe = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!pe)
         return 0;
-    EParticleAffector *aff = (EParticleAffector *)GetEntityArg(L, 2, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aff = (EParticleAffectorEntity *)GetEntityArg(L, 2, false, &EParticleAffectorEntity::s_class);
     if (!aff)
         return 0;
     pe->SetSecondaryAffector(aff);
@@ -1916,7 +1916,7 @@ LUA_FUNCTION(PESetAffector)
     EParticleEmitter *pe = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!pe)
         return 0;
-    EParticleAffector *aAffVal = (EParticleAffector *)GetEntityArg(L, 2, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aAffVal = (EParticleAffectorEntity *)GetEntityArg(L, 2, false, &EParticleAffectorEntity::s_class);
     if (!aAffVal)
         return 0;
     int index = (int)GetNumberArg(L, 3, false);
@@ -1935,7 +1935,7 @@ LUA_FUNCTION(PEAddAffector)
     EParticleEmitter *thePeArg = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!thePeArg)
         return 0;
-    EParticleAffector *aAffVal = (EParticleAffector *)GetEntityArg(L, 2, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aAffVal = (EParticleAffectorEntity *)GetEntityArg(L, 2, false, &EParticleAffectorEntity::s_class);
     if (!aAffVal)
         return 0;
     int index = thePeArg->AddAffector(aAffVal);
@@ -1951,7 +1951,7 @@ LUA_FUNCTION(PASetActive)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EParticleAffector *aff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!aff)
         return 0;
     bool on = GetNumberArg(L, 2, false) != 0;
@@ -1964,7 +1964,7 @@ LUA_FUNCTION(PASetType)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    EParticleAffector *aff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!aff)
         return 0;
     unsigned int type = (unsigned int)lua_tonumber(L, 2);
@@ -1978,7 +1978,7 @@ LUA_FUNCTION(PASetFlag)
     int iN = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    EParticleAffector *aff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *aff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!aff)
         return 0;
     unsigned int flag = (unsigned int)lua_tonumber(L, 2);
@@ -1992,7 +1992,7 @@ LUA_FUNCTION(PASetDimensions)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    EParticleAffector *theAff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *theAff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!theAff)
         return 0;
     float theW = GetNumberArg(L, 2, false);
@@ -2017,7 +2017,7 @@ LUA_FUNCTION(PASetForces)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    EParticleAffector *curAff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *curAff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!curAff)
         return 0;
     float myAVal = GetNumberArg(L, 2, false);
@@ -2034,7 +2034,7 @@ LUA_FUNCTION(PASetTurbulence)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    EParticleAffector *theAff = (EParticleAffector *)GetEntityArg(L, 1, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *theAff = (EParticleAffectorEntity *)GetEntityArg(L, 1, false, &EParticleAffectorEntity::s_class);
     if (!theAff)
         return 0;
     float x = GetNumberArg(L, 2, false);
@@ -2157,7 +2157,7 @@ LUA_FUNCTION(TESetPA)
         return 0;
     unsigned int iIndex = (unsigned int)GetNumberArg(L, 2, false);
     unsigned int iWhich = (unsigned int)GetNumberArg(L, 3, false);
-    EParticleAffector *pa = (EParticleAffector *)GetEntityArg(L, 4, false, &EParticleAffector::s_class);
+    EParticleAffectorEntity *pa = (EParticleAffectorEntity *)GetEntityArg(L, 4, false, &EParticleAffectorEntity::s_class);
     if (!pa)
         return 0;
     if (iIndex >= te->m_entries.m_count)
@@ -2183,7 +2183,7 @@ LUA_FUNCTION(TEGetPA)
     if (iIndex >= te->m_entries.m_count)
         return 0;
     EEmitterEntry &entry = te->GetValidEntry(iIndex);
-    EParticleAffector *pa = iWhich == 0 ? entry.m_affectors[0] : entry.m_affectors[1];
+    EParticleAffectorEntity *pa = iWhich == 0 ? entry.m_affectors[0] : entry.m_affectors[1];
     if (!pa || pa->IsDeleted())
         return 0;
     lua_getref(L, pa->GetScriptObject()->m_ref);

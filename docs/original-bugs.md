@@ -34,6 +34,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-022](#ob-022-a-line-code-of-256-letters-writes-past-its-buffer) | A line code of 256 letters writes past its buffer | One byte of the stack is set to zero. Not seen in the game | Found while matching | No |
 | [OB-023](#ob-023-a-long-text-without-line-codes-writes-past-its-buffer) | A long text without line codes writes past its buffer | Overwrites members of `GameApp`. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-024](#ob-024-the-script-stack-trace-has-an-open-quote) | The script stack trace has an open quote | A quote is missing in a debug message | Copilot review, confirmed in the original text | No |
+| [OB-025](#ob-025-a-long-texture-name-has-no-end-mark) | A long texture name has no end mark | Reads past a buffer if the name has 260 letters or more. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -509,6 +510,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** write `file '%s')`.
 
 **Fix for a mod or launcher:** none needed.
+
+## OB-025: A Long Texture Name Has No End Mark
+
+**Where:** `EResourceManager::GetCacheName` at `0x00484220`, in [`src/game/texture_loader.cpp`](../src/game/texture_loader.cpp).
+
+**What the code does:** it copies the name with `strncpy` and a limit of `0x104` letters (the call at `0x004842fd`). `strncpy` adds no end mark when the name has that many letters or more. The code then replaces letters and counts them up to the next zero byte.
+
+**Effect:** a texture name of 260 letters or more is read, and possibly changed, past the end of the buffer of the caller. The first copy in the same function has no limit at all, so a longer name also writes past its own buffer of `0x108` bytes. No such name of the game is known.
+
+**Fix in source:** set the last byte of `out` to zero after the copy, and limit the first copy.
+
+**Fix for a mod or launcher:** replace the function, or refuse such long names before the call. Neither has been tried.
 
 ## Adding a Bug
 

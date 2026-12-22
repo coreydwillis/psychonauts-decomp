@@ -2177,7 +2177,7 @@ address,size,origin,name,status,object
 0x004b4840,410,pointer,UEParticleStage::?$TArray::SetCount,matching,game/particles.cpp
 0x004b49e0,99,gap,,,
 0x004b4a50,84,pointer,,,
-0x004b4ab0,409,pointer,PAVEParticleAffector::?$TArray::SetCount,matching,game/particles.cpp
+0x004b4ab0,409,pointer,PAVEParticleAffectorEntity::?$TArray::SetCount,matching,game/particles.cpp
 0x004b4c50,99,pointer,,,
 0x004b4cc0,84,pointer,,,
 0x004b4d20,197,pointer,,,

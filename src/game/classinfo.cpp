@@ -31,7 +31,7 @@ EClassInfo *GetClassByType(int type)
     case 2:
         return &EParticleEmitter::s_class;
     case 3:
-        return &EParticleAffector::s_class;
+        return &EParticleAffectorEntity::s_class;
     case 7:
         return &g_lineParticleEntityClass;
     case 11:

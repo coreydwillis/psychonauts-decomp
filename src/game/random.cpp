@@ -37,7 +37,7 @@ int ERandom::GetInt() // 0x006a3c70
     y ^= y >> 11;
     y ^= (y << 7) & 0x9d2c5680;
     y ^= (y << 15) & 0xefc60000;
-    y ^= y >> 18;
+    y ^= y >> 18;       // the shift copies the sign, so this clears the top bit: y is never negative
     m_calls++;
     int number = y % RANGE;
     if (m_reader) {
