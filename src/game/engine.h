@@ -74,6 +74,13 @@ inline float Sqrt(float x)
 
 inline float Square(float x) { return x * x; }
 
+// clears the sign bit
+inline float Abs(float x)
+{
+    *(unsigned int *)&x &= 0x7fffffff;
+    return x;
+}
+
 inline bool IsNear(float a, float b, float eps) { return Square(a - b) <= Square(eps); }
 
 // The functions with inline asm (Sqrt) are never inlined, but MSVC still keeps
@@ -120,6 +127,7 @@ struct Vector3 {
     Vector3 CrossNormalized(const Vector3 &v) const;   // cross product made unit length, with fallbacks for parallel vectors
     float Dot(const Vector3 &v) const;
     float LengthSq() const;
+    float SquaredLength() const;    // 0x00413530, a second copy of LengthSq; provisional name
     void operator/=(float s);
     bool operator!=(const Vector3 &v) const { return x != v.x || y != v.y || z != v.z; }
     Vector3 Rotate(const Vector3 &v) const;
@@ -138,6 +146,8 @@ inline bool IsNear(const Vector3 &a, const Vector3 &b, float eps)
 struct EAABB {
     Vector3 GetCenter() const { return (max + min) * 0.5f; }
     Vector3 GetExtent() const { return (max - min) * 0.5f; }
+    Vector3 ClosestPoint(const Vector3 &point) const;
+    EAABB Expanded(float by) const;
 
     Vector3 min;
     Vector3 max;
@@ -204,6 +214,29 @@ void SSETransformPoint(Vector3 *out, const EMatrix *m, const Vector3 *v);
 // 16 byte aligned for the SSE code, like D3DXMATRIXA16
 struct ENGINE_ALIGN(16) EMatrix {
     EMatrix() {}
+    EMatrix(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
+            float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33)
+    {
+        m[0][0] = m00; m[0][1] = m01; m[0][2] = m02; m[0][3] = m03;
+        m[1][0] = m10; m[1][1] = m11; m[1][2] = m12; m[1][3] = m13;
+        m[2][0] = m20; m[2][1] = m21; m[2][2] = m22; m[2][3] = m23;
+        m[3][0] = m30; m[3][1] = m31; m[3][2] = m32; m[3][3] = m33;
+    }
+    EMatrix &operator=(const EMatrix &o)
+    {
+        memcpy(this, &o, sizeof(EMatrix));
+        return *this;
+    }
+    explicit EMatrix(const struct EQuat &q);
+    EMatrix(const struct EQuat &q, const Vector3 &pos);
+    EMatrix Inverse() const;
+    EMatrix Conjugate(const EMatrix &b) const;
+    EMatrix ConjugateInverse(const EMatrix &b) const;
+    struct EAxisAngle ToAxisAngle() const;
+    void SetAxisAngle(const struct EAxisAngle &aa);
+    void Orthonormalize();
+    void RotateBy(const Vector3 &angles);
+    struct EVector4 Transform(const struct EVector4 &v) const;
     EMatrix GetRotation() const;
     void GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir);
     Vector3 ToEuler() const;
@@ -271,6 +304,8 @@ struct EQuat {
     EQuat Slerp(const EQuat &to, float t, bool shortest) const;
     Vector3 ToEuler() const;
     EAxisAngle ToAxisAngle() const;     // 0x0069f6e0
+    void SetMatrix(const EMatrix &m);   // 0x0069f380, provisional name
+    EMatrix ToMatrix() const;           // 0x0069f3b0, provisional name
     EQuat operator*(float s) const { return EQuat(x * s, y * s, z * s, w * s); }
     float x, y, z, w;
 };
