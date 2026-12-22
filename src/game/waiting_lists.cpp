@@ -3,6 +3,7 @@
 #include "engine.h"
 #include "classes.h"
 #include "scene.h"
+#include "tri_cache.h"
 
 typedef TArray<EPhysics *> EPhysicsArray;
 EPhysicsArray g_updatedPhysics(0, false);   // 0x00786ad8; 0x006ef210, 0x006fbc60
@@ -54,8 +55,6 @@ void EPhysics::SetModeOn(int mode) // 0x0046b9e0
     }
 }
 
-void RemoveMeshCollision(EEntity *entity);                      // 0x0040edd0, provisional name
-void AddMeshCollision(EEntity *entity, const EAABB *box);       // 0x0040edf0, provisional name
 
 extern int g_physicsUpdatesBlocked;         // 0x00786ac0, provisional name
 
@@ -89,9 +88,9 @@ void EPhysics::SetCollideMode(int type) // 0x0046b7d0
     if (m_physFlags & 1) {
         if (type == 4) {
             EAABB box;
-            AddMeshCollision(GetEntity(), GetBox(&box, 0));
+            AddToTriCaches((EMeshEntity *)GetEntity(), GetBox(&box, 0));
         } else if (old == 4)
-            RemoveMeshCollision(GetEntity());
+            EmptyTriCaches((EMeshEntity *)GetEntity());
     }
     UpdateMode1();
 }

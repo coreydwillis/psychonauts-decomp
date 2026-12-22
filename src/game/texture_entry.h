@@ -4,6 +4,7 @@
 #define TEXTURE_ENTRY_H
 
 struct ETexture {
+    ETexture() { memset(this, 0, sizeof(*this)); }
     void *GetDepthTexture();        // 0x00686c80
 
     unsigned int m_dataId;          // 0x00
