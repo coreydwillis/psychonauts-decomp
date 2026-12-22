@@ -76,7 +76,7 @@ def flag_kill(ins):
 
 
 def liveness(fn, successors):
-    """Flags needed after each instruction."""
+    """Flags needed after each instruction, and on entry to the function."""
     before = {va: 0 for va in fn.insns}
     after = dict(before)
     order = sorted(fn.insns, reverse=True)
@@ -93,7 +93,7 @@ def liveness(fn, successors):
             if new != before[va]:
                 before[va] = new
                 changed = True
-    return after
+    return after, before.get(fn.start, 0)
 
 
 class Emitter:
@@ -566,7 +566,7 @@ class Emitter:
         return result
 
     def function(self, fn):
-        live = liveness(fn, self.successors(fn))
+        live, entry = liveness(fn, self.successors(fn))
         lines = []
         order = sorted(fn.insns)
         labels = {t for t in fn.labels if t in fn.insns}
@@ -574,6 +574,11 @@ class Emitter:
             lines.append('    goto L%08x;' % fn.start)
             labels.add(fn.start)
         body = []
+        if entry:
+            # Nor can a caller pass them in.
+            ins = fn.insns[fn.start]
+            self.unsupported.append((fn.start, ins.mnemonic, ins.op_str, 'flags used on entry'))
+            lines.insert(0, '    rc_trap(c, 0x%08xu, "flags used on entry"); return;' % fn.start)
         for i, va in enumerate(order):
             ins = fn.insns[va]
             try:

@@ -252,9 +252,10 @@ Cpu *rc_cpu(void) { return pthread_getspecific(cpu_key); }
 
 Cpu *rc_new_cpu(u32 stack_size) {
     Cpu *c = calloc(1, sizeof *c);
+    u32 stack = gmalloc(stack_size), block = gmalloc(0x1000);
+    if (!c || !stack || !block) rc_fatal(NULL, "no memory for a thread with a %u byte stack", stack_size);
     c->mem = rc_mem;
     c->fcw = 0x27F;
-    u32 stack = gmalloc(stack_size), block = gmalloc(0x1000);
     memset(GPTR(u8, block), 0, 0x1000);
     c->fs = block;
     wr32(c, block, 0xFFFFFFFFu);             /* end of the exception handler list */
