@@ -27579,8 +27579,8 @@
       ]
     },
     "0x00499380": {
-      "signature": "virtual void Write(const void *data, int size)",
-      "calling_convention": "cdecl",
+      "signature": "void EByteArrayWriter::Write(const void *data, int size)",
+      "calling_convention": "thiscall",
       "parent": null,
       "source": "src/game/estring.cpp",
       "confidence": "assembly derived; full RTM object matching",
