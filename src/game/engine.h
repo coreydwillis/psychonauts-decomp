@@ -521,7 +521,7 @@ template <class T> struct ArrayClearUsesElementLoop<T *> {
 
 template <class T> class TArray : public EArrayBase {
 public:
-    TArray(int category, bool flag);
+    TArray(int category = 0x1a, bool flag = false);
     // The game sets up some arrays through the base class. Which ones is only known by reading.
     enum BaseInit { VIA_BASE };
     TArray(int category, bool flag, BaseInit) : EArrayBase(category, flag) { m_data = 0; }
@@ -1044,6 +1044,7 @@ public:
     void SetIgnoreEntity(EEntity *entity, float secs) { m_ignoreEntity = entity; m_ignoreTime = secs; }
     void SetCollideSpheres(const ECollideSphere *spheres, int count);   // 0x0046b6b0, provisional name
     void UpdateMode1();             // 0x0046bb80, provisional name
+    void MoveWithModes(float ms);   // 0x00467950, provisional name
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     unsigned int *GetFlagWords() { return m_flags.m_bits; }
@@ -1787,11 +1788,16 @@ public:
 
 // animation state of an animated texture
 struct EAnimTexture {
+    // provisional names
+    enum { LOOP, ONCE, INTRO_LOOP, PING_PONG, PING_PONG_TO_START, PING_PONG_TO_END, PING_PONG_ONCE, STOPPED };
+
     int m_frameCount;               // 0x00
     float m_frame;                  // 0x04
-    char pad8[0x10 - 0x8];
+    float m_loopFrame;              // 0x08, the first frame of the loop; provisional name
+    float m_startTime;              // 0x0c, in milliseconds; provisional name
     float m_framerate;              // 0x10
     int m_playMode;                 // 0x14
+    bool m_forward;                 // 0x18, provisional name
 };
 
 struct EResource {
@@ -1801,6 +1807,11 @@ struct EResource {
 
     void *GetHandle() { return m_handle; }
     const char *GetName() { return m_name; }
+    int GetFormatSize();            // 0x00428be0, provisional name
+    bool IsLocked() { return (m_flags & 1) != 0; }
+    bool IsProcedural() { return (m_flags & 4) != 0; }
+    bool CanRelease() { return (m_flags & 8) != 0; }
+    int GetFrameCount() { return m_anim ? m_anim->m_frameCount : 1; }
     void SetPlayMode(int mode, float timeMs, int loops);
     union {
         void *m_handle;
@@ -2112,18 +2123,37 @@ public:
 };
 class ESoundManager;
 class EBlendShapeManager;
+// Provisional name and members.
+struct ETextureName {
+    ~ETextureName();                    // 0x004844d0
+    POOL_ELEMENT_DELETE
+    int m_name;                         // 0x00
+    bool m_locked;                      // 0x04
+};
+
 class EResourceManager {
 public:
-    int AddTexture(void *tex, int flags, const char *name);
+    int AddTexture(void *tex, bool keep, const char *name);     // 0x00480580
     EResource *GetById(int id);
     void DumpInfo(bool all);
     void WriteAllToPackFile(bool all, unsigned short flags);
     EResource *Get(void *handle);
     void *Find(const char *name);
-    void *Load(const char *name, int flags, int unknown);
+    void *Load(const char *name, unsigned int flags, class EPackedFile *file);  // 0x0047fcc0
     void SetTrapTextureString(const char *str);
     void *GetTexture(void *handle, struct EAnimTexture *anim);
-    void ReleaseTexture(int id, bool destroy);  // provisional name
+    void ReleaseTexture(int id, bool destroy);  // 0x00481920, provisional name
+    unsigned int AddEmptyTexture(const char *name, unsigned int flags); // 0x00480460, provisional name
+    void SetTexture(unsigned int id, void *texture);    // 0x00480550, provisional name
+    void *GetPalette(unsigned int id);          // 0x00481c20, provisional name
+    void UpdateAnimations();                    // 0x00481c70, provisional name
+    void *GetRealTimeTexture(void *handle);     // 0x00481cf0, provisional name
+    void AdvanceAnimation(struct EAnimTexture *anim, bool realTime);   // 0x00481d60, provisional name
+    void GetCacheName(char *out, const char *name);     // 0x00484220, provisional name
+    void MakeRoom(unsigned int size);           // 0x00483690, provisional name
+    void *LoadFromFile(class EPackedFile *file, unsigned int flags, bool a, bool b);   // 0x00483b00, provisional name
+    bool LoadFiles(const char *name, EResource *resource);      // 0x00480b50, provisional name
+    void *CompressNormalMap(void *texture, int *width, int *height);    // 0x004825b0, provisional name
 
     char pad0[0x20];
     EDataArray<EResource> *m_resources; // 0x20
@@ -2477,6 +2507,8 @@ public:
     int GetLanguage() { return m_language; }
     bool SetControlHandler(int id, int flags);
     const char *GetText(const char *id);        // 0x00504bf0, provisional name
+    const char *FindText(const char *code);     // 0x00504af0, provisional name
+    void ReplaceInputNames(char *text);         // 0x00504f60, provisional name
     void SaveProfiles();            // 0x004faca0, provisional name
     void PushControlHandler(int id);
     float GetGameTimePlayed();
@@ -2496,6 +2528,8 @@ public:
     float GetRealFrameSecs() { return m_realFrameSecs; }
     float GetRealFrameMs() { return m_realFrameSecs * 1000.0; }
     float GetFrameMs() { return m_frameSecs * 1000.0; }
+    float GetTimeMs() { return m_time * 1000.0; }
+    float GetRealTimeMs() { return m_realTime * 1000.0; }
     int GetCurrentControlHandlerId();
     struct EActionItems *GetActionItems() { return m_actionItems; }
     class EPlayer *GetPlayer() { return m_player; }
@@ -2533,7 +2567,8 @@ public:
     EDebugDisplay m_debug;              // 0x2c
     char pad30[0x38 - 0x30];
     int m_timingInfo;                   // 0x38
-    char pad3c[0x56 - 0x3c];
+    char pad3c[0x55 - 0x3c];
+    bool m_drawAffectors;               // 0x55, provisional name
     bool m_movieCaptureFlag;            // 0x56
     char pad57[0x5c - 0x57];
     bool m_noPlayerGlow;                // 0x5c
@@ -2549,7 +2584,11 @@ public:
     bool m_camerasEnabled;          // 0xb2
     char padb3[0xba - 0xb3];
     bool m_subtitles;                   // 0xba
-    char padbb[0xc0 - 0xbb];
+    char padbb[0xbc - 0xbb];
+    bool m_compressNormalMaps;          // 0xbc, provisional name
+    bool m_limitTextureMemory;          // 0xbd, provisional name
+    bool m_breakOnTextureLimit;         // 0xbe, provisional name
+    char padbf[0xc0 - 0xbf];
     bool m_screenshot;                  // 0xc0
     bool m_screenshotA;                 // 0xc1
     bool m_screenshotB;                 // 0xc2
@@ -2577,7 +2616,7 @@ public:
     float m_frameSecs;                  // 0x148
     float m_realFrameSecs;              // 0x14c
     double m_time;                      // 0x150
-    char pad158[0x160 - 0x158];
+    double m_realTime;                  // 0x158, also goes on when the game is paused; provisional name
     double m_sessionStart;              // 0x160, m_time when this session started
     char pad168[0x190 - 0x168];
     unsigned int m_frameCount;          // 0x190
@@ -2593,16 +2632,22 @@ public:
     ELightManager *m_lights;            // 0x1b8
     char pad1bc[0x1c0 - 0x1bc];
     struct EDecalManager *m_decals;     // 0x1c0
-    char pad1c4[0x1cc - 0x1c4];
+    class EDebugDraw *m_debugDraw;      // 0x1c4, provisional name
+    char pad1c8[0x1cc - 0x1c8];
     ELevelManager *m_levels;            // 0x1cc
     char pad1d0[0x1dc - 0x1d0];
     EFreezeManager *m_freeze;           // 0x1dc
     class ELanguageLayout *m_languageLayout; // 0x1e0
-    char pad1e4[0x209 - 0x1e4];
+    int m_dartTextureSize;              // 0x1e4, provisional name
+    TArray<unsigned int> m_dartTextures;    // 0x1e8, provisional name
+    char pad1f4[0x209 - 0x1f4];
     bool m_skipSounds;                  // 0x209
     char pad20a[0x8140 - 0x20a];
     void *m_deeLiteTexture;             // 0x8140
-    char pad8144[0x8188 - 0x8144];
+    void *m_defaultTexture;             // 0x8144, used when one does not load; provisional name
+    char pad8148[0x8164 - 0x8148];
+    unsigned int m_defaultPalette;      // 0x8164, provisional name
+    char pad8168[0x8188 - 0x8168];
     struct EScriptHolder *m_gameScript; // 0x8188, owns the global game script object
     EPlayerEntity *m_playerControl;    // 0x818c
     struct EScriptHolder *m_8190;       // 0x8190
@@ -2694,7 +2739,7 @@ public:
             bool m_journalEnabled : 1;
             bool m_9035_3 : 1;
             bool m_9035_4 : 1;
-            bool m_lowDetailMeshes : 1;
+            bool m_startupComplete : 1;         // the script constants also use it for less detail
         };
         struct {
             unsigned char m_unknownSoundFlags : 6;
@@ -2702,19 +2747,23 @@ public:
             unsigned char m_soundCameraSecond : 1;
         };
     };
-    char pad9036[0x9570 - 0x9036];
+    char pad9036[0x9154 - 0x9036];
+    char m_text[0x400];                 // 0x9154, the last text from GetText; provisional name
+    char pad9554[0x9570 - 0x9554];
     int m_language;                     // 0x9570
     char pad9574[0x9576 - 0x9574];
     bool m_runningAtDF;                 // 0x9576
     char pad9577[0x9579 - 0x9577];
     bool m_oxmBuild;                    // 0x9579
-    char pad957a[0x9583 - 0x957a];
+    char pad957a[0x9582 - 0x957a];
+    bool m_breakOnRawText;              // 0x9582, provisional name
     bool m_skipLevelCheck;              // 0x9583
     bool m_productionLoading;           // 0x9584
     TArray<EEntity *> m_deletedEntities;        // 0x9588, waiting to be deleted
     TArray<EScriptObject *> m_deletedObjects;   // 0x9594, waiting to be deleted
     EHUD m_hud;                         // 0x95a0
-    char m_levelName[0x98fe - 0x989a];  // 0x989a
+    char m_levelName[0x98cc - 0x989a];  // 0x989a
+    char m_loadingLevel[0x98fe - 0x98cc];   // 0x98cc, provisional name
     bool m_resetKeepState;              // 0x98fe, provisional: second argument of ResetLevel
     bool m_returnToStartMenu;           // 0x98ff
     bool m_resetPending;                // 0x9900
@@ -2723,6 +2772,8 @@ public:
     int m_gameState;                    // 0x9a30
     EScriptManager m_scripts;           // 0x9a34
     EScriptManager *GetScriptManager() { return &m_scripts; }
+    int GetGameState() { return m_gameState; }
+    const char *GetLoadingLevel() { return m_loadingLevel; }
     // end of GameApp
 };
 

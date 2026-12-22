@@ -5,12 +5,7 @@
 #include <string.h>
 #include "engine.h"
 #include "classes.h"
-
-class EString : public TArray<char> {
-public:
-    void Set(const char *text, int length);
-    void FormatV(const char *format, va_list args);
-};
+#include "estring.h"
 
 void EString::Set(const char *text, int length) // 0x0040ba30
 {
@@ -77,4 +72,12 @@ void EByteSource::ReadAll(EByteArray &bytes) // 0x006a9760
     int size = GetSize();
     bytes.SetCount(size, false);
     Read(&bytes[0], size);
+}
+
+EString::EString(int unused, const char *format, ...) // 0x0040a7c0
+    : TArray<char>(0x1a, false)
+{
+    va_list args;
+    va_start(args, format);
+    FormatV(format, args);
 }

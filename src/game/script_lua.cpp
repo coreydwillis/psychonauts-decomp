@@ -1930,7 +1930,7 @@ LUA_FUNCTION(CreateProceduralTexture)
     unsigned int height = (unsigned int)GetNumberArg(L, 2, false);
     const char *szName = n >= 3 ? GetStringArg(L, 3, true) : 0;
     void *tex = g_game->m_renderer->CreateTexture(0, width, height, 1, 0x50008, 0);
-    int idx = g_game->m_resources->AddTexture(tex, 1, szName);
+    int idx = g_game->m_resources->AddTexture(tex, true, szName);
     lua_pushrawnumber(L, idx);
     return 1;
 }
@@ -2509,7 +2509,7 @@ LUA_FUNCTION(PreloadMesh)
         DumpLuaStack(L, 0, 0);
         return 0;
     }
-    int nModeVal = !big && g_game->m_lowDetailMeshes ? 3 : 1;
+    int nModeVal = !big && g_game->m_startupComplete ? 3 : 1;
     if (!g_meshManager)
         CreateMeshManager();
     g_meshManager->PreloadMesh(name, nModeVal);

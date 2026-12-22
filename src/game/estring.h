@@ -1,0 +1,16 @@
+// A string that grows.
+#ifndef PSY_ESTRING_H
+#define PSY_ESTRING_H
+
+#include <stdarg.h>
+#include "engine.h"
+
+class EString : public TArray<char> {
+public:
+    EString(int unused, const char *format, ...);
+    void Set(const char *text, int length);
+    void FormatV(const char *format, va_list args);
+    const char *GetText() { return (const char *)m_data; }
+};
+
+#endif

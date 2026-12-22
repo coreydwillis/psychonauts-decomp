@@ -4,6 +4,7 @@
 #include "classes.h"
 #include "resource_cache.h"
 #include "entity_table.h"
+#include "stream.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -352,4 +353,31 @@ void *EEntity::PlaySoundOnce(void *sound, bool a) // 0x004214c0
     m_64_4 = a;
     m_echoSound = sound;
     return PlaySound(sound, a, true);
+}
+
+// Creates the collision shape of a spline from the points in the chunk.
+// Not matched yet: it only reserves more stack space than the original.
+void EEntity::LoadChunk(unsigned int *chunk) // 0x004215f0
+{
+    if (chunk[0] == 'SPLN') {
+        m_splineCollision = new ESplineCollision(this);
+        m_splineCollision->m_radius = 70.0f;
+        EMemReader reader((TArray<char> *)(chunk + 1));
+        int version;
+        reader.ReadBytes(&version, 4);
+        TArray<Vector3> pts(0, false);
+        Transfer(reader, pts);
+        reader.ReadBytes(&version, 4);
+        TArray<Vector3> dirs(0, false);
+        Transfer(reader, dirs);
+        for (TArrayIterator<Vector3> it(dirs); it.IsValid(); it.Next())
+            it.Get() *= -1.0f;
+        if (GetScriptObject()->IsA("global.props.Railslide")) {
+            int looping = 0;
+            GetScriptInt("bLooping", &looping);
+            m_splineCollision->createFromPoints(&pts, &dirs, 3, 0, looping != 0);
+        } else
+            m_splineCollision->createFromPoints(&pts, &dirs, 2, 0, false);
+        UpdateCollision();
+    }
 }

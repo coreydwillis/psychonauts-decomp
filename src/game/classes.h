@@ -629,6 +629,10 @@ struct EShaderConstant {
 
 struct ERenderer {
     void ReleaseTexture(unsigned int id, bool destroy); // 0x00685200, provisional name
+    int GetTextureFormat(void *texture);                // 0x00685930, provisional name
+    bool SaveTexture(void *texture, unsigned int palette, const char *path);    // 0x00687990, provisional name
+    int GetTextureSize(void *texture, int level);       // 0x00685a20, provisional name
+    void FreePalette(unsigned int id);                  // ESharedBlocks::Free, on the same object; provisional name
     void GetViewport(unsigned int *width, unsigned int *height);
     void GetTextureSize(void *texture, int *width, int *height);
     bool FogSupported() { return m_fogSupported; }
@@ -1314,6 +1318,9 @@ public:
     void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int type, TArray<float> *lengths, bool looping);   // 0x004302d0
     void setLengths(int type, TArray<float> *lengths);  // 0x00430330, provisional name
     void rebuild(bool full);        // 0x00430860, provisional name
+    float GetLength(float from, float to);      // 0x00433180, provisional name
+    bool &IsSkipped(int i) { return (bool &)m_b0[i]; }
+    const EBox &GetSegment(int i) { return (const EBox &)m_bc[i]; }     // two points in a row
 
     EEntity *m_owner;               // 0x00
     float m_radius;                 // 0x04
@@ -1321,11 +1328,11 @@ public:
     EMatrix m_20;                   // 0x20
     EMatrix m_60;                   // 0x60
     Color m_color;                  // 0xa0
-    TArray<EItem_4228c0> m_b0;      // 0xb0
+    TArray<EItem_4228c0> m_b0;      // 0xb0, a bool for each segment to skip; provisional
     TArray<Vector3> m_bc;           // 0xbc
     TArray<Vector3> m_c8;           // 0xc8
     TArray<Vector3> m_d4;           // 0xd4
-    TArray<EItem_422650 *> m_e0;    // 0xe0
+    TArray<float> m_e0;             // 0xe0, the place of each point
     int m_ec;                       // 0xec
     bool m_f0;                      // 0xf0
     char padf1[0x100 - 0xf1];

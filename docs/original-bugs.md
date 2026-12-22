@@ -31,6 +31,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-019](#ob-019-a-read-past-the-end-of-a-memory-block-copies-too-much) | A read past the end of a memory block copies too much | The game reads memory behind the block. Only happens with a damaged file | Found while matching | No |
 | [OB-020](#ob-020-a-long-script-message-name-in-an-animation-event-overflows-a-buffer) | A long script message name in an animation event overflows a buffer | Overwrites the stack if the name has 256 letters or more. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-021](#ob-021-the-hud-counter-swell-is-never-applied) | The HUD counter swell is never applied | The counters do not grow with each step. Not checked in the game | Copilot review, confirmed in the original code | No |
+| [OB-022](#ob-022-a-line-code-of-256-letters-writes-past-its-buffer) | A line code of 256 letters writes past its buffer | One byte of the stack is set to zero. Not seen in the game | Found while matching | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -470,6 +471,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** set `m_scale = 1.0f + swell` before the comparison.
 
 **Fix for a mod or launcher:** replace the function with one that sets the scale. It has not been tried.
+
+## OB-022: A Line Code of 256 Letters Writes Past Its Buffer
+
+**Where:** `GameApp::GetText` at `0x00504bf0`, in [`src/game/text_lookup.cpp`](../src/game/text_lookup.cpp).
+
+**What the code does:** the function copies the code of a line into a buffer of 256 bytes, and then writes a zero after the last letter. Before the copy it compares the length with 256 and accepts it when it is below or equal (`jbe`).
+
+**Effect:** with exactly 256 letters, the zero goes one byte past the end of the buffer, into a local variable of the function. No text of the game with such a code is known.
+
+**Fix in source:** refuse a length of 256 or more.
+
+**Fix for a mod or launcher:** change the `jbe` after the comparison to `jb`. It has not been tried.
 
 ## Adding a Bug
 
