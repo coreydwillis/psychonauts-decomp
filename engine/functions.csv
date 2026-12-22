@@ -338,7 +338,7 @@ address,size,origin,name,status,object
 0x004134e0,71,pointer,Vector3::Length,matching,game/script_lua.cpp
 0x00413530,57,pointer,,,
 0x00413570,71,pointer,,,
-0x004135c0,74,pointer,"operator*(float, const Vector3 &)",matching,game/vector3.cpp
+0x004135c0,74,pointer,"operator*(float, const Vector3 &)",matching,game/geometry.cpp
 0x00413610,187,pointer,,,
 0x004136d0,284,pointer,EMatrix::TransformPoint,matching,game/freeze_lua.cpp
 0x004137f0,169,pointer,EMatrix::TransformVector,matching,game/vector3.cpp
@@ -383,7 +383,7 @@ address,size,origin,name,status,object
 0x00418770,99,pointer,?$TArray::?$TArray,matching,game/linecollision_lua.cpp
 0x004187e0,84,pointer,?$TArray::~?$TArray,matching,game/linecollision_lua.cpp
 0x00418840,450,pointer,,,
-0x00418a10,127,pointer,Vector3::Cross,matching,game/vector3.cpp
+0x00418a10,127,pointer,Vector3::Cross,matching,game/matrix.cpp
 0x00418a90,111,pointer,,,
 0x00418b00,111,pointer,,,
 0x00418b70,100,pointer,,,
@@ -705,7 +705,7 @@ address,size,origin,name,status,object
 0x0042df60,166,pointer,VELight::?$EDataArray::ElementDelete,matching,game/idpool.cpp
 0x0042e010,33,pointer,VELight::?$EDataArray::ElementGet,matching,game/idpool.cpp
 0x0042e040,67,pointer,VELight::?$EDataArray::ElementTryToGet,matching,game/idpool.cpp
-0x0042e090,166,gap,NormalizeAngle,matching,game/math_helpers.cpp
+0x0042e090,166,gap,NormalizeAngle,matching,game/rotation.cpp
 0x0042e140,154,pointer,,,
 0x0042e1e0,114,gap,ACosDeg,matching,game/rotation.cpp
 0x0042e260,57,pointer,ATan2Deg,matching,game/rotation.cpp

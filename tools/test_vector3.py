@@ -28,6 +28,7 @@ A, B, OUT, SPILL = DATA, DATA+0x40, DATA+0x80, DATA+0xc0
 TARGETS = {
     'operator+=': ('??YVector3@@QAEAAU0@ABU0@@Z', 0x004130b0, 'compound'),
     'operator-=': ('??ZVector3@@QAEAAU0@ABU0@@Z', 0x00413100, 'compound'),
+    # Inline in engine.h, so taken from matrix.obj rather than vector3.obj.
     'Cross': ('?Cross@Vector3@@QBE?AU1@ABU1@@Z', 0x00418a10, 'cross'),
     'operator*': ('??D@YA?AUVector3@@MABU0@@Z', 0x004135c0, 'scale'),
     'DistanceSq': ('?DistanceSq@@YAMABUVector3@@0@Z', 0x00401850, 'distance'),
@@ -35,6 +36,7 @@ TARGETS = {
     'LengthSq': ('?LengthSq@Vector3@@QBEMXZ', 0x00422a10, 'lengthsq'),
     'operator*=': ('??XVector3@@QAEAAU0@M@Z', 0x00413150, 'scaleassign'),
 }
+INLINE = {'Cross', 'operator*'}
 VECTORS = [
     (0.0, 0.0, 0.0),
     (1.0, 0.0, 0.0),
@@ -183,11 +185,11 @@ def main():
     if not any(args.report.resolve().is_relative_to(ROOT/d) for d in ('build','.local')):
         ap.error('report must stay under ignored build/ or .local/')
     raw, pe = load_reference(args.exe)
-    path = ROOT/'build/game/vector3.obj'
-    functions = {f.name: f for f in ObjFile(str(path)).functions}
+    paths = [ROOT/'build/game/vector3.obj', ROOT/'build/game/matrix.obj']
+    own, inline = ({f.name: f for f in ObjFile(str(p)).functions} for p in paths)
     cases = []
     for name, (symbol, address, convention) in TARGETS.items():
-        function = functions[symbol]
+        function = (inline if name in INLINE else own)[symbol]
         assert not list(function.relocs()), name
         for i, (a, b, s) in enumerate(scenarios()):
             original = execute(pe, None, address, convention, a, b, s)
@@ -199,7 +201,7 @@ def main():
             cases.append(dict(function=name, case=i, passed=True))
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(dict(binary_sha256=hashlib.sha256(raw).hexdigest(),
-        object_sha256={path.name:hashlib.sha256(path.read_bytes()).hexdigest()}, scope=__doc__, cases=cases),indent=2)+'\n')
+        object_sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}, scope=__doc__, cases=cases),indent=2)+'\n')
     print('Passed %d Vector3 differential cases' % len(cases))
 
 
