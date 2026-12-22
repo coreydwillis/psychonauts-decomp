@@ -25,32 +25,6 @@ struct AnimationTrackSet {
     unsigned int unknown4[3];
 };
 
-template <class T> class AnimationArray : public TArray<T> {
-public:
-    void Resize(unsigned int count, bool exact);
-};
-
-template <class T> void AnimationArray<T>::Resize(unsigned int count, bool exact)
-{
-    if (!__is_class(T)) {
-        if (exact || count > this->m_capacity)
-            this->Reserve(sizeof(T), count + (exact ? 0 : ((count * 3) >> 3) + 16));
-        this->m_count = count;
-    } else if (count > this->m_count) {
-        if (exact || count > this->m_capacity)
-            this->Reserve(sizeof(T), count + (exact ? 0 : ((count * 3) >> 3) + 16));
-        for (unsigned int i = this->m_count; i < count; ++i)
-            new (&((T *)this->m_data)[i]) T;
-        this->m_count = count;
-    } else if (count < this->m_count) {
-        for (unsigned int j = count; j < this->m_count; ++j)
-            ((T *)this->m_data)[j].~T();
-        this->m_count = count;
-        if (exact)
-            this->Reserve(sizeof(T), count);
-    }
-}
-
 class AnimationStub {
 public:
     AnimationStub();
