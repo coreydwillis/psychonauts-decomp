@@ -51,3 +51,12 @@ add_executable(native_synthetic_harness
 target_link_libraries(native_synthetic_harness PRIVATE psychonauts_core)
 
 add_test(NAME native_synthetic_harness COMMAND native_synthetic_harness)
+
+set(PSYCOOPDX_SOURCE_DIR "" CACHE PATH "Optional PsyCoopDX checkout for adapter integration tests")
+if(PSYCOOPDX_SOURCE_DIR)
+    add_executable(psycoop_adapter_test tests/psycoop_adapter_test.cpp)
+    target_include_directories(psycoop_adapter_test PRIVATE "${PSYCOOPDX_SOURCE_DIR}/src")
+    target_compile_features(psycoop_adapter_test PRIVATE cxx_std_17)
+    target_link_libraries(psycoop_adapter_test PRIVATE psychonauts_core)
+    add_test(NAME psycoop_adapter_test COMMAND psycoop_adapter_test)
+endif()
