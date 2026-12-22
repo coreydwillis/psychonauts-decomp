@@ -25,6 +25,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-013](#ob-013-no-room-for-an-eleventh-invisible-entity) | No room for an eleventh invisible entity | Should crash if 11 entities have an invisibility time at once. Not tried | Reading the code | No |
 | [OB-014](#ob-014-negative-affector-numbers-are-not-refused) | Negative affector numbers are not refused | A script that passes `-1` writes outside the list. Not tried | Copilot review, confirmed in the original code | No |
 | [OB-015](#ob-015-replacing-the-physics-of-an-attached-entity-leaves-a-stale-pointer) | Replacing the physics of an attached entity leaves a stale pointer | The parent keeps a pointer to deleted memory. Not seen in the game | Copilot review, confirmed in the original code | No |
+| [OB-016](#ob-016-replacing-the-physics-of-an-entity-that-something-stands-on-can-hang) | Replacing the physics of an entity that something stands on can hang | Endless loop. Not seen in the game | Copilot review, confirmed in the original code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -368,6 +369,28 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 **Fix in source:** in `TakeOver`, copy `m_nextSibling` from the old object and replace the old object with the new one in the parent's list.
 
 **Fix for a mod or launcher:** detach the entity before its physics is replaced and attach it again afterwards. This has not been tried in the game.
+
+## OB-016: Replacing the Physics of an Entity That Something Stands On Can Hang
+
+**Where:** `EPhysics::TakeOver` at `0x00466590`, in [`src/game/physics_links.cpp`](../src/game/physics_links.cpp).
+
+**What happens:** `TakeOver` moves everything that stands on the old physics object to the new one. It takes the first object in the list and calls `SetGround` on it until the list is empty:
+
+```text
+004666d7  mov ecx, dword ptr [ebp + 8]
+004666da  cmp dword ptr [ecx + 0x64], 0    ; anything left on the old object?
+          ...
+          call EPhysics::SetGround         ; can return without doing anything
+004666f1  jmp 0x4666d7
+```
+
+`SetGround` at `0x00466850` returns early when the entity of the new ground has flag 4 set, or has flag 8 set while bit 4 of the moving object's `0xa4` field is set. The object then stays at the front of the list and the loop never ends.
+
+**Effect:** the game would hang. This needs an entity that gets one of these flags while something stands on it, and then has its physics replaced. Whether the game ever does that has not been checked.
+
+**Fix in source:** in the loop, call `SetGround(0, false)` for an object that is still first in the list after `SetGround(this, false)`.
+
+**Fix for a mod or launcher:** clear both flags before the physics is replaced and set them again afterwards. This has not been tried in the game.
 
 ## Adding a Bug
 
