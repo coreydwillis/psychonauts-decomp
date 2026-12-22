@@ -3,11 +3,11 @@ import bisect
 import csv
 import hashlib
 import struct
+import zlib
 
 import capstone
 from capstone import x86_const as X
 import pefile
-import zlib
 
 REFERENCE_SHA256 = 'cec69da17e9a5a385f88b8667f9370bf25198a12604a4c251459f68ca077a7e3'
 

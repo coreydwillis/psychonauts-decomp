@@ -7,6 +7,7 @@ processors it was never built for. The first goal is Apple Silicon
 On Linux the translated game starts, shows its menus, makes a profile and begins a new game with
 keyboard and mouse. It has no sound, video or gamepad yet. The same code is built and its drawing
 is tested on Apple Silicon by CI, but **the game itself has not been run on a Mac**.
+Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
 
 The C it writes is the game's program in another form. Keep it private. Inside this repository
 the tools only write under `build/` or `.local/`, which Git ignores.

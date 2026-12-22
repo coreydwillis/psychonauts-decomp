@@ -104,13 +104,15 @@ int guest_format(char *out, size_t size, const char *f, u32 args) {
             if (width < 0) { left = true; width = -width; }
             if (dot) precision = atoi(dot + 1);
             size_t len = 0;
-            if (!va) { static const char null[] = "(null)"; if (width < 6) put(&s, null, 6); break; }
-            if (k == 'S') wide = !wide;
-            if (wide) while ((precision < 0 || len < (size_t)precision) && *GPTR(u16, va + 2 * len)) len++;
+            static const char null[] = "(null)";
+            if (!va) wide = false;
+            else if (k == 'S') wide = !wide;
+            if (!va) len = precision >= 0 && precision < 6 ? (size_t)precision : 6;
+            else if (wide) while ((precision < 0 || len < (size_t)precision) && *GPTR(u16, va + 2 * len)) len++;
             else while ((precision < 0 || len < (size_t)precision) && *GPTR(char, va + len)) len++;
             for (int i = (int)len; !left && i < width; i++) put(&s, " ", 1);
             if (wide) for (size_t i = 0; i < len; i++) put(&s, GPTR(char, va + 2 * i), 1);
-            else put(&s, GPTR(char, va), len);
+            else put(&s, va ? GPTR(char, va) : null, len);
             for (int i = (int)len; left && i < width; i++) put(&s, " ", 1);
             break;
         }
