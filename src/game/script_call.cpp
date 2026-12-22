@@ -105,7 +105,7 @@ bool EScriptManager::Call(const char *global, const char *fmt, char *args, EScri
             break;
         }
         case 'b': {
-            bool value = va_arg(args, bool);
+            unsigned char value = (unsigned char)va_arg(args, int);     // a bool is passed as an int
             if (value)
                 lua_pushnumber(L, 1.0f);
             else

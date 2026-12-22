@@ -55,6 +55,7 @@ void EUserItems::Update() // 0x00618520
         m_pulseTime += seconds;
         float phase = s_pulseSpeed * m_pulseTime;
         float wave = sinf(phase);
+        // OB-021 (docs/original-bugs.md): the swell is never added to m_scale
         swell = wave * s_pulseSize;
         if (swell < 0.0) {
             m_pulseTime = 0.0f;

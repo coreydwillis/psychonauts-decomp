@@ -306,6 +306,7 @@ bool EEntity::OnAnimEvent(const EAnimEvent *event) // 0x00421c20
         }
     } else if (m_scriptObject) {
         char name[256];
+        // OB-020 (docs/original-bugs.md): the length of the name is not limited
         sscanf(text, "%s", name);
         const char *p = strchr(text, ' ');
         while (p && *p && *p == ' ')
