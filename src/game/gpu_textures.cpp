@@ -2,6 +2,7 @@
 #include "win32.h"
 #include "engine.h"
 #include "classes.h"
+#include "font.h"
 #include "direct3d.h"
 #include "render_state.h"
 #include "sprites.h"
@@ -163,7 +164,7 @@ void ERenderer::Clear(const Color &color, bool target, bool depth, bool stencil,
         ReportDirect3DError(hr);
 }
 
-void ERenderer::Unused67fa20(int, int, int, int, int) // 0x0067fa20
+void ERenderer::Unused67fa20(EPixelRect, int) // 0x0067fa20
 {
 }
 

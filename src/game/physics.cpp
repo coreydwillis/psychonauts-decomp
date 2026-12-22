@@ -1,5 +1,6 @@
 // EPhysics transform setters; names follow script callers and stay provisional.
 #include "engine.h"
+#include "classes.h"
 
 void EPhysics::SetPosition(const Vector3 &pos, bool teleport) // 0x0046f520
 {
@@ -29,8 +30,7 @@ void EPhysics::SetNavGroup(unsigned int group)
 void EPhysics::SetMatrix(const EMatrix &m, int flags)
 {
     if (m_localMatrix) {
-        EMatrix inverse;
-        EMatrix *parentInverse = m_localMatrix->GetInverse(&inverse);
+        EMatrix *parentInverse = &m_localMatrix->GetInverse();
         EMatrix local = *parentInverse * m;
         ApplyTransform(local, flags, 0);
         return;
@@ -63,4 +63,63 @@ void EPhysics::MoveToPosition(const Vector3 &pos, bool teleport) // 0x004672a0
         if (teleport)
             SetMode(0x40000, true);
     }
+}
+
+// Moves to a place in the world, and keeps the rotation.
+void EPhysics::ApplyMove(const Vector3 &pos, bool teleport) // 0x0046f1b0
+{
+    EMatrix m = GetLocalMatrix();
+    if (m_localMatrix) {
+        EMatrix *parentInverse = &m_localMatrix->GetInverse();
+        Vector3 local = parentInverse->TransformPoint(pos);
+        m.SetTranslation(local);
+    } else {
+        m.SetTranslation(pos);
+    }
+    ApplyTransform(m, (teleport ? 8 : 4) | 1, 0);
+}
+
+// Turns as in the world, and keeps the place.
+void EPhysics::ApplyRotation(const EMatrix &rot, bool teleport) // 0x0046f400
+{
+    EMatrix m = rot;
+    if (m_localMatrix) {
+        EMatrix *parentInverse = &m_localMatrix->GetInverse();
+        EMatrix local = *parentInverse * m;
+        m = local;
+    }
+    Vector3 pos = GetLocalMatrix().GetTranslation();
+    m.SetTranslation(pos);
+    ApplyTransform(m, (teleport ? 8 : 4) | 2, 0);
+}
+
+// From the world to the parent, or to one of its bones.
+EMatrix EPhysicsAttachment::GetInverse() // 0x0046f860
+{
+    if (!m_bone) {
+        return m_parent->GetMatrix().RigidInverse();
+    } else {
+        EMeshEntity *entity = (EMeshEntity *)m_parent->GetEntity();
+        EMatrix world(EMatrix::IDENTITY);
+        entity->GetMatrix(&world);
+        EMatrix *bone = &m_bone->GetMatrix();
+        EMatrix boneWorld = world * *bone;
+        return boneWorld.Inverse();
+    }
+}
+
+EMatrix EBone::GetMatrix() const // 0x00492b70
+{
+    EMatrix m = m_matrix;
+    m.GetTranslation() *= m_skeleton->m_scale;
+    return m;
+}
+
+Vector3 ETriggerA8::GetBonePosition(EBone *bone) // 0x00438d80
+{
+    if (!bone)
+        return g_zeroVector;
+    EMatrix *boneMatrix = &bone->GetMatrix();
+    EMatrix *world = &(EMatrix &)GetWorldMatrix();
+    return world->TransformPoint(boneMatrix->GetTranslation());
 }

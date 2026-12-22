@@ -51,6 +51,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-039](#ob-039-restoring-a-texture-channel-uses-the-wrong-size) | Restoring a texture channel uses the wrong size | The channel becomes 128 by 128 points, whatever the size of its texture. Not checked in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-040](#ob-040-invisibility-functions-accept-an-entity-without-a-mesh) | Invisibility functions accept an entity without a mesh | Read or write memory that does not belong to the entity. Not tried | Copilot review, confirmed in the original instructions | No |
 | [OB-041](#ob-041-freeing-unused-geometry-skips-the-last-mesh-fragment) | Freeing unused geometry skips the last mesh fragment | That fragment can keep the address of freed memory. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-042](#ob-042-a-mesh-fragment-that-failed-to-load-crashes-when-deleted) | A mesh fragment that failed to load crashes when deleted | Crash when the fragments are deleted, after a failed load. Not tried | Copilot review, confirmed in the original instructions | No |
+| [OB-043](#ob-043-one-shader-setup-never-sends-the-detail-texture) | One shader setup never sends the detail texture | Surfaces drawn this way use the wrong or no detail texture. Not seen in the game | Reading the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -736,6 +738,30 @@ The last check was probably meant for `0x80`.
 **Fix in source:** include the last used index.
 
 **Fix for a mod or launcher:** change the `jge` at `0x00446210` to `jg`. Not tested.
+
+## OB-042: A Mesh Fragment That Failed to Load Crashes When Deleted
+
+**Where:** `EMeshFragment::~EMeshFragment` at `0x004476e0`, in [`src/game/mesh_fragments.cpp`](../src/game/mesh_fragments.cpp).
+
+**What the code does:** if the fragment does not share its geometry (`0x004476f5`), it passes the geometry on to be deleted (`0x0044770e`) without testing it. The function that deletes it writes to that address at once (`0x0045a97c`).
+
+**Effect:** `EMeshFragment::Load` (`0x00447a90`) returns before it sets the geometry when loading fails. The caller then stops (`0x00436c50`) and leaves the fragment in its list, so deleting it later writes to address 0. This needs a damaged or missing mesh, and has not been tried.
+
+**Fix in source:** delete the geometry only if there is one.
+
+**Fix for a mod or launcher:** return from `ELightmaps::DeleteGeometry` (`0x004559d0`) when its argument is 0. Not tested.
+
+## OB-043: One Shader Setup Never Sends the Detail Texture
+
+**Where:** a shader setup function at `0x005217d0`, provisionally `GameApp::SetShader_5217d0`, in [`src/game/shader_transform.cpp`](../src/game/shader_transform.cpp).
+
+**What the code does:** with a detail texture it picks shaders that use three textures, and puts the detail texture third in its list (`0x00521ab1`). It then always sends two textures (`push 2` at `0x00521ace`).
+
+**Effect:** the shader reads whatever texture was last set in the third place. This has not been seen in the game, and it is not known whether a level reaches it.
+
+**Fix in source:** send three textures when there is a detail texture.
+
+**Fix for a mod or launcher:** change the `2` at `0x00521acf` to `3`. Without a detail texture, the third entry is empty. Not tested.
 
 ## Adding a Bug
 

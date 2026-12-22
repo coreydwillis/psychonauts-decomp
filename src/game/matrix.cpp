@@ -150,6 +150,21 @@ EMatrix::EMatrix(const EQuat &q, const Vector3 &pos) // 0x00692720
 }
 
 // The identity matrix if there is no inverse.
+EMatrix EMatrix::RigidInverse() const // 0x006927c0
+{
+    Vector3 position = *(const Vector3 *)m[3];
+    EMatrix out = Transposed();
+    out.m[0][3] = 0.0f;
+    out.m[1][3] = 0.0f;
+    out.m[2][3] = 0.0f;
+    Vector3 turned = out.TransformVector(position);
+    Vector3 moved = -turned;
+    out.m[3][0] = moved.x;
+    out.m[3][1] = moved.y;
+    out.m[3][2] = moved.z;
+    return out;
+}
+
 EMatrix EMatrix::Inverse() const // 0x00692760
 {
     float det;

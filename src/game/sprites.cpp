@@ -224,7 +224,7 @@ void ESpriteManager::DrawAll(const Vector2 *offset, const Vector2 *scale) // 0x0
                 g_game->m_renderer->SetPixelShader(g_game->m_spriteShader);
             g_game->m_renderer->DrawStreams(3, 1, &m_vertices[m_buffer], amount * VERTICES_PER_SPRITE, pendingFirst * VERTICES_PER_SPRITE);
             if (sprite->m_flags & ESprite::OTHER_SHADER)
-                g_game->m_renderer->SetPixelShader(g_game->m_screenPixelShader);
+                g_game->m_renderer->SetPixelShader(g_game->m_meshPixelShaders[0][0][0]);
             pendingFirst = i + 1;
             amount = 0;
         }
@@ -264,7 +264,7 @@ void GameApp::SetScreenTransform(const Vector2 &scale, const Vector2 &offset, co
     m_renderer->SetVertexConstants(10, &scale1, 1);
     EShaderConstant offset1(offset.x * 2.0f / size.x + -1.0f, 1.0f - offset.y * 2.0f / size.y, 0.0f, 0.0f);
     m_renderer->SetVertexConstants(11, &offset1, 1);
-    g_game->m_renderer->SetPixelShader(m_screenPixelShader);
+    g_game->m_renderer->SetPixelShader(m_meshPixelShaders[0][0][0]);
 }
 
 void GameApp::SetScreenColor(const Color &color) // 0x0051d050

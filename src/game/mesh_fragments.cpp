@@ -276,6 +276,7 @@ EMeshFragment::EMeshFragment() // 0x004475b0
 {
 }
 
+// Original bug OB-042: does not test whether there is a geometry. There is none if Load failed.
 EMeshFragment::~EMeshFragment() // 0x004476e0
 {
     if (!m_shared)
@@ -585,6 +586,14 @@ void EFragmentSkin::SetJoints(ETriggerA8 *mesh, EFragmentBones *bones) // 0x0045
 }
 
 // The highest four bits of a number tell which skeleton of the mesh has the joint.
+EJoint *EJoint::GetJoint(unsigned short number) // 0x0049a9b0
+{
+    unsigned int index = number & 0xfff;
+    if (index >= m_data->m_numBones)
+        return 0;
+    return (EJoint *)&m_bones[index];
+}
+
 EJoint *ETriggerA8::GetJointByNumber(unsigned short number) // 0x00438f30
 {
     unsigned short skeleton = number >> 12;

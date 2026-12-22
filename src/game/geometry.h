@@ -32,7 +32,7 @@ inline void MakeAbs(float &x) { *(unsigned int *)&x &= 0x7fffffff; }
 
 inline float Sign(float x) { return x == 0.0 ? 0.0f : x > 0.0 ? 1.0f : -1.0f; }
 
-inline float SignedHuge(float x) { return g_huge * Sign(x); }
+inline float SignedHuge(float x) { return Sign(x) * g_huge; }
 
 // Dividing by zero gives a large number of the same sign.
 inline float SafeDivide(float a, float b) // 0x00401640
@@ -181,6 +181,9 @@ struct ECube {
 };
 
 struct EFrustum {
+    void Set(float fov, float width, float height, float zn, float zf, const Vector3 &eye, const Vector3 &direction, const Vector3 &up);    // 0x006a0380, provisional name
+    void SetCorners(const EMatrix &matrix);     // 0x006a04f0, provisional name
+
     bool m_valid;
     EPlane m_planes[6];     // 0x04
     Vector3 m_corners[8];   // 0x64

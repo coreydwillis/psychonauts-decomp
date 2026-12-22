@@ -49,6 +49,36 @@ void ERenderer::SetVertexConstants(int first, const EShaderConstant *data, int c
     memcpy(&m_vertexConstants[first], data, count * sizeof(EShaderConstant));
 }
 
+void ERenderer::SetPixelConstants(int first, const EShaderConstant *data, int count) // 0x0067efa0
+{
+    bool changed = false;
+    for (int i = 0; i < count; i++) {
+        if (!m_pixelConstantsSet->IsSet(i + first) || m_pixelConstants[i + first] != data[i]) {
+            changed = true;
+            break;
+        }
+    }
+    if (!changed)
+        return;
+    m_owner->m_device->SetPixelShaderConstantF(first, &data->x, count);
+    for (int i = 0; i < count; i++)
+        m_pixelConstantsSet->Set(i + first);
+    memcpy(&m_pixelConstants[first], data, count * sizeof(EShaderConstant));
+}
+
+// Sets constants by their place in the shader's own table.
+void ERenderer::SetNamedConstants(int index, const EShaderConstant *data, int count) // 0x0067d2a0
+{
+    if (!m_pixelShader)
+        return;
+    EPoolElement0x4c_67d1e0 *shader = m_pixelShaders->ElementGet(m_pixelShader);
+    if (shader) {
+        EShaderConstantTable *constants = shader->m_constants;
+        if (constants)
+            constants->SetVectorArray(m_owner->m_device, shader->m_handles[index], data, count);
+    }
+}
+
 bool EShaderConstant::operator!=(const EShaderConstant &c) const // 0x006813a0
 {
     return !(x == c.x && y == c.y && z == c.z && w == c.w);
