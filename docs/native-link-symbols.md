@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 5,233 / 10,930 | 571,798 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 5,234 / 10,930 | 572,162 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 5,467 | 2,243,467 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 157 | 103,563 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 156 | 103,199 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -25,7 +25,7 @@
 | #15 | Input and saves | 558 | 205,682 |
 | #20 | Boundary review | 7 | 135,921 |
 | #7 | Animation | 250 | 133,640 |
-| #12 | Physics | 320 | 112,037 |
+| #12 | Physics | 319 | 111,673 |
 | #22 | Unclassified | 381 | 84,360 |
 | #9 | Resources | 310 | 81,557 |
 | #14 | Audio | 69 | 27,309 |
@@ -33,13 +33,12 @@
 | #21 | Imports and runtime | 465 | 15,572 |
 | #6 | Dispatcher | 2 | 1,911 |
 
-## Named Unresolved Symbols (232 entries)
+## Named Unresolved Symbols (231 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
 | Address | Symbol | Bytes | Callers | Current Substitute | Owning Issue |
 | :--- | :--- | ---: | :--- | :--- | :--- |
-| `0x00434400` | `AddLineCollision_impl` | 364 | 1 (AddLineCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434710` | `CreateTightropeCollision_impl` | 1,024 | 1 (CreateTightropeCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434b70` | `Spline_AddSkip_impl` | 316 | 1 (Spline_AddSkip) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00434ef0` | `Spline_GetRight_impl` | 274 | 1 (Spline_GetRight) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |

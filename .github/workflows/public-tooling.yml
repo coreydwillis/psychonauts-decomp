@@ -1,7 +1,9 @@
 name: Public tooling
 
 on:
+  # Branches are tested by their pull request. Run the workflow by hand to test one without.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
