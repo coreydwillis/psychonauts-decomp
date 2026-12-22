@@ -534,7 +534,7 @@ address,size,origin,name,status,object
 0x00421e20,48,pointer,,,
 0x00421e50,41,pointer,,,
 0x00421e80,41,pointer,,,
-0x00421eb0,108,pointer,,,
+0x00421eb0,108,pointer,EEntity::SetFlag,matching,game/smallmethods.cpp
 0x00421f20,32,pointer,EEntity::CreatePhysics,matching,game/entity_base.cpp
 0x00421f40,294,pointer,EEntity::SetPhysics,matching,game/entity_base.cpp
 0x00422070,32,pointer,EEntity::UpdateCollision,matching,game/entity_base.cpp

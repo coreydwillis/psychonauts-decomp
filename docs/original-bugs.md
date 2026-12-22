@@ -24,6 +24,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-012](#ob-012-taking-out-a-particle-affector-can-leave-it-attached) | Taking out a particle affector can leave it attached | An affector right before an empty slot stays in the list. Not seen in the game | Reading the code | No |
 | [OB-013](#ob-013-no-room-for-an-eleventh-invisible-entity) | No room for an eleventh invisible entity | Should crash if 11 entities have an invisibility time at once. Not tried | Reading the code | No |
 | [OB-014](#ob-014-negative-affector-numbers-are-not-refused) | Negative affector numbers are not refused | A script that passes `-1` writes outside the list. Not tried | Copilot review, confirmed in the original code | No |
+| [OB-015](#ob-015-replacing-the-physics-of-an-attached-entity-leaves-a-stale-pointer) | Replacing the physics of an attached entity leaves a stale pointer | The parent keeps a pointer to deleted memory. Not seen in the game | Copilot review, confirmed in the original code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -349,6 +350,24 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 **Fix in source:** make the parameter a signed `int`.
 
 **Fix for a mod or launcher:** change the byte at `0x0053192d` from `73` (`jae`) to `7D` (`jge`). This has not been tried in the game.
+
+## OB-015: Replacing the Physics of an Attached Entity Leaves a Stale Pointer
+
+**Where:** `EPhysics::TakeOver` at `0x00466590`, in [`src/game/physics_links.cpp`](../src/game/physics_links.cpp). Its only direct caller is `EEntity::SetPhysics` at `0x00421f40`.
+
+**What happens:** when an entity gets a new physics object, `TakeOver` moves the state of the old one to it. That includes what the old object is attached to (`0xb8`). It does not include the link to the next child of the same parent (`0xbc`), and the parent's list of children (`0xc0`) still holds the old object. The old object's attachment is cleared, so it no longer looks attached:
+
+```text
+0046663c  mov dword ptr [eax + 0xb8], 0    ; the old object's attachment
+```
+
+`SetPhysics` then deletes the old object.
+
+**Effect:** the parent's list of children points to deleted memory, and the new object is not in the list. Code that goes through the list later, such as `EPhysics::DetachFromParent` at `0x00466f10`, reads that memory. This only matters if the physics of an entity is replaced while the entity is attached to another one. Whether the game ever does that has not been checked.
+
+**Fix in source:** in `TakeOver`, copy `m_nextSibling` from the old object and replace the old object with the new one in the parent's list.
+
+**Fix for a mod or launcher:** detach the entity before its physics is replaced and attach it again afterwards. This has not been tried in the game.
 
 ## Adding a Bug
 

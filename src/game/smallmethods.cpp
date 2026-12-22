@@ -327,9 +327,9 @@ void EPsiBlastManager::AdjustAmmo(int amount) // 0x005f3de0
 void EEntity::SetFlag(int flag, bool on) // 0x00421eb0
 {
     if (on)
-        m_flags |= flag;
+        m_entityFlags |= flag;
     else
-        m_flags &= ~flag;
+        m_entityFlags &= ~flag;
     if ((flag & 0x2000) && !on && (this)->HasMesh())
         ((EMeshEntity *)this)->SetAlpha(1.0f);
 }
