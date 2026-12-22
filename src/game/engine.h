@@ -534,8 +534,10 @@ template <class T> TArray<T>::TArray(int category, bool flag)
 // Explicit destructor calls on pool elements go through a deleting destructor, so
 // every element class with a destructor carries this operator.
 #ifdef _MSC_VER
+#define POOL_ELEMENT_NEW void *operator new(size_t size) { return _aligned_malloc(size, 16); }
 #define POOL_ELEMENT_DELETE void operator delete(void *block) { _aligned_free(block); }
 #else
+#define POOL_ELEMENT_NEW void *operator new(size_t size) { return malloc(size); }
 #define POOL_ELEMENT_DELETE void operator delete(void *block) { free(block); }
 #endif
 
@@ -545,7 +547,7 @@ template <class T>
 class EDataArray {
 public:
     EDataArray(const char *name, int capacity, int flags, int category);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
     ~EDataArray() { Dispose(); }
     unsigned int ElementNew();
