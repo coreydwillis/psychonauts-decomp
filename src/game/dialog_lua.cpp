@@ -242,7 +242,7 @@ struct EText3D {
     Vector3 m_offset;               // 0x104
     Vector3 m_scale;                // 0x110
     char pad11c[0x14c - 0x11c];
-    ETriggerBase *m_entity;         // 0x14c, the text follows a bone of it
+    EMeshEntity *m_entity;         // 0x14c, the text follows a bone of it
     char pad150[0x151 - 0x150];
     char m_bone[0x80];              // 0x151
     char pad1d1[0x1d4 - 0x1d1];
@@ -266,7 +266,7 @@ struct EHUDText {
 
 struct EText3DManager {
     EText3D *Find(void *text);
-    void AttachToBone(void *text, ETriggerBase *ent, const char *bone);
+    void AttachToBone(void *text, EMeshEntity *ent, const char *bone);
     void Remove3(void *text);
     void FadeOnHUD(void *text, bool in);
     void SetPriority(void *text, unsigned int priority);
@@ -302,7 +302,7 @@ void EText3DManager::Remove(void *text) // 0x00559fa0
     t->m_fade = 0.0f;
 }
 
-void EText3DManager::AttachToBone(void *text, ETriggerBase *ent, const char *bone) // 0x0055a000
+void EText3DManager::AttachToBone(void *text, EMeshEntity *ent, const char *bone) // 0x0055a000
 {
     EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
     if (!t || !ent || !bone)
@@ -343,7 +343,7 @@ void EText3DManager::FadeOnHUD(void *text, bool in) // 0x00559da0
 }
 
 struct EHUDCounter {
-    void Add(int count, ETriggerBase *from, int flags);
+    void Add(int count, EMeshEntity *from, int flags);
     void Show(bool show);
     void Rankup(Vector2 pos, int rank);
 
@@ -633,7 +633,7 @@ LUA_FUNCTION(Text3DAttachToBone)
     if (!CheckArgs(L, 3, 3))
         return 0;
     void *szText = lua_torawvalue(L, 1);
-    ETriggerBase *e = GetTriggerArg(L, 2, false);
+    EMeshEntity *e = GetTriggerArg(L, 2, false);
     if (!e)
         return 0;
     const char *szBone = GetStringArg(L, 3, false);
@@ -784,7 +784,7 @@ LUA_FUNCTION(UI_AdjustCollectible)
         return 0;
     const char *type = GetStringArg(L, 1, false);
     int iCount = (int)GetNumberArg(L, 2, false);
-    ETriggerBase *curFromVal = GetTriggerArg(L, 3, false);
+    EMeshEntity *curFromVal = GetTriggerArg(L, 3, false);
     if (!curFromVal)
         return 0;
     if (iCount && !_stricmp(type, "arrowhead"))

@@ -22,6 +22,19 @@ EInvisibilityEntity::~EInvisibilityEntity() // 0x005e9950
 
 // Makes the time run out after secs, or after the script's time if secs is negative.
 // OB-013: crashes if the list is full. See docs/original-bugs.md.
+void EInvisibilityEntity::Vf48() // 0x005e9900
+{
+}
+
+void EInvisibilityEntity::Vf4c() // 0x005e9910
+{
+}
+
+void EInvisibilityEntity::Stop() // 0x005e99c0
+{
+    SetFlag(1, false);
+}
+
 void EInvisibilityEntity::SetTime(void *entity, float secs) // 0x005e99e0
 {
     if (secs < 0.0) {

@@ -2,10 +2,24 @@
 // not identified yet: a class or element type is named by the address of one of its
 // functions, and only the members these functions touch are known.
 #include "classes.h"
+#include "entity_types.h"
 #include "engine.h"
 
 // an element nothing is known of but its size
 #define ARRAY_ITEM(name, size) struct EItem_##name { char m_bytes[size]; }
+
+struct EZeroVec : public Vector3 {
+    EZeroVec() { z = 0.0f; y = 0.0f; x = 0.0f; }
+};
+
+class ContextListBase {
+public:
+    ContextListBase(int mode);
+    ~ContextListBase();
+    char pad0[0x18];
+};
+
+
 // Clear for elements with a destructor. Indexing m_data directly instead of through
 // GetData() is what the original does for these.
 #define ARRAY_CLEAR(type) \
@@ -22,29 +36,8 @@
     struct EItem_##name { ~EItem_##name(); POOL_ELEMENT_DELETE char m_bytes[size]; }; \
     ARRAY_CLEAR(EItem_##name)
 
-struct EZeroVec : public Vector3 {
-    EZeroVec() { z = 0.0f; y = 0.0f; x = 0.0f; }
-};
-
-class ContextListBase {
-public:
-    ContextListBase(int mode);
-    ~ContextListBase();
-    char pad0[0x18];
-};
-
-ARRAY_ITEM_DTOR(407c20, 8)
-ARRAY_ITEM_DTOR(407b00, 0x18)
-
-struct EOwner_407c40 {
-    EOwner_407c40();
-    ~EOwner_407c40();
-    TArray<EItem_407c20> m_0;       // 0x00
-    void *m_buffer;                 // 0x0c, owned
-    TArray<EItem_407b00> m_10;      // 0x10
-    unsigned short m_1c;            // 0x1c
-    unsigned short m_1e;            // 0x1e
-};
+ARRAY_CLEAR(EItem_407c20)
+ARRAY_CLEAR(EItem_407b00)
 
 EOwner_407c40::EOwner_407c40() // 0x00407c40
     : m_0(16, false), m_10(16, false)
@@ -234,11 +227,6 @@ EOwner_52d130::~EOwner_52d130() // 0x0052d130, not matched yet
 {
 }
 
-// an array of bytes, probably a string
-struct EItem_485280 {
-    TArray<char> m_0;               // 0x00
-    POOL_ELEMENT_DELETE
-};
 ARRAY_CLEAR(EItem_485280)
 struct EItem_5d9480 {
     TArray<EItem_485280> m_0;       // 0x00
@@ -287,38 +275,18 @@ public:
     char pad4[0x110 - 4];
 };
 
-ARRAY_ITEM_DTOR(5e9530, 0x1c)
+ARRAY_CLEAR(EItem_5e9530)
 
-class EOwner_5e85a0 : public EOwner_43c2e0 {
-public:
-    EOwner_5e85a0(int a, int b);
-    ~EOwner_5e85a0();
-    void Unknown5e8980(int a);
-    char pad110[8];
-    EZeroVec m_118;                 // 0x118
-    TArray<EItem_5e9530> m_124;     // 0x124
-};
-
-EOwner_5e85a0::EOwner_5e85a0(int a, int b) : EOwner_43c2e0(a, b), m_124(0, false) // 0x005e85a0
+EBallTrailEntity::EBallTrailEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x005e85a0
+    m_segments(0, false)
 {
 }
 
-EOwner_5e85a0::~EOwner_5e85a0() // 0x005e8630
+EBallTrailEntity::~EBallTrailEntity() // 0x005e8630
 {
-    Unknown5e8980(0);
+    SetCount(0);
 }
 
-ARRAY_ITEM(46e040, 4);
-
-class EOwner_5eba40 : public EOwner_43c2e0 {
-public:
-    EOwner_5eba40(int a, int b);
-    TArray<EItem_46e040 *> m_110;     // 0x110
-};
-
-EOwner_5eba40::EOwner_5eba40(int a, int b) : EOwner_43c2e0(a, b), m_110(0, false) // 0x005eba40
-{
-}
 
 ARRAY_ITEM_DTOR(6263f0, 4)
 

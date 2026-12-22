@@ -321,15 +321,15 @@ EEntity *GetEntityArg(lua_State *L, int idx, bool optional, EClassInfo *cls)
     return ent;
 }
 
-ETriggerBase *GetTriggerArg(lua_State *L, int idx, bool optional)
+EMeshEntity *GetTriggerArg(lua_State *L, int idx, bool optional)
 {
-    ETriggerBase *t = (ETriggerBase *)GetEntityArg(L, idx, optional, &ETriggerBase::s_class);
+    EMeshEntity *t = (EMeshEntity *)GetEntityArg(L, idx, optional, &EMeshEntity::s_class);
     return t;
 }
 
 void *GetTriggerA8Arg(lua_State *L, int idx, bool optional)
 {
-    ETriggerBase *t = GetTriggerArg(L, idx, optional);
+    EMeshEntity *t = GetTriggerArg(L, idx, optional);
     void *p;
     if (t == 0)
         return 0;

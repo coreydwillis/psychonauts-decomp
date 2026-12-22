@@ -27,7 +27,7 @@ EClassInfo *GetClassByType(int type)
     case 0:
         return &g_baseEntityClass;
     case 1:
-        return &g_meshEntityClass;
+        return &EMeshEntity::s_class;
     case 2:
         return &EParticleEmitter::s_class;
     case 3:

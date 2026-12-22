@@ -24,13 +24,6 @@ struct EActionInstruction {
 };
 
 // Instruction cursor; the actor keeps a persistent one at 0xbc.
-struct EActionCursor {
-    EActionCursor(EActionInstruction *instruction);
-    EActionInstruction *m_instruction; // 0x0, null when finished
-    int m_elapsed;                     // 0x4
-    bool m_active;                     // 0x8
-};
-
 // Partial, nonallocating view of a loaded action table.
 struct EActionTable {
     EActionRow *GetRow(unsigned short index);

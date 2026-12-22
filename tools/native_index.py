@@ -218,13 +218,57 @@ def function_records(pe, rows, registrations, evidence, cached_observations=None
     return records
 
 
+# Fields that many records have in common. The evidence file stores a set of values that
+# at least PROFILE_USES records share once, as a profile, and the records name it.
+PROFILE_FIELDS = ("calling_convention", "parent", "confidence", "last_analysis_date", "milestones",
+                  "evidence", "verification_method", "vtable_relationships", "unresolved")
+PROFILE_USES = 4
+
+
+def _compact(value):
+    return json.dumps(value, separators=(",", ":"))
+
+
 def evidence_text(evidence):
-    """The evidence file's format: JSON with each function record on its own line.
-    This keeps a changed record to one line of a diff. No spaces after the separators, to
-    keep the file below the size limit of the publication check."""
-    head = [json.dumps(k) + ': ' + json.dumps(v) for k, v in evidence.items() if k != 'functions']
-    records = ',\n'.join(json.dumps(a) + ':' + json.dumps(note, separators=(',', ':')) for a, note in evidence['functions'].items())
-    return '{\n' + ''.join(line + ',\n' for line in head) + '"functions": {\n' + records + '\n}\n}\n'
+    """The evidence file's format: JSON with each profile and each function record on its own
+    line, which keeps a changed record to one line of a diff. Read it with load_evidence."""
+    shared = {}
+    for address, note in evidence["functions"].items():
+        if "profile" in note:
+            raise ValueError("evidence records must be expanded with load_evidence first")
+        values = _compact({k: note[k] for k in PROFILE_FIELDS if k in note})
+        shared.setdefault(values, []).append(address)
+    profiles, named = {}, {}
+    for values, addresses in shared.items():
+        if len(addresses) >= PROFILE_USES and values != "{}":
+            name = digest(values.encode())[:8]      # by content, so other profiles keep their name
+            if profiles.setdefault(name, values) != values:
+                raise ValueError("two evidence profiles have the same name")
+            named.update(dict.fromkeys(addresses, name))
+    records = []
+    for address, note in evidence["functions"].items():
+        if address in named:
+            note = {"profile": named[address], **{k: v for k, v in note.items() if k not in PROFILE_FIELDS}}
+        records.append(_compact(address) + ":" + _compact(note))
+    head = [json.dumps(k) + ": " + json.dumps(v) for k, v in evidence.items() if k != "functions"]
+    if profiles:
+        head.append('"profiles": {\n' + ",\n".join(_compact(n) + ":" + v for n, v in profiles.items()) + "\n}")
+    return "{\n" + "".join(line + ",\n" for line in head) + '"functions": {\n' + ",\n".join(records) + "\n}\n}\n"
+
+
+def load_evidence(text):
+    """The evidence file's data, with every record complete and no profiles."""
+    evidence = json.loads(text)
+    profiles = evidence.pop("profiles", {})
+    for address, note in evidence.get("functions", {}).items():
+        if "profile" in note:
+            if note["profile"] not in profiles:
+                raise ValueError("unknown evidence profile: " + str(note["profile"]))
+            shared = json.loads(json.dumps(profiles[note.pop("profile")]))      # a copy for each record
+            if set(shared) & set(note):
+                raise ValueError("evidence record repeats a field of its profile")
+            note.update(shared)
+    return evidence
 
 
 def validate_evidence(evidence, starts):
@@ -311,7 +355,7 @@ def main():
         print("Reused hash-validated native index")
     else:
         regs = extract_registrations(pe, rows)
-        functions = function_records(pe, rows, regs, json.loads(evidence_data), cached_observations)
+        functions = function_records(pe, rows, regs, load_evidence(evidence_data), cached_observations)
         outputs = {"binary.json": binary_metadata(data, pe), "lua-native.json": regs, "functions.json": functions}
         out.mkdir(parents=True, exist_ok=True)
         hashes = {}

@@ -11,6 +11,12 @@ void SetPVSCamera(ECamera *cam)
     g_pvsCamera = cam;
 }
 
+ECamera::~ECamera() // 0x004cad80
+{
+    if (this == g_pvsCamera)
+        g_pvsCamera = 0;
+}
+
 float ECamera::GetFieldOfView()
 {
     return m_fieldOfView;
@@ -168,7 +174,7 @@ void ECamera::SetSecondaryTarget(void *ent, unsigned int mode, bool snap) // 0x0
 
 // Once attached to an entity with physics the camera is moved to the attach
 // point at once.
-void ECamera::AttachTo(ETriggerBase *ent, const Vector3 &offset, const EQuat &rot, bool snap) // 0x004ce3d0
+void ECamera::AttachTo(EMeshEntity *ent, const Vector3 &offset, const EQuat &rot, bool snap) // 0x004ce3d0
 {
     m_attachEntity = ent;
     m_attachOffset = offset;

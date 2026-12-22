@@ -2,21 +2,8 @@
 
 #include <malloc.h>
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
-
-class EPlayerEntity {
-public:
-    EPlayerEntity(class EDomain *domain, const char *name);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new EPlayerEntity(domain, name); }
-    char pad0[0xa8];
-    struct Model *m_model;          // 0xa8
-    char padac[0x11c - 0xac];
-    float m_lookTargetSearchDist;   // 0x11c
-    char pad120[0x190 - 0x120];
-
-    static EClassInfo s_class;
-};
 
 // control handler 15
 class ELadderControlHandler : public EControlHandler {
@@ -37,7 +24,7 @@ static const float CONST_150 = 150.0f;
 static const float CONST_50 = 50.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
 
-EClassInfo EPlayerEntity::s_class("EPlayerEntity", -2, &EPlayerEntity::Create, &g_meshEntityClass);
+EClassInfo EPlayerEntity::s_class("EPlayerEntity", -2, &EPlayerEntity::Create, &EMeshEntity::s_class);
 
 LUA_FUNCTION(PlayerGetLadderLSO)
 {

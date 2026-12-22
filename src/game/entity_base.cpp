@@ -218,3 +218,30 @@ void EEntity::UpdateSoundInstance() // 0x00421ba0
             m_soundInstance = 0;
     }
 }
+
+void EEntity::Vf50(const Vector3 &delta, int unknown) // 0x00422e20
+{
+}
+
+bool EEntity::Vf54(int unknown) // 0x00422e30
+{
+    return false;
+}
+
+Vector3 EEntity::GetLookOffsetPos() // 0x00421e50
+{
+    return m_lookOffset;
+}
+
+Vector3 EEntity::GetLookOffsetPosLocal() // 0x00421e80
+{
+    return m_lookOffset;
+}
+
+bool EEntity::Load(const char *type, const char *name, int a, bool b, bool c, bool d) // 0x00421560
+{
+    m_scriptObject = GetScriptManager()->CreateObject(type, name, this, (const char *)a, b, c, 0, d);
+    if (!m_scriptObject)
+        return false;
+    return true;
+}

@@ -1,4 +1,4 @@
-// ETriggerBase render and glow setters reconstructed from the supported Steam PE32.
+// EMeshEntity render and glow setters reconstructed from the supported Steam PE32.
 // The setters copy the shared default settings on first change; field names are provisional.
 #include "engine.h"
 
@@ -7,19 +7,19 @@ static const float kSolidColorMsPerSec = 1000.0f;
 // MakeGlowUnique (0x00444610) and MakeRenderPropsUnique (0x00444700) replace the shared
 // default with a new copy; their stack layouts are not reproduced yet.
 
-float ETriggerBase::GetAlpha() // 0x00444a90
+float EMeshEntity::GetAlpha() // 0x00444a90
 {
     return m_glow->m_alpha;
 }
 
-void ETriggerBase::SetAmbientLight(const Vector3 &color) // 0x00444ab0
+void EMeshEntity::SetAmbientLight(const Vector3 &color) // 0x00444ab0
 {
     MakeRenderPropsUnique();
     m_render->m_ambientLight = color;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetAlpha(float alpha, float ms) // 0x00444a00
+void EMeshEntity::SetAlpha(float alpha, float ms) // 0x00444a00
 {
     MakeGlowUnique();
     if (ms > 0.0) {
@@ -33,7 +33,7 @@ void ETriggerBase::SetAlpha(float alpha, float ms) // 0x00444a00
     }
 }
 
-void ETriggerBase::SetGlow(float scale, float ms) // 0x00444ba0
+void EMeshEntity::SetGlow(float scale, float ms) // 0x00444ba0
 {
     MakeGlowUnique();
     if (ms > 0.0) {
@@ -45,33 +45,33 @@ void ETriggerBase::SetGlow(float scale, float ms) // 0x00444ba0
     }
 }
 
-void ETriggerBase::SetAuraColor(const Color &color) // 0x00444c30
+void EMeshEntity::SetAuraColor(const Color &color) // 0x00444c30
 {
     m_auraColor = color;
 }
 
-void ETriggerBase::SetRenderValue6c(int value) // 0x00445260
+void EMeshEntity::SetRenderCamera(ECamera *camera) // 0x00445260
 {
     MakeRenderPropsUnique();
-    m_render->m_6c = value;
+    m_render->m_camera = camera;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetRenderValue70(int value) // 0x004452d0
+void EMeshEntity::SetRenderTexture(int texture) // 0x004452d0
 {
     MakeRenderPropsUnique();
-    m_render->m_70 = value;
+    m_render->m_texture = texture;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetSolidColor(const Color &color) // 0x00444da0
+void EMeshEntity::SetSolidColor(const Color &color) // 0x00444da0
 {
     MakeRenderPropsUnique();
     m_render->m_solidColor = color;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetSolidColorIntensity(float intensity, float secs) // 0x00444e40
+void EMeshEntity::SetSolidColorIntensity(float intensity, float secs) // 0x00444e40
 {
     MakeRenderPropsUnique();
     if (secs > 0.0) {
@@ -83,40 +83,40 @@ void ETriggerBase::SetSolidColorIntensity(float intensity, float secs) // 0x0044
     }
 }
 
-void ETriggerBase::SetCameraAlphaRadius(float radius) // 0x00445050
+void EMeshEntity::SetCameraAlphaRadius(float radius) // 0x00445050
 {
     MakeRenderPropsUnique();
     m_render->m_cameraAlphaRadius = radius;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetTexCoordVel(const Vector2 &vel) // 0x004451e0
+void EMeshEntity::SetTexCoordVel(const Vector2 &vel) // 0x004451e0
 {
     MakeRenderPropsUnique();
     m_render->m_texCoordVel = vel;
     m_render->m_dirty = true;
 }
 
-Vector2 ETriggerBase::GetTexCoordVel() // 0x00445230
+Vector2 EMeshEntity::GetTexCoordVel() // 0x00445230
 {
     return m_render->m_texCoordVel;
 }
 
-void ETriggerBase::SetDistortionScale(float scale) // 0x00445450
+void EMeshEntity::SetDistortionScale(float scale) // 0x00445450
 {
     MakeRenderPropsUnique();
     m_render->m_distortionScale = scale;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetDistortionColor(const Vector3 &color) // 0x004454c0
+void EMeshEntity::SetDistortionColor(const Vector3 &color) // 0x004454c0
 {
     MakeRenderPropsUnique();
     m_render->m_distortionColor = color;
     m_render->m_dirty = true;
 }
 
-void ETriggerBase::SetLightRigScale(const Vector3 &scale) // 0x00445550
+void EMeshEntity::SetLightRigScale(const Vector3 &scale) // 0x00445550
 {
     MakeRenderPropsUnique();
     m_render->m_lightRigScale = scale;

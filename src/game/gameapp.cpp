@@ -191,7 +191,7 @@ void GameApp::SetClairvoyanceTarget(EEntity *ent, bool camera)
         if (ent) {
             SetCameraTypeByIndex(8, 1);
             ECamera *cam = GetCameraByIndex(8);
-            cam->AttachTo((ETriggerBase *)m_clairvoyanceTarget, Vector3(0.0f, 0.0f, 0.0f), g_identityQuat, true);
+            cam->AttachTo((EMeshEntity *)m_clairvoyanceTarget, Vector3(0.0f, 0.0f, 0.0f), g_identityQuat, true);
         } else {
             SetCameraTypeByIndex(8, 2);
             ECamera *cam2 = GetCameraByIndex(8);

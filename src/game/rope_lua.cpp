@@ -2,25 +2,8 @@
 
 #include <malloc.h>
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
-
-class ERopeEntity {
-public:
-    ERopeEntity(class EDomain *domain, const char *name);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new ERopeEntity(domain, name); }
-    void SetPoint(Vector3 *dst, Vector3 *src);
-
-    char pad0[0x13c];
-    Vector3 m_end;                  // 0x13c
-    Vector3 m_start;                // 0x148
-    float m_k;                      // 0x154
-    float m_m;                      // 0x158
-    float m_damp;                   // 0x15c
-
-    static EClassInfo s_class;
-};
-
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -32,7 +15,7 @@ static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 static const double PI2 = 3.14159265358979323846;
 static const double DEG_TO_RAD2 = PI2 / 180.0;
 
-EClassInfo ERopeEntity::s_class("ERopeEntity", -2, &ERopeEntity::Create, &g_meshEntityClass);
+EClassInfo ERopeEntity::s_class("ERopeEntity", -2, &ERopeEntity::Create, &EMeshEntity::s_class);
 
 LUA_FUNCTION(RopeSetStart)
 {

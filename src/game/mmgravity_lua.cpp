@@ -1,17 +1,8 @@
 // Script functions, file name made up.
 
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
-
-class EMMGravityEntity : public EEntity {
-public:
-    void Register(EEntity *ent);
-    void Unregister(EEntity *ent);
-    void DoWork();
-
-    static EClassInfo s_class;
-};
-
 
 LUA_FUNCTION(MMGravityEntity_Register)
 {

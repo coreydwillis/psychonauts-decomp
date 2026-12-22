@@ -204,7 +204,7 @@ LUA_FUNCTION(SetAnimDisplayEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, true);
+    EMeshEntity *ent = GetTriggerArg(L, 1, true);
     g_game->m_animDisplayEntity = ent;
     return 0;
 }
@@ -340,7 +340,7 @@ LUA_FUNCTION(ReportTriCache)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *trig = GetTriggerArg(L, 1, false);
+    EMeshEntity *trig = GetTriggerArg(L, 1, false);
     if (!trig)
         return 0;
     ETriCache *cache = trig->GetPhysics()->GetTriCache(0);
@@ -398,7 +398,7 @@ LUA_FUNCTION(DebugDumpBlendshape)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     void *model = ((void **)ent)[0xa8 / 4];

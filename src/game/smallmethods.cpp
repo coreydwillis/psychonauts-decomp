@@ -331,5 +331,5 @@ void EEntity::SetFlag(int flag, bool on) // 0x00421eb0
     else
         m_entityFlags &= ~flag;
     if ((flag & 0x2000) && !on && (this)->HasMesh())
-        ((EMeshEntity *)this)->SetAlpha(1.0f);
+        ((EMeshEntity *)this)->SetVisibility(1.0f);
 }

@@ -164,6 +164,7 @@ inline bool IsNear(const Vector3 &a, const Vector3 &b, float eps)
 }
 
 struct EAABB {
+    EAABB Transform(const struct EMatrix &matrix) const;    // 0x0069a980, provisional name
     Vector3 GetCenter() const { return (max + min) * 0.5f; }
     Vector3 GetExtent() const { return (max - min) * 0.5f; }
 
@@ -211,6 +212,7 @@ struct Color {
     float r, g, b, a;
     Color() {}
     Color(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
+    void Set(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
     Color &operator*=(float s);
     Color &operator/=(float s);
 };
@@ -887,7 +889,7 @@ public:
     EPhysics *GetParent() { return m_localMatrix ? m_localMatrix->m_parent : 0; }
     EEntity *GetEntity() { return m_entity; }
     bool TestPhysFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
-    struct ETriCache *GetTriCache(int index);
+    struct ETriCache *GetTriCache(bool create);    // 0x00466a40
     unsigned int GetSurfaceFlags() { return *(unsigned int *)&m_surface; }
     void SetCollideMode(int mode);
     void DetachFromParent();        // 0x00466f10, provisional name
@@ -899,6 +901,9 @@ public:
     void SetModeOn(int mode);       // 0x0046b9e0, provisional name
     void SetModeOff(int mode);      // 0x0046b8d0, provisional name
     void UpdateLater();             // provisional name
+    void MoveByDelta(const Vector3 &delta, int unknown);    // 0x004671b0, provisional name
+    void SetIgnoreEntity(EEntity *entity, float secs) { m_ignoreEntity = entity; m_ignoreTime = secs; }
+    void SetCollideSpheres(const ECollideSphere *spheres, int count);   // 0x0046b6b0, provisional name
     void UpdateMode1();             // 0x0046bb80, provisional name
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
@@ -906,6 +911,7 @@ public:
     Vector3 &GetVelocity() { return m_velocity; }
     Vector3 &GetAnimVelocity() { return m_animVelocity; }
     Vector3 GetTotalVelocity() { return m_velocity + m_animVelocity; }
+    const EMatrix &GetMatrix() { return m_matrix; }
     EMatrix &GetLocalMatrix() { return m_localMatrix ? *m_localMatrix : m_matrix; }
     void ResetSplineDelta();
     void SetPosition(const Vector3 &pos, bool teleport);
@@ -958,10 +964,10 @@ public:
     char padd4[0xe0 - 0xd4];
     Vector3 m_up;                   // 0xe0
     Vector3 m_gravityDir;           // 0xec
-    void *m_f8;                     // 0xf8, handed over by TakeOver
+    struct ETriCache *m_triCache;   // 0xf8, handed over by TakeOver
     EEntity *m_ignoreEntity;        // 0xfc
     float m_ignoreTime;             // 0x100
-    char pad104[0x108 - 0x104];
+    float m_mass;                   // 0x104, provisional name
     unsigned short m_pushSpeed;     // 0x108
     unsigned char m_pushPriority;   // 0x10a
     char pad10b[0x110 - 0x10b];
@@ -996,7 +1002,6 @@ public:
 
 extern EClassInfo *g_classList;         // 0x007831f4, newest class first, chained by m_next
 
-extern EClassInfo g_meshEntityClass;    // "EntityType_Mesh", the parent of most entity classes
 
 class EEntity {
 public:
@@ -1019,6 +1024,14 @@ public:
     virtual void CreatePhysics();                           // 0x3c, provisional name
     virtual void Vf40(int unknown);
     virtual void Simulate(float ms);                        // 0x44, provisional name
+    virtual void Vf48() = 0;
+    virtual void Vf4c() = 0;
+    virtual void Vf50(const Vector3 &delta, int unknown);
+    virtual bool Vf54(int unknown);
+    virtual Vector3 GetLookOffsetPos();                     // 0x58
+    virtual Vector3 GetLookOffsetPosLocal();                // 0x5c
+    virtual bool OnAnimEvent(const struct EAnimEvent *event); // 0x60, provisional name
+    POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
 
     EEntity *GetParent() { return m_parent; }
@@ -1032,7 +1045,7 @@ public:
     bool SetPhysics(EPhysics *physics);                     // 0x00421f40, provisional name
     void DetachScript();                                    // 0x004215c0, provisional name
     void UpdateSoundInstance();                             // 0x00421ba0, provisional name
-    bool Load(const char *type, const char *name, int a, int b, int c, bool d);
+    bool Load(const char *type, const char *name, int a, bool b, bool c, bool d);   // 0x00421560
     void StopSounds();            // local verified native 0x00421520; provisional name
     void UpdateTableDomain();       // provisional name
     // Fields of the entity's script object; false without one. Provisional names.
@@ -1107,8 +1120,42 @@ public:
     class ESplineCollision *m_splineCollision;     // 0x68
 };
 
-class ETriggerBase : public EEntity {
+// An entity with a mesh. All other entity classes except the particle, power and table
+// emitter ones are derived from it.
+class EMeshEntity : public EEntity {
 public:
+    EMeshEntity(class EDomain *domain, const char *name);   // 0x0043c2e0
+    virtual ~EMeshEntity();                                 // 0x0043c5d0
+    static EEntity *Create(class EDomain *domain, const char *name) { return new EMeshEntity(domain, name); }   // 0x00445fa0
+    virtual void Init(class EDomain *domain);
+    virtual void UpdateSleeping();
+    virtual void OnDomainChange(class EDomain *from);
+    virtual bool HasMesh();
+    virtual void Update();
+    virtual void Simulate(float ms);
+    virtual void Vf48();
+    virtual void Vf4c();
+    virtual void Vf50(const Vector3 &delta, int unknown);
+    virtual bool Vf54(int unknown);
+    virtual Vector3 GetLookOffsetPos();
+    virtual bool Vf64(int unknown1, int unknown2, int unknown3);
+    virtual bool Vf68(int unknown);
+    virtual bool LoadMesh(const char *name, int flags);     // 0x6c
+    virtual void GetMatrix(EMatrix *out);                   // 0x70, provisional name
+    virtual EAABB GetLookBox();                             // 0x74
+    virtual void Vf78();
+    virtual bool Vf7c(int unknown);
+    virtual void LookAt(EEntity *target, bool on, bool smooth);  // 0x80
+
+    class ETriggerA8 *GetMesh() { return m_mesh; }
+    void SetVisibility(float alpha);    // 0x004450f0, provisional name
+    void DisableDeltaTransAnims();
+    void UnloadPriorityAnim(int anim, float blend);
+    void UpdateCollisionMesh();
+    void FadeIn(float secs);
+    void SetMesh(class ETriggerA8 *mesh, bool unknown); // 0x0043cad0
+    void SetHeadBone(const char *name);
+    class ETriggerA8 *GetActualMesh();
     float GetAlpha();
     void SetAuraColor(const Color &color);
     void SetCameraAlphaRadius(float radius);
@@ -1121,22 +1168,52 @@ public:
     void SetAlpha(float alpha, float ms);
     void SetAmbientLight(const Vector3 &color);
     void SetSolidColor(const Color &color);
-    void SetRenderValue6c(int value);   // 0x00445260, provisional name
-    void SetRenderValue70(int value);   // 0x004452d0, provisional name
+    void SetRenderCamera(struct ECamera *camera);   // 0x00445260, provisional name
+    void SetRenderTexture(int texture);             // 0x004452d0, provisional name
     void SetGlow(float scale, float ms);
     void MakeGlowUnique();          // provisional name
     void MakeRenderPropsUnique();   // provisional name
     static EClassInfo s_class;
 
-    char pad6c[0xdc - 0x6c];
+    int m_6c;                       // 0x6c
+    Color m_70;                     // 0x70
+    EEntity *m_80;                  // 0x80, flags 0x80 and 0x100 go with it
+    char m_headConstraint[3];       // 0x84
+    Vector3 m_88;                   // 0x88
+    char pad94[0x98 - 0x94];
+    float m_viewCone;               // 0x98
+    float m_9c;                     // 0x9c
+    float m_a0;                     // 0xa0
+    float m_a4;                     // 0xa4
+    class ETriggerA8 *m_mesh;       // 0xa8
+    struct EOwner_407c40 *m_ac;     // 0xac, owned
+    int m_b0;                       // 0xb0
+    int m_b4;                       // 0xb4
+    char padb8[0xbc - 0xb8];
+    struct EActionCursor *m_actionCursor; // 0xbc, owned
+    char padc0[0xc4 - 0xc0];
+    Vector3 m_c4;                   // 0xc4
+    char padd0[0xd4 - 0xd0];
+    int m_d4;                       // 0xd4
+    float m_animMovementScale;      // 0xd8
     Color m_auraColor;              // 0xdc
-    char padec[0x104 - 0xec];
+    Vector3 m_ec;                   // 0xec
+    float m_visibility;             // 0xf8, provisional
+    struct ECollisionMesh *m_collisionMesh;     // 0xfc
+    struct ECollisionMesh *m_collisionMesh2;    // 0x100
     struct EGlowProps *m_glow;      // 0x104, shared default until first change
     struct ERenderProps *m_render;  // 0x108, shared default until first change
+    bool m_meshBackwards : 1;       // 0x10c
+    bool m_10c_1 : 1;
+    bool m_10c_2 : 1;
+    bool m_10c_3 : 1;
 };
 
 // per-entity alpha and glow, copied from g_defaultGlowProps on first change
 struct EGlowProps {
+    ~EGlowProps() {}
+    POOL_ELEMENT_DELETE
+
     char pad0[0x1c];
     float m_alphaTarget;            // 0x1c
     float m_alphaMs;                // 0x20, time left to reach m_alphaTarget
@@ -1149,6 +1226,9 @@ struct EGlowProps {
 
 // per-entity render settings, copied from g_defaultRenderProps on first change
 struct ERenderProps {
+    ~ERenderProps();                // 0x0043c770
+    POOL_ELEMENT_DELETE
+
     Vector3 m_ambientLight;         // 0x00
     float m_invisibility;           // 0x0c
     float m_currentInvisibility;    // 0x10
@@ -1163,8 +1243,8 @@ struct ERenderProps {
     float m_distortionScale;        // 0x50
     Vector3 m_distortionColor;      // 0x54
     Vector3 m_lightRigScale;        // 0x60
-    int m_6c;                       // 0x6c
-    int m_70;                       // 0x70
+    struct ECamera *m_camera;       // 0x6c, owned; provisional name
+    int m_texture;                  // 0x70, render texture; provisional name
     char pad74[0xc0 - 0x74];
     bool m_dirty : 1;               // 0xc0
 };
@@ -1222,6 +1302,7 @@ struct EScriptThread {
 
 class EScriptManager {
 public:
+    EScriptObject *CreateObject(const char *type, const char *name, EEntity *entity, const char *code, bool ownThread, bool b, int c, bool d);  // 0x005cdb40, provisional name
     void DeleteObject(EScriptObject *so, bool deleteEntity);    // 0x005cfb20, provisional name
     struct EScriptThread *GetThread(unsigned char index);
     void ReleaseThread(struct EScriptThread *thread);
@@ -1720,13 +1801,15 @@ struct EDomain {
     EListNode *GetChildren() { return m_children; }
     const char *GetName() { return m_name; }
     bool IsSleeping() { return m_sleeping; }
+    struct EScene *GetScene() { return m_scene; }
     EDomain *FindDomain(const char *name);
     EEntity *FindEntity(const char *name);
     void SendMessage(EScriptObject *from, const char *msg, const char *data, int delay, bool recurse);
     EDomain *CreateChild(const char *name, int allocator);  // ResourceContext::CreateChild
     bool Load(const char *file, int flags);     // 0x0041f070, provisional name
 
-    char pad0[0x14];
+    struct EScene *m_scene;         // 0x00, provisional name
+    char pad4[0x14 - 0x4];
     EListNode *m_children;          // 0x14
     char pad18[0x40 - 0x18];
     bool m_iterating;               // 0x40, entity iterators visit only marked domains
@@ -1990,8 +2073,8 @@ struct ERenderChannel {
     unsigned int m_filter;          // 0x28
     void *m_deeLiteTexture;         // 0x2c
     void *m_fixedTexture;           // 0x30
-    ETriggerBase *m_deeLiteEntity;  // 0x34
-    ETriggerBase *m_queryEntity;    // 0x38
+    EMeshEntity *m_deeLiteEntity;  // 0x34
+    EMeshEntity *m_queryEntity;    // 0x38
     float m_visibility;             // 0x3c
 };
 

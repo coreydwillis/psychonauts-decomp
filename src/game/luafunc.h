@@ -81,7 +81,7 @@ EScriptObject *GetScriptObjectById(lua_State *L, int id);
 EScriptObject *GetScriptObjectArg(lua_State *L, int idx, bool optional, bool quiet);
 class EEntity;
 class EClassInfo;
-class ETriggerBase;
+class EMeshEntity;
 struct Vector3;
 struct Color;
 Vector3 GetVectorArg(lua_State *L, int idx);
@@ -89,7 +89,7 @@ bool CallLuaMethod(lua_State *L, int idx, const char *method, int nargs, const f
 bool GetObjectPosition(lua_State *L, int idx, Vector3 *out);
 bool GetObjectOrientation(lua_State *L, int idx, Vector3 *out);
 EEntity *GetEntityArg(lua_State *L, int idx, bool optional, EClassInfo *cls);
-ETriggerBase *GetTriggerArg(lua_State *L, int idx, bool optional);
+EMeshEntity *GetTriggerArg(lua_State *L, int idx, bool optional);
 void *GetTriggerA8Arg(lua_State *L, int idx, bool optional);
 float GetNumberArg(lua_State *L, int idx, bool optional);
 const char *GetStringArg(lua_State *L, int idx, bool optional);

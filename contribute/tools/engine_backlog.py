@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from native_workflow import (ROOT, REFERENCE_SHA256, rank, safe_output, sha,
+from native_workflow import (ROOT, REFERENCE_SHA256, load_evidence, rank, safe_output, sha,
                              validate_cache, validate_evidence)
 
 BASE = "340e67f6c0a1242b70a777710e961d68a94c358f"
@@ -140,7 +140,7 @@ def main():
         previous = subprocess.check_output(["git", "show", "--end-of-options", revision + ":" + MAP], cwd=ROOT)
         check(read_map(previous.decode()), rows)
     evidence_raw = (ROOT / "engine/native-evidence.json").read_bytes()
-    evidence = json.loads(evidence_raw)
+    evidence = load_evidence(evidence_raw)
     validate_evidence(evidence, set(rows))
     triage = load_triage(ROOT / TRIAGE, set(rows))
     records = None

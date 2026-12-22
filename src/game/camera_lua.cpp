@@ -465,7 +465,7 @@ LUA_FUNCTION(AttachCameraToEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 8))
         return 0;
-    ETriggerBase *ent = GetTriggerArg(L, 1, true);
+    EMeshEntity *ent = GetTriggerArg(L, 1, true);
     Vector3 offset = n >= 2 ? Vector3(GetNumberArg(L, 2, true), GetNumberArg(L, 3, true), GetNumberArg(L, 4, true)) : g_zeroVector;
     Vector3 theEuler = n >= 5 ? Vector3(GetNumberArg(L, 5, true), GetNumberArg(L, 6, true), GetNumberArg(L, 7, true)) : g_zeroVector;
     bool snap = n >= 8 ? GetNumberArg(L, 8, true) != 0 : true;
@@ -555,7 +555,7 @@ LUA_FUNCTION(SetCameraChannelDeeLiteTexture)
     unsigned int index = (unsigned int)GetNumberArg(L, 1, false);
     bool bOn = GetNumberArg(L, 2, false) != 0;
     void *texture = n >= 3 ? lua_torawvalue(L, 3) : 0;
-    ETriggerBase *ent = n >= 4 ? GetTriggerArg(L, 4, true) : 0;
+    EMeshEntity *ent = n >= 4 ? GetTriggerArg(L, 4, true) : 0;
     ERenderChannel *channel = g_game->GetChannel(index);
     if (!texture)
         texture = g_game->m_deeLiteTexture;
@@ -590,7 +590,7 @@ LUA_FUNCTION(BeginVisibilityQuery)
     if (!CheckArgs(L, 2, 2))
         return 0;
     unsigned int index = (unsigned int)GetNumberArg(L, 1, false);
-    ETriggerBase *ent = GetTriggerArg(L, 2, false);
+    EMeshEntity *ent = GetTriggerArg(L, 2, false);
     if (!ent)
         return 0;
     ERenderChannel *channel = g_game->GetChannel(index);

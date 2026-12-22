@@ -1523,7 +1523,7 @@ LUA_FUNCTION(PESetSortBuddy)
     EParticleEmitter *pe = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!pe)
         return 0;
-    ETriggerBase *theBuddy = GetTriggerArg(L, 2, false);
+    EMeshEntity *theBuddy = GetTriggerArg(L, 2, false);
     if (!theBuddy)
         return 0;
     bool flag = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;

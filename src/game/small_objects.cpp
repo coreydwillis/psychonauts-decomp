@@ -33,45 +33,6 @@ struct EDeleteQueue {
     TArray<EQueuedEntity *> m_deleted;  // 0x9588
 };
 
-class EEntity_5eee50 : public EQueuedEntity {
-public:
-    virtual void OnDelete();
-    EQueuedEntity *m_110;
-    EQueuedEntity *m_114;
-    EQueuedEntity *m_118;
-    char pad11c[0x128 - 0x11c];
-    EQueuedEntity *m_128;
-};
-
-void EEntity_5eee50::OnDelete() // 0x005eee50
-{
-    EQueuedEntity::OnDelete();
-    ((EDeleteQueue *)g_game)->Delete(m_110);
-    ((EDeleteQueue *)g_game)->Delete(m_114);
-    ((EDeleteQueue *)g_game)->Delete(m_118);
-    ((EDeleteQueue *)g_game)->Delete(m_128);
-}
-
-class EEntity_5f9560 : public EQueuedEntity {
-public:
-    virtual void OnDelete();
-    char pad110[0x118 - 0x110];
-    EQueuedEntity *m_118;
-    char pad11c[0x120 - 0x11c];
-    EQueuedEntity *m_120;
-    EQueuedEntity *m_124;
-    EQueuedEntity *m_128;
-};
-
-void EEntity_5f9560::OnDelete() // 0x005f9560
-{
-    EQueuedEntity::OnDelete();
-    ((EDeleteQueue *)g_game)->Delete(m_128);
-    ((EDeleteQueue *)g_game)->Delete(m_120);
-    ((EDeleteQueue *)g_game)->Delete(m_124);
-    ((EDeleteQueue *)g_game)->Delete(m_118);
-}
-
 class EPage_655ba0 {
 public:
     virtual void Vf00();

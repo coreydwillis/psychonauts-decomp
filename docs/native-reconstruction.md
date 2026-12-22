@@ -1,6 +1,6 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **5,163 / 10,930 matching functions (47.24%)** and **563,619 / 2,935,679 mapped bytes (19.20%)**.
+Current function map (`engine/functions.csv`): **5,233 / 10,930 matching functions (47.88%)** and **571,798 / 2,935,679 mapped bytes (19.48%)**.
 Latest matched batches: the sound manager (`src/game/sound_manager.cpp`), and the renderer buffers and id pools (`gpu_buffers.cpp`, `idpool.cpp`, `pool_users.cpp`).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.

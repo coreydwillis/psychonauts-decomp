@@ -2,18 +2,8 @@
 
 #include <malloc.h>
 #include "engine.h"
+#include "entity_types.h"
 #include "luafunc.h"
-
-class ETrapezePhysics {
-public:
-    float GetSwingSpeed();
-    void SetSwingSpeed(float speed);
-
-    char pad0[0x1c4];
-    float m_maxEnergyPct;           // 0x1c4
-    char pad1c8[0x1d0 - 0x1c8];
-    float m_swingSpeed;             // 0x1d0
-};
 
 extern float g_trapezeSwingScale;    // 0x0078d0bc, applied when a script sets the speed
 extern float g_trapezeSwingUnscale;  // 0x0078d0c8, applied when a script reads it
@@ -28,25 +18,6 @@ float ETrapezePhysics::GetSwingSpeed()
     return m_swingSpeed * g_trapezeSwingUnscale;
 }
 
-class ETrapezeEntity {
-public:
-    ETrapezeEntity(class EDomain *domain, const char *name);
-    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    static EEntity *Create(class EDomain *domain, const char *name) { return (EEntity *)new ETrapezeEntity(domain, name); }
-    ETrapezePhysics *GetPhysics() { return m_physics; }
-    void Reset();
-    void ResetSwing();              // 0x00614870, provisional name
-
-    char pad0[0x10];
-    ETrapezePhysics *m_physics;     // 0x10
-    char pad14[0x118 - 0x14];
-    bool m_swinging;                // 0x118, provisional name
-    char pad119[0x11c - 0x119];
-
-    static EClassInfo s_class;
-};
-
-
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
 static const double PI = 3.14159265358979323846;
@@ -55,7 +26,7 @@ static const double RAD_TO_DEG = 180.0 / PI;
 static const float DEG_TO_RAD_F = (float)DEG_TO_RAD;
 static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
 
-EClassInfo ETrapezeEntity::s_class("EntityType_Trapeze", 6, &ETrapezeEntity::Create, &g_meshEntityClass);
+EClassInfo ETrapezeEntity::s_class("EntityType_Trapeze", 6, &ETrapezeEntity::Create, &EMeshEntity::s_class);
 
 LUA_FUNCTION(TrapezeGetSwingSpeed)
 {

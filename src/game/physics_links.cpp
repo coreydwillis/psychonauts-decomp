@@ -15,8 +15,8 @@ void EPhysics::TakeOver(EPhysics *other) // 0x00466590
     m_58 = other->m_58;
     SetMatrix(other->m_matrix, 0xb);
     m_gravityDir = other->m_gravityDir;
-    m_f8 = other->m_f8;
-    other->m_f8 = 0;
+    m_triCache = other->m_triCache;
+    other->m_triCache = 0;
     m_surfaceDistance = other->m_surfaceDistance;
     *(unsigned int *)&m_surface = *(unsigned int *)&other->m_surface;
     if (other->m_localMatrix) {

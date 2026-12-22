@@ -217,7 +217,7 @@ def triage(rows, evidence, records, pe, rounds, existing=None):
 
 def main(argv=None):
     import engine_backlog as eb
-    from native_index import load_reference
+    from native_index import load_evidence, load_reference
     from native_workflow import REFERENCE_SHA256, sha, validate_cache
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("exe")
@@ -227,7 +227,7 @@ def main(argv=None):
     raw = (ROOT / eb.MAP).read_bytes()
     rows = eb.read_map(raw.decode())
     evidence_raw = (ROOT / "engine/native-evidence.json").read_bytes()
-    evidence = json.loads(evidence_raw)
+    evidence = load_evidence(evidence_raw)
     records = validate_cache(ROOT / "build/native-index", {
         "binary_sha256": REFERENCE_SHA256, "csv_sha256": sha(raw),
         "evidence_sha256": sha(evidence_raw), "tool_sha256": sha((ROOT / "tools/native_index.py").read_bytes())})

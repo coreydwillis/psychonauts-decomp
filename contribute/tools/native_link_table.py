@@ -72,7 +72,7 @@ def format_callers(addr, row, stubs, callers_map):
 
 def render_table(root=ROOT):
     rows = engine_backlog.read_map((root / engine_backlog.MAP).read_text(encoding='utf-8'))
-    evidence = json.loads((root / 'engine' / 'native-evidence.json').read_text(encoding='utf-8'))
+    evidence = engine_backlog.load_evidence((root / 'engine' / 'native-evidence.json').read_text(encoding='utf-8'))
     triage = engine_backlog.load_triage(root / engine_backlog.TRIAGE, set(rows))
     stubs = scan_todo_stubs(root)
     callers_map = load_callers(root)
