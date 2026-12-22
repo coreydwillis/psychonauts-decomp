@@ -74,6 +74,13 @@ inline float Sqrt(float x)
 
 inline float Square(float x) { return x * x; }
 
+// clears the sign bit
+inline float Abs(float x)
+{
+    *(unsigned int *)&x &= 0x7fffffff;
+    return x;
+}
+
 inline bool IsNear(float a, float b, float eps) { return Square(a - b) <= Square(eps); }
 
 // The functions with inline asm (Sqrt) are never inlined, but MSVC still keeps
@@ -108,7 +115,20 @@ struct Vector3 {
     Vector3 &operator+=(const Vector3 &v);
     Vector3 &operator-=(const Vector3 &v);
     Vector3 &operator*=(float s);
-    void EulerToVector(Vector3 *out) const;
+    Vector3 EulerToVector() const;
+    struct EMatrix ToMatrix() const;
+    float GetYaw() const;
+    float GetPitch() const;
+    // Vectors that are too short give (0, 0, -1).
+    Vector3 Normalized() const      // 0x00413410
+    {
+        float len = Sqrt(x * x + y * y + z * z);
+        if (len < 1e-5f)
+            return Vector3(0.0f, 0.0f, -1.0f);
+        float inv = 1.0f / len;
+        return Vector3(inv * x, inv * y, inv * z);
+    }
+    Vector3 Normalized(float *length) const;    // 0x00433b50
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     void Set(const Vector3 &v)
     {
@@ -116,18 +136,26 @@ struct Vector3 {
         y = v.y;
         z = v.z;
     }
-    Vector3 Cross(const Vector3 &v) const;
+    Vector3 Cross(const Vector3 &v) const { return Vector3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
     Vector3 CrossNormalized(const Vector3 &v) const;   // cross product made unit length, with fallbacks for parallel vectors
     float Dot(const Vector3 &v) const;
     float LengthSq() const;
+    float SquaredLength() const;    // 0x00413530, a second copy of LengthSq; provisional name
     void operator/=(float s);
     bool operator!=(const Vector3 &v) const { return x != v.x || y != v.y || z != v.z; }
     Vector3 Rotate(const Vector3 &v) const;
     struct EAxisAngle ToAxisAngle() const;
 };
 
-Vector3 operator*(float s, const Vector3 &v);
+inline Vector3 operator*(float s, const Vector3 &v) { return Vector3(s * v.x, s * v.y, s * v.z); }
+inline float Dot(const Vector3 &a, const Vector3 &b) { return a.Dot(b); }
+inline Vector3 Cross(const Vector3 &a, const Vector3 &b) { return a.Cross(b); }
 float DistanceSq(const Vector3 &a, const Vector3 &b);   // provisional name
+
+struct EVector4 {
+    EVector4() {}
+    float x, y, z, w;
+};
 
 // MSVC keeps an out-of-line copy of this one (0x0043bf20 in the mesh code)
 inline bool IsNear(const Vector3 &a, const Vector3 &b, float eps)
@@ -151,6 +179,32 @@ struct Vector2 {
     Vector2() {}
     Vector2(float x_, float y_) { x = x_; y = y_; }
     void Set(float x_, float y_) { x = x_; y = y_; }
+    Vector2 operator+(const Vector2 &v) const { return Vector2(x + v.x, y + v.y); }
+    Vector2 operator-(const Vector2 &v) const { return Vector2(x - v.x, y - v.y); }
+    Vector2 operator*(float s) const { return Vector2(x * s, y * s); }
+    float Dot(const Vector2 &v) const { return x * v.x + y * v.y; }
+    float Cross(const Vector2 &v) const { return x * v.y - y * v.x; }
+    float LengthSq() const { return x * x + y * y; }
+    float Length() const { return Sqrt(LengthSq()); }    // 0x00557930
+    float Normalize()   // 0x004c6650
+    {
+        static const float eps = 1e-5f;
+        float lenSq = x * x + y * y;
+        if (lenSq < Square(eps))
+            return 0.0f;
+        else if (IsNear(lenSq, 1.0f, eps))
+            return 1.0f;
+        else {
+            float len = Sqrt(lenSq);
+            float inv = 1.0f / len;
+            x *= inv;
+            y *= inv;
+            return len;
+        }
+    }
+    Vector2 ClampBarycentric() const;
+    Vector2 Max(const Vector2 &v) const;
+    Vector2 Min(const Vector2 &v) const;
 };
 
 struct Color {
@@ -182,6 +236,12 @@ inline float Clamp(float x, float lo, float hi)
 }
 
 
+// limits a point in triangle coordinates to the triangle
+inline Vector2 Vector2::ClampBarycentric() const    // 0x00697db0
+{
+    return Vector2(Clamp(x, 0.0f, 1.0f), Clamp(y, 0.0f, 1.0f - x));
+}
+
 inline float Max(float a, float b) { return a > b ? a : b; }
 inline float Min(float a, float b) { return a < b ? a : b; }
 inline unsigned int Min(unsigned int a, unsigned int b) { return a < b ? a : b; }
@@ -204,6 +264,29 @@ void SSETransformPoint(Vector3 *out, const EMatrix *m, const Vector3 *v);
 // 16 byte aligned for the SSE code, like D3DXMATRIXA16
 struct ENGINE_ALIGN(16) EMatrix {
     EMatrix() {}
+    EMatrix(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
+            float m20, float m21, float m22, float m23, float m30, float m31, float m32, float m33)
+    {
+        m[0][0] = m00; m[0][1] = m01; m[0][2] = m02; m[0][3] = m03;
+        m[1][0] = m10; m[1][1] = m11; m[1][2] = m12; m[1][3] = m13;
+        m[2][0] = m20; m[2][1] = m21; m[2][2] = m22; m[2][3] = m23;
+        m[3][0] = m30; m[3][1] = m31; m[3][2] = m32; m[3][3] = m33;
+    }
+    EMatrix &operator=(const EMatrix &o)
+    {
+        memcpy(this, &o, sizeof(EMatrix));
+        return *this;
+    }
+    explicit EMatrix(const struct EQuat &q);
+    EMatrix(const struct EQuat &q, const Vector3 &pos);
+    EMatrix Inverse() const;
+    EMatrix Conjugate(const EMatrix &b) const;
+    EMatrix ConjugateInverse(const EMatrix &b) const;
+    struct EAxisAngle ToAxisAngle() const;
+    void SetAxisAngle(const struct EAxisAngle &aa);
+    void Orthonormalize();
+    void RotateBy(const Vector3 &angles);
+    struct EVector4 Transform(const struct EVector4 &v) const;
     EMatrix GetRotation() const;
     void GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir);
     Vector3 ToEuler() const;
@@ -238,6 +321,7 @@ struct EAxisAngle {
         angle = an;
     }
 
+    EAxisAngle &operator=(const struct EQuat &q);
     Vector3 ToEuler() const;
 
     Vector3 axis;
@@ -271,6 +355,8 @@ struct EQuat {
     EQuat Slerp(const EQuat &to, float t, bool shortest) const;
     Vector3 ToEuler() const;
     EAxisAngle ToAxisAngle() const;     // 0x0069f6e0
+    void SetMatrix(const EMatrix &m);   // 0x0069f380, provisional name
+    EMatrix ToMatrix() const;           // 0x0069f3b0, provisional name
     EQuat operator*(float s) const { return EQuat(x * s, y * s, z * s, w * s); }
     float x, y, z, w;
 };
@@ -281,7 +367,7 @@ extern Vector3 g_upVector;
 EMatrix EulerToMatrix(const Vector3 &angles);
 EMatrix TranslationMatrix(const Vector3 &pos);
 EQuat QuatFromVectors(const Vector3 &from, const Vector3 &to);
-Vector3 GetRandomVector(float maxLen, float minLen, float a, float b);
+Vector3 GetRandomVector(float maxCos, float minCos, float random0, float random1);
 extern struct EMatrix g_identityMatrix;
 
 // growable array, the first two words are bit fields

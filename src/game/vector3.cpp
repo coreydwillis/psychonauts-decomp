@@ -36,16 +36,6 @@ float Vector3::LengthSq() const
     return x * x + y * y + z * z;
 }
 
-Vector3 Vector3::Cross(const Vector3 &v) const
-{
-    return Vector3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x);
-}
-
-Vector3 operator*(float s, const Vector3 &v)
-{
-    return Vector3(s * v.x, s * v.y, s * v.z);
-}
-
 float DistanceSq(const Vector3 &a, const Vector3 &b)
 {
     return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z);
@@ -76,4 +66,10 @@ void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)
     c.y = m[2][1];
     c.z = m[2][2];
     dir->Set(c);
+}
+
+// A second copy of LengthSq.
+float Vector3::SquaredLength() const // 0x00413530
+{
+    return x * x + y * y + z * z;
 }

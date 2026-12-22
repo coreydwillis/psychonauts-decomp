@@ -47,7 +47,7 @@ kept: `Vector3::operator+=` (`0x004130b0`, now declared as returning `Vector3 &`
 `operator*(float, const Vector3 &)` (`0x004135c0`) and the squared distance at
 `0x00401850` (provisional name `DistanceSq`). The scalar-first `operator*` only matches
 with the scalar on the left of each product. `tools/test_vector3.py` runs the
-original bodies and the rebuilt `build/game/vector3.obj` side by side on 884 input sets per
+original bodies and the rebuilt ones side by side on 884 input sets per
 helper (signed zeros, huge, tiny, infinite, NaN and random components). Both agree bit for
 bit and match an independent float32 model.
 
@@ -55,7 +55,10 @@ Three more `Vector3` members found by caller count also match from `src/game/vec
 `Vector3::Dot` (`0x00401900`, 399 call sites), `Vector3::operator*=` (`0x00413150`) and
 `Vector3::LengthSq` (`0x00422a10`). The same 57-byte `LengthSq` body also sits at
 `0x00413530`; the matcher assigns ours to `0x00422a10`, so the twin may belong to a
-layout-identical type. `tools/test_vector3.py` covers all eight `Vector3` helpers.
+layout-identical type. `tools/test_vector3.py` covers all eight `Vector3` helpers. `Cross`
+and the scalar-first `operator*` are now inline in `src/game/engine.h`, because the
+original reserves their stack space in functions that call them. The test takes those two
+from `build/game/matrix.obj`.
 
 ## Next steps
 

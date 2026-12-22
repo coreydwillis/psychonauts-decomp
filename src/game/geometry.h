@@ -1,0 +1,113 @@
+// Shapes used by the geometry functions. Names are provisional.
+#pragma once
+#include "engine.h"
+
+struct ESphere {
+    Vector3 center;
+    float radius;
+};
+
+struct ESegment {
+    Vector3 start;
+    Vector3 end;
+    Vector3 dir;        // 0x18, unit length
+    float length;       // 0x24
+};
+
+struct EPlane {
+    float Distance(const Vector3 &v) const { return (v.Dot(normal) + d); }
+
+    Vector3 normal;
+    float d;
+};
+
+static const float g_epsilon = 1e-5f;
+static const float g_huge = 1e9f;
+
+inline void MakeAbs(float &x) { *(unsigned int *)&x &= 0x7fffffff; }
+
+inline float Sign(float x) { return x == 0.0 ? 0.0f : x > 0.0 ? 1.0f : -1.0f; }
+
+inline float SignedHuge(float x) { return g_huge * Sign(x); }
+
+// Dividing by zero gives a large number of the same sign.
+inline float SafeDivide(float a, float b) // 0x00401640
+{
+    return b != 0.0 ? (double)a / b : SignedHuge(a);
+}
+
+// Unlike EAABB this one is cleared when it is made.
+struct EBox {
+    Vector3 GetSize() const { return max - min; }
+    EBox()
+    {
+        min.Zero();
+        max.Zero();
+        min.Set(0.0f, 0.0f, 0.0f);
+        max.Set(0.0f, 0.0f, 0.0f);
+    }
+    EBox(const Vector3 &a, const Vector3 &b)
+    {
+        min.Zero();
+        max.Zero();
+        min = a;
+        max = b;
+    }
+    Vector3 ClosestPoint(const Vector3 &point) const;
+    EBox Expanded(float by) const;
+
+    Vector3 min;
+    Vector3 max;
+};
+
+struct ETriangle {
+    Vector3 GetPoint(const Vector2 &uv) const;
+    Vector2 GetBarycentric(const Vector3 &point) const;
+    Vector3 GetCircumcenter() const;
+    Vector3 GetBoundingCenter() const;
+    void Project(const Vector3 &axis, float &fMin, float &fMax) const;
+    int CountSharedVertices(const ETriangle &o, float eps) const;
+
+    Vector3 v0;
+    Vector3 v1;
+    Vector3 v2;
+};
+
+struct ESegment2 {
+    Vector2 GetEnd() const { return start + dir * length; }    // 0x006970c0
+
+    Vector2 start;
+    Vector2 dir;        // 0x08, unit length
+    float length;       // 0x10
+};
+
+struct ETriangle2 {
+    Vector2 GetPoint(const Vector2 &uv) const;
+    Vector2 GetBarycentric(const Vector2 &point) const;
+
+    Vector2 v0;
+    Vector2 v1;
+    Vector2 v2;
+};
+
+// A cube given by its lowest corner, or by its center and half its size.
+struct ECube {
+    Vector3 pos;
+    float size;
+};
+
+struct EFrustum {
+    bool m_valid;
+    EPlane m_planes[6];     // 0x04
+    Vector3 m_corners[8];   // 0x64
+    EBox m_box;            // 0xc4
+};
+
+// Which part of a triangle was touched. The low bits number the vertex or edge.
+enum {
+    TRIANGLE_VERTEX = 0x1000,
+    TRIANGLE_EDGE = 0x2000,
+    TRIANGLE_FACE = 0x3000
+};
+
+float SqrDistanceToTriangle(const Vector3 &point, const ETriangle &tri, float *s, float *t);

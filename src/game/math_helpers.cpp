@@ -3,23 +3,8 @@
 #include "classes.h"
 #include <math.h>
 
-// Reference constants kept external: 360.0f at 0x00703cbc, 180.0f at
-// 0x00703cc8, and the degrees-to-radians double at 0x00795328.
-extern const float g_fullTurnDegrees;
-extern const float g_halfTurnDegrees;
+// Reference constant kept external: degrees to radians at 0x00795328.
 extern double g_degreesToRadians;
-
-// 0x0042e090. Wraps to (-180, 180]; far-out values are reduced with fmod first.
-float NormalizeAngle(float degrees)
-{
-    if (degrees > g_fullTurnDegrees + g_halfTurnDegrees || degrees <= -(g_fullTurnDegrees + g_halfTurnDegrees))
-        degrees = fmodf(degrees, g_fullTurnDegrees);
-    if (degrees > g_halfTurnDegrees)
-        degrees -= g_fullTurnDegrees;
-    if (degrees <= -g_halfTurnDegrees)
-        degrees += g_fullTurnDegrees;
-    return degrees;
-}
 
 // 0x0069f650. Angle in degrees; a negative half angle is shifted by 180.
 void EQuat::SetAxisAngle(const EAxisAngle &aa)

@@ -1,0 +1,215 @@
+// Matrix construction and transforms. Matrices are row-major and vectors are rows,
+// as in Direct3D. Names are provisional.
+#include <math.h>
+#include "engine.h"
+
+extern double g_matrixDegToRad;             // 0x00793448
+extern float g_matrixDegToRadF;             // 0x00793444
+
+static const float g_matrixEpsilon = 1e-5f;
+
+extern "C" {
+EMatrix *__stdcall D3DXMatrixLookAtRH(EMatrix *out, const Vector3 *eye, const Vector3 *at, const Vector3 *up);
+EMatrix *__stdcall D3DXMatrixPerspectiveFovRH(EMatrix *out, float fovy, float aspect, float zn, float zf);
+EMatrix *__stdcall D3DXMatrixOrthoRH(EMatrix *out, float w, float h, float zn, float zf);
+EMatrix *__stdcall D3DXMatrixReflect(EMatrix *out, const EVector4 *plane);
+EMatrix *__stdcall D3DXMatrixRotationQuaternion(EMatrix *out, const EQuat *q);
+EMatrix *__stdcall D3DXMatrixInverse(EMatrix *out, float *determinant, const EMatrix *m);
+EVector4 *__stdcall D3DXVec4Transform(EVector4 *out, const EVector4 *v, const EMatrix *m);
+}
+
+inline EMatrix Multiply(const EMatrix &a, const EMatrix &b) { return a * b; }
+
+inline double SinDeg(float deg) { return sin(deg * g_matrixDegToRad); }
+inline double CosDeg(float deg) { return cos(deg * g_matrixDegToRad); }
+
+EMatrix TranslationMatrix(float x, float y, float z) // 0x00691d70
+{
+    return EMatrix(1.0f, 0.0f, 0.0f, 0.0f,
+                   0.0f, 1.0f, 0.0f, 0.0f,
+                   0.0f, 0.0f, 1.0f, 0.0f,
+                   x, y, z, 1.0f);
+}
+
+EMatrix TranslationMatrix(const Vector3 &pos) // 0x00691e00
+{
+    return EMatrix(1.0f, 0.0f, 0.0f, 0.0f,
+                   0.0f, 1.0f, 0.0f, 0.0f,
+                   0.0f, 0.0f, 1.0f, 0.0f,
+                   pos.x, pos.y, pos.z, 1.0f);
+}
+
+EMatrix ScaleMatrix(float x, float y, float z) // 0x00691eb0
+{
+    return EMatrix(x, 0.0f, 0.0f, 0.0f,
+                   0.0f, y, 0.0f, 0.0f,
+                   0.0f, 0.0f, z, 0.0f,
+                   0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+EMatrix ScaleMatrix(const Vector3 &scale) // 0x00691f40
+{
+    return EMatrix(scale.x, 0.0f, 0.0f, 0.0f,
+                   0.0f, scale.y, 0.0f, 0.0f,
+                   0.0f, 0.0f, scale.z, 0.0f,
+                   0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+// Angles are in degrees.
+EMatrix RotationXMatrix(float angle) // 0x00692060
+{
+    if (angle == 0.0)
+        return g_identityMatrix;
+    float s = SinDeg(angle);
+    float c = CosDeg(angle);
+    return EMatrix(1.0f, 0.0f, 0.0f, 0.0f,
+                   0.0f, c, s, 0.0f,
+                   0.0f, -s, c, 0.0f,
+                   0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+EMatrix RotationYMatrix(float angle) // 0x00692140
+{
+    if (angle == 0.0)
+        return g_identityMatrix;
+    float s = SinDeg(angle);
+    float c = CosDeg(angle);
+    return EMatrix(c, 0.0f, -s, 0.0f,
+                   0.0f, 1.0f, 0.0f, 0.0f,
+                   s, 0.0f, c, 0.0f,
+                   0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+EMatrix RotationZMatrix(float angle) // 0x00692220
+{
+    if (angle == 0.0)
+        return g_identityMatrix;
+    float s = SinDeg(angle);
+    float c = CosDeg(angle);
+    return EMatrix(c, s, 0.0f, 0.0f,
+                   -s, c, 0.0f, 0.0f,
+                   0.0f, 0.0f, 1.0f, 0.0f,
+                   0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+// Rotates about x, then y, then z.
+EMatrix EulerToMatrix(const Vector3 &angles) // 0x00692300
+{
+    float cx = CosDeg(angles.x);
+    float sx = SinDeg(angles.x);
+    float cy = CosDeg(angles.y);
+    float sy = SinDeg(angles.y);
+    float cz = CosDeg(angles.z);
+    float sz = SinDeg(angles.z);
+    return EMatrix(cy * cz, cy * sz, -sy, 0.0f,
+                   sx * sy * cz - cx * sz, sx * sy * sz + cx * cz, sx * cy, 0.0f,
+                   cx * sy * cz + sx * sz, cx * sy * sz - sx * cz, cx * cy, 0.0f,
+                   0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+EMatrix LookAtMatrix(const Vector3 &eye, const Vector3 &at, const Vector3 &up) // 0x00692480
+{
+    EMatrix m = g_identityMatrix;
+    D3DXMatrixLookAtRH(&m, &eye, &at, &up);
+    return m;
+}
+
+EMatrix PerspectiveMatrix(float fov, float aspect, float zn, float zf) // 0x006924d0
+{
+    float half = fov / 2.0 * g_matrixDegToRadF;
+    EMatrix m = g_identityMatrix;
+    D3DXMatrixPerspectiveFovRH(&m, half, aspect, zn, zf);
+    return m;
+}
+
+EMatrix OrthoMatrix(float width, float height, float zn, float zf) // 0x00692660
+{
+    EMatrix m = g_identityMatrix;
+    D3DXMatrixOrthoRH(&m, width, height, zn, zf);
+    return m;
+}
+
+EMatrix ReflectionMatrix(const EVector4 &plane) // 0x006926c0
+{
+    EMatrix m = g_identityMatrix;
+    D3DXMatrixReflect(&m, &plane);
+    return m;
+}
+
+EMatrix::EMatrix(const EQuat &q) // 0x00692700
+{
+    D3DXMatrixRotationQuaternion(this, &q);
+}
+
+EMatrix::EMatrix(const EQuat &q, const Vector3 &pos) // 0x00692720
+{
+    D3DXMatrixRotationQuaternion(this, &q);
+    GetTranslation() = pos;
+}
+
+// The identity matrix if there is no inverse.
+EMatrix EMatrix::Inverse() const // 0x00692760
+{
+    float det;
+    EMatrix m = g_identityMatrix;
+    if (!D3DXMatrixInverse(&m, &det, this))
+        m = g_identityMatrix;
+    return m;
+}
+
+EAxisAngle EMatrix::ToAxisAngle() const // 0x00692c10
+{
+    EQuat q(0.0f, 0.0f, 0.0f, 1.0f);
+    q.SetMatrix(*this);
+    return q.ToAxisAngle();
+}
+
+void EMatrix::SetAxisAngle(const EAxisAngle &aa) // 0x00692bb0
+{
+    EQuat q(0.0f, 0.0f, 0.0f, 1.0f);
+    q.SetAxisAngle(aa);
+    *this = q.ToMatrix();
+}
+
+// this * b * inverse(this)
+EMatrix EMatrix::Conjugate(const EMatrix &b) const // 0x00692f20
+{
+    EMatrix m = *this * b;
+    return Multiply(m, Inverse());
+}
+
+// inverse(this) * b * this
+EMatrix EMatrix::ConjugateInverse(const EMatrix &b) const // 0x00692f80
+{
+    return Multiply(Inverse(), b) * *this;
+}
+
+// Makes the rows orthogonal and of unit length, keeping the direction of the second.
+void EMatrix::Orthonormalize() // 0x00693100
+{
+    Vector3 *pRight = (Vector3 *)m[0];
+    Vector3 *pUp = (Vector3 *)m[1];
+    Vector3 *pDir = (Vector3 *)m[2];
+    if (Abs(pUp->x) < g_matrixEpsilon)
+        pUp->x = 0.0f;
+    if (Abs(pUp->y) < g_matrixEpsilon)
+        pUp->y = 0.0f;
+    if (Abs(pUp->z) < g_matrixEpsilon)
+        pUp->z = 0.0f;
+    pUp->Normalize();
+    *pRight -= (Dot(*pRight, *pUp)) * *pUp;
+    pRight->Normalize();
+    *pDir = Cross(*pRight, *pUp);
+}
+
+void EMatrix::RotateBy(const Vector3 &angles) // 0x00693220
+{
+    *this = *this * EulerToMatrix(angles);
+}
+
+EVector4 EMatrix::Transform(const EVector4 &v) const // 0x00693280
+{
+    EVector4 out;
+    D3DXVec4Transform(&out, &v, this);
+    return out;
+}

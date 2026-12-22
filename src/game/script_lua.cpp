@@ -23,7 +23,6 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 // pushes the three components, PushVector in luafunc.cpp does the same out of line
 inline void PushVector3(lua_State *L, const Vector3 &v)
 {
-    char unused[0xc];  // the original keeps this much stack space here
     lua_pushnumber(L, v.x);
     lua_pushnumber(L, v.y);
     lua_pushnumber(L, v.z);
@@ -345,8 +344,7 @@ LUA_FUNCTION(EulerToVector)
     if (!CheckArgs(L, 3, 3))
         return 0;
     Vector3 euler2(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 dir2;
-    euler2.EulerToVector(&dir2);
+    Vector3 dir2 = euler2.EulerToVector();
     lua_pushnumber(L, dir2.x);
     lua_pushnumber(L, dir2.y);
     lua_pushnumber(L, dir2.z);
