@@ -218,6 +218,14 @@ def function_records(pe, rows, registrations, evidence, cached_observations=None
     return records
 
 
+def evidence_text(evidence):
+    """The evidence file's format: JSON with each function record on its own line.
+    This keeps the file small and a changed record to one line of a diff."""
+    head = [json.dumps(k) + ': ' + json.dumps(v) for k, v in evidence.items() if k != 'functions']
+    records = ',\n'.join(json.dumps(a) + ': ' + json.dumps(note) for a, note in evidence['functions'].items())
+    return '{\n' + ''.join(line + ',\n' for line in head) + '"functions": {\n' + records + '\n}\n}\n'
+
+
 def validate_evidence(evidence, starts):
     if evidence.get("schema_version") != 1 or evidence.get("binary_sha256") != REFERENCE_SHA256:
         raise ValueError("unsupported evidence version or binary identity")

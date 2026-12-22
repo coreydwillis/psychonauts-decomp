@@ -621,8 +621,53 @@ struct ERenderer {
     bool FogSupported() { return m_fogSupported; }
     void *CreateTexture(int a, unsigned int width, unsigned int height, int levels, int format, int flags);
 
+    // vertex and index buffers, gpu_buffers.cpp
+    unsigned int CreateIndexBuffer(unsigned int count, unsigned int flags);
+    void *LockIndices(unsigned int id, unsigned int count, unsigned int first, unsigned int flags);
+    void UnlockIndices(unsigned int id);
+    unsigned int GetIndexCount(unsigned int id);
+    void ReleaseIndexBuffer(unsigned int id);
+    unsigned int CreateVertices(int format, unsigned int count, unsigned int flags, int unused);
+    void *LockVertices(unsigned int id, unsigned int count, unsigned int first, unsigned int flags);
+    void UnlockVertices(unsigned int id);
+    unsigned int GetVertexCount(unsigned int id);
+    unsigned int GetVertexFlags(unsigned int id);
+    void Draw(unsigned int id, int type, unsigned int count, unsigned int first);
+    void DrawIndexed(unsigned int id, unsigned int indexBuffer, int type, unsigned int count, unsigned int first);
+    void DrawStreams(int type, int streams, unsigned int *ids, unsigned int count, unsigned int first);
+    void DrawIndexedStreams(int type, int streams, unsigned int *ids, unsigned int indexBuffer,
+        unsigned int count, unsigned int first);
+    void ReleaseVertices(unsigned int id);
+    unsigned int CreateVertexBuffer(int format, unsigned int count, unsigned int flags);
+    void DrawBuffers(int type, int streams, struct EPoolElement0x24 **buffers, unsigned int vertexCount,
+        unsigned int *firsts, struct EPoolElement0x14 *indexBuffer, unsigned int indexCount, unsigned int firstIndex);
+    void FreeUnusedBuffers();
+    unsigned int GetPrimitiveCount(int type, unsigned int vertices);
+    void SetStreams(struct EPoolElement0x24 **buffers, unsigned int *firsts, int count);
+    void PrepareDraw();             // 0x00680190
+
     struct ETextureTable *m_textures;   // 0x00
-    char pad4[0x2c4 - 0x4];
+    char pad4[4];
+    EDataArray<struct EPoolElement0x18> *m_ranges;         // 0x08
+    EDataArray<struct EPoolElement0x14> *m_indexBuffers;   // 0x0c
+    EDataArray<struct EPoolElement0x24> *m_vertexBuffers; // 0x10
+    EDataArray<struct EPoolElement0x18_67d140> *m_vertexShaders; // 0x14
+    char pad18[4];
+    unsigned int m_vertexShader;    // 0x1c
+    char pad20[4];
+    struct EDeviceOwner *m_owner;          // 0x24
+    unsigned int m_vertexBytes[10]; // 0x28, by category
+    unsigned int m_vertexCapacity;  // 0x50
+    unsigned int m_vertexCount;     // 0x54
+    unsigned int m_indexBytes;      // 0x58
+    unsigned int m_indexCount;      // 0x5c
+    char pad60[0x98 - 0x60];
+    unsigned int m_wastedBytes;     // 0x98, to the end of the last page
+    float m_lockTime;               // 0x9c, never raised in this build
+    float m_drawTime;               // 0xa0, never raised in this build
+    char pada4[4];
+    int m_drawCalls;                // 0xa8
+    char padac[0x2c4 - 0xac];
 
     unsigned int m_viewportWidth;   // 0x2c4
 

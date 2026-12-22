@@ -8,7 +8,7 @@ import subprocess
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
 
-from native_index import ROOT, REFERENCE_SHA256, load_reference, validate_evidence
+from native_index import ROOT, REFERENCE_SHA256, evidence_text, load_reference, validate_evidence
 
 
 def sha(data):
@@ -181,7 +181,7 @@ def main():
             if ep.read_bytes() != original_evidence:
                 raise ValueError('evidence changed during recording; retry with fresh inputs')
             backup.write_bytes(original_evidence)
-            ep.write_text(json.dumps(evidence, indent=2)+'\n')
+            ep.write_text(evidence_text(evidence))
             payload.update(address=address, attempt=workflow['attempts'][-1])
         elif args.mode == 'rank':
             payload['ranking'] = [dict(r, fingerprint=contexts[r['va']]) for r in ranking]
