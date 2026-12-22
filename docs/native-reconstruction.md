@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **5,610 / 10,930 matching functions (51.33%)** and **639,489 / 2,935,679 mapped bytes (21.78%)**.
-Latest matched batches: the settings of the graphics card, flat images, the scene grid, line queries and matrix functions, after the texture list, text lookup, random numbers and spline search.
+Current function map (`engine/functions.csv`): **5,741 / 10,930 matching functions (52.53%)** and **674,738 / 2,935,679 mapped bytes (22.98%)**.
+Latest matched batches: textures, pictures and texture files, the start of the graphics card, and the triangle caches, after the settings of the graphics card, flat images, the scene grid and line queries.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

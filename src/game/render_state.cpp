@@ -492,7 +492,7 @@ void ERenderer::SetSpecular(bool enabled) // 0x00680a40
 
 void ERenderer::SetFog(bool enabled) // 0x00680a80
 {
-    if (m_fogSupported) {
+    if (m_caps.m_fogSupported) {
         m_owner->m_device->SetRenderState(0x1c, enabled); // D3DRS_FOGENABLE
         m_drawState.m_fog = enabled;
     }
@@ -500,7 +500,7 @@ void ERenderer::SetFog(bool enabled) // 0x00680a80
 
 void ERenderer::SetFogColor(int color) // 0x00680ad0
 {
-    if (m_fogSupported) {
+    if (m_caps.m_fogSupported) {
         m_owner->m_device->SetRenderState(0x22, color); // D3DRS_FOGCOLOR
         m_drawState.m_fogColor = color;
     }
@@ -720,7 +720,7 @@ void ERenderer::SetTexture(unsigned int stage, void *texture) // 0x006865b0
 
 void ERenderer::SetTextureWrap(unsigned int stage, int wrap) // 0x006867e0
 {
-    if (!m_borderSupported && wrap == ETextureState::BORDER)
+    if (!m_caps.m_borderSupported && wrap == ETextureState::BORDER)
         wrap = ETextureState::CLAMP;
     unsigned long mode = TranslateAddress(wrap);
     m_owner->m_device->SetSamplerState(stage, 1, mode); // D3DSAMP_ADDRESSU
@@ -732,11 +732,11 @@ void ERenderer::SetTextureFilter(unsigned int stage, int filter) // 0x00686890
 {
     unsigned long mode = TranslateFilter(filter);
     unsigned long shrunk = mode;
-    if (shrunk == 3 && !m_anisotropicMinSupported)
+    if (shrunk == 3 && !m_caps.m_anisotropicMinSupported)
         shrunk = 2;
     m_owner->m_device->SetSamplerState(stage, 6, shrunk); // D3DSAMP_MINFILTER
     unsigned long mag = mode;
-    if (mag == 3 && !m_anisotropicMagSupported)
+    if (mag == 3 && !m_caps.m_anisotropicMagSupported)
         mag = 2;
     m_owner->m_device->SetSamplerState(stage, 5, mag); // D3DSAMP_MAGFILTER
 }
@@ -821,7 +821,7 @@ bool IsRenderTargetTexture(void *texture) // 0x00686ec0
     return texture >= SCREEN_TEXTURE_3 && texture <= SCREEN_TEXTURE;
 }
 
-static EDirect3DTexture *g_screenCopy;  // 0x0078d388, made by code that is not rebuilt yet (0x0067be3c); provisional name
+EDirect3DTexture *g_screenCopy;     // 0x0078d388, provisional name
 
 // Copies what is on the screen to a texture and returns it, or 0.
 void *ERenderer::CopyScreen() // 0x0067c720
@@ -836,7 +836,7 @@ void *ERenderer::CopyScreen() // 0x0067c720
         screen->Release();
         return 0;
     }
-    result = m_owner->m_device->StretchRect(screen, 0, copyTop, 0, m_filterCopies ? 2 : 0);
+    result = m_owner->m_device->StretchRect(screen, 0, copyTop, 0, m_caps.m_filterCopies ? 2 : 0);
     if (result < 0) {
         screen->Release();
         copyTop->Release();

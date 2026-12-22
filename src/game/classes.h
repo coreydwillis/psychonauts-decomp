@@ -7,6 +7,7 @@
 #include "engine.h"
 #include "draw_state.h"
 #include "geometry.h"
+#include "device_caps.h"
 
 // shader settings for the player's invisibility effect; names provisional
 struct EInvisibilityShader {
@@ -236,8 +237,25 @@ struct EMeshPart {
     void SetBaseTexture(void *texture, void *alt, bool flag);  // 0x00447b00, provisional name
 };
 
-struct EModelBounds {
-    char pad0[0x20];
+struct ECollideTriangle {
+    unsigned int m_flags;           // 0x00
+    unsigned short m_vertices[3];   // 0x04
+    unsigned short m_lastQuery;     // 0x0a, so that no triangle is found twice
+    char padc[0x14 - 0xc];
+};
+
+// The triangles of a model for collision. Names are provisional.
+struct ECollideMesh {
+    void FindTriangles(const struct ESphere &sphere, class EMemStack *stack, unsigned int flags, int **triangles, int *count);  // 0x004182a0
+    struct ETriangle GetTriangle(int index);        // 0x00414770
+    bool TestLine(class ELineQuery *query);         // 0x004158a0
+
+    int m_numQueries;               // 0x00
+    char pad4[0xc - 4];
+    ECollideTriangle *m_triangles;  // 0x0c
+    char pad10[0x18 - 0x10];
+    Vector3 *m_vertices;            // 0x18
+    struct ECollideTree *m_tree;    // 0x1c
     EAABB m_box;                    // 0x20
 };
 
@@ -246,7 +264,7 @@ struct EModel {
 
     const char *m_name;             // 0x00
     char pad4[0x80 - 4];
-    EModelBounds *m_bounds;         // 0x80
+    ECollideMesh *m_collide;        // 0x80
     char pad84[0xa0 - 0x84];
     unsigned int m_numLights;       // 0xa0, provisional name
 };
@@ -621,6 +639,15 @@ struct EShaderConstant {
     float x, y, z, w;
 };
 
+struct EDirect3DSurface;
+
+struct EBufferList {
+    unsigned int m_dataId;          // 0x00, of the first buffer
+    unsigned int m_capacity;        // 0x04, vertices
+    unsigned int m_buffers;         // 0x08
+    unsigned int m_used;            // 0x0c
+};
+
 struct ERenderer {
     enum { NUM_TEXTURES = 4 };
 
@@ -629,11 +656,11 @@ struct ERenderer {
     int GetTextureFormat(void *texture);                // 0x00685930, provisional name
     bool SaveTexture(void *texture, unsigned int palette, const char *path);    // 0x00687990, provisional name
     int GetTextureSize(void *texture, int level);       // 0x00685a20, provisional name
-    void FreePalette(unsigned int id);                  // ESharedBlocks::Free, on the same object; provisional name
+    void FreePalette(unsigned int id);                  // 0x00689820, provisional name
     void GetViewport(unsigned int *width, unsigned int *height);
     void GetTextureSize(void *texture, int *width, int *height);
-    bool FogSupported() { return m_fogSupported; }
-    void *CreateTexture(int a, unsigned int width, unsigned int height, int levels, int format, int flags);
+    bool FogSupported() { return m_caps.m_fogSupported; }
+    void *CreateTexture(int format, unsigned int width, unsigned int height, int levels, int flags, int existing);
 
     // vertex and index buffers, gpu_buffers.cpp
     unsigned int CreateIndexBuffer(unsigned int count, unsigned int flags);
@@ -717,8 +744,68 @@ struct ERenderer {
     void SetTextureProjected(unsigned int stage, bool projected);
     void *CopyScreen();             // 0x0067c720
 
+    // textures and what is drawn on, gpu_textures.cpp
+    EDirect3DSurface *GetTargetSurface();
+    EDirect3DSurface *GetSecondSurface();
+    EDirect3DSurface *GetDepthSurface();
+    void SetTarget(void *texture, void *depth, int face);
+    void RestoreTarget();
+    void Clear(const Color &color, bool target, bool depth, bool stencil, float depthValue);
+    void Unused67fa20(int, int, int, int, int);
+    bool Unused67fa30();
+    void Unused67fa40();
+    int Unused67fb30();
+    void Unused67fb40();
+    int GetScreenWidth();
+    int GetScreenHeight();
+    int GetFrameRate();
+    void *CreateCubeTexture(int format, unsigned int size, int levels, int flags);
+    void *CreateVolumeTexture(int format, unsigned int width, unsigned int height, unsigned int depth, int levels, int flags);
+    void *CreateDepthBuffer(unsigned int width, unsigned int height, int bits);
+    void *CreateSimilarTexture(void *texture, int type, unsigned int width, unsigned int height);
+    void *LockTexture(void *texture, unsigned int level, int *pitch, bool convert, int face);
+    void UnlockTexture(void *texture, unsigned int level, bool convert, int face);
+    int GetTextureType(void *texture);
+    unsigned int GetTextureLevels(void *texture);
+    void SetBumpMatrix(unsigned int stage, float m00, float m01, float m10, float m11);
+    void FilterTexture(void *texture, bool smooth);
+    bool DropTextureLevels(void *texture, unsigned int count);
+    bool MayBeTransparent(void *texture);
+    bool HasTransparentPoints(void *texture);
+    void ConvertFromCard(void *texture, unsigned int level, int face);     // 0x0067a9f0, not needed on this platform
+    void ConvertToCard(void *texture, unsigned int level, int face);       // 0x0067a9e0
+
+    // the device, device.cpp
+    void Unused67bc70(int);
+    bool Unused67bc80();
+    void Unused67fa50(int format, unsigned int count);                  // 0x0067fa50
+    bool StartDevice(void *window, int flags);
+    void ResetDevice(int flags);
+    void SetPresentParameters(int flags);
+    unsigned int CreateVertexShader(struct EShaderCode *code, int *formats);
+    unsigned int CreatePixelShader(struct EShaderCode *code, struct EShaderConstantTable *constants);
+    bool FindDisplayMode();
+    void PlaceWindow(bool keepVisible);
+    void SetGamma(Vector3 gamma, bool force);
+    void EvictResources();
+
+    // textures in files, texture_files.cpp
+    bool ReduceColors(void *texture, void **reduced, unsigned int *palette);
+    void *ReadDDS(class DiagnosticFile *file, const char *name, int flags, unsigned int *palette);
+    void *LoadDDS(const char *name, int flags, unsigned int *palette);
+    bool ReadLevels(void *texture, int face, class DiagnosticFile *file, bool convert, unsigned int levels);
+    unsigned int GetPackedSize(void *texture);
+    unsigned int GetLevelsSize(void *texture, int face);
+    bool WriteLevels(void *texture, int face, class EStream *out, bool convert);
+    int Unused688670(int, int);
+    bool WriteTexture(void *texture, class EStream *out, unsigned int *palette);
+    void *ReadTexture(class EFileReader *in, unsigned int **palette, void **existing);
+    unsigned int CreatePalette();
+    unsigned int *LockPalette(unsigned int id);
+    void UnlockPalette(unsigned int id);
+
     EDataArray<struct ETexture> *m_textures;    // 0x00
-    char pad4[4];
+    EDataArray<struct EPalette> *m_palettes;    // 0x04
     EDataArray<struct EPoolElement0x18> *m_ranges;         // 0x08
     EDataArray<struct EPoolElement0x14> *m_indexBuffers;   // 0x0c
     EDataArray<struct EPoolElement0x24> *m_vertexBuffers; // 0x10
@@ -732,37 +819,49 @@ struct ERenderer {
     unsigned int m_vertexCount;     // 0x54
     unsigned int m_indexBytes;      // 0x58
     unsigned int m_indexCount;      // 0x5c
-    char pad60[0x98 - 0x60];
+    int m_textureBytes[10];         // 0x60, by category
+    int m_systemTextureBytes;       // 0x88
+    char pad8c[0x94 - 0x8c];
+    unsigned int m_shaderBytes;     // 0x94
     unsigned int m_wastedBytes;     // 0x98, to the end of the last page
     float m_lockTime;               // 0x9c, never raised in this build
     float m_drawTime;               // 0xa0, never raised in this build
     char pada4[4];
     int m_drawCalls;                // 0xa8
-    char padac[0x2c4 - 0xac];
+    char padac[0x168 - 0xac];
+    EBufferList m_bufferLists[21];  // 0x168, never filled
+    char pad2b8[0x2c4 - 0x2b8];
 
     unsigned int m_viewportWidth;   // 0x2c4
 
     unsigned int m_viewportHeight;  // 0x2c8
 
-    char pad2cc[0x31e - 0x2cc];
-    bool m_borderSupported;         // 0x31e
-    char pad31f[0x322 - 0x31f];
-    bool m_anisotropicMinSupported; // 0x322
-    bool m_anisotropicMagSupported; // 0x323
-    bool m_fogSupported;            // 0x324
-    bool m_filterCopies;            // 0x325, copies of the screen may be made with a filter
-    char pad326[0x330 - 0x326];
+    unsigned int m_refreshRate;     // 0x2cc
+    bool m_isFullscreen;            // 0x2d0
+    float m_gamma;                  // 0x2d4
+    EDeviceCaps m_caps;             // 0x2d8
     EDrawState m_drawState;         // 0x330, the last settings given to the card
     ETextureState m_textureStates[NUM_TEXTURES];    // 0x3b0
     void *m_target;                 // 0x4c0, the texture that is drawn on
-    char pad4c4[0x598 - 0x4c4];
+    void *m_depthTarget;            // 0x4c4
+    char pad4c8[0x590 - 0x4c8];
+    unsigned int m_targetWidth;     // 0x590
+    unsigned int m_targetHeight;    // 0x594
     bool m_targetConstantsSet;      // 0x598
     int m_59c;                      // 0x59c, bit 2: the target has half its height only
-    char pad5a0[0x5a4 - 0x5a0];
+    char pad5a0;
+    bool m_screenLocked;            // 0x5a1
+    char pad5a2[0x5a4 - 0x5a2];
     BitArray *m_vertexConstantsSet; // 0x5a4
     EShaderConstant m_vertexConstants[256]; // 0x5a8, the last values sent to the device
     char pad15a8[0x15b8 - 0x15a8];
     BitArray *m_pixelConstantsSet;  // 0x15b8
+    char pad15bc[0x163c - 0x15bc];
+    struct EQueryEntry *m_freeQueries;  // 0x163c
+    struct EQueryEntry *m_usedQueries;  // 0x1640
+    void *m_window;                 // 0x1644
+    bool m_isLost;                  // 0x1648
+    Vector3 m_gammaColor;           // 0x164c
 };
 
 // one projected decal, partial view
@@ -853,6 +952,7 @@ public:
     void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name; from is not used
     EAABB GetBox();                                     // 0x00438900, provisional name
     Vector3 &GetScale() { return m_scale; }
+    Vector3 GetScaleCopy() { return m_scale; }
 
     struct EBone *FindBone(const char *name);
     Vector3 GetBonePosition(const char *name);          // 0x00438e00
@@ -893,6 +993,8 @@ public:
     EDomain *GetDomain();               // 0x00437bd0, provisional name
     void SetVisible(bool visible);      // 0x00439fd0, provisional name
     const EMatrix &GetWorldMatrix();    // 0x00438390, provisional name
+    const EMatrix &GetInverseWorldMatrix();     // 0x004385e0, provisional name
+    bool WorldMatrixIsIdentity();       // 0x004387f0, provisional name
     bool TestLine(class ELineQuery *query);     // 0x004395d0, provisional name
     void UpdateCollision();             // 0x00439f10, provisional name
     void SetRotation(const Vector3 &degrees);   // 0x00439cc0, provisional name
@@ -917,7 +1019,7 @@ public:
     bool m_94_4 : 2;
     bool m_worldBoxValid : 1;       // provisional name
     bool m_matrixValid : 1;         // provisional name
-    bool m_95_0 : 1;                // 0x95
+    bool m_inverseMatrixValid : 1;  // 0x95, provisional name
     bool m_95_1 : 1;
     bool m_worldMatrixIsIdentity : 1;   // provisional name
     char pad96[0x98 - 0x96];
@@ -926,7 +1028,8 @@ public:
     char pada8[0xb0 - 0xa8];
     EMatrix m_animMatrix;               // 0xb0
     EMatrix m_worldMatrix;              // 0xf0, provisional name
-    char pad130[0x1b0 - 0x130];
+    EMatrix m_inverseWorldMatrix;       // 0x130, provisional name
+    char pad170[0x1b0 - 0x170];
     Vector3 m_scale;                // 0x1b0
     char pad1bc[0x1d0 - 0x1bc];
     EDomain *m_domain;                  // 0x1d0, used without an entity

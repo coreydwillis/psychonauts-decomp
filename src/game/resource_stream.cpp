@@ -2,6 +2,7 @@
 #include "diagnostic.h"
 #include "engine.h"
 #include "stream.h"
+#include "file_stream.h"
 #include <string.h>
 
 void EStream::ReadString(char *data, int capacity)
@@ -37,23 +38,6 @@ void EStream::ReadString2b(char *data, int capacity)
             *data = 0;
     }
 }
-
-class EFileStream : public EStream {
-public:
-    EFileStream(DiagnosticFile *file, int mode) : m_file(file), m_owned(mode == 1) {}
-    ~EFileStream();
-    const char *GetName();
-
-    DiagnosticFile *m_file;         // +0x10
-    bool m_owned;                  // +0x14
-};
-
-class EFileReader : public EFileStream {
-public:
-    EFileReader(DiagnosticFile *file, int mode) : EFileStream(file, mode) {}
-    void Read(void *data, unsigned int size);
-    void ReadBytes(void *data, unsigned int size);
-};
 
 const char *EFileStream::GetName()
 {

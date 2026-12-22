@@ -61,6 +61,13 @@ struct ESpriteManager {
 extern Vector2 g_origin;            // 0x007952b0
 extern EMatrix g_screenMatrix;     // 0x00791508, provisional name
 
-int ColorToInt(const Color &color); // 0x0041c510
+inline int ColorToInt(const Color &color) // 0x0041c510
+{
+    unsigned int r = RoundToInt(color.r * 255.0);
+    unsigned int g = RoundToInt(color.g * 255.0);
+    unsigned int b = RoundToInt(color.b * 255.0);
+    unsigned int a = RoundToInt(color.a * 255.0);
+    return (a << 24) | (r << 16) | (g << 8) | b;
+}
 
 #endif

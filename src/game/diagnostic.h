@@ -62,6 +62,7 @@ public:
 
     const char *ResolvePath(const char *name, int mode, void **first, void **second);
     void ReportError(int code); // 0x006a9730
+    bool FileExists(const char *name, int mode); // 0x006a9210
 
     char pad4[0x20 - 4];
     unsigned int m_category : 5;

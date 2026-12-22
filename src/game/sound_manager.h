@@ -185,7 +185,7 @@ public:
     bool FindCategory(void *group, int *category);
     bool CanPlay(ESound *sound);
 
-    char pad4[8 - 4];
+    int m_bytes;                            // 0x04, memory used by sounds
     bool m_available;                       // 0x08
     bool m_dolbyDigital;                    // 0x09
     char padc[0x18 - 0xa];

@@ -7,15 +7,6 @@
 
 static EProfileGroup s_profile;     // 0x00786b68
 
-int ColorToInt(const Color &color) // 0x0041c510
-{
-    unsigned int r = RoundToInt(color.r * 255.0);
-    unsigned int g = RoundToInt(color.g * 255.0);
-    unsigned int b = RoundToInt(color.b * 255.0);
-    unsigned int a = RoundToInt(color.a * 255.0);
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
-
 ESpriteManager::ESpriteManager() // 0x0047c640
     : m_order(0), m_orderCapacity(0), m_count(0), m_lastCount(0), m_buffer(0)
 {

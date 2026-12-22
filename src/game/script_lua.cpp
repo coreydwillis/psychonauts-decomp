@@ -2807,7 +2807,7 @@ LUA_FUNCTION(GetEntityFeelCenter)
     ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
-    Vector3 center = pMesh->m_model->m_bounds->m_box.GetCenter();
+    Vector3 center = pMesh->m_model->m_collide->m_box.GetCenter();
     lua_pushnumber(L, center.x);
     lua_pushnumber(L, center.y);
     lua_pushnumber(L, center.z);
@@ -2822,8 +2822,8 @@ LUA_FUNCTION(GetEntityFeelExtent)
     ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
-    if (pMesh->m_model->m_bounds) {
-        Vector3 extentVal = pMesh->m_model->m_bounds->m_box.GetExtent();
+    if (pMesh->m_model->m_collide) {
+        Vector3 extentVal = pMesh->m_model->m_collide->m_box.GetExtent();
         lua_pushnumber(L, extentVal.x);
         lua_pushnumber(L, extentVal.y);
         lua_pushnumber(L, extentVal.z);

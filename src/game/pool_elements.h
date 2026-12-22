@@ -74,7 +74,8 @@ struct EPoolElement0x4c_67d1e0 {
 
     unsigned int m_dataId;          // 0x00
     void *m_shader;                 // 0x04, pixel shader
-    char pad8[0x4c - 8];
+    struct EShaderConstantTable *m_constants;   // 0x08
+    const char *m_handles[16];      // 0x0c, of the constants
 };
 
 struct EPoolElement0x18_67d140 {
@@ -84,15 +85,16 @@ struct EPoolElement0x18_67d140 {
 
     unsigned int m_dataId;          // 0x00
     void *m_shader;                 // 0x04
-    char pad8[0x10 - 8];
+    char pad8[4];
+    int *m_formats;                 // 0x0c, one per stream, and -1
     void *m_declaration;            // 0x10
-    char pad14[4];
+    int m_streams;                  // 0x14
 };
 
 // A shared block of memory.
-struct EPoolElement0xc_0 {
-    EPoolElement0xc_0() { memset(this, 0, sizeof(*this)); }
-    ~EPoolElement0xc_0() {}
+struct EPalette {
+    EPalette() { memset(this, 0, sizeof(*this)); }
+    ~EPalette() {}
     POOL_ELEMENT_DELETE
 
     unsigned int m_dataId;          // 0x00

@@ -5,6 +5,7 @@
 #include "classes.h"
 #include "direct3d.h"
 #include "pool_elements.h"
+#include "render_state.h"
 
 enum {
     BUFFER_SHARED = 1,              // holds the ranges of several owners
@@ -18,32 +19,28 @@ enum {
 
 enum { LOCK_READ_ONLY = 1 };
 
-extern ERenderer *g_renderer;               // 0x007914a8
-extern CRITICAL_SECTION g_rendererLock;     // 0x00791490
 extern const int g_vertexSizes[22];         // 0x0071c970
 extern const int g_vertexStrides[22];       // 0x0071c9c8
 extern const unsigned long g_vertexFormats[22]; // 0x0071ca20, D3DFVF flags
 
-void ReportDirect3DError(long result);      // 0x00688e70
 int TranslatePrimitive(int type);
 
 inline int GetVertexSize(int format) { return g_vertexSizes[format]; }
 inline int GetVertexStride(int format) { return g_vertexStrides[format]; }
 inline int EVertexBuffer::GetVertexSize() const { return ::GetVertexSize(m_format); }
 inline int EVertexBuffer::GetVertexStride() const { return ::GetVertexStride(m_format); }
-inline unsigned int RoundUp(unsigned int size, unsigned int unit)
-{
-    return (size & (unit - 1)) ? size / unit * unit + unit : size;
-}
 
 // Timing is compiled out.
 inline float StopTimer() { return 0.0f; }
 
-class ERendererLock {
-public:
-    ERendererLock() { EnterCriticalSection(&g_rendererLock); }
-    ~ERendererLock() { LeaveCriticalSection(&g_rendererLock); }
-};
+// The points of a texture are stored as they are used.
+void ERenderer::ConvertToCard(void *texture, unsigned int level, int face) // 0x0067a9e0
+{
+}
+
+void ERenderer::ConvertFromCard(void *texture, unsigned int level, int face) // 0x0067a9f0
+{
+}
 
 // Binds the vertex streams, or none.
 void ERenderer::SetStreams(EVertexBuffer **buffers, unsigned int *firsts, int count) // 0x0067adb0
@@ -462,47 +459,54 @@ int TranslatePrimitive(int type) // 0x00689420
     return 0;
 }
 
-// Blocks of 1 KB shared by id.
-class ESharedBlocks {
-public:
-    unsigned int Create();
-    void *Acquire(unsigned int id);
-    void Release(unsigned int id);
-    void Free(unsigned int id);
+enum { PALETTE_SIZE = 0x400 };      // 256 colors
 
-    enum { BLOCK_SIZE = 0x400 };
-    int m_0;                                    // 0x00
-    EDataArray<EPoolElement0xc_0> *m_blocks;    // 0x04
-};
-
-unsigned int ESharedBlocks::Create() // 0x00689720
+unsigned int ERenderer::CreatePalette() // 0x00689720
 {
-    unsigned int nId = m_blocks->ElementNew();
-    EPoolElement0xc_0 *block = m_blocks->ElementGet(nId);
-    block->m_data = new (0) EMemStorage[BLOCK_SIZE];
+    unsigned int nId = m_palettes->ElementNew();
+    EPalette *block = m_palettes->ElementGet(nId);
+    block->m_data = new (0) EMemStorage[PALETTE_SIZE];
     return nId;
 }
 
-void *ESharedBlocks::Acquire(unsigned int id) // 0x00689770
+unsigned int *ERenderer::LockPalette(unsigned int id) // 0x00689770
 {
     ERendererLock deviceLock;
-    EPoolElement0xc_0 *theBlock = m_blocks->ElementGet(id);
+    EPalette *theBlock = m_palettes->ElementGet(id);
     void *pData = theBlock->m_data;
     theBlock->m_users++;
-    return pData;
+    return (unsigned int *)pData;
 }
 
-void ESharedBlocks::Release(unsigned int id) // 0x006897d0
+void ERenderer::UnlockPalette(unsigned int id) // 0x006897d0
 {
     ERendererLock deviceLock;
-    EPoolElement0xc_0 *theBlock = m_blocks->ElementGet(id);
+    EPalette *theBlock = m_palettes->ElementGet(id);
     theBlock->m_users--;
 }
 
-void ESharedBlocks::Free(unsigned int id) // 0x00689820
+void ERenderer::FreePalette(unsigned int id) // 0x00689820
 {
-    EPoolElement0xc_0 *block = m_blocks->ElementGet(id);
+    EPalette *block = m_palettes->ElementGet(id);
     delete[] (EMemStorage *)block->m_data;
     block->m_data = 0;
-    m_blocks->ElementDelete(block);
+    m_palettes->ElementDelete(block);
+}
+
+// Splits "count" vertices into buffers of 64 K. The original returns before it does anything.
+void ERenderer::Unused67fa50(int format, unsigned int count) // 0x0067fa50
+{
+    return;
+    EBufferList *list = &m_bufferLists[format];
+    list->m_capacity = count;
+    list->m_buffers = Max(count >> 16, 1u);
+    for (unsigned int i = 0; i < list->m_buffers; i++) {
+        unsigned int size = Min(count, 0x10000u);
+        count -= size;
+        unsigned int curId = CreateVertexBuffer(format, size, 8);
+        EPoolElement0x24 *buffer = m_vertexBuffers->ElementGet(curId);
+        if (i == 0)
+            list->m_dataId = buffer->m_dataId;
+    }
+    list->m_used = 0;
 }

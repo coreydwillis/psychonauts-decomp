@@ -115,6 +115,7 @@ struct Vector3 {
     Vector3 operator-(const Vector3 &v) const { return Vector3(x - v.x, y - v.y, z - v.z); }
     Vector3 operator*(float s) const { return Vector3(x * s, y * s, z * s); }
     float Length() const { return Sqrt(x * x + y * y + z * z); }
+    float GetLength() const { return Sqrt(x * x + y * y + z * z); } // 0x00413570, a second copy of Length; provisional name
     float Normalize()
     {
         float lenSq = x * x + y * y + z * z;
@@ -160,7 +161,14 @@ struct Vector3 {
     float Dot(const Vector3 &v) const;
     float LengthSq() const;
     float SquaredLength() const;    // 0x00413530, a second copy of LengthSq; provisional name
-    void operator/=(float s);
+    Vector3 &operator/=(float s)    // 0x00465000
+    {
+        float inv = 1.0f / s;
+        x *= inv;
+        y *= inv;
+        z *= inv;
+        return *this;
+    }
     bool operator==(const Vector3 &v) const { return x == v.x && y == v.y && z == v.z; }
     bool operator!=(const Vector3 &v) const { return x != v.x || y != v.y || z != v.z; }
     Vector3 Rotate(const Vector3 &v) const;
@@ -196,7 +204,7 @@ struct EAABB {
 #define DebugPrintf(...) ((void)(__VA_ARGS__))
 
 struct EZeroVector3 : public Vector3 {
-    EZeroVector3() { z = 0; y = 0; x = 0; }
+    __forceinline EZeroVector3() { z = 0; y = 0; x = 0; }
 };
 
 struct Vector2 {
@@ -272,6 +280,7 @@ inline Vector2 Vector2::ClampBarycentric() const    // 0x00697db0
 inline float Max(float a, float b) { return a > b ? a : b; }
 inline float Min(float a, float b) { return a < b ? a : b; }
 inline unsigned int Min(unsigned int a, unsigned int b) { return a < b ? a : b; }
+inline unsigned int Max(unsigned int a, unsigned int b) { return a > b ? a : b; }
 
 inline Vector3 Vector3::Min(const Vector3 &v) const // 0x00413250
 {
@@ -328,6 +337,7 @@ struct ENGINE_ALIGN(16) EMatrix {
     explicit EMatrix(const struct EQuat &q);
     EMatrix(const struct EQuat &q, const Vector3 &pos);
     EMatrix Inverse() const;
+    struct EPlane TransformPlane(const struct EPlane &plane) const;  // 0x00692e80
     EMatrix Conjugate(const EMatrix &b) const;
     EMatrix ConjugateInverse(const EMatrix &b) const;
     struct EAxisAngle ToAxisAngle() const;
@@ -1850,7 +1860,18 @@ public:
 };
 
 // animation state of an animated texture
+struct ERunMode {
+    char pad0[0xf];
+    bool m_skipLevelCheck;          // 0x0f
+};
+
 struct EAnimTexture {
+    EAnimTexture()                  // 0x00429590
+        : m_frameCount(1), m_frame(0.0f), m_loopFrame(0.0f), m_startTime(0.0f), m_framerate(0.0f), m_playMode(LOOP), m_forward(true) {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void operator delete[](void *block) { _aligned_free(block); }
+    template <class T> void Transfer(T *stream) { stream->Transfer(this, sizeof(*this), 1); }
+
     // provisional names
     enum { LOOP, ONCE, INTRO_LOOP, PING_PONG, PING_PONG_TO_START, PING_PONG_TO_END, PING_PONG_ONCE, STOPPED };
 
@@ -1863,6 +1884,12 @@ struct EAnimTexture {
     bool m_forward;                 // 0x18, provisional name
 };
 
+struct EFramePointer {
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+
+    void *m_texture;
+};
+
 struct EResource {
     EResource();                    // 0x00428940
     ~EResource();                   // 0x004289b0
@@ -1870,7 +1897,19 @@ struct EResource {
 
     void *GetHandle() { return m_handle; }
     const char *GetName() { return m_name; }
-    int GetFormatSize();            // 0x00428be0, provisional name
+    bool MayBeTransparent();        // 0x00428b50
+    bool HasTransparentPoints();    // 0x00428b80
+    int GetFormat();                // 0x00428bb0
+    const char *GetFormatName();    // 0x00428be0
+    int GetSize();                  // 0x00428c00
+    float Unused428c80();           // 0x00428c80
+    void Unused428c90();            // 0x00428c90
+    int GetImportance();            // 0x00428ca0
+    int GetSizeScore();             // 0x00429010
+    void WriteAndRelease(class EStream *out);   // 0x004290d0
+    void ReadAgain(class EFileReader *in);      // 0x00429160
+    void Write(class EStream *out); // 0x004291f0
+    void Read(class EFileReader *in);           // 0x004292d0
     bool IsLocked() { return (m_flags & 1) != 0; }
     bool IsProcedural() { return (m_flags & 4) != 0; }
     bool CanRelease() { return (m_flags & 8) != 0; }
@@ -1881,13 +1920,13 @@ struct EResource {
         unsigned int m_dataId;      // the handle is the EDataArray id
     };
     void **m_data;
-    void *m_8;                      // 0x08, owned
+    unsigned int *m_palette;        // 0x08, owned
     const char *m_name;             // 0x0c
     EAnimTexture *m_anim;           // 0x10
     float m_14;                     // 0x14
-    int m_18;                       // 0x18
-    int m_1c;                       // 0x1c
-    int m_20;                       // 0x20
+    int m_importance;               // 0x18, -1: not known yet
+    int m_sizeScore;                // 0x1c, -1: not known yet
+    int m_savedBytes;               // 0x20, by leaving out large levels
     unsigned int m_flags;           // 0x24
 };
 
@@ -2202,8 +2241,11 @@ public:
     void WriteAllToPackFile(bool all, unsigned short flags);
     EResource *Get(void *handle);
     void *Find(const char *name);
-    void *Load(const char *name, unsigned int flags, class EPackedFile *file);  // 0x0047fcc0
+    void *Load(const char *name, unsigned int flags, class EPicture *file);  // 0x0047fcc0
     void SetTrapTextureString(const char *str);
+    unsigned int CreateDirectionPalette();                              // 0x00482510
+    void *ReduceNormalMap(void *texture, float *average, float *worst); // 0x004825b0
+    int FindDirection(Vector3 &normal, Vector3 *directions, float *error);  // 0x00483a40
     void *GetTexture(void *handle, struct EAnimTexture *anim);
     void ReleaseTexture(int id, bool destroy);  // 0x00481920, provisional name
     unsigned int AddEmptyTexture(const char *name, unsigned int flags); // 0x00480460, provisional name
@@ -2214,9 +2256,12 @@ public:
     void AdvanceAnimation(struct EAnimTexture *anim, bool realTime);   // 0x00481d60, provisional name
     void GetCacheName(char *out, const char *name);     // 0x00484220, provisional name
     void MakeRoom(unsigned int size);           // 0x00483690, provisional name
-    void *LoadFromFile(class EPackedFile *file, unsigned int flags, bool a, bool b);   // 0x00483b00, provisional name
+    void *LoadFromFile(class EPicture *file, unsigned int flags, bool a, bool b);   // 0x00483b00, provisional name
     bool LoadFiles(const char *name, EResource *resource);      // 0x00480b50, provisional name
-    void *CompressNormalMap(void *texture, int *width, int *height);    // 0x004825b0, provisional name
+    bool LoadTextureFile(const char *name, unsigned int flags, void **texture, unsigned int *palette);  // 0x00480620
+    bool LoadFrames(const char *name, const char *path, EResource *resource);   // 0x00480cf0
+    void Unused480ce0(const char *);            // 0x00480ce0
+    bool ScalePoints(int width, int height, struct EPicturePoint *from, int newWidth, int newHeight, unsigned char *to);    // 0x00483ef0
 
     char pad0[0x20];
     EDataArray<EResource> *m_resources; // 0x20
@@ -2318,7 +2363,8 @@ public:
     float m_psychedelicTime;            // 0x13c
     char pad140[0x144 - 0x140];
     void *m_sortingSphereEntity;        // 0x144
-    char pad148[0x15c - 0x148];
+    char pad148[0x158 - 0x148];
+    unsigned int m_collideGroups;       // 0x158, one bit for each group of triangles that is on; provisional name
     bool m_shaderLOD;                   // 0x15c
     bool m_mirrorScene;                 // 0x15d
     unsigned char m_binaryAlphaThreshold; // 0x15e
@@ -2645,7 +2691,9 @@ public:
     bool m_debugLookAt;                 // 0x72
     char pad73[0x92 - 0x73];
     bool m_92;                          // 0x92, provisional: keeps the main collision mesh cache
-    char pad93[0xa2 - 0x93];
+    char pad93[0x9b - 0x93];
+    bool m_forceTextureLimit;           // 0x9b, provisional name
+    char pad9c[0xa2 - 0x9c];
     unsigned char m_editableLightMode;          // 0xa2
     char pada3[0xb2 - 0xa3];
     bool m_camerasEnabled;          // 0xb2
@@ -2773,7 +2821,8 @@ public:
     unsigned int m_clairvoyanceFilter;  // 0x846c
     EEntity *m_clairvoyanceTarget;      // 0x8470
     char pad8474[0x8498 - 0x8474];
-    char pad8498[0x88c4 - 0x8498];
+    int m_reducedTextures;              // 0x8498, provisional name
+    char pad849c[0x88c4 - 0x849c];
     struct EBunkhouseUI *m_bunkhouse;   // 0x88c4
     struct EMainMenu *m_mainMenu;       // 0x88c8
     char pad88cc[0x88d0 - 0x88cc];
@@ -2850,6 +2899,8 @@ public:
     EScriptManager *GetScriptManager() { return &m_scripts; }
     int GetGameState() { return m_gameState; }
     const char *GetLoadingLevel() { return m_loadingLevel; }
+    struct ERunMode *GetRunMode() { return (struct ERunMode *)pad9574; }
+    void GetMemoryUse(float *used, float *total);   // 0x00506690
     // end of GameApp
 };
 

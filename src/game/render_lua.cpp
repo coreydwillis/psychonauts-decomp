@@ -41,7 +41,7 @@ LUA_FUNCTION(SetDistanceFogEnable)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    if (g_game->m_renderer->m_fogSupported) {
+    if (g_game->m_renderer->m_caps.m_fogSupported) {
         ELevel *level = g_game->GetLevel();
         level->m_distanceFog = on;
     }
@@ -53,7 +53,7 @@ LUA_FUNCTION(SetDistanceFogColor)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    if (g_game->m_renderer->m_fogSupported) {
+    if (g_game->m_renderer->m_caps.m_fogSupported) {
         float r = Clamp(lua_tonumber(L, 1), 0.0f, 1.0f);
         float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
         float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
@@ -68,7 +68,7 @@ LUA_FUNCTION(SetDistanceFogRange)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    if (g_game->m_renderer->m_fogSupported) {
+    if (g_game->m_renderer->m_caps.m_fogSupported) {
         float start = Clamp(lua_tonumber(L, 1), 0.0f, kFar);
         float end = Clamp(lua_tonumber(L, 2), start, kFar);
         ELevel *pLevel = g_game->GetLevel();
@@ -84,7 +84,7 @@ LUA_FUNCTION(SetHeightFogEnable)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    if (g_game->m_renderer->m_fogSupported) {
+    if (g_game->m_renderer->m_caps.m_fogSupported) {
         ELevel *level = g_game->GetLevel();
         level->m_heightFog = on;
     }
@@ -96,7 +96,7 @@ LUA_FUNCTION(SetHeightFogColor)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    if (g_game->m_renderer->m_fogSupported) {
+    if (g_game->m_renderer->m_caps.m_fogSupported) {
         float r = Clamp(lua_tonumber(L, 1), 0.0f, 1.0f);
         float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
         float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
@@ -111,7 +111,7 @@ LUA_FUNCTION(SetHeightFogRange)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    if (g_game->m_renderer->m_fogSupported) {
+    if (g_game->m_renderer->m_caps.m_fogSupported) {
         float start = lua_tonumber(L, 1);
         float end = lua_tonumber(L, 2);
         ELevel *pLevel = g_game->GetLevel();

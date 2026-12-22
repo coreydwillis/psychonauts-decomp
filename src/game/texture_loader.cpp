@@ -6,13 +6,7 @@
 #include "diagnostic.h"
 #include "estring.h"
 #include "resource_cache.h"
-
-// The names here are provisional.
-class EPackedFile {
-public:
-    ~EPackedFile();                 // 0x006ab780
-    POOL_ELEMENT_DELETE
-};
+#include "picture.h"
 
 class EIdleTimer {
 public:
@@ -73,7 +67,7 @@ unsigned int EResourceManager::AddEmptyTexture(const char *name, unsigned int fl
     res->m_name = StrDup(cacheName, 0x17);
     res->m_data = (void **)new (0x17) EMemStorage[sizeof(void *)];
     res->m_data[0] = 0;
-    res->m_8 = 0;
+    res->m_palette = 0;
     res->m_flags = flags;
     return id;
 }
@@ -105,8 +99,8 @@ void EResourceManager::ReleaseTexture(int id, bool destroy) // 0x00481920
         return;
     for (int i = 0; i < resource->GetFrameCount(); i++) {
         g_game->m_renderer->ReleaseTexture((unsigned int)resource->m_data[i], true);
-        if (resource->m_8)
-            g_game->m_renderer->FreePalette(((unsigned int *)resource->m_8)[i]);
+        if (resource->m_palette)
+            g_game->m_renderer->FreePalette(((unsigned int *)resource->m_palette)[i]);
     }
     if (destroy)
         ((ResourceCache *)this)->Remove(resource->GetName(), 0);
@@ -120,9 +114,9 @@ void *EResourceManager::GetPalette(unsigned int id) // 0x00481c20
     EResource *resource = m_resources->ElementGet(id);
     if (!resource)
         return 0;
-    if (!resource->m_8)
+    if (!resource->m_palette)
         return 0;
-    return *(void **)resource->m_8;
+    return *(void **)resource->m_palette;
 }
 
 // Returns the frame for the real time, and leaves the animation as it is.
@@ -142,7 +136,7 @@ void *EResourceManager::GetRealTimeTexture(void *handle) // 0x00481cf0
 // Loads a texture, or returns the one that is already loaded. A file can be given when it is
 // already in memory; it is deleted afterwards.
 // Not matched yet: the first two temporary strings are destroyed with inline code in the original.
-void *EResourceManager::Load(const char *name, unsigned int flags, EPackedFile *file) // 0x0047fcc0
+void *EResourceManager::Load(const char *name, unsigned int flags, EPicture *file) // 0x0047fcc0
 {
     char cacheName[0x104];
     GetCacheName(cacheName, name);
@@ -176,9 +170,9 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPackedFile *
     res->m_flags = flags;
     if (file) {
         bool hasFile = file != 0;
-        bool noFile = file == 0;
+        bool theNoFile = file == 0;
         res->m_data = (void **)new (0x17) EMemStorage[sizeof(void *)];
-        res->m_data[0] = LoadFromFile(file, res->m_flags, hasFile, noFile);
+        res->m_data[0] = LoadFromFile(file, res->m_flags, hasFile, theNoFile);
         delete file;
         file = 0;
         if (!res->m_data[0]) {
@@ -196,8 +190,8 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPackedFile *
         int format = g_game->m_renderer->GetTextureFormat(res->m_data[0]);
         if (!format) {
             void *compressed = 0;
-            int width, height;
-            compressed = CompressNormalMap(res->m_data[0], &width, &height);
+            float averageError, fWorstError;
+            compressed = ReduceNormalMap(res->m_data[0], &averageError, &fWorstError);
             if (compressed) {
                 g_game->m_renderer->ReleaseTexture((unsigned int)res->m_data[0], true);
                 res->m_data[0] = compressed;
@@ -212,7 +206,7 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPackedFile *
                 }
             }
         } else if (format != 14)
-            res->GetFormatSize();
+            res->GetFormatName();
     }
     TrackDartTexture(cacheName, res);
     return res->m_handle;

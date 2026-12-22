@@ -47,6 +47,7 @@ class EMeanHistory3 {
 public:
     EMeanHistory3();                        // 0x00679ff0
     void Add(const Vector3 &value, float dt);   // 0x0067a310
+    Vector3 GetMean(int span) { return m_mean[span]; }
     EMatrix3 GetCovariance(int span);       // 0x0067a530
 
     EZeroVector3 m_mean[NUM_SPANS]; // 0x00

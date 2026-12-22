@@ -3,7 +3,7 @@
 #include "engine.h"
 
 struct ESphere {
-    ESphere() {}
+    ESphere() { center.z = 0; center.y = 0; center.x = 0; }
     ESphere(const Vector3 &c, float r) { center = c; radius = r; }
 
     Vector3 center;
@@ -18,6 +18,7 @@ struct ESegment {
 };
 
 struct EPlane {
+    EPlane() { normal.Zero(); }
     float Distance(const Vector3 &v) const { return (v.Dot(normal) + d); }
 
     Vector3 normal;
@@ -76,6 +77,20 @@ struct EBox {
     Vector3 max;
 };
 
+// The box around a sphere, like the constructor above. The game has both. The class name is made
+// up.
+struct ESphereBox : public EAABB {
+    explicit ESphereBox(const ESphere &sphere)  // 0x00413a90
+    {
+        min.Zero();
+        max.Zero();
+        Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
+        min = sphere.center - extent;
+        max = sphere.center + extent;
+    }
+    operator const EBox &() const { return *(const EBox *)this; }
+};
+
 inline EBox::EBox(const ESphere &sphere) // 0x00402040
 {
     min.Zero();
@@ -124,7 +139,16 @@ inline void EBox::Include(const ESphere &sphere) // 0x00413d00
         max.z = sphere.center.z + sphere.radius;
 }
 
+inline Vector3 TransformPoint(EMatrix &matrix, const Vector3 &point) { return matrix.TransformPoint(point); }
+
 struct ETriangle {
+    ETriangle() {}
+    ETriangle(const Vector3 &a, const Vector3 &b, const Vector3 &c)
+    {
+        (Vector3 &)v[0] = a;
+        (Vector3 &)v[1] = b;
+        (Vector3 &)v[2] = c;
+    }
     Vector3 GetPoint(const Vector2 &uv) const;
     Vector2 GetBarycentric(const Vector3 &point) const;
     Vector3 GetCircumcenter() const;
@@ -132,9 +156,7 @@ struct ETriangle {
     void Project(const Vector3 &axis, float &fMin, float &fMax) const;
     int CountSharedVertices(const ETriangle &o, float eps) const;
 
-    Vector3 v0;
-    Vector3 v1;
-    Vector3 v2;
+    EZeroVector3 v[3];
 };
 
 struct ESegment2 {
@@ -149,9 +171,7 @@ struct ETriangle2 {
     Vector2 GetPoint(const Vector2 &uv) const;
     Vector2 GetBarycentric(const Vector2 &point) const;
 
-    Vector2 v0;
-    Vector2 v1;
-    Vector2 v2;
+    Vector2 v[3];
 };
 
 // A cube given by its lowest corner, or by its center and half its size.
