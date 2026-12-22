@@ -1,22 +1,7 @@
 // Direct3D 9 render state setters of the renderer, and the engine's blend and
 // compare modes translated to Direct3D's. Names are provisional.
 #include "engine.h"
-
-#define DEVICE_VF(n) virtual long __stdcall Vf##n();
-// IDirect3DDevice9, up to the method used here
-struct EDirect3DDevice {
-    DEVICE_VF(0) DEVICE_VF(1) DEVICE_VF(2) DEVICE_VF(3) DEVICE_VF(4) DEVICE_VF(5)
-    DEVICE_VF(6) DEVICE_VF(7) DEVICE_VF(8) DEVICE_VF(9) DEVICE_VF(10) DEVICE_VF(11)
-    DEVICE_VF(12) DEVICE_VF(13) DEVICE_VF(14) DEVICE_VF(15) DEVICE_VF(16) DEVICE_VF(17)
-    DEVICE_VF(18) DEVICE_VF(19) DEVICE_VF(20) DEVICE_VF(21) DEVICE_VF(22) DEVICE_VF(23)
-    DEVICE_VF(24) DEVICE_VF(25) DEVICE_VF(26) DEVICE_VF(27) DEVICE_VF(28) DEVICE_VF(29)
-    DEVICE_VF(30) DEVICE_VF(31) DEVICE_VF(32) DEVICE_VF(33) DEVICE_VF(34) DEVICE_VF(35)
-    DEVICE_VF(36) DEVICE_VF(37) DEVICE_VF(38) DEVICE_VF(39) DEVICE_VF(40) DEVICE_VF(41)
-    DEVICE_VF(42) DEVICE_VF(43) DEVICE_VF(44) DEVICE_VF(45) DEVICE_VF(46) DEVICE_VF(47)
-    DEVICE_VF(48) DEVICE_VF(49) DEVICE_VF(50) DEVICE_VF(51) DEVICE_VF(52) DEVICE_VF(53)
-    DEVICE_VF(54) DEVICE_VF(55) DEVICE_VF(56)
-    virtual long __stdcall SetRenderState(unsigned int state, unsigned long value); // 0xe4
-};
+#include "direct3d.h"
 
 // Engine modes to Direct3D's. Unknown modes give 0.
 unsigned long TranslateBlendOp(int op) // 0x00688e80

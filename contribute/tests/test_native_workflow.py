@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'contribute/tools'))
 from native_workflow import rank, plan, record_attempt, validate_cache, safe_output, sha, fingerprint
-from native_index import validate_evidence, REFERENCE_SHA256
+from native_index import evidence_text, validate_evidence, REFERENCE_SHA256
 
 
 def record(va, size=60, status=None, calls=(), **extra):
@@ -59,6 +59,14 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'inputs'):validate_cache(p,{'binary_sha256':'wrong'})
             (p/'functions.json').write_text('[1]')
             with self.assertRaisesRegex(ValueError,'output'):validate_cache(p,{'binary_sha256':REFERENCE_SHA256})
+
+    def test_evidence_text_keeps_content_and_one_line_per_record(self):
+        evidence={'schema_version':1,'binary_sha256':REFERENCE_SHA256,'functions':{
+            '0x00000002':{'signature':'void B()','evidence':['b']},'0x00000001':{'signature':'void A()'}}}
+        text=evidence_text(evidence)
+        self.assertEqual(json.loads(text),evidence)
+        self.assertEqual(list(json.loads(text)['functions']),list(evidence['functions']))
+        self.assertEqual(sum(line.startswith('"0x') for line in text.splitlines()),2)
 
     def test_schema_rejects_malformed_workflow(self):
         for workflow in [[], {'attempts':1}, {'blockers':['']}, {'next_action':False},

@@ -14,6 +14,10 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-002](#ob-002-triangle-overlap-test-ignores-the-second-triangle) | Triangle overlap test ignores the second triangle | Triangles that are close but apart can count as touching. The game does not appear to use it | Reading the code | No |
 | [OB-003](#ob-003-sphere-test-never-reports-one-triangle-edge) | Sphere test never reports one triangle edge | A contact on that edge is reported as a face contact. The game does not appear to use it | Reading the code | No |
 | [OB-004](#ob-004-random-directions-cover-a-quarter-of-the-range) | Random directions cover a quarter of the range | `x` and `z` are never negative | Reading the code | No |
+| [OB-005](#ob-005-a-failed-index-buffer-lock-returns-an-unset-pointer) | A failed index buffer lock returns an unset pointer | Possible crash if Direct3D refuses the lock. Not seen in the game | Reading the code | No |
+| [OB-006](#ob-006-category-check-falls-back-to-every-instance) | Category check falls back to every instance | Once an instance is gone, the same category playing on anything else counts | Reading the code | No |
+| [OB-007](#ob-007-indexed-draw-ignores-the-first-index) | Indexed draw ignores the first index | Any nonzero `firstIndex` still draws from index 0 | Reading the code | No |
+| [OB-008](#ob-008-dynamic-vertex-buffer-reset-ignores-recreation-failure) | Dynamic vertex buffer reset ignores recreation failure | Leaves `m_buffer` null if `CreateVertexBuffer` fails after a lost device | Reading the code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -148,6 +152,74 @@ What this looks like in the game has not been checked.
 **Fix in source:** use the cosine of each angle.
 
 **Fix for a mod or launcher:** replace the function. The game was tuned with the original result, so compare the affected effects before and after. This has not been tried in the game.
+
+## OB-005: A Failed Index Buffer Lock Returns an Unset Pointer
+
+**Where:** `EIndexBuffer::Lock` at `0x006839f0`, in [`src/game/gpu_buffers.cpp`](../src/game/gpu_buffers.cpp). The name is provisional.
+
+**What happens:** the function asks Direct3D for the memory of an index buffer. If Direct3D refuses, it reports the error, then continues as if it had worked. It counts the lock and returns a local variable that was never set.
+
+```text
+00683a6f  call 0x688e70                  ; report the error
+00683a74  add esp, 4
+00683a77  mov edx, dword ptr [ebp - 0x24]
+00683a7a  mov eax, dword ptr [edx + 0xc]
+00683a7d  add eax, 1                     ; count the lock anyway
+...
+00683a86  mov edx, dword ptr [ebp - 4]   ; never set if the lock failed
+```
+
+The same function for vertex buffers, at `0x00683b00`, is correct. After an error it returns 0 at `0x00683bd1`.
+
+**Effect:** the caller would write indices to an unknown address. This needs a failed lock, which has not been seen in the game.
+
+**Fix in source:** return 0 after the error is reported, before the lock is counted. Callers also have to check for 0.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-006: Category Check Falls Back to Every Instance
+
+**Where:** `EISACTSoundManager::IsCategoryPlaying` at `0x0068e590`, in [`src/game/pool_users.cpp`](../src/game/pool_users.cpp). The class name is original, and the method name is provisional.
+
+**What happens:** the function reports whether a sound of a category is playing on an instance. With 0 as the instance, it accepts any instance. It looks up the instance first, and then tests the result instead of the value it was given. An instance that no longer exists gives 0, so it is treated the same as asking for any instance.
+
+```text
+0068e5cb  call 0x691630                  ; look up the instance, 0 if it is gone
+0068e5d0  mov dword ptr [ebp - 4], eax
+...
+0068e62b  cmp dword ptr [ebp - 4], 0     ; the result, not the argument at [ebp + 8]
+0068e62f  je 0x68e642                    ; return true
+```
+
+**Effect:** for an instance that is gone, the answer is true if a sound of the category is playing anywhere. Whether the game asks about such instances has not been checked.
+
+**Fix in source:** return false if the argument is not 0 and the instance was not found.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-007: Indexed Draw Ignores the First Index
+
+**Where:** `ERenderer::DrawBuffers` at `0x00683680`, in [`src/game/gpu_buffers.cpp`](../src/game/gpu_buffers.cpp). The name is provisional.
+
+**What happens:** `DrawBuffers` accepts `firstIndex` as its last parameter (forwarded by both indexed draw wrappers), but passes a literal `0` as the `StartIndex` argument to `IDirect3DDevice9::DrawIndexedPrimitive`.
+
+**Effect:** any indexed draw call with a nonzero `firstIndex` reads indices starting at `0` instead of `firstIndex`. Whether any caller in the game passes a nonzero `firstIndex` has not been checked.
+
+**Fix in source:** pass `firstIndex` as the `StartIndex` argument to `DrawIndexedPrimitive`.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
+
+## OB-008: Dynamic Vertex Buffer Reset Ignores Recreation Failure
+
+**Where:** `EVertexBuffer::OnDeviceReset` at `0x00683de0`, in [`src/game/gpu_buffers.cpp`](../src/game/gpu_buffers.cpp). The name is provisional.
+
+**What happens:** `EVertexBuffer::OnDeviceLost` releases `m_buffer` and clears it to `0`. On reset, `OnDeviceReset` calls `IDirect3DDevice9::CreateVertexBuffer` to recreate the dynamic buffer, stores the `HRESULT` in a local variable, and returns without checking or reporting failure.
+
+**Effect:** if `CreateVertexBuffer` fails after a lost device, `m_buffer` remains null and later lock or draw calls dereference it. This needs a failed device-reset allocation, which has not been seen in the game.
+
+**Fix in source:** check `hr < 0`, call `ReportDirect3DError(hr)`, and guard callers against a null `m_buffer` (or propagate the reset failure).
+
+**Fix for a mod or launcher:** replace the function. This has not been tried in the game.
 
 ## Adding a Bug
 

@@ -2,6 +2,7 @@
 // reconstructed from the supported Steam PE32.
 #include "engine.h"
 #include "classes.h"
+#include "pool_elements.h"
 
 EResource *EResourceManager::Get(void *handle) // 0x00481b40
 {
@@ -75,31 +76,9 @@ POOL_ELEMENT(0xb0, 0xb0);                       // 0x00478f90, 0x00479060
 POOL_ELEMENT(0x194, 0x194);                     // 0x00637ca0, 0x00637d50
 POOL_ELEMENT(0x154, 0x154);                     // 0x0066f470, 0x0066f4b0
 POOL_ELEMENT_CTOR(0x520, 0x520);                // 0x0066e100
-POOL_ELEMENT(0x1c, 0x1c);                       // 0x0068f700, 0x0068f6d0
 POOL_ELEMENT_ZEROED(0x2c, 0x2c);
-POOL_ELEMENT(0x18_67d140, 0x18);                // 0x0067d140, 0x0067d170
 POOL_ELEMENT(0x4c_67d1e0, 0x4c);                // 0x0067d1e0, 0x0067d210
-POOL_ELEMENT_ZEROED(0x24, 0x24);
-POOL_ELEMENT_ZEROED(0x18, 0x18);
-POOL_ELEMENT_ZEROED(0x14, 0x14);
-POOL_ELEMENT_ZEROED(0xc_0, 0xc);
 POOL_ELEMENT_CTOR(0x14_68fe60, 0x14);           // 0x0068fe60
-POOL_ELEMENT(0x24_68fcd0, 0x24);                // 0x0068fcd0, 0x0068fd30
-
-struct EPoolElement0x34 {
-    EPoolElement0x34();             // 0x00628d00
-    unsigned int m_dataId;          // 0x00
-    char pad4[0xc - 4];
-    Vector2 m_c;                    // 0x0c
-    struct Item { char m_bytes[0x12c]; };
-    TArray<Item> m_items;           // 0x14
-    int m_20;                       // 0x20
-    int m_24;                       // 0x24
-    int m_28;                       // 0x28
-    int m_2c;                       // 0x2c
-    int m_30;                       // 0x30
-    POOL_ELEMENT_DELETE
-};
 
 struct EPoolElement0x10_615c60 {
     EPoolElement0x10_615c60();
@@ -117,36 +96,6 @@ struct EPoolElement0x10_68f4e0 {
     void *m_buffer;                 // 0x04, owned
     int m_8;                        // 0x08
     char padc[0x10 - 0xc];
-};
-
-struct EPoolElement0x10_68f530 {
-    EPoolElement0x10_68f530();
-    ~EPoolElement0x10_68f530();
-    POOL_ELEMENT_DELETE
-
-    unsigned int m_dataId;          // 0x00
-    void *m_handle;                 // 0x04, released through g_poolDevice
-    void *m_buffer;                 // 0x08, owned
-    char padc;
-    bool m_d;                       // 0x0d
-    char pade[0x10 - 0xe];
-};
-
-struct EPoolElement0x28_68f600 {
-    EPoolElement0x28_68f600();
-    ~EPoolElement0x28_68f600();
-    POOL_ELEMENT_DELETE
-
-    unsigned int m_dataId;          // 0x00
-    int m_4;                        // 0x04
-    int m_8;                        // 0x08
-    int m_c;                        // 0x0c
-    int m_10;                       // 0x10
-    bool m_14;                      // 0x14
-    int m_18;                       // 0x18
-    int m_1c;                       // 0x1c
-    void *m_buffer20;               // 0x20, owned
-    void *m_buffer24;               // 0x24, owned
 };
 
 // The object behind g_poolDevice is not identified. Only the slot that releases a
@@ -205,12 +154,12 @@ ECameraPath::~ECameraPath() // 0x004d37a0
     m_points = 0;
 }
 
-EPoolElement0x34::EPoolElement0x34() : m_items(15, false) // 0x00628d00
+EMenuList::EMenuList() : m_items(15, false) // 0x00628d00
 {
-    m_20 = 0;
+    m_index = 0;
     m_24 = 0;
     m_28 = 0;
-    m_2c = 0;
+    m_name = 0;
     m_c.Set(0.0f, 0.0f);
 }
 
@@ -472,13 +421,16 @@ template EPoolElement0x2c *EDataArray<EPoolElement0x2c>::ElementTryToGet(unsigne
 template bool EDataArray<EPoolElement0x2c>::SetCapacity(int capacity, bool force); // 0x00681c70
 template void EDataArray<EPoolElement0x2c>::ResetCapacity(bool force); // 0x006811d0
 
-// EPoolElement0x34
-template unsigned int EDataArray<EPoolElement0x34>::ElementNew(); // 0x0062aad0
+// EMenuList
+template unsigned int EDataArray<EMenuList>::ElementNew(); // 0x0062aad0
 
 // EPoolElement0x18_67d140
 template void EDataArray<EPoolElement0x18_67d140>::Dispose(); // 0x00681a00
 template unsigned int EDataArray<EPoolElement0x18_67d140>::ElementNew(); // 0x0067d760
 template void EDataArray<EPoolElement0x18_67d140>::ElementDelete(EPoolElement0x18_67d140 *element); // 0x006823e0
+template void EDataArray<EPoolElement0x18_67d140>::ElementDeleteByID(unsigned int id); // 0x00681aa0
+template EPoolElement0x18_67d140 *EDataArray<EPoolElement0x18_67d140>::ElementGet(unsigned int id); // 0x0067d930
+template EPoolElement0x18_67d140 *EDataArray<EPoolElement0x18_67d140>::ElementTryToGet(unsigned int id); // 0x0067dba0
 template bool EDataArray<EPoolElement0x18_67d140>::SetCapacity(int capacity, bool force); // 0x00681f50
 template void EDataArray<EPoolElement0x18_67d140>::ResetCapacity(bool force); // 0x00681590
 
@@ -486,6 +438,9 @@ template void EDataArray<EPoolElement0x18_67d140>::ResetCapacity(bool force); //
 template void EDataArray<EPoolElement0x4c_67d1e0>::Dispose(); // 0x00681ba0
 template unsigned int EDataArray<EPoolElement0x4c_67d1e0>::ElementNew(); // 0x0067d960
 template void EDataArray<EPoolElement0x4c_67d1e0>::ElementDelete(EPoolElement0x4c_67d1e0 *element); // 0x00682490
+template void EDataArray<EPoolElement0x4c_67d1e0>::ElementDeleteByID(unsigned int id); // 0x00681c40
+template EPoolElement0x4c_67d1e0 *EDataArray<EPoolElement0x4c_67d1e0>::ElementGet(unsigned int id); // 0x0067db30
+template EPoolElement0x4c_67d1e0 *EDataArray<EPoolElement0x4c_67d1e0>::ElementTryToGet(unsigned int id); // 0x0067dbe0
 template bool EDataArray<EPoolElement0x4c_67d1e0>::SetCapacity(int capacity, bool force); // 0x0047f960
 template void EDataArray<EPoolElement0x4c_67d1e0>::ResetCapacity(bool force); // 0x0047f8f0
 
@@ -527,16 +482,25 @@ template void EDataArray<EPoolElement0x14_68fe60>::ElementDeleteAll(); // 0x0069
 template void EDataArray<EPoolElement0x10_68f4e0>::Dispose(); // 0x006905a0
 template unsigned int EDataArray<EPoolElement0x10_68f4e0>::ElementNew(); // 0x00690640
 template void EDataArray<EPoolElement0x10_68f4e0>::ElementDelete(EPoolElement0x10_68f4e0 *element); // 0x00690810
+template void EDataArray<EPoolElement0x10_68f4e0>::ElementDeleteByID(unsigned int id); // 0x006908c0
+template EPoolElement0x10_68f4e0 *EDataArray<EPoolElement0x10_68f4e0>::ElementGet(unsigned int id); // 0x006908f0
+template EPoolElement0x10_68f4e0 *EDataArray<EPoolElement0x10_68f4e0>::ElementTryToGet(unsigned int id); // 0x00691b40
 
 // EPoolElement0x10_68f530
 template void EDataArray<EPoolElement0x10_68f530>::Dispose(); // 0x006909f0
 template unsigned int EDataArray<EPoolElement0x10_68f530>::ElementNew(); // 0x00690a90
 template void EDataArray<EPoolElement0x10_68f530>::ElementDelete(EPoolElement0x10_68f530 *element); // 0x00690c60
+template void EDataArray<EPoolElement0x10_68f530>::ElementDeleteByID(unsigned int id); // 0x00690d10
+template EPoolElement0x10_68f530 *EDataArray<EPoolElement0x10_68f530>::ElementGet(unsigned int id); // 0x00690d80
+template EPoolElement0x10_68f530 *EDataArray<EPoolElement0x10_68f530>::ElementTryToGet(unsigned int id); // 0x00690d40
 
 // EPoolElement0x28_68f600
 template void EDataArray<EPoolElement0x28_68f600>::Dispose(); // 0x00690e80
 template unsigned int EDataArray<EPoolElement0x28_68f600>::ElementNew(); // 0x00690f20
 template void EDataArray<EPoolElement0x28_68f600>::ElementDelete(EPoolElement0x28_68f600 *element); // 0x006910f0
+template void EDataArray<EPoolElement0x28_68f600>::ElementDeleteByID(unsigned int id); // 0x006911a0
+template EPoolElement0x28_68f600 *EDataArray<EPoolElement0x28_68f600>::ElementGet(unsigned int id); // 0x00691210
+template EPoolElement0x28_68f600 *EDataArray<EPoolElement0x28_68f600>::ElementTryToGet(unsigned int id); // 0x006911d0
 
 // EPoolElement0x24_68fcd0
 template void EDataArray<EPoolElement0x24_68fcd0>::Dispose(); // 0x00691310
@@ -567,6 +531,9 @@ template void EDataArray<EPoolElement0x48>::ResetCapacity(bool force); // 0x0047
 template void EDataArray<EPoolElement0x4c>::Dispose(); // 0x0047f470
 template unsigned int EDataArray<EPoolElement0x4c>::ElementNew(); // 0x0047f510
 template void EDataArray<EPoolElement0x4c>::ElementDeleteAll(); // 0x0047f6e0
+template EPoolElement0x4c *EDataArray<EPoolElement0x4c>::ElementGet(unsigned int id); // 0x0047f780
+template EPoolElement0x4c *EDataArray<EPoolElement0x4c>::ElementTryToGet(unsigned int id); // 0x0047f920
+template void EDataArray<EPoolElement0x4c>::SortIds(unsigned int *ids, int count, bool (*inOrder)(EPoolElement0x4c *, EPoolElement0x4c *)); // 0x0047f7b0
 
 // EPoolElement0x50
 template EDataArray<EPoolElement0x50>::EDataArray(const char *name, int capacity, int flags, int category); // 0x0048fae0

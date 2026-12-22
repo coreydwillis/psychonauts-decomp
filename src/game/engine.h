@@ -1505,15 +1505,36 @@ struct EMenuItem {
 };
 
 struct EMenuList {
-    EMenuItem *GetItem(int index);      // 0x00628ec0, provisional name
-
-    char pad0[0x14];
-    unsigned int m_category : 5;
-    unsigned int m_count : 27;          // 0x14
+    EMenuList();             // 0x00628d00
+    EMenuItem *GetItem(int index);  // 0x00628ec0, provisional name
+    void Init(const char *name, int index);     // 0x00628d60
+    void UpdateItem(int index, int item);       // 0x00629270, calls 0x00629690 on the item
+    int GetIndex() { return m_index; }
+    const char *GetName() { return m_name; }
+    unsigned int m_dataId;          // 0x00
+    char pad4[0xc - 4];
+    Vector2 m_c;                    // 0x0c
+    struct Item { char m_bytes[0x12c]; };
+    TArray<Item> m_items;           // 0x14
+    int m_index;                    // 0x20, in its set
+    int m_24;                       // 0x24
+    int m_28;                       // 0x28
+    const char *m_name;             // 0x2c
+    int m_30;                       // 0x30
+    POOL_ELEMENT_DELETE
 };
 
 struct EMenuListSet {
-    EMenuList *GetList(const char *name);   // 0x00627fd0, provisional name
+    EMenuList *GetList(const char *name);
+    EMenuList *Add(const char *name);
+    void UpdateItem(int index, int item);
+    int GetItemCount(int index);
+
+    int m_0;                        // 0x00
+    EDataArray<EMenuList> *m_pool;  // 0x04
+    int m_8;                        // 0x08
+    int m_count;                    // 0x0c
+    unsigned int *m_ids;            // 0x10
 };
 
 extern const char *g_menuListNames[5];  // 0x00780fdc, provisional name
@@ -1706,13 +1727,13 @@ public:
     virtual void Vf18();
     virtual void PurgeSoundData(const char *name, const char *suffix, bool all); // 0x1c
     virtual void *FindSound(const char *name); // 0x20; provisional name/handle type
-    virtual void Vf24();
+    virtual void DeleteSound(void *sound);  // 0x24, provisional name
     virtual const char *GetSoundName(void *sound); // 0x28; observed pointer return
     virtual void *Play(void *sound, int a, int b); // 0x2c
     virtual void Stop(void *sound, void *entity_instance, void *sound_instance); // 0x30; handle semantics provisional
     virtual bool IsPlaying(void *sound); // 0x34; provisional method name
     virtual void StopOnInstance(void *instance); // 0x38; provisional name
-    virtual void Vf3c();
+    virtual int GetPlayCount(void *sound);  // 0x3c, provisional name
     virtual int GetCueLength(void *sound); // 0x40; result type/units provisional
     virtual bool HasFlag(void *sound, int flag); // 0x44
     virtual bool IsAvailable();     // 0x48; provisional name, AL result observed
