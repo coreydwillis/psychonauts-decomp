@@ -95,7 +95,7 @@ static void finish_stream(void) {
 /* Space in this frame's shared buffer. */
 static u8 *stream_space(u32 size, u32 *offset) {
     begin_frame();
-    if (size > STREAM) rc_fatal(NULL, "one draw uses %u bytes of vertices", size);
+    if ((u64)stream_used + size > STREAM) rc_fatal(NULL, "one draw uses more than %u bytes of vertices", (u32)STREAM);
     if (!stream_memory) {
         CHECK(stream_memory = SDL_MapGPUTransferBuffer(gpu, stream_upload, true));
         /* Move on to a buffer that no earlier frame is using now, before anything is bound to it.
