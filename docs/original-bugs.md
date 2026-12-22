@@ -23,6 +23,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-011](#ob-011-sound-categories-from-scripts-can-be-out-of-range) | Sound categories from scripts can be out of range | A script that passes a category from 12 to 255 reads or changes other data. Not tried | Reading the code | No |
 | [OB-012](#ob-012-taking-out-a-particle-affector-can-leave-it-attached) | Taking out a particle affector can leave it attached | An affector right before an empty slot stays in the list. Not seen in the game | Reading the code | No |
 | [OB-013](#ob-013-no-room-for-an-eleventh-invisible-entity) | No room for an eleventh invisible entity | Should crash if 11 entities have an invisibility time at once. Not tried | Reading the code | No |
+| [OB-014](#ob-014-negative-affector-numbers-are-not-refused) | Negative affector numbers are not refused | A script that passes `-1` writes outside the list. Not tried | Copilot review, confirmed in the original code | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -330,6 +331,24 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 **Fix in source:** make the list with `CAN_GROW`, or return if there is no element.
 
 **Fix for a mod or launcher:** set bit 0 of the flags of the list, at offset `0x2c`, after it is made. This has not been tried in the game.
+
+## OB-014: Negative Affector Numbers Are Not Refused
+
+**Where:** `EParticleEmitter::SetAffector` at `0x00531920`, in [`src/game/particles.cpp`](../src/game/particles.cpp). Scripts reach it through `PESetAffector` at `0x00581180`.
+
+**What happens:** the function starts with a check for a number below 0, but it compares the number as unsigned. An unsigned number is never below 0, so the check always passes.
+
+```text
+00531929  cmp dword ptr [ebp + 8], 0
+0053192d  jae 0x531934                         ; always taken
+0053192f  jmp 0x531a35                         ; return, never reached
+```
+
+**Effect:** with `-1`, the list is resized to 0 entries and the affector is written to the 4 bytes before the list's data. Whether any script in the game passes a negative number has not been checked.
+
+**Fix in source:** make the parameter a signed `int`.
+
+**Fix for a mod or launcher:** change the byte at `0x0053192d` from `73` (`jae`) to `7D` (`jge`). This has not been tried in the game.
 
 ## Adding a Bug
 

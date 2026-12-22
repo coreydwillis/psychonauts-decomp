@@ -138,7 +138,8 @@ void EParticleEmitter::AttachChild(EParticleEmitter *child)
 
 // Puts an affector in a slot, or takes the one that is there out and moves the others
 // down.
-// OB-012: does not move an empty slot down. See docs/original-bugs.md.
+// OB-012: does not move an empty slot down. OB-014: the check for a negative index never
+// refuses one. See docs/original-bugs.md.
 void EParticleEmitter::SetAffector(unsigned int index, EParticleAffector *aff) // 0x00531920
 {
     if (index < 0)
