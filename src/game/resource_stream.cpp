@@ -45,15 +45,6 @@ const char *EFileStream::GetName()
     return name;
 }
 
-EFileStream::~EFileStream()
-{
-    if (m_owned) {
-        if (m_file)
-            m_file->Close();
-        m_file = 0;
-    }
-}
-
 void EFileReader::Read(void *data, unsigned int size)
 {
     ReadBytes(data, size);

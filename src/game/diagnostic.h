@@ -44,6 +44,11 @@ public:
     virtual bool Vf1c(unsigned int a, unsigned int b) { return false; }
 
     // Inferred inline byte-count forwarding; its original declaration is lost.
+    void Read(void *data, unsigned int size, unsigned int count)
+    {
+        Read(data, size * count);
+    }
+
     void Write(const void *data, unsigned int size, unsigned int count)
     {
         Write(data, size * count);

@@ -24,14 +24,6 @@ void EDebugDraw::DrawPoint(const Vector3 &point, float size, const Color &color)
 {
 }
 
-template <class T> void *operator new(size_t size, TArray<T> &array, int *index) // 0x00418ea0
-{
-    int added = array.AddRaw(sizeof(T), 1, false);
-    if (index)
-        *index = added;
-    return &array[added];
-}
-
 void ESphereList::Add(const ESphere &sphere) // 0x00418cd0
 {
     for (TArrayIterator<ESphere> it(m_spheres); it.IsValid(); it.Next()) {

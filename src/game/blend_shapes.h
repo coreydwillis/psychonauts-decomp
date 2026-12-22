@@ -14,9 +14,6 @@ public:
 
 struct EBlendShapeData : public EOwner_48bc10 {
     void RemoveUser() { m_users--; }
-
-    char pad18[0x20 - 0x18];
-    int m_users;                    // 0x20
 };
 
 class EBlendShapeState {

@@ -4,6 +4,7 @@
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
+#include "estring.h"
 #include "player_actions.h"
 #include "anim_manager.h"
 #include <stdarg.h>
@@ -411,7 +412,7 @@ bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
             playParams.m_channel = play->m_channel;
         if (play->m_atFront)
             playParams.m_position = 0;
-        TArray<char> newName(0x1a, false, TArray<char>::VIA_BASE);
+        EString newName;
         const char *file = play->m_name;
         float speed = 1.0f;
         if (play->m_replaceable && ReplaceAnim(file, &newName, &speed))

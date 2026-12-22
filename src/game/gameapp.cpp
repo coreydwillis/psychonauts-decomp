@@ -224,12 +224,3 @@ void GameApp::SetClairvoyanceTarget(EEntity *ent, bool camera)
         }
     }
 }
-
-EProfileOption *EProfileOptionTable::Find(const char *name, bool flag) // 0x00406870
-{
-    for (TArrayIterator<EProfileOption *> it(m_options); it.IsValid(); it.Next()) {
-        if (it.Get()->GetFlag() == flag && stricmp(name, it.Get()->GetName()) == 0)
-            return it.Get();
-    }
-    return 0;
-}

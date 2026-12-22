@@ -20,6 +20,15 @@ public:
     void ReadString2b(char *data, int capacity);
     char *ReadAllocatedString(int category);
     void TransferBytes(void *data, unsigned int size) { Read(data, size); }
+    void Skip(int size) { Read(0, size); }
+    // Writes, or skips the bytes when the stream is read.
+    void Put(const void *data, int size)
+    {
+        if (IsReading())
+            Read(0, size);
+        else
+            Read((void *)data, size);
+    }
     template <class T> void Transfer(T *data, int count)
     {
         Read(data, sizeof(T) * count);
@@ -37,11 +46,34 @@ public:
     virtual ~EMemReader();                              // 0x006a6030
     virtual void Read(void *data, unsigned int size);   // 0x006a60e0
     void ReadBytes(void *data, int size);               // 0x006a6070, provisional name
+    const char *GetCurrent() { return m_data + m_position; }
 
     char *m_data;                   // 0x10
     int m_size;                     // 0x14
     int m_position;                 // 0x18
     bool m_ownsData;                // 0x1c
+};
+
+// Writes at the end of what it has written so far, growing the array when needed. "Read" writes
+// here, as in EFileWriter.
+class EMemWriter : public EStream {
+public:
+    EMemWriter(TArray<unsigned char> *bytes) : EStream(1), m_position(0), m_bytes(bytes) {}
+    virtual void Read(void *data, unsigned int size) { Write(data, size); }     // 0x00499360
+    void Write(const void *data, int size)      // 0x00499380, provisional name
+    {
+        unsigned int end = size + m_position;
+        TArray<unsigned char> *bytes = m_bytes;
+        if (end > bytes->GetCount())
+            m_bytes->SetCount(end, false);
+        memcpy(&(*m_bytes)[m_position], data, size);
+        m_position += size;
+    }
+
+    void *GetData(unsigned int position) { return &(*m_bytes)[position]; }
+
+    unsigned int m_position;        // 0x10
+    TArray<unsigned char> *m_bytes; // 0x14
 };
 
 EStream &Transfer(EStream &stream, TArray<Vector3> &array);     // 0x00422970, provisional name

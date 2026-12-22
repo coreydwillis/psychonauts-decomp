@@ -849,6 +849,9 @@ struct ERenderer {
     bool StartDevice(void *window, int flags);
     void ResetDevice(int flags);
     void SetPresentParameters(int flags);
+    // compile the text of a shader; provisional names
+    unsigned int CompileVertexShader(const char *source, int length, const char *name, const int *vertexFormats, __int64 time);  // 0x0067af60
+    unsigned int CompilePixelShader(const char *source, int length, const char *name, __int64 time);    // 0x0067b6b0
     unsigned int CreateVertexShader(struct EShaderCode *code, int *formats);
     unsigned int CreatePixelShader(struct EShaderCode *code, struct EShaderConstantTable *constants);
     bool FindDisplayMode();
