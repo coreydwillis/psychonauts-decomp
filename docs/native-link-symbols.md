@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 5,119 / 10,930 | 555,338 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 5,581 | 2,259,927 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 157 | 103,563 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 5,123 / 10,930 | 556,143 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 5,578 | 2,259,486 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 156 | 103,199 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -25,21 +25,20 @@
 | #15 | Input and saves | 558 | 205,682 |
 | #20 | Boundary review | 7 | 135,921 |
 | #7 | Animation | 253 | 134,750 |
-| #12 | Physics | 344 | 115,718 |
-| #22 | Unclassified | 397 | 86,328 |
+| #12 | Physics | 343 | 115,354 |
+| #22 | Unclassified | 394 | 85,887 |
 | #9 | Resources | 311 | 81,945 |
 | #14 | Audio | 69 | 27,309 |
 | #10 | Meshes | 60 | 20,364 |
 | #21 | Imports and runtime | 465 | 15,572 |
 | #6 | Dispatcher | 2 | 1,911 |
 
-## Named Unresolved Symbols (232 entries)
+## Named Unresolved Symbols (231 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
 | Address | Symbol | Bytes | Callers | Current Substitute | Owning Issue |
 | :--- | :--- | ---: | :--- | :--- | :--- |
-| `0x00434400` | `AddLineCollision_impl` | 364 | 1 (AddLineCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434710` | `CreateTightropeCollision_impl` | 1,024 | 1 (CreateTightropeCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00434b70` | `Spline_AddSkip_impl` | 316 | 1 (Spline_AddSkip) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00434ef0` | `Spline_GetRight_impl` | 274 | 1 (Spline_GetRight) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |

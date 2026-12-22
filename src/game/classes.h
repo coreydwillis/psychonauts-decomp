@@ -865,13 +865,9 @@ void MakeSharedTableWritableImpl(lua_State *L);
 
 static const float kMinPeriod = 0.00001f;
 
-struct EVelocity {
-    void operator+=(const Vector3 &v);
-};
-
 struct EPhysicsVel {
     char pad0[0x68];
-    EVelocity m_velocity;           // 0x68
+    Vector3 m_velocity;             // 0x68
 };
 
 // Laid out like a domain: child managers at 0x14 and meshes at 0x2c.
