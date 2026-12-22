@@ -124,3 +124,29 @@ jobs:
         run: |
           uname -m
           python -B recomp/tests/test_translate.py
+
+  recompiler-runtime:
+    # macos-latest is Apple Silicon and draws with Metal. Ubuntu draws with a software Vulkan driver.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install a compiler, display and graphics driver
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libshaderc-dev libvulkan1 mesa-vulkan-drivers xvfb xauth \
+            libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev libxrandr-dev libxss-dev libxtst-dev
+      - name: Build the runtime
+        run: |
+          uname -m
+          cmake -S recomp -B build/recomp/out -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build/recomp/out --parallel 4
+      - name: Test script stacks and drawing
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a -s "-screen 0 800x600x24"' || '' }} ctest --test-dir build/recomp/out --verbose

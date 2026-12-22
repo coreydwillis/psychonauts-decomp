@@ -4,8 +4,9 @@ Translates your own `Psychonauts.exe` into C, so the game's program can be compi
 processors it was never built for. The first goal is Apple Silicon
 ([plan](../docs/apple-silicon-plan.md)).
 
-It is not playable yet. The translator works. The replacements for the Windows functions the
-game calls are the next part.
+On Linux the translated game starts, shows its menus, makes a profile and begins a new game with
+keyboard and mouse. It has no sound, video or gamepad yet. The same code is built and its drawing
+is tested on Apple Silicon by CI, but **the game itself has not been run on a Mac**.
 
 The C it writes is the game's program in another form. Keep it private. Inside this repository
 the tools only write under `build/` or `.local/`, which Git ignores.
@@ -19,6 +20,18 @@ or GOG. They are the same file; anything else is refused.
 python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/guest, about 40 s
 ```
 
+Then build it. You need CMake and Clang. On Linux you also need the shaderc and X11 development
+packages listed in [the CI workflow](../.github/workflows/public-tooling.yml). CMake downloads SDL.
+
+```sh
+cmake -S recomp -B build/recomp/out -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake --build build/recomp/out --parallel 4
+build/recomp/out/psychonauts /path/to/game/folder /path/to/save/folder
+```
+
+The game folder is only read. Saves, settings and logs go to the save folder. Alt+Enter switches
+to full screen.
+
 ## Files
 
 | File | What it does |
@@ -28,6 +41,14 @@ python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/gue
 | `translate.py` | Command line tool; writes the C files and the function and import tables |
 | `runtime/cpu.h` | Registers, memory access, x87 and other helpers the C uses |
 | `runtime/runtime.c` | The game's 4 GiB address space, heap, calls through pointers, threads, `setjmp` |
+| `runtime/main.c` | Loads your executable's data and starts the program |
+| `runtime/crt.c`, `kernel.c`, `user.c`, `paths.c` | The C library, Windows functions and file names |
+| `runtime/d3d9.c` | Direct3D 9 objects and state |
+| `runtime/gpu_sdl.c` | Draws with SDL_GPU: Metal on macOS, Vulkan on Linux |
+| `runtime/shader.c` | Turns the game's shader bytecode into Metal or GLSL source |
+| `runtime/window_sdl.c`, `input.c` | Window, keyboard and mouse |
+| `runtime/misc.c` | Stand-ins for gamepad, sound, video and Steam |
+| `runtime/gpu_none.c`, `window_none.c` | Replacements that show nothing, for debugging |
 | `harness.py` | Runs a function as translated C and in the Unicorn emulator |
 | `compare_original.py` | Compares the game's own functions both ways |
 | `tests/` | The same comparison on made-up programs, for CI |
@@ -46,6 +67,12 @@ python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/gue
   the flags it left behind. The game has none.
 - x87 registers are 64-bit doubles. Windows runs the game with 53-bit precision, so ordinary
   results are the same. A 64-bit integer moved through `fild`/`fistp` loses bits past 2^53.
+- The game's scripts each have a stack and switch between them with `setjmp` and `longjmp`. The
+  runtime gives each one a C stack too. The one place where the game changes stacks is listed in
+  `translate.py`.
+- Shaders are translated when they are first used. They have no flow control, so each instruction
+  becomes one line.
+- macOS only allows windows on the main thread, so the game runs on a second one.
 - `cpuid` reports a processor without SSE, so the game picks its x87 code.
 - Only one of the game's threads runs at a time. That avoids depending on x86 memory ordering,
   which ARM doesn't have.
@@ -59,6 +86,7 @@ for crash messages.
 
 ```sh
 python3 recomp/tests/test_translate.py                       # no game files
+ctest --test-dir build/recomp/out                            # no game files, needs a display
 python3 recomp/compare_original.py /path/to/Psychonauts.exe  # your copy, about 2 minutes
 ```
 
@@ -66,7 +94,19 @@ The first runs 1,500 random programs four times each and compares registers, mem
 is left on the x87 stack with the emulator. The programs store and branch on flags as they go, so a wrong flag
 shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
-The second does the same with the game's functions that need nothing from Windows. On x86-64
+The second switches between script stacks, then draws small scenes through the game's Direct3D
+calls and checks the pixels. It covers each arithmetic shader instruction. The third does the
+same as the first with the game's functions that need nothing from Windows. On x86-64
 Linux on 2026-12-22, 4,159 qualified. 3,580 of them ran to the end on random input and none
 differed. The other 579 always hit a bad pointer in the emulator, so they are untested, as are
 the functions that don't qualify.
+
+To look into a problem, set any of these when starting the game:
+
+| Variable | Effect |
+| --- | --- |
+| `RECOMP_SHOT=300,file.bmp` | Save frame 300 |
+| `RECOMP_FRAMES=300` | Stop after 300 frames |
+| `RECOMP_LOG_FRAMES`, `RECOMP_LOG_FILES`, `RECOMP_LOG_THREADS`, `RECOMP_LOG_DEBUG` | Print more |
+| `RECOMP_LIST_MISSING` | Name the imports without a replacement |
+| `RECOMP_GPU_DEBUG` | Turn on the graphics driver's own checks |
