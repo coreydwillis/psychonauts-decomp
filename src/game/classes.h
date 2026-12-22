@@ -629,6 +629,10 @@ struct EShaderConstant {
 
 struct ERenderer {
     void ReleaseTexture(unsigned int id, bool destroy); // 0x00685200, provisional name
+    int GetTextureFormat(void *texture);                // 0x00685930, provisional name
+    bool SaveTexture(void *texture, unsigned int palette, const char *path);    // 0x00687990, provisional name
+    int GetTextureSize(void *texture, int level);       // 0x00685a20, provisional name
+    void FreePalette(unsigned int id);                  // ESharedBlocks::Free, on the same object; provisional name
     void GetViewport(unsigned int *width, unsigned int *height);
     void GetTextureSize(void *texture, int *width, int *height);
     bool FogSupported() { return m_fogSupported; }
@@ -1314,6 +1318,9 @@ public:
     void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int type, TArray<float> *lengths, bool looping);   // 0x004302d0
     void setLengths(int type, TArray<float> *lengths);  // 0x00430330, provisional name
     void rebuild(bool full);        // 0x00430860, provisional name
+    float GetLength(float from, float to);      // 0x00433180, provisional name
+    bool &IsSkipped(int i) { return (bool &)m_b0[i]; }
+    const EBox &GetSegment(int i) { return (const EBox &)m_bc[i]; }     // two points in a row
 
     EEntity *m_owner;               // 0x00
     float m_radius;                 // 0x04
@@ -1321,11 +1328,11 @@ public:
     EMatrix m_20;                   // 0x20
     EMatrix m_60;                   // 0x60
     Color m_color;                  // 0xa0
-    TArray<EItem_4228c0> m_b0;      // 0xb0
+    TArray<EItem_4228c0> m_b0;      // 0xb0, a bool for each segment to skip; provisional
     TArray<Vector3> m_bc;           // 0xbc
     TArray<Vector3> m_c8;           // 0xc8
     TArray<Vector3> m_d4;           // 0xd4
-    TArray<EItem_422650 *> m_e0;    // 0xe0
+    TArray<float> m_e0;             // 0xe0, the place of each point
     int m_ec;                       // 0xec
     bool m_f0;                      // 0xf0
     char padf1[0x100 - 0xf1];
@@ -1647,10 +1654,10 @@ public:
     void InjectParticles(int count);
     void SetParticleSize(float start, float end);
     void SetParticleStartEndSize(float start, float end);
-    void SetPrimaryAffector(class EParticleAffector *aff);
-    void SetSecondaryAffector(class EParticleAffector *aff);
-    int AddAffector(class EParticleAffector *aff);
-    void SetAffector(unsigned int index, class EParticleAffector *aff);
+    void SetPrimaryAffector(class EParticleAffectorEntity *aff);
+    void SetSecondaryAffector(class EParticleAffectorEntity *aff);
+    int AddAffector(class EParticleAffectorEntity *aff);
+    void SetAffector(unsigned int index, class EParticleAffectorEntity *aff);
     void SetConeAngle(float a, float b);
     void UpdateLifetime();
     void SetParticleForce(float x, float y, float z);
@@ -1741,7 +1748,7 @@ public:
     float m_scaleX;                 // 0x160
     float m_scaleY;                 // 0x164
     Color m_materialColor;          // 0x168
-    TArray<class EParticleAffector *> m_affectors;  // 0x178
+    TArray<class EParticleAffectorEntity *> m_affectors;  // 0x178
     EParticleEmitter *m_parent;     // 0x184
     TArray<EParticleEmitter *> m_children;  // 0x188
     EMeshEntity *m_sortBuddy;      // 0x194
@@ -1832,8 +1839,19 @@ public:
     static EClassInfo s_class;
 };
 
-class EParticleAffector : public EEntity {
+// Pushes the particles that are near it.
+class EParticleAffectorEntity : public EEntity {
 public:
+    enum { SPHERE = 1, CYLINDER = 2, SPHERE_2 = 8, CYLINDER_2 = 0x10 };
+
+    EParticleAffectorEntity(class EDomain *domain, const char *name);     // 0x004a4950
+    virtual ~EParticleAffectorEntity();
+    virtual void Init(class EDomain *domain);
+    virtual void Simulate(float ms);
+    virtual void Vf48();
+    virtual void Vf4c();
+    virtual void Vf64(int unknown);
+    static EEntity *Create(class EDomain *domain, const char *name) { return new EParticleAffectorEntity(domain, name); }    // 0x004a4fe0
     static EClassInfo s_class;
 
     void Setup(int type, float radius, float falloff, float x, float y, float z);
@@ -1846,7 +1864,8 @@ public:
     }
 
     unsigned int m_type;            // 0x6c
-    char pad70[0x88 - 0x70];
+    Vector3 m_70;                   // 0x70
+    Vector3 m_direction;            // 0x7c
     float m_force1;                 // 0x88
     float m_force3;                 // 0x8c
     float m_force2;                 // 0x90
@@ -1869,7 +1888,7 @@ public:
 
 struct EEmitterEntry {
     EParticleEmitter *m_emitter;
-    EParticleAffector *m_affectors[2];
+    EParticleAffectorEntity *m_affectors[2];
 };
 
 // holds particle emitters and affectors for scripts, the TE* functions

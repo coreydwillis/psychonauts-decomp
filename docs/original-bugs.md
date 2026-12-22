@@ -31,6 +31,10 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-019](#ob-019-a-read-past-the-end-of-a-memory-block-copies-too-much) | A read past the end of a memory block copies too much | The game reads memory behind the block. Only happens with a damaged file | Found while matching | No |
 | [OB-020](#ob-020-a-long-script-message-name-in-an-animation-event-overflows-a-buffer) | A long script message name in an animation event overflows a buffer | Overwrites the stack if the name has 256 letters or more. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-021](#ob-021-the-hud-counter-swell-is-never-applied) | The HUD counter swell is never applied | The counters do not grow with each step. Not checked in the game | Copilot review, confirmed in the original code | No |
+| [OB-022](#ob-022-a-line-code-of-256-letters-writes-past-its-buffer) | A line code of 256 letters writes past its buffer | One byte of the stack is set to zero. Not seen in the game | Found while matching | No |
+| [OB-023](#ob-023-a-long-text-without-line-codes-writes-past-its-buffer) | A long text without line codes writes past its buffer | Overwrites members of `GameApp`. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-024](#ob-024-the-script-stack-trace-has-an-open-quote) | The script stack trace has an open quote | A quote is missing in a debug message | Copilot review, confirmed in the original text | No |
+| [OB-025](#ob-025-a-long-texture-name-has-no-end-mark) | A long texture name has no end mark | Reads past a buffer if the name has 260 letters or more. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -470,6 +474,54 @@ The last check was probably meant for `0x80`.
 **Fix in source:** set `m_scale = 1.0f + swell` before the comparison.
 
 **Fix for a mod or launcher:** replace the function with one that sets the scale. It has not been tried.
+
+## OB-022: A Line Code of 256 Letters Writes Past Its Buffer
+
+**Where:** `GameApp::GetText` at `0x00504bf0`, in [`src/game/text_lookup.cpp`](../src/game/text_lookup.cpp).
+
+**What the code does:** the function copies the code of a line into a buffer of 256 bytes, and then writes a zero after the last letter. Before the copy it compares the length with 256 and accepts it when it is below or equal (`jbe`).
+
+**Effect:** with exactly 256 letters, the zero goes one byte past the end of the buffer, into a local variable of the function. No text of the game with such a code is known.
+
+**Fix in source:** refuse a length of 256 or more.
+
+**Fix for a mod or launcher:** change the `jbe` after the comparison to `jb`. It has not been tried.
+
+## OB-023: A Long Text Without Line Codes Writes Past Its Buffer
+
+**Where:** `GameApp::GetText` at `0x00504bf0`, in [`src/game/text_lookup.cpp`](../src/game/text_lookup.cpp).
+
+**What the code does:** the function builds its result in a buffer of 1,024 bytes at `0x9154` in `GameApp`. It checks the space that is left before it copies the text of a line code. It does not check it when it copies a single letter that is not part of a code: the loop at `0x00504e3e` only stops at the end of the input.
+
+**Effect:** a text of 1,024 letters or more without a line code writes past the buffer, into the members of `GameApp` that follow it. No such text of the game is known.
+
+**Fix in source:** before each single letter, return `id` when `d` has reached `stop`.
+
+**Fix for a mod or launcher:** replace the function, or check the length of the text before the call. Neither has been tried.
+
+## OB-024: The Script Stack Trace Has an Open Quote
+
+**Where:** `PrintScriptStack` at `0x005caa10`, in [`src/game/script_stack.cpp`](../src/game/script_stack.cpp).
+
+**What the code does:** the format text at `0x00711d38` is `%d: %-25s (line %4d, file '%s) (%s)`. The quote before the file name has no partner after it.
+
+**Effect:** each line of the stack trace has a quote too few. The trace is only for debugging.
+
+**Fix in source:** write `file '%s')`.
+
+**Fix for a mod or launcher:** none needed.
+
+## OB-025: A Long Texture Name Has No End Mark
+
+**Where:** `EResourceManager::GetCacheName` at `0x00484220`, in [`src/game/texture_loader.cpp`](../src/game/texture_loader.cpp).
+
+**What the code does:** it copies the name with `strncpy` and a limit of `0x104` letters (the call at `0x004842fd`). `strncpy` adds no end mark when the name has that many letters or more. The code then replaces letters and counts them up to the next zero byte.
+
+**Effect:** a texture name of 260 letters or more is read, and possibly changed, past the end of the buffer of the caller. The first copy in the same function has no limit at all, so a longer name also writes past its own buffer of `0x108` bytes. No such name of the game is known.
+
+**Fix in source:** set the last byte of `out` to zero after the copy, and limit the first copy.
+
+**Fix for a mod or launcher:** replace the function, or refuse such long names before the call. Neither has been tried.
 
 ## Adding a Bug
 

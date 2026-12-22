@@ -1,9 +1,12 @@
 // Angles between vectors, rotations given by an axis, and small matrix helpers.
 // Angles are in degrees. Function names are provisional.
 #include "engine.h"
+#include "matrix3.h"
+#include "random.h"
 #include "angles.h"
 
 extern double g_rotationDegToRad;           // 0x00795308
+extern double g_viewDegToRad;               // 0x00795348, provisional name
 extern float g_rotationRadToDeg;            // 0x00783280
 
 static const float g_epsilon = 1e-5f;
@@ -233,15 +236,6 @@ Vector3 TurnDirection(const Vector3 &from, const Vector3 &to, float maxAngle, bo
     return fA * from + s1 * to;
 }
 
-struct ERandom {
-    int GetInt(); // 0x006a3c70, 0 to 32767
-    float GetFloat() { return (GetInt() * g_inverseRandomMax); }
-
-    static const float g_inverseRandomMax; // 0x0071d678
-};
-
-extern ERandom g_random; // 0x00793528
-
 // A direction whose x is between the two cosines. The two random numbers run
 // from 0 to 1; a negative one is replaced by a new random number.
 // OB-004: x and z are never negative.
@@ -282,19 +276,6 @@ struct EMatrix2 {
     void AddOuterProduct(const Vector2 &v);
 
     float m[4];
-};
-
-struct EMatrix3 {
-    EMatrix3(float m00, float m01, float m02, float m10, float m11, float m12, float m20, float m21, float m22)
-    {
-        m[0] = m00; m[1] = m01; m[2] = m02;
-        m[3] = m10; m[4] = m11; m[5] = m12;
-        m[6] = m20; m[7] = m21; m[8] = m22;
-    }
-    void SubtractOuterProduct(const Vector3 &v);
-    void AddOuterProduct(const Vector3 &v);
-
-    float m[9];
 };
 
 struct EMatrix4 {
@@ -366,4 +347,33 @@ EMatrix4 OuterProduct4(const EVector4 &a, const EVector4 &b) // 0x0069c830
                     a.x * b.y, a.y * b.y, a.z * b.y, a.w * b.y,
                     a.x * b.z, a.y * b.z, a.z * b.z, a.w * b.z,
                     a.x * b.w, a.y * b.w, a.z * b.w, a.w * b.w);
+}
+
+// The limit of the range that is nearest to an angle, or the angle when it is inside.
+// Not matched yet: the original keeps a copy of the first absolute value.
+float ClampAngle(float angle, float low, float high) // 0x006a4000
+{
+    float overLow = NormalizeAngle(angle - low);
+    float fromHigh = NormalizeAngle(angle - high);
+    if (overLow >= 0.0 && fromHigh <= 0.0)
+        return angle;
+    else if (Abs(overLow) < Abs(fromHigh))
+        return low;
+    else
+        return high;
+}
+
+inline float TanDeg(float degrees) { return (float)tan(degrees * g_viewDegToRad); }
+
+// Goes from one field of view to another, so that the size of the picture changes evenly.
+float InterpolateFieldOfView(float a, float b, float t) // 0x006a40b0
+{
+    if (a == b)
+        return a;
+    if (a == 0.0 || b == 0.0)
+        return b * t + a * (1.0 - t);
+    float zoomA = 1.0 / TanDeg(a * 0.5);
+    float zoomB = 1.0 / TanDeg(b * 0.5);
+    float zoom = zoomB * t + zoomA * (1.0 - t);
+    return 2.0 * ATan2Deg(1.0f, zoom);
 }
