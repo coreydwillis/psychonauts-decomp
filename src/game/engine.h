@@ -26,6 +26,7 @@ inline void *operator new(size_t, void *where) throw() { return where; }
 inline void operator delete(void *, void *) throw() {}
 #endif
 #else
+#include <math.h>
 #include <new>
 #define __forceinline inline
 #endif
