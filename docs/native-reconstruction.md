@@ -65,7 +65,7 @@ clean reproduction is recorded in [clean review](native-clean-review.md). Both
 [resource-list](native-resource-list.md) and [copy/lifetime](native-list-copy.md)
 work are included; historical counts/timings in those documents describe their
 original checkpoints. Required Python coverage and optional Rust are separate.
-See [publication scope](publication-scope.md) and `native-verification.json` for
+See [publication scope](../contribute/docs/publication-scope.md) and `native-verification.json` for
 fresh candidate verification. All current matches must survive; matching remains
 object-level and no linking/gameplay result is implied.
 
@@ -111,7 +111,7 @@ These blockers are now machine-readable in the optional evidence workflow.
 
 ## Continue and reproduce
 
-Start with [the native workflow](native-workflow.md): rank a focused dependency
+Start with [the native workflow](../contribute/docs/native-workflow.md): rank a focused dependency
 neighborhood, review a small/medium/complex batch, compile affected objects,
 check targets, then run relevant tests. Development compatibility never marks a
 function globally matching. Full strict build and all-object regression checks
@@ -148,7 +148,7 @@ milestones are separate. Generated proposals do not alter either automatically.
 | CYSP dependencies and owners | [Parser investigation](native-resource-parser.md), [format distinctions](model-format-findings.md) |
 | Pack-loading dependencies | [Two-byte strings, mesh unload and pack-reader blocker](native-pack-loading.md) |
 | Recent bounded helpers | [Context name](native-context-name.md), [model input](native-model-input.md), [resource lists/pools](native-resource-list.md) |
-| Tooling/data | [Function database](function-database.md), [Lua map](lua-api-map.md), [matching acceleration](matching-acceleration.md) |
+| Tooling/data | [Function database](function-database.md), [Lua map](lua-api-map.md), [matching acceleration](../contribute/docs/matching-acceleration.md) |
 
 The next engine work remains the resource-loading and mesh dependency path.
 Measure verified bytes and useful dependency edges as well as function count.
