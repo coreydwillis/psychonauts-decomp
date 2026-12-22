@@ -21,6 +21,7 @@ struct ETriCache {
     ETriCache(float maxRadius, int maxTriangles, const char *name, EScene *scene);  // 0x0040ef80
     ~ETriCache();                                       // 0x0040f060
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    void operator delete(void *block) { _aligned_free(block); }
 
     void OnDomainChange(EDomain *from, EDomain *to);    // 0x0040f0d0
     void AddMesh(ETriggerA8 *mesh);                     // 0x0040fb00
