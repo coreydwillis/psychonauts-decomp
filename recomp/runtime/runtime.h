@@ -11,6 +11,7 @@ typedef struct { u32 slot; const char *dll, *name; } RcImport;
 
 /* Written by translate.py. Each list ends with a zero entry. */
 extern const u32 rc_entry;
+extern const u32 rc_exe_crc;        /* CRC-32 of the translated executable */
 extern const RcFunction rc_functions[];
 extern const RcThunk rc_thunks[];
 extern const RcImport rc_imports[];

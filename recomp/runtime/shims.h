@@ -1,0 +1,36 @@
+/* Shared by the native replacements for imported functions. */
+#ifndef PSY_RECOMP_SHIMS_H
+#define PSY_RECOMP_SHIMS_H
+
+#include <stdbool.h>
+#include "runtime.h"
+
+extern const RcShim crt_shims[], kernel_shims[], user_shims[], misc_shims[], input_shims[], d3d_shims[];
+
+/* Set an import that is a variable, not a function. */
+void rc_bind_data(const char *dll, const char *name, u32 va);
+
+/* Paths. The game sees its folder as C:\Psychonauts. Files it writes go to a separate folder,
+ * which is searched first, so the installed game is never changed. */
+#define GUEST_ROOT "C:\\Psychonauts"
+void path_init(const char *game, const char *user);
+/* Host path for a guest path. For reading, false if it does not exist. */
+bool path_resolve(const char *guest, char *host, size_t size, bool write);
+/* The two host folders that a guest folder covers. Either may come back empty. */
+void path_folders(const char *guest, char *user, char *game, size_t size);
+
+/* printf with the arguments in guest memory at args. Returns the full length. */
+int guest_format(char *out, size_t size, const char *format, u32 args);
+
+void crt_init(const char *command_line);
+void crt_run_exit_functions(Cpu *c);
+u32 clock_ms(void);
+
+/* COM objects made for the game: a table of native methods and a host pointer. */
+typedef struct { const char *name; GuestFn fn; } ComMethod;
+u32 com_table(const ComMethod *methods, int count);
+
+#define E_FAIL 0x80004005u
+#define E_NOINTERFACE 0x80004002u
+
+#endif

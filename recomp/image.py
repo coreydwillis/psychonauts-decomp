@@ -3,6 +3,7 @@ import bisect
 import csv
 import hashlib
 import struct
+import zlib
 
 import capstone
 from capstone import x86_const as X
@@ -28,6 +29,8 @@ class Image:
         self.code = [(va, va + len(data)) for _, va, data, _, x in sections if x]
         self.data_in_text = list(data_in_text)
 
+    crc = 0     # of the executable file, so the runtime can tell that it has the same one
+
     @classmethod
     def from_pe(cls, path):
         raw = open(path, 'rb').read()
@@ -49,8 +52,10 @@ class Image:
             for imp in lib.imports:
                 name = imp.name.decode() if imp.name else 'ord_%d' % imp.ordinal
                 imports[imp.address] = (dll, name)
-        return cls(base, base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, sections, imports,
-                   DATA_IN_TEXT)
+        image = cls(base, base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, sections, imports,
+                    DATA_IN_TEXT)
+        image.crc = zlib.crc32(raw)
+        return image
 
     def read(self, va, size):
         for _, start, data, _, _ in self.sections:
@@ -83,8 +88,11 @@ class Function:
 
 
 class Program:
-    def __init__(self, image, starts):
+    def __init__(self, image, starts, switches=()):
+        """switches: instructions that move esp to another stack for good. What follows each one
+        becomes a function of its own as well, because it needs a new C stack to run on."""
         self.image = image
+        self.switches = set(switches)
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
         self.starts = sorted({s for s in starts if image.is_code(s)} | {image.entry})
@@ -130,6 +138,10 @@ class Program:
                     continue
                 queue += self.trace(start)
             queue += self.sweep_pointers()
+            for va in self.switches:
+                rest = va + next(fn.insns[va].size for fn in self.functions.values() if va in fn.insns)
+                if rest not in self.functions:
+                    queue += self.trace(rest)
 
     def trace(self, start):
         """Follow every path from start. Returns function starts found on the way."""
