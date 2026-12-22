@@ -10,6 +10,9 @@
 #ifndef __int64
 #define __int64 long long
 #endif
+#ifndef __cdecl
+#define __cdecl
+#endif
 #define stricmp strcasecmp
 #define _stricmp strcasecmp
 #ifndef _vsnprintf
