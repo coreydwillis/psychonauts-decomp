@@ -57,13 +57,13 @@ class SyntheticEngineFixtureTests(unittest.TestCase):
         self.assertGreater(len(switches), 100)
 
         for meta, memory, ecx, args, mask, want, trace, want_memory in steps[:50]:
-            self.assertEqual(meta["function"], "ELookTrigger::AdvanceStep")
+            self.assertEqual(meta["function"], "EMeshEntity::AdvanceStep")
             self.assertEqual(ecx, test_action_table.ACTOR)
             self.assertEqual(len(memory), len(want_memory))
             self.assertIn(want, (0, 1))
 
         for meta, memory, ecx, args, mask, want, trace, want_memory in switches[:50]:
-            self.assertEqual(meta["function"], "ELookTrigger::SwitchAction")
+            self.assertEqual(meta["function"], "EMeshEntity::SwitchAction")
             self.assertEqual(ecx, test_action_table.ACTOR)
             self.assertEqual(len(memory), len(want_memory))
             self.assertIn(want, (0, 1))

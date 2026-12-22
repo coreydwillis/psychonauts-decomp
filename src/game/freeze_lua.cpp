@@ -11,7 +11,7 @@ LUA_FUNCTION(AddFrozen)
         return 0;
     const char *szName = GetStringArg(L, 1, false);
     char *arg2 = n >= 2 ? (char *)GetStringArg(L, 2, true) : 0;
-    EPhysics *hero = g_game->GetPlayerControl()->m_player;
+    EPhysics *hero = g_game->GetPlayerControl()->GetPhysics();
     EMatrix *pMatrix = &hero->m_matrix;
     if (arg2)
         arg2 = StrDup(arg2, 0x1a);

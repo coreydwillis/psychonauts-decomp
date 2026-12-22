@@ -43,7 +43,7 @@ LUA_FUNCTION(GetWallMaterial)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    EPlayerControl *pc = g_game->m_playerControl;
+    EPlayerEntity *pc = g_game->m_playerControl;
     lua_pushnumber(L, pc->m_wallMaterial);
     return 1;
 }
@@ -318,7 +318,7 @@ LUA_FUNCTION(MI_DisableFallOffBall)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool off = GetNumberArg(L, 1, false) != 0;
-    EPlayerControl *pc = g_game->m_playerControl;
+    EPlayerEntity *pc = g_game->m_playerControl;
     pc->m_noFallOffBall = off;
     return 0;
 }

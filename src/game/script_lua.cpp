@@ -6,6 +6,7 @@
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
+#include "player_actions.h"
 #include "anim_manager.h"
 #include "mesh_manager.h"
 
@@ -674,12 +675,12 @@ LUA_FUNCTION(GetLookTarget)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ELookTrigger *ent = (ELookTrigger *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    ELookAtInfo *look = ent->m_lookAt;
-    if (look && look->GetTarget()) {
-        lua_getref(L, look->GetTarget()->m_ref);
+    EEntity *look = ent->m_lookAt;
+    if (look && look->GetScriptObject()) {
+        lua_getref(L, look->GetScriptObject()->m_ref);
         if ((void *)g_game->GetPlayerControl() != ent)
             lua_pushnil(L);
         else
@@ -725,7 +726,7 @@ LUA_FUNCTION(SetHeadJoint)
     if (!target)
         return 0;
     const char *joint = GetStringArg(L, 2, false);
-    bool bOk3 = ((ELookTrigger *)target)->SetHeadJoint(joint);
+    bool bOk3 = target->SetHeadJoint(joint);
     return 0;
 }
 
@@ -734,7 +735,7 @@ LUA_FUNCTION(SetMeshLookAtParams)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    ELookTrigger *ent = (ELookTrigger *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     Vector3 theAxis(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
@@ -756,7 +757,7 @@ LUA_FUNCTION(DumpMeshLookAtParams)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ELookTrigger *ent = (ELookTrigger *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     if (ent->m_lookMatrix) {
@@ -791,11 +792,11 @@ LUA_FUNCTION(SetPlayerLookBox)
     float width = GetNumberArg(L, 1, false);
     float height = GetNumberArg(L, 2, false);
     float fDepth = n >= 3 ? GetNumberArg(L, 3, true) : -1.0f;
-    EPlayerControl *myPc = g_game->GetPlayerControl();
+    EPlayerEntity *myPc = g_game->GetPlayerControl();
     myPc->m_lookBoxWidth = width;
     myPc->m_lookBoxHeight = height;
     if (fDepth > 0.0)
-        g_game->GetPlayerControl()->m_lookBoxDepth = fDepth;
+        g_game->GetPlayerControl()->m_lookTargetSearchDist = fDepth;
     return 0;
 }
 
@@ -1161,11 +1162,11 @@ LUA_FUNCTION(APIDontRunPlayerControls)
     if (!keep) {
         ResetPlayerInput(0);
         g_game->SetControlHandler(0, 0);
-        EPlayerControl *pPc = g_game->GetPlayerControl();
+        EPlayerEntity *pPc = g_game->GetPlayerControl();
         if (bDontRun)
-            ((EPlayerControlActions *)g_game->GetPlayerControl())->SetAction(g_dontRunActionName, 0, true, 0);
+            g_game->GetPlayerControl()->ChangeAction(g_actionDoNothing, 0, true, 0);
         else
-            ((EPlayerControlActions *)g_game->GetPlayerControl())->SetAction(g_jumpActionName, 0, true, 0);
+            g_game->GetPlayerControl()->ChangeAction(g_actionStand, 0, true, 0);
     }
     if (!SetPlayerDontRun(bDontRun))
         LuaCallSite(L);
@@ -1476,7 +1477,7 @@ LUA_FUNCTION(IsSkelAnimDone)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    lua_pushint(L, ((ELookTrigger *)ent)->IsSkelAnimDone() != 0);
+    lua_pushint(L, ent->IsSkelAnimDone() != 0);
     return 1;
 }
 
@@ -1489,7 +1490,7 @@ LUA_FUNCTION(SetLastSkelAnimTranslateMode)
     if (!e)
         return 0;
     int nMode2 = (int)GetNumberArg(L, 2, false);
-    ((ELookTrigger *)e)->SetLastSkelAnimTranslateMode(nMode2);
+    e->SetLastSkelAnimTranslateMode(nMode2);
     return 0;
 }
 
@@ -1501,7 +1502,7 @@ LUA_FUNCTION(GetLastSkelAnimLenSecs)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    lua_pushnumber(L, ((ELookTrigger *)ent)->GetLastSkelAnimLenSecs());
+    lua_pushnumber(L, ent->GetLastSkelAnimLenSecs());
     return 1;
 }
 
@@ -1608,7 +1609,7 @@ LUA_FUNCTION(SetActionTable)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ELookTrigger *ent = (ELookTrigger *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     const char *name = GetStringArg(L, 2, false);
@@ -1628,7 +1629,7 @@ LUA_FUNCTION(ResetAction)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    ((ELookTrigger *)ent)->ResetAction();
+    ent->ResetAction();
     return 0;
 }
 
@@ -1637,7 +1638,7 @@ LUA_FUNCTION(SetNewAction)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ELookTrigger *ent = (ELookTrigger *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     const char *action = GetStringArg(L, 2, false);
@@ -1664,7 +1665,7 @@ LUA_FUNCTION(GetActionState)
     EMeshEntity *entity = GetTriggerArg(L, 1, false);
     if (!entity)
         return 0;
-    const char *szState = ((ELookTrigger *)entity)->GetActionState(-1);
+    const char *szState = entity->GetActionState(-1);
     lua_pushstring(L, szState);
     return 1;
 }
@@ -1677,7 +1678,7 @@ LUA_FUNCTION(ResetIdleAnimationTimer)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    ((ELookTrigger *)ent)->ResetIdleAnimationTimer();
+    ent->ResetIdleAnimationTimer();
     return 1;
 }
 
@@ -1704,7 +1705,7 @@ LUA_FUNCTION(ClearExtraRazIdles)
 
 LUA_FUNCTION(TEST_RazIdleBeat)
 {
-    ((EPlayerControlVirtuals *)g_game->GetPlayerControl())->IdleBeat(0);
+    g_game->GetPlayerControl()->Vf40(0);
     return 0;
 }
 
@@ -1726,7 +1727,7 @@ LUA_FUNCTION(ApplyRelativeVelocity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    ELookTrigger *ent = (ELookTrigger *)GetTriggerArg(L, 1, false);
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
     Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
@@ -2175,9 +2176,9 @@ LUA_FUNCTION(LoadNewPlayerMesh)
     const char *name = GetStringArg(L, 1, false);
     bool flag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
     if (name) {
-        EPlayerControl *pc = g_game->GetPlayerControl();
+        EPlayerEntity *pc = g_game->GetPlayerControl();
         EMatrix saved = pc->GetPhysics()->m_matrix;
-        pc->LoadMesh(name, 3, flag);
+        pc->LoadPlayerMesh(name, 3, flag);
         pc->GetPhysics()->SetMatrix(saved, 0xb);
     }
     return 0;
@@ -2988,11 +2989,11 @@ LUA_FUNCTION(ForceRazJump)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *to = GetStringArg(L, 1, false);
-    EPlayerControl *pc = g_game->GetPlayerControl();
+    EPlayerEntity *pc = g_game->GetPlayerControl();
     if (g_game->GetCurrentControlHandlerId())
         g_game->SetControlHandler(0, 0);
     ENormalControlHandler *myHandler = (ENormalControlHandler *)g_game->GetControlHandler(0);
-    ((EPlayerControlActions *)pc)->SetAction(g_jumpActionName, 0, true, 0);
+    pc->ChangeAction(g_actionStand, 0, true, 0);
     pc->GetPhysics()->m_flags.Set(0x15);
     myHandler->ForceJump(true, to);
     return 0;

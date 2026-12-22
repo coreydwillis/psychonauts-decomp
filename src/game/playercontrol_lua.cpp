@@ -28,7 +28,7 @@ LUA_FUNCTION(PlayerControl_onSlide)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool sliding = GetNumberArg(L, 1, false) != 0;
-    EPhysics *plyr = g_game->GetPlayerControl()->m_player;
+    EPhysics *plyr = g_game->GetPlayerControl()->GetPhysics();
     ESlideHandler *pState = (ESlideHandler *)g_game->GetControlHandler(0);
     if (sliding) {
         pState->m_slideEndTime = *g_slideTime + g_game->GetTime();

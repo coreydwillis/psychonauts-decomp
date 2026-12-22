@@ -34,6 +34,8 @@ public:
     void RecalculateBytes();
     int GetUsers();                 // 0x004964b0
     void Reduce();                  // 0x00496530
+    const char *GetName() const { return m_name; }
+    void SetFormat(unsigned int format) { m_header.m_flags = (m_header.m_flags & ~3) | format; }
     unsigned int GetBytes() const { return m_bytes; }
     int GetReferences() const { return m_references; }
     bool IsPermanent() const { return m_isPermanent; }

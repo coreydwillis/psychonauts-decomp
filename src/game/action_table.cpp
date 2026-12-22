@@ -4,72 +4,44 @@
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
+#include "player_actions.h"
+#include "anim_manager.h"
 #include <stdarg.h>
 
-// Eight-byte header row.
-struct EActionRow {
-    const char *m_name;         // 0x0
-    bool m_locked;              // 0x4, blocks switching away
-    char pad05[3];
-};
+void FreeActionString(const char *text);     // 0x00406bd0, provisional name
 
-// 24-byte instruction record selected by the transition matrix.
-struct EActionInstruction {
-    int m_opcode;               // 0x0, 1 and 8 (end) observed here
-    unsigned int m_args[3];     // 0x4
-    unsigned char m_flag0 : 1;  // 0x10
-    unsigned char m_flag1 : 1;
-    unsigned char pad11[3];
-    unsigned int m_arg14;       // 0x14
-};
-
-// Instruction cursor; the actor keeps a persistent one at 0xbc.
-// Partial, nonallocating view of a loaded action table.
-struct EActionTable {
-    EActionRow *GetRow(unsigned short index);
-    const char *GetName(unsigned short index);
-    unsigned short FindAction(const char *name);
-    EActionInstruction *GetEntryTransition(unsigned short action);
-    EActionInstruction *GetExitTransition(unsigned short action);
-    EActionInstruction *GetTransition(unsigned short from, unsigned short to);
-
-    // Row-major matrix offset.
-    unsigned int GetMatrixIndex(unsigned short from, unsigned short to) {
-        return from * m_count + to;
+EActionInstruction::~EActionInstruction() // 0x00407b00
+{
+    if (m_opcode == 3) {
+        if (m_ref != -1)
+            lua_unref(g_game->GetScriptManager()->GetState(), m_ref);
+    } else if (m_opcode == 1 || m_opcode == 7) {
+        FreeActionString(m_play.m_name);
     }
-    bool IsValidPair(unsigned short from, unsigned short to) {
-        return from < m_count && to < m_count;
-    }
+}
 
-    unsigned int m_flags : 5;                // 0x0, low bits
-    unsigned int m_count : 27;               // 0x0
-    unsigned int m_field04;                  // 0x4
-    EActionRow *m_rows;                      // 0x8
-    unsigned short *m_transitions;           // 0xc, row-major count x count
-    unsigned int m_field10;                  // 0x10
-    unsigned int m_field14;                  // 0x14
-    EActionInstruction *m_instructions;      // 0x18
-    unsigned short m_entryAction;            // 0x1c
-    unsigned short m_exitAction;             // 0x1e
-};
+EActionRow::~EActionRow() // 0x00407c20
+{
+    FreeActionString(m_name);
+}
 
 EActionCursor::EActionCursor(EActionInstruction *instruction) // 0x00407b70, 41
 {
     m_instruction = instruction;
-    m_elapsed = 0;
-    m_active = false;
+    m_anim = 0;
+    m_done = false;
 }
 
 EActionRow *EActionTable::GetRow(unsigned short index) // 0x00407cf0, 52
 {
-    if (index >= m_count)
+    if (index >= m_rows.m_count)
         return 0;
     return &m_rows[index];
 }
 
 const char *EActionTable::GetName(unsigned short index) // 0x00407d30, 52
 {
-    if (index >= m_count)
+    if (index >= m_rows.m_count)
         return 0;
     return m_rows[index].m_name;
 }
@@ -77,7 +49,7 @@ const char *EActionTable::GetName(unsigned short index) // 0x00407d30, 52
 // Case-sensitive, first match wins; a miss returns 0xffff.
 unsigned short EActionTable::FindAction(const char *name) // 0x00407d70, 170
 {
-    for (unsigned int i = 0; i < m_count; i++) {
+    for (unsigned int i = 0; i < m_rows.m_count; i++) {
         if (strcmp(name, m_rows[i].m_name) == 0)
             return (unsigned short)i;
     }
@@ -103,20 +75,20 @@ EActionInstruction *EActionTable::GetTransition(unsigned short from, unsigned sh
     if (index == 0xffff) {
         return 0;
     } else {
-        unsigned short *entry = &m_transitions[from * m_count + to];
+        unsigned short *entry = &m_transitions[from * m_rows.m_count + to];
         return &m_instructions[*entry];
     }
 }
 
 // Actor-side switching. Offsets 0xac/0xb0 are observed; 0x00440c70 remains external.
-const char *ELookTrigger::GetActionState(int index) // 0x00440ac0, 79
+const char *EMeshEntity::GetActionState(int index) // 0x00440ac0, 79
 {
     if (index == -1)
         index = m_currentAction;
     return m_actionTable ? m_actionTable->GetName((unsigned short)index) : 0;
 }
 
-bool ELookTrigger::ChangeAction(int index, int debug, bool flag, const char *state) // 0x00440b30, 117
+bool EMeshEntity::ChangeAction(int index, int debug, bool flag, const char *state) // 0x00440b30, 117
 {
     if (index == m_currentAction)
         return true;
@@ -125,7 +97,7 @@ bool ELookTrigger::ChangeAction(int index, int debug, bool flag, const char *sta
     return SwitchAction(index, flag, state);
 }
 
-bool ELookTrigger::SetNewActionState(const char *action, int debug, bool flag, const char *state) // 0x00440bb0, 80
+bool EMeshEntity::SetNewActionState(const char *action, int debug, bool flag, const char *state) // 0x00440bb0, 80
 {
     if (!m_actionTable)
         return false;
@@ -133,7 +105,7 @@ bool ELookTrigger::SetNewActionState(const char *action, int debug, bool flag, c
     return ChangeAction(index, debug, flag, state);
 }
 
-bool ELookTrigger::SetNewAction(const char *action, bool flag) // 0x00440c00, 108
+bool EMeshEntity::SetNewAction(const char *action, bool flag) // 0x00440c00, 108
 {
     if (!m_actionTable)
         return false;
@@ -145,19 +117,19 @@ bool ELookTrigger::SetNewAction(const char *action, bool flag) // 0x00440c00, 10
     return SwitchAction(index, flag, 0);
 }
 // Runs instructions until one waits; opcode 8 ends the sequence. 0x00441240 is external.
-bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 234
+bool EMeshEntity::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 234
 {
     while (step.m_instruction) {
-        if (step.m_instruction->m_opcode == 8) {
+        if (step.m_instruction->m_opcode == EActionInstruction::END) {
             step.m_instruction = 0;
-            step.m_elapsed = 0;
+            step.m_anim = 0;
             return false;
         }
         if (!ExecuteStep(step, flag)) {
             if (!step.m_instruction)
                 return false;
             EActionInstruction *instruction = step.m_instruction;
-            if (instruction->m_opcode == 1 && instruction->m_flag0 && instruction->m_flag1 && step.m_elapsed) {
+            if (instruction->m_opcode == EActionInstruction::PLAY_ANIM && instruction->m_play.m_looping && instruction->m_play.m_1 && step.m_anim) {
                 return true;
             } else {
                 return false;
@@ -166,8 +138,8 @@ bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 23
             if (!step.m_instruction)
                 return false;
             step.m_instruction++;
-            step.m_elapsed = 0;
-            if (step.m_instruction->m_opcode == 8)
+            step.m_anim = 0;
+            if (step.m_instruction->m_opcode == EActionInstruction::END)
                 step.m_instruction = 0;
         }
     }
@@ -176,17 +148,17 @@ bool ELookTrigger::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 23
 
 static const float kIdleAnimationDelay = 15.0f;
 
-void ELookTrigger::ResetIdleAnimationTimer() // 0x00440f50, 51
+void EMeshEntity::ResetIdleAnimationTimer() // 0x00440f50, 51
 {
     m_idleAnimationTime = (float)g_game->GetTime() + kIdleAnimationDelay;
 }
 
-void ELookTrigger::ResetAction() // 0x00440b10, 24
+void EMeshEntity::ResetAction() // 0x00440b10, 24
 {
     m_currentAction = -1;
 }
 
-bool ELookTrigger::IsCurrentAction(int index) // 0x00441bf0, 32 (name provisional)
+bool EMeshEntity::IsCurrentAction(int index) // 0x00441bf0, 32 (name provisional)
 {
     return index == m_currentAction;
 }
@@ -198,28 +170,8 @@ struct EDebugChannel {
 extern EDebugChannel g_debugChannels[];
 inline bool IsDebugChannelEnabled(int channel) { return g_debugChannels[channel].m_enabled; }
 
-// Action indices cached by name when the action table is set up.
-extern int g_actionIdleGeneral; // "Idle General"
-extern int g_actionJump;        // "Jump"
-extern int g_actionMovement;    // "Movement"
-extern int g_actionStand;       // "Stand"
-
-// Only the virtual slot used below is observed.
-struct ELookTriggerVirtuals {
-    virtual void Vf00();
-    virtual void Vf04();
-    virtual void Vf08();
-    virtual void Vf0c();
-    virtual void Vf10();
-    virtual void Vf14();
-    virtual void Vf18();
-    virtual void Vf1c();
-    virtual void Vf20();
-    virtual void OnActionChanged(); // 0x24
-};
-
 // Runs the exit transition, commits the new action, then runs the entry transition.
-bool ELookTrigger::SwitchAction(int index, bool flag, const char *state) // 0x00440c70, 734
+bool EMeshEntity::SwitchAction(int index, bool flag, const char *state) // 0x00440c70, 734
 {
     if (!m_actionTable)
         return false;
@@ -263,14 +215,339 @@ bool ELookTrigger::SwitchAction(int index, bool flag, const char *state) // 0x00
         m_currentAction = index;
         m_actionState = state;
         AdvanceStep(EActionCursor(m_actionTable->GetEntryTransition(m_currentAction)), true);
-        ((ELookTriggerVirtuals *)this)->OnActionChanged();
+        Vf24();
         if (flag && m_currentAction == index)
             AdvanceStep(*m_actionCursor, false);
         return true;
     }
 }
+void FixLedgeAnim(ESkelAnimInstance *anim);     // 0x004418f0, provisional name
+
+int EMeshEntity::FindAction(const char *name) // 0x00440a70
+{
+    if (!m_actionTable || !name)
+        return m_currentAction;
+    else
+        return m_actionTable->FindAction(name);
+}
+
+static bool s_playerActionsFound = false;   // 0x00783464
+static bool s_bubbleActionsFound = false;   // 0x00783465
+
+// Loads an action table. The tables of the player and of the thought bubble also set the
+// action numbers, the first time only.
+bool EMeshEntity::SetActionTable(const char *name, bool preload, int unknown) // 0x00440050
+{
+    EFile tableFile;
+    if (!tableFile.Open(name, 1))
+        return false;
+    if (m_actionTable) {
+        delete m_actionTable;
+        m_currentAction = -1;
+        m_actionTable = 0;
+    }
+    unsigned int size = tableFile.GetSize();
+    void *buffer = new (0) EMemStorage[size];
+    unsigned int amount = tableFile.Read(buffer, 1, size);
+    tableFile.Close();
+    if (amount != size) {
+        // the release build leaves out a message here
+    }
+    EMemFile memory;
+    memory.Open(buffer, amount, false, true);
+    m_actionTable = new EActionTable;
+    if (!m_actionTable->Load(memory))
+        return false;
+    tableFile.Close();
+    if (preload)
+        m_actionTable->PreloadAnims();
+    if (!s_playerActionsFound && (strstr(name, "dart.asd") || strstr(name, "Dart.asd") || strstr(name, "RazNew.asd"))) {
+        g_actionPreload = FindAction("_Preload");
+        g_actionBubbleFall = FindAction("Bubble Fall");
+        g_actionBubbleHitHead = FindAction("Bubble Hit Head");
+        g_actionBubbleHover = FindAction("Bubble Hover");
+        g_actionBubbleIdle = FindAction("Bubble Idle");
+        g_actionBubbleJump = FindAction("Bubble Jump");
+        g_actionBubbleDoubleJump = FindAction("Bubble Double Jump");
+        g_actionBubbleMount = FindAction("Bubble Mount");
+        g_actionBubbleMountFast = FindAction("Bubble Mount Fast");
+        g_actionBubbleMountAir = FindAction("Bubble Mount Air");
+        g_actionBubbleSuperJump = FindAction("Bubble Super Jump");
+        g_actionBubbleWalk = FindAction("Bubble Walk");
+        g_actionCantileverGrab = FindAction("Cantilever Grab");
+        g_actionCantileverHang = FindAction("Cantilever Hang");
+        g_actionCantileverTurn = FindAction("Cantilever Turn");
+        g_actionCantileverDismountFwd = FindAction("Cantilever Dismount Fwd");
+        g_actionCantileverDismountBkwd = FindAction("Cantilever Dismount Bkwd");
+        g_actionZLockJump = FindAction("ZLock Jump");
+        g_actionClairvoyance = FindAction("Clairvoyance");
+        g_actionClimbLedge = FindAction("Climb Ledge");
+        g_actionCanoeIdle = FindAction("Canoe Idle");
+        g_actionCanoeMove = FindAction("Canoe Move");
+        g_actionCower = FindAction("Cower");
+        g_actionCreep = FindAction("Creep");
+        g_actionDeath = FindAction("Death");
+        g_actionDoNothing = FindAction("Do Nothing");
+        g_actionFall = FindAction("Fall");
+        g_actionFirestarting = FindAction("Firestarting");
+        g_actionFirestartingEnd = FindAction("Firestarting End");
+        g_actionHangLedge = FindAction("Hang Ledge");
+        g_actionHangShimmyL = FindAction("Hang Shimmy L");
+        g_actionHangShimmyR = FindAction("Hang Shimmy R");
+        g_actionHangStill = FindAction("Hang Still");
+        g_actionHangDismount = FindAction("Hang Dismount");
+        g_actionHit = FindAction("Hit");
+        g_actionHitHead = FindAction("Hit Head");
+        g_actionIdleGeneral = FindAction("Idle General");
+        g_actionInit = FindAction("Init");
+        g_actionIntoTheMind = FindAction("Into The Mind");
+        g_actionInvisibility = FindAction("Invisibility");
+        g_actionJump = FindAction("Jump");
+        g_actionDoubleJump = FindAction("Double Jump");
+        g_actionKnockBack = FindAction("Knock Back");
+        g_actionLadderDismountTop = FindAction("Ladder Dismount Top");
+        g_actionLadderDown = FindAction("Ladder Down");
+        g_actionLadderMountTop = FindAction("Ladder Mount Top");
+        g_actionLadderStill = FindAction("Ladder Still");
+        g_actionLadderUp = FindAction("Ladder Up");
+        g_actionLand = FindAction("Land");
+        g_actionLandHard = FindAction("Land Hard");
+        g_actionLandTumble = FindAction("Land Tumble");
+        g_actionLandHop = FindAction("Land Hop");
+        g_actionLedgeMount = FindAction("Ledge Mount");
+        g_actionMovement = FindAction("Movement");
+        g_actionMelee = FindAction("Melee");
+        g_actionAirMelee = FindAction("Air Melee");
+        g_actionMeleeFall = FindAction("Melee Fall");
+        g_actionBubbleAirMelee = FindAction("Bubble Air Melee");
+        g_actionBubbleMeleeFall = FindAction("Bubble Melee Fall");
+        g_actionPoleDismount = FindAction("Pole Dismount");
+        g_actionPoleDown = FindAction("Pole Down");
+        g_actionPoleStill = FindAction("Pole Still");
+        g_actionPoleUp = FindAction("Pole Up");
+        g_actionPopperFill = FindAction("Popper Fill");
+        g_actionPopperDrop = FindAction("Popper Drop");
+        g_actionPopperToss = FindAction("Popper Toss");
+        g_actionPsiActivate = FindAction("PsiActivate");
+        g_actionPsiBlast = FindAction("Psi Blast");
+        g_actionPsiBlastRecoil = FindAction("Psi Blast Recoil");
+        g_actionPsiFloat = FindAction("Psi Float");
+        g_actionRun = FindAction("Run");
+        g_actionShield = FindAction("Shield");
+        g_actionSlide = FindAction("Slide");
+        g_actionStand = FindAction("Stand");
+        g_actionStandReady = FindAction("Stand Ready");
+        g_actionTeeter = FindAction("Teeter");
+        g_actionTelekinesis = FindAction("Telekinesis");
+        g_actionTightropeFall = FindAction("Tightrope Fall");
+        g_actionTightropeIdle = FindAction("Tightrope Idle");
+        g_actionTightropeWalk = FindAction("Tightrope Walk");
+        g_actionTightropeTurn = FindAction("Tightrope Turn");
+        g_actionTrampolineLaunch = FindAction("Trampoline Launch");
+        g_actionTrapezeIdle = FindAction("Trapeze Idle");
+        g_actionTrapezeTurn = FindAction("Trapeze Turn");
+        g_actionWalk = FindAction("Walk");
+        g_actionWallDismountTop = FindAction("Wall Dismount Top");
+        g_actionWallStill = FindAction("Wall Still");
+        g_actionWallMove = FindAction("Wall Move");
+        g_actionWince = FindAction("Wince");
+        s_playerActionsFound = true;
+    }
+    if (!s_bubbleActionsFound && strstr(name, "ThoughtBubble.asd")) {
+        g_bubbleActionFirestarting = FindAction("Firestarting");
+        g_bubbleActionInvisibility = FindAction("Invisibility");
+        g_bubbleActionTelekinesis = FindAction("Telekinesis");
+        g_bubbleActionOpen = FindAction("Open");
+        g_bubbleActionOpenPsiFloat = FindAction("Open Psi Float");
+        g_bubbleActionPsiFloat = FindAction("Psi Float");
+        g_bubbleActionClosePsiFloat = FindAction("Close Psi Float");
+        g_bubbleActionMount = FindAction("Mount");
+        g_bubbleActionMountFast = FindAction("Mount Fast");
+        g_bubbleActionMountAir = FindAction("Mount Air");
+        g_bubbleActionBallPop = FindAction("Ball Pop");
+        g_bubbleActionBallPopLinger = FindAction("Ball Pop Linger");
+        g_bubbleActionRoll = FindAction("Roll");
+        g_bubbleActionClose = FindAction("Close");
+        g_bubbleActionClosing = FindAction("Closing");
+        g_bubbleActionInactive = FindAction("Inactive");
+        g_bubbleActionPopperFill = FindAction("Popper Fill");
+        g_bubbleActionSnapTrap = FindAction("Snap Trap");
+        g_bubbleActionDoubleJump = FindAction("Double Jump");
+        g_bubbleActionIntoTheMind = FindAction("Into The Mind");
+        g_bubbleActionAirMelee = FindAction("Bubble Air Melee");
+        g_bubbleActionMeleeFall = FindAction("Bubble Melee Fall");
+        g_bubbleActionMeleeLand = FindAction("Bubble Melee Land");
+        s_bubbleActionsFound = true;
+    }
+    return true;
+}
+
+// Plays the animations of an action, changes to other actions and so on. False: wait.
+bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
+{
+    EActionInstruction *instruction = cursor.m_instruction;
+    switch (instruction->m_opcode) {
+    case EActionInstruction::NOTHING:
+    case EActionInstruction::END:
+        return true;
+    case EActionInstruction::PLAY_ANIM: {
+        EPlayAnimStep *play = &instruction->m_play;
+        if (cursor.m_anim && play->m_looping) {
+            if (!HasSkelAnim(cursor.m_anim)) {
+                cursor.m_anim = 0;
+                return true;
+            } else if (cursor.m_done || cursor.m_anim->m_frame >= cursor.m_anim->m_numFrames) {
+                cursor.m_done = false;
+                cursor.m_anim = 0;
+                return true;
+            }
+            return false;
+        }
+        if (!play->m_name) {
+            // the release build leaves out a message here
+        }
+        EAnimPlayParams playParams;
+        if (play->m_channel > 0)
+            playParams.m_channel = play->m_channel;
+        if (play->m_atFront)
+            playParams.m_position = 0;
+        TArray<char> newName(0x1a, false, TArray<char>::VIA_BASE);
+        const char *file = play->m_name;
+        float speed = 1.0f;
+        if (play->m_replaceable && ReplaceAnim(file, &newName, &speed))
+            file = newName.GetData();
+        if (m_actionState) {
+            file = m_actionState;
+            m_actionState = 0;
+        }
+        cursor.m_anim = PlayAnim(file, play->m_blend, play->m_looping != true, &playParams);
+        if (play->m_stopOthers && cursor.m_anim) {
+            EJoint *joint = cursor.m_anim->m_joint;
+            TList<ESkelAnimInstance> &jointAnims = joint->m_skelAnims;
+            ResourceListNode *entry;
+            for (entry = jointAnims.Begin(false); jointAnims.IsValid(entry); jointAnims.StepBack(entry)) {
+                if (jointAnims.Get(entry) == cursor.m_anim)
+                    continue;
+                jointAnims.Get(entry)->SetStopping(true);
+            }
+        }
+        cursor.m_done = false;
+        if (!cursor.m_anim) {
+        } else {
+            cursor.m_anim->m_speed *= speed;
+            if (play->m_3)
+                cursor.m_anim->m_48_6 = true;
+            if (play->m_fixRoot)
+                FixLedgeAnim(cursor.m_anim);
+        }
+        if (play->m_looping)
+            return false;
+        else
+            cursor.m_anim = 0;
+        break;
+    }
+    case EActionInstruction::CHANGE_ACTION:
+        ChangeAction(instruction->m_action, 0, !flag, 0);
+        return false;
+    case EActionInstruction::CALL_SCRIPT: {
+        lua_State *L = g_game->GetScriptManager()->GetState();
+        lua_getref(L, instruction->m_ref);
+        if (m_scriptObject)
+            lua_getref(L, m_scriptObject->m_ref);
+        else
+            lua_pushnil(L);
+        lua_call(L, 1, 0);
+        return true;
+    }
+    case EActionInstruction::WAIT:
+        if (flag)
+            return false;
+        else
+            return true;
+    case EActionInstruction::SET_PHYSICS:
+        if (instruction->m_physics.m_isBit) {
+            if (instruction->m_physics.m_warn && HasPhysicsBit(instruction->m_physics.m_bit) != instruction->m_physics.m_on) {
+                GetActionState(m_previousAction);
+                GetActionState(m_currentAction);
+            }
+            if (instruction->m_physics.m_on)
+                SetPhysicsBit(instruction->m_physics.m_bit);
+            else
+                ClearPhysicsBit(instruction->m_physics.m_bit);
+        } else {
+            if (instruction->m_physics.m_warn && GetPhysics()->HasFlag(instruction->m_physics.m_mode) != instruction->m_physics.m_on) {
+                GetActionState(m_previousAction);
+                GetActionState(m_currentAction);
+            }
+            GetPhysics()->SetMode(instruction->m_physics.m_mode, instruction->m_physics.m_on);
+            if (instruction->m_physics.m_mode == 2 && instruction->m_physics.m_on) {
+                EPhysics *physics = m_physics;
+                physics->MoveTo(Vector3(physics->GetLocalMatrix().GetTranslation()), 3, false);
+            }
+        }
+        return true;
+    case EActionInstruction::EVENT:
+        return RunActionEvent(&cursor, flag, instruction);
+    default:
+        return false;
+    }
+    return true;
+}
+
+bool EMeshEntity::RunActionEvent(EActionCursor *cursor, bool flag, EActionInstruction *instruction) // 0x00441080
+{
+    switch (instruction->m_event.m_kind) {
+    case 1:
+        return OnActionEvent(cursor);
+    case 2:
+        SetPlayerControlsPaused(instruction->m_event.m_value != 0, false);
+        return true;
+    case 3:
+        SetPlayerDontRun(instruction->m_event.m_value != 0);
+        return true;
+    case 4:
+        if (cursor->m_startTime == 0.0f) {
+            cursor->m_startTime = g_game->GetTime();
+            return false;
+        } else if (cursor->m_startTime + instruction->m_event.m_seconds < g_game->GetTime() || cursor->m_done) {
+            cursor->m_done = false;
+            return true;
+        } else {
+            return false;
+        }
+    }
+    return false;
+}
+
+bool EMeshEntity::HasReachedActionAnim(float fraction) // 0x00441190
+{
+    EActionInstruction *instruction = m_actionCursor->m_instruction;
+    if (!instruction)
+        return true;
+    switch (instruction->m_opcode) {
+    case EActionInstruction::PLAY_ANIM:
+        if (instruction->m_play.m_looping && m_actionCursor->m_anim && HasSkelAnim(m_actionCursor->m_anim) &&
+            m_actionCursor->m_anim->HasReached(fraction))
+            m_actionCursor->m_done = true;
+        break;
+    }
+    return m_actionCursor->m_done;
+}
+
+// Loads the animations of all actions.
+void EActionTable::PreloadAnims() // 0x004086f0
+{
+    for (TArrayIterator<EActionInstruction> it(m_instructions); it.IsValid(); it.Next()) {
+        if (it.Get().m_opcode == EActionInstruction::PRELOAD_ANIM || it.Get().m_opcode == EActionInstruction::PLAY_ANIM) {
+            float priority = it.Get().m_opcode == EActionInstruction::PLAY_ANIM ? 0.0f : it.Get().m_play.m_blend;
+            EActionInstruction *instruction = &it.Get();
+            g_animManager->PreloadAnim(instruction->m_play.m_name, priority, 1);
+        }
+    }
+}
+
 // true when the entity runs one of the listed actions (indexes 1 to 150)
-bool IsInAnyAction(ELookTrigger *ent, int action, ...) // 0x00441c10
+bool IsInAnyAction(EMeshEntity *ent, int action, ...) // 0x00441c10
 {
     va_list args;
     va_start(args, action);

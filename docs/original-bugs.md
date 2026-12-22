@@ -27,6 +27,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-015](#ob-015-replacing-the-physics-of-an-attached-entity-leaves-a-stale-pointer) | Replacing the physics of an attached entity leaves a stale pointer | The parent keeps a pointer to deleted memory. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-016](#ob-016-replacing-the-physics-of-an-entity-that-something-stands-on-can-hang) | Replacing the physics of an entity that something stands on can hang | Endless loop. Not seen in the game | Copilot review, confirmed in the original code | No |
 | [OB-017](#ob-017-the-player-does-not-release-the-lock-on-a-deleted-target) | The player does not release the lock on a deleted target | The code that ends the lock-on never runs there. Not checked in the game | Copilot review, confirmed in the original code | No |
+| [OB-018](#ob-018-showing-a-widget-clears-its-other-flags) | Showing a widget clears its other flags | A shown widget loses every flag except visible. Not checked in the game | Found while matching | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -418,6 +419,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** test the field at `0x80` in the last check.
 
 **Fix for a mod or launcher:** after the player's update, call the function at `0x005f0c70` with 0 when the flag at `0x184` is set and the field at `0x80` is null. The game may lock on without a target on purpose, so this needs a test in the game first. It has not been tried.
+
+## OB-018: Showing a Widget Clears Its Other Flags
+
+**Where:** `EWidget::SetVisible` at `0x006770b0`, in [`src/game/widgets.cpp`](../src/game/widgets.cpp).
+
+**What the code does:** the flags of a widget are at `0x08`, and `0x10` means visible. To hide a widget, the function clears that bit with `and edx, 0xffffffef`. To show it, the function should set the bit with `or edx, 0x10`, but it uses `and edx, 0x10`.
+
+**Effect:** showing a widget clears every other flag. It also does not show a hidden widget, because a bit that is clear stays clear. Whether the game ever shows a hidden widget this way is not known.
+
+**Fix in source:** use `m_flags |= VISIBLE`.
+
+**Fix for a mod or launcher:** at `0x006770c5`, the instruction `and edx, 0x10` (`83 E2 10`) can become `or edx, 0x10` (`83 CA 10`). It has not been tried.
 
 ## Adding a Bug
 

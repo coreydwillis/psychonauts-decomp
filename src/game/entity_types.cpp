@@ -40,8 +40,8 @@ void EMoverEntity::OnSupporting(EEntity *other) // 0x005ec760
 }
 
 EPlayerEntity::EPlayerEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x005eea70
-    m_110(0), m_114(0), m_lookTarget(0), m_lookTargetSearchDist(1000.0f), m_120(1.0f), m_124(false), m_125(false),
-    m_128(0), m_12c(-1), m_130(0), m_134(0.0f), m_138(0, false)
+    m_110(0), m_114(0), m_bubble(0), m_lookTargetSearchDist(1000.0f), m_movementScale(1.0f), m_noFallOffBall(false), m_wallMaterial(0),
+    m_backpack(0), m_12c(-1), m_130(0), m_134(0.0f), m_138(0, false)
 {
     m_144 = false;
     m_145 = false;
@@ -54,14 +54,14 @@ EPlayerEntity::EPlayerEntity(EDomain *domain, const char *name) : EMeshEntity(do
     m_178 = 3.0f;
     m_17c = 3.0f;
     m_averageSpeed = 0.0f;
-    m_184 = false;
-    m_185 = false;
-    m_186 = true;
+    m_zLocked = false;
+    m_confused = false;
+    m_jumpingEnabled = true;
     m_187_0 = false;
     m_187_1 = false;
     m_187_2 = false;
-    m_188 = 250.0f;
-    m_18c = 700.0f;
+    m_lookBoxWidth = 250.0f;
+    m_lookBoxHeight = 700.0f;
 }
 
 void EPlayerEntity::Vf40(int unknown) // 0x005f1ff0
@@ -202,7 +202,7 @@ void EFirestartingEntity::Reset() // 0x005e9800
 EKnapsackEntity::EKnapsackEntity(EDomain *domain, const char *name) : EEntity(domain, name) // 0x005eaea0
 {
     m_6c = false;
-    m_6d = false;
+    m_bounceDisabled = false;
     m_70 = 0;
     m_74.Set(0.0f, 0.0f, 0.0f);
     m_80.Set(0.0f, 0.0f, 0.0f);
@@ -325,8 +325,8 @@ void EPlayerEntity::OnDelete() // 0x005eee50
     EEntity::OnDelete();
     g_game->DeleteLater(m_110);
     g_game->DeleteLater(m_114);
-    g_game->DeleteLater(m_lookTarget);
-    g_game->DeleteLater(m_128);
+    g_game->DeleteLater(m_bubble);
+    g_game->DeleteLater(m_backpack);
 }
 
 // Lets go of the entities that are being deleted.
@@ -334,18 +334,18 @@ void EPlayerEntity::Update() // 0x005eef00
 {
     if (m_130 && m_130->IsDeleted())
         m_130 = 0;
-    if (m_lookTarget && m_lookTarget->IsDeleted())
-        m_lookTarget = 0;
-    if (m_128 && m_128->IsDeleted())
-        m_128 = 0;
+    if (m_bubble && m_bubble->IsDeleted())
+        m_bubble = 0;
+    if (m_backpack && m_backpack->IsDeleted())
+        m_backpack = 0;
     if (m_110 && m_110->IsDeleted())
         m_110 = 0;
     if (m_114 && m_114->IsDeleted())
         m_114 = 0;
-    // OB-017: tests 0x118 again, which was cleared above; probably meant for m_80
-    if (m_lookTarget && m_lookTarget->IsDeleted()) {
-        m_80 = 0;
-        SetLookTarget(0);
+    // OB-017: tests 0x118 again, which was cleared above; probably meant for m_lookAt
+    if (m_bubble && m_bubble->IsDeleted()) {
+        m_lookAt = 0;
+        SetZLock(false);
     }
     EMeshEntity::Update();
 }

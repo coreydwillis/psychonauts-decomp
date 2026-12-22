@@ -12,18 +12,12 @@ struct EZeroVec : public Vector3 {
     EZeroVec() { z = 0.0f; y = 0.0f; x = 0.0f; }
 };
 
-class ContextListBase {
-public:
-    ContextListBase(int mode);
-    ~ContextListBase();
-    char pad0[0x18];
-};
 
 
 // Clear for elements with a destructor. Indexing m_data directly instead of through
 // GetData() is what the original does for these.
 #define ARRAY_CLEAR(type) \
-    template <> void TArray<type>::Clear() \
+    template <> inline void TArray<type>::Clear() \
     { \
         if (ArrayClearUsesElementLoop<type>::value) { \
             for (unsigned int i = 0; i < m_count; i++) \
@@ -36,19 +30,19 @@ public:
     struct EItem_##name { ~EItem_##name(); POOL_ELEMENT_DELETE char m_bytes[size]; }; \
     ARRAY_CLEAR(EItem_##name)
 
-ARRAY_CLEAR(EItem_407c20)
-ARRAY_CLEAR(EItem_407b00)
+ARRAY_CLEAR(EActionRow)
+ARRAY_CLEAR(EActionInstruction)
 
-EOwner_407c40::EOwner_407c40() // 0x00407c40
-    : m_0(16, false), m_10(16, false)
+EActionTable::EActionTable() // 0x00407c40
+    : m_rows(16, false), m_instructions(16, false)
 {
-    m_1c = 0xffff;
-    m_1e = 0xffff;
+    m_entryAction = 0xffff;
+    m_exitAction = 0xffff;
 }
 
-EOwner_407c40::~EOwner_407c40() // 0x00407c90
+EActionTable::~EActionTable() // 0x00407c90
 {
-    delete[] (EMemStorage *)m_buffer;
+    delete[] (EMemStorage *)m_transitions;
 }
 
 ARRAY_ITEM(4127a0, 0x10);
@@ -223,7 +217,7 @@ struct EOwner_52d130 {
     TArray<EItem_4b4cc0 *> m_c;       // 0x0c
 };
 
-EOwner_52d130::~EOwner_52d130() // 0x0052d130, not matched yet
+EOwner_52d130::~EOwner_52d130() // 0x0052d130
 {
 }
 
@@ -407,8 +401,21 @@ EOwner_63eab0::~EOwner_63eab0() // 0x0063eab0
 {
 }
 
-ARRAY_ITEM_DTOR(6499e0, 0x28)
-ARRAY_ITEM_DTOR(6517e0, 0x6c)
+struct EItem_6499e0 {
+    char pad0[4];
+    TArray<char> m_4;               // 0x04
+    TArray<char> m_10;      // 0x10
+    TArray<char> m_1c;      // 0x1c
+    POOL_ELEMENT_DELETE
+};
+ARRAY_CLEAR(EItem_6499e0)
+struct EItem_6517e0 {
+    TArray<char> m_0;               // 0x00
+    TArray<char> m_c;               // 0x0c
+    char pad18[0x6c - 0x18];
+    POOL_ELEMENT_DELETE
+};
+ARRAY_CLEAR(EItem_6517e0)
 
 struct EOwner_642370 {
     void ClearItems();
@@ -416,7 +423,7 @@ struct EOwner_642370 {
     TArray<EItem_6499e0> m_144;     // 0x144
 };
 
-void EOwner_642370::ClearItems() // 0x00642370, not matched yet
+void EOwner_642370::ClearItems() // 0x00642370
 {
     m_144.Clear();
 }
@@ -427,7 +434,7 @@ struct EOwner_64f5b0 {
     TArray<EItem_6517e0> m_438;     // 0x438
 };
 
-void EOwner_64f5b0::ClearItems() // 0x0064f5b0, not matched yet
+void EOwner_64f5b0::ClearItems() // 0x0064f5b0
 {
     m_438.Clear();
 }

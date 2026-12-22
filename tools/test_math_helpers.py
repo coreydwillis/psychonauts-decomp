@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Original/rebuilt EMatrix::TransformVector, Color::operator/= and
-ELookTrigger::IsCurrentAction against independent expectations.
+EMeshEntity::IsCurrentAction against independent expectations.
 
 TransformVector applies the rotation rows of a 4x4 matrix and ignores the
 translation row; Color::operator/= multiplies four floats by one reciprocal;
@@ -28,7 +28,7 @@ THIS, ARG, OUT = DATA, DATA+0x100, DATA+0x200
 TARGETS = {
     'EMatrix::TransformVector': ('vector3', '?TransformVector@EMatrix@@QBE?AUVector3@@ABU2@@Z', 0x004137f0),
     'Color::operator/=': ('color', '??_0Color@@QAEAAU0@M@Z', 0x005061a0),
-    'ELookTrigger::IsCurrentAction': ('action_table', '?IsCurrentAction@ELookTrigger@@QAE_NH@Z', 0x00441bf0),
+    'EMeshEntity::IsCurrentAction': ('action_table', '?IsCurrentAction@EMeshEntity@@QAE_NH@Z', 0x00441bf0),
 }
 SPECIAL = [0.0, -0.0, 1.0, -1.5, 0.1, 3.0e38, -3.0e38, 1.0e-38, 1.0e-45, math.inf, -math.inf, math.nan]
 
