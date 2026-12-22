@@ -6,7 +6,9 @@ struct EDeviceCaps {
     void Read(void *direct3D, unsigned int adapter, int type);  // 0x0067d370
     void ReadDevice(void *device);  // 0x0067d6e0
 
-    char pad0[0xc];
+    char pad0[0x1];
+    bool m_pixelShadersSupported;   // 0x01
+    char pad2[0xc - 0x2];
     unsigned int m_adapter;         // 0x0c
     char *m_description;            // 0x10
     char *m_driver;                 // 0x14

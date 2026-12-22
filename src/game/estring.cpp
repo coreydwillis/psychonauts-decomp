@@ -23,26 +23,6 @@ void EString::FormatV(const char *format, va_list args) // 0x006a6ad0
 
 typedef TArray<unsigned char> EByteArray;
 
-// Writes at the end of what it has written so far, growing the array when needed.
-class EByteArrayWriter {
-public:
-    virtual void Write(const void *data, int size); // 0x00499380
-
-    char pad4[0xc];
-    unsigned int m_position;    // 0x10
-    EByteArray *m_bytes;        // 0x14
-};
-
-void EByteArrayWriter::Write(const void *data, int size) // 0x00499380
-{
-    unsigned int end = size + m_position;
-    EByteArray *bytes = m_bytes;
-    if (end > bytes->GetCount())
-        m_bytes->SetCount(end, false);
-    memcpy(&(*m_bytes)[m_position], data, size);
-    m_position += size;
-}
-
 class EByteSource {
 public:
     virtual void Unknown0();

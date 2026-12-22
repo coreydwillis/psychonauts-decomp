@@ -160,20 +160,20 @@ void GameApp::BlitTextureFiltered(void *texture, void *target, int blendMode, in
 
 void GameApp::SetColorQuad(const Vector2 &size, const Vector2 &pos, const Vector2 &screen, const Color &color) // 0x00525f00
 {
-    m_renderer->SetVertexShader(m_screenShaders[0]);
+    m_renderer->SetVertexShader(m_meshShaders[GEOMETRY_TRANSFORM][DIFFUSE_MATERIAL][FOG_NONE][TEXTURE_NONE]);
     SetScreenColor(color);
     EShaderConstant scale(size.x * 2.0f / screen.x, -size.y * 2.0f / screen.y, 1.0f, 1.0f);
     m_renderer->SetVertexConstants(0xa, &scale, 1);
     EShaderConstant offset(pos.x * 2.0f / screen.x + -1.0f, 1.0f - pos.y * 2.0f / screen.y, 0.0f, 0.0f);
     m_renderer->SetVertexConstants(0xb, &offset, 1);
-    m_renderer->SetPixelShader(m_7fb0);
+    m_renderer->SetPixelShader(m_diffuseColorShader);
     m_renderer->SetTextureStates(0, 0);
 }
 
 // Mesh coordinates: the texture moves and scales like that of the mesh drawn last.
 void GameApp::SetTextureQuad(void *texture, const Vector2 &textureSize, const Vector2 &size, const Vector2 &pos, const Vector2 &screen, const Color &color, float brightness, bool smooth, bool meshCoords) // 0x00526010
 {
-    m_renderer->SetVertexShader(m_screenShaders[8]);
+    m_renderer->SetVertexShader(m_meshShaders[GEOMETRY_TRANSFORM][DIFFUSE_MATERIAL][FOG_NONE][TEXTURE_TRANSFORM1]);
     SetScreenColor(color);
     EShaderConstant scale(size.x * 2.0f / screen.x, -size.y * 2.0f / screen.y, 1.0f, 1.0f);
     m_renderer->SetVertexConstants(0xa, &scale, 1);
@@ -191,7 +191,7 @@ void GameApp::SetTextureQuad(void *texture, const Vector2 &textureSize, const Ve
         shift.y += GetTexCoordVel().y;
     }
     m_renderer->SetVertexConstants(0xd, &shift, 1);
-    m_renderer->SetPixelShader(brightness != 0.0 ? m_brightShader : m_meshPixelShaders[0][0][0]);
+    m_renderer->SetPixelShader(brightness != 0.0 ? m_constantAlphaBlitShader : m_meshPixelShaders[0][0][0]);
     if (brightness != 0.0) {
         EShaderConstant level(1.0f, 1.0f, 1.0f, brightness);
         m_renderer->SetNamedConstants(0, &level, 1);
@@ -213,7 +213,7 @@ void GameApp::SetTextureQuad(void *texture, const Vector2 &textureSize, const Ve
 // The shader reads the texture at four places around each point.
 void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vector2 &size, const Vector2 &pos, const Vector2 &screen, int filter, const Color &color) // 0x00526350
 {
-    m_renderer->SetVertexShader(m_screenShaders[10]);
+    m_renderer->SetVertexShader(m_meshShaders[GEOMETRY_TRANSFORM][DIFFUSE_MATERIAL][FOG_NONE][TEXTURE_TRANSFORM4]);
     SetScreenColor(color);
     EShaderConstant scale(size.x * 2.0f / screen.x, -size.y * 2.0f / screen.y, 1.0f, 1.0f);
     m_renderer->SetVertexConstants(0xa, &scale, 1);
@@ -280,7 +280,7 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
     }
     m_renderer->SetVertexConstants(0x10, samples, 4);
     if (filter == 3 || filter == 7) {
-        m_renderer->SetPixelShader(m_spriteShader);
+        m_renderer->SetPixelShader(m_luminanceTextureShader);
     } else if (filter == 0 || filter == 6) {
         m_renderer->SetPixelShader(m_meshPixelShaders[0][0][0]);
     } else if (filter == 8) {
@@ -291,7 +291,7 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
         m_renderer->SetPixelShader(m_8098);
         m_renderer->SetPixelConstants(0, rows, 3);
     } else {
-        m_renderer->SetPixelShader(m_filterShader);
+        m_renderer->SetPixelShader(m_filterBlitShader);
     }
     if (filter == 0 || filter == 3 || filter == 8 || filter == 6 || filter == 7) {
         ETextureState state;

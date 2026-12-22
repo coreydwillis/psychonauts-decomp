@@ -55,6 +55,16 @@ target_link_libraries(native_synthetic_harness PRIVATE psychonauts_core)
 
 add_test(NAME native_synthetic_harness COMMAND native_synthetic_harness)
 
+# Built with the files it tests, because they need functions that are not rebuilt yet.
+add_executable(animation_load_test
+    tests/animation_load_test.cpp
+    src/game/animation_load.cpp
+    src/game/animation_stub.cpp
+    src/game/mem_stream.cpp
+)
+target_link_libraries(animation_load_test PRIVATE psychonauts_core)
+add_test(NAME animation_load_test COMMAND animation_load_test)
+
 set(PSYCOOPDX_SOURCE_DIR "" CACHE PATH "Optional PsyCoopDX checkout for adapter integration tests")
 if(PSYCOOPDX_SOURCE_DIR)
     add_executable(psycoop_adapter_test tests/psycoop_adapter_test.cpp)

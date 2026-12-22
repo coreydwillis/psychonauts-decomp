@@ -132,7 +132,7 @@ void GameApp::SetShader_51e310(const Color &color, void *texture, bool other) //
 
 void GameApp::SetShader_51e680(const Color &color, void *) // 0x0051e680
 {
-    m_renderer->SetVertexShader(m_338);
+    m_renderer->SetVertexShader(m_xRayVertexShader);
     SetScreenColor(color);
     SetTransformConstants();
     Vector3 position = g_game->GetRenderCamera()->GetPositionRef();
@@ -182,11 +182,11 @@ void GameApp::SetShader_51e990(const Color *color, ELight *light, void *texture,
     EShaderConstant half4(0.5f, 0.5f, 0.5f, 0.5f);
     m_renderer->SetVertexConstants(0xc, &half4, 1);
     if (texture)
-        m_renderer->SetPixelShader(m_801c);
+        m_renderer->SetPixelShader(m_attenLightBaseShader);
     else if (other)
-        m_renderer->SetPixelShader(m_8024);
+        m_renderer->SetPixelShader(m_attenLightBumpShader);
     else
-        m_renderer->SetPixelShader(m_8018);
+        m_renderer->SetPixelShader(m_attenLightShader);
     float scale = half ? 0.5f : 1.0f;
     EMeshEntity *lit = m_entity;
     EShaderConstant diffuse(light->GetColor(lit) * scale, 1.0f);
@@ -230,7 +230,7 @@ void GameApp::SetShader_51ef70(const Color *color, ELight *light, void *texture,
     m_renderer->SetVertexConstants(0xb, &radius, 1);
     EShaderConstant half4(0.5f, 0.5f, 0.5f, 0.5f);
     m_renderer->SetVertexConstants(0xc, &half4, 1);
-    m_renderer->SetPixelShader(m_8020);
+    m_renderer->SetPixelShader(m_attenLightLightmapShader);
     float scale = half ? 0.5f : 1.0f;
     EMeshEntity *lit = m_entity;
     EShaderConstant diffuse(light->GetColor(lit) * scale, 1.0f);
@@ -272,7 +272,7 @@ void GameApp::SetShader_51f9a0(ELight *light, float scale, void *texture) // 0x0
         EShaderConstant cone(-factor, start, 0.0f, 0.0f);
         m_renderer->SetVertexConstants(0xd, &cone, 1);
     }
-    m_renderer->SetPixelShader(m_8014);
+    m_renderer->SetPixelShader(m_diffuseLightBumpShader);
     EMeshEntity *lit = m_entity;
     EShaderConstant diffuse(light->GetColor(lit) * scale, 1.0f);
     m_renderer->SetPixelConstants(0, &diffuse, 1);
@@ -313,7 +313,7 @@ void GameApp::SetShader_520400(const Color &color, void *texture, unsigned int p
         m_renderer->SetVertexConstants(0xd, &offset, 1);
     }
     if (b6)
-        m_renderer->SetPixelShader(m_8090);
+        m_renderer->SetPixelShader(m_distortionAlphaShader);
     else if (detailMap)
         m_renderer->SetPixelShader(b5 ? m_meshPixelShaders[0][1][1] : m_meshPixelShaders[0][1][0]);
     else
@@ -421,11 +421,11 @@ void GameApp::SetShader_51f3d0(const Color &color, ELight *light, void *texture,
     EShaderConstant half4(0.5f, 0.5f, 0.5f, 0.5f);
     m_renderer->SetVertexConstants(0xc, &half4, 1);
     if (texture)
-        m_renderer->SetPixelShader(m_801c);
+        m_renderer->SetPixelShader(m_attenLightBaseShader);
     else if (other)
-        m_renderer->SetPixelShader(m_8024);
+        m_renderer->SetPixelShader(m_attenLightBumpShader);
     else
-        m_renderer->SetPixelShader(m_8018);
+        m_renderer->SetPixelShader(m_attenLightShader);
     float scale = half ? 0.5f : 1.0f;
     EMeshEntity *lit = m_entity;
     EShaderConstant diffuse(light->GetColor(lit) * scale, 1.0f);
@@ -475,7 +475,7 @@ void GameApp::SetShader_51fe90(ELight *light, float scale, void *texture, ELight
         EShaderConstant newCone(-factor, start, 0.0f, 0.0f);
         m_renderer->SetVertexConstants(0xd, &newCone, 1);
     }
-    m_renderer->SetPixelShader(m_8014);
+    m_renderer->SetPixelShader(m_diffuseLightBumpShader);
     EMeshEntity *lit = m_entity;
     EShaderConstant diffuse(light->GetColor(lit) * scale, 1.0f);
     m_renderer->SetPixelConstants(0, &diffuse, 1);
@@ -694,7 +694,7 @@ void GameApp::SetShader_521b40(const Color &color, void *texture, void *second, 
     if (detailMap)
         m_renderer->SetPixelShader(b5 ? m_meshPixelShaders[2][1][1] : m_meshPixelShaders[2][1][0]);
     else
-        m_renderer->SetPixelShader(b5 ? m_meshPixelShaders[2][0][1] : m_7ff8);
+        m_renderer->SetPixelShader(b5 ? m_meshPixelShaders[2][0][1] : m_color2MaskShader);
     ETextureState theStates[3];
     theStates[0].m_texture = texture;
     theStates[1].m_texture = second;
@@ -721,9 +721,9 @@ void GameApp::SetShader_521e60(const Color &color, void *texture, void *second, 
         m_renderer->SetVertexConstants(5, &scale, 1);
     }
     if (detailMap)
-        m_renderer->SetPixelShader(b5 ? m_7ffc[1][1] : m_7ffc[1][0]);
+        m_renderer->SetPixelShader(b5 ? m_color3Shaders[1][1] : m_color3Shaders[1][0]);
     else
-        m_renderer->SetPixelShader(b5 ? m_7ffc[0][1] : m_7ffc[0][0]);
+        m_renderer->SetPixelShader(b5 ? m_color3Shaders[0][1] : m_color3Shaders[0][0]);
     ETextureState theStates[4];
     theStates[0].m_texture = texture;
     theStates[1].m_texture = third;
@@ -743,7 +743,7 @@ void GameApp::SetShader_5223b0(const Color &color, void *texture, void *second, 
     m_renderer->SetVertexShader(m_meshShaders[bones][lightKind][myFog][3]);
     SetLights(lights, first, color, newCone, false);
     SetFogConstants();
-    m_renderer->SetPixelShader(b5 ? m_7ffc[0][1] : m_7ffc[0][0]);
+    m_renderer->SetPixelShader(b5 ? m_color3Shaders[0][1] : m_color3Shaders[0][0]);
     ETextureState theStates[3];
     theStates[0].m_texture = texture;
     theStates[1].m_texture = third;
@@ -760,7 +760,7 @@ void GameApp::SetShader_5226a0(ELightList *lights, int first) // 0x005226a0
     m_renderer->SetVertexShader(m_meshShaders[bones][lightKind][0][0]);
     SetLights(lights, first, g_white, newCone, false);
     SetTransformConstants();
-    m_renderer->SetPixelShader(m_7fb0);
+    m_renderer->SetPixelShader(m_diffuseColorShader);
     m_renderer->SetTextureStates(0, 0);
 }
 

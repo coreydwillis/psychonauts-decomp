@@ -8,10 +8,14 @@
 class EFileStream : public EStream {
 public:
     EFileStream(DiagnosticFile *file, int mode, int flags = 0) : EStream(flags), m_file(file), m_owned(mode == 1) {}
-    ~EFileStream();
+    ~EFileStream()                  // 0x0040adf0
+    {
+        if (m_owned)
+            Close();
+    }
     const char *GetName();
     DiagnosticFile *GetFile() { return m_file; }
-    void Close()
+    void Close()                    // 0x00498370
     {
         if (m_file)
             m_file->Close();
