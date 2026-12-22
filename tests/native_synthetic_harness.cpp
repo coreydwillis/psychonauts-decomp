@@ -1220,10 +1220,8 @@ static void test_psycoop_hooks_bridge()
 static void test_geometry_and_math_helpers()
 {
     // SqrDistanceToTriangle & ETriangle helpers (src/game/triangle.cpp)
-    ETriangle tri;
-    tri.v0 = Vector3(0.0f, 0.0f, 0.0f);
-    tri.v1 = Vector3(4.0f, 0.0f, 0.0f);
-    tri.v2 = Vector3(0.0f, 4.0f, 0.0f);
+    ETriangle tri(Vector3(0.0f, 0.0f, 0.0f), Vector3(4.0f, 0.0f, 0.0f),
+        Vector3(0.0f, 4.0f, 0.0f));
 
     float s = -1.0f, t = -1.0f;
     // Point directly above the interior of the triangle
@@ -1245,17 +1243,15 @@ static void test_geometry_and_math_helpers()
     Vector3 mid = tri.GetPoint(Vector2(0.25f, 0.25f));
     CHECK(nearf(mid.x, 1.0f) && nearf(mid.y, 1.0f) && nearf(mid.z, 0.0f));
 
-    ETriangle shared;
-    shared.v0 = Vector3(0.0f, 0.0f, 0.0f);
-    shared.v1 = Vector3(4.0f, 0.0f, 0.0f);
-    shared.v2 = Vector3(0.0f, -4.0f, 0.0f);
+    ETriangle shared(Vector3(0.0f, 0.0f, 0.0f), Vector3(4.0f, 0.0f, 0.0f),
+        Vector3(0.0f, -4.0f, 0.0f));
     CHECK(tri.CountSharedVertices(shared, 1e-3f) == 2);
 
     // ETriangle2::GetPoint & GetBarycentric (src/game/triangle.cpp)
     ETriangle2 tri2;
-    tri2.v0 = Vector2(0.0f, 0.0f);
-    tri2.v1 = Vector2(2.0f, 0.0f);
-    tri2.v2 = Vector2(0.0f, 2.0f);
+    tri2.v[0] = Vector2(0.0f, 0.0f);
+    tri2.v[1] = Vector2(2.0f, 0.0f);
+    tri2.v[2] = Vector2(0.0f, 2.0f);
     Vector2 p2 = tri2.GetPoint(Vector2(0.25f, 0.5f));
     CHECK(nearf(p2.x, 0.5f) && nearf(p2.y, 1.0f));
     Vector2 uv2 = tri2.GetBarycentric(p2);

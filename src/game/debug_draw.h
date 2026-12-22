@@ -14,10 +14,7 @@ public:
     void DrawSphere(const ESphere &sphere, const Color &color);                             // 0x00418cb0
     void DrawSphere(const Vector3 &center, float radius, const Color &color)
     {
-        ESphere sphere;
-        sphere.center = center;
-        sphere.radius = radius;
-        DrawSphere(sphere, color);
+        DrawSphere(ESphere(center, radius), color);
     }
     void DrawPoint(const Vector3 &point, float size, const Color &color);                   // 0x00418cc0
     void DrawCircle(const EMatrix &matrix, float radius, const Color &color, int unknown);  // 0x00418df0

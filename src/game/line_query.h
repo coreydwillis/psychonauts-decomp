@@ -32,6 +32,9 @@ public:
     void UseSphere(int i);                                              // 0x0040e4b0
     void DropSphere(int i);                                             // 0x0040e580
     ELineQuery *SetLine(const Vector3 &from, const Vector3 &to);               // 0x0040da60
+    ETriggerA8 *GetMesh();                                              // 0x00412210
+    ETriangle GetTriangle();                                            // 0x00412270
+    void Transform(const EMatrix &matrix, bool withHit);                // 0x00411d10
     void SetNumSpheres(int count) { m_numSpheres = count; }
 
     EEntity *m_entity;              // 0x00, whose shape is moved
@@ -50,9 +53,9 @@ public:
     int m_numSpheres;               // 0x78
     int m_7c;                       // 0x7c
     int m_sphereHit;                // 0x80
-    int m_84;                       // 0x84
+    int m_triangle;                 // 0x84, the number of the triangle that was hit
     int m_88;                       // 0x88
-    int m_8c;                       // 0x8c
+    class ETriggerA8 *m_mesh;       // 0x8c, the mesh that was hit
     Vector3 m_90;                   // 0x90
     EZeroVector3 m_9c;              // 0x9c
     struct EScriptHolder *m_hit;    // 0xa8, what the line hit
@@ -63,9 +66,15 @@ public:
 
 // One of the things that a line hits, 0x28 bytes.
 struct ELineHit {
-    char pad0[0x8];
+    void Set(ELineQuery *query, float length);      // 0x004118c0
+    void Transform(const EMatrix &matrix);          // 0x00411960
+
+    int m_0;                        // 0x00, copied from m_7c of the query
+    char pad4[0x8 - 0x4];
     float m_distance;               // 0x08
-    char padc[0x14 - 0xc];
+    float m_c;                      // 0x0c
+    short m_sphere;                 // 0x10
+    short m_triangle;               // 0x12
     struct EScriptHolder *m_hit;    // 0x14
     EZeroVector3 m_18;              // 0x18
     ELineHit *m_next;               // 0x24
@@ -104,5 +113,18 @@ inline ELineQuery *ELineQuery::SetLine(const Vector3 &from, const Vector3 &to) /
         m_length = 0.0f;
     return this;
 }
+
+inline void ELineHit::Set(ELineQuery *query, float length) // 0x004118c0
+{
+    m_0 = query->m_7c;
+    m_distance = length == 0.0 ? 0.0 : (double)query->m_length / length;
+    m_c = 0.0f;
+    m_sphere = query->m_sphereHit;
+    m_triangle = query->m_triangle;
+    m_hit = query->m_hit;
+    (Vector3 &)m_18 = query->m_90;
+}
+
+inline Vector3 TransformVector(const EMatrix &matrix, const Vector3 &vector) { return matrix.TransformVector(vector); }
 
 #endif

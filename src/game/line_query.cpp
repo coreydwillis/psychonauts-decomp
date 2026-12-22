@@ -8,7 +8,7 @@
 ELineQuery::ELineQuery(EEntity *entity) // 0x004156d0
     : m_entity(entity), m_ignore(0), m_from(0.0f, 0.0f, 0.0f), m_to(0.0f, 0.0f, 0.0f),
       m_direction(0.0f, 0.0f, 0.0f), m_fraction(1.0f), m_flags(1), m_triCache(0), m_shape(SPHERE), m_radius(0.0f),
-      m_numSpheres(0), m_7c(0), m_sphereHit(0), m_84(0), m_8c(0), m_90(0.0f, 0.0f, 0.0f), m_hit(0), m_ac(0)
+      m_numSpheres(0), m_7c(0), m_sphereHit(0), m_triangle(0), m_mesh(0), m_90(0.0f, 0.0f, 0.0f), m_hit(0), m_ac(0)
 {
     if (m_entity)
         SetEntity(m_entity, 0);
@@ -369,4 +369,100 @@ int EScene::TestSpheresCached(ELineQuery *query, ETriCache *cache, bool *complet
         query->m_sphereHit = hit;
         return ELineQuery::HIT;
     }
+}
+
+void ELineQuery::Transform(const EMatrix &matrix, bool withHit) // 0x00411d10
+{
+    m_from = ((EMatrix &)matrix).TransformPoint(m_from);
+    m_to = ((EMatrix &)matrix).TransformPoint(m_to);
+    m_direction = m_to - m_from;
+    m_length = m_direction.Normalize();
+    if (withHit) {
+        m_90 = matrix.TransformVector(m_90).Normalized();
+        (Vector3 &)m_9c = matrix.TransformVector(m_9c).Normalized();
+        *(EPlane *)&m_normal = matrix.TransformPlane(*(EPlane *)&m_normal);
+    }
+}
+
+ETriggerA8 *ELineQuery::GetMesh() // 0x00412210
+{
+    return m_mesh;
+}
+
+// The triangle that was hit, in the world.
+ETriangle ELineQuery::GetTriangle() // 0x00412270
+{
+    ETriggerA8 *mesh = GetMesh();
+    if (mesh->WorldMatrixIsIdentity())
+        return mesh->m_model->m_collide->GetTriangle(m_triangle);
+    else {
+        EMatrix &matrix = (EMatrix &)mesh->GetWorldMatrix();
+        ETriangle triangle = mesh->m_model->m_collide->GetTriangle(m_triangle);
+        return ETriangle(TransformPoint(matrix, triangle.v[0]), TransformPoint(matrix, triangle.v[1]), TransformPoint(matrix, triangle.v[2]));
+    }
+}
+
+void ELineHit::Transform(const EMatrix &matrix) // 0x00411960
+{
+    (Vector3 &)m_18 = TransformVector(matrix, m_18);
+}
+
+inline void *operator new(size_t size, EMemStack *stack, unsigned int align) { return stack->Alloc(size, align); }
+
+// Moves the line into the space of the mesh and tests it. Makes a hit if there is none to fill in.
+ELineHit *ETriggerA8::FindHit(ELineQuery *query, ELineHit *hit) // 0x004391d0
+{
+    if (!m_model->m_collide)
+        return 0;
+    Vector3 to = query->m_to;
+    float fLength = query->m_length;
+    ELineQuery local(0);
+    ELineQuery *myTest = query;
+    bool myIsMoved = false;
+    if (!WorldMatrixIsIdentity()) {
+        local = *query;
+        myTest = &local;
+        myTest->Transform(GetInverseWorldMatrix(), false);
+        myIsMoved = true;
+    }
+    if (myTest->m_from == myTest->m_to && !(myTest->m_flags & ELineQuery::EVEN_WITHOUT_LENGTH))
+        return 0;
+    switch (query->m_shape) {
+    case ELineQuery::SPHERE:
+        if (m_model->m_collide->TestLine(myTest))
+            goto found;
+        else
+            return 0;
+    case ELineQuery::SPHERES: {
+        Vector3 oldFrom = query->m_from;
+        Vector3 oldTo = query->m_to;
+        for (int i = 0; i < query->m_numSpheres; i++) {
+            query->UseSphere(i);        // the original does not give the sphere to "test" if that is the copy
+            if (query->m_length == 0.0 && !(myTest->m_flags & ELineQuery::EVEN_WITHOUT_LENGTH))
+                continue;
+            bool isHit = m_model->m_collide->TestLine(myTest);
+            query->m_from = oldFrom;
+            query->m_to = oldTo;
+            query->m_shape = ELineQuery::SPHERES;
+            if (isHit) {
+                query->m_sphereHit = i;
+                goto found;
+            }
+        }
+        return 0;
+    }
+    default:
+        return 0;
+    }
+found:
+    if (!hit)
+        hit = new (GetThreadMemStack(), 0) ELineHit;
+    hit->Set(myTest, fLength);
+    if (myIsMoved)
+        hit->Transform(GetWorldMatrix());
+    else {
+        query->m_to = to;
+        query->m_length = fLength;
+    }
+    return hit;
 }

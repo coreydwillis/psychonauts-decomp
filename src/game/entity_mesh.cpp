@@ -271,3 +271,19 @@ void ETriggerA8::UpdateCollision() // 0x00439f10
     for (unsigned int i = 0; i < m_children.m_count; i++)
         m_children[i]->UpdateCollision();
 }
+
+const EMatrix &ETriggerA8::GetInverseWorldMatrix() // 0x004385e0
+{
+    if (!m_inverseMatrixValid) {
+        m_inverseWorldMatrix = GetWorldMatrix().Inverse();
+        m_inverseMatrixValid = true;
+    }
+    return m_inverseWorldMatrix;
+}
+
+bool ETriggerA8::WorldMatrixIsIdentity() // 0x004387f0
+{
+    if (!m_matrixValid)
+        GetWorldMatrix();
+    return m_worldMatrixIsIdentity;
+}

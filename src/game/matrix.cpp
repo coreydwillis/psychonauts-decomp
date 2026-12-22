@@ -2,6 +2,7 @@
 // as in Direct3D. Names are provisional.
 #include <math.h>
 #include "engine.h"
+#include "geometry.h"
 
 extern double g_matrixDegToRad;             // 0x00793448
 extern float g_matrixDegToRadF;             // 0x00793444
@@ -212,4 +213,15 @@ EVector4 EMatrix::Transform(const EVector4 &v) const // 0x00693280
     EVector4 out;
     D3DXVec4Transform(&out, &v, this);
     return out;
+}
+
+// The scale of the matrix is taken out again.
+EPlane EMatrix::TransformPlane(const EPlane &plane) const // 0x00692e80
+{
+    EPlane result;
+    result.normal = TransformVector(plane.normal);
+    float length = result.normal.GetLength();
+    result.normal /= length;
+    result.d = plane.d * length - Dot(result.normal, *(const Vector3 *)m[3]);
+    return result;
 }

@@ -6,11 +6,13 @@
 
 class EStream {
 public:
-    EStream() : m_flags(0), m_error(false) {}
+    EStream(int flags = 0) : m_flags(flags), m_error(false) {}
     virtual ~EStream() {}
     void operator delete(void *block) { _aligned_free(block); }
     virtual const char *GetName() { return 0; }
     virtual void Read(void *data, unsigned int size) = 0;
+
+    void Transfer(void *data, unsigned int size, int count) { Read(data, size * count); }
 
     bool IsReading() { return m_flags == 0; }
     bool IsWriting() { return m_flags == 1; }

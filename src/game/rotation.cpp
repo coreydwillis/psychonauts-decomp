@@ -8,17 +8,8 @@
 
 extern double g_rotationDegToRad;           // 0x00795308
 extern double g_viewDegToRad;               // 0x00795348, provisional name
-extern float g_rotationRadToDeg;            // 0x00783280
 
 static const float g_epsilon = 1e-5f;
-
-inline float ACosDeg(float x) // 0x0042e1e0
-{
-    x = Clamp(x, -1.0f, 1.0f);
-    float rad = acosf(x);
-    float deg = rad * g_rotationRadToDeg;
-    return NormalizeAngle(deg);
-}
 
 inline float ATan2Deg(float y, float x) // 0x0042e260
 {

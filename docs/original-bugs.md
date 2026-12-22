@@ -38,6 +38,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-026](#ob-026-a-line-query-never-skips-groups-of-its-own-entity) | A line query never skips groups of its own entity | A filter of the collision queries has no effect | Reconstruction, confirmed in the original instructions | No |
 | [OB-027](#ob-027-more-than-2730-flat-images-overflow-a-vertex-buffer) | More than 2730 flat images overflow a vertex buffer | Writes past a vertex buffer if that many images are drawn at once. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-028](#ob-028-a-box-does-not-grow-on-both-sides-for-a-sphere) | A box does not grow on both sides for a sphere | The box is too small if a sphere sticks out of it on both sides | Copilot review, confirmed in the original instructions | No |
+| [OB-029](#ob-029-a-script-screenshot-reads-from-address-0) | A script screenshot reads from address 0 | `CaptureScreenShot` with a first argument of true reads memory that is not valid | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-030](#ob-030-saved-16-bit-textures-have-the-wrong-red-mask) | Saved 16-bit textures have the wrong red mask | DDS files with 4 bits per color say that red is where alpha is | Reading the reconstructed code, confirmed in the original data | No |
+| [OB-031](#ob-031-tga-textures-are-copied-only-in-part) | TGA textures are copied only in part | Pictures with 24 bits per point lose their last quarter, and scaled pictures are freed twice | Reading the reconstructed code, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -562,6 +565,32 @@ The last check was probably meant for `0x80`.
 
 **Fix for a mod or launcher:** replace the function. This has not been tried.
 
+## OB-029: A Script Screenshot Reads From Address 0
+
+**Where:** `ERenderer::LockTexture` at `0x00684e50`, in [`src/game/gpu_textures.cpp`](../src/game/gpu_textures.cpp), and the function that takes the screenshot at `0x00513cb0`, which is not rebuilt yet.
+
+**What the code does:** the script function `CaptureScreenShot` (`0x00593520`) starts a screenshot. If its first argument is true, `0x00513cb0` asks `LockTexture` for the picture on the screen (texture `-2`). For that texture, `LockTexture` always returns 0. The code that would copy the screen comes after the `return` and is never reached. `0x00513cb0` does not check the result (stored by the `mov` at `0x00514243`) and copies the picture from address 0.
+
+**Also:** `UnlockTexture` at `0x006850a0` uses the copy of the screen as a surface, but `CopyScreen` returns a texture. The call at `0x006850d1` is then a different function of the texture, one that takes another argument.
+
+**Effect:** the game reads memory that is not valid, so a crash is expected. This has not been tried. It is not known if any script of the game uses the argument.
+
+**Fix in source:** remove the early `return`, and get the surface from the texture with `GetSurfaceLevel` before it is locked and unlocked.
+
+**Fix for a mod or launcher:** scripts can call `CaptureScreenShot` with a first argument of false, which uses other code (`0x0067aa10`). This has not been tried.
+
+## OB-030: Saved 16-Bit Textures Have the Wrong Red Mask
+
+**Where:** the table of point formats at `0x0071c8cc`, used by `ERenderer::SaveTexture` at `0x00687990` (the `mov` at `0x00687c6b`), in [`src/game/texture_files.cpp`](../src/game/texture_files.cpp).
+
+**What the code does:** a DDS file says which bits of a point hold each color. For textures with 4 bits per color, the table has `0xf000` for red and also for alpha. Red is in `0x0f00`.
+
+**Effect:** programs that use the masks show such a file with wrong colors. The game itself only looks at the alpha mask (`0x006895a0`), so it can read the file again. The known callers save normal maps with 256 colors and cube maps that the game captures. It is not known if a texture in this format is ever saved.
+
+**Fix in source:** change the red mask to `0xf00`.
+
+**Fix for a mod or launcher:** change the four bytes at `0x0071c8dc` to `0x00000f00`. This has not been tried.
+
 ## Adding a Bug
 
 Add an entry when the original instructions show the bug, not only the reconstructed C++. A mistake in the reconstruction is not an original bug.
@@ -571,3 +600,19 @@ Add an entry when the original instructions show the bug, not only the reconstru
 3. Describe the effect. Say what is confirmed and what is not known.
 4. Suggest a fix, and say whether it was tested in the game.
 5. Add the bug to the list at the top, and put its ID in a comment at the function in the source.
+
+## OB-031: TGA Textures Are Copied Only in Part
+
+**Where:** `EResourceManager::LoadFromFile` at `0x00483b00`, in [`src/game/resource.cpp`](../src/game/resource.cpp). The code is readable but does not match yet.
+
+**What the code does:** if there is no DDS file for a texture, the game looks for a TGA file and turns the picture into a texture.
+
+- A picture with 24 bits per point is first changed to 32 bits. The copy into the texture (`0x00483db3` to `0x00483dc7`) still counts 3 bytes for each point, so the last quarter is not copied.
+- A picture with 24 bits per point and sides that are not powers of two is refused (`0x00483d1e`), because the check also looks at the old size.
+- A picture with 32 bits per point that has to be scaled is freed at `0x00483d82`. It still belongs to the caller, which frees it again. The scaled copy is never freed.
+
+**Effect:** wrong or missing textures, and possibly a crash, when textures are loaded from TGA files. This has not been tried. The code that reads TGA files (`0x006abbd0`) is not rebuilt yet, so it is not known which kinds of pictures it makes. The game normally uses DDS files or packed textures.
+
+**Fix in source:** use 4 bytes for each point after the change to 32 bits, and free only memory that the function made itself.
+
+**Fix for a mod or launcher:** use DDS files for new textures. This has not been tried.

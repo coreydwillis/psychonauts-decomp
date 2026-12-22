@@ -5,6 +5,7 @@
 #include "pool_elements.h"
 #include "sound_manager.h"
 #include "sprites.h"
+#include "texture_entry.h"
 
 EResource *EResourceManager::Get(void *handle) // 0x00481b40
 {
@@ -74,7 +75,6 @@ POOL_ELEMENT(0xb0, 0xb0);                       // 0x00478f90, 0x00479060
 POOL_ELEMENT(0x194, 0x194);                     // 0x00637ca0, 0x00637d50
 POOL_ELEMENT(0x154, 0x154);                     // 0x0066f470, 0x0066f4b0
 POOL_ELEMENT_CTOR(0x520, 0x520);                // 0x0066e100
-POOL_ELEMENT_ZEROED(0x2c, 0x2c);
 
 struct EPoolElement0x10_615c60 {
     EPoolElement0x10_615c60();
@@ -86,13 +86,13 @@ struct EPoolElement0x10_615c60 {
 EResource::EResource() // 0x00428940
 {
     m_data = 0;
-    m_8 = 0;
+    m_palette = 0;
     m_name = 0;
     m_anim = 0;
     m_14 = -1.0f;
-    m_18 = -1;
-    m_1c = -1;
-    m_20 = 0;
+    m_importance = -1;
+    m_sizeScore = -1;
+    m_savedBytes = 0;
     m_flags = 0;
 }
 
@@ -100,8 +100,8 @@ EResource::~EResource() // 0x004289b0
 {
     delete[] (EMemStorage *)m_data;
     m_data = 0;
-    delete[] (EMemStorage *)m_8;
-    m_8 = 0;
+    delete[] (EMemStorage *)m_palette;
+    m_palette = 0;
     delete[] (EMemStorage *)m_anim;
     m_anim = 0;
     delete[] (EMemStorage *)m_name;
@@ -369,15 +369,15 @@ template void EDataArray<EPoolElement0x1c>::ElementDelete(EPoolElement0x1c *elem
 template EPoolElement0x1c *EDataArray<EPoolElement0x1c>::ElementGet(unsigned int id); // 0x00691ad0
 template EPoolElement0x1c *EDataArray<EPoolElement0x1c>::ElementTryToGet(unsigned int id); // 0x00691a90
 
-// EPoolElement0x2c
-template EDataArray<EPoolElement0x2c>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681060
-template void EDataArray<EPoolElement0x2c>::Dispose(); // 0x00681130
-template unsigned int EDataArray<EPoolElement0x2c>::ElementNew(); // 0x00688bf0
-template void EDataArray<EPoolElement0x2c>::ElementDelete(EPoolElement0x2c *element); // 0x00688dd0
-template EPoolElement0x2c *EDataArray<EPoolElement0x2c>::ElementGet(unsigned int id); // 0x0067d730
-template EPoolElement0x2c *EDataArray<EPoolElement0x2c>::ElementTryToGet(unsigned int id); // 0x0067db60
-template bool EDataArray<EPoolElement0x2c>::SetCapacity(int capacity, bool force); // 0x00681c70
-template void EDataArray<EPoolElement0x2c>::ResetCapacity(bool force); // 0x006811d0
+// ETexture
+template EDataArray<ETexture>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681060
+template void EDataArray<ETexture>::Dispose(); // 0x00681130
+template unsigned int EDataArray<ETexture>::ElementNew(); // 0x00688bf0
+template void EDataArray<ETexture>::ElementDelete(ETexture *element); // 0x00688dd0
+template ETexture *EDataArray<ETexture>::ElementGet(unsigned int id); // 0x0067d730
+template ETexture *EDataArray<ETexture>::ElementTryToGet(unsigned int id); // 0x0067db60
+template bool EDataArray<ETexture>::SetCapacity(int capacity, bool force); // 0x00681c70
+template void EDataArray<ETexture>::ResetCapacity(bool force); // 0x006811d0
 
 // EMenuList
 template unsigned int EDataArray<EMenuList>::ElementNew(); // 0x0062aad0
@@ -420,9 +420,9 @@ template void EDataArray<EPoolElement0x14>::ElementDeleteAll(); // 0x004b5070
 template bool EDataArray<EPoolElement0x14>::SetCapacity(int capacity, bool force); // 0x006820c0
 template void EDataArray<EPoolElement0x14>::ResetCapacity(bool force); // 0x00681730
 
-// EPoolElement0xc_0
-template bool EDataArray<EPoolElement0xc_0>::SetCapacity(int capacity, bool force); // 0x00681de0
-template void EDataArray<EPoolElement0xc_0>::ResetCapacity(bool force); // 0x00681370
+// EPalette
+template bool EDataArray<EPalette>::SetCapacity(int capacity, bool force); // 0x00681de0
+template void EDataArray<EPalette>::ResetCapacity(bool force); // 0x00681370
 
 // EPoolElement0x10_615c60
 template void EDataArray<EPoolElement0x10_615c60>::Dispose(); // 0x00626630
