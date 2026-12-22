@@ -152,9 +152,10 @@ SHIM(crt_vsnwprintf) {
         if (!*p) break;
     }
     int n = guest_format(out, sizeof out, f, ARG(3));
+    size_t avail = n > 0 ? ((size_t)n < sizeof out - 1 ? (size_t)n : sizeof out - 1) : 0;
     u16 *to = ARGP(u16, 0);
-    for (int k = 0; k <= n && (u32)k < ARG(1); k++) to[k] = k < n ? (u8)out[k] : 0;
-    RET_C((u32)n > ARG(1) ? -1 : n);
+    for (size_t k = 0; k <= avail && k < (size_t)ARG(1); k++) to[k] = k < avail ? (u8)out[k] : 0;
+    RET_C(n < 0 || (u32)n > ARG(1) ? -1 : n);
 }
 
 /* Files ----------------------------------------------------------------------- */

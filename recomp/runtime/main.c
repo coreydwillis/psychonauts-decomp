@@ -40,15 +40,22 @@ static void load(const char *path) {
     fseek(f, 0, SEEK_END);
     long size = ftell(f);
     rewind(f);
+    if (size < 4096) { fprintf(stderr, "can't read %s\n", path); exit(1); }
     u8 *data = malloc((size_t)size);
-    if (size < 4096 || fread(data, 1, (size_t)size, f) != (size_t)size) { fprintf(stderr, "can't read %s\n", path); exit(1); }
+    if (!data || fread(data, 1, (size_t)size, f) != (size_t)size) { fprintf(stderr, "can't read %s\n", path); exit(1); }
     fclose(f);
-    u32 pe = le32(data + 0x3C);
     if (crc32(data, (size_t)size) != rc_exe_crc) {
         fprintf(stderr, "%s is not the executable this program was translated from\n", path);
         exit(1);
     }
-    u32 image_size = le32(data + pe + 24 + 56), sections = data[pe + 6], at = pe + 24 + data[pe + 20] + data[pe + 21] * 256u;
+    u32 pe = le32(data + 0x3C);
+    if (pe > (u32)size - 84) { fprintf(stderr, "%s is damaged\n", path); exit(1); }
+    u32 image_size = le32(data + pe + 24 + 56), sections = data[pe + 6], opt_size = data[pe + 20] + data[pe + 21] * 256u;
+    u32 at = pe + 24 + opt_size;
+    if (opt_size < 60 || at > (u32)size || sections > ((u32)size - at) / 40) {
+        fprintf(stderr, "%s is damaged\n", path);
+        exit(1);
+    }
     rc_map(0x400000, image_size);
     rc_load_image(data, 0x400, 0x400000);
     for (u32 i = 0; i < sections; i++, at += 40) {
