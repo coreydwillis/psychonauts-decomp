@@ -449,6 +449,7 @@ void EISACTSoundManager::SetParameterControl(const char *name, float value, void
 }
 
 // When all are taken, a new instance replaces the farthest one, unless it is farther itself.
+// OB-010: crashes if there is none to replace. See docs/original-bugs.md.
 void *EISACTSoundManager::NewInstance(void *owner, const Vector3 &position, void **replaced) // 0x0068e2e0
 {
     if (!IsAvailable())
@@ -765,6 +766,7 @@ void EISACTSoundManager::ReleaseBank(int index) // 0x0068ec60
     m_banks[index] = 0;
 }
 
+// OB-011: scripts can pass a category that is out of range. See docs/original-bugs.md.
 void *EISACTSoundManager::GetGroup(int category) // 0x0068ecc0
 {
     return g_soundGroups[category];
@@ -831,6 +833,8 @@ EPoolElement0x1c::~EPoolElement0x1c() // 0x0068f6d0
         Stop(true);
 }
 
+// The voice is there before the first use: 0x0068b170 creates one for every element right
+// after it makes the pool.
 EPoolElement0x1c::EPoolElement0x1c() // 0x0068f700
 {
     void *voice = m_voice;
