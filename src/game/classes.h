@@ -346,14 +346,16 @@ struct ESkelAnimInstance {
 
 struct EJoint {
     void Update();
-    EJoint *GetJoint(unsigned int number);  // 0x0049a9b0, provisional name
+    EBone *GetBone(unsigned short number);  // 0x0049a9b0, provisional name
     bool HasNoSkelAnim() { return m_skelAnims.m_count == 0; }
     // the animation started last
     ESkelAnimInstance *GetNewestSkelAnim() { return (ESkelAnimInstance *)m_skelAnims.GetFirst()->m_data; }
 
-    char pad0[8];
+    struct ESkeletonData { char pad0[8]; unsigned int m_numBones; } *m_data;  // 0x00, provisional name
+    char pad4[0x8 - 0x4];
     ESkelBone *m_bone;              // 0x08
-    char padc[0x14 - 0xc];
+    char padc[0x10 - 0xc];
+    EBone *m_bones;                 // 0x10, provisional name
     Vector3 m_scale;                // 0x14
     char pad20[0x24 - 0x20];
     TList<ESkelAnimInstance> m_skelAnims;   // 0x24, the newest one first
@@ -397,6 +399,10 @@ struct ECamera {
     // In pixels, or for a screen of 640 by 480. z is the distance.
     Vector3 WorldToScreen(const Vector3 &pos, bool scaled); // 0x004cfe20
     EMatrix &GetViewMatrix() { return m_view; }
+    EMatrix &GetMatrix() { return m_matrix; }
+    EMatrix &GetMatrix_d0() { return m_d0; }
+    EMatrix &GetViewProjection() { return m_viewProjection; }
+    const Vector3 &GetPositionRef() const { return m_position; }
     int GetType() { return m_type; }
     EEntity *GetPrimaryTarget() { return m_primaryTarget; }
     void SetType(unsigned int type);    // 0x004cada0, provisional name
@@ -406,8 +412,15 @@ struct ECamera {
     Vector3 GetView() { return Vector3(-m_matrix.m[0][2], -m_matrix.m[1][2], -m_matrix.m[2][2]); }
     // the stack layout of the callers shows a local that is not used
     Vector3 GetTargetPoint(bool smoothed);
-    Vector3 ToSpherical(const Vector3 &offset);
-    Vector3 AdjustTargetOffset(const Vector3 &offset);  // 0x004d1460, provisional name
+    Vector3 ToSpherical(const Vector3 &offset);         // 0x004d1580
+    Vector3 FromSpherical(const Vector3 &angles);       // 0x004d15e0, provisional name
+    Vector3 VectorToAngles(const Vector3 &v);           // 0x004d13a0, provisional name
+    Vector3 AnglesToVector(const Vector3 &angles);      // 0x004d1400, provisional name
+    // to and from the tilted axes, provisional names
+    Vector3 AdjustTargetOffset(const Vector3 &offset);  // 0x004d1460
+    Vector3 RestoreTargetOffset(const Vector3 &offset); // 0x004d14f0
+    Vector3 GetEntityTarget(EMeshEntity *entity, bool smoothed);    // 0x004d21f0, provisional name
+    Vector3 GetTargetHeightOffset();                    // 0x004cfba0, provisional name
     // not inlined by MSVC (it returns a temporary), the callers keep its stack space
     Vector3 GetChaseAngles() { return ToSpherical(m_position - GetTargetPoint(true)); }
     float GetChaseAzimuth() { return GetChaseAngles().y; }
@@ -477,7 +490,9 @@ struct ECamera {
     unsigned int m_height;          // 0x44
     char pad48[0x50 - 0x48];
     EMatrix m_matrix;               // 0x50
-    char pad90[0x150 - 0x90];
+    char pad90[0xd0 - 0x90];
+    EMatrix m_d0;                   // 0xd0
+    char pad110[0x150 - 0x110];
     EMatrix m_viewProjection;       // 0x150, provisional name
     EMatrix m_view;                 // 0x190
     char pad1d0[0x210 - 0x1d0];
@@ -485,7 +500,12 @@ struct ECamera {
     Vector3 m_attachOffset;         // 0x214
     EQuat m_attachRotation;         // 0x220
     bool m_attachSnap : 1;          // 0x230
-    char pad231[0x3b0 - 0x231];
+    char pad231[0x310 - 0x231];
+    bool m_tilted : 1;              // 0x310, provisional name
+    char pad311[0x320 - 0x311];
+    EMatrix m_toTilted;             // 0x320, provisional name
+    EMatrix m_fromTilted;           // 0x360, provisional name
+    char pad3a0[0x3b0 - 0x3a0];
     float m_fovBlendTime;           // 0x3b0, milliseconds
     float m_fovBlendElapsed;        // 0x3b4
     float m_fovStart;               // 0x3b8
@@ -512,15 +532,19 @@ struct ECamera {
     EEntity *m_primaryTarget;       // 0x47c
     EEntity *m_secondaryTarget;     // 0x480
     EEntity *m_tertiaryTarget;      // 0x484
-    char pad488[0x4a8 - 0x488];
-    bool m_4a8_0 : 2;               // 0x4a8
+    char m_targetBone[0x20];        // 0x488, provisional name
+    bool m_useTargetBone : 1;       // 0x4a8, provisional name
+    bool m_useTargetPoint : 1;      // provisional name
     bool m_upwardTracking : 1;
     bool m_upwardOnly : 1;
     bool m_rotateToTarget : 1;
     bool m_hasFloatingTarget : 1;
     char pad4a9[0x4ac - 0x4a9];
     Vector3 m_floatingTarget;       // 0x4ac
-    char pad4b8[0x530 - 0x4b8];
+    Vector3 m_smoothedTarget;       // 0x4b8, provisional name
+    char pad4c4[0x4e8 - 0x4c4];
+    Vector3 m_targetPoint;          // 0x4e8, provisional name
+    char pad4f4[0x530 - 0x4f4];
     bool m_moved : 1;               // 0x530
     bool m_530_1 : 4;
     bool m_ir : 1;
@@ -586,11 +610,15 @@ public:
 };
 
 struct ELightShadow {
-    char pad0[0xc];
+    float m_fov;                    // 0x00, provisional name
+    float m_width;                  // 0x04, provisional name
+    float m_height;                 // 0x08, provisional name
     float m_attenStart;             // 0x0c
     float m_attenEnd;               // 0x10
     char pad14[0x20 - 0x14];
     EMeshEntity *m_entity;         // 0x20
+    char pad24[0x30 - 0x24];
+    EFrustum m_frustum;             // 0x30, provisional name
 };
 
 // RTEngine/Light.cpp
@@ -600,26 +628,45 @@ public:
     ~ELight();                      // 0x00429fc0
     POOL_ELEMENT_DELETE
 
-    Vector3 GetPosition(int a, int b);
+    Vector3 GetPosition(const Vector3 *viewer, EMeshEntity *entity);
+    void UpdateWorld();             // 0x0042af60, provisional name
+    Vector3 GetDirection() { UpdateWorld(); return m_worldDirection; }
+    struct EFrustum *GetShadowFrustum();    // 0x0042b500, provisional name
+    Vector3 GetColor(EMeshEntity *entity);  // 0x0042b520, provisional name
     void Update();
 
     unsigned int m_dataId;          // 0x00, id in ELightManager's pool
-    char pad4[0x8 - 0x4];
+    ETriggerA8 *m_mesh;             // 0x04, the light moves with it; provisional name
     int m_type;                     // 0x08
     unsigned int m_flags;           // 0x0c
     char pad10[0x14 - 0x10];
     Vector3 m_color;                // 0x14
     float m_brightness;             // 0x20
-    char pad24[0x30 - 0x24];
+    Vector3 m_24;                   // 0x24, goes to the shaders
     Vector3 m_position;             // 0x30
-    char pad3c[0x54 - 0x3c];
+    Vector3 m_direction;            // 0x3c, provisional name
+    Vector3 m_up;                   // 0x48, provisional name
     float m_radius;                 // 0x54
     char pad58[0x6c - 0x58];
     float m_targetBrightness;       // 0x6c
     float m_fadeTime;               // 0x70
-    char pad74[0x78 - 0x74];
+    struct ELightCone { char pad0[8]; const float &GetFar() { return m_8; } float m_8, m_c; } *m_cone;    // 0x74, provisional name
     ELightShadow *m_shadow;         // 0x78
-    char pad7c[0x170 - 0x7c];
+    char pad7c[0x128 - 0x7c];
+    Vector3 m_worldPosition;        // 0x128, provisional name
+    Vector3 m_worldDirection;       // 0x134, provisional name
+    Vector3 m_worldUp;              // 0x140, provisional name
+    EAABB m_box;                    // 0x14c, what the light can reach; provisional name
+    char pad164[0x170 - 0x164];
+};
+
+// The lights that reach a mesh. Provisional name.
+struct ELightList {
+    ELight *GetLight(int i) { return m_lights[i]; }
+
+    ELight *m_lights[12];           // 0x00
+    float m_scales[12];             // 0x30
+    int m_count;                    // 0x60
 };
 
 bool IsRenderTargetTexture(void *texture);  // 0x00686ec0, provisional name
@@ -642,9 +689,17 @@ public:
 struct EShaderConstant {
     EShaderConstant() {}
     EShaderConstant(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+    EShaderConstant(const Vector3 &v, float w_) { x = v.x; y = v.y; z = v.z; w = w_; }
+    void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
     bool operator!=(const EShaderConstant &c) const;
+    EShaderConstant operator*(const Color &c) const { return EShaderConstant(x * c.r, y * c.g, z * c.b, w * c.a); }
     float x, y, z, w;
 };
+
+inline EShaderConstant MakeConstant(const Vector2 &v, float z, float w)
+{
+    return EShaderConstant(v.x, v.y, z, w);
+}
 
 struct EDirect3DSurface;
 
@@ -698,6 +753,8 @@ struct ERenderer {
     void SetVertexShader(unsigned int id);
     void SetPixelShader(unsigned int id);
     void SetVertexConstants(int first, const EShaderConstant *data, int count);
+    void SetPixelConstants(int first, const EShaderConstant *data, int count);      // 0x0067efa0, provisional name
+    void SetNamedConstants(int index, const EShaderConstant *data, int count);      // 0x0067d2a0, provisional name
 
     // the settings of the card, render_state.cpp
     void SetDrawState(EDrawState &state);
@@ -759,8 +816,9 @@ struct ERenderer {
     EDirect3DSurface *GetDepthSurface();
     void SetTarget(void *texture, void *depth, int face);
     void RestoreTarget();
+    void GetTargetSize(unsigned int *width, unsigned int *height);  // 0x0067ebc0, provisional name
     void Clear(const Color &color, bool target, bool depth, bool stencil, float depthValue);
-    void Unused67fa20(int, int, int, int, int);
+    void Unused67fa20(struct EPixelRect clip, int);
     bool Unused67fa30();
     void Unused67fa40();
     int Unused67fb30();
@@ -865,7 +923,7 @@ struct ERenderer {
     EShaderConstant m_vertexConstants[256]; // 0x5a8, the last values sent to the device
     char pad15a8[0x15b8 - 0x15a8];
     BitArray *m_pixelConstantsSet;  // 0x15b8
-    char pad15bc[0x163c - 0x15bc];
+    EShaderConstant m_pixelConstants[8];    // 0x15bc, the last values sent to the device
     struct EQueryEntry *m_freeQueries;  // 0x163c
     struct EQueryEntry *m_usedQueries;  // 0x1640
     void *m_window;                 // 0x1644
@@ -976,7 +1034,7 @@ public:
     bool HasCollideGeometry();
     ETriggerA8 *FindByName(const char *name);   // 0x00438ca0, provisional name
     bool Contains(Vector3 *point, int flags);
-    struct EJoint *GetJointByNumber(unsigned short number);     // 0x00438f30, provisional name
+    struct EBone *GetBoneByNumber(unsigned short number);   // 0x00438f30, provisional name
     void StartMeshAnim(int anim, bool loop);
     void StopMeshAnim(bool now);
     void LockLODLevel(unsigned char level);
@@ -1244,10 +1302,15 @@ float GetKnapsackConstant(int id);
 class EAnimManager;
 extern EAnimManager *g_animManager;
 
+// A bone of a skeleton. mesh.cpp has its own partial view of the same class.
 struct EBone {
     unsigned short GetId();
+    EMatrix GetMatrix() const;      // 0x00492b70, with the scale of the skeleton; provisional name
 
-    char pad0[0xaf];
+    EMatrix m_matrix;               // 0x00, provisional name
+    char pad40[0xa8 - 0x40];
+    struct EJoint *m_skeleton;      // 0xa8, provisional name
+    char padac[0xaf - 0xac];
     unsigned char m_boneBits : 4;   // 0xaf
     unsigned char m_noDraw : 1;
     unsigned char m_noDrawSkip : 1;

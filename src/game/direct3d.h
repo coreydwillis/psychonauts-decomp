@@ -148,6 +148,9 @@ struct EShaderConstantTable {
     virtual long __stdcall GetDesc(EShaderConstantTableInfo *info); // 0x14
     DEVICE_VF(6) DEVICE_VF(7)
     virtual const char *__stdcall GetConstant(const char *parent, unsigned int index); // 0x20
+    DEVICE_VF(9) DEVICE_VF(10) DEVICE_VF(11) DEVICE_VF(12) DEVICE_VF(13) DEVICE_VF(14) DEVICE_VF(15)
+    DEVICE_VF(16) DEVICE_VF(17) DEVICE_VF(18) DEVICE_VF(19)
+    virtual long __stdcall SetVectorArray(void *device, const char *handle, const void *data, unsigned int count); // 0x50
 };
 
 struct EQueryEntry {

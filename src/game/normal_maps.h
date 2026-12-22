@@ -4,6 +4,8 @@
 
 #include <math.h>
 #include "engine.h"
+#include "geometry.h"
+#include "angles.h"
 
 extern double g_radiansPerDegree;           // 0x0078ba30, set at the start
 
@@ -46,5 +48,14 @@ inline Vector3 ColorToDirection(unsigned int color) // 0x004851f0
 }
 
 Vector3 GetIndexedDirection(int index);                     // 0x00682c10
+
+// As a length and two angles, see ESphericalVector.
+inline Vector3 Vector3::ToSpherical() const // 0x0042e140
+{
+    float length = Length();
+    float azimuth = ATan2Deg(-x, -z);
+    float pitch = NormalizeAngle(ACosDeg(SafeDivide(-y, length)) - STRAIGHT_UP);
+    return Vector3(length, azimuth, pitch);
+}
 
 #endif

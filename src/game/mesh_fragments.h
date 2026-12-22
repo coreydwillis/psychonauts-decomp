@@ -22,10 +22,10 @@ struct EFragmentBones {
 struct EFragmentSkin {
     EFragmentSkin();                // 0x00453ec0
     ~EFragmentSkin();               // 0x00453f60
-    void SetJoints(ETriggerA8 *mesh, EFragmentBones *bones);    // 0x00453f80
+    void SetBones(ETriggerA8 *mesh, EFragmentBones *bones);    // 0x00453f80
 
     EFragmentSkinData m_data;       // 0x00
-    struct EJoint **m_joints;       // 0x18, owned
+    struct EBone **m_bones;         // 0x18, owned
     unsigned short m_count;         // 0x1c
 };
 

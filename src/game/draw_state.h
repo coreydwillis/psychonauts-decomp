@@ -7,6 +7,7 @@ struct ETextureState {
     enum EWrap { REPEAT = 1, MIRROR = 2, CLAMP = 3, BORDER = 4 };
 
     ETextureState();
+    ~ETextureState() {}
 
     bool m_isSet;                   // 0x00, false: the card's settings are not known
     void *m_texture;                // 0x04

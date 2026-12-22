@@ -2,6 +2,7 @@
 #include "engine.h"
 #include "resource_cache.h"
 #include "diagnostic.h"
+#include "split_text.h"
 
 EScriptObject *GetScriptObjectArg(lua_State *L, int idx, bool optional, bool quiet);
 extern bool g_findScriptsInLua;             // 0x00780b28, provisional name
@@ -269,4 +270,27 @@ EScriptObject *EScriptManager::FindByName(const char *name) // 0x005d05d0
         }
     }
     return 0;
+}
+
+EScriptObject *EScriptManager::GetLevelScript() // 0x005d4310
+{
+    return FindByName("LevelScript");
+}
+
+// Goes into the tables of a path such as "a.b.c". For a set, the last name stays
+// on the stack as a key instead of its value.
+bool EScriptManager::PushPath(const char *path, bool forSet) // 0x005d1520
+{
+    ESplitText split(path, '.');
+    int num = forSet ? split.m_count : split.m_count + 1;
+    int i;
+    for (i = 0; i < num; i++) {
+        lua_pushstring(m_L, split.Get(i));
+        lua_gettable(m_L, -2);
+        if (lua_type(m_L, -1) == LUA_TNIL)
+            return false;
+    }
+    if (forSet)
+        lua_pushstring(m_L, split.Get(i));
+    return true;
 }

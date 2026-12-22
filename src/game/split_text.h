@@ -5,6 +5,7 @@
 class ESplitText {
 public:
     ESplitText(const char *text, char separator);   // 0x006a6b90
+    ~ESplitText() {}
     const char *Get(int index);                     // 0x006a6c80
 
     char m_text[0x104];             // 0x00, with a 0 at the end of each part

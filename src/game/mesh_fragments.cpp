@@ -276,6 +276,7 @@ EMeshFragment::EMeshFragment() // 0x004475b0
 {
 }
 
+// Original bug OB-042: does not test whether there is a geometry. There is none if Load failed.
 EMeshFragment::~EMeshFragment() // 0x004476e0
 {
     if (!m_shared)
@@ -560,36 +561,44 @@ int EMeshFragment::GetGlossMode(bool next) // 0x0044efc0
 
 void EMeshFragment::PrepareSkin() // 0x00452a80
 {
-    m_skin->SetJoints(m_mesh, m_geometry->m_bones);
+    m_skin->SetBones(m_mesh, m_geometry->m_bones);
 }
 
 EFragmentSkin::EFragmentSkin() // 0x00453ec0
 {
     (Vector3 &)m_data.m_0 = g_soundOrigin;
     (Vector3 &)m_data.m_c = g_soundOrigin;
-    m_joints = 0;
+    m_bones = 0;
     m_count = 0;
 }
 
 EFragmentSkin::~EFragmentSkin() // 0x00453f60
 {
-    operator delete(m_joints);
+    operator delete(m_bones);
 }
 
-void EFragmentSkin::SetJoints(ETriggerA8 *mesh, EFragmentBones *bones) // 0x00453f80
+void EFragmentSkin::SetBones(ETriggerA8 *mesh, EFragmentBones *bones) // 0x00453f80
 {
     m_count = bones->m_count;
-    m_joints = (EJoint **)operator new(m_count * sizeof(EJoint *));
+    m_bones = (EBone **)operator new(m_count * sizeof(EBone *));
     for (unsigned int i = 0; i < m_count; i++)
-        m_joints[i] = mesh->GetJointByNumber(bones->m_numbers[i]);
+        m_bones[i] = mesh->GetBoneByNumber(bones->m_numbers[i]);
 }
 
-// The highest four bits of a number tell which skeleton of the mesh has the joint.
-EJoint *ETriggerA8::GetJointByNumber(unsigned short number) // 0x00438f30
+// The highest four bits of a number tell which skeleton of the mesh has the bone.
+EBone *EJoint::GetBone(unsigned short number) // 0x0049a9b0
+{
+    unsigned int index = number & 0xfff;
+    if (index >= m_data->m_numBones)
+        return 0;
+    return &m_bones[index];
+}
+
+EBone *ETriggerA8::GetBoneByNumber(unsigned short number) // 0x00438f30
 {
     unsigned short skeleton = number >> 12;
     if (skeleton < m_joints.GetCount())
-        return m_joints[skeleton]->GetJoint(number & 0xfff);
+        return m_joints[skeleton]->GetBone(number & 0xfff);
     return 0;
 }
 

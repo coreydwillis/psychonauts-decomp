@@ -101,6 +101,8 @@ inline float Abs(float x)
 
 inline bool IsNear(float a, float b, float eps) { return Square(a - b) <= Square(eps); }
 
+static const float g_tinyLength = 1e-5f;     // 0x00703688
+
 // The functions with inline asm (Sqrt) are never inlined, but MSVC still keeps
 // stack space for their locals in every caller.
 struct Vector3 {
@@ -116,6 +118,7 @@ struct Vector3 {
     Vector3 operator+(const Vector3 &v) const { return Vector3(x + v.x, y + v.y, z + v.z); }
     Vector3 operator-(const Vector3 &v) const { return Vector3(x - v.x, y - v.y, z - v.z); }
     Vector3 operator*(float s) const { return Vector3(x * s, y * s, z * s); }
+    Vector3 operator-() const { return Vector3(-x, -y, -z); }
     float Length() const { return Sqrt(x * x + y * y + z * z); }
     float GetLength() const { return Sqrt(x * x + y * y + z * z); } // 0x00413570, a second copy of Length; provisional name
     float Normalize()
@@ -137,6 +140,8 @@ struct Vector3 {
     Vector3 &operator+=(const Vector3 &v);
     Vector3 &operator-=(const Vector3 &v);
     Vector3 &operator*=(float s);
+    Vector3 &operator*=(const Vector3 &v) { x *= v.x; y *= v.y; z *= v.z; return *this; }    // 0x00492ce0
+    Vector3 ToSpherical() const;            // 0x0042e140, provisional name
     Vector3 EulerToVector() const;
     struct EMatrix ToMatrix() const;
     float GetYaw() const;
@@ -145,19 +150,21 @@ struct Vector3 {
     Vector3 Normalized() const      // 0x00413410
     {
         float len = Sqrt(x * x + y * y + z * z);
-        if (len < 1e-5f)
+        if (len < g_tinyLength)
             return Vector3(0.0f, 0.0f, -1.0f);
-        float inv = 1.0f / len;
-        return Vector3(inv * x, inv * y, inv * z);
+        else {
+            float inv = 1.0f / len;
+            return Vector3(x * inv, y * inv, z * inv);
+        }
     }
     Vector3 Normalized(float *length) const;    // 0x00433b50
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     Vector3 operator/(float s) const    // 0x0045aaa0
     {
         float inv = 1.0f / s;
-        return Vector3(inv * x, inv * y, inv * z);
+        return Vector3(x * inv, y * inv, z * inv);
     }
-    Vector3 Scale(const Vector3 &v) const { return Vector3(v.x * x, v.y * y, v.z * z); }    // 0x00413050, provisional name
+    Vector3 Scale(const Vector3 &v) const { return Vector3(x * v.x, y * v.y, z * v.z); }    // 0x00413050, provisional name
     Vector3 ToEuler() const;
     void Set(const Vector3 &v)
     {
@@ -231,6 +238,7 @@ struct Vector2 {
     Vector2 operator-(const Vector2 &v) const { return Vector2(x - v.x, y - v.y); }
     Vector2 operator*(float s) const { return Vector2(x * s, y * s); }
     void operator*=(Vector2 v) { x *= v.x; y *= v.y; }
+    Vector2 operator*(Vector2 v) const { return Vector2(x * v.x, y * v.y); }
     float Dot(const Vector2 &v) const { return x * v.x + y * v.y; }
     float Cross(const Vector2 &v) const { return x * v.y - y * v.x; }
     float LengthSq() const { return x * x + y * y; }
@@ -262,6 +270,7 @@ struct Color {
     Color(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
     void Set(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
     Color &operator*=(float s);
+    Color operator*(const Color &c) const { return Color(r * c.r, g * c.g, b * c.b, a * c.a); }
     Color &operator/=(float s);
 };
 
@@ -352,6 +361,7 @@ struct ENGINE_ALIGN(16) EMatrix {
     explicit EMatrix(const struct EQuat &q);
     EMatrix(const struct EQuat &q, const Vector3 &pos);
     EMatrix Inverse() const;
+    EMatrix RigidInverse() const;           // 0x006927c0, of a matrix that only turns and moves; provisional name
     struct EPlane TransformPlane(const struct EPlane &plane) const;  // 0x00692e80
     EMatrix Conjugate(const EMatrix &b) const;
     EMatrix ConjugateInverse(const EMatrix &b) const;
@@ -363,7 +373,7 @@ struct ENGINE_ALIGN(16) EMatrix {
     EMatrix GetRotation() const;
     void GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir);
     Vector3 ToEuler() const;
-    Vector3 TransformPoint(const Vector3 &v)
+    Vector3 TransformPoint(const Vector3 &v) const
     {
         if (g_useSSE) {
             Vector3A out;
@@ -382,6 +392,7 @@ struct ENGINE_ALIGN(16) EMatrix {
                        v.x * m[0][2] + v.y * m[1][2] + v.z * m[2][2]);
     }
     Vector3 &GetTranslation() { return *(Vector3 *)m[3]; }
+    void SetTranslation(const Vector3 &v) { m[3][0] = v.x; m[3][1] = v.y; m[3][2] = v.z; }
     Vector3 GetPosition() const { return *(const Vector3 *)m[3]; }
     void SetRotationPart(const EMatrix &rot); // 0x0046ddb0
     void SetAxes(const Vector3 &right, const Vector3 &up, const Vector3 &back);     // 0x0046dd20, provisional name
@@ -399,7 +410,6 @@ struct ENGINE_ALIGN(16) EMatrix {
                        m[2][0], m[2][1], m[2][2], 0.0f,
                        0.0f, 0.0f, 0.0f, 1.0f);
     }
-    EMatrix *GetInverse(EMatrix *out) const; // 0x0046f860
     EMatrix operator*(const EMatrix &b) const;
     void ScaleAxes(float x, float y, float z);  // 0x0043c020, provisional name
     void Translate(float x, float y, float z);  // 0x0047e110, provisional name
@@ -1146,7 +1156,10 @@ struct ECollideSphere {
 struct EPhysicsAttachment : public EMatrix {
     POOL_ELEMENT_DELETE
 
+    EMatrix GetInverse();           // 0x0046f860, provisional name
+
     class EPhysics *m_parent;       // 0x40
+    struct EBone *m_bone;           // 0x44, of the parent, or null; provisional name
 };
 
 class EPhysics {
@@ -1208,8 +1221,10 @@ public:
     void ResetSplineDelta();
     void SetPosition(const Vector3 &pos, bool teleport);
     bool MoveTo(const Vector3 &pos, unsigned short mode, bool flags);
-    bool ComputeMove(Vector3 *delta, const Vector3 &pos, unsigned short mode, bool flags, int unknown); // 0x0046c760, provisional name
-    void ApplyMove(const Vector3 &delta, bool unknown);  // 0x0046f1b0, provisional name
+    // The result is a place in the world: pos, or one near it when something is in the way.
+    bool FindFreePlace(Vector3 *place, const Vector3 &pos, unsigned short mode, bool flags, int unknown);  // 0x0046c760, provisional name
+    void ApplyMove(const Vector3 &pos, bool teleport);      // 0x0046f1b0, provisional name
+    void ApplyRotation(const EMatrix &rot, bool teleport);  // 0x0046f400, provisional name
     void MoveToPosition(const Vector3 &pos, bool teleport);
     void SetAbsPosition(const Vector3 &pos, bool collide);
     void SetRotation(const EMatrix &rot, int flags);
@@ -1758,6 +1773,7 @@ public:
     void ReleaseThread(struct EScriptThread *thread);
     EScriptObject *FindById(int id);
     EScriptObject *FindByName(const char *name);
+    EScriptObject *GetLevelScript();        // 0x005d4310, provisional name
     bool Yield(lua_State *L);
     void KillAllTimers(EScriptObject *so);
     void DoFile(const char *name, bool once);
@@ -1769,7 +1785,7 @@ public:
     struct ETimer *FindTimer(EScriptObject *so, unsigned short id, const char *name, int *outIndex);
     void SendMessage(const char *msg, const char *data, EScriptObject *to, EScriptObject *from, int delay);
     void SendMessageV(const char *msg, EScriptObject *to, EScriptObject *from, int delay, const char *fmt, char *args);   // 0x005cfcc0, provisional name
-    bool PushPath(const char *path, bool create); // 0x005d1520
+    bool PushPath(const char *path, bool forSet);   // 0x005d1520
     bool SetValue(EScriptObject *so, const char *path, EScriptObject *value);
     bool SetValue(EScriptObject *so, const char *path, const char *value);
     bool SetValue(EScriptObject *so, const char *path, float value);
@@ -2500,7 +2516,7 @@ public:
     char pad0[0x8 - 0x0];
     float m_nearZ;                      // 0x8
     float m_farZ;                       // 0xc
-    char pad10[0x1c - 0x10];
+    Vector3 m_ambientColor;             // 0x10, provisional name
     bool m_distanceFog;                 // 0x1c
     bool m_heightFog;                   // 0x1d
     char pad1e[0x20 - 0x1e];
@@ -2525,7 +2541,8 @@ public:
     float m_staticLightIntensity;       // 0x94
     float m_dynamicLightIntensity;      // 0x98
     float m_lightRigIntensity;          // 0x9c
-    char pada0[0xb8 - 0xa0];
+    Vector3 m_a0;                       // 0xa0, added to the colors of light rigs
+    char padac[0xb8 - 0xac];
     unsigned int m_numWaterBlurs;       // 0xb8
     float m_reflectionScale;        // 0xbc
     float m_refractionScale;        // 0xc0
@@ -2762,6 +2779,24 @@ class GameApp {
 public:
     void SetScreenTransform(const Vector2 &scale, const Vector2 &offset, const Vector2 &size);  // 0x00528530, provisional name
     void SetScreenColor(const Color &color);      // 0x0051d050, provisional name
+    // Flat images, see screen_draw.cpp. The names are provisional except for BlitTexture and BlitTextureFiltered.
+    Vector2 GetTexCoordVel() { return *(Vector2 *)m_texCoordVel; }
+    Vector2 GetTexCoordScale() { return *(Vector2 *)m_texCoordScale; }
+    void *GetScreenCopy();                      // 0x0050d000
+    void *GetScreenCopyDepth();                 // 0x0050d020
+    void *Get80f8();                            // 0x0050d040
+    void DrawScreenQuad();                      // 0x0050db90
+    void ClearTarget(const Color &color, const struct EPixelRect *clip);    // 0x0050df50
+    void ClearDepth(const struct EPixelRect *clip);         // 0x0050e100
+    void BlitTexture(void *texture, void *target, int blendMode, const Vector2 *pos, const Vector2 *scale,
+                     const Color *color, float brightness, const struct EPixelRect *clip, bool meshCoords);     // 0x005163b0
+    void BlitTextureFiltered(void *texture, void *target, int blendMode, int filter, const Vector2 *pos,
+                             const Vector2 *scale, const Color *color, const struct EPixelRect *clip);          // 0x00516700
+    void SetColorQuad(const Vector2 &size, const Vector2 &pos, const Vector2 &screen, const Color &color);      // 0x00525f00
+    void SetTextureQuad(void *texture, const Vector2 &textureSize, const Vector2 &size, const Vector2 &pos,
+                        const Vector2 &screen, const Color &color, float brightness, bool smooth, bool meshCoords);  // 0x00526010
+    void SetFilterQuad(void *texture, const Vector2 &textureSize, const Vector2 &size, const Vector2 &pos,
+                       const Vector2 &screen, int filter, const Color &color);      // 0x00526350
     virtual void Vf00();
     virtual void Vf04();
     virtual void Vf08();
@@ -2803,6 +2838,30 @@ public:
     struct ECamera *GetCameraByIndex(int index);
     struct ERenderChannel *GetChannel(unsigned int index);
     int FindTextureChannel(const char *name);           // 0x0050e6c0, provisional name
+    void SetTransformConstants();                       // 0x0051d080, provisional name
+    void SetShader_51dfb0(const Color &color, void *texture, bool other);
+    void SetShader_51e310(const Color &color, void *texture, bool other);
+    void SetShader_51e680(const Color &color, void *unused);
+    void SetFilter_528f20(struct ETextureState *states, int count);
+    void SetShader_51e990(const Color *color, class ELight *light, void *texture, void *other, bool useColor, bool half);
+    void SetShader_51ef70(const Color *color, class ELight *light, void *texture, unsigned int palette, int offset, bool half);
+    void SetShader_51f9a0(class ELight *light, float scale, void *texture);
+    void SetShader_520400(const Color &color, void *texture, unsigned int palette, bool other, bool b5, bool b6);
+    void SetLights(struct ELightList *lights, int first, const Color &color, bool cones, bool fewer);
+    void SetShader_51f3d0(const Color &color, class ELight *light, void *texture, void *other, bool half, struct ELightList *lights, int first);
+    void SetShader_51fe90(class ELight *light, float scale, void *texture, struct ELightList *lights, int first);
+    void SetShader_520870(const Color &color, void *texture, void *second, unsigned int palette, bool b5);
+    void SetShader_520cd0(const Color &color, void *texture, bool b5, struct ELightList *lights, int first);
+    void SetShader_521150(const Color &color, void *texture, void *second, bool other, bool b5, bool clamp);
+    void SetShader_5214a0(const Color &color, void *texture, void *second, void *third, unsigned int palette, bool b5);
+    void SetShader_5217d0(const Color &color, void *texture, void *second, bool b5, struct ELightList *lights, int first);
+    void SetShader_521b40(const Color &color, void *texture, void *second, bool other, bool b5);
+    void SetShader_521e60(const Color &color, void *texture, void *second, void *third, bool other, bool b5);
+    void SetShader_5223b0(const Color &color, void *texture, void *second, void *third, bool b5, struct ELightList *lights, int first);
+    void SetShader_5226a0(struct ELightList *lights, int first);
+    void SetShader_523270(const Color &color, float value, void *texture, struct ELightList *lights, int first);
+    int GetAnisotropy() { float quality = m_32c; return RoundToInt(quality * 4.0); }
+    void SetFogConstants();                             // 0x0051d3a0, provisional name
     void SetChannelSize(int channel, void *texture);    // 0x0050e750, provisional name
     void SetCameraType(struct ECamera *cam, unsigned int type);
     void SetCameraTypeByIndex(int index, unsigned int type);    // 0x004fa3d0, provisional name
@@ -2900,7 +2959,9 @@ public:
     bool m_forceTextureLimit;           // 0x9b, provisional name
     char pad9c[0xa2 - 0x9c];
     unsigned char m_editableLightMode;          // 0xa2
-    char pada3[0xb2 - 0xa3];
+    char pada3[0xa8 - 0xa3];
+    bool m_clipScreen;                  // 0xa8, provisional name
+    char pada9[0xb2 - 0xa9];
     bool m_camerasEnabled;          // 0xb2
     char padb3[0xba - 0xb3];
     bool m_subtitles;                   // 0xba
@@ -2967,16 +3028,59 @@ public:
     int m_228;                          // 0x228
     char pad22c[0x230 - 0x22c];
     int m_drawList;                     // 0x230, list of fragments that is drawn; provisional name
-    char pad234[0x340 - 0x234];
+    char pad234[0x238 - 0x234];
+    int m_bonesPerVertex;               // 0x238, provisional name
+    char pad23c[0x240 - 0x23c];
+    float m_world[4][4];                // 0x240, provisional name
+    float m_worldInverse[4][4];         // 0x280, provisional name
+    float m_entityInverse[4][4];        // 0x2c0, provisional name
+    class EMeshEntity *m_entity;        // 0x300, the one that is drawn; provisional name
+    Vector3 m_viewer;                   // 0x304, provisional name
+    float m_texCoordVel[2];             // 0x310, provisional name
+    float m_texCoordScale[2];           // 0x318, provisional name
+    void *m_detailTexture;              // 0x320, provisional name
+    float m_detailScale[2];             // 0x324, provisional name
+    float m_32c;                        // 0x32c, quality of the texture filter
+    float m_330;                        // 0x330
+    char pad334[0x338 - 0x334];
+    unsigned int m_338;                 // 0x338, a vertex shader
+    char pad33c[0x340 - 0x33c];
     unsigned int m_screenVertexShader;  // 0x340, for flat images; provisional name
-    char pad344[0x7fb8 - 0x344];
-    unsigned int m_screenPixelShader;   // 0x7fb8, provisional name
-    char pad7fbc[0x802c - 0x7fbc];
+    char pad344[0x360 - 0x344];
+    unsigned int m_meshShaders[5][17][2][39];   // 0x360, by bones for a vertex, kind, fog and variant; provisional name
+    unsigned int m_screenShaders[1326];         // 0x6af8, 0 for one color, 8 for a texture, 10 for a filter; provisional name
+    unsigned int m_7fb0;                // 0x7fb0, a pixel shader
+    char pad7fb4[0x7fb8 - 0x7fb4];
+    unsigned int m_meshPixelShaders[4][2][2];   // 0x7fb8, the second index is for a detail texture; provisional name
+    unsigned int m_7ff8;                // 0x7ff8, pixel shaders
+    unsigned int m_7ffc[2][2];          // 0x7ffc
+    char pad800c[0x8014 - 0x800c];
+    unsigned int m_8014, m_8018, m_801c, m_8020, m_8024;    // 0x8014, pixel shaders for lights
+    unsigned int m_filterShader;        // 0x8028, provisional name
     unsigned int m_spriteShader;        // 0x802c, provisional name
-    char pad8030[0x8140 - 0x8030];
+    char pad8030[0x803c - 0x8030];
+    unsigned int m_brightShader;        // 0x803c, provisional name
+    char pad8040[0x8090 - 0x8040];
+    unsigned int m_8090;                // 0x8090, a pixel shader
+    char pad8094[0x8098 - 0x8094];
+    unsigned int m_8098;                // 0x8098, a pixel shader
+    char pad809c[0x80a4 - 0x809c];
+    void *m_80a4;                       // 0x80a4, a texture
+    char pad80a8[0x80bc - 0x80a8];
+    void *m_80bc;                       // 0x80bc, textures for lights
+    void *m_80c0;                       // 0x80c0
+    char pad80c4[0x80c8 - 0x80c4];
+    void *m_screenCopy;                 // 0x80c8, provisional name
+    char pad80cc[0x80e8 - 0x80cc];
+    void *m_screenCopyDepth;            // 0x80e8, provisional name
+    char pad80ec[0x80f8 - 0x80ec];
+    void *m_80f8;                       // 0x80f8
+    char pad80fc[0x8140 - 0x80fc];
     void *m_deeLiteTexture;             // 0x8140
     void *m_defaultTexture;             // 0x8144, used when one does not load; provisional name
-    char pad8148[0x8164 - 0x8148];
+    char pad8148[0x8158 - 0x8148];
+    unsigned int m_screenVertices;      // 0x8158, provisional name
+    char pad815c[0x8164 - 0x815c];
     unsigned int m_defaultPalette;      // 0x8164, provisional name
     char pad8168[0x8188 - 0x8168];
     struct EScriptHolder *m_gameScript; // 0x8188, owns the global game script object
