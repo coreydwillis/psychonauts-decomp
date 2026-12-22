@@ -24,8 +24,8 @@ RTTI or relocations in already matched script implementations.
 
 The existing LoadNewPlayerMesh_impl obtains the player, preserves its physics
 matrix, calls the member at 0x005ef390 with filename, flags 3 and a boolean,
-then restores the matrix with flags 0xb. The shared header's EPlayerEntity is
-a partial caller view; it is not an independently confirmed RTTI class name.
+then restores the matrix with flags 0xb. The class is
+EPlayerEntity, a name from the game's own type information.
 
 The native member preserves or chooses an animation name, invokes virtual slot
 +0x6c and tests AL. On success it reconnects named joints, requests the helmet

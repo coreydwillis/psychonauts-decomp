@@ -114,9 +114,9 @@ class Runner:
             uc.mem_write(va, b'\xc2'+struct.pack('<H', MOCKS[name][1]))
         uc.mem_write(VIRTUAL, b'\xc3')
         if rebuilt:
-            functions = {demangle(f.name): f for f in obj.functions}
+            functions = {demangle(f.name): f for f in obj.functions if demangle(f.name) in self.entries}
             symbols = {}
-            for f in obj.functions:
+            for f in functions.values():
                 for _, _, symbol, _ in f.relocs():
                     name = demangle(symbol)
                     if name in self.entries:
@@ -125,7 +125,7 @@ class Runner:
                         symbols[symbol] = MOCKS[name][0]
                     elif symbol in GLOBALS:
                         symbols[symbol] = GLOBALS[symbol]
-            referenced = {symbol for f in obj.functions for _, _, symbol, _ in f.relocs()}
+            referenced = {symbol for f in functions.values() for _, _, symbol, _ in f.relocs()}
             for sym in obj.symbols:
                 name = obj.qualified(sym)
                 if sym.name.startswith('$SG') and sym.section > 0 and name in referenced:

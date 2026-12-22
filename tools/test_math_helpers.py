@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CODE, DATA, STACK, STOP = 0x1000000, 0x2000000, 0x3000000, 0x2100000
 THIS, ARG, OUT = DATA, DATA+0x100, DATA+0x200
 TARGETS = {
-    'EMatrix::TransformVector': ('vector3', '?TransformVector@EMatrix@@QBE?AUVector3@@ABU2@@Z', 0x004137f0),
+    'EMatrix::TransformVector': ('entity_mesh', '?TransformVector@EMatrix@@QBE?AUVector3@@ABU2@@Z', 0x004137f0),
     'Color::operator/=': ('color', '??_0Color@@QAEAAU0@M@Z', 0x005061a0),
     'EMeshEntity::IsCurrentAction': ('action_table', '?IsCurrentAction@EMeshEntity@@QAE_NH@Z', 0x00441bf0),
 }

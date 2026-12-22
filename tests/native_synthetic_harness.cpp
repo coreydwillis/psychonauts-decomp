@@ -122,7 +122,7 @@ static void test_vector3_reconstructed()
     CHECK(nearf(Max(3.0f, -2.0f), 3.0f));
     CHECK(IsNear(1.0f, 1.0f + 1e-6f, 1e-5f));
 
-    // EMatrix::TransformVector (src/game/vector3.cpp) ignores translation row m[3]
+    // EMatrix::TransformVector (src/game/engine.h) ignores translation row m[3]
     EMatrix mat;
     memset(&mat, 0, sizeof(mat));
     mat.m[0][0] = 0.0f;  mat.m[0][1] = 1.0f;  mat.m[0][2] = 0.0f;
