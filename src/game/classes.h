@@ -686,6 +686,8 @@ struct ERenderer {
     unsigned int GetPrimitiveCount(int type, unsigned int vertices);
     void SetStreams(struct EPoolElement0x24 **buffers, unsigned int *firsts, int count);
     void PrepareDraw();             // 0x00680190
+    bool BeginScene();              // 0x0067e5e0
+    void EndScene();                // 0x0067e630
     void SetVertexShader(unsigned int id);
     void SetPixelShader(unsigned int id);
     void SetVertexConstants(int first, const EShaderConstant *data, int count);
@@ -849,7 +851,7 @@ struct ERenderer {
     unsigned int m_targetHeight;    // 0x594
     bool m_targetConstantsSet;      // 0x598
     int m_59c;                      // 0x59c, bit 2: the target has half its height only
-    char pad5a0;
+    bool m_inScene;                 // 0x5a0
     bool m_screenLocked;            // 0x5a1
     char pad5a2[0x5a4 - 0x5a2];
     BitArray *m_vertexConstantsSet; // 0x5a4
@@ -1096,8 +1098,11 @@ public:
     void UpdateDomainSleep();       // 0x0041d390, provisional name
     EListNode *GetChildren() { return m_children; }
     EListNode *GetMeshes() { return m_meshes; }
+    bool HasNoChildren() { return m_childCount == 0; }
 
-    char pad0[0x14];
+    char pad0[0x4];
+    unsigned int m_childCount;      // 0x04
+    char pad8[0x14 - 0x8];
     EListNode *m_children;          // 0x14
     char pad18[0x2c - 0x18];
     EListNode *m_meshes;            // 0x2c

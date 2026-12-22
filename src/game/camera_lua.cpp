@@ -108,7 +108,7 @@ LUA_FUNCTION(SetCameraOrientation)
 LUA_FUNCTION(GetCameraOrientation)
 {
     EQuat rot = g_game->GetCamera()->GetOrientation();
-    Vector3 euler = rot.ToEuler();
+    EEulerAngles euler = rot.ToEuler();
     lua_pushnumber(L, euler.x);
     lua_pushnumber(L, euler.y);
     lua_pushnumber(L, euler.z);
@@ -912,7 +912,7 @@ LUA_FUNCTION(GetChaseCameraIdealPosition)
 LUA_FUNCTION(GetChaseCameraIdealOrientation)
 {
     EQuat rot = g_game->GetCamera()->GetIdealOrientation();
-    Vector3 myEuler = rot.ToEuler();
+    EEulerAngles myEuler = rot.ToEuler();
     lua_pushnumber(L, myEuler.x);
     lua_pushnumber(L, myEuler.y);
     lua_pushnumber(L, myEuler.z);

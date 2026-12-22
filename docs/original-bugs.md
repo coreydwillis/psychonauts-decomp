@@ -41,6 +41,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-029](#ob-029-a-script-screenshot-reads-from-address-0) | A script screenshot reads from address 0 | `CaptureScreenShot` with a first argument of true reads memory that is not valid | Reading the reconstructed code, confirmed in the original instructions | No |
 | [OB-030](#ob-030-saved-16-bit-textures-have-the-wrong-red-mask) | Saved 16-bit textures have the wrong red mask | DDS files with 4 bits per color say that red is where alpha is | Reading the reconstructed code, confirmed in the original data | No |
 | [OB-031](#ob-031-tga-textures-are-copied-only-in-part) | TGA textures are copied only in part | Pictures with 24 bits per point lose their last quarter, and scaled pictures are freed twice | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-032](#ob-032-the-hundredth-screen-line-cannot-be-removed) | The hundredth screen line cannot be removed | A script gets `-1` for it, the value for "no room". Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
+| [OB-033](#ob-033-removed-screen-lines-are-never-deleted) | Removed screen lines are never deleted | They become invisible but keep their place, so new lines fail after 100. Not tried | Reading the reconstructed code, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -591,16 +593,6 @@ The last check was probably meant for `0x80`.
 
 **Fix for a mod or launcher:** change the four bytes at `0x0071c8dc` to `0x00000f00`. This has not been tried.
 
-## Adding a Bug
-
-Add an entry when the original instructions show the bug, not only the reconstructed C++. A mistake in the reconstruction is not an original bug.
-
-1. Use the next `OB-` number. Do not reuse or renumber entries.
-2. Give the function name, every known address, and the instructions that show the bug.
-3. Describe the effect. Say what is confirmed and what is not known.
-4. Suggest a fix, and say whether it was tested in the game.
-5. Add the bug to the list at the top, and put its ID in a comment at the function in the source.
-
 ## OB-031: TGA Textures Are Copied Only in Part
 
 **Where:** `EResourceManager::LoadFromFile` at `0x00483b00`, in [`src/game/resource.cpp`](../src/game/resource.cpp). The code is readable but does not match yet.
@@ -616,3 +608,37 @@ Add an entry when the original instructions show the bug, not only the reconstru
 **Fix in source:** use 4 bytes for each point after the change to 32 bits, and free only memory that the function made itself.
 
 **Fix for a mod or launcher:** use DDS files for new textures. This has not been tried.
+
+## OB-032: The Hundredth Screen Line Cannot Be Removed
+
+**Where:** `ELine2DManager::Add` at `0x005554d0`, in [`src/game/lines2d.cpp`](../src/game/lines2d.cpp). The script function `Add2DLine` (`0x005a77c0`) uses it.
+
+**What the code does:** the function stores a line, adds 1 to the number of the next place, and returns that number minus 1. At 100 the number first goes back to 0 (`0x005555b3`). The function then returns `-1` (`0x005555be`), which is also its answer when there is no room.
+
+**Effect:** the script gets `-1` for a line that exists. `Remove2DLine` with `-1` reads the 4 bytes before the list (`0x00555492`) and uses them as an id, so the line normally stays. This has not been tried. It is not known if any script of the game adds that many lines in one level.
+
+**Fix in source:** keep the place in a variable before the number changes, and return it.
+
+**Fix for a mod or launcher:** replace the function. This has not been tried.
+
+## OB-033: Removed Screen Lines Are Never Deleted
+
+**Where:** `ELine2DManager::DrawAll` at `0x00556200`, in [`src/game/lines2d.cpp`](../src/game/lines2d.cpp).
+
+**What the code does:** `Remove2DLine` sets the age of a line to 0 and marks it (`0x005554b1`), so that it fades away. `DrawAll` deletes a marked line only if its fade time is 0 or less (`0x005564a9` to `0x005564b7`). The fade time comes from the script and `DrawAll` does not change it. The age is not checked.
+
+**Effect:** a line with a fade time becomes invisible, but it is still drawn and keeps its place among the 100. When all are used, `Add2DLine` returns `-1` and adds nothing. The game clears the list in a larger function (`0x005017b0`), but it is not known when. This has not been tried.
+
+**Fix in source:** delete a marked line when its age has reached its fade time.
+
+**Fix for a mod or launcher:** scripts can pass a fade time of 0. This has not been tried.
+
+## Adding a Bug
+
+Add an entry when the original instructions show the bug, not only the reconstructed C++. A mistake in the reconstruction is not an original bug.
+
+1. Use the next `OB-` number. Do not reuse or renumber entries.
+2. Give the function name, every known address, and the instructions that show the bug.
+3. Describe the effect. Say what is confirmed and what is not known.
+4. Suggest a fix, and say whether it was tested in the game.
+5. Add the bug to the list at the top, and put its ID in a comment at the function in the source.

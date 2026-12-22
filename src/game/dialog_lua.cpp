@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "lines2d.h"
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
@@ -386,35 +387,6 @@ void EHUDCounter::Show(bool show)
     }
 }
 
-// a 2D line on the screen, partial view
-struct ELine2D {
-    ELine2D() : m_width(1.0f), m_color(0.0f, 0.0f, 0.0f, 1.0f) // 0x00557790
-    {
-        m_28 = 0.0f;
-        m_life = 0.0f;
-        m_removing = false;
-        m_34 = 20;
-    }
-
-    unsigned int m_dataId;          // 0x00
-    char pad4[0x14 - 4];
-    float m_width;                  // 0x14, provisional name
-    Color m_color;                  // 0x18
-    float m_28;                     // 0x28
-    float m_life;                   // 0x2c
-    bool m_removing;                // 0x30
-    int m_34;                       // 0x34
-};
-
-struct ELine2DManager {
-    void Remove(void *line);
-
-    char pad0[4];
-    EDataArray<ELine2D> *m_lines;   // 0x04
-    char pad8[0x14 - 8];
-    unsigned int *m_lineIds;        // 0x14, pool ids by handle
-};
-
 template ELine2D *EDataArray<ELine2D>::ElementGet(unsigned int id);      // 0x00557870
 template void EDataArray<ELine2D>::ElementDeleteByID(unsigned int id);   // 0x00557800
 template EDataArray<ELine2D>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00557480
@@ -425,7 +397,7 @@ template bool EDataArray<ELine2D>::SetCapacity(int capacity, bool force); // 0x0
 
 void ELine2DManager::Remove(void *line) // 0x00555480
 {
-    ELine2D *l = m_lines->ElementTryToGet(m_lineIds[(int)(size_t)line]);
+    ELine2D *l = m_lines->ElementTryToGet(m_lineIds[(int)(size_t)line].m_id);
     if (!l)
         return;
     l->m_life = 0.0f;
@@ -919,7 +891,39 @@ LUA_FUNCTION(PlaybackControllerInput)
     return 0;
 }
 
-LUA_FUNCTION_TODO(Add2DLine)
+// x1, y1, x2, y2, red, green, blue, seconds to appear, optional width and layer. The colors go from
+// 0 to 255. Returns the handle for Remove2DLine.
+LUA_FUNCTION(Add2DLine)
+{
+    int nCount = lua_gettop(L);
+    if (!CheckArgs(L, 8, 10))
+        return 0;
+    float x0 = GetNumberArg(L, 1, false);
+    float dY = GetNumberArg(L, 2, false);
+    float x1 = GetNumberArg(L, 3, false);
+    float fY = GetNumberArg(L, 4, false);
+    float r = GetNumberArg(L, 5, false);
+    float rG = GetNumberArg(L, 6, false);
+    float B = GetNumberArg(L, 7, false);
+    float life = GetNumberArg(L, 8, false);
+    float lineWidth = nCount >= 9 ? GetNumberArg(L, 9, true) : 1.0f;
+    unsigned int cZ = nCount >= 10 ? (unsigned int)GetNumberArg(L, 10, true) : 20;
+    ELine2D kL;
+    kL.m_from.x = x0;
+    kL.m_from.y = dY;
+    kL.m_to.x = x1;
+    kL.m_to.y = fY;
+    kL.m_color.r = r / 255.0;
+    kL.m_color.g = rG / 255.0;
+    kL.m_color.b = B / 255.0;
+    kL.m_color.a = 1.0f;
+    kL.m_width = lineWidth;
+    kL.m_fadeTime = life * 1000.0;
+    kL.m_layer = cZ;
+    int iId = g_game->m_lines2d->Add(kL);
+    lua_pushint(L, iId);
+    return 1;
+}
 
 LUA_FUNCTION(Remove2DLine)
 {
@@ -931,7 +935,29 @@ LUA_FUNCTION(Remove2DLine)
     return 0;
 }
 
-LUA_FUNCTION_TODO(Draw2DLine)
+// x1, y1, x2, y2, red, green, blue, optional width and alpha. The line is drawn for one frame.
+LUA_FUNCTION(Draw2DLine)
+{
+    int nArgs = lua_gettop(L);
+    if (!CheckArgs(L, 7, 9))
+        return 0;
+    float x1 = GetNumberArg(L, 1, false);
+    float inY = GetNumberArg(L, 2, false);
+    float fX = GetNumberArg(L, 3, false);
+    float theY2 = GetNumberArg(L, 4, false);
+    float R = GetNumberArg(L, 5, false);
+    float rG = GetNumberArg(L, 6, false);
+    float B = GetNumberArg(L, 7, false);
+    float scale = nArgs >= 8 ? GetNumberArg(L, 8, true) : 1.0f;
+    float a = nArgs >= 9 ? GetNumberArg(L, 9, true) : 255.0f;
+    Color curC(R, rG, B, a);
+    curC /= 255.0f;
+    int nId;  // not used, the original has one more local here
+    Vector2 cTo(fX, theY2);
+    Vector2 src(x1, inY);
+    g_game->m_lines2d->DrawLine(src, cTo, scale, curC, 20);
+    return 1;
+}
 
 LUA_FUNCTION_TODO(AddSprite)
 

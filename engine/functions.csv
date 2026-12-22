@@ -119,7 +119,7 @@ address,size,origin,name,status,object
 0x00406740,128,pointer,,,
 0x004067c0,10,pointer,,,
 0x004067d0,155,pointer,,,
-0x00406870,180,pointer,,,
+0x00406870,180,pointer,EProfileOptionTable::Find,matching,game/gameapp.cpp
 0x00406930,611,gap,,,
 0x00406ba0,5,pointer,,,
 0x00406bb0,29,pointer,,,
@@ -736,7 +736,7 @@ address,size,origin,name,status,object
 0x0042ff40,312,pointer,UEPoolElement0x54::?$EDataArray::SortIds,matching,game/idpool.cpp
 0x00430080,64,pointer,UEPoolElement0x54::?$EDataArray::ElementTryToGet,matching,game/idpool.cpp
 0x004300c0,111,pointer,,,
-0x00430130,135,pointer,,,
+0x00430130,135,pointer,ECurve::ECurve,matching,game/lines2d.cpp
 0x004301c0,267,pointer,ESplineCollision::ESplineCollision,matching,game/spline_objects.cpp
 0x004302d0,96,pointer,ESplineCollision::createFromPoints,matching,game/smallmethods.cpp
 0x00430330,423,pointer,ESplineCollision::setLengths,matching,game/spline_search.cpp
@@ -1382,7 +1382,7 @@ address,size,origin,name,status,object
 0x0046dac0,409,pointer,PAVEPhysics::?$TArray::SetCount,matching,game/waiting_lists.cpp
 0x0046dc60,85,pointer,PAVEEntity::?$TArrayIterator::RemoveLast,matching,game/waiting_lists.cpp
 0x0046dcc0,85,pointer,PAVEEntity::?$TArrayIterator::Remove,matching,game/trigger_volume.cpp
-0x0046dd20,136,pointer,,,
+0x0046dd20,136,pointer,EMatrix::SetAxes,matching,game/matrix.cpp
 0x0046ddb0,119,pointer,,,
 0x0046de30,62,pointer,,,
 0x0046de70,135,pointer,,,
@@ -1496,7 +1496,7 @@ address,size,origin,name,status,object
 0x0047c100,312,pointer,,,
 0x0047c240,394,pointer,,,
 0x0047c3d0,31,gap,,,
-0x0047c3f0,191,pointer,,,
+0x0047c3f0,191,pointer,ELevel::GetNavigation,matching,game/scene.cpp
 0x0047c4b0,117,pointer,,,
 0x0047c530,138,pointer,,,
 0x0047c5c0,42,pointer,ELevelManager::GetDomainManager,matching,game/smallmethods.cpp
@@ -1868,11 +1868,11 @@ address,size,origin,name,status,object
 0x004941f0,100,pointer,,,
 0x00494260,11,pointer,,,
 0x00494270,100,pointer,?DEQuat,matching,game/script_lua.cpp
-0x004942e0,375,pointer,,,
+0x004942e0,375,pointer,?DEQuat,matching,game/quat.cpp
 0x00494460,85,pointer,,,
 0x004944c0,73,pointer,,,
-0x00494510,336,pointer,,,
-0x00494660,71,pointer,,,
+0x00494510,336,pointer,EQuat::Normalize,matching,game/quat.cpp
+0x00494660,71,pointer,EQuat::LengthSq,matching,game/quat.cpp
 0x004946b0,495,pointer,,,
 0x004948a0,680,pointer,,,
 0x00494b50,177,pointer,,,
@@ -2033,8 +2033,8 @@ address,size,origin,name,status,object
 0x004a3150,15,pointer,,,
 0x004a3160,13,gap,,,
 0x004a3170,105,gap,,,
-0x004a31e0,66,gap,,,
-0x004a3230,66,gap,,,
+0x004a31e0,66,gap,CreateLineParticleEntity,matching,game/entity_classes.cpp
+0x004a3230,66,gap,CreateSoftLineParticleEntity,matching,game/entity_classes.cpp
 0x004a3280,77,gap,,,
 0x004a32d0,39,pointer,,,
 0x004a3300,13,pointer,,,
@@ -2064,8 +2064,8 @@ address,size,origin,name,status,object
 0x004a4820,41,pointer,,,
 0x004a4850,28,pointer,,,
 0x004a4870,59,pointer,,,
-0x004a48b0,66,gap,,,
-0x004a4900,66,gap,,,
+0x004a48b0,66,gap,CreateMeshEmitterMeshEntity,matching,game/entity_classes.cpp
+0x004a4900,66,gap,CreateMeshEmitterEntity,matching,game/entity_classes.cpp
 0x004a4950,251,gap,EParticleAffectorEntity::EParticleAffectorEntity,matching,game/affector_entity.cpp
 0x004a4a50,13,pointer,,,
 0x004a4a60,11,pointer,,,
@@ -2075,7 +2075,7 @@ address,size,origin,name,status,object
 0x004a4af0,80,pointer,EParticleAffectorEntity::Simulate,matching,game/affector_entity.cpp
 0x004a4b40,446,pointer,EParticleAffectorEntity::Vf48,matching,game/affector_entity.cpp
 0x004a4d00,732,pointer,,,
-0x004a4fe0,66,gap,,,
+0x004a4fe0,66,gap,EParticleAffectorEntity::Create,matching,game/entity_classes.cpp
 0x004a5030,53,pointer,,,
 0x004a5070,22,pointer,,,
 0x004a5090,13,pointer,,,
@@ -2186,7 +2186,7 @@ address,size,origin,name,status,object
 0x004b5070,155,pointer,UEPoolElement0x14::?$EDataArray::ElementDeleteAll,matching,game/idpool.cpp
 0x004b5110,312,pointer,UEPoolElement0x14_454830::?$EDataArray::SortIds,matching,game/pool_users.cpp
 0x004b5250,155,pointer,,,
-0x004b52f0,66,gap,,,
+0x004b52f0,66,gap,CreateParticleEmitterEntity,matching,game/entity_classes.cpp
 0x004b5340,85,gap,,,
 0x004b53a0,13,pointer,,,
 0x004b53b0,45,pointer,,,
@@ -2207,7 +2207,7 @@ address,size,origin,name,status,object
 0x004b5bd0,374,pointer,,,
 0x004b5d50,99,gap,?$TArray::?$TArray,matching,game/array_owners.cpp
 0x004b5dc0,84,pointer,?$TArray::~?$TArray,matching,game/array_owners.cpp
-0x004b5e20,63,gap,,,
+0x004b5e20,63,gap,CreateTableEmitterEntity,matching,game/entity_classes.cpp
 0x004b5e60,189,gap,,,
 0x004b5f20,13,pointer,,,
 0x004b5f30,13,pointer,,,
@@ -2452,7 +2452,7 @@ address,size,origin,name,status,object
 0x004d4f10,59,pointer,,,
 0x004d4f50,142,pointer,,,
 0x004d4fe0,62,pointer,,,
-0x004d5020,100,pointer,,,
+0x004d5020,100,pointer,?KEQuat,matching,game/quat.cpp
 0x004d5090,77,pointer,,,
 0x004d50e0,80,pointer,,,
 0x004d5130,61,pointer,ECamera::GetChaseAngles,matching,game/camera_lua.cpp
@@ -2516,7 +2516,7 @@ address,size,origin,name,status,object
 0x004e5350,82,pointer,,,
 0x004e53b0,82,pointer,,,
 0x004e5410,94,pointer,,,
-0x004e5470,111,pointer,,,
+0x004e5470,111,pointer,?GEQuat,matching,game/quat.cpp
 0x004e54e0,125,pointer,,,
 0x004e5560,1431,pointer,,,
 0x004e5b50,16,pointer,,,
@@ -3481,16 +3481,16 @@ address,size,origin,name,status,object
 0x00555210,90,pointer,,,
 0x00555270,11,gap,,,
 0x00555280,250,pointer,,,
-0x00555380,91,pointer,,,
-0x005553e0,148,pointer,,,
+0x00555380,91,pointer,ELine2DManager::Clear,matching,game/lines2d.cpp
+0x005553e0,148,pointer,ELine2DManager::Dispose,matching,game/lines2d.cpp
 0x00555480,65,gap,ELine2DManager::Remove,matching,game/dialog_lua.cpp
-0x005554d0,247,gap,,,
-0x005555d0,1012,pointer,,,
-0x005559d0,789,pointer,,,
-0x00555cf0,270,pointer,,,
-0x00555e00,410,pointer,,,
-0x00555fa0,605,pointer,,,
-0x00556200,737,pointer,,,
+0x005554d0,247,gap,ELine2DManager::Add,matching,game/lines2d.cpp
+0x005555d0,1012,pointer,ELine2DManager::DrawCurve,matching,game/lines2d.cpp
+0x005559d0,789,pointer,ELine2DManager::DrawCurve,matching,game/lines2d.cpp
+0x00555cf0,270,pointer,ELine2DManager::DrawCurve,matching,game/lines2d.cpp
+0x00555e00,410,pointer,ELine2DManager::DrawLine,matching,game/lines2d.cpp
+0x00555fa0,605,pointer,ELine2DManager::DrawLine,matching,game/lines2d.cpp
+0x00556200,737,pointer,ELine2DManager::DrawAll,matching,game/lines2d.cpp
 0x005564f0,3929,pointer,,,
 0x00557480,197,pointer,?$EDataArray::?$EDataArray,matching,game/dialog_lua.cpp
 0x00557550,109,pointer,UELine2D::?$EDataArray::Dispose,matching,game/dialog_lua.cpp
@@ -3500,7 +3500,7 @@ address,size,origin,name,status,object
 0x00557830,64,pointer,UELine2D::?$EDataArray::ElementTryToGet,matching,game/dialog_lua.cpp
 0x00557870,33,gap,UELine2D::?$EDataArray::ElementGet,matching,game/dialog_lua.cpp
 0x005578a0,135,pointer,UELine2D::?$EDataArray::ElementDelete,matching,game/dialog_lua.cpp
-0x00557930,57,pointer,,,
+0x00557930,57,pointer,Vector2::Length,matching,game/lines2d.cpp
 0x00557970,67,pointer,,,
 0x005579c0,1969,pointer,,,
 0x00558180,80,pointer,,,
@@ -5092,11 +5092,11 @@ address,size,origin,name,status,object
 0x005a7660,94,gap,PlaybackControllerInput,matching,game/dialog_lua.cpp
 0x005a76c0,148,gap,PlaybackControllerInput_impl,matching,game/dialog_lua.cpp
 0x005a7760,94,gap,Add2DLine,matching,game/dialog_lua.cpp
-0x005a77c0,466,gap,Add2DLine_impl,,
+0x005a77c0,466,gap,Add2DLine_impl,matching,game/dialog_lua.cpp
 0x005a79a0,94,gap,Remove2DLine,matching,game/dialog_lua.cpp
 0x005a7a00,92,gap,Remove2DLine_impl,matching,game/dialog_lua.cpp
 0x005a7a60,94,gap,Draw2DLine,matching,game/dialog_lua.cpp
-0x005a7ac0,385,gap,Draw2DLine_impl,,
+0x005a7ac0,385,gap,Draw2DLine_impl,matching,game/dialog_lua.cpp
 0x005a7c50,94,gap,AddSprite,matching,game/dialog_lua.cpp
 0x005a7cb0,415,gap,AddSprite_impl,,
 0x005a7e50,94,gap,AddSpriteHandle,matching,game/dialog_lua.cpp
@@ -5972,7 +5972,7 @@ address,size,origin,name,status,object
 0x005cfcc0,350,pointer,,,
 0x005cfe20,178,gap,,,
 0x005cfee0,62,pointer,SendScriptMessage,matching,game/smallmethods.cpp
-0x005cff20,46,pointer,,,
+0x005cff20,46,pointer,EScriptObject::SendMessage,matching,game/entity_base.cpp
 0x005cff50,46,pointer,EScriptManager::SendMessage,matching,game/smallmethods.cpp
 0x005cff80,131,gap,,,
 0x005d0010,87,pointer,,,
@@ -5981,7 +5981,7 @@ address,size,origin,name,status,object
 0x005d0240,36,pointer,,,
 0x005d0270,762,pointer,,,
 0x005d0570,84,pointer,EScriptManager::FindById,matching,game/smallmethods.cpp
-0x005d05d0,309,pointer,,,
+0x005d05d0,309,pointer,EScriptManager::FindByName,matching,game/script_manager.cpp
 0x005d0710,101,pointer,,,
 0x005d0780,28,pointer,,,
 0x005d07a0,29,pointer,EScriptManager::GetMemoryUsage,matching,game/particles.cpp
@@ -6224,7 +6224,7 @@ address,size,origin,name,status,object
 0x005e94b0,115,pointer,,,
 0x005e9530,115,pointer,UEItem_5e9530::?$TArray::Clear,matching,game/array_owners.cpp
 0x005e95b0,53,pointer,,,
-0x005e95f0,66,gap,,,
+0x005e95f0,66,gap,CreateBallTrailEntity,matching,game/entity_classes.cpp
 0x005e9640,59,gap,EFirestartingEntity::EFirestartingEntity,matching,game/entity_types.cpp
 0x005e9680,11,pointer,,,
 0x005e9690,45,pointer,?_GEFirestartingEntity,matching,game/entity_types.cpp
@@ -6290,7 +6290,7 @@ address,size,origin,name,status,object
 0x005ec0f0,459,gap,,,
 0x005ec2c0,85,pointer,PAVEPhysics::?$TArrayIterator::Remove,matching,game/entity_types.cpp
 0x005ec320,85,gap,PAVEPhysics::?$TArrayIterator::RemoveLast,matching,game/entity_types.cpp
-0x005ec380,66,gap,,,
+0x005ec380,66,gap,CreateMMGravityEntity,matching,game/entity_classes.cpp
 0x005ec3d0,94,gap,MMGravityEntity_Register,matching,game/mmgravity_lua.cpp
 0x005ec430,131,gap,MMGravityEntity_Register_impl,matching,game/mmgravity_lua.cpp
 0x005ec4c0,94,gap,MMGravityEntity_Unregister,matching,game/mmgravity_lua.cpp
@@ -6415,7 +6415,7 @@ address,size,origin,name,status,object
 0x005f5420,34,gap,EPsiBlast::GetCharge,matching,game/powers.cpp
 0x005f5450,11,pointer,,,
 0x005f5460,72,pointer,EPsiBlastEntity::Update,matching,game/entity_types.cpp
-0x005f54b0,66,gap,,,
+0x005f54b0,66,gap,CreatePsiBlastEntity,matching,game/entity_classes.cpp
 0x005f5500,450,pointer,,,
 0x005f56d0,175,pointer,,,
 0x005f5780,35,pointer,ERBSystem::~ERBSystem,matching,game/mover_lua.cpp
@@ -7234,9 +7234,9 @@ address,size,origin,name,status,object
 0x00656970,43,pointer,EMenuPage::Start,matching,game/menu_page.cpp
 0x006569a0,104,gap,EMenuPage::GetFadeIn,matching,game/menu_page.cpp
 0x00656a10,568,gap,,,
-0x00656c50,45,pointer,,,
+0x00656c50,45,pointer,EMenuPage::SetName,matching,game/menu_page.cpp
 0x00656c80,87,gap,,,
-0x00656ce0,48,pointer,,,
+0x00656ce0,48,pointer,EMenuPage::SetTitle,matching,game/menu_page.cpp
 0x00656d10,264,pointer,,,
 0x00656e20,124,pointer,,,
 0x00656ea0,550,pointer,,,
@@ -7730,8 +7730,8 @@ address,size,origin,name,status,object
 0x0067e140,37,gap,,,
 0x0067e170,75,pointer,,,
 0x0067e1c0,1046,pointer,,,
-0x0067e5e0,79,gap,,,
-0x0067e630,73,gap,,,
+0x0067e5e0,79,gap,ERenderer::BeginScene,matching,game/gpu_textures.cpp
+0x0067e630,73,gap,ERenderer::EndScene,matching,game/gpu_textures.cpp
 0x0067e680,34,pointer,,,
 0x0067e6b0,11,gap,,,
 0x0067e6c0,373,gap,,,
@@ -8173,7 +8173,7 @@ address,size,origin,name,status,object
 0x00692720,54,pointer,EMatrix::EMatrix,matching,game/matrix.cpp
 0x00692760,96,pointer,EMatrix::Inverse,matching,game/matrix.cpp
 0x006927c0,199,pointer,,,
-0x00692890,792,pointer,,,
+0x00692890,792,pointer,EMatrix::ToEuler,matching,game/matrix.cpp
 0x00692bb0,93,pointer,EMatrix::SetAxisAngle,matching,game/matrix.cpp
 0x00692c10,62,gap,EMatrix::ToAxisAngle,matching,game/matrix.cpp
 0x00692c50,558,gap,,,
@@ -8188,7 +8188,7 @@ address,size,origin,name,status,object
 0x006932d0,282,pointer,,,
 0x006933f0,63,pointer,,,
 0x00693430,204,gap,DistanceToLine2,matching,game/triangle.cpp
-0x00693500,381,gap,,,
+0x00693500,381,gap,DistanceToSegment2,matching,game/triangle.cpp
 0x00693680,144,pointer,SqrDistanceToLine,matching,game/geometry.cpp
 0x00693710,50,pointer,DistanceToLine,matching,game/geometry.cpp
 0x00693750,195,pointer,SqrDistanceToSegment,matching,game/geometry.cpp
@@ -8297,7 +8297,7 @@ address,size,origin,name,status,object
 0x0069b960,175,pointer,SolveQuadratic,matching,game/rotation.cpp
 0x0069ba10,44,gap,Vector3::GetYaw,matching,game/rotation.cpp
 0x0069ba40,79,gap,Vector3::GetPitch,matching,game/rotation.cpp
-0x0069ba90,215,pointer,,,
+0x0069ba90,215,pointer,Vector3::ToEuler,matching,game/rotation.cpp
 0x0069bb70,110,pointer,Vector3::EulerToVector,matching,game/rotation.cpp
 0x0069bbe0,85,pointer,Vector3::Rotate,matching,game/rotation.cpp
 0x0069bc40,240,pointer,Vector3::CrossNormalized,matching,game/rotation.cpp
@@ -8337,30 +8337,30 @@ address,size,origin,name,status,object
 0x0069f1d0,243,pointer,,,
 0x0069f2d0,67,pointer,,,
 0x0069f320,90,pointer,?DEQuat,matching,game/quat.cpp
-0x0069f380,38,pointer,,,
-0x0069f3b0,71,pointer,,,
+0x0069f380,38,pointer,EQuat::SetMatrix,matching,game/quat.cpp
+0x0069f3b0,71,pointer,EQuat::ToMatrix,matching,game/quat.cpp
 0x0069f400,294,pointer,,,
-0x0069f530,89,pointer,,,
-0x0069f590,185,pointer,,,
+0x0069f530,89,pointer,EQuat::ToEuler,matching,game/quat.cpp
+0x0069f590,185,pointer,EQuat::SetRotationVector,matching,game/quat.cpp
 0x0069f650,138,pointer,EQuat::SetAxisAngle,matching,game/math_helpers.cpp
-0x0069f6e0,234,pointer,,,
+0x0069f6e0,234,pointer,EQuat::ToAxisAngle,matching,game/quat.cpp
 0x0069f7d0,478,pointer,,,
 0x0069f9b0,289,pointer,,,
-0x0069fae0,263,pointer,,,
-0x0069fbf0,149,pointer,,,
-0x0069fc90,106,gap,,,
-0x0069fd00,109,pointer,,,
-0x0069fd70,275,pointer,,,
+0x0069fae0,263,pointer,EQuat::Log,matching,game/quat.cpp
+0x0069fbf0,149,pointer,EQuat::WithUp,matching,game/quat.cpp
+0x0069fc90,106,gap,SlerpTriangle,matching,game/quat.cpp
+0x0069fd00,109,pointer,Squad,matching,game/quat.cpp
+0x0069fd70,275,pointer,RotationBetween,matching,game/quat.cpp
 0x0069fe90,524,gap,,,
 0x006a00a0,493,pointer,,,
-0x006a0290,111,pointer,,,
-0x006a0300,113,pointer,,,
+0x006a0290,111,pointer,?HEQuat,matching,game/quat.cpp
+0x006a0300,113,pointer,EQuat::Lerp,matching,game/quat.cpp
 0x006a0380,362,pointer,,,
 0x006a04f0,950,pointer,,,
-0x006a08b0,288,pointer,,,
-0x006a09d0,481,pointer,,,
-0x006a0bc0,294,pointer,,,
-0x006a0cf0,304,pointer,,,
+0x006a08b0,288,pointer,ECurve::SetPoints,matching,game/curve.cpp
+0x006a09d0,481,pointer,ECurve::SetPoints,matching,game/curve.cpp
+0x006a0bc0,294,pointer,ECurve::Evaluate,matching,game/curve.cpp
+0x006a0cf0,304,pointer,ECurve::GetVelocity,matching,game/curve.cpp
 0x006a0e20,1112,pointer,,,
 0x006a1280,74,pointer,,,
 0x006a12d0,127,pointer,,,
@@ -8502,7 +8502,7 @@ address,size,origin,name,status,object
 0x006a7490,163,pointer,,,
 0x006a7540,17,gap,,,
 0x006a7560,13,pointer,,,
-0x006a7570,16,pointer,,,
+0x006a7570,16,pointer,EProfileSection::EProfileSection,matching,game/profile_sections.cpp
 0x006a7580,16,pointer,,,
 0x006a7590,13,gap,,,
 0x006a75a0,13,gap,,,
@@ -9282,10 +9282,10 @@ address,size,origin,name,status,object
 0x006ee330,33,pointer,,,
 0x006ee360,41,pointer,,,
 0x006ee390,76,pointer,,,
-0x006ee3e0,24,pointer,,,
-0x006ee400,24,pointer,,,
-0x006ee420,24,pointer,,,
-0x006ee440,24,pointer,,,
+0x006ee3e0,24,pointer,dynamic initializer for g_sectionCMUpdate,matching,game/profile_sections.cpp
+0x006ee400,24,pointer,dynamic initializer for g_sectionCMCollide,matching,game/profile_sections.cpp
+0x006ee420,24,pointer,dynamic initializer for g_sectionCMTune,matching,game/profile_sections.cpp
+0x006ee440,24,pointer,dynamic initializer for g_sectionCMUniq,matching,game/profile_sections.cpp
 0x006ee460,117,pointer,,,
 0x006ee4e0,129,pointer,,,
 0x006ee570,117,pointer,,,
@@ -9294,16 +9294,16 @@ address,size,origin,name,status,object
 0x006ee6d0,125,pointer,,,
 0x006ee750,125,pointer,,,
 0x006ee7d0,125,pointer,,,
-0x006ee850,24,pointer,,,
+0x006ee850,24,pointer,dynamic initializer for g_sectionDebugRender,matching,game/profile_sections.cpp
 0x006ee870,49,pointer,,,
-0x006ee8b0,24,pointer,,,
-0x006ee8d0,24,pointer,,,
+0x006ee8b0,24,pointer,dynamic initializer for g_sectionDecalPreprocess,matching,game/profile_sections.cpp
+0x006ee8d0,24,pointer,dynamic initializer for g_sectionDecalRender,matching,game/profile_sections.cpp
 0x006ee8f0,29,pointer,,,
 0x006ee910,23,pointer,,,
 0x006ee930,17,pointer,,,
-0x006ee950,24,pointer,,,
+0x006ee950,24,pointer,dynamic initializer for g_sectionSceneTraversal,matching,game/profile_sections.cpp
 0x006ee970,28,pointer,dynamic initializer for g_entityTable,matching,game/domain.cpp
-0x006ee990,26,pointer,,,
+0x006ee990,26,pointer,dynamic initializer for g_baseEntityClass,matching,game/entity_classes.cpp
 0x006ee9b0,37,pointer,,,
 0x006ee9e0,33,pointer,,,
 0x006eea10,43,pointer,,,
@@ -9342,9 +9342,9 @@ address,size,origin,name,status,object
 0x006eeea0,33,pointer,,,
 0x006eeed0,32,pointer,dynamic initializer for ?s_class@EMeshEntity,matching,game/entity_mesh.cpp
 0x006eeef0,49,pointer,,,
-0x006eef30,24,pointer,,,
-0x006eef50,24,pointer,,,
-0x006eef70,24,pointer,,,
+0x006eef30,24,pointer,dynamic initializer for g_sectionMeshFragPreprocess,matching,game/profile_sections.cpp
+0x006eef50,24,pointer,dynamic initializer for g_sectionMeshFragRender,matching,game/profile_sections.cpp
+0x006eef70,24,pointer,dynamic initializer for g_sectionBlendVerts,matching,game/profile_sections.cpp
 0x006eef90,29,pointer,,,
 0x006eefb0,33,pointer,,,
 0x006eefe0,23,pointer,,,
@@ -9361,8 +9361,8 @@ address,size,origin,name,status,object
 0x006ef140,23,pointer,,,
 0x006ef160,37,pointer,,,
 0x006ef190,29,pointer,,,
-0x006ef1b0,24,pointer,,,
-0x006ef1d0,24,pointer,,,
+0x006ef1b0,24,pointer,dynamic initializer for g_sectionPhysAll,matching,game/profile_sections.cpp
+0x006ef1d0,24,pointer,dynamic initializer for g_sectionPhysColl,matching,game/profile_sections.cpp
 0x006ef1f0,32,pointer,,,
 0x006ef210,32,pointer,dynamic initializer for g_updatedPhysics,matching,game/waiting_lists.cpp
 0x006ef230,29,pointer,,,
@@ -9371,8 +9371,8 @@ address,size,origin,name,status,object
 0x006ef2b0,21,pointer,,,
 0x006ef2d0,49,pointer,,,
 0x006ef310,49,pointer,,,
-0x006ef350,24,pointer,,,
-0x006ef370,24,pointer,,,
+0x006ef350,24,pointer,dynamic initializer for g_sectionSpritePreprocess,matching,game/profile_sections.cpp
+0x006ef370,24,pointer,dynamic initializer for g_sectionSpriteRender,matching,game/profile_sections.cpp
 0x006ef390,23,pointer,,,
 0x006ef3b0,17,pointer,,,
 0x006ef3d0,24,pointer,,,
@@ -9383,35 +9383,35 @@ address,size,origin,name,status,object
 0x006ef470,37,pointer,,,
 0x006ef4a0,23,pointer,,,
 0x006ef4c0,49,pointer,,,
-0x006ef500,24,pointer,,,
-0x006ef520,24,pointer,,,
+0x006ef500,24,pointer,dynamic initializer for g_sectionWaterPreprocess,matching,game/profile_sections.cpp
+0x006ef520,24,pointer,dynamic initializer for g_sectionWaterRender,matching,game/profile_sections.cpp
 0x006ef540,23,pointer,,,
 0x006ef560,23,pointer,,,
 0x006ef580,17,pointer,,,
-0x006ef5a0,24,pointer,,,
+0x006ef5a0,24,pointer,dynamic initializer for g_sectionPose,matching,game/profile_sections.cpp
 0x006ef5c0,33,pointer,,,
-0x006ef5f0,32,pointer,,,
+0x006ef5f0,32,pointer,dynamic initializer for ?s_class@ELineParticleEmitter,matching,game/entity_classes.cpp
 0x006ef610,43,pointer,,,
-0x006ef640,32,pointer,,,
-0x006ef660,32,pointer,,,
-0x006ef680,32,pointer,,,
+0x006ef640,32,pointer,dynamic initializer for ?s_class@ESoftLineParticleEmitter,matching,game/entity_classes.cpp
+0x006ef660,32,pointer,dynamic initializer for g_meshEmitterMeshClass,matching,game/entity_classes.cpp
+0x006ef680,32,pointer,dynamic initializer for ?s_class@EMeshEmitter,matching,game/entity_classes.cpp
 0x006ef6a0,45,pointer,,,
-0x006ef6d0,32,pointer,,,
+0x006ef6d0,32,pointer,dynamic initializer for ?s_class@EParticleAffectorEntity,matching,game/entity_classes.cpp
 0x006ef6f0,45,pointer,,,
 0x006ef720,23,pointer,,,
 0x006ef740,23,pointer,,,
 0x006ef760,17,pointer,,,
 0x006ef780,17,pointer,,,
-0x006ef7a0,24,pointer,,,
-0x006ef7c0,24,pointer,,,
-0x006ef7e0,24,pointer,,,
+0x006ef7a0,24,pointer,dynamic initializer for g_sectionParticleUpdate,matching,game/profile_sections.cpp
+0x006ef7c0,24,pointer,dynamic initializer for g_sectionParticlePreprocess,matching,game/profile_sections.cpp
+0x006ef7e0,24,pointer,dynamic initializer for g_sectionParticleRender,matching,game/profile_sections.cpp
 0x006ef800,49,pointer,,,
 0x006ef840,29,pointer,,,
 0x006ef860,29,pointer,,,
-0x006ef880,32,pointer,,,
+0x006ef880,32,pointer,dynamic initializer for ?s_class@EParticleEmitter,matching,game/entity_classes.cpp
 0x006ef8a0,27,pointer,,,
 0x006ef8c0,27,pointer,,,
-0x006ef8e0,32,pointer,,,
+0x006ef8e0,32,pointer,dynamic initializer for ?s_class@EEmitterGroup,matching,game/entity_classes.cpp
 0x006ef900,29,pointer,,,
 0x006ef920,25,pointer,dynamic initializer for ToggleSuperJump_reg,matching,game/superjump_lua.cpp
 0x006ef940,23,pointer,,,
@@ -9479,19 +9479,19 @@ address,size,origin,name,status,object
 0x006f01d0,37,pointer,,,
 0x006f0200,29,pointer,,,
 0x006f0220,49,pointer,,,
-0x006f0260,24,pointer,,,
-0x006f0280,24,pointer,,,
-0x006f02a0,24,pointer,,,
-0x006f02c0,24,pointer,,,
-0x006f02e0,24,pointer,,,
-0x006f0300,24,pointer,,,
-0x006f0320,24,pointer,,,
-0x006f0340,24,pointer,,,
-0x006f0360,24,pointer,,,
-0x006f0380,24,pointer,,,
-0x006f03a0,24,pointer,,,
-0x006f03c0,24,pointer,,,
-0x006f03e0,24,pointer,,,
+0x006f0260,24,pointer,dynamic initializer for g_sectionInitFrame,matching,game/profile_sections.cpp
+0x006f0280,24,pointer,dynamic initializer for g_sectionLuaScripts,matching,game/profile_sections.cpp
+0x006f02a0,24,pointer,dynamic initializer for g_sectionCamera,matching,game/profile_sections.cpp
+0x006f02c0,24,pointer,dynamic initializer for g_sectionSimulateFrame,matching,game/profile_sections.cpp
+0x006f02e0,24,pointer,dynamic initializer for g_sectionRunAffectors,matching,game/profile_sections.cpp
+0x006f0300,24,pointer,dynamic initializer for g_sectionRun1Affector,matching,game/profile_sections.cpp
+0x006f0320,24,pointer,dynamic initializer for g_sectionProcessEntities,matching,game/profile_sections.cpp
+0x006f0340,24,pointer,dynamic initializer for g_sectionProcess1Entity,matching,game/profile_sections.cpp
+0x006f0360,24,pointer,dynamic initializer for g_sectionPostProcessEntities,matching,game/profile_sections.cpp
+0x006f0380,24,pointer,dynamic initializer for g_sectionSoundUpdate,matching,game/profile_sections.cpp
+0x006f03a0,24,pointer,dynamic initializer for g_sectionRenderFrame,matching,game/profile_sections.cpp
+0x006f03c0,24,pointer,dynamic initializer for g_sectionPresentFrame,matching,game/profile_sections.cpp
+0x006f03e0,24,pointer,dynamic initializer for g_sectionMiscUpdates,matching,game/profile_sections.cpp
 0x006f0400,29,pointer,,,
 0x006f0420,37,pointer,,,
 0x006f0450,29,pointer,,,
@@ -9501,8 +9501,8 @@ address,size,origin,name,status,object
 0x006f04d0,29,pointer,,,
 0x006f04f0,45,pointer,,,
 0x006f0520,49,pointer,,,
-0x006f0560,24,pointer,,,
-0x006f0580,24,pointer,,,
+0x006f0560,24,pointer,dynamic initializer for g_sectionRenderSceneGeometry,matching,game/profile_sections.cpp
+0x006f0580,24,pointer,dynamic initializer for g_sectionRenderSceneOverlays,matching,game/profile_sections.cpp
 0x006f05a0,23,pointer,,,
 0x006f05c0,21,pointer,,,
 0x006f05e0,23,pointer,,,
@@ -10712,12 +10712,12 @@ address,size,origin,name,status,object
 0x006f9e50,23,pointer,,,
 0x006f9e70,23,pointer,,,
 0x006f9e90,29,pointer,,,
-0x006f9eb0,32,pointer,,,
+0x006f9eb0,32,pointer,dynamic initializer for ?s_class@EBallTrailEntity,matching,game/entity_classes.cpp
 0x006f9ed0,21,pointer,,,
-0x006f9ef0,32,pointer,,,
-0x006f9f10,32,pointer,,,
-0x006f9f30,32,pointer,,,
-0x006f9f50,32,pointer,,,
+0x006f9ef0,32,pointer,dynamic initializer for g_firestartingClass,matching,game/entity_classes.cpp
+0x006f9f10,32,pointer,dynamic initializer for g_invisibilityClass,matching,game/entity_classes.cpp
+0x006f9f30,32,pointer,dynamic initializer for g_knapsackClass,matching,game/entity_classes.cpp
+0x006f9f50,32,pointer,dynamic initializer for ?s_class@EMMGravityEntity,matching,game/entity_classes.cpp
 0x006f9f70,25,pointer,dynamic initializer for MMGravityEntity_Register_reg,matching,game/mmgravity_lua.cpp
 0x006f9f90,25,pointer,dynamic initializer for MMGravityEntity_Unregister_reg,matching,game/mmgravity_lua.cpp
 0x006f9fb0,25,pointer,dynamic initializer for MMGravityEntity_DoWork_reg,matching,game/mmgravity_lua.cpp
@@ -10742,7 +10742,7 @@ address,size,origin,name,status,object
 0x006fa210,25,pointer,dynamic initializer for PlayerGetSuckStatus_LLLL_reg,matching,game/ladder_lua.cpp
 0x006fa230,25,pointer,dynamic initializer for Cutscene_DisableBackpackBounce_reg,matching,game/ladder_lua.cpp
 0x006fa250,29,pointer,,,
-0x006fa270,32,pointer,,,
+0x006fa270,32,pointer,dynamic initializer for g_psiBlastClass,matching,game/entity_classes.cpp
 0x006fa290,23,pointer,dynamic initializer for DEG_TO_RAD,matching,game/rope_lua.cpp
 0x006fa2b0,23,pointer,dynamic initializer for RAD_TO_DEG,matching,game/rope_lua.cpp
 0x006fa2d0,17,pointer,dynamic initializer for DEG_TO_RAD_F,matching,game/rope_lua.cpp
@@ -10757,7 +10757,7 @@ address,size,origin,name,status,object
 0x006fa3f0,23,pointer,,,
 0x006fa410,17,pointer,,,
 0x006fa430,29,pointer,,,
-0x006fa450,32,pointer,,,
+0x006fa450,32,pointer,dynamic initializer for g_telekinesisClass,matching,game/entity_classes.cpp
 0x006fa470,23,pointer,dynamic initializer for RAD_TO_DEG,matching,game/bubble_lua.cpp
 0x006fa490,17,pointer,dynamic initializer for RAD_TO_DEG_F,matching,game/bubble_lua.cpp
 0x006fa4b0,29,pointer,dynamic initializer for CONST_125,matching,game/bubble_lua.cpp
@@ -10828,23 +10828,23 @@ address,size,origin,name,status,object
 0x006fae70,49,pointer,,,
 0x006faeb0,45,pointer,,,
 0x006faee0,15,pointer,,,
-0x006faef0,23,pointer,,,
-0x006faf10,23,pointer,,,
-0x006faf30,17,pointer,,,
-0x006faf50,17,pointer,,,
-0x006faf70,23,pointer,,,
-0x006faf90,37,pointer,,,
-0x006fafc0,37,pointer,,,
-0x006faff0,37,pointer,,,
-0x006fb020,37,pointer,,,
-0x006fb050,37,pointer,,,
-0x006fb080,37,pointer,,,
-0x006fb0b0,37,pointer,,,
-0x006fb0e0,37,pointer,,,
-0x006fb110,77,pointer,,,
-0x006fb160,77,pointer,,,
-0x006fb1b0,77,pointer,,,
-0x006fb200,77,pointer,,,
+0x006faef0,23,pointer,dynamic initializer for g_colorDegToRad,matching,game/color_constants.cpp
+0x006faf10,23,pointer,dynamic initializer for g_colorRadToDeg,matching,game/color_constants.cpp
+0x006faf30,17,pointer,dynamic initializer for g_colorDegToRadF,matching,game/color_constants.cpp
+0x006faf50,17,pointer,dynamic initializer for g_colorRadToDegF,matching,game/color_constants.cpp
+0x006faf70,23,pointer,dynamic initializer for g_colorStep,matching,game/color_constants.cpp
+0x006faf90,37,pointer,dynamic initializer for g_white,matching,game/color_constants.cpp
+0x006fafc0,37,pointer,dynamic initializer for g_widgetShadowColor,matching,game/color_constants.cpp
+0x006faff0,37,pointer,dynamic initializer for g_red,matching,game/color_constants.cpp
+0x006fb020,37,pointer,dynamic initializer for g_green,matching,game/color_constants.cpp
+0x006fb050,37,pointer,dynamic initializer for g_blue,matching,game/color_constants.cpp
+0x006fb080,37,pointer,dynamic initializer for g_yellow,matching,game/color_constants.cpp
+0x006fb0b0,37,pointer,dynamic initializer for g_magenta,matching,game/color_constants.cpp
+0x006fb0e0,37,pointer,dynamic initializer for g_cyan,matching,game/color_constants.cpp
+0x006fb110,77,pointer,dynamic initializer for g_wholeImage,matching,game/color_constants.cpp
+0x006fb160,77,pointer,dynamic initializer for g_wholeTexture,matching,game/color_constants.cpp
+0x006fb1b0,77,pointer,dynamic initializer for g_mirroredImage,matching,game/color_constants.cpp
+0x006fb200,77,pointer,dynamic initializer for g_mirroredTexture,matching,game/color_constants.cpp
 0x006fb250,23,pointer,,,
 0x006fb270,23,pointer,,,
 0x006fb290,17,pointer,,,
@@ -10854,13 +10854,13 @@ address,size,origin,name,status,object
 0x006fb320,23,pointer,,,
 0x006fb340,17,pointer,,,
 0x006fb360,17,pointer,,,
-0x006fb380,23,pointer,,,
-0x006fb3a0,23,pointer,,,
-0x006fb3c0,17,pointer,,,
-0x006fb3e0,17,pointer,,,
-0x006fb400,133,pointer,,,
-0x006fb490,77,pointer,,,
-0x006fb4e0,133,pointer,,,
+0x006fb380,23,pointer,dynamic initializer for g_matrixDegToRad,matching,game/matrix_constants.cpp
+0x006fb3a0,23,pointer,dynamic initializer for g_matrixRadToDeg,matching,game/matrix_constants.cpp
+0x006fb3c0,17,pointer,dynamic initializer for g_matrixDegToRadF,matching,game/matrix_constants.cpp
+0x006fb3e0,17,pointer,dynamic initializer for g_matrixRadToDegF,matching,game/matrix_constants.cpp
+0x006fb400,133,pointer,dynamic initializer for g_identityMatrix,matching,game/matrix_constants.cpp
+0x006fb490,77,pointer,dynamic initializer for g_identityMatrix3,matching,game/matrix_constants.cpp
+0x006fb4e0,133,pointer,dynamic initializer for g_zeroMatrix,matching,game/matrix_constants.cpp
 0x006fb570,23,pointer,,,
 0x006fb590,23,pointer,,,
 0x006fb5b0,17,pointer,,,
@@ -10869,19 +10869,19 @@ address,size,origin,name,status,object
 0x006fb600,15,pointer,,,
 0x006fb610,15,pointer,,,
 0x006fb620,15,pointer,,,
-0x006fb630,23,pointer,,,
-0x006fb650,23,pointer,,,
-0x006fb670,17,pointer,,,
-0x006fb690,21,pointer,,,
-0x006fb6b0,29,pointer,,,
-0x006fb6d0,37,pointer,,,
-0x006fb700,29,pointer,,,
-0x006fb720,29,pointer,,,
-0x006fb740,29,pointer,,,
-0x006fb760,23,pointer,,,
-0x006fb780,23,pointer,,,
-0x006fb7a0,17,pointer,,,
-0x006fb7c0,37,pointer,,,
+0x006fb630,23,pointer,dynamic initializer for g_rotationDegToRad,matching,game/vector_constants.cpp
+0x006fb650,23,pointer,dynamic initializer for g_vectorRadToDeg,matching,game/vector_constants.cpp
+0x006fb670,17,pointer,dynamic initializer for g_vectorRadToDegF,matching,game/vector_constants.cpp
+0x006fb690,21,pointer,dynamic initializer for g_origin,matching,game/vector_constants.cpp
+0x006fb6b0,29,pointer,dynamic initializer for g_zeroVector,matching,game/vector_constants.cpp
+0x006fb6d0,37,pointer,dynamic initializer for g_black,matching,game/vector_constants.cpp
+0x006fb700,29,pointer,dynamic initializer for g_unitX,matching,game/vector_constants.cpp
+0x006fb720,29,pointer,dynamic initializer for g_unitY,matching,game/vector_constants.cpp
+0x006fb740,29,pointer,dynamic initializer for g_unitZ,matching,game/vector_constants.cpp
+0x006fb760,23,pointer,dynamic initializer for g_quatDegToRad,matching,game/vector_constants.cpp
+0x006fb780,23,pointer,dynamic initializer for g_quatRadToDeg,matching,game/vector_constants.cpp
+0x006fb7a0,17,pointer,dynamic initializer for g_quatRadToDegF,matching,game/vector_constants.cpp
+0x006fb7c0,37,pointer,dynamic initializer for g_identityQuat,matching,game/vector_constants.cpp
 0x006fb7f0,24,pointer,,,
 0x006fb810,23,pointer,,,
 0x006fb830,23,pointer,,,
@@ -10917,10 +10917,10 @@ address,size,origin,name,status,object
 0x006fbc40,20,gap,,,
 0x006fbc60,20,gap,?__Fg_updatedPhysics,matching,game/waiting_lists.cpp
 0x006fbc80,24,gap,,,
-0x006fbca0,5,gap,,,
-0x006fbcb0,5,gap,,,
-0x006fbcc0,5,gap,,,
-0x006fbcd0,5,gap,,,
+0x006fbca0,5,gap,?__Fg_wholeImage,matching,game/color_constants.cpp
+0x006fbcb0,5,gap,?__Fg_wholeTexture,matching,game/color_constants.cpp
+0x006fbcc0,5,gap,?__Fg_mirroredImage,matching,game/color_constants.cpp
+0x006fbcd0,5,gap,?__Fg_mirroredTexture,matching,game/color_constants.cpp
 0x006fbce0,15,gap,?__Fg_rangeLimits,matching,game/sound_manager.cpp
 0x006fbcf0,15,gap,,,
 0x006fbd00,20,gap,,,

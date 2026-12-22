@@ -195,3 +195,15 @@ enum {
 };
 
 float SqrDistanceToTriangle(const Vector3 &point, const ETriangle &tri, float *s, float *t);
+
+// A curve between two points, with the speed at both ends. Names are provisional.
+struct ECurve {
+    ECurve() {}                             // 0x00430130
+    void SetPoints(const Vector3 *points);  // 0x006a08b0, of four points; the curve joins the middle two
+    void SetPoints(const Vector3 *points, float tension, float continuity, float bias);     // 0x006a09d0
+    Vector3 Evaluate(float t) const;        // 0x006a0bc0
+    Vector3 GetVelocity(float t) const;     // 0x006a0cf0
+
+    EZeroVector3 m_points[2];               // 0x00
+    EZeroVector3 m_tangents[2];             // 0x18
+};

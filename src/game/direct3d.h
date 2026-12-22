@@ -266,8 +266,8 @@ struct EDirect3DDevice {
     virtual long __stdcall GetRenderTarget(unsigned int index, EDirect3DSurface **surface); // 0x98
     virtual long __stdcall SetDepthStencilSurface(EDirect3DSurface *surface); // 0x9c
     virtual long __stdcall GetDepthStencilSurface(EDirect3DSurface **surface); // 0xa0
-    DEVICE_VF(41)
-    DEVICE_VF(42)
+    virtual long __stdcall BeginScene(); // 0xa4
+    virtual long __stdcall EndScene(); // 0xa8
     virtual long __stdcall Clear(unsigned long count, const void *rects, unsigned long flags,
         unsigned long color, float depth, unsigned long stencil); // 0xac
     DEVICE_VF(44) DEVICE_VF(45) DEVICE_VF(46) DEVICE_VF(47)

@@ -56,6 +56,8 @@ inline void *ListNext(EListNode *&node)
     return cur->m_data;
 }
 
+inline void *ListData(EListNode *node) { return node->m_data; }
+
 
 inline float Sqrt(float x)
 {
@@ -150,6 +152,13 @@ struct Vector3 {
     }
     Vector3 Normalized(float *length) const;    // 0x00433b50
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
+    Vector3 operator/(float s) const    // 0x0045aaa0
+    {
+        float inv = 1.0f / s;
+        return Vector3(inv * x, inv * y, inv * z);
+    }
+    Vector3 Scale(const Vector3 &v) const { return Vector3(v.x * x, v.y * y, v.z * z); }    // 0x00413050, provisional name
+    Vector3 ToEuler() const;
     void Set(const Vector3 &v)
     {
         x = v.x;
@@ -219,7 +228,7 @@ struct Vector2 {
     float Dot(const Vector2 &v) const { return x * v.x + y * v.y; }
     float Cross(const Vector2 &v) const { return x * v.y - y * v.x; }
     float LengthSq() const { return x * x + y * y; }
-    float Length() const { return Sqrt(LengthSq()); }    // 0x00557930
+    float Length() const { return Sqrt((float)(x * x + y * y)); }   // 0x00557930, the cast keeps it from being inlined
     float Normalize()   // 0x004c6650
     {
         static const float eps = 1e-5f;
@@ -369,6 +378,21 @@ struct ENGINE_ALIGN(16) EMatrix {
     Vector3 &GetTranslation() { return *(Vector3 *)m[3]; }
     Vector3 GetPosition() const { return *(const Vector3 *)m[3]; }
     void SetRotationPart(const EMatrix &rot); // 0x0046ddb0
+    void SetAxes(const Vector3 &right, const Vector3 &up, const Vector3 &back);     // 0x0046dd20, provisional name
+    EMatrix Transposed() const  // 0x0042e2a0, provisional name
+    {
+        return EMatrix(m[0][0], m[1][0], m[2][0], m[3][0],
+                       m[0][1], m[1][1], m[2][1], m[3][1],
+                       m[0][2], m[1][2], m[2][2], m[3][2],
+                       m[0][3], m[1][3], m[2][3], m[3][3]);
+    }
+    EMatrix WithoutTranslation() const  // 0x004bc230, provisional name
+    {
+        return EMatrix(m[0][0], m[0][1], m[0][2], 0.0f,
+                       m[1][0], m[1][1], m[1][2], 0.0f,
+                       m[2][0], m[2][1], m[2][2], 0.0f,
+                       0.0f, 0.0f, 0.0f, 1.0f);
+    }
     EMatrix *GetInverse(EMatrix *out) const; // 0x0046f860
     EMatrix operator*(const EMatrix &b) const;
     void ScaleAxes(float x, float y, float z);  // 0x0043c020, provisional name
@@ -388,8 +412,14 @@ inline void EMatrix::RotateZ(float angle)
         *this = *this * RotationZMatrix(angle);
 }
 
+// Turns around the axes in degrees. Provisional name.
+struct EEulerAngles : Vector3 {
+    explicit EEulerAngles(const Vector3 &v) { x = v.x; y = v.y; z = v.z; }
+};
+
 struct EAxisAngle {
     EAxisAngle() {}
+    EAxisAngle(float x, float y, float z, float an) { axis.x = x; axis.y = y; axis.z = z; angle = an; }
     EAxisAngle(const Vector3 &a, float an)
     {
         axis.x = a.x;
@@ -399,7 +429,7 @@ struct EAxisAngle {
     }
 
     EAxisAngle &operator=(const struct EQuat &q);
-    Vector3 ToEuler() const;
+    EEulerAngles ToEuler() const;
 
     Vector3 axis;
     float angle;
@@ -408,6 +438,8 @@ struct EAxisAngle {
 struct EQuat {
     EQuat() {}
     EQuat(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+    EQuat(const Vector3 &v, float w_) { x = v.x; y = v.y; z = v.z; w = w_; }
+    explicit EQuat(const EAxisAngle &aa) { SetAxisAngle(aa); }
     void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
     EQuat(const EMatrix &m);
     explicit EQuat(const Vector3 &euler) { SetEuler(euler); }
@@ -426,21 +458,55 @@ struct EQuat {
         w = q.w;
         return *this;
     }
-    void SetEuler(const Vector3 &angles);
+    float Dot(const EQuat &q) const { return x * q.x + y * q.y + z * q.z + w * q.w; }  // 0x004944c0
+    float LengthSq() const { return x * x + y * y + z * z + w * w; }                    // 0x00494660
+    float Length() const { return Sqrt(LengthSq()); }
+    inline float Normalize();           // 0x00494510
+    EQuat Conjugate() const { return EQuat(-x, -y, -z, w); }                            // 0x00445b80
+    void SetEuler(const Vector3 &angles);           // 0x0069f400
+    void SetRotationVector(const Vector3 &v);       // 0x0069f590, provisional name
     void SetAxisAngle(const EAxisAngle &aa);
+    EQuat operator+(const EQuat &q) const { return EQuat(x + q.x, y + q.y, z + q.z, w + q.w); }    // 0x006a0290
+    EQuat operator-(const EQuat &q) const { return EQuat(x - q.x, y - q.y, z - q.z, w - q.w); }    // 0x004e5470
     EQuat operator*(const EQuat &q) const;
     Vector3 operator*(const Vector3 &v) const;
-    EQuat Slerp(const EQuat &to, float t, bool shortest) const;
-    Vector3 ToEuler() const;
+    EQuat operator*(float s) const { return EQuat(x * s, y * s, z * s, w * s); }
+    EQuat operator/(float s) const { return EQuat(x / s, y / s, z / s, w / s); }        // 0x004d5020
+    EQuat Slerp(const EQuat &to, float t, bool shortest) const;     // 0x0069f7d0
+    EQuat Lerp(const EQuat &to, float t) const;     // 0x006a0300
+    EQuat Exp() const;                              // 0x0069f9b0
+    EQuat Log() const;                              // 0x0069fae0
+    EQuat WithUp(const Vector3 &up) const;          // 0x0069fbf0, provisional name
+    EEulerAngles ToEuler() const;            // 0x0069f530
     EAxisAngle ToAxisAngle() const;     // 0x0069f6e0
     void SetMatrix(const EMatrix &m);   // 0x0069f380, provisional name
     EMatrix ToMatrix() const;           // 0x0069f3b0, provisional name
-    EQuat operator*(float s) const { return EQuat(x * s, y * s, z * s, w * s); }
     float x, y, z, w;
 };
 
+extern EQuat g_identityQuat;            // 0x00795318
+
+// The length before the change comes back, or 0 if it was too short.
+inline float EQuat::Normalize() // 0x00494510
+{
+    static const float epsilon = 1e-5f;
+    float len = Length();
+    if (len < epsilon) {
+        *this = g_identityQuat;
+        return 0.0f;
+    }
+    if (!IsNear(len, 1.0f, epsilon)) {
+        float inv = 1.0f / len;
+        x = x * inv;
+        y = y * inv;
+        z = z * inv;
+        w = w * inv;
+    }
+    w = Clamp(w, -1.0f, 1.0f);
+    return len;
+}
+
 extern Vector3 g_zeroVector;
-extern EQuat g_identityQuat;
 extern Vector3 g_upVector;
 EMatrix EulerToMatrix(const Vector3 &angles);
 EMatrix TranslationMatrix(const Vector3 &pos);
@@ -1553,6 +1619,7 @@ public:
     bool SetStringField(const char *path, const char *value);
     bool SetObjectField(const char *path, EScriptObject *value);
     EEntity *GetEntity();
+    void SendMessage(const char *msg, EScriptObject *from, const char *data, int delay);    // 0x005cff20
 
     bool IsDead() { return m_dead; }
     bool IsPendingKill() { return m_pendingKill != 0; }
@@ -1797,18 +1864,22 @@ public:
 };
 
 struct EProfileOption {
-    char pad0[4];
+    const char *GetName() { return m_name; }
+    bool GetFlag() { return m_flag; }
+
+    const char *m_name;             // 0x00
     int m_changed;                  // 0x04
     char pad8[0xc - 0x8];
     char m_value[4];                // 0x0c
+    bool m_flag;                    // 0x10, provisional name
 };
 
 class EProfileOptionTable {
 public:
-    EProfileOption *Find(const char *name, bool create);
-    template <class T> bool Set(const char *name, T value, bool create)
+    EProfileOption *Find(const char *name, bool flag);         // 0x00406870
+    template <class T> bool Set(const char *name, T value, bool flag)
     {
-        EProfileOption *option = Find(name, create);
+        EProfileOption *option = Find(name, flag);
         char unused[0x1c];  // the original has more locals here
         if (option) {
             *(T *)option->m_value = value;
@@ -1819,16 +1890,17 @@ public:
         }
     }
 
-    char pad0[0x14];
+    char pad0[0x8];
+    TArray<EProfileOption *> m_options;     // 0x08
 };
 
 struct EProfile {
     const char *GetName() { return m_name; }
-    template <class T> bool SetOption(const char *name, T *value, bool create)
+    template <class T> bool SetOption(const char *name, T *value, bool flag)
     {
-        if (m_options.Set(name, *value, create)) {
+        if (m_options.Set(name, *value, flag)) {
             return true;
-        } else if (m_moreOptions.Set(name, *value, create)) {
+        } else if (m_moreOptions.Set(name, *value, flag)) {
             return true;
         } else {
             return false;
@@ -2134,6 +2206,8 @@ inline float AbsInPlace(float x) { return x < 0.0f ? -x : x + 0.0f; }
 struct ERect {
     float x0, y0, x1, y1;
     ERect() {}
+    ~ERect() {}
+    ERect(const Vector2 &topLeft, const Vector2 &bottomRight) { *(Vector2 *)&x0 = topLeft; *(Vector2 *)&x1 = bottomRight; }
     ERect(float left, float top, float right, float bottom) { x0 = left; y0 = top; x1 = right; y1 = bottom; }
     void Clear() { memset(this, 0, sizeof(*this)); }
     float GetWidth() const { return AbsInPlace(x1 - x0); }
@@ -2173,10 +2247,15 @@ public:
     void DrawMouseCursor(void *texture);                // 0x00655ed0
     float DrawTurningPicture(bool secondHalf, float width, float height, Vector2 *position, int unknown, int layer, bool centered, void *texture);  // 0x00656420
     float GetFadeIn();                                  // 0x006569a0
+    void SetName(const char *name);                     // 0x00656c50, provisional name
+    void SetTitle(const char *title);                   // 0x00656ce0, provisional name
 
     ERect m_rect;                   // 0x04
     int m_14;                       // 0x14
-    char pad18[0xf0 - 0x18];
+    char pad18[0x7d - 0x18];
+    char m_name[50];                // 0x7d, provisional name
+    char m_title[50];               // 0xaf, provisional name
+    char pade1[0xf0 - 0xe1];
     int m_selected;                 // 0xf0
     char padf4[0xfb - 0xf4];
     bool m_started;                 // 0xfb
@@ -2381,7 +2460,11 @@ public:
     EDomain *m_root;        // 0x164
     struct EMeshAnimManager *m_meshAnims;   // 0x168
 
+    char pad16c[0x184 - 0x16c];
+    struct EMeshNode80 *m_navigation;       // 0x184, provisional name
+
     struct EMeshAnimManager *GetMeshAnims() { return m_meshAnims; }
+    struct EMeshNode80 *GetNavigation();    // 0x0047c3f0, provisional name
 };
 
 struct EDomain;
@@ -2567,7 +2650,7 @@ struct ERenderChannel {
 class GameApp {
 public:
     void SetScreenTransform(const Vector2 &scale, const Vector2 &offset, const Vector2 &size);  // 0x00528530, provisional name
-    void SetTransform(const EMatrix &matrix);   // 0x0051d050, provisional name
+    void SetScreenColor(const Color &color);      // 0x0051d050, provisional name
     virtual void Vf00();
     virtual void Vf04();
     virtual void Vf08();

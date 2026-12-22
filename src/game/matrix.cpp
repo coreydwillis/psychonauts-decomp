@@ -3,6 +3,7 @@
 #include <math.h>
 #include "engine.h"
 #include "geometry.h"
+#include "angles.h"
 
 extern double g_matrixDegToRad;             // 0x00793448
 extern float g_matrixDegToRadF;             // 0x00793444
@@ -224,4 +225,42 @@ EPlane EMatrix::TransformPlane(const EPlane &plane) const // 0x00692e80
     result.normal /= length;
     result.d = plane.d * length - Dot(result.normal, *(const Vector3 *)m[3]);
     return result;
+}
+
+void EMatrix::SetAxes(const Vector3 &right, const Vector3 &up, const Vector3 &back) // 0x0046dd20
+{
+    *this = g_identityMatrix;
+    m[0][0] = right.x;
+    m[1][0] = up.x;
+    m[2][0] = back.x;
+    m[0][1] = right.y;
+    m[1][1] = up.y;
+    m[2][1] = back.y;
+    m[0][2] = right.z;
+    m[1][2] = up.z;
+    m[2][2] = back.z;
+}
+
+// The turns that lead back to the unturned axes, in degrees.
+Vector3 EMatrix::ToEuler() const // 0x00692890
+{
+    EMatrix rest = *this;
+    EZeroVector3 axis;
+    Vector3 angles;
+    axis.Set(rest.m[0][0], rest.m[0][1], rest.m[0][2]);
+    if (Abs(axis.x) < 1e-5 && Abs(axis.y) < 1e-5)
+        angles.z = 0.0f;
+    else
+        angles.z = ATan2Deg(axis.y, axis.x);
+    if (angles.z < -90.0)
+        angles.z += 180.0;
+    else if (angles.z > 90.0)
+        angles.z -= 180.0;
+    rest = RotationZMatrix(-angles.z) * rest;
+    axis.Set(rest.m[0][0], rest.m[0][1], rest.m[0][2]);
+    angles.y = ATan2Deg(-axis.z, axis.x);
+    rest = RotationYMatrix(-angles.y) * rest;
+    Vector3 side(rest.m[1][0], rest.m[1][1], rest.m[1][2]);
+    angles.x = ATan2Deg(side.z, side.y);
+    return angles;
 }

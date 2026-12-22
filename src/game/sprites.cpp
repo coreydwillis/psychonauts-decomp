@@ -259,7 +259,7 @@ void EMatrix::Translate(float x, float y, float z) // 0x0047e110
 void GameApp::SetScreenTransform(const Vector2 &scale, const Vector2 &offset, const Vector2 &size) // 0x00528530
 {
     m_renderer->SetVertexShader(m_screenVertexShader);
-    SetTransform(g_screenMatrix);
+    SetScreenColor(g_white);
     EShaderConstant scale1(scale.x * 2.0f / size.x, -scale.y * 2.0f / size.y, 1.0f, 1.0f);
     m_renderer->SetVertexConstants(10, &scale1, 1);
     EShaderConstant offset1(offset.x * 2.0f / size.x + -1.0f, 1.0f - offset.y * 2.0f / size.y, 0.0f, 0.0f);
@@ -267,7 +267,7 @@ void GameApp::SetScreenTransform(const Vector2 &scale, const Vector2 &offset, co
     g_game->m_renderer->SetPixelShader(m_screenPixelShader);
 }
 
-void GameApp::SetTransform(const EMatrix &matrix) // 0x0051d050
+void GameApp::SetScreenColor(const Color &color) // 0x0051d050
 {
-    m_renderer->SetVertexConstants(2, (const EShaderConstant *)&matrix, 1);
+    m_renderer->SetVertexConstants(2, (const EShaderConstant *)&color, 1);
 }
