@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,074 / 10,930 matching functions (55.57%)** and **748,602 / 2,935,679 mapped bytes (25.50%)**.
-Latest matched batches: shader constants, lights, the camera target, physics moves and full-screen images, after how entities look, the fragments of meshes, fonts, text and its icons.
+Current function map (`engine/functions.csv`): **6,135 / 10,930 matching functions (56.13%)** and **769,988 / 2,935,679 mapped bytes (26.23%)**.
+Latest matched batches: loading animations, settings files and shader files, after shader constants, lights, the camera target, physics moves and full-screen images.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

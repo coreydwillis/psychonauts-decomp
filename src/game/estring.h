@@ -7,6 +7,7 @@
 
 class EString : public TArray<char> {
 public:
+    EString() : TArray<char>(0x1a, false) {}
     EString(const char *text) : TArray<char>(0x1a, false) { Set(text, -1); }
     EString(int unused, const char *format, ...);
     void Set(const char *text, int length);

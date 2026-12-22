@@ -1,15 +1,6 @@
 // Versioned animation input; class/field names are provisional.
 #include "animation_stub.h"
-#include "diagnostic.h"
-
-class EFileReader {
-public:
-    void ReadBytes(void *data, unsigned int size);
-    void ReadString2b(char *data, int capacity);
-    DiagnosticFile *GetFile() { return m_file; }
-    char unknown0[0x10];
-    DiagnosticFile *m_file;
-};
+#include "file_stream.h"
 
 struct AnimationHeaderOld {
     unsigned int m_magic, m_version;

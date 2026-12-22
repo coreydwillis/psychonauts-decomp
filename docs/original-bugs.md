@@ -54,6 +54,8 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-042](#ob-042-a-mesh-fragment-that-failed-to-load-crashes-when-deleted) | A mesh fragment that failed to load crashes when deleted | Crash when the fragments are deleted, after a failed load. Not tried | Copilot review, confirmed in the original instructions | No |
 | [OB-043](#ob-043-one-shader-setup-never-sends-the-detail-texture) | One shader setup never sends the detail texture | Surfaces drawn this way use the wrong or no detail texture. Not seen in the game | Reading the original instructions | No |
 | [OB-044](#ob-044-lights-after-the-first-group-can-be-missing) | Lights after the first group can be missing | Surfaces with many lights lose some of them when they are lit in more than one step. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-045](#ob-045-shader-files-over-16-kb-overrun-the-stack) | Shader files over 16 KB overrun the stack | Crash when such a file is loaded. Affects mods with large shaders. Not tried | Reading the original instructions | No |
+| [OB-046](#ob-046-an-old-animation-with-a-single-packed-rotation-crashes) | An old animation with a single packed rotation crashes | Crash while the animation loads. No file of the game is known to have one. Not tried | Reading the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -775,6 +777,30 @@ The last check was probably meant for `0x80`.
 **Fix in source:** use the smaller of the list's count and the first light plus 8 or 5.
 
 **Fix for a mod or launcher:** none yet. The correction needs an extra addition, so it does not fit in place.
+
+## OB-045: Shader Files over 16 KB Overrun the Stack
+
+**Where:** the functions that load a vertex shader (`0x00519f20`) and a pixel shader (`0x0051a0c0`), in [`src/game/shader_files.cpp`](../src/game/shader_files.cpp).
+
+**What the code does:** both copy the whole file to a buffer of 16,384 bytes on the stack, without checking its size (`0x00519f95`, `0x00519ff1`, `0x0051a14b` and `0x0051a1a4`). A zero may follow the text, so the file has to be at least one byte smaller than that.
+
+**Effect:** a larger file overwrites the local variables and the return address. This matters for mods that replace shaders.
+
+**Fix in source:** compare the size with the buffer first, and fail to load the shader if it does not fit.
+
+**Fix for a mod or launcher:** keep shader files below 16,000 bytes.
+
+## OB-046: An Old Animation with a Single Packed Rotation Crashes
+
+**Where:** a function at `0x00496e40`, provisionally `AddTimeToSingleKey`, in [`src/game/animation_load.cpp`](../src/game/animation_load.cpp).
+
+**What the code does:** it updates animations of version 200. A track without keys has only one value, and gets a key for it. The function then lowers the counter for that kind of track. Packed rotations have no counter, so the pointer is null (`0x00496ec9`), but it is used all the same (`0x00496fe4`).
+
+**Effect:** the game reads address 0. The game's own code for packing rotations leaves tracks with a single value unpacked (`0x00497d70`), so it would take a file made in another way.
+
+**Fix in source:** lower the counter only if there is one.
+
+**Fix for a mod or launcher:** save such a track with one key, or as version 201.
 
 ## Adding a Bug
 

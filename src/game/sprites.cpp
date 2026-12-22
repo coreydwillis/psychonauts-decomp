@@ -221,7 +221,7 @@ void ESpriteManager::DrawAll(const Vector2 *offset, const Vector2 *scale) // 0x0
             texState.m_texture = sprite->m_texture;
             g_game->m_renderer->SetTextureStates(&texState, 1);
             if (sprite->m_flags & ESprite::OTHER_SHADER)
-                g_game->m_renderer->SetPixelShader(g_game->m_spriteShader);
+                g_game->m_renderer->SetPixelShader(g_game->m_luminanceTextureShader);
             g_game->m_renderer->DrawStreams(3, 1, &m_vertices[m_buffer], amount * VERTICES_PER_SPRITE, pendingFirst * VERTICES_PER_SPRITE);
             if (sprite->m_flags & ESprite::OTHER_SHADER)
                 g_game->m_renderer->SetPixelShader(g_game->m_meshPixelShaders[0][0][0]);
@@ -258,7 +258,7 @@ void EMatrix::Translate(float x, float y, float z) // 0x0047e110
 // "size" is that of the screen in the units of the vertices.
 void GameApp::SetScreenTransform(const Vector2 &scale, const Vector2 &offset, const Vector2 &size) // 0x00528530
 {
-    m_renderer->SetVertexShader(m_screenVertexShader);
+    m_renderer->SetVertexShader(m_spriteVertexShader);
     SetScreenColor(g_white);
     EShaderConstant scale1(scale.x * 2.0f / size.x, -scale.y * 2.0f / size.y, 1.0f, 1.0f);
     m_renderer->SetVertexConstants(10, &scale1, 1);

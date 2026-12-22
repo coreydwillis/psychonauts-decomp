@@ -3,8 +3,10 @@
 #define ANIMATION_STUB_H
 
 #include <new>
+#include <string.h>
 #include "engine.h"
 #include "buffer_owners.h"
+#include "resource_cache.h"
 
 struct AnimationHeader {
     unsigned int m_version;
@@ -16,13 +18,62 @@ struct AnimationHeader {
     };
 };
 
+// The keys of the tracks. Times are frame numbers.
+#pragma pack(push, 2)
+struct EVectorKey {
+    unsigned short m_time;          // 0x00
+    EZeroVector3 m_value;           // 0x02
+};
+
+struct EIdentityQuat : public EQuat {
+    EIdentityQuat() { x = 0.0f; y = 0.0f; z = 0.0f; w = 1.0f; }
+};
+
+struct ERotationKey {
+    unsigned short m_time;          // 0x00
+    EIdentityQuat m_value;          // 0x02
+};
+
+struct EPackedQuat {
+    EPackedQuat() { m_low = 0; m_high = 0; }
+    void Pack(const EQuat &q);      // 0x0069fe90, provisional name
+    EQuat Unpack() const;           // 0x006a00a0, provisional name
+
+    int m_low;                      // 0x00
+    short m_high;                   // 0x04
+};
+
+struct EPackedRotationKey {
+    unsigned short m_time;          // 0x00
+    EPackedQuat m_value;            // 0x02
+};
+#pragma pack(pop)
+
 struct AnimationTrack {
+    enum { POSITION, ROTATION, SCALE, PACKED_ROTATION };
+
+    Vector3 GetVector(float time, unsigned short *hint);        // 0x00497850
+    Vector3 GetLastVector();                                    // 0x00497940
+    EQuat GetRotation(float time, unsigned short *hint);        // 0x00497980
+    EQuat GetPackedRotation(float time, unsigned short *hint);  // 0x00497a60
+
+    unsigned short GetLastVectorTime() { return ((EVectorKey *)m_data)[m_count - 1].m_time; }
+    unsigned short GetLastRotationTime() { return ((ERotationKey *)m_data)[m_count - 1].m_time; }
+
     unsigned short m_count, m_capacity;
     unsigned char *m_data;
 };
+
+// The tracks of one bone.
 struct AnimationTrackSet {
-    AnimationTrack *m_track;
-    unsigned int unknown4[3];
+    unsigned short GetLastPositionTime() { return m_positions->GetLastVectorTime(); }
+    unsigned short GetLastRotationTime() { return m_rotations->GetLastRotationTime(); }
+    void CopyPositionKeys(TArray<unsigned char> &to, int size) { memcpy(to.m_data, m_positions->m_data, size); }
+
+    AnimationTrack *m_positions;        // 0x00
+    AnimationTrack *m_scales;           // 0x04
+    AnimationTrack *m_rotations;        // 0x08
+    AnimationTrack *m_packedRotations;  // 0x0c
 };
 
 class AnimationStub {
@@ -30,7 +81,25 @@ public:
     AnimationStub();
     ~AnimationStub();
     POOL_ELEMENT_DELETE
-    void ReadHeader(class EFileReader *reader);
+    bool Load(const char *name);    // 0x00495bf0
+    void LoadReduced(const char *name, class EFileReader *reader);  // 0x00495e60
+    void LoadFromMemory(void *data, int size);      // 0x00496730
+    bool Load(EFileReader *reader, int size);       // 0x00496190
+    void ReadHeader(EFileReader *reader);
+    void ReadTracks(class EMemReader *in);          // 0x004974c0
+    AnimationTrackSet *ReadTrackSet(EMemReader *in);    // 0x004975e0
+    void ShortenTimes(TArray<unsigned char> *data);     // 0x00496880
+    void AddTimesToSingleKeys(TArray<unsigned char> *data);     // 0x00496c30
+    void AddUpRootMotion(TArray<unsigned char> *data);  // 0x00497090
+    void ReduceKeys(TArray<unsigned char> *data);   // 0x00497b20
+    unsigned char GetNumBones();                    // 0x004964f0
+    unsigned int GetNumTrackSets();                 // 0x00496510
+    unsigned short GetLastTime();                   // 0x00496820
+    void SetSourceName(const char *name) { m_sourceName = CopyFileName(name, 9); }
+    bool HasRootMotion()
+    {
+        return m_header.m_format == 1 || m_header.m_format == 2 ? true : false;
+    }
     void RecalculateBytes();
     int GetUsers();                 // 0x004964b0
     void Reduce();                  // 0x00496530

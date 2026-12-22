@@ -5,28 +5,7 @@
 #define DIAGNOSTIC_H
 
 #include <stdarg.h>
-#ifdef _MSC_VER
-#include <malloc.h>
-#else
-#include <stdlib.h>
-#ifndef __int64
-#define __int64 long long
-#endif
-#ifndef _vsnprintf
-#define _vsnprintf vsnprintf
-#endif
-static inline void *_aligned_malloc(size_t size, size_t alignment)
-{
-    void *p = 0;
-    if (size > 0 && posix_memalign(&p, alignment, size) != 0)
-        return 0;
-    return p;
-}
-static inline void _aligned_free(void *ptr)
-{
-    free(ptr);
-}
-#endif
+#include "portable.h"
 
 // Partial interfaces from the stream writer's dispatch; original names and
 // ignored return types are unknown. Open's two numeric options are untranslated.
@@ -44,6 +23,11 @@ public:
     virtual bool Vf1c(unsigned int a, unsigned int b) { return false; }
 
     // Inferred inline byte-count forwarding; its original declaration is lost.
+    void Read(void *data, unsigned int size, unsigned int count)
+    {
+        Read(data, size * count);
+    }
+
     void Write(const void *data, unsigned int size, unsigned int count)
     {
         Write(data, size * count);

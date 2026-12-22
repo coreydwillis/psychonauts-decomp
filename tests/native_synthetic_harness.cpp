@@ -25,6 +25,7 @@
 #include "d3dx9_math_compat.h"
 #include "diagnostic.h"
 #include "engine.h"
+#include "file_stream.h"
 #include "geometry.h"
 #include "psycoop_hooks.h"
 
@@ -760,40 +761,7 @@ static void test_buffered_file_reconstructed()
     CHECK(memcmp(outBacking.m_data, "ABCDEF0123456789", 16) == 0);
 }
 
-// Forward declarations matching src/game/resource_stream.cpp
-class EStream {
-public:
-    EStream() : m_flags(0), m_error(false) {}
-    virtual ~EStream() {}
-    void operator delete(void *block) { _aligned_free(block); }
-    virtual const char *GetName() { return 0; }
-    virtual void Read(void *data, unsigned int size) = 0;
-
-    void ReadString(char *data, int capacity);
-    void ReadString2b(char *data, int capacity);
-    char *ReadAllocatedString(int category);
-
-    unsigned int m_flags;
-    unsigned int m_unknown8;
-    bool m_error;
-};
-
-class EFileStream : public EStream {
-public:
-    EFileStream(DiagnosticFile *file, int mode) : m_file(file), m_owned(mode == 1) {}
-    ~EFileStream();
-    const char *GetName();
-
-    DiagnosticFile *m_file;
-    bool m_owned;
-};
-
-class EFileReader : public EFileStream {
-public:
-    EFileReader(DiagnosticFile *file, int mode) : EFileStream(file, mode) {}
-    void Read(void *data, unsigned int size);
-    void ReadBytes(void *data, unsigned int size);
-};
+// EStream, EFileStream and EFileReader come from file_stream.h
 
 class MeshResourceReader {
 public:

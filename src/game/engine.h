@@ -17,6 +17,7 @@ extern "C" {
 #include "../lua/lua.h"
 #include "../lua/lstate.h"
 }
+#include "portable.h"
 #ifdef _MSC_VER
 // Placement new without <new>: that header makes VC++ 2008 emit an unused
 // "bad allocation" string into every object. Same guard as the CRT header.
@@ -570,7 +571,13 @@ inline void MemFree(void *block)
 class EArrayBase {
 public:
     EArrayBase() {}
-    EArrayBase(int category, bool flag);    // 0x0042b7d0
+    EArrayBase(int category, bool flag)     // 0x0042b7d0
+    {
+        m_category = category;
+        m_count = 0;
+        m_flag = flag;
+        m_capacity = 0;
+    }
     // not inlined by MSVC either, but its locals take stack space in the callers
     void Reserve(int elemSize, int count)
     {
@@ -669,10 +676,7 @@ template <class T> struct ArrayClearUsesElementLoop<T *> {
 
 template <class T> class TArray : public EArrayBase {
 public:
-    TArray(int category = 0x1a, bool flag = false);
-    // The game sets up some arrays through the base class. Which ones is only known by reading.
-    enum BaseInit { VIA_BASE };
-    TArray(int category, bool flag, BaseInit) : EArrayBase(category, flag) { m_data = 0; }
+    TArray(int category = 0x1a, bool flag = false) : EArrayBase(category, flag) { m_data = 0; }
     ~TArray() { Clear(); Reserve(0, 0); }
     void Clear()
     {
@@ -703,9 +707,29 @@ public:
                 Reserve(sizeof(T), count);
         }
     }
+    unsigned int GetCapacity() { return m_capacity; }
+    void MakeRoom(unsigned int capacity)
+    {
+        if (m_capacity < capacity)
+            Reserve(sizeof(T), capacity);
+    }
+    // Gives back the memory that is not in use.
+    void Trim()
+    {
+        if (m_count == m_capacity)
+            return;
+        Reserve(sizeof(T), m_count);
+    }
     T *GetData() { return (T *)m_data; }
     T &operator[](int i) { return ((T *)m_data)[i]; }
     __forceinline int Add(const T &value)
+    {
+        int index = AddRaw(sizeof(T), 1, false);
+        new (&((T *)m_data)[index]) T(value);
+        return index;
+    }
+    // The same as Add, but the compiler decides whether to inline it.
+    int Append(const T &value)
     {
         int index = AddRaw(sizeof(T), 1, false);
         new (&((T *)m_data)[index]) T(value);
@@ -742,6 +766,15 @@ public:
     }
 };
 
+// Makes a new element at the end of an array.
+template <class T> void *operator new(size_t size, TArray<T> &array, int *index) // 0x00418ea0
+{
+    int added = array.AddRaw(sizeof(T), 1, false);
+    if (index)
+        *index = added;
+    return &array[added];
+}
+
 // Goes through the elements of an array.
 template <class T> class TArrayIterator {
 public:
@@ -758,14 +791,6 @@ public:
     int m_index;                    // 0x04
 };
 
-template <class T> TArray<T>::TArray(int category, bool flag)
-{
-    m_category = category;
-    m_count = 0;
-    m_flag = flag;
-    m_capacity = 0;
-    m_data = 0;
-}
 
 // Explicit destructor calls on pool elements go through a deleting destructor, so
 // every element class with a destructor carries this operator.
@@ -1979,35 +2004,140 @@ public:
     float m_thawDistSq;             // 0x48
 };
 
-struct EProfileOption {
+// One line in a settings file: Name=value or, for the second input of an action, Name_Alt=value.
+// The names of this struct and its members are provisional, those of the lists are original.
+struct EGameSetting {
+    enum EType { BOOLEAN = 1, INTEGER, NUMBER, INPUT };
+    union EValue {
+        bool m_bool;
+        int m_int;                  // also the input
+        float m_float;
+        char m_bytes[4];
+    };
+
+    POOL_ELEMENT_NEW
+    POOL_ELEMENT_DELETE
+    EGameSetting(const char *name, bool value, bool second)
+    {
+        m_name = name;
+        m_type = BOOLEAN;
+        m_second = second;
+        m_default.m_bool = value;
+        m_value.m_bool = value;
+    }
+    EGameSetting(const char *name, int value, EType type, bool second)
+    {
+        m_name = name;
+        m_type = type;
+        m_second = second;
+        m_default.m_int = value;
+        m_value.m_int = value;
+    }
+    EGameSetting(const char *name, float value, bool second)
+    {
+        m_name = name;
+        m_type = NUMBER;
+        m_second = second;
+        m_default.m_float = value;
+        m_value.m_float = value;
+    }
+    EGameSetting(const char *name, int input, bool second)  // 0x00519cc0
+    {
+        m_name = name;
+        m_type = INPUT;
+        m_second = second;
+        m_default.m_int = input;
+        m_value.m_int = input;
+    }
     const char *GetName() { return m_name; }
-    bool GetFlag() { return m_flag; }
+    bool IsSecond() { return m_second; }
+    void SetBool(bool value) { m_value.m_bool = value; m_type = BOOLEAN; }
+    void SetInt(int value) { m_value.m_int = value; m_type = INTEGER; }
+    void SetFloat(float value) { m_value.m_float = value; m_type = NUMBER; }
+    void SetInput(int input) { m_value.m_int = input; m_type = INPUT; }
+    void Parse(const char *text);   // 0x00517d30
+    void Write(char *line);         // 0x00517f90
 
     const char *m_name;             // 0x00
-    int m_changed;                  // 0x04
-    char pad8[0xc - 0x8];
-    char m_value[4];                // 0x0c
-    bool m_flag;                    // 0x10, provisional name
+    int m_type;                     // 0x04
+    EValue m_default;               // 0x08
+    EValue m_value;                 // 0x0c
+    bool m_second;                  // 0x10
 };
 
-class EProfileOptionTable {
+class EGameSettingsList {
 public:
-    EProfileOption *Find(const char *name, bool flag);         // 0x00406870
+    EGameSettingsList(const char *section) : m_section(section), m_settings(0, false) {}
+    POOL_ELEMENT_DELETE
+    virtual ~EGameSettingsList()    // 0x0050b040
+    {
+        for (TArrayIterator<EGameSetting *> it(m_settings); it.IsValid(); it.Next())
+            delete it.Get();
+    }
+    EGameSetting *Find(const char *name, bool second)          // 0x00406870
+    {
+        for (TArrayIterator<EGameSetting *> it(m_settings); it.IsValid(); it.Next()) {
+            if (it.Get()->IsSecond() == second && stricmp(name, it.Get()->GetName()) == 0)
+                return it.Get();
+        }
+        return 0;
+    }
+    void Read(struct _iobuf *file);     // 0x00518390
+    void Write(struct _iobuf *file);    // 0x00518570
+    void AddBool(const char *name, bool value, bool second)     // 0x005199a0
+    {
+        EGameSetting *setting = new EGameSetting(name, value, second);
+        (void)m_settings.Append(setting);
+    }
+    void AddFloat(const char *name, float value, bool second)   // 0x00519a50
+    {
+        EGameSetting *setting = new EGameSetting(name, value, second);
+        (void)m_settings.Append(setting);
+    }
+    void AddInput(const char *name, int input, bool second)     // 0x00519b00
+    {
+        EGameSetting *setting = new EGameSetting(name, input, second);
+        (void)m_settings.Append(setting);
+    }
+    void AddInt(const char *name, int value, bool second)       // 0x00519bb0
+    {
+        EGameSetting *setting = new EGameSetting(name, value, EGameSetting::INTEGER, second);
+        (void)m_settings.Append(setting);
+    }
     template <class T> bool Set(const char *name, T value, bool flag)
     {
-        EProfileOption *option = Find(name, flag);
-        char unused[0x1c];  // the original has more locals here
+        EGameSetting *option = Find(name, flag);
         if (option) {
-            *(T *)option->m_value = value;
-            option->m_changed = 1;
+            *(T *)option->m_value.m_bytes = value;
+            option->m_type = EGameSetting::BOOLEAN;
             return true;
         } else {
             return false;
         }
     }
 
-    char pad0[0x8];
-    TArray<EProfileOption *> m_options;     // 0x08
+    const char *m_section;          // 0x04, its name in the file
+    TArray<EGameSetting *> m_settings;      // 0x08
+};
+
+class EGlobalSettings : public EGameSettingsList {
+public:
+    EGlobalSettings(const char *section);   // 0x00518680
+};
+
+class EBindingsSettings : public EGameSettingsList {
+public:
+    EBindingsSettings(const char *section); // 0x005187c0
+};
+
+class EGraphicsSettings : public EGameSettingsList {
+public:
+    EGraphicsSettings(const char *section); // 0x005196f0
+};
+
+class ESoundSettings : public EGameSettingsList {
+public:
+    ESoundSettings(const char *section);    // 0x00519820
 };
 
 struct EProfile {
@@ -2027,8 +2157,8 @@ struct EProfile {
     char pad0[0x16f4];
     const char *m_name;             // 0x16f4
     char pad16f8[0x16fc - 0x16f8];
-    EProfileOptionTable m_options;      // 0x16fc
-    EProfileOptionTable m_moreOptions;  // 0x1710
+    EGlobalSettings m_options;          // 0x16fc
+    EBindingsSettings m_moreOptions;    // 0x1710
 };
 
 class ESaveManager {
@@ -2755,6 +2885,36 @@ public:
 
 struct ECamera;
 
+// The parts that a vertex shader for meshes is made of. They are named after their files.
+enum EShaderGeometry {
+    GEOMETRY_PROJECT, GEOMETRY_PROJECT_BASIS, GEOMETRY_SKIN, GEOMETRY_SKIN_BASIS, GEOMETRY_BLEND, GEOMETRY_TRANSFORM,
+    NUM_SHADER_GEOMETRIES
+};
+
+enum EShaderDiffuse {
+    DIFFUSE_MATERIAL, DIFFUSE_VERTEX_COLOR, DIFFUSE_LIGHT_POINT, DIFFUSE_LIGHT_SPOT, DIFFUSE_SPECULAR_LIGHT,
+    DIFFUSE_SPECULAR_LIGHT_PIXEL, DIFFUSE_SPECULAR_LIGHTMAP, DIFFUSE_SPECULAR_VERTEX_COLOR, DIFFUSE_REFLECT_FRESNEL,
+    DIFFUSE_PROJECT, DIFFUSE_LAYERED_FOG, DIFFUSE_EDGE_ALPHA, DIFFUSE_EDGE_LUMINANCE, DIFFUSE_INV_EDGE_ALPHA,
+    DIFFUSE_INV_EDGE_LUMINANCE, DIFFUSE_NORMAL, DIFFUSE_BASIS,
+    NUM_SHADER_DIFFUSES
+};
+
+enum EShaderFog { FOG_NONE, FOG_LAYERED, NUM_SHADER_FOGS };
+
+enum EShaderTexture {
+    TEXTURE_NONE, TEXTURE_COORD1, TEXTURE_COORD2, TEXTURE_COORD3, TEXTURE_COORD4,
+    TEXTURE_DETAIL1, TEXTURE_DETAIL2, TEXTURE_DETAIL3, TEXTURE_TRANSFORM1, TEXTURE_TRANSFORM2, TEXTURE_TRANSFORM4,
+    TEXTURE_ANIMATE1, TEXTURE_ANIMATE2, TEXTURE_ANIMATE_DETAIL1, TEXTURE_DIFFUSE_LIGHT_POINT, TEXTURE_DIFFUSE_LIGHT_SPOT,
+    TEXTURE_SPECULAR_LIGHT_PIXEL, TEXTURE_LIGHTMAP1, TEXTURE_LIGHTMAP2, TEXTURE_LIGHTMAP3,
+    TEXTURE_LIGHTMAP_BUMP1, TEXTURE_LIGHTMAP_BUMP2, TEXTURE_LIGHTMAP_BUMP3,
+    TEXTURE_LIGHTMAP_LAYER1, TEXTURE_LIGHTMAP_LAYER2, TEXTURE_LIGHTMAP_LAYER3,
+    TEXTURE_LIGHTMAP_INTERP1, TEXTURE_LIGHTMAP_INTERP2, TEXTURE_LIGHTMAP_INTERP3,
+    TEXTURE_REFLECT, TEXTURE_ATTEN_LIGHT, TEXTURE_ATTEN_LIGHT_BASE, TEXTURE_ATTEN_LIGHT_BUMP,
+    TEXTURE_ATTEN_LIGHT_LIGHTMAP1, TEXTURE_ATTEN_LIGHT_LIGHTMAP2, TEXTURE_ATTEN_LIGHT_LIGHTMAP3,
+    TEXTURE_PROJECT, TEXTURE_PROJECT_BASE, TEXTURE_DISTORTION,
+    NUM_SHADER_TEXTURES
+};
+
 // what one of the render channels shows (screen, monitors in the levels)
 struct ERenderChannel {
     bool IsDeeLite();               // 0x00517cf0, provisional name
@@ -2782,6 +2942,17 @@ public:
     // Flat images, see screen_draw.cpp. The names are provisional except for BlitTexture and BlitTextureFiltered.
     Vector2 GetTexCoordVel() { return *(Vector2 *)m_texCoordVel; }
     Vector2 GetTexCoordScale() { return *(Vector2 *)m_texCoordScale; }
+    // Shaders, see shader_files.cpp. The names are provisional.
+    char *ReadShaderFile(const char *name, unsigned int *size, long long *time, bool isPixelShader);  // 0x00519d70
+    unsigned int LoadVertexShader(const char *name, const int *vertexFormats);  // 0x00519f20
+    unsigned int LoadPixelShader(const char *name);                             // 0x0051a0c0
+    bool LoadVertexShaders();                   // 0x0051a260
+    bool LoadPixelShaders();                    // 0x0051a390
+    void LoadMeshShaders();                     // 0x0051b660
+    char *ReadGeometryModule(int geometry, unsigned int *size, long long *time);  // 0x0051cbd0
+    char *ReadDiffuseModule(int diffuse, unsigned int *size, long long *time);    // 0x0051cc60
+    char *ReadFogModule(int fog, unsigned int *size, long long *time);            // 0x0051cd80
+    char *ReadTextureModule(int texture, unsigned int *size, long long *time);    // 0x0051cdd0
     void *GetScreenCopy();                      // 0x0050d000
     void *GetScreenCopyDepth();                 // 0x0050d020
     void *Get80f8();                            // 0x0050d040
@@ -2982,7 +3153,10 @@ public:
     bool m_useTriCaches;                // 0xce, provisional name
     char padcf[0xd6 - 0xcf];
     bool m_hudHidden;                   // 0xd6
-    char padd7[0xe5 - 0xd7];
+    char padd7[0xdb - 0xd7];
+    bool m_packRotationKeys;            // 0xdb, provisional name
+    bool m_reduceKeys;                  // 0xdc, provisional name
+    char paddd[0xe5 - 0xdd];
     bool m_e5;                          // 0xe5
     char pade6[0xeb - 0xe6];
     bool m_goalDisplay;                 // 0xeb
@@ -3043,28 +3217,52 @@ public:
     float m_32c;                        // 0x32c, quality of the texture filter
     float m_330;                        // 0x330
     char pad334[0x338 - 0x334];
-    unsigned int m_338;                 // 0x338, a vertex shader
-    char pad33c[0x340 - 0x33c];
-    unsigned int m_screenVertexShader;  // 0x340, for flat images; provisional name
-    char pad344[0x360 - 0x344];
-    unsigned int m_meshShaders[5][17][2][39];   // 0x360, by bones for a vertex, kind, fog and variant; provisional name
-    unsigned int m_screenShaders[1326];         // 0x6af8, 0 for one color, 8 for a texture, 10 for a filter; provisional name
-    unsigned int m_7fb0;                // 0x7fb0, a pixel shader
-    char pad7fb4[0x7fb8 - 0x7fb4];
-    unsigned int m_meshPixelShaders[4][2][2];   // 0x7fb8, the second index is for a detail texture; provisional name
-    unsigned int m_7ff8;                // 0x7ff8, pixel shaders
-    unsigned int m_7ffc[2][2];          // 0x7ffc
-    char pad800c[0x8014 - 0x800c];
-    unsigned int m_8014, m_8018, m_801c, m_8020, m_8024;    // 0x8014, pixel shaders for lights
-    unsigned int m_filterShader;        // 0x8028, provisional name
-    unsigned int m_spriteShader;        // 0x802c, provisional name
-    char pad8030[0x803c - 0x8030];
-    unsigned int m_brightShader;        // 0x803c, provisional name
-    char pad8040[0x8090 - 0x8040];
-    unsigned int m_8090;                // 0x8090, a pixel shader
-    char pad8094[0x8098 - 0x8094];
-    unsigned int m_8098;                // 0x8098, a pixel shader
-    char pad809c[0x80a4 - 0x809c];
+    // Shaders, see shader_files.cpp. They are named after their files.
+    unsigned int m_xRayVertexShader;            // 0x338
+    unsigned int m_diffuseColorVertexShader;    // 0x33c
+    unsigned int m_spriteVertexShader;          // 0x340, for flat images
+    unsigned int m_pointSpriteVertexShader;     // 0x344
+    unsigned int m_zSpriteVertexShader;         // 0x348
+    unsigned int m_particleVertexShader;        // 0x34c
+    unsigned int m_particleNonUniformVertexShader;  // 0x350
+    unsigned int m_waterVertexShader;           // 0x354
+    unsigned int m_cheapWaterVertexShader;      // 0x358
+    unsigned int m_baseTextureVertexShader;     // 0x35c
+    unsigned int m_meshShaders[NUM_SHADER_GEOMETRIES][NUM_SHADER_DIFFUSES][NUM_SHADER_FOGS][NUM_SHADER_TEXTURES];   // 0x360
+    unsigned int m_diffuseColorShader;          // 0x7fb0
+    unsigned int m_diffuseColorAlphaShader;     // 0x7fb4
+    // One color texture, the same with a lightmap, two color textures, the same with a lightmap;
+    // then with a detail texture, then brighter.
+    unsigned int m_meshPixelShaders[4][2][2];   // 0x7fb8
+    unsigned int m_color2MaskShader;            // 0x7ff8
+    unsigned int m_color3Shaders[2][2];         // 0x7ffc, with a detail texture, then brighter
+    unsigned int m_color3LightmapShaders[2];    // 0x800c
+    unsigned int m_diffuseLightBumpShader;      // 0x8014
+    unsigned int m_attenLightShader;            // 0x8018
+    unsigned int m_attenLightBaseShader;        // 0x801c
+    unsigned int m_attenLightLightmapShader;    // 0x8020
+    unsigned int m_attenLightBumpShader;        // 0x8024
+    unsigned int m_filterBlitShader;            // 0x8028
+    unsigned int m_luminanceTextureShader;      // 0x802c
+    unsigned int m_alphaCombineBlitShader;      // 0x8030
+    unsigned int m_alphaInverseCombineBlitShader;   // 0x8034
+    unsigned int m_subtractBlitShader;          // 0x8038
+    unsigned int m_constantAlphaBlitShader;     // 0x803c
+    unsigned int m_distortionBlitShader;        // 0x8040
+    unsigned int m_destAlphaShader;             // 0x8044
+    char pad8048[0x804c - 0x8048];
+    unsigned int m_waterShader;                 // 0x804c
+    unsigned int m_cheapWaterShader;            // 0x8050
+    unsigned int m_reflectCubeShaders[2];       // 0x8054, the second is brighter
+    unsigned int m_specularLightShaders[2][5];  // 0x805c, brighter, then power 2, 4, 8, 16 and 32
+    unsigned int m_lightmapBumpShader;          // 0x8084
+    unsigned int m_lightmapInterpShader;        // 0x8088
+    unsigned int m_projectBaseShader;           // 0x808c
+    unsigned int m_distortionAlphaShader;       // 0x8090
+    unsigned int m_edgeEnhancementShader;       // 0x8094
+    unsigned int m_8098;                        // 0x8098, no file is loaded for it
+    unsigned int m_screenWipeAddShader;         // 0x809c
+    unsigned int m_screenWipeSubShader;         // 0x80a0
     void *m_80a4;                       // 0x80a4, a texture
     char pad80a8[0x80bc - 0x80a8];
     void *m_80bc;                       // 0x80bc, textures for lights
