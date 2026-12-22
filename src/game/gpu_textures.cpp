@@ -129,6 +129,25 @@ void ERenderer::RestoreTarget() // 0x0067f770
     m_targetConstantsSet = false;
 }
 
+bool ERenderer::BeginScene() // 0x0067e5e0
+{
+    long hr = m_owner->m_device->BeginScene();
+    if (hr < 0) {
+        ReportDirect3DError(hr);
+        return false;
+    }
+    m_inScene = true;
+    return true;
+}
+
+void ERenderer::EndScene() // 0x0067e630
+{
+    long hr = m_owner->m_device->EndScene();
+    if (hr < 0)
+        ReportDirect3DError(hr);
+    m_inScene = false;
+}
+
 void ERenderer::Clear(const Color &color, bool target, bool depth, bool stencil, float depthValue) // 0x0067f980
 {
     unsigned long flags = 0;

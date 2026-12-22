@@ -332,7 +332,7 @@ LUA_FUNCTION(AxisAngleToEuler)
     Vector3 axis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     float angle = GetNumberArg(L, 4, false);
     EAxisAngle myAa(axis, angle);
-    Vector3 newEuler = myAa.ToEuler();
+    EEulerAngles newEuler = myAa.ToEuler();
     lua_pushnumber(L, newEuler.x);
     lua_pushnumber(L, newEuler.y);
     lua_pushnumber(L, newEuler.z);

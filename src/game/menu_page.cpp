@@ -115,3 +115,15 @@ void EMenuPage::ClearSelection() // 0x0062af70
 {
     m_selected = 0;
 }
+
+void EMenuPage::SetName(const char *name) // 0x00656c50
+{
+    strncpy(m_name, name, sizeof(m_name));
+    m_name[sizeof(m_name) - 1] = 0;
+}
+
+void EMenuPage::SetTitle(const char *title) // 0x00656ce0
+{
+    strncpy(m_title, title, sizeof(m_title));
+    m_title[sizeof(m_title) - 1] = 0;
+}

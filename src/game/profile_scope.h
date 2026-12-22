@@ -7,6 +7,12 @@ struct EProfileGroup {
     int m_0;                        // never used
 };
 
+// A named part of a frame. Nothing is stored in this build.
+class EProfileSection {
+public:
+    EProfileSection(const char *name, int group, bool expanded);    // the last two are provisional names
+};
+
 class EProfileScope {
 public:
     EProfileScope(const char *name, EProfileGroup *group);

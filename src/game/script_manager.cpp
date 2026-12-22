@@ -3,6 +3,9 @@
 #include "resource_cache.h"
 #include "diagnostic.h"
 
+EScriptObject *GetScriptObjectArg(lua_State *L, int idx, bool optional, bool quiet);
+extern bool g_findScriptsInLua;             // 0x00780b28, provisional name
+
 // Scheduled-timer queue owned by the script manager; 0x005d44e0 removes the
 // entry at an index. Names provisional.
 struct ETimerQueue {
@@ -245,4 +248,25 @@ void EScriptManager::DumpBaseClassHash() // 0x005cf940
     for (TResourceCache<EScriptBaseClass>::Iterator it((TResourceCache<EScriptBaseClass> *)m_baseClasses); it.IsValid(); it.Next())
         NativeDiagnostic("%i %i %s", it.GetValue()->m_5, it.GetValue()->m_6, it.GetName());
     ScriptError("All Done :)");
+}
+
+EScriptObject *EScriptManager::FindByName(const char *name) // 0x005d05d0
+{
+    if (g_findScriptsInLua) {
+        lua_getglobal(m_L, "gLSO");
+        lua_pushstring(m_L, name);
+        lua_rawget(m_L, -2);
+        EScriptObject *so = GetScriptObjectArg(m_L, -1, true, false);
+        lua_settop(m_L, -3);
+        return so;
+    } else {
+        EListNode *node = GetObjects();
+        while (node) {
+            EScriptObject *object = (EScriptObject *)ListNext(node);
+            const char *objectName = object->GetName();
+            if (objectName && strcmp(name, objectName) == 0)
+                return object;
+        }
+    }
+    return 0;
 }

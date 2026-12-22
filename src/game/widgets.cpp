@@ -1,6 +1,7 @@
 // The widgets of the menus.
 #include "widgets.h"
 #include "classes.h"
+#include "lines2d.h"
 
 bool IsMouseButtonPressed(int button);      // 0x00405db0, provisional name
 void ClearMouseInput(int button);           // 0x004058e0, provisional name
@@ -10,11 +11,6 @@ extern Color g_widgetColor;                 // 0x0078d318
 extern Color g_widgetDisabledColor;         // 0x0078d2f8
 extern Color g_widgetShadowColor;           // 0x0079155c
 extern ERect g_wholeTexture;                // 0x007915fc
-
-// Lines on the screen.
-struct ELine2DManager {
-    void Add(Vector2 from, Vector2 to, float width, const Color &color, int layer);     // 0x00555fa0
-};
 
 // provisional name
 class EFont {
@@ -268,7 +264,7 @@ void EWidget::SetScale(const Vector2 &scale) // 0x006774f0
 
 void EWidget::DrawLine(const Vector2 &from, const Vector2 &to, const Color &color, float width) // 0x00677510
 {
-    g_game->m_lines2d->Add(from, to, width, color, m_layer);
+    g_game->m_lines2d->DrawLine(from, to, width, color, m_layer);
 }
 
 void EWidget::DrawFrame(const ERect &rect, const Color &color) // 0x00677560

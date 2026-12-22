@@ -6,17 +6,12 @@
 #include "random.h"
 #include "angles.h"
 
+EMatrix RotationYMatrix(float angle);        // 0x00692140
+
 extern double g_rotationDegToRad;           // 0x00795308
 extern double g_viewDegToRad;               // 0x00795348, provisional name
 
 static const float g_epsilon = 1e-5f;
-
-inline float ATan2Deg(float y, float x) // 0x0042e260
-{
-    float rad = atan2f(y, x);
-    float deg = rad * g_rotationRadToDeg;
-    return NormalizeAngle(deg);
-}
 
 inline float ASinDeg(float x) // 0x004649b0
 {
@@ -80,6 +75,18 @@ float Vector3::GetYaw() const // 0x0069ba10
 float Vector3::GetPitch() const // 0x0069ba40
 {
     return ATan2Deg(y, Sqrt(z * z + x * x));
+}
+
+// The angles this direction has, without a roll.
+Vector3 Vector3::ToEuler() const // 0x0069ba90
+{
+    EZeroVector3 euler;
+    Vector3 dir = *this;
+    euler.y = ATan2Deg(-dir.x, -dir.z);
+    dir = RotationYMatrix(-euler.y).TransformVector(dir);
+    euler.x = ATan2Deg(dir.y, -dir.z);
+    euler.z = 0.0f;
+    return euler;
 }
 
 // The forward direction for these angles.

@@ -59,7 +59,6 @@ struct ESpriteManager {
 };
 
 extern Vector2 g_origin;            // 0x007952b0
-extern EMatrix g_screenMatrix;     // 0x00791508, provisional name
 
 inline int ColorToInt(const Color &color) // 0x0041c510
 {
