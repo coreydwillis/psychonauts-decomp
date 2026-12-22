@@ -1,6 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
+#include "tri_cache.h"
 #include "blend_shapes.h"
 #include "luafunc.h"
 #include "anim_manager.h"
@@ -33,20 +34,6 @@ public:
     void DumpInfo(bool all, bool details);
 };
 
-struct ECamera {
-    int GetType() { return m_type; }
-    EEntity *GetPrimaryTarget() { return m_primaryTarget; }
-    void SetPrimaryTarget(void *ent, bool snap);
-
-    int m_type;
-    char pad4[0x47c - 4];
-    EEntity *m_primaryTarget;       // 0x47c
-    char pad480[0x531 - 0x480];
-    unsigned char m_531_0 : 1;
-    unsigned char m_531_1 : 1;
-    unsigned char m_flyCam : 1;
-};
-
 extern ECrashHandler g_crashHandler;
 extern float g_globalTimerMs;
 extern FILETIME g_globalTimerStart;
@@ -60,16 +47,6 @@ struct ETraceChannel {
     bool m_enabled;
 };
 extern ETraceChannel g_traceChannels[];
-
-// statistics of the triangle cache of a collision mesh
-struct ETriCacheStats {
-    int m_values[0x24];
-};
-
-struct ETriCache {
-    char pad0[0x20];
-    ETriCacheStats m_stats;         // 0x20
-};
 
 
 LUA_FUNCTION(DbgMenuReset)
@@ -346,7 +323,7 @@ LUA_FUNCTION(ReportTriCache)
     ETriCache *cache = trig->GetPhysics()->GetTriCache(0);
     if (!cache)
         return 0;
-    ETriCacheStats stats = cache->m_stats;
+    EMeanHistory3 stats = cache->m_history;
     return 0;
 }
 

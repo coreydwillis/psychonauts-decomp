@@ -10,7 +10,6 @@ extern Color g_widgetColor;                 // 0x0078d318
 extern Color g_widgetDisabledColor;         // 0x0078d2f8
 extern Color g_widgetShadowColor;           // 0x0079155c
 extern ERect g_wholeTexture;                // 0x007915fc
-extern Vector2 g_origin;                    // 0x007952b0
 
 // Lines on the screen.
 struct ELine2DManager {

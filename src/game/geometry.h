@@ -3,6 +3,9 @@
 #include "engine.h"
 
 struct ESphere {
+    ESphere() {}
+    ESphere(const Vector3 &c, float r) { center = c; radius = r; }
+
     Vector3 center;
     float radius;
 };
@@ -38,6 +41,7 @@ inline float SafeDivide(float a, float b) // 0x00401640
 
 // Unlike EAABB this one is cleared when it is made.
 struct EBox {
+    operator const EAABB &() const { return *(const EAABB *)this; }
     Vector3 GetSize() const { return max - min; }
     EBox()
     {
@@ -57,10 +61,67 @@ struct EBox {
     }
     Vector3 ClosestPoint(const Vector3 &point) const;
     EBox Expanded(float by) const;
+    // The box around some points.
+    __forceinline EBox(const Vector3 *points, int count)
+    {
+        min.Zero();
+        max.Zero();
+        SetPoints(points, count);
+    }
+    void SetPoints(const Vector3 *points, int count);   // 0x00699cd0
+    void Include(const Vector3 &point);                 // 0x00413b50
+    void Include(const ESphere &sphere);                // 0x00413d00
 
     Vector3 min;
     Vector3 max;
 };
+
+inline EBox::EBox(const ESphere &sphere) // 0x00402040
+{
+    min.Zero();
+    max.Zero();
+    Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
+    min = sphere.center - extent;
+    max = sphere.center + extent;
+}
+
+inline EBox EBox::Expanded(float by) const // 0x00413e20
+{
+    Vector3 v(by, by, by);
+    return EBox(min - v, max + v);
+}
+
+inline void EBox::Include(const Vector3 &point) // 0x00413b50
+{
+    if (point.x < min.x)
+        min.x = point.x;
+    else if (point.x > max.x)
+        max.x = point.x;
+    if (point.y < min.y)
+        min.y = point.y;
+    else if (point.y > max.y)
+        max.y = point.y;
+    if (point.z < min.z)
+        min.z = point.z;
+    else if (point.z > max.z)
+        max.z = point.z;
+}
+
+inline void EBox::Include(const ESphere &sphere) // 0x00413d00
+{
+    if (sphere.center.x - sphere.radius < min.x)
+        min.x = sphere.center.x - sphere.radius;
+    else if (sphere.center.x + sphere.radius > max.x)
+        max.x = sphere.center.x + sphere.radius;
+    if (sphere.center.y - sphere.radius < min.y)
+        min.y = sphere.center.y - sphere.radius;
+    else if (sphere.center.y + sphere.radius > max.y)
+        max.y = sphere.center.y + sphere.radius;
+    if (sphere.center.z - sphere.radius < min.z)
+        min.z = sphere.center.z - sphere.radius;
+    else if (sphere.center.z + sphere.radius > max.z)
+        max.z = sphere.center.z + sphere.radius;
+}
 
 struct ETriangle {
     Vector3 GetPoint(const Vector2 &uv) const;

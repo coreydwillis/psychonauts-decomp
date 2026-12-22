@@ -39,6 +39,7 @@ Detailed verification logs and differential test summaries for native C++ subsys
 Research into the original executable, compiler behavior, Lua bindings, and asset formats:
 
 - **[Original Game Bugs](original-bugs.md)**: bugs in the original code, with addresses and suggested fixes for launchers and mods.
+- **[Steps of a Frame](frame-steps.md)**: original names of the drawing and update functions, from the names of their time measurements.
 - **[Function Database](function-database.md)**: structure and usage of the function map.
 - **[Native Link Symbols](native-link-symbols.md)**: generated list of unresolved symbols and substitutes.
 - **[Multiplayer Hooks](multiplayer-hooks.md)**: generated hook points for PsyCoopDX on each supported build.

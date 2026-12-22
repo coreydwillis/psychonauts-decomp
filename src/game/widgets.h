@@ -4,11 +4,7 @@
 #define PSY_WIDGETS_H
 
 #include "engine.h"
-
-// Drawing of flat images.
-struct ESpriteManager {
-    void Draw(void *texture, float x, float y, int layer, const ERect &part, const Color *color, const Vector2 *center, const Vector2 *scale, float angle, int unknown1, int unknown2, int unknown3, int unknown4);   // 0x0047c7c0
-};
+#include "sprites.h"
 
 struct EDataElement {
     unsigned int m_dataId;          // 0x04 in a widget

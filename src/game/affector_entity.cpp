@@ -57,16 +57,3 @@ void EParticleAffectorEntity::Vf48() // 0x004a4b40
         }
     }
 }
-
-// The shapes are not drawn in this version of the game.
-void EDebugDraw::DrawSphere(const ESphere &sphere, const Color &color) // 0x00418cb0
-{
-}
-
-void EDebugDraw::DrawLine(const Vector3 &from, const Vector3 &to, const Color &color, int unknown) // 0x00418c80
-{
-}
-
-void EDebugDraw::DrawCylinder(const EMatrix &matrix, float radius, float top, float bottom, const Color &color, int unknown) // 0x00418e00
-{
-}

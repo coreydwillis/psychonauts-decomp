@@ -63,24 +63,6 @@ EOwner_418c30::~EOwner_418c30() // 0x00418c60
 {
 }
 
-// kept in a list that starts at s_first
-struct EOwner_40f060 {
-    ~EOwner_40f060();
-    char pad0[0xb4];
-    TArray<EItem_4127a0> m_b4;      // 0xb4
-    TArray<EItem_412bf0> m_c0;      // 0xc0
-    EOwner_40f060 *m_next;          // 0xcc
-    static EOwner_40f060 *s_first;  // 0x00782f7c
-};
-
-EOwner_40f060::~EOwner_40f060() // 0x0040f060
-{
-    EOwner_40f060 **link = &s_first;
-    while (*link && *link != this)
-        link = &(*link)->m_next;
-    *link = (*link)->m_next;
-}
-
 ARRAY_ITEM(422650, 4);
 
 ARRAY_ITEM(43b780, 4);

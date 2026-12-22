@@ -1,6 +1,7 @@
 // Small EParticleEmitter accessors.
 #include "engine.h"
 #include "classes.h"
+#include "texture_entry.h"
 
 bool EParticleEmitter::IsActive()
 {
@@ -199,7 +200,7 @@ void ERenderer::GetTextureSize(void *texture, int *width, int *height) // 0x0068
         *width = m_viewportWidth;
         *height = m_viewportHeight;
     } else {
-        ETextureInfo *info = m_textures->Get(texture);
+        ETexture *info = m_textures->ElementGet((unsigned int)texture);
         *width = info->m_width;
         *height = info->m_height;
     }

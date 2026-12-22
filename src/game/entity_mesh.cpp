@@ -3,6 +3,7 @@
 #include "engine.h"
 #include "classes.h"
 #include "mesh_manager.h"
+#include "scene.h"
 
 void SendScriptMessage(EScriptObject *to, const char *msg, EScriptObject *from, int delay, const char *fmt, ...);
 
@@ -213,6 +214,30 @@ void ETriggerA8::SetSleeping(bool sleeping) // 0x00437060
         for (unsigned int i = 0; i < m_model->m_numLights; i++)
             m_lights[i].SetOff(sleeping);
     }
+}
+
+// Where the mesh is in the world. It is worked out again only after something moved.
+const EMatrix &ETriggerA8::GetWorldMatrix() // 0x00438390
+{
+    if (!m_matrixValid) {
+        if (m_followsEntity) {
+            EMeshEntity *unset;             // the original copies a variable that was never set
+            EMeshEntity *entity = unset;
+            ETriggerA8 *mesh = this;
+            while (mesh->m_parent)
+                mesh = mesh->m_parent;
+            entity = mesh->m_entity;
+            entity->GetMatrix(&m_worldMatrix);
+        } else {
+            m_worldMatrix = TranslationMatrix(m_offset) * m_animMatrix;
+            m_worldMatrix.ScaleAxes(m_scale);
+        }
+        if (m_parent)
+            m_worldMatrix = m_parent->GetWorldMatrix() * m_worldMatrix;
+        m_matrixValid = true;
+        m_worldMatrixIsIdentity = g_identityMatrix == m_worldMatrix;
+    }
+    return m_worldMatrix;
 }
 
 EAABB ETriggerA8::GetBox() // 0x00438900

@@ -2,6 +2,7 @@
 // provisional.
 #include "engine.h"
 #include "classes.h"
+#include "scene.h"
 
 typedef TArray<EPhysics *> EPhysicsArray;
 EPhysicsArray g_updatedPhysics(0, false);   // 0x00786ad8; 0x006ef210, 0x006fbc60

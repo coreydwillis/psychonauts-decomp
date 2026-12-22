@@ -1,6 +1,7 @@
 // Angles between vectors, rotations given by an axis, and small matrix helpers.
 // Angles are in degrees. Function names are provisional.
 #include "engine.h"
+#include "matrix2.h"
 #include "matrix3.h"
 #include "random.h"
 #include "angles.h"
@@ -265,18 +266,6 @@ inline void AddScaledOuterProduct(int n, float scale, const float *v, float *m) 
         }
     }
 }
-
-struct EMatrix2 {
-    EMatrix2(float m00, float m01, float m10, float m11)
-    {
-        m[0] = m00; m[1] = m01;
-        m[2] = m10; m[3] = m11;
-    }
-    void SubtractOuterProduct(const Vector2 &v);
-    void AddOuterProduct(const Vector2 &v);
-
-    float m[4];
-};
 
 struct EMatrix4 {
     EMatrix4(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,

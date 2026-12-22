@@ -4,6 +4,7 @@
 #include "classes.h"
 #include "pool_elements.h"
 #include "sound_manager.h"
+#include "sprites.h"
 
 EResource *EResourceManager::Get(void *handle) // 0x00481b40
 {
@@ -197,17 +198,6 @@ struct EPoolElement0x44 {
     char pad28[0x34 - 0x28];
     EZeroVector m_34;               // 0x34
     char pad40[4];
-};
-
-struct EPoolElement0x48 {
-    EPoolElement0x48() { memset(this, 0, sizeof(*this)); }  // 0x0047e1d0
-    ~EPoolElement0x48() {}
-    POOL_ELEMENT_DELETE
-
-    unsigned int m_dataId;          // 0x00
-    char pad4[0x24 - 4];
-    Vector2 m_24[4];                // 0x24
-    char pad44[4];
 };
 
 struct EPoolElement0x4c {
@@ -490,16 +480,16 @@ template void EDataArray<EPoolElement0x44>::ElementDeleteByID(unsigned int id); 
 template EPoolElement0x44 *EDataArray<EPoolElement0x44>::ElementGet(unsigned int id); // 0x00429b80
 template EPoolElement0x44 *EDataArray<EPoolElement0x44>::ElementTryToGet(unsigned int id); // 0x00429c50
 
-// EPoolElement0x48
-template EDataArray<EPoolElement0x48>::EDataArray(const char *name, int capacity, int flags, int category); // 0x0047d9e0
-template void EDataArray<EPoolElement0x48>::Dispose(); // 0x0047dab0
-template unsigned int EDataArray<EPoolElement0x48>::ElementNew(); // 0x0047db50
-template void EDataArray<EPoolElement0x48>::ElementDeleteAll(); // 0x0047dd20
-template EPoolElement0x48 *EDataArray<EPoolElement0x48>::ElementGet(unsigned int id); // 0x0047ddc0
-template EPoolElement0x48 *EDataArray<EPoolElement0x48>::ElementTryToGet(unsigned int id); // 0x0047df60
-template void EDataArray<EPoolElement0x48>::SortIds(unsigned int *ids, int count, bool (*inOrder)(EPoolElement0x48 *, EPoolElement0x48 *)); // 0x0047ddf0
-template bool EDataArray<EPoolElement0x48>::SetCapacity(int capacity, bool force); // 0x0047dfa0
-template void EDataArray<EPoolElement0x48>::ResetCapacity(bool force); // 0x0047df30
+// ESprite
+template EDataArray<ESprite>::EDataArray(const char *name, int capacity, int flags, int category); // 0x0047d9e0
+template void EDataArray<ESprite>::Dispose(); // 0x0047dab0
+template unsigned int EDataArray<ESprite>::ElementNew(); // 0x0047db50
+template void EDataArray<ESprite>::ElementDeleteAll(); // 0x0047dd20
+template ESprite *EDataArray<ESprite>::ElementGet(unsigned int id); // 0x0047ddc0
+template ESprite *EDataArray<ESprite>::ElementTryToGet(unsigned int id); // 0x0047df60
+template void EDataArray<ESprite>::SortIds(unsigned int *ids, int count, bool (*inOrder)(ESprite *, ESprite *)); // 0x0047ddf0
+template bool EDataArray<ESprite>::SetCapacity(int capacity, bool force); // 0x0047dfa0
+template void EDataArray<ESprite>::ResetCapacity(bool force); // 0x0047df30
 
 // EPoolElement0x4c
 template void EDataArray<EPoolElement0x4c>::Dispose(); // 0x0047f470

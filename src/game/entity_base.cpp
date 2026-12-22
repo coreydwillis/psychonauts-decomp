@@ -16,7 +16,7 @@ EPhysics *NewPhysics(EEntity *entity);      // 0x004660a0, provisional name
 
 EEntity::EEntity(EDomain *domain, const char *name) // 0x00420960
     : m_entityFlags(1), m_simFlags(1), m_scriptObject(0), m_physics(0), m_cullDistSq(0.0f),
-      m_parent(0), m_class((EClassInfo *)0xcccccccc), m_name(0), m_tableIndex(0xffff), m_26(0xffff),
+      m_parent(0), m_class((EClassInfo *)0xcccccccc), m_name(0), m_tableIndex(0xffff), m_sceneIndex(0xffff),
       m_simFrame(0), m_echoSound(0), m_soundShape(0), m_domain(0), m_soundInstance(0), m_splineController(0),
       m_lookOffset(0.0f, 0.0f, 0.0f), m_4c(0.0f, 0.0f, 0.0f), m_interestLevel(0), m_5c(0.0f),
       m_maxViewDistance(600.0f)
@@ -226,7 +226,7 @@ void EEntity::Vf50(const Vector3 &delta, int unknown) // 0x00422e20
 {
 }
 
-bool EEntity::Vf54(int unknown) // 0x00422e30
+bool EEntity::TestLine(class ELineQuery *query) // 0x00422e30
 {
     return false;
 }

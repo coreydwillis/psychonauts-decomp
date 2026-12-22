@@ -35,6 +35,7 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-023](#ob-023-a-long-text-without-line-codes-writes-past-its-buffer) | A long text without line codes writes past its buffer | Overwrites members of `GameApp`. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-024](#ob-024-the-script-stack-trace-has-an-open-quote) | The script stack trace has an open quote | A quote is missing in a debug message | Copilot review, confirmed in the original text | No |
 | [OB-025](#ob-025-a-long-texture-name-has-no-end-mark) | A long texture name has no end mark | Reads past a buffer if the name has 260 letters or more. Not seen in the game | Copilot review, confirmed in the original instructions | No |
+| [OB-026](#ob-026-a-line-query-never-skips-groups-of-its-own-entity) | A line query never skips groups of its own entity | A filter of the collision queries has no effect | Reconstruction, confirmed in the original instructions | No |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -522,6 +523,18 @@ The last check was probably meant for `0x80`.
 **Fix in source:** set the last byte of `out` to zero after the copy, and limit the first copy.
 
 **Fix for a mod or launcher:** replace the function, or refuse such long names before the call. Neither has been tried.
+
+## OB-026: A Line Query Never Skips Groups of Its Own Entity
+
+**Where:** `ELineQuery::ShouldSkip` at `0x00411ea0`, in [`src/game/line_query.cpp`](../src/game/line_query.cpp).
+
+**What the code does:** an entity has the groups it belongs to in bits 24 to 27 of its physics flags. The groups that it skips seem to be in bits 28 to 31. The function moves those four bits to compare them: `and ecx, 0xf0000000` at `0x004121a9`, then `shl ecx, 4` at `0x004121af`. The shift goes left, so all four bits are lost and the result is always 0. The comparison at `0x004121b8` is never true.
+
+**Effect:** a query for an entity does not skip the entities of the groups in those four bits. What the game shows because of this is not known.
+
+**Fix in source:** shift to the right: `(flags & 0xf0000000) >> 4`.
+
+**Fix for a mod or launcher:** change the shift at `0x004121af` from `shl` to `shr`. This has not been tried. Entities that collide today could then pass through each other, so test it with care.
 
 ## Adding a Bug
 
