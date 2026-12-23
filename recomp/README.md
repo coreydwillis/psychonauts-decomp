@@ -17,10 +17,14 @@ the tools only write under `build/` or `.local/`, which Git ignores.
 You need Python 3.10+, `pip install -r requirements.txt` and the Windows executable from Steam
 or GOG. They are the same file; anything else is refused.
 
-For a one-command build on Apple Silicon (macOS) or Linux:
+For a one-command build on Apple Silicon (macOS) or Linux (accepting either an installed Windows
+Steam/GOG folder or the GOG offline backup installer parts `setup_psychonauts_*.exe`, `-1.bin`,
+`-2.bin` via `innoextract`):
 
 ```sh
-./recomp/build_recomp.sh /path/to/game/folder [output_binary_path]
+./recomp/build_recomp.sh /path/to/game/folder [output_binary_path] [extracted_game_dir]
+# or directly from GOG offline backup installers:
+./recomp/build_recomp.sh /path/to/setup_psychonauts_2.2.0.13.exe [output_binary_path] [extracted_game_dir]
 ```
 
 Or run the steps individually:
