@@ -34,7 +34,7 @@ def write_if_changed(path, text):
         path.write_text(text)
 
 
-def translate(program, out, files=64, overrides=()):
+def translate(program, out, files=64, overrides=(), progress=lambda done: None):
     """Write the C files. Functions in `overrides` are declared but not translated."""
     out.mkdir(parents=True, exist_ok=True)
     slots = sorted(program.image.imports)
@@ -50,6 +50,7 @@ def translate(program, out, files=64, overrides=()):
             write_if_changed(out / name, '#include "guest.h"\n\n' + '\n'.join(chunk))
             names.append(name)
             chunk = []
+            progress(count / total)
 
     for start in sorted(program.functions):
         if start in overrides:
@@ -84,6 +85,19 @@ def translate(program, out, files=64, overrides=()):
     return emitter
 
 
+def report_progress():
+    """Print a line per percent. Brain Tumbler reads them for its progress bar."""
+    last = 0
+
+    def report(done, start, end):
+        nonlocal last
+        percent = int(start + (end - start) * done)
+        if percent > last:
+            last = percent
+            print('Translated %d%%' % percent, flush=True)
+    return report
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -96,11 +110,13 @@ def main():
     args = ap.parse_args()
     out = private_directory(args.out)
     program = Program(Image.from_pe(args.exe), map_starts(args.map), SWITCHES)
-    program.discover()
+    report = report_progress()
+    program.discover(lambda done: report(done, 0, 80))     # takes most of the time
     missing = [a for a in args.override if a not in program.functions]
     if missing:
         ap.error('no function at ' + ', '.join('0x%08x' % a for a in missing))
-    emitter = translate(program, out, args.files, {*NATIVE, *args.override})
+    emitter = translate(program, out, args.files, {*NATIVE, *args.override},
+                        lambda done: report(done, 80, 100))
     insns = sum(len(f.insns) for f in program.functions.values())
     print('%d functions, %d instructions, %d import thunks -> %s'
           % (len(program.functions), insns, len(program.thunks), os.path.relpath(out)))

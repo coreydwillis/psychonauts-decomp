@@ -5,7 +5,7 @@ processors it was never built for. The first goal is Apple Silicon
 ([plan](../docs/apple-silicon-plan.md)).
 
 On Linux the translated game starts, shows its menus, makes a profile and begins a new game with
-keyboard and mouse. It has no sound, video or gamepad yet. The same code is built and its drawing
+keyboard and mouse. It has no sound or gamepad yet, and videos are skipped. The same code is built and its drawing
 is tested on Apple Silicon by CI, but **the game itself has not been run on a Mac**.
 Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
 
@@ -60,7 +60,7 @@ to full screen.
 | `runtime/gpu_sdl.c` | Draws with SDL_GPU: Metal on macOS, Vulkan on Linux |
 | `runtime/shader.c` | Turns the game's shader bytecode into Metal or GLSL source |
 | `runtime/window_sdl.c`, `input.c` | Window, keyboard and mouse |
-| `runtime/misc.c` | Stand-ins for gamepad, sound, video and Steam |
+| `runtime/misc.c` | Stand-ins for gamepad, sound, video and Steam. A video is one black frame |
 | `runtime/gpu_none.c`, `window_none.c` | Replacements that show nothing, for debugging |
 | `harness.py` | Runs a function as translated C and in the Unicorn emulator |
 | `compare_original.py` | Compares the game's own functions both ways |
@@ -107,7 +107,7 @@ The first runs 1,500 random programs four times each and compares registers, mem
 is left on the x87 stack with the emulator. The programs store and branch on flags as they go, so a wrong flag
 shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
-The second switches between script stacks, then draws small scenes through the game's Direct3D
+The second switches between script stacks, opens a video, then draws small scenes through the game's Direct3D
 calls and checks the pixels. It covers each arithmetic shader instruction. The third does the
 same as the first with the game's functions that need nothing from Windows. On x86-64
 Linux on 2026-12-22, 4,159 qualified. 3,580 of them ran to the end on random input and none

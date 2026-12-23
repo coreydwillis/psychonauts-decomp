@@ -55,7 +55,7 @@ if(NOT APPLE)
 endif()
 
 enable_testing()
-foreach(test stacks drawing)
+foreach(test stacks video drawing)
     add_executable(test_${test} tests/test_${test}.c)
     target_link_libraries(test_${test} runtime)
     add_test(NAME ${test} COMMAND test_${test})
