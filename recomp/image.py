@@ -124,7 +124,8 @@ class Program:
         section_end = next(b for a, b in self.image.code if a <= start < b)
         return min(self.starts[i], section_end) if i < len(self.starts) else section_end
 
-    def discover(self):
+    def discover(self, progress=lambda done: None):
+        """Find every function. Calls progress with how much is done, from 0 to 1."""
         queue = list(self.starts)
         while queue:
             while queue:
@@ -137,6 +138,7 @@ class Program:
                     self.covered[start - self.cover_base:start - self.cover_base + 6] = b'\1' * 6
                     continue
                 queue += self.trace(start)
+                progress(min(1, (len(self.functions) + len(self.thunks)) / len(self.starts)))
             queue += self.sweep_pointers()
             for va in self.switches:
                 rest = va + next(fn.insns[va].size for fn in self.functions.values() if va in fn.insns)

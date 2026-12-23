@@ -1,4 +1,5 @@
-/* Gamepad, sound, video, store and shell imports. Sound and video report that they are missing. */
+/* Gamepad, sound, video, store and shell imports. Sound reports that it is missing, and videos are
+ * one black frame. */
 #include "shims.h"
 
 #include <stdio.h>
@@ -21,8 +22,27 @@ SHIM(m_DirectSoundCreate) { if (ARG(1)) wr32(c, ARG(1), 0); RET_STD(3, 0x8878007
 SHIM(m_ret0) { RET_STD(0, 0); }
 SHIM(m_ret1) { RET_STD(1, 0); }
 SHIM(m_ret2) { RET_STD(2, 0); }
-SHIM(m_ret3) { RET_STD(3, 0); }
-SHIM(m_ret7) { RET_STD(7, 0); }
+
+/* Videos are not decoded yet. The game uses what BinkOpen returns without checking it, so a video it
+ * can't open crashes it. Give it one that ends after a single black frame. */
+enum { BINK_WIDTH, BINK_HEIGHT, BINK_FRAMES, BINK_FRAME, BINK_RATE = 5, BINK_RATE_DIVISOR, BINK_BYTES = 0x100 };
+SHIM(m_BinkOpen) {
+    u32 video = gmalloc(BINK_BYTES), *v = GPTR(u32, video);     /* no sound tracks, at 0xF0 */
+    memset(v, 0, BINK_BYTES);
+    v[BINK_WIDTH] = 640;
+    v[BINK_HEIGHT] = 480;
+    v[BINK_FRAMES] = v[BINK_FRAME] = 1;
+    v[BINK_RATE] = 30;
+    v[BINK_RATE_DIVISOR] = 1;
+    RET_STD(2, video);
+}
+SHIM(m_BinkCopyToBuffer) {
+    u32 *to = ARGP(u32, 1);
+    for (u32 i = 0; i < ARG(2) / 4 * ARG(3); i++) to[i] = 0xFF000000u;
+    RET_STD(7, 0);
+}
+SHIM(m_BinkSetVolume) { RET_STD(3, 0); }
+SHIM(m_BinkClose) { gfree(ARG(0)); RET_STD(1, 0); }
 
 SHIM(m_SHGetFolderPathA) { strcpy(ARGP(char, 4), "C:\\Users\\Player"); RET_STD(5, 0); }
 SHIM(m_CoCreateInstance) { if (ARG(4)) wr32(c, ARG(4), 0); RET_STD(5, E_NOINTERFACE); }
@@ -45,10 +65,10 @@ const RcShim misc_shims[] = {
     {"XINPUT1_3", "ord_2", m_XInputGetState}, {"XINPUT1_3", "ord_3", m_XInputGetState},
     {"DSOUND", "ord_1", m_DirectSoundCreate},
     {"BINKW32", "_BinkSetSoundSystem@8", m_ret2}, {"BINKW32", "_BinkOpenDirectSound@4", m_ret1},
-    {"BINKW32", "_BinkOpen@8", m_ret2}, {"BINKW32", "_BinkGetTrackID@8", m_ret2},
-    {"BINKW32", "_BinkSetVolume@12", m_ret3}, {"BINKW32", "_BinkWait@4", m_ret1},
-    {"BINKW32", "_BinkDoFrame@4", m_ret1}, {"BINKW32", "_BinkCopyToBuffer@28", m_ret7},
-    {"BINKW32", "_BinkSetSoundTrack@8", m_ret2}, {"BINKW32", "_BinkClose@4", m_ret1},
+    {"BINKW32", "_BinkOpen@8", m_BinkOpen}, {"BINKW32", "_BinkGetTrackID@8", m_ret2},
+    {"BINKW32", "_BinkSetVolume@12", m_BinkSetVolume}, {"BINKW32", "_BinkWait@4", m_ret1},
+    {"BINKW32", "_BinkDoFrame@4", m_ret1}, {"BINKW32", "_BinkCopyToBuffer@28", m_BinkCopyToBuffer},
+    {"BINKW32", "_BinkSetSoundTrack@8", m_ret2}, {"BINKW32", "_BinkClose@4", m_BinkClose},
     {"BINKW32", "_BinkNextFrame@4", m_ret1},
     {"STEAM_API", "SteamAPI_Init", m_ret0}, {"STEAM_API", "SteamAPI_Shutdown", m_ret0},
     {"STEAM_API", "SteamAPI_RunCallbacks", m_ret0}, {"STEAM_API", "SteamAPI_RegisterCallback", m_ret0},
