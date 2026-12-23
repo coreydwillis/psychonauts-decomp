@@ -35,10 +35,10 @@ set(R "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
 
 # Everything but the translated program and what only makes sense with it.
 add_library(runtime STATIC
-    ${R}/crt.c ${R}/d3d9.c ${R}/d3dx_math.cpp ${R}/gpu_sdl.c ${R}/input.c ${R}/kernel.c ${R}/misc.c
-    ${R}/paths.c ${R}/runtime.c ${R}/shader.c ${R}/user.c ${R}/window_sdl.c
+    "${R}/crt.c" "${R}/d3d9.c" "${R}/d3dx_math.cpp" "${R}/gpu_sdl.c" "${R}/input.c" "${R}/kernel.c" "${R}/misc.c"
+    "${R}/paths.c" "${R}/runtime.c" "${R}/shader.c" "${R}/user.c" "${R}/window_sdl.c"
     ../src/platform/d3dx9_math_compat.cpp)
-target_include_directories(runtime PUBLIC ${R})
+target_include_directories(runtime PUBLIC "${R}")
 target_compile_options(runtime PUBLIC -fno-strict-aliasing PRIVATE $<$<COMPILE_LANGUAGE:C>:-Wall -Wextra -Wno-unused-parameter>)
 # glibc's checked longjmp refuses to move between stacks.
 target_compile_options(runtime PUBLIC -U_FORTIFY_SOURCE)
@@ -67,7 +67,7 @@ if(EXISTS "${GUEST_DIR}/guest.cmake")
     add_library(guest OBJECT ${GUEST_SOURCES})
     target_link_libraries(guest PRIVATE runtime)
     target_compile_options(guest PRIVATE -w -O1)
-    add_executable(psychonauts ${R}/main.c ${R}/native.c $<TARGET_OBJECTS:guest>)
+    add_executable(psychonauts "${R}/main.c" "${R}/native.c" $<TARGET_OBJECTS:guest>)
     target_include_directories(psychonauts PRIVATE "${GUEST_DIR}")
     target_link_libraries(psychonauts runtime)
 endif()

@@ -80,7 +80,7 @@ def translate(program, out, files=64, overrides=()):
         if old.name not in names:
             old.unlink()
     write_if_changed(out / 'guest.cmake', 'set(GUEST_SOURCES\n%s)\n' % ''.join(
-        '    ${CMAKE_CURRENT_LIST_DIR}/%s\n' % n for n in names))
+        '    "${CMAKE_CURRENT_LIST_DIR}/%s"\n' % n for n in names))
     return emitter
 
 

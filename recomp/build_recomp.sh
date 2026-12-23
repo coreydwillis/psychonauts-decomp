@@ -34,7 +34,10 @@ print(h.hexdigest())
 
 find_exe_in_dir() {
     local dir="$1"
-    for candidate in "$dir/Psychonauts.exe" "$dir/psychonauts.exe" "$dir/app/Psychonauts.exe" "$dir/app/psychonauts.exe"; do
+    for candidate in \
+        "$dir/Psychonauts.exe" "$dir/psychonauts.exe" \
+        "$dir/game/Psychonauts.exe" "$dir/game/psychonauts.exe" \
+        "$dir/app/Psychonauts.exe" "$dir/app/psychonauts.exe"; do
         if [[ -f "$candidate" ]]; then
             printf '%s\n' "$candidate"
             return 0
@@ -133,12 +136,26 @@ if [[ -n "$GOG_EXE" ]]; then
     if [[ "$NEED_EXTRACT" -eq 1 ]]; then
         echo "Extracting GOG offline installer $(basename "$GOG_EXE") into $EXTRACT_DIR..."
         innoextract --gog --progress=0 --output-dir "$EXTRACT_DIR" "$GOG_EXE"
-        if [[ -d "$EXTRACT_DIR/app" && ! -f "$EXTRACT_DIR/Psychonauts.exe" ]]; then
-            shopt -s dotglob nullglob
-            mv "$EXTRACT_DIR/app"/* "$EXTRACT_DIR/"
-            rmdir "$EXTRACT_DIR/app" 2>/dev/null || true
-            shopt -u dotglob nullglob
+        # GOG offline installers unpack game files into game/ (RAR-packed v2.2.0.13) or app/ (InnoSetup)
+        for subdir in game app; do
+            if [[ -d "$EXTRACT_DIR/$subdir" && ! -f "$EXTRACT_DIR/Psychonauts.exe" ]]; then
+                if [[ -f "$EXTRACT_DIR/$subdir/Psychonauts.exe" || -f "$EXTRACT_DIR/$subdir/psychonauts.exe" ]]; then
+                    shopt -s dotglob nullglob
+                    mv "$EXTRACT_DIR/$subdir"/* "$EXTRACT_DIR/"
+                    rmdir "$EXTRACT_DIR/$subdir" 2>/dev/null || true
+                    shopt -u dotglob nullglob
+                fi
+            fi
+        done
+        if [[ -d "$EXTRACT_DIR/support/app" ]]; then
+            shopt -s nullglob
+            for ini in "$EXTRACT_DIR/support/app"/*.ini; do
+                base_ini="$(basename "$ini")"
+                [[ -f "$EXTRACT_DIR/$base_ini" ]] || cp "$ini" "$EXTRACT_DIR/$base_ini"
+            done
+            shopt -u nullglob
         fi
+        rm -rf "$EXTRACT_DIR/tmp" "$EXTRACT_DIR/__unpacker" "$EXTRACT_DIR/support"
         if ! EXE_PATH="$(find_exe_in_dir "$EXTRACT_DIR")"; then
             echo "Error: extracted GOG archive did not contain Psychonauts.exe in $EXTRACT_DIR" >&2
             exit 1
