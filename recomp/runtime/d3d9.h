@@ -80,6 +80,7 @@ void gpu_draw(const State *s, const Draw *d);
 void gpu_clear(const State *s, u32 flags, u32 color, float z, u32 stencil, int rects, const s32 *rect);
 void gpu_copy(Object *from, const s32 *from_rect, Object *to, const s32 *to_rect, bool smooth); /* surfaces */
 bool gpu_read(Object *surface, void *out, u32 pitch);
+void gpu_add_shader(Object *shader);     /* prepare for drawing with it */
 void gpu_present(Object *back_buffer);
 void gpu_release(Object *o);
 extern u32 gpu_frame;

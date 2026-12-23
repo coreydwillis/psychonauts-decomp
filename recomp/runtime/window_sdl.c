@@ -100,7 +100,9 @@ static void handle(const SDL_Event *e) {
         break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED: focus(true); break;
     case SDL_EVENT_WINDOW_FOCUS_LOST: focus(false); break;
-    case SDL_EVENT_WINDOW_CLOSE_REQUESTED: case SDL_EVENT_QUIT: put(E_POST, 0x10, 0); break;    /* WM_CLOSE */
+    case SDL_EVENT_WINDOW_CLOSE_REQUESTED: case SDL_EVENT_QUIT:
+        fputs("[recomp] asked to close\n", stderr);
+        put(E_POST, 0x10, 0); break;    /* WM_CLOSE */
     default: break;
     }
 }

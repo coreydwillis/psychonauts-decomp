@@ -84,8 +84,9 @@ static bool follow(const char *root, const char *rel, char *out, size_t size) {
 bool path_resolve(const char *guest, char *host, size_t size, bool write) {
     char rel[2048];
     relative(guest, rel, sizeof rel);
-    if (follow(user_root, rel, host, size)) return true;
+    if (*user_root && follow(user_root, rel, host, size)) return true;
     if (write) {
+        if (!*user_root) return false;  /* a test without a save folder */
         make_folders(host);
         return true;
     }

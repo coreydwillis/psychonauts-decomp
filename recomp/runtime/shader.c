@@ -13,7 +13,7 @@
 #include <string.h>
 
 typedef uint32_t u32;
-char shader_error[128];
+_Thread_local char shader_error[128];
 
 enum { R_TEMP, R_INPUT, R_CONST, R_TEXTURE, R_RASTOUT, R_COLOR_OUT, R_TEXCOORD_OUT, R_CONST_INT, R_TARGET, R_DEPTH,
        R_SAMPLER };

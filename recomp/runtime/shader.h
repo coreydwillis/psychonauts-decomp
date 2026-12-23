@@ -39,6 +39,6 @@ bool shader_info(const uint32_t *code, ShaderInfo *info);
 /* Source text to free(), or NULL. The entry point is `shade` in Metal and `main` in GLSL. */
 char *shader_source(const uint32_t *code, const ShaderVariant *variant, ShaderLanguage language);
 /* Why the last call failed. */
-extern char shader_error[128];
+extern _Thread_local char shader_error[128];
 
 #endif

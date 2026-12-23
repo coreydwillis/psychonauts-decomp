@@ -87,6 +87,10 @@ to full screen.
   becomes one line.
 - macOS only allows windows on the main thread, so the game runs on a second one.
 - `cpuid` reports a processor without SSE, so the game picks its x87 code.
+- Compiling a shader can take longer than a frame. Threads compile the game's shaders in the background when
+  it starts. The save folder's `effects.cache` lists every combination of shaders and drawing state used so far, so
+  those are ready early the next time. An effect that is new to the list can still cause a short stutter.
+  The file holds hashes and state, no shaders, and can be deleted.
 - Only one of the game's threads runs at a time. That avoids depending on x86 memory ordering,
   which ARM doesn't have.
 - `--override ADDRESS` leaves a function out so a decompiled one can take its place.
@@ -121,5 +125,6 @@ To look into a problem, set any of these when starting the game:
 | `RECOMP_SHOT=300,file.bmp` | Save frame 300 |
 | `RECOMP_FRAMES=300` | Stop after 300 frames |
 | `RECOMP_LOG_FRAMES`, `RECOMP_LOG_FILES`, `RECOMP_LOG_THREADS`, `RECOMP_LOG_DEBUG` | Print more |
+| `RECOMP_LOG_EFFECTS` | Print how long the game waited for each effect it had not drawn before |
 | `RECOMP_LIST_MISSING` | Name the imports without a replacement |
 | `RECOMP_GPU_DEBUG` | Turn on the graphics driver's own checks |
