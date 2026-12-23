@@ -3,6 +3,8 @@
 # Accepts either an installed Windows Steam/GOG Psychonauts folder (with Psychonauts.exe)
 # or GOG offline backup installer files (setup_psychonauts_*.exe + -1.bin + -2.bin via innoextract).
 #
+# RECOMP_CC and RECOMP_CXX choose other compilers than clang and clang++, such as GCC 15 or later.
+#
 # Usage:
 #   ./recomp/build_recomp.sh <Windows game folder | Psychonauts.exe | GOG setup_psychonauts_*.exe> [output_binary_path] [extracted_game_dir]
 set -euo pipefail
@@ -66,7 +68,9 @@ find_gog_installer_in_dir() {
 
 # 1. Check required host tools
 MISSING=()
-for tool in python3 cmake clang clang++; do
+C_COMPILER="${RECOMP_CC:-clang}"
+CXX_COMPILER="${RECOMP_CXX:-clang++}"
+for tool in python3 cmake "$C_COMPILER" "$CXX_COMPILER"; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         MISSING+=("$tool")
     fi
@@ -195,8 +199,8 @@ echo "Translating $EXE_PATH into private local C..."
 BUILD_DIR="$REPO_ROOT/build/recomp/out"
 echo "Configuring and building native binary in $BUILD_DIR..."
 cmake -S "$REPO_ROOT/recomp" -B "$BUILD_DIR" \
-    -DCMAKE_C_COMPILER=clang \
-    -DCMAKE_CXX_COMPILER=clang++
+    -DCMAKE_C_COMPILER="$C_COMPILER" \
+    -DCMAKE_CXX_COMPILER="$CXX_COMPILER"
 
 if command -v nproc >/dev/null 2>&1; then
     JOBS="$(nproc)"
