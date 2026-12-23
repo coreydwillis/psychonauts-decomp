@@ -282,7 +282,7 @@ static void body(Out *o) {
     static const char *const scale[16] = {[1] = "2.0", [2] = "4.0", [3] = "8.0", [13] = "0.125", [14] = "0.25", [15] = "0.5"};
     const u32 *at = o->code + 1;
     u32 held = 0;
-    Instruction i, after;
+    Instruction i, after = {0};
     for (bool more = next(&at, o->one, &i); more; ) {
         more = next(&at, o->one, &after);
         char text[1024] = "";

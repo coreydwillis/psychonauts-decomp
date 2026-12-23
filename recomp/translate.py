@@ -40,7 +40,7 @@ def translate(program, out, files=64, overrides=(), progress=lambda done: None):
     slots = sorted(program.image.imports)
     program.import_index = {slot: i for i, slot in enumerate(slots)}
     emitter = Emitter(program)
-    total = sum(len(f.insns) for f in program.functions.values()) or 1
+    total = sum(len(f.insns) for s, f in program.functions.items() if s not in overrides) or 1
     names, chunk, count = [], [], 0
 
     def flush():
