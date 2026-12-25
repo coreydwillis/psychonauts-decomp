@@ -1020,6 +1020,178 @@ EPsackControlHandler::~EPsackControlHandler() // 0x00547240
 {
 }
 
+struct EZeroSeg3 {
+    EZeroVec3 a;
+    EZeroVec3 b;
+};
+
+struct EZeroVec2 {
+    EZeroVec2() { x = 0.0f; y = 0.0f; }
+    float x, y;
+};
+
+struct EIdentityMat {
+    EMatrix m;
+    EIdentityMat() { m = g_identityMatrix; }
+};
+
+class ELadderControlHandler : public EControlHandler {
+public:
+    ELadderControlHandler(GameApp *game);                   // 0x005291f0
+    virtual void Update();                                  // 0x00529680
+    virtual void Reset();                                   // 0x00529390
+    virtual bool Activate(int flags);                       // 0x005293e0
+    virtual bool Deactivate();                              // 0x00529550
+    virtual int GetId();                                    // 0x00529320
+    virtual const char *GetName();                          // 0x00529330
+    virtual EEntity *GetItem();                             // 0x00529340
+    virtual void HandleControls_Internal(EInput &input);    // 0x00529a10
+
+    EEntity *m_ladder;              // 0x230
+    EZeroVec3 m_234;                // 0x234
+    char pad240[0x248 - 0x240];
+    EZeroVec3 m_248;                // 0x248
+    EZeroVec3 m_254;                // 0x254
+    EZeroSeg3 m_260;                // 0x260
+    EZeroVec3 m_278;                // 0x278
+    EZeroVec3 m_284;                // 0x284
+};
+
+ELadderControlHandler::ELadderControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_ladder(0) // 0x005291f0
+{
+}
+
+int ELadderControlHandler::GetId() // 0x00529320
+{
+    return 15;
+}
+
+const char *ELadderControlHandler::GetName() // 0x00529330
+{
+    return "Ladder";
+}
+
+EEntity *ELadderControlHandler::GetItem() // 0x00529340
+{
+    return m_ladder;
+}
+
+void ELadderControlHandler::Reset() // 0x00529390
+{
+    EControlHandler::Reset();
+    m_ladder = 0;
+    *(Vector3 *)&m_234 = Vector3(0.0f, 1.0f, 0.0f);
+}
+
+class ECantileverControlHandler : public EControlHandler {
+public:
+    ECantileverControlHandler(GameApp *game);               // 0x004d5db0
+    virtual void Update();                                  // 0x004d72b0
+    virtual bool Activate(int flags);                       // 0x004d5f40
+    virtual bool Deactivate();                              // 0x004d7100
+    virtual int GetId();                                    // 0x004d5ed0
+    virtual const char *GetName();                          // 0x004d5ee0
+    virtual void Vf24(int unknown);                         // 0x004db310
+    virtual EEntity *GetItem();                             // 0x004d5ef0
+    virtual void HandleControls_Internal(EInput &input);    // 0x004d7e30
+    virtual void Vf3c(int unknown);                         // 0x004da060
+
+    char pad230[0x280 - 0x230];
+    EEntity *m_cantilever;          // 0x280
+    char pad284[0x290 - 0x284];
+    EIdentityMat m_290;             // 0x290
+    char pad2d0[0x2e0 - 0x2d0];
+    EIdentityMat m_2e0;             // 0x2e0
+    char pad320[0x324 - 0x320];
+    EZeroVec3 m_324;                // 0x324
+    EZeroVec3 m_330;                // 0x330
+    EZeroVec3 m_33c;                // 0x33c
+    int m_348;                      // 0x348
+    float m_34c;                    // 0x34c
+    bool m_350;                     // 0x350
+    char pad351[3];
+    int m_354;                      // 0x354
+    char pad358[0x360 - 0x358];
+    float m_360;                    // 0x360
+    EZeroVec2 m_364;                // 0x364
+};
+
+ECantileverControlHandler::ECantileverControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_cantilever(0),
+    m_34c(0.0f),
+    m_350(false),
+    m_354(0),
+    m_360(0.0f) // 0x004d5db0
+{
+}
+
+int ECantileverControlHandler::GetId() // 0x004d5ed0
+{
+    return 5;
+}
+
+const char *ECantileverControlHandler::GetName() // 0x004d5ee0
+{
+    return "cantilever";
+}
+
+EEntity *ECantileverControlHandler::GetItem() // 0x004d5ef0
+{
+    return m_cantilever;
+}
+
+class ERailControlHandler : public EControlHandler {
+public:
+    ERailControlHandler(GameApp *game);                     // 0x00549240
+    virtual void Update();                                  // 0x00549720
+    virtual bool Activate(int flags);                       // 0x005493d0
+    virtual bool Deactivate();                              // 0x00549830
+    virtual int GetId();                                    // 0x00549360
+    virtual const char *GetName();                          // 0x00549370
+    virtual void Vf24(int unknown);                         // 0x005497a0
+    virtual EEntity *GetItem();                             // 0x00549380
+    virtual void HandleControls_Internal(EInput &input);    // 0x00549d60
+    virtual void Vf3c(int unknown);                         // 0x00549f00
+
+    EEntity *m_rail;                // 0x230
+    EZeroVec3 m_234;                // 0x234
+    char pad240[0x25c - 0x240];
+    EZeroVec3 m_25c;                // 0x25c
+    EZeroVec3 m_268;                // 0x268
+    EZeroVec3 m_274;                // 0x274
+    int m_280;                      // 0x280
+    EZeroVec3 m_284;                // 0x284
+    EZeroVec3 m_290;                // 0x290
+    int m_29c;                      // 0x29c
+    int m_2a0;                      // 0x2a0
+};
+
+ERailControlHandler::ERailControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_rail(0),
+    m_2a0(0) // 0x00549240
+{
+}
+
+int ERailControlHandler::GetId() // 0x00549360
+{
+    return 16;
+}
+
+const char *ERailControlHandler::GetName() // 0x00549370
+{
+    return "RailSlide";
+}
+
+EEntity *ERailControlHandler::GetItem() // 0x00549380
+{
+    return m_rail;
+}
+
+
 
 
 
