@@ -490,7 +490,7 @@ struct ECamera {
     unsigned int m_height;          // 0x44
     char pad48[0x50 - 0x48];
     EMatrix m_matrix;               // 0x50
-    char pad90[0xd0 - 0x90];
+    EMatrix m_90;                   // 0x90
     EMatrix m_d0;                   // 0xd0
     char pad110[0x150 - 0x110];
     EMatrix m_viewProjection;       // 0x150, provisional name

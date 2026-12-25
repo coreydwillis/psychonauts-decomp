@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,174 / 10,930 matching functions (56.49%)** and **778,837 / 2,935,679 mapped bytes (26.53%)**.
-Latest matched batches: `EPhysics::~EPhysics`, `ApplyAnimTranslation`, `SafeSetNumCollideSpheres`, and `SetAbsRotation`, after 8 `EPhysics`/`EPhysicsAttachment` helpers.
+Current function map (`engine/functions.csv`): **6,183 / 10,930 matching functions (56.57%)** and **779,599 / 2,935,679 mapped bytes (26.56%)**.
+Latest matched batches: 9 `EControlHandler` helpers (`EnableDoubleJump`, `ButtonPressed`, `POVPressed`, `MaybeApplyConfusion`, `PostHandleControls`, `ShouldInterrupt`, `LockInputTransform`, `GetPlayerControlInputWorldSpace`, `playJumpSound`), after `EPhysics::~EPhysics` and helpers.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

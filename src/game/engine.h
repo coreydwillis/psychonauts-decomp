@@ -2009,7 +2009,18 @@ public:
     bool IsSideAnimAction();                                // 0x004e6270, provisional name
     bool IsSideAnimAction(const char *action);              // 0x004e62c0, provisional name
     void ClearSideAnims();                                  // 0x004e6300, provisional name
+    static void EnableDoubleJump(float delay, float duration); // 0x004e63d0
     void SetSideAnims(const char *action, struct ESkelAnimInstance *left, struct ESkelAnimInstance *right); // 0x004e65d0, provisional name
+    static bool ButtonPressed(int button, float window);    // 0x004e68a0
+    static bool POVPressed(int pov, float window);          // 0x004e6900
+    void MaybeApplyConfusion(struct EInput &input);         // 0x004e7180
+    void PostHandleControls(struct EInput &input);          // 0x004e7410
+    bool ShouldInterrupt(struct EInput &input);             // 0x004e76c0
+    float GetPlayerControlInput(const struct EInput &input, Vector3 &dir, bool flag); // 0x004e7720
+    void LockInputTransform(bool flag);                     // 0x004e7900
+    void ConvertControlInputToWorldSpace(Vector3 &dir, float &mag, const Vector3 &up, bool flag); // 0x004e7990
+    float GetPlayerControlInputWorldSpace(const struct EInput &input, Vector3 &dir, const Vector3 &up, bool flag); // 0x004e7e70
+    void playJumpSound();                                   // 0x004e80a0
 
     // the matrices are aligned, so the members start at 0x10
     int m_10;                       // 0x10
@@ -2024,6 +2035,7 @@ public:
     EMatrix m_130;                  // 0x130
     int m_previousHandler;          // 0x170
     bool m_174;                     // 0x174
+    bool m_175;                     // 0x175
     Vector3 m_178;                  // 0x178
     char pad184[0x190 - 0x184];
     EMatrix m_190;                  // 0x190
