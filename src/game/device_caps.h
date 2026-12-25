@@ -3,6 +3,8 @@
 #define DEVICE_CAPS_H
 
 struct EDeviceCaps {
+    EDeviceCaps();                  // 0x0067d310
+    ~EDeviceCaps();                 // 0x0067d330
     void Read(void *direct3D, unsigned int adapter, int type);  // 0x0067d370
     void ReadDevice(void *device);  // 0x0067d6e0
 

@@ -229,7 +229,9 @@ struct EDirect3D {
 
 // IDirect3DDevice9
 struct EDirect3DDevice {
-    DEVICE_VF(0) DEVICE_VF(1) DEVICE_VF(2) DEVICE_VF(3) DEVICE_VF(4)
+    DEVICE_VF(0) DEVICE_VF(1) DEVICE_VF(2)
+    virtual long __stdcall TestCooperativeLevel(); // 0x0c
+    virtual unsigned int __stdcall GetAvailableTextureMem(); // 0x10
     virtual long __stdcall EvictManagedResources(); // 0x14
 
     DEVICE_VF(6) DEVICE_VF(7) DEVICE_VF(8) DEVICE_VF(9) DEVICE_VF(10) DEVICE_VF(11)

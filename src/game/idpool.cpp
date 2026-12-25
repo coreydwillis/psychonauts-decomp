@@ -371,7 +371,12 @@ template void EDataArray<ETexture>::ResetCapacity(bool force); // 0x006811d0
 // EMenuList
 template unsigned int EDataArray<EMenuList>::ElementNew(); // 0x0062aad0
 
+// EPalette
+template EDataArray<EPalette>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681200
+template void EDataArray<EPalette>::Dispose(); // 0x006812d0
+
 // EPoolElement0x18_67d140
+template EDataArray<EPoolElement0x18_67d140>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681930
 template void EDataArray<EPoolElement0x18_67d140>::Dispose(); // 0x00681a00
 template unsigned int EDataArray<EPoolElement0x18_67d140>::ElementNew(); // 0x0067d760
 template void EDataArray<EPoolElement0x18_67d140>::ElementDelete(EPoolElement0x18_67d140 *element); // 0x006823e0
@@ -382,6 +387,7 @@ template bool EDataArray<EPoolElement0x18_67d140>::SetCapacity(int capacity, boo
 template void EDataArray<EPoolElement0x18_67d140>::ResetCapacity(bool force); // 0x00681590
 
 // EPoolElement0x4c_67d1e0
+template EDataArray<EPoolElement0x4c_67d1e0>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681ad0
 template void EDataArray<EPoolElement0x4c_67d1e0>::Dispose(); // 0x00681ba0
 template unsigned int EDataArray<EPoolElement0x4c_67d1e0>::ElementNew(); // 0x0067d960
 template void EDataArray<EPoolElement0x4c_67d1e0>::ElementDelete(EPoolElement0x4c_67d1e0 *element); // 0x00682490
@@ -392,6 +398,7 @@ template bool EDataArray<EPoolElement0x4c_67d1e0>::SetCapacity(int capacity, boo
 template void EDataArray<EPoolElement0x4c_67d1e0>::ResetCapacity(bool force); // 0x0047f8f0
 
 // EPoolElement0x24
+template EDataArray<EPoolElement0x24>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681760
 template void EDataArray<EPoolElement0x24>::Dispose(); // 0x00681830
 template unsigned int EDataArray<EPoolElement0x24>::ElementNew(); // 0x00684110
 template void EDataArray<EPoolElement0x24>::ElementDelete(EPoolElement0x24 *element); // 0x006842f0
@@ -399,11 +406,14 @@ template bool EDataArray<EPoolElement0x24>::SetCapacity(int capacity, bool force
 template void EDataArray<EPoolElement0x24>::ResetCapacity(bool force); // 0x00681900
 
 // EPoolElement0x18
+template EDataArray<EPoolElement0x18>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681420
 template void EDataArray<EPoolElement0x18>::Dispose(); // 0x006814f0
 template unsigned int EDataArray<EPoolElement0x18>::ElementNew(); // 0x00684390
 template void EDataArray<EPoolElement0x18>::ElementDelete(EPoolElement0x18 *element); // 0x00684570
 
 // EPoolElement0x14
+template EDataArray<EPoolElement0x14>::EDataArray(const char *name, int capacity, int flags, int category); // 0x006815c0
+template void EDataArray<EPoolElement0x14>::Dispose(); // 0x00681690
 template void EDataArray<EPoolElement0x14>::ElementDelete(EPoolElement0x14 *element); // 0x00684040
 template void EDataArray<EPoolElement0x14>::ElementDeleteAll(); // 0x004b5070
 template bool EDataArray<EPoolElement0x14>::SetCapacity(int capacity, bool force); // 0x006820c0
