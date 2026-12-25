@@ -396,6 +396,63 @@ void ERenderer::EvictResources() // 0x0067d110
     m_owner->m_device->EvictManagedResources();
 }
 
+unsigned int HashShaderKey(unsigned int key) // 0x0067af10
+{
+    key += (key << 13);
+    key ^= (key >> 7);
+    key += (key << 3);
+    key ^= (key >> 17);
+    key += (key << 5);
+    return key;
+}
+
+void ERenderer::CheckDeviceLost() // 0x0067cbc0
+{
+    if (m_owner->m_device->TestCooperativeLevel() == (long)0x88760869)
+        SetDisplayMode(m_59c);
+}
+
+unsigned int ERenderer::GetAvailableTextureMem() // 0x0067d0e0
+{
+    return m_owner->m_device->GetAvailableTextureMem();
+}
+
+EDeviceCaps::EDeviceCaps() // 0x0067d310
+{
+    memset(this, 0, sizeof(*this));
+}
+
+EDeviceCaps::~EDeviceCaps() // 0x0067d330
+{
+    StrFree(m_description);
+    StrFree(m_driver);
+}
+
+void ERenderer::SetDisplayMode(int flags) // 0x0067e140
+{
+    ResetDevice(flags);
+    m_59c = flags;
+}
+
+void ERenderer::ClearPools() // 0x0067e170
+{
+    m_textures->ResetCapacity(false);
+    m_palettes->ResetCapacity(false);
+    m_ranges->ResetCapacity(false);
+    m_indexBuffers->ResetCapacity(false);
+    m_vertexBuffers->ResetCapacity(false);
+}
+
+void ERenderer::EndFrame(bool b) // 0x0067e680
+{
+    PreEndFrame();
+    PresentFrame(b);
+}
+
+void ERenderer::PreEndFrame() // 0x0067e6b0
+{
+}
+
 // Reads what the card can do.
 void EDeviceCaps::Read(void *direct3D, unsigned int adapter, int type) // 0x0067d370
 {

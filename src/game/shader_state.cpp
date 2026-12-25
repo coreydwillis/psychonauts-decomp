@@ -83,3 +83,69 @@ bool EShaderConstant::operator!=(const EShaderConstant &c) const // 0x006813a0
 {
     return !(x == c.x && y == c.y && z == c.z && w == c.w);
 }
+
+EPoolElement0x18_67d140::EPoolElement0x18_67d140() // 0x0067d140
+{
+    m_shader = 0;
+    m_formats = 0;
+    m_streams = 0;
+}
+
+EPoolElement0x18_67d140::~EPoolElement0x18_67d140() // 0x0067d170
+{
+    if (m_shader)
+        ((EDirect3DBuffer *)m_shader)->Release();
+    StrFree((char *)m_formats);
+    m_formats = 0;
+    if (m_declaration)
+        ((EDirect3DBuffer *)m_declaration)->Release();
+}
+
+EPoolElement0x4c_67d1e0::EPoolElement0x4c_67d1e0() // 0x0067d1e0
+{
+    m_shader = 0;
+    m_constants = 0;
+}
+
+EPoolElement0x4c_67d1e0::~EPoolElement0x4c_67d1e0() // 0x0067d210
+{
+    if (m_shader)
+        ((EDirect3DBuffer *)m_shader)->Release();
+    if (m_constants)
+        ((EDirect3DBuffer *)m_constants)->Release();
+}
+
+void ERenderer::SetNamedVertexConstants(int index, const EShaderConstant *data, int count) // 0x0067d260
+{
+    if (!m_vertexShader)
+        return;
+    EPoolElement0x18_67d140 *shader = m_vertexShaders->ElementGet(m_vertexShader);
+    if (shader) {
+        void *unused = *(void **)((char *)shader + 8);
+    }
+}
+
+void ERenderer::ClearVertexShader() // 0x0067ecb0
+{
+    if (m_vertexShader) {
+        SetStreams(0, 0, 0);
+        m_owner->m_device->SetVertexShader(0);
+        m_vertexShader = 0;
+    }
+}
+
+void ERenderer::DeleteVertexShader(unsigned int id) // 0x0067edb0
+{
+    if (!id)
+        return;
+    m_vertexShaders->ElementDeleteByID(id);
+    m_shaderBytes = (unsigned int)-1;
+}
+
+void ERenderer::DeletePixelShader(unsigned int id) // 0x0067edf0
+{
+    if (!id)
+        return;
+    m_pixelShaders->ElementDeleteByID(id);
+    m_shaderBytes = (unsigned int)-1;
+}

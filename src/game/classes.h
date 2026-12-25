@@ -902,6 +902,17 @@ struct ERenderer {
     void PlaceWindow(bool keepVisible);
     void SetGamma(Vector3 gamma, bool force);
     void EvictResources();
+    void CheckDeviceLost();                     // 0x0067cbc0
+    unsigned int GetAvailableTextureMem();      // 0x0067d0e0
+    void SetDisplayMode(int flags);             // 0x0067e140
+    void ClearPools();                          // 0x0067e170
+    void EndFrame(bool b);                      // 0x0067e680
+    void PreEndFrame();                         // 0x0067e6b0
+    void PresentFrame(bool b);                  // 0x0067e6c0
+    void ClearVertexShader();                   // 0x0067ecb0
+    void DeleteVertexShader(unsigned int id);   // 0x0067edb0
+    void DeletePixelShader(unsigned int id);    // 0x0067edf0
+    void SetNamedVertexConstants(int index, const EShaderConstant *data, int count); // 0x0067d260
 
     // textures in files, texture_files.cpp
     bool ReduceColors(void *texture, void **reduced, unsigned int *palette);

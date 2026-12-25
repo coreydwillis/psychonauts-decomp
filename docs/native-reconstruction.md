@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,328 / 10,930 matching functions (57.90%)** and **793,316 / 2,935,679 mapped bytes (27.02%)**.
-Latest matched batches: Core 3 (`#112`) menu/widget batch 4 — PC Options widgets (`EMouseOptionsWidget`, `ECameraOptionsWidget`, `EDisplayOptionsWidget`, `EKeyBindButton`, `EKeyboardBindingsWidget`, `EKBWidgetGrid`, `EPCOptionsWidget`) and input helpers (+20 new functions, +1,727 bytes).
+Current function map (`engine/functions.csv`): **6,348 / 10,930 matching functions (58.08%)** and **794,589 / 2,935,679 mapped bytes (27.07%)**.
+Latest matched batches: Core 5 (`#114`) renderer/device batch 1 — `ERenderer` device/shader/pool helpers, `EDeviceCaps` ctor/dtor, vertex/pixel shader pool ctors/dtors, and `EDataArray<EPalette>` (+20 new functions, +1,273 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
