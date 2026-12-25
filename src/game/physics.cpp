@@ -550,4 +550,62 @@ void EPhysicsAttachment::UpdateBone() // 0x0046fa20
         m_bone = 0;
 }
 
+EPhysics::~EPhysics() // 0x00466750
+{
+    SetMode(8, false);
+    if (m_triCache)
+        delete m_triCache;
+}
 
+inline Vector3 TransformVec(const EMatrix &m, const Vector3 &v)
+{
+    return m.TransformVector(v);
+}
+
+void EPhysics::MoveByDelta(const Vector3 &delta, int unknown) // 0x004671b0
+{
+    if (((ESkelAnimInstance *)unknown)->m_48_7 && !((ESkelAnimInstance *)unknown)->m_looping && ((ESkelAnimInstance *)unknown)->IsDone()) {
+        m_a4_3 = 1;
+        ((ESkelAnimInstance *)unknown)->m_48_7 = 0;
+    }
+    if (m_localMatrix) {
+        m_splineDelta += TransformVec(m_localMatrix->GetInverse(), delta);
+    } else {
+        m_splineDelta += delta;
+    }
+}
+
+bool EPhysics::SafeSetNumCollideSpheres(int count) // 0x0046b5e0
+{
+    int prevCount = m_numSpheres;
+    m_numSpheres = count;
+    if (count <= prevCount)
+        return true;
+    float depth;
+    if (PointCheck(m_matrix, 0, &depth)) {
+        if (depth < -10.0)
+            goto fail;
+        Vector3 place;
+        place.Zero();
+        Vector3 pos = m_matrix.GetTranslation();
+        if (!FindFreePlace(&place, pos, 3, true, 0))
+            goto fail;
+        ApplyMove(place, true);
+    }
+    return true;
+fail:
+    m_numSpheres = prevCount;
+    return false;
+}
+
+void EPhysics::SetAbsRotation(const Vector3 &fwd, const Vector3 &up, const Vector3 &right, bool teleport) // 0x0046f2d0
+{
+    EMatrix m = MakeRotation(up, fwd, right);
+    if (m_localMatrix) {
+        EMatrix local = Combine(m_localMatrix->GetInverse(), m);
+        m = local;
+    }
+    Vector3 pos = GetLocalMatrix().GetTranslation();
+    m.SetTranslation(pos);
+    ApplyTransform(m, (teleport ? 8 : 4) | 2, 0);
+}

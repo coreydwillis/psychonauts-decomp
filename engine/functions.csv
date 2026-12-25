@@ -1302,7 +1302,7 @@ address,size,origin,name,status,object
 0x00466120,1088,pointer,,,
 0x00466560,45,pointer,,,
 0x00466590,446,pointer,EPhysics::TakeOver,matching,game/physics_links.cpp
-0x00466750,116,pointer,,,
+0x00466750,116,pointer,EPhysics::~EPhysics,matching,
 0x004667d0,121,pointer,EPhysics::OnDelete,matching,physics_links.obj
 0x00466850,489,pointer,EPhysics::SetGround,matching,game/physics_links.cpp
 0x00466a40,145,pointer,EPhysics::GetTriCache,matching,game/tri_cache.cpp
@@ -1316,7 +1316,7 @@ address,size,origin,name,status,object
 0x00466de0,302,pointer,,,
 0x00466f10,376,pointer,EPhysics::DetachFromParent,matching,game/physics_links.cpp
 0x00467090,278,pointer,,,
-0x004671b0,235,pointer,,,
+0x004671b0,235,pointer,EPhysics::ApplyAnimTranslation,matching,
 0x004672a0,126,pointer,EPhysics::MoveToPosition,matching,game/physics.cpp
 0x00467320,40,gap,EPhysics::Shutdown,matching,
 0x00467350,119,pointer,EPhysics::AddEffectiveAnimationVelocity,matching,
@@ -1353,7 +1353,7 @@ address,size,origin,name,status,object
 0x0046a730,467,pointer,EPhysics::Collide_UnsetAttachFlags,matching,
 0x0046a910,2801,pointer,,,
 0x0046b410,454,pointer,EPhysics::UpdateCollision,matching,physics.obj
-0x0046b5e0,205,pointer,,,
+0x0046b5e0,205,pointer,EPhysics::SafeSetNumCollideSpheres,matching,
 0x0046b6b0,278,pointer,EPhysics::SetCollideSpheres,matching,game/waiting_lists.cpp
 0x0046b7d0,162,gap,EPhysics::SetCollideMode,matching,game/waiting_lists.cpp
 0x0046b880,20,pointer,EPhysics::GetMode,matching,game/game_constants.cpp
@@ -1398,7 +1398,7 @@ address,size,origin,name,status,object
 0x0046eb20,1534,pointer,,,
 0x0046f120,135,pointer,EPhysics::SetMatrix,matching,game/physics.cpp
 0x0046f1b0,287,pointer,EPhysics::ApplyMove,matching,game/physics.cpp
-0x0046f2d0,301,pointer,,,
+0x0046f2d0,301,pointer,EPhysics::SetAbsRotation,matching,
 0x0046f400,286,pointer,EPhysics::ApplyRotation,matching,game/physics.cpp
 0x0046f520,149,pointer,EPhysics::SetPosition,matching,game/physics.cpp
 0x0046f5c0,133,pointer,EPhysics::SetLocalRotation,matching,game/physics.cpp

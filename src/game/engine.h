@@ -1252,6 +1252,8 @@ public:
     void Collide(const EMatrix &from, EMatrix &to, bool flag);      // 0x00468790
     void Collide_UnsetFlags();      // 0x0046a320
     void Collide_UnsetAttachFlags(); // 0x0046a730
+    bool SafeSetNumCollideSpheres(int count); // 0x0046b5e0
+    bool PointCheck(const EMatrix &m, Vector3 *outNormal, float *outPenetration); // 0x0046cae0
     bool CanPush(EPhysics *other);  // 0x0046d430
     void onPushed(EPhysics *pusher, const Vector3 &dir, float dist); // 0x0046d4d0
     const Vector3 &GetUltimateGravityDir(); // 0x0046d610
@@ -1284,7 +1286,9 @@ public:
     bool MoveTo(const Vector3 &pos, unsigned short mode, bool flags);
     // The result is a place in the world: pos, or one near it when something is in the way.
     bool FindFreePlace(Vector3 *place, const Vector3 &pos, unsigned short mode, bool flags, int unknown);  // 0x0046c760, provisional name
+    EMatrix MakeRotation(const Vector3 &a, const Vector3 &b, const Vector3 &c); // 0x00467090, provisional name
     void ApplyMove(const Vector3 &pos, bool teleport);      // 0x0046f1b0, provisional name
+    void SetAbsRotation(const Vector3 &fwd, const Vector3 &up, const Vector3 &right, bool teleport); // 0x0046f2d0
     void ApplyRotation(const EMatrix &rot, bool teleport);  // 0x0046f400, provisional name
     void MoveToPosition(const Vector3 &pos, bool teleport);
     void SetAbsPosition(const Vector3 &pos, bool collide);
