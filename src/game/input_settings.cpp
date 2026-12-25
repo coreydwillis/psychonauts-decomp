@@ -1,13 +1,30 @@
-// Mouse and joystick settings and the menus that change them. The two settings are named
-// after the saved variables they come from; the class names are made up.
-#include "engine.h"
+// Mouse and joystick settings and the menus that change them.
+#include "widgets.h"
 
 extern float g_mouseSensitivity;            // 0x0077e070
 extern float g_joystickDeadzone;            // 0x0077e074
 
+void ClearMouseInput(int button);           // 0x004058e0
+
+typedef bool (*KeyBindCallbackFn)(int key, bool pressed, void *userData);
+extern KeyBindCallbackFn g_keyBindCallback; // 0x00782f14
+extern void *g_keyBindUserData;             // 0x00782f18
+
 void SetMouseSensitivity(float sensitivity) // 0x004053e0
 {
     g_mouseSensitivity = Clamp(sensitivity, 0.0f, 1.0f);
+}
+
+float GetMouseSensitivity() // 0x00405430
+{
+    return g_mouseSensitivity;
+}
+
+void SetKeyBindCallback(KeyBindCallbackFn fn, void *userData) // 0x00405b10
+{
+    ClearMouseInput(0);
+    g_keyBindCallback = fn;
+    g_keyBindUserData = userData;
 }
 
 void SetJoystickDeadzone(float deadzone) // 0x00403600
@@ -15,34 +32,16 @@ void SetJoystickDeadzone(float deadzone) // 0x00403600
     g_joystickDeadzone = Clamp(deadzone, 0.0f, 1.0f);
 }
 
-class EMenuSlider {
-public:
-    virtual void Vf00(); virtual void Vf04(); virtual void Vf08(); virtual void Vf0c();
-    virtual void Vf10(); virtual void Vf14(); virtual void Vf18(); virtual void Vf1c();
-    virtual void Vf20(); virtual void Vf24(); virtual void Vf28(); virtual void Vf2c();
-    virtual void Vf30(); virtual void Vf34(); virtual void Vf38(); virtual void Vf3c();
-    virtual void Vf40(); virtual void Vf44(); virtual void Vf48(); virtual void Vf4c();
-    virtual float GetValue();               // 0x50, provisional name
-};
-
 class EControlsMenu {
 public:
-    void OnChange(EMenuSlider *item);
+    void OnChange(ESlider *item);
 
     char pad0[0x9c];
-    EMenuSlider *m_mouseSensitivity;        // 0x9c
-    EMenuSlider *m_joystickDeadzone;        // 0xa0
+    ESlider *m_mouseSensitivity;            // 0x9c
+    ESlider *m_joystickDeadzone;            // 0xa0
 };
 
-class EMouseMenu {
-public:
-    void OnChange(EMenuSlider *item);
-
-    char pad0[0x94];
-    EMenuSlider *m_mouseSensitivity;        // 0x94
-};
-
-void EControlsMenu::OnChange(EMenuSlider *item) // 0x00664330
+void EControlsMenu::OnChange(ESlider *item) // 0x00664330
 {
     if (item == m_mouseSensitivity)
         SetMouseSensitivity(m_mouseSensitivity->GetValue());
@@ -50,8 +49,37 @@ void EControlsMenu::OnChange(EMenuSlider *item) // 0x00664330
         SetJoystickDeadzone(m_joystickDeadzone->GetValue());
 }
 
-void EMouseMenu::OnChange(EMenuSlider *item) // 0x0066ad40
+class EMouseOptionsWidget : public EWidgetMenu {
+public:
+    virtual ~EMouseOptionsWidget();         // 0x0066acc0
+    virtual void OnClick(EWidget *widget);  // 0x0066ace0
+    virtual void OnCancel(EWidget *widget); // 0x0066ad40
+    virtual void Open();                    // 0x0066ad80
+
+    EWidget *m_backButton;                  // 0x90
+    ESlider *m_mouseSensitivity;            // 0x94
+};
+
+EMouseOptionsWidget::~EMouseOptionsWidget() // 0x0066acc0
 {
-    if (item == m_mouseSensitivity)
+}
+
+void EMouseOptionsWidget::OnClick(EWidget *widget) // 0x0066ace0
+{
+    if (widget == m_backButton)
+        Close(true);
+    else if (widget == m_mouseSensitivity)
         SetMouseSensitivity(m_mouseSensitivity->GetValue());
+}
+
+void EMouseOptionsWidget::OnCancel(EWidget *widget) // 0x0066ad40
+{
+    if (widget == m_mouseSensitivity)
+        SetMouseSensitivity(m_mouseSensitivity->GetValue());
+}
+
+void EMouseOptionsWidget::Open() // 0x0066ad80
+{
+    EWidgetMenu::Open();
+    m_mouseSensitivity->SetValue(GetMouseSensitivity());
 }

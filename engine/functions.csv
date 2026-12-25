@@ -89,7 +89,7 @@ address,size,origin,name,status,object
 0x00404170,2880,pointer,,,
 0x00404cd0,1803,pointer,,,
 0x004053e0,66,pointer,SetMouseSensitivity,matching,game/input_settings.cpp
-0x00405430,11,pointer,,,
+0x00405430,11,pointer,GetMouseSensitivity,matching,game/input_settings.cpp
 0x00405440,10,gap,,,
 0x00405450,27,pointer,,,
 0x00405470,210,pointer,,,
@@ -103,7 +103,7 @@ address,size,origin,name,status,object
 0x00405970,25,pointer,ClearBinding,matching,game/input_names.cpp
 0x00405990,25,gap,ClearAllBindings,matching,game/input_names.cpp
 0x004059b0,350,pointer,SetBinding,matching,game/input_names.cpp
-0x00405b10,32,pointer,,,
+0x00405b10,32,pointer,SetKeyBindCallback,matching,game/input_settings.cpp
 0x00405b30,21,pointer,GetBinding,matching,game/input_names.cpp
 0x00405b50,30,gap,GetBindingName,matching,game/input_names.cpp
 0x00405b70,15,pointer,GetActionSetting,matching,game/input_names.cpp
@@ -7404,38 +7404,38 @@ address,size,origin,name,status,object
 0x00665af0,70,pointer,,,
 0x00665b40,155,pointer,,,
 0x00665be0,2852,pointer,,,
-0x00666710,45,pointer,,,
-0x00666740,180,pointer,,,
+0x00666710,45,pointer,ECameraOptionsWidget::`scalar deleting destructor',matching,game/pc_options_widgets.cpp
+0x00666740,180,pointer,ECameraOptionsWidget::~ECameraOptionsWidget,matching,game/pc_options_widgets.cpp
 0x00666800,314,pointer,,,
 0x00666940,204,pointer,,,
 0x00666a10,2697,pointer,,,
 0x006674a0,45,pointer,?_GEOwner_6674d0,matching,game/array_owners.cpp
 0x006674d0,44,pointer,EOwner_6674d0::~EOwner_6674d0,matching,game/array_owners.cpp
 0x00667500,869,pointer,,,
-0x00667870,135,pointer,,,
+0x00667870,135,pointer,EDisplayOptionsWidget::OnCancel,matching,game/pc_options_widgets.cpp
 0x00667900,1106,pointer,,,
 0x00667d60,304,pointer,,,
 0x00667e90,353,pointer,,,
 0x00668000,1294,pointer,,,
-0x00668510,104,pointer,,,
+0x00668510,104,pointer,EDisplayOptionsWidget::FindDisplayMode,matching,game/pc_options_widgets.cpp
 0x00668580,99,pointer,,,
 0x006685f0,84,pointer,?$TArray::~?$TArray,matching,game/array_owners.cpp
 0x00668650,140,pointer,,,
-0x006686e0,56,gap,,,
-0x00668720,101,pointer,,,
-0x00668790,45,pointer,,,
-0x006687c0,28,pointer,,,
+0x006686e0,56,gap,KeyBindCallback,matching,game/pc_options_widgets.cpp
+0x00668720,101,pointer,EKeyBindButton::EKeyBindButton,matching,game/pc_options_widgets.cpp
+0x00668790,45,pointer,EKeyBindButton::`scalar deleting destructor',matching,game/pc_options_widgets.cpp
+0x006687c0,28,pointer,EKeyBindButton::~EKeyBindButton,matching,game/pc_options_widgets.cpp
 0x006687e0,515,pointer,,,
-0x006689f0,72,pointer,,,
-0x00668a40,62,gap,,,
+0x006689f0,72,pointer,EKeyBindButton::OnClick,matching,game/pc_options_widgets.cpp
+0x00668a40,62,gap,EKeyBindButton::OnKeyBound,matching,game/pc_options_widgets.cpp
 0x00668a80,2170,pointer,,,
 0x00669300,45,pointer,,,
 0x00669330,28,pointer,,,
-0x00669350,198,pointer,,,
+0x00669350,198,pointer,EKeyboardBindingsWidget::OnClick,matching,game/pc_options_widgets.cpp
 0x00669420,1180,pointer,,,
 0x006698c0,362,pointer,,,
-0x00669a30,45,pointer,,,
-0x00669a60,154,pointer,,,
+0x00669a30,45,pointer,EKBWidgetGrid::`scalar deleting destructor',matching,game/pc_options_widgets.cpp
+0x00669a60,154,pointer,EKBWidgetGrid::~EKBWidgetGrid,matching,game/pc_options_widgets.cpp
 0x00669b00,282,pointer,,,
 0x00669c20,1214,pointer,,,
 0x0066a0e0,45,pointer,?_GEOwner_66a110,matching,game/array_owners.cpp
@@ -7447,18 +7447,18 @@ address,size,origin,name,status,object
 0x0066a5f0,99,pointer,,,
 0x0066a660,84,pointer,?$TArray::~?$TArray,matching,game/array_owners.cpp
 0x0066a6c0,99,pointer,,,
-0x0066a730,84,pointer,,,
+0x0066a730,84,pointer,TArray<EKBWidgetRow *>::~TArray,matching,game/pc_options_widgets.cpp
 0x0066a790,155,pointer,,,
 0x0066a830,187,pointer,,,
 0x0066a8f0,926,gap,,,
 0x0066ac90,45,pointer,,,
 0x0066acc0,28,pointer,,,
-0x0066ace0,95,pointer,,,
-0x0066ad40,64,pointer,EMouseMenu::OnChange,matching,game/input_settings.cpp
-0x0066ad80,55,pointer,,,
+0x0066ace0,95,pointer,EMouseOptionsWidget::OnClick,matching,game/input_settings.cpp
+0x0066ad40,64,pointer,EMouseOptionsWidget::OnCancel,matching,game/input_settings.cpp
+0x0066ad80,55,pointer,EMouseOptionsWidget::Open,matching,game/input_settings.cpp
 0x0066adc0,1995,pointer,,,
-0x0066b590,45,pointer,,,
-0x0066b5c0,180,pointer,,,
+0x0066b590,45,pointer,EPCOptionsWidget::`scalar deleting destructor',matching,game/pc_options_widgets.cpp
+0x0066b5c0,180,pointer,EPCOptionsWidget::~EPCOptionsWidget,matching,game/pc_options_widgets.cpp
 0x0066b680,314,pointer,,,
 0x0066b7c0,204,pointer,,,
 0x0066b890,44,pointer,EPCOptionsPage::EPCOptionsPage,matching,menu_page.obj
