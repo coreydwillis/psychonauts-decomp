@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,152 / 10,930 matching functions (56.29%)** and **774,034 / 2,935,679 mapped bytes (26.37%)**.
-Latest matched batches: `EPhysics::Move`, `Move_GenericAir`, `Move_External`, and `Move_GenericGround`, after `EPhysics::UpdateCollision` / `ProcessFrame` and `Update` / `End_ProcessTouch`.
+Current function map (`engine/functions.csv`): **6,162 / 10,930 matching functions (56.38%)** and **776,642 / 2,935,679 mapped bytes (26.46%)**.
+Latest matched batches: 10 `EPhysics` helpers (`Move_Animation`, `Collide`, `Collide_UnsetFlags`, `Collide_UnsetAttachFlags`, `SaveRelAnimVel`, `AddEffectiveAnimationVelocity`, `GetOwnerME`, `Shutdown`, `SendMessage_BiDir`, `IsAttachedToJoint`), after the `EPhysics::Move` family.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

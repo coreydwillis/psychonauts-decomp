@@ -1201,13 +1201,14 @@ public:
     virtual void UpdateCollision();                         // 0x18, provisional name
     virtual void ProcessFrame(float secs);                  // 0x1c, 0x00467f70
     virtual unsigned int Move(EMatrix &matrix, float secs); // 0x20, 0x00468100
-    virtual void Vf24(int unknown1, int unknown2, int unknown3);    // 0x24, 0x004689b0
+    virtual bool Collide_Internal(const EMatrix &from, EMatrix &to, bool flag); // 0x24, 0x004689b0
     virtual void Simulate(float ms);                        // 0x28, 0x004690f0, provisional name
     POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
 
     void TakeOver(EPhysics *other);                         // 0x00466590, provisional name
     void SetGround(EPhysics *ground, bool quiet);           // 0x00466850, provisional name
+    class EMeshEntity *GetOwnerME() const;                  // 0x00466d10
     EPhysics *GetParent() { return m_localMatrix ? m_localMatrix->m_parent : 0; }
     EEntity *GetEntity() { return m_entity; }
     EEntity *GetGroundEntity() { return m_ground ? m_ground->GetEntity() : 0; }
@@ -1236,10 +1237,19 @@ public:
     void SetCollideSpheres(const ECollideSphere *spheres, int count);   // 0x0046b6b0, provisional name
     void UpdateMode1();             // 0x0046bb80, provisional name
     void MoveWithModes(float ms);   // 0x00467950, provisional name
+    void Shutdown();                // 0x00467320
+    void AddEffectiveAnimationVelocity();                   // 0x00467350
+    void SendMessage_BiDir(EEntity *other, const char *msg, const Vector3 *normal); // 0x004673d0
+    void SendMessage_BiDir(EEntity *other, const char *msg1, const char *msg2, const Vector3 *normal); // 0x00467400
+    bool IsAttachedToJoint() const; // 0x00467910
     unsigned int Move_GenericAir(EMatrix &matrix, float secs);      // 0x004682e0
-    unsigned int Move_Animation(EMatrix &matrix, float secs, bool a, bool b); // 0x00468470
+    void SaveRelAnimVel(const Vector3 &vel);                // 0x00468400
+    unsigned int Move_Animation(EMatrix &matrix, float secs, bool saveVel, bool keepRelVel); // 0x00468470
     unsigned int Move_External(EMatrix &matrix, float secs);        // 0x00468610
     unsigned int Move_GenericGround(EMatrix &matrix, float secs);   // 0x00468660
+    void Collide(const EMatrix &from, EMatrix &to, bool flag);      // 0x00468790
+    void Collide_UnsetFlags();      // 0x0046a320
+    void Collide_UnsetAttachFlags(); // 0x0046a730
     void DetachChildren();          // 0x00466db0, provisional name
     void End_ProcessTouch();        // 0x00469110
     void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navZone; cell = m_navCell; }
