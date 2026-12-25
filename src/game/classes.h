@@ -249,9 +249,29 @@ public:
 // control handler 3
 class ELevitationControlHandler : public EControlHandler {
 public:
-    void InhibitJump(float secs);
+    ELevitationControlHandler(GameApp *game);               // 0x004b7600
+    virtual ~ELevitationControlHandler();                   // 0x004b7780
+    virtual void Reset();                                   // 0x004b77a0
+    virtual bool Activate(int flags);                       // 0x004b77e0
+    virtual bool Deactivate();                              // 0x004b7cd0
+    virtual int GetId();                                    // 0x004b7730
+    virtual const char *GetName();                          // 0x004b7740
+    virtual void HandleControls_Internal(struct EInput &input); // 0x004b9650
+    virtual void Vf3c(int unknown);                         // 0x004bbaa0
 
-    char pad230[0x260 - 0x230];
+    void InhibitJump(float secs);                           // 0x004b7c60
+
+    Vector3 m_230;                  // 0x230
+    int m_23c;                      // 0x23c
+    int m_240;                      // 0x240
+    bool m_244;                     // 0x244
+    bool m_245;                     // 0x245
+    bool m_246;                     // 0x246
+    bool m_247;                     // 0x247
+    int m_248;                      // 0x248
+    float m_24c;                    // 0x24c
+    Vector3 m_250;                  // 0x250
+    float m_25c;                    // 0x25c
     float m_jumpInhibitUntil;       // 0x260, game time in seconds
 };
 

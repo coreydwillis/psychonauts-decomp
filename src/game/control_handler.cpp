@@ -286,9 +286,22 @@ bool CallScriptFunction(EScriptObject *so, const char *name, const char *fmt, ..
 
 class EPlayerControlHandler : public EControlHandler {
 public:
-    char pad230[0x2a4 - 0x230];
+    void onActionChanged(int oldAction, int newAction);     // 0x00537560
+    void SetMusicState(int state);                          // 0x005375c0
+    bool RecentlyHitWall();                                 // 0x00537620
+    void BeginPsiFloat();                                   // 0x0053f510
+    void EndPsiFloat();                                     // 0x0053f580
+    void CleanupReferences();                               // 0x0053f5f0
+
+    char pad230[0x28c - 0x230];
+    float m_lastWallHitTime;            // 0x28c
+    char pad290[0x2a4 - 0x290];
     float m_doubleJumpStart;            // 0x2a4
     float m_doubleJumpEnd;              // 0x2a8
+    char pad2ac[0x2b3 - 0x2ac];
+    bool m_psiFloating;                 // 0x2b3
+    char pad2b4[0x2bc - 0x2b4];
+    int m_musicState;                   // 0x2bc
 };
 
 void EControlHandler::EnableDoubleJump(float delay, float duration) // 0x004e63d0
@@ -1190,6 +1203,98 @@ EEntity *ERailControlHandler::GetItem() // 0x00549380
 {
     return m_rail;
 }
+
+inline void ZeroVecXYZ(Vector3 *v)
+{
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
+}
+
+ELevitationControlHandler::ELevitationControlHandler(GameApp *game) : EControlHandler(game) // 0x004b7600
+{
+    ZeroVecXYZ(&m_230);
+    m_23c = 0;
+    m_244 = false;
+    m_245 = false;
+    m_246 = false;
+    m_247 = false;
+    m_248 = 0;
+    m_24c = 0.0f;
+    ZeroVec(&m_250);
+    m_25c = 0.0f;
+    m_jumpInhibitUntil = 0.0f;
+}
+
+int ELevitationControlHandler::GetId() // 0x004b7730
+{
+    return 3;
+}
+
+const char *ELevitationControlHandler::GetName() // 0x004b7740
+{
+    return "ball";
+}
+
+ELevitationControlHandler::~ELevitationControlHandler() // 0x004b7780
+{
+}
+
+void ELevitationControlHandler::Reset() // 0x004b77a0
+{
+    m_25c = 0.0f;
+    ZeroVecXYZ(&m_230);
+}
+
+void EPlayerControlHandler::onActionChanged(int oldAction, int newAction) // 0x00537560
+{
+    bool needBoth = IsInAnyAction(this, g_actionHangLedge, g_actionHangDismount, g_actionHangStill, g_actionHangShimmyL, g_actionHangShimmyR, g_actionPsiFloat, 0);
+    ControlsNeedBothHands(needBoth);
+}
+
+void EPlayerControlHandler::SetMusicState(int state) // 0x005375c0
+{
+    if (state == m_musicState)
+        return;
+    EPlayerEntity *player = GetPlayerControl();
+    EScriptObject *script = player->GetScriptObject();
+    CallScriptFunction(script, "onSetMusicState", "i", state);
+    m_musicState = state;
+}
+
+bool EPlayerControlHandler::RecentlyHitWall() // 0x00537620
+{
+    return g_game->GetTime() - m_lastWallHitTime < 0.1f;
+}
+
+extern bool g_endedPsiFloat;            // 0x0078bb05
+
+void EPlayerControlHandler::BeginPsiFloat() // 0x0053f510
+{
+    EPlayerEntity *player = GetPlayerControl();
+    if (m_psiFloating)
+        EndPsiFloat();
+    m_psiFloating = true;
+    player->SetPhysicsBit(0xe);
+    player->ResetIdleAnimationTimer();
+    player->GetThoughtBubble()->ChangeAction(g_bubbleActionOpenPsiFloat, 0, true, 0);
+}
+
+void EPlayerControlHandler::EndPsiFloat() // 0x0053f580
+{
+    if (!m_psiFloating)
+        return;
+    m_psiFloating = false;
+    g_endedPsiFloat = true;
+    GetPlayerControl()->ClearPhysicsBit(0xe);
+    GetPlayerControl()->GetThoughtBubble()->ChangeAction(g_bubbleActionClosePsiFloat, 0, true, 0);
+}
+
+void EPlayerControlHandler::CleanupReferences() // 0x0053f5f0
+{
+    EControlHandler::Update();
+}
+
 
 
 
