@@ -913,6 +913,11 @@ struct ERenderer {
     void DeleteVertexShader(unsigned int id);   // 0x0067edb0
     void DeletePixelShader(unsigned int id);    // 0x0067edf0
     void SetNamedVertexConstants(int index, const EShaderConstant *data, int count); // 0x0067d260
+    void BeginOcclusionQuery();                 // 0x0067ab90
+    bool EndOcclusionQuery(int id);             // 0x0067acb0
+    unsigned int GetOcclusionQueryResult(int id); // 0x0067ad20
+    unsigned int *AllocConstantBuffer(int id, unsigned int count); // 0x0067b860
+    void InvalidateState();                     // 0x006800e0
 
     // textures in files, texture_files.cpp
     bool ReduceColors(void *texture, void **reduced, unsigned int *palette);
@@ -955,7 +960,9 @@ struct ERenderer {
     int m_drawCalls;                // 0xa8
     char padac[0x168 - 0xac];
     EBufferList m_bufferLists[21];  // 0x168, never filled
-    char pad2b8[0x2c4 - 0x2b8];
+    unsigned int *m_2b8;            // 0x2b8
+    int m_2bc;                      // 0x2bc
+    int m_2c0;                      // 0x2c0
 
     unsigned int m_viewportWidth;   // 0x2c4
 
