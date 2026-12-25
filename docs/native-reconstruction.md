@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,257 / 10,930 matching functions (57.25%)** and **785,733 / 2,935,679 mapped bytes (26.76%)**.
-Latest matched batches: `ELadderControlHandler` (5 functions), `ECantileverControlHandler` (4 functions), and `ERailControlHandler` (4 functions), after earlier `EControlHandler` and derived handler batches.
+Current function map (`engine/functions.csv`): **6,269 / 10,930 matching functions (57.36%)** and **786,583 / 2,935,679 mapped bytes (26.79%)**.
+Latest matched batches: `ELevitationControlHandler` (6 functions) and `EPlayerControlHandler` (6 functions: `onActionChanged`, `SetMusicState`, `RecentlyHitWall`, `BeginPsiFloat`, `EndPsiFloat`, `CleanupReferences`), after earlier Core 2 control handler batches.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

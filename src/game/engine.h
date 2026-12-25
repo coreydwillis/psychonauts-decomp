@@ -1941,6 +1941,7 @@ public:
     void UpdateMoveSpeed(float secs);       // 0x005eff90, provisional name
     void UpdateHead();                      // 0x005efdb0, provisional name
     void UpdateFace();                      // 0x005f06c0, provisional name
+    EMeshEntity *GetThoughtBubble() { return (EMeshEntity *)m_bubble; }
 
     EEntity *m_110;                 // 0x110, deleted with the player
     EEntity *m_114;                 // 0x114, the same
