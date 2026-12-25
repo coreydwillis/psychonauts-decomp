@@ -24,8 +24,8 @@ void EPhysics::SetLocalRotation(const EMatrix &rot, bool teleport) // 0x0046f5c0
 // 0x00583850. Group 0 is always included in the mask.
 void EPhysics::SetNavGroup(unsigned int group)
 {
-    m_navMaskBase = (1 << group) | 1;
-    m_navMask = m_navMaskBase;
+    m_prevNavInfo.m_mask = (1 << group) | 1;
+    m_navInfo.m_mask = m_prevNavInfo.m_mask;
     m_navGroup = group;
 }
 
@@ -450,4 +450,104 @@ void EPhysics::Collide_UnsetAttachFlags() // 0x0046a730
     m_flags.Clear(0x31);
     m_a0 = 0;
 }
+
+void EPhysics::SendMessage_BiDir(EEntity *other, const char *msg1, const char *msg2, const Vector3 *normal) // 0x00467400
+{
+    EScriptObject *self = m_entity->GetScriptObject();
+    EScriptObject *target = other ? other->GetScriptObject() : 0;
+    if (!normal) {
+        if (self)
+            SendScriptMessage(self, msg1, target, 0, 0);
+        if (target)
+            SendScriptMessage(target, msg2, self, 0, 0);
+    } else {
+        const Vector3 *n = normal;
+        if (self)
+            SendScriptMessage(self, msg1, target, 0, "fff", n->x, n->y, n->z);
+        if (target)
+            SendScriptMessage(target, msg2, self, 0, "fff", -n->x, -n->y, -n->z);
+    }
+}
+
+bool EPhysics::CanPush(EPhysics *other) // 0x0046d430
+{
+    if (other->GetParent())
+        return false;
+    if (!m_pushPriority || !other->m_pushPriority)
+        return false;
+    if (m_pushPriority <= (other->m_pushPriority & ~1))
+        return false;
+    if (!other->IsPhysFlagSet(2))
+        return false;
+    return true;
+}
+
+void EPhysics::onPushed(EPhysics *pusher, const Vector3 &dir, float dist) // 0x0046d4d0
+{
+    float dt = g_game->m_frameSecs;
+    float maxDist = m_pushSpeed * dt;
+    dist = Min(dist, maxDist);
+    EMatrix from = m_matrix;
+    EMatrix to = from;
+    to.GetTranslation() += dir * dist;
+    EEntity *self = m_entity;
+    EScriptObject *script = self->GetScriptObject();
+    if (script) {
+        EEntity *pusherEnt = pusher->m_entity;
+        SendScriptMessage(script, "Pushed", 0, 1, "E", pusherEnt);
+    }
+    Collide(from, to, true);
+}
+
+const Vector3 &EPhysics::GetUltimateGravityDir() // 0x0046d610
+{
+    EPhysics *p = this;
+    while (p->GetParent())
+        p = p->GetParent();
+    return p->m_gravityDir;
+}
+
+void EPhysics::ResetNavInfo(bool resetMask) // 0x0046de70
+{
+    m_navInfo.m_zone = 0xff;
+    m_navInfo.m_cell = 0;
+    m_prevNavInfo = m_navInfo;
+    if (resetMask) {
+        m_prevNavInfo.m_mask = 0;
+        m_navInfo.m_mask = 0;
+    }
+}
+
+bool EPhysics::SRT_MoveAttachments(const EMatrix &m, unsigned int flags, bool flag) // 0x0046ea80
+{
+    bool ok = true;
+    flags |= 1;
+    for (EPhysics *child = m_firstChild; child; child = child->m_nextSibling) {
+        if ((flags & 3) != 3 && child->IsAttachedToJoint())
+            flags |= 3;
+        child->ApplyTransform(child->GetLocalMatrix(), flags, 0);
+    }
+    return ok;
+}
+
+void EPhysics::onMeshChange() // 0x0046f650
+{
+    UpdateCollision();
+    for (EPhysics *child = m_firstChild; child; child = child->m_nextSibling)
+        child->m_localMatrix->UpdateBone();
+    SetMatrix(m_matrix, 0xb);
+}
+
+void EPhysicsAttachment::UpdateBone() // 0x0046fa20
+{
+    if (m_boneIndex == 0xffff)
+        return;
+    EMeshEntity *owner = m_parent->GetOwnerME();
+    ETriggerA8 *mesh = owner->GetMesh();
+    if (mesh)
+        m_bone = mesh->GetBoneByNumber(m_boneIndex);
+    else
+        m_bone = 0;
+}
+
 

@@ -1184,9 +1184,11 @@ struct EPhysicsAttachment : public EMatrix {
     POOL_ELEMENT_DELETE
 
     EMatrix GetInverse();           // 0x0046f860, provisional name
+    void UpdateBone();              // 0x0046fa20
 
     class EPhysics *m_parent;       // 0x40
     struct EBone *m_bone;           // 0x44, of the parent, or null; provisional name
+    unsigned short m_boneIndex;     // 0x48
 };
 
 class EPhysics {
@@ -1250,10 +1252,16 @@ public:
     void Collide(const EMatrix &from, EMatrix &to, bool flag);      // 0x00468790
     void Collide_UnsetFlags();      // 0x0046a320
     void Collide_UnsetAttachFlags(); // 0x0046a730
+    bool CanPush(EPhysics *other);  // 0x0046d430
+    void onPushed(EPhysics *pusher, const Vector3 &dir, float dist); // 0x0046d4d0
+    const Vector3 &GetUltimateGravityDir(); // 0x0046d610
+    void ResetNavInfo(bool resetMask); // 0x0046de70
+    bool SRT_MoveAttachments(const EMatrix &m, unsigned int flags, bool flag); // 0x0046ea80
+    void onMeshChange();            // 0x0046f650
     void DetachChildren();          // 0x00466db0, provisional name
     void End_ProcessTouch();        // 0x00469110
-    void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navZone; cell = m_navCell; }
-    void GetPrevNavCell(unsigned int &zone, unsigned int &cell) { zone = m_prevNavZone; cell = m_prevNavCell; }
+    void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navInfo.m_zone; cell = m_navInfo.m_cell; }
+    void GetPrevNavCell(unsigned int &zone, unsigned int &cell) { zone = m_prevNavInfo.m_zone; cell = m_prevNavInfo.m_cell; }
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     unsigned int *GetFlagWords() { return m_flags.m_bits; }
@@ -1302,12 +1310,13 @@ public:
     Vector3 m_velocity;                 // 0x68
     Vector3 m_animVelocity;             // 0x74
     Vector3 m_splineDelta;              // 0x80
-    unsigned int m_navZone : 8;         // 0x8c, provisional name
-    unsigned int m_navCell : 16;        // 0x8d, provisional name
-    unsigned int m_navMask : 8;         // 0x8f
-    unsigned int m_prevNavZone : 8;     // 0x90, provisional name
-    unsigned int m_prevNavCell : 16;    // 0x91, provisional name
-    unsigned int m_navMaskBase : 8;     // 0x93
+    struct ENavInfo {
+        unsigned int m_zone : 8;
+        unsigned int m_cell : 16;
+        unsigned int m_mask : 8;
+    };
+    ENavInfo m_navInfo;                 // 0x8c
+    ENavInfo m_prevNavInfo;             // 0x90
     EBitSet m_flags;                // 0x94
     char pad98[0x9c - 0x98];
     ESurfaceInfo m_surface;         // 0x9c
