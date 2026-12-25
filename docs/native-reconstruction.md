@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,295 / 10,930 matching functions (57.59%)** and **788,841 / 2,935,679 mapped bytes (26.87%)**.
-Latest matched batches: Core 3 (`#112`) menu/widget batch 2 — `ERect::Contains`/`Overlaps`, `EJournalPropSheet` (6 methods), and `EPCOptionsPage` (6 methods).
+Current function map (`engine/functions.csv`): **6,308 / 10,930 matching functions (57.71%)** and **791,589 / 2,935,679 mapped bytes (26.96%)**.
+Latest matched batches: Core 3 (`#112`) menu/widget batch 3 — `EWidget::ScaleRect` and 100% of `ELeftRightSelector` (+13 new functions, +2,748 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

@@ -7595,7 +7595,7 @@ address,size,origin,name,status,object
 0x006770f0,55,pointer,EWidget::AddChild,matching,game/widgets.cpp
 0x00677130,621,pointer,EWidget::DrawTexture,matching,game/widgets.cpp
 0x006773a0,85,pointer,EWidget::SetLayer,matching,game/widgets.cpp
-0x00677400,231,pointer,,,
+0x00677400,231,pointer,EWidget::ScaleRect,matching,game/widgets.cpp
 0x006774f0,30,pointer,EWidget::SetScale,matching,game/widgets.cpp
 0x00677510,67,pointer,EWidget::DrawLine,matching,game/widgets.cpp
 0x00677560,371,pointer,EWidget::DrawFrame,matching,game/widgets.cpp
@@ -7632,19 +7632,19 @@ address,size,origin,name,status,object
 0x00678850,28,pointer,EBitmapButton::~EBitmapButton,matching,game/widgets.cpp
 0x00678870,168,pointer,EBitmapButton::OnDraw,matching,game/widgets.cpp
 0x00678920,129,pointer,EBitmapButton::FitToTexture,matching,game/widgets.cpp
-0x006789b0,44,gap,,,
-0x006789e0,34,pointer,,,
-0x00678a10,654,pointer,,,
-0x00678ca0,45,pointer,?_GEOwner_678cd0,matching,game/array_owners.cpp
-0x00678cd0,70,pointer,EOwner_678cd0::~EOwner_678cd0,matching,game/array_owners.cpp
-0x00678d20,407,pointer,,,
-0x00678ec0,86,pointer,,,
-0x00678f20,575,pointer,,,
-0x00679160,193,pointer,,,
-0x00679230,105,pointer,,,
-0x006792a0,130,pointer,,,
-0x00679330,40,pointer,EOwner_678cd0::ClearItems,matching,game/array_owners.cpp
-0x00679360,56,pointer,,,
+0x006789b0,44,gap,ELeftRightSelectorItem::ELeftRightSelectorItem,matching,game/widgets.cpp
+0x006789e0,34,pointer,ELeftRightSelectorItem::~ELeftRightSelectorItem,matching,game/widgets.cpp
+0x00678a10,654,pointer,ELeftRightSelector::ELeftRightSelector,matching,game/widgets.cpp
+0x00678ca0,45,pointer,ELeftRightSelector::`scalar deleting destructor',matching,game/widgets.cpp
+0x00678cd0,70,pointer,ELeftRightSelector::~ELeftRightSelector,matching,game/widgets.cpp
+0x00678d20,407,pointer,ELeftRightSelector::SetSize,matching,game/widgets.cpp
+0x00678ec0,86,pointer,ELeftRightSelector::SetEnabled,matching,game/widgets.cpp
+0x00678f20,575,pointer,ELeftRightSelector::OnDraw,matching,game/widgets.cpp
+0x00679160,193,pointer,ELeftRightSelector::OnClick,matching,game/widgets.cpp
+0x00679230,105,pointer,ELeftRightSelector::AddItem,matching,game/widgets.cpp
+0x006792a0,130,pointer,ELeftRightSelector::SetIndex,matching,game/widgets.cpp
+0x00679330,40,pointer,ELeftRightSelector::ClearItems,matching,game/widgets.cpp
+0x00679360,56,pointer,ELeftRightSelector::GetCurItem,matching,game/widgets.cpp
 0x006793a0,166,pointer,ESlider::ESlider,matching,widgets.obj
 0x00679450,17,pointer,ESlider::GetValue,matching,widgets.obj
 0x00679470,45,pointer,ESlider::`scalar deleting destructor',matching,widgets.obj
@@ -7654,9 +7654,9 @@ address,size,origin,name,status,object
 0x00679b90,63,pointer,ESlider::OnCancel,matching,widgets.obj
 0x00679bd0,76,pointer,ESlider::SetValue,matching,widgets.obj
 0x00679c20,114,pointer,ESlider::GetMouseValue,matching,widgets.obj
-0x00679ca0,99,pointer,,,
-0x00679d10,134,pointer,,,
-0x00679da0,115,pointer,UEItem_679da0::?$TArray::Clear,matching,game/array_owners.cpp
+0x00679ca0,99,pointer,TArray<ELeftRightSelectorItem>::TArray,matching,game/widgets.cpp
+0x00679d10,134,pointer,TArray<ELeftRightSelectorItem>::AddCount,matching,game/widgets.cpp
+0x00679da0,115,pointer,TArray<ELeftRightSelectorItem>::Clear,matching,game/widgets.cpp
 0x00679e20,115,pointer,ERect::Contains,matching,widgets.obj
 0x00679ea0,116,pointer,ERect::Overlaps,matching,widgets.obj
 0x00679f20,56,gap,EMeanHistory::EMeanHistory,matching,game/mean_history.cpp

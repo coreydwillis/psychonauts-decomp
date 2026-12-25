@@ -472,7 +472,6 @@ EOwner_6570d0::~EOwner_6570d0() // 0x006570d0, not matched yet
 
 ARRAY_ITEM(6685f0, 0xc);
 ARRAY_ITEM(66a660, 4);
-ARRAY_ITEM_DTOR(679da0, 8)
 
 class EOwner_677790 {
 public:
@@ -507,25 +506,4 @@ public:
 
 EOwner_66a110::~EOwner_66a110() // 0x0066a110
 {
-}
-
-class EOwner_678cd0 : public EOwner_676860 {
-public:
-    ~EOwner_678cd0();
-    void ClearItems();
-    char pad4[0x8c - 4];
-    int m_8c;                       // 0x8c
-    char pad90[4];
-    TArray<EItem_679da0> m_94;      // 0x94
-};
-
-EOwner_678cd0::~EOwner_678cd0() // 0x00678cd0
-{
-    ClearItems();
-}
-
-void EOwner_678cd0::ClearItems() // 0x00679330
-{
-    m_94.Clear();
-    m_8c = -1;
 }

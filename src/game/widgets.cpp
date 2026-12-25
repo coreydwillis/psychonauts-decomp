@@ -9,6 +9,7 @@ void ClearMouseInput(int button);           // 0x004058e0, provisional name
 bool IsKeyPressed(int key);                 // 0x00405910, provisional name
 
 extern Color g_widgetColor;                 // 0x0078d318
+extern Color g_widgetHoverColor;            // 0x0078d308
 extern Color g_widgetDisabledColor;         // 0x0078d2f8
 extern Color g_widgetShadowColor;           // 0x0079155c
 extern ERect g_wholeTexture;                // 0x007915fc
@@ -248,6 +249,14 @@ void EWidget::SetLayer(int layer) // 0x006773a0
         EWidget *child = m_children.Next(it);
         child->SetLayer(layer + 1);
     }
+}
+
+void EWidget::ScaleRect(ERect &rect, const Vector2 &scale) // 0x00677400
+{
+    Vector2 size(rect.GetWidth(), rect.GetHeight());
+    Vector2 delta = size * scale - size;
+    rect.TopLeft() -= delta;
+    rect.BottomRight() += delta;
 }
 
 void EWidget::SetScale(const Vector2 &scale) // 0x006774f0
@@ -608,6 +617,157 @@ void EBitmapButton::FitToTexture() // 0x00678920
     unsigned int height;
     g_game->m_renderer->GetTextureSize(m_texture, (int *)&width, (int *)&height);
     SetSize(Vector2((float)width, (float)height));
+}
+
+ELeftRightSelectorItem::ELeftRightSelectorItem(const char *name, void *data) // 0x006789b0
+{
+    m_name = StrDup(name, 0x1a);
+    m_data = data;
+}
+
+ELeftRightSelectorItem::~ELeftRightSelectorItem() // 0x006789e0
+{
+    StrFree(m_name);
+}
+
+ELeftRightSelector::ELeftRightSelector() // 0x00678a10
+    : m_7c(0), m_rightButton(0), m_leftButton(0), m_index(-1), m_font(0), m_items(0, false)
+{
+    void *pRes = g_game->m_resources->Load("Workresource\\Textures\\UI\\ArrowSquare.tga", 1, 0);
+    void *arrowTexture = g_game->m_resources->GetTexture(pRes, 0);
+    pRes = g_game->m_resources->Load("WorkResource/Textures/SaylineCloud.dds", 1, 0);
+    m_bgTexture = g_game->m_resources->GetTexture(pRes, 0);
+
+    EBitmapButton *button = new EBitmapButton(arrowTexture);
+    button->m_angle = 180.0f;
+    button->m_texture = arrowTexture;
+    button->m_color = g_widgetColor;
+    button->m_hoverColor = g_widgetHoverColor;
+    m_rightButton = button;
+
+    button = new EBitmapButton(arrowTexture);
+    button->m_angle = 0.0f;
+    button->m_texture = arrowTexture;
+    button->m_color = g_widgetColor;
+    button->m_hoverColor = g_widgetHoverColor;
+    m_leftButton = button;
+
+    AddChild(m_rightButton);
+    AddChild(m_leftButton);
+
+    ResourceListNode *node = g_game->m_fonts.GetFromBack(g_game->m_defaultFontIndex - 1);
+    m_font = (EFont *)node->m_data;
+}
+
+ELeftRightSelector::~ELeftRightSelector() // 0x00678cd0
+{
+    ClearItems();
+}
+
+void ELeftRightSelector::SetSize(const Vector2 &size) // 0x00678d20
+{
+    EWidget::SetSize(size);
+    m_rightButton->SetSize(Vector2(m_rect.GetHeight(), m_rect.GetHeight()));
+    m_leftButton->SetSize(Vector2(m_rect.GetHeight(), m_rect.GetHeight()));
+    m_rightButton->SetPosition(Vector2(m_rect.GetWidth() - m_rightButton->m_rect.GetWidth(), 0.0f));
+}
+
+void ELeftRightSelector::SetEnabled(bool enabled) // 0x00678ec0
+{
+    EWidget::SetEnabled(enabled);
+    m_rightButton->SetEnabled(enabled);
+    m_leftButton->SetEnabled(enabled);
+}
+
+void ELeftRightSelector::OnDraw() // 0x00678f20
+{
+    EWidget::OnDraw();
+    ELeftRightSelectorItem *item = GetCurItem();
+    if (item) {
+        const char *str = item->m_name;
+        Vector2 pt;
+        pt.x = (float)(m_screenRect.GetWidth() * 0.5 + m_screenRect.x0);
+        pt.y = m_screenRect.y1;
+        const Color *pColor = 0;
+        if (!IsEnabled())
+            pColor = &g_widgetDisabledColor;
+        else
+            pColor = HasFlag(HOVERED) ? &m_hoverColor : &m_color;
+        Vector2 scl;
+        scl.x = 1.0f;
+        scl.y = 1.0f;
+        Color shadow = m_color;
+        shadow *= 0.25f;
+        shadow.a = m_color.a;
+        m_font->DrawText(pt.x, pt.y, str, EFont::CENTER, pColor, &shadow, &scl, m_layer + 1, 0.0f, false, 0, 0.0f, 0);
+    }
+    if (m_bgTexture) {
+        Color col;
+        col.r = 1.0f;
+        col.g = 1.0f;
+        col.b = 1.0f;
+        col.a = 0.5f;
+        ERect rect;
+        rect.x0 = m_screenRect.x0 + m_leftButton->m_rect.GetWidth();
+        rect.y0 = m_screenRect.y0;
+        rect.x1 = m_screenRect.x1 - m_rightButton->m_rect.GetWidth();
+        rect.y1 = m_screenRect.y1;
+        Vector2 scale;
+        scale.x = 1.0f;
+        scale.y = 1.2f;
+        ScaleRect(rect, scale);
+        DrawTexture(m_bgTexture, rect, col, m_layer, false, 0.0f);
+    }
+}
+
+void ELeftRightSelector::OnClick(EWidget *widget) // 0x00679160
+{
+    if (!m_items.GetCount())
+        return;
+    if (m_leftButton->HasFlag(HOVERED) && m_index > 0)
+        m_index--;
+    else if (m_rightButton->HasFlag(HOVERED) && m_index < (int)m_items.GetCount() - 1)
+        m_index++;
+    EWidget::OnClick(widget);
+}
+
+void ELeftRightSelector::AddItem(const char *name, void *data) // 0x00679230
+{
+    int idx = m_items.AddCount(1, false);
+    m_items[idx].m_name = StrDup(name, 0x1a);
+    m_items[idx].m_data = data;
+    m_index = 0;
+}
+
+inline int ClampIndex(int v, int lo, int hi)
+{
+    if (v > hi)
+        return hi;
+    else if (v < lo)
+        return lo;
+    else
+        return v;
+}
+
+void ELeftRightSelector::SetIndex(int index) // 0x006792a0
+{
+    int count = m_items.GetCount();
+    m_index = ClampIndex(index, 0, count - 1);
+    if (!m_items.GetCount())
+        m_index = -1;
+}
+
+void ELeftRightSelector::ClearItems() // 0x00679330
+{
+    m_items.Clear();
+    m_index = -1;
+}
+
+ELeftRightSelectorItem *ELeftRightSelector::GetCurItem() // 0x00679360
+{
+    if (!m_items.GetCount())
+        return 0;
+    return &m_items[m_index];
 }
 
 ESlider::ESlider() // 0x006793a0
