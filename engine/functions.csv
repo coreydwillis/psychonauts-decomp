@@ -1306,7 +1306,7 @@ address,size,origin,name,status,object
 0x004667d0,121,pointer,EPhysics::OnDelete,matching,physics_links.obj
 0x00466850,489,pointer,EPhysics::SetGround,matching,game/physics_links.cpp
 0x00466a40,145,pointer,EPhysics::GetTriCache,matching,game/tri_cache.cpp
-0x00466ae0,367,pointer,,,
+0x00466ae0,367,pointer,EPhysics::Update,matching,physics.obj
 0x00466c50,147,pointer,EPhysics::OnDomainChange,matching,physics_links.obj
 0x00466cf0,29,pointer,EPhysics::SetSleeping,matching,game/waiting_lists.cpp
 0x00466d10,51,pointer,,,
@@ -1339,7 +1339,7 @@ address,size,origin,name,status,object
 0x004689b0,1684,pointer,,,
 0x00469050,160,pointer,,,
 0x004690f0,21,pointer,EPhysics::Simulate,matching,physics_links.obj
-0x00469110,702,pointer,,,
+0x00469110,702,pointer,EPhysics::End_ProcessTouch,matching,physics.obj
 0x004693d0,465,pointer,,,
 0x004695b0,246,pointer,,,
 0x004696b0,193,pointer,,,

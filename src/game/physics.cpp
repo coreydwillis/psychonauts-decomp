@@ -123,3 +123,83 @@ Vector3 ETriggerA8::GetBonePosition(EBone *bone) // 0x00438d80
         return g_zeroVector;
     return TransformPoint(GetWorldMatrix(), bone->GetMatrix().GetTranslation());
 }
+
+void SendScriptMessage(EScriptObject *to, const char *msg, EScriptObject *from, int delay, const char *fmt, ...);
+
+struct ETouchNode {
+    EEntity *m_entity;              // 0x00
+    Vector3 m_normal;               // 0x04
+    ETouchNode *m_next;             // 0x10
+};
+
+void EPhysics::Update() // 0x00466ae0
+{
+    unsigned int removed = 0;
+    for (unsigned int i = 0; i < m_numTouching; i++) {
+        if (m_touching[i].m_entity->IsDeleted()) {
+            m_touching[i].m_entity = 0;
+            removed++;
+        }
+    }
+    if (removed) {
+        for (unsigned int k = 0, j = 0; k < m_numTouching; k++) {
+            if (m_touching[k].m_entity) {
+                m_touching[j] = m_touching[k];
+                j++;
+            }
+        }
+        m_numTouching -= removed;
+    }
+    if (m_ignoreEntity && m_ignoreEntity->IsDeleted())
+        m_ignoreEntity = 0;
+    if (m_a0 && m_a0->IsDeleted())
+        m_a0 = 0;
+}
+
+void EPhysics::End_ProcessTouch() // 0x00469110
+{
+    EScriptObject *pScript = GetEntity()->GetScriptObject();
+    unsigned int numRemoved = 0;
+    for (unsigned int i = 0; i < m_numTouching; i++) {
+        ETouchNode *node = m_pendingTouches;
+        for (node = m_pendingTouches; node; node = node->m_next) {
+            if (m_touching[i].m_entity == node->m_entity)
+                break;
+        }
+        if (node) {
+            m_touching[i] = *(Touch *)node;
+            node->m_entity = 0;
+        } else {
+            if (pScript)
+                SendScriptMessage(pScript, "NewMoveCollideExit", m_touching[i].m_entity->GetScriptObject(), 0, 0);
+            m_touching[i].m_entity = 0;
+            numRemoved++;
+        }
+    }
+    if (numRemoved) {
+        for (unsigned int k = 0, j = 0; k < m_numTouching; k++) {
+            if (m_touching[k].m_entity) {
+                m_touching[j] = m_touching[k];
+                j++;
+            }
+        }
+        m_numTouching -= numRemoved;
+        if (!m_numTouching)
+            SetMode(0x100000, false);
+    }
+    for (ETouchNode *cur = m_pendingTouches; cur; cur = cur->m_next) {
+        if (!cur->m_entity)
+            continue;
+        if (m_numTouching >= 2)
+            break;
+        if (!m_numTouching)
+            SetMode(0x100000, true);
+        m_touching[m_numTouching] = *(Touch *)cur;
+        m_numTouching++;
+        Vector3 *normal = &cur->m_normal;
+        if (pScript)
+            SendScriptMessage(pScript, "NewMoveCollide", cur->m_entity->GetScriptObject(), 0, "fff", normal->x, normal->y, normal->z);
+    }
+    m_pendingTouches = 0;
+}
+
