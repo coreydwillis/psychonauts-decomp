@@ -2595,9 +2595,13 @@ public:
     char pad18[0x7d - 0x18];
     char m_name[50];                // 0x7d, provisional name
     char m_title[50];               // 0xaf, provisional name
-    char pade1[0xf0 - 0xe1];
+    char pade1[0xe4 - 0xe1];
+    int m_numItems;                 // 0xe4
+    char pade8[0xf0 - 0xe8];
     int m_selected;                 // 0xf0
-    char padf4[0xfb - 0xf4];
+    char padf4[0xf8 - 0xf4];
+    bool m_f8;                      // 0xf8
+    char padf9[0xfb - 0xf9];
     bool m_started;                 // 0xfb
     bool m_saving;                  // 0xfc
     EMenuPage *m_subPage;           // 0x100, this page when there is none
@@ -3413,7 +3417,9 @@ public:
     char pad8418[0x8420 - 0x8418];
     void *m_clawCloseSound;             // 0x8420
     void *m_clawOpenSound;              // 0x8424
-    char pad8428[0x845c - 0x8428];
+    char pad8428[0x8444 - 0x8428];
+    void *m_menuMoveSound;              // 0x8444
+    char pad8448[0x845c - 0x8448];
     float m_soundPauseTime;             // 0x845c, provisional: while > 0 new cues start paused
     bool m_musicCuePaused;              // 0x8460
     bool m_stingerPaused;               // 0x8461
