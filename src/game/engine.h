@@ -2030,6 +2030,13 @@ public:
     bool TryAttachTrapeze();                                // 0x004e89e0
     void attachToTrapeze();                                 // 0x004e9aa0
     void PutAwayItem();                                     // 0x004ea2e0
+    void ControlsNeedBothHands(bool needed);                // 0x004ea320
+    void HC_CheckForPutAwayItem(struct EInput &input);      // 0x004ea3f0
+    void Detach_DisableControl(float secs);                 // 0x004ea510
+    static void Detach_DisableAirControl(float secs);       // 0x004ea550
+    void Detach_DisableAttach(float secs);                  // 0x004ea580
+    void Detach_IgnoreEntity(EEntity *ent, float secs);     // 0x004ea5b0
+    bool IsOwnerObstructed(const Vector3 &offset);          // 0x004ea610
 
     // the matrices are aligned, so the members start at 0x10
     int m_10;                       // 0x10
@@ -2037,7 +2044,7 @@ public:
     class GameApp *m_game;          // 0x18
     bool m_active;                  // 0x1c, provisional name
     bool m_1d;                      // 0x1d
-    bool m_1e;                      // 0x1e
+    signed char m_1e;               // 0x1e
     char pad1f[0x124 - 0x1f];
     int m_124;                      // 0x124
     char pad128[0x130 - 0x128];

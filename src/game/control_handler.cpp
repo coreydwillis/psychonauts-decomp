@@ -256,7 +256,8 @@ struct EInput {
     int m_04;
     int m_08;
     int m_0c;
-    char pad10[0x1e - 0x10];
+    char pad10[0x1d - 0x10];
+    bool m_1d;
     bool m_1e;
     char pad1f[0x21 - 0x1f];
     bool m_21;
@@ -416,5 +417,61 @@ void EControlHandler::PutAwayItem() // 0x004ea2e0
     EScriptObject *script = GetPlayerControl()->GetScriptObject();
     CallScriptFunction(script, "replaceSelectedItemInPsack", "b", 0);
 }
+
+void EControlHandler::ControlsNeedBothHands(bool needed) // 0x004ea320
+{
+    signed char state = !needed ? 0 : (GetId() == 0 && IsCurrentAction(g_actionPsiFloat) ? 1 : 2);
+    if (state != m_1e) {
+        m_1e = state;
+        EScriptObject *script = GetPlayerControl()->GetScriptObject();
+        CallScriptFunction(script, "onControlsNeedBothHands", "bb", m_1e > 0, m_1e == 1);
+    }
+}
+
+inline bool IsCamFirstPerson(ECamera *cam) { return cam->m_positionMode == 2; }
+
+void EControlHandler::HC_CheckForPutAwayItem(EInput &input) // 0x004ea3f0
+{
+    if (input.m_1d) {
+        ECamera *cam = g_game->GetCamera();
+        if (!IsCamFirstPerson(cam))
+            PutAwayItem();
+    }
+}
+
+extern float g_disableControlUntil;     // 0x0078bb18
+extern float g_disableAirControlUntil;  // 0x0078bb0c
+
+void EControlHandler::Detach_DisableControl(float secs) // 0x004ea510
+{
+    g_disableControlUntil = (float)(g_game->m_time * 1000.0) + secs * 1000.0;
+}
+
+void EControlHandler::Detach_DisableAirControl(float secs) // 0x004ea550
+{
+    g_disableAirControlUntil = (float)(g_game->m_time * 1000.0) + secs * 1000.0;
+}
+
+void EControlHandler::Detach_DisableAttach(float secs) // 0x004ea580
+{
+    GetPlayerControl()->GetPhysics()->m_10c = secs;
+}
+
+void EControlHandler::Detach_IgnoreEntity(EEntity *ent, float secs) // 0x004ea5b0
+{
+    GetPlayerControl()->GetPhysics()->SetIgnoreEntity(ent, secs);
+    GetPlayerControl()->GetPhysics()->m_a0 = 0;
+}
+
+EMatrix TranslationMatrix(const Vector3 &pos); // 0x00691e00
+
+inline EMatrix MulMatrix(const EMatrix &a, const EMatrix &b) { return a * b; }
+
+bool EControlHandler::IsOwnerObstructed(const Vector3 &offset) // 0x004ea610
+{
+    EPhysics *phys = GetPlayerControl()->GetPhysics();
+    return phys->PointCheck(MulMatrix(phys->GetMatrix(), TranslationMatrix(offset)), 0, 0);
+}
+
 
 
