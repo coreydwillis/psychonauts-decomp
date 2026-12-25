@@ -256,6 +256,12 @@ struct EInput {
     int m_04;
     int m_08;
     int m_0c;
+    char pad10[0x1e - 0x10];
+    bool m_1e;
+    char pad1f[0x21 - 0x1f];
+    bool m_21;
+    char pad22;
+    bool m_23;
 };
 
 extern EInput g_emptyInput;             // 0x0078bb20
@@ -346,4 +352,69 @@ void EControlHandler::playJumpSound() // 0x004e80a0
     EScriptObject *obj = player->GetScriptObject();
     CallScriptFunction(obj, "onJumpSound", 0);
 }
+
+float EControlHandler::GetPlayerControlInputWorldSpace(const EInput &input, Vector3 &dir, bool flag1, bool flag2) // 0x004e7db0
+{
+    float mMag = GetPlayerControlInput(input, dir, flag1);
+    if (flag1) {
+        float aScale = g_game->m_ad ? 1.0f : -1.0f;
+        dir.x *= aScale;
+    }
+    EPhysics *zPhys = m_game->GetPlayerControl()->GetPhysics();
+    Vector3 uUp = zPhys->m_up;
+    ConvertControlInputToWorldSpace(dir, mMag, uUp, flag2);
+    return mMag;
+}
+
+bool EControlHandler::CheckHotkeys(const EInput &input, int &power, int &slot) // 0x004e84b0
+{
+    EPlayer *player = g_game->GetPlayer();
+    power = -1;
+    if (input.m_21) {
+        slot = 1;
+        int p = player->m_buttons[slot].m_power;
+        power = p;
+    }
+    if (input.m_1e) {
+        slot = 0;
+        int p = player->m_buttons[slot].m_power;
+        power = p;
+    }
+    if (input.m_23) {
+        slot = 2;
+        int p = player->m_buttons[slot].m_power;
+        power = p;
+    }
+    return power != -1;
+}
+
+bool EControlHandler::HC_DoHotkeys(EInput &input, bool flag) // 0x004e87e0
+{
+    bool handled = HC_CheckOneHotkey(input, flag, 1) || HC_CheckOneHotkey(input, flag, 0) || HC_CheckOneHotkey(input, flag, 2);
+    if (handled) {
+        GetPlayerControl()->ResetIdleAnimationTimer();
+        if (!IsCurrentAction(g_actionStandReady))
+            return OpenThoughtBubble(0, true);
+        else
+            return true;
+    } else {
+        return g_game->GetCurrentControlHandlerId() != GetId();
+    }
+}
+
+bool EControlHandler::TryAttachTrapeze() // 0x004e89e0
+{
+    if (!IsCurrentAction(g_actionTrapezeIdle) && HasPlayerPhysicsBit(0xa)) {
+        attachToTrapeze();
+        return true;
+    }
+    return false;
+}
+
+void EControlHandler::PutAwayItem() // 0x004ea2e0
+{
+    EScriptObject *script = GetPlayerControl()->GetScriptObject();
+    CallScriptFunction(script, "replaceSelectedItemInPsack", "b", 0);
+}
+
 
