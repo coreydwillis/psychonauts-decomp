@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,269 / 10,930 matching functions (57.36%)** and **786,583 / 2,935,679 mapped bytes (26.79%)**.
-Latest matched batches: `ELevitationControlHandler` (6 functions) and `EPlayerControlHandler` (6 functions: `onActionChanged`, `SetMusicState`, `RecentlyHitWall`, `BeginPsiFloat`, `EndPsiFloat`, `CleanupReferences`), after earlier Core 2 control handler batches.
+Current function map (`engine/functions.csv`): **6,281 / 10,930 matching functions (57.47%)** and **787,623 / 2,935,679 mapped bytes (26.83%)**.
+Latest matched batches: Core 3 (`#112`) menu/widget base classes — completing `EWidgetMenu` (`UpdateCurrent`), `ETextButton` (ctor, dtor, deleting dtor), and 8 `ESlider` methods, after Core 2 control handler batches.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

@@ -3289,7 +3289,9 @@ public:
     TArray<unsigned int> m_dartTextures;    // 0x1e8, provisional name
     char pad1f4[0x209 - 0x1f4];
     bool m_skipSounds;                  // 0x209
-    char pad20a[0x228 - 0x20a];
+    char pad20a[0x20c - 0x20a];
+    ResourceList m_fonts;               // 0x20c
+    char pad224[0x228 - 0x224];
     int m_228;                          // 0x228
     char pad22c[0x230 - 0x22c];
     int m_drawList;                     // 0x230, list of fragments that is drawn; provisional name
@@ -3402,7 +3404,8 @@ public:
     bool m_skipDialog;                  // 0x82b0
     char pad82b1[0x8398 - 0x82b1];
     TArray<char> m_levelFilter;         // 0x8398, a string that grows as needed
-    char pad83a4[0x83b0 - 0x83a4];
+    char pad83a4[0x83ac - 0x83a4];
+    int m_defaultFontIndex;             // 0x83ac
     void *m_83b0;                       // 0x83b0
     void *m_83b4;                       // 0x83b4
     void *m_83b8;                       // 0x83b8
