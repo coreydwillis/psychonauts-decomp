@@ -1996,7 +1996,7 @@ public:
     virtual void Vf2c(int unknown1, int unknown2);
     virtual EEntity *GetItem();                             // 0x30, provisional name
     virtual bool Vf34();
-    virtual void Vf38() = 0;
+    virtual void HandleControls_Internal(struct EInput &input) = 0; // 0x38
     virtual void Vf3c(int unknown);
     POOL_ELEMENT_DELETE
 

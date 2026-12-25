@@ -256,16 +256,29 @@ struct EInput {
     int m_04;
     int m_08;
     int m_0c;
-    char pad10[0x14 - 0x10];
-    unsigned char m_14;
-    char pad15[0x1d - 0x15];
-    bool m_1d;
-    bool m_1e;
-    char pad1f;
-    bool m_20;
-    bool m_21;
-    char pad22;
-    bool m_23;
+    union {
+        unsigned char m_buttonState[12];
+        struct {
+            char pad10[0x14 - 0x10];
+            unsigned char m_14;
+        };
+    };
+    union {
+        unsigned char m_buttonPressed[12];
+        struct {
+            char pad1c;
+            bool m_1d;
+            bool m_1e;
+            char pad1f;
+            bool m_20;
+            bool m_21;
+            char pad22;
+            bool m_23;
+        };
+    };
+    unsigned char m_buttonReleased[12];
+    char pad34[0x6c - 0x34];
+    int m_pov;
 };
 
 extern EInput g_emptyInput;             // 0x0078bb20
@@ -522,6 +535,139 @@ void EControlHandler::Detach_JumpBackwards() // 0x004ea440
     GetPlayerControl()->ChangeAction(g_actionFall, 0, true, 0);
     EnableDoubleJump(g_doubleJumpDelay, g_doubleJumpDuration);
 }
+
+struct EScriptButtonMap {
+    const char *name;
+    int index;
+};
+
+static EScriptButtonMap g_scriptButtonMap[12] = {
+    { "JOY_A", 0 },
+    { "JOY_B", 1 },
+    { "JOY_X", 3 },
+    { "JOY_Y", 4 },
+    { "JOY_WHITE", 5 },
+    { "JOY_BLACK", 2 },
+    { "JOY_START", 11 },
+    { "JOY_SELECT", 10 },
+    { "JOY_XBTRIG_L", 6 },
+    { "JOY_XBTRIG_R", 7 },
+    { "JOY_THUMB_L", 8 },
+    { "JOY_THUMB_R", 9 },
+};
+
+EScriptControlHandler::EScriptControlHandler(GameApp *game) : EControlHandler(game) // 0x00558330
+{
+    m_script = 0;
+}
+
+int EScriptControlHandler::GetId() // 0x00558370
+{
+    return 11;
+}
+
+const char *EScriptControlHandler::GetName() // 0x00558380
+{
+    return "script";
+}
+
+EScriptControlHandler::~EScriptControlHandler() // 0x005583c0
+{
+}
+
+bool EScriptControlHandler::Activate(int flags) // 0x005583e0
+{
+    if (!m_script) {
+        ScriptError("ScriptControlHandler ERROR: There is no controlling script set up for the script control handler");
+        return false;
+    }
+    m_game->m_scripts.SendMessage("ActivateScriptController", "", m_script, 0, 1);
+    return EControlHandler::Activate(flags);
+}
+
+bool EScriptControlHandler::Deactivate() // 0x00558460
+{
+    if (m_script)
+        m_game->m_scripts.SendMessage("DeactivateScriptController", "", m_script, 0, 1);
+    m_script = 0;
+    return EControlHandler::Deactivate();
+}
+
+void EScriptControlHandler::HandleControls_Internal(EInput &input) // 0x005584c0
+{
+    if (!m_script) {
+        g_game->SetControlHandler(0, 0);
+        return;
+    }
+
+    EScriptManager *scripts = &m_game->m_scripts;
+    lua_State *L = scripts->m_L;
+
+    lua_getglobal(L, "ControlTable");
+
+    lua_pushstring(L, "forward");
+    lua_pushint(L, input.m_00);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "side");
+    lua_pushint(L, input.m_0c);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "rotatex");
+    lua_pushint(L, input.m_08);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "rotatey");
+    lua_pushint(L, input.m_04);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "button_pressed");
+    lua_gettable(L, -2);
+    for (unsigned int i = 0; i < 12; i++) {
+        lua_pushstring(L, g_scriptButtonMap[i].name);
+        if (g_game->m_skipSounds && g_scriptButtonMap[i].index == 0)
+            lua_pushnumber(L, 1.0f);
+        else
+            lua_pushnumber(L, (float)input.m_buttonPressed[g_scriptButtonMap[i].index]);
+        lua_settable(L, -3);
+    }
+    lua_pushstring(L, "pov");
+    lua_pushint(L, input.m_pov);
+    lua_settable(L, -3);
+    lua_pop(L, 1);
+
+    lua_pushstring(L, "button_released");
+    lua_gettable(L, -2);
+    for (unsigned int i = 0; i < 12; i++) {
+        lua_pushstring(L, g_scriptButtonMap[i].name);
+        lua_pushnumber(L, (float)input.m_buttonReleased[g_scriptButtonMap[i].index]);
+        lua_settable(L, -3);
+    }
+    lua_pop(L, 1);
+
+    lua_pushstring(L, "button_state");
+    lua_gettable(L, -2);
+    for (unsigned int i = 0; i < 12; i++) {
+        lua_pushstring(L, g_scriptButtonMap[i].name);
+        lua_pushnumber(L, (float)input.m_buttonState[g_scriptButtonMap[i].index]);
+        lua_settable(L, -3);
+    }
+    lua_pop(L, 1);
+
+    lua_pop(L, 1);
+
+    CallScriptFunction(m_script, "handleScriptControls", 0);
+}
+
+void EScriptControlHandler::Update() // 0x00558830
+{
+    EControlHandler::Update();
+    if (m_script && m_script->IsPendingKill()) {
+        m_script = 0;
+        g_game->SetControlHandler(0, 0);
+    }
+}
+
 
 
 

@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,198 / 10,930 matching functions (56.71%)** and **781,436 / 2,935,679 mapped bytes (26.62%)**.
-Latest matched batches: 3 `EControlHandler` helpers (`TryAttachClimbWall`, `HC_CheckForUseItem`, `Detach_JumpBackwards`), after earlier `EControlHandler` batches.
+Current function map (`engine/functions.csv`): **6,207 / 10,930 matching functions (56.79%)** and **782,733 / 2,935,679 mapped bytes (26.66%)**.
+Latest matched batches: full `EScriptControlHandler` class (9 functions: ctor, dtor, deleting dtor, `GetId`, `GetName`, `Activate`, `Deactivate`, `HandleControls_Internal`, `Update`), after earlier `EControlHandler` batches.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
