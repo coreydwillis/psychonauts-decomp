@@ -668,6 +668,174 @@ void EScriptControlHandler::Update() // 0x00558830
     }
 }
 
+class ESelectionControlHandler : public EControlHandler {
+public:
+    ESelectionControlHandler(GameApp *game);                // 0x0055b0f0
+    virtual ~ESelectionControlHandler();                    // 0x0055b1a0
+    virtual bool Activate(int flags);                       // 0x0055b1c0
+    virtual bool Deactivate();                              // 0x0055b1e0
+    virtual int GetId();                                    // 0x0055b150
+    virtual const char *GetName();                          // 0x0055b160
+    virtual void HandleControls_Internal(EInput &input);    // 0x0055b200
+
+    int m_230;                      // 0x230
+    int m_234;                      // 0x234
+    Vector3 m_238;                  // 0x238
+};
+
+inline void ZeroVec(Vector3 *v)
+{
+    v->z = 0.0f;
+    v->y = 0.0f;
+    v->x = 0.0f;
+}
+
+ESelectionControlHandler::ESelectionControlHandler(GameApp *game) : EControlHandler(game) // 0x0055b0f0
+{
+    m_234 = 0;
+    ZeroVec(&m_238);
+}
+
+int ESelectionControlHandler::GetId() // 0x0055b150
+{
+    return 13;
+}
+
+const char *ESelectionControlHandler::GetName() // 0x0055b160
+{
+    return "Selection";
+}
+
+ESelectionControlHandler::~ESelectionControlHandler() // 0x0055b1a0
+{
+}
+
+bool ESelectionControlHandler::Activate(int flags) // 0x0055b1c0
+{
+    EControlHandler::Activate(flags);
+    return true;
+}
+
+bool ESelectionControlHandler::Deactivate() // 0x0055b1e0
+{
+    EControlHandler::Deactivate();
+    return true;
+}
+
+void ESelectionControlHandler::HandleControls_Internal(EInput &input) // 0x0055b200
+{
+}
+
+class ECanoeControlHandler : public EControlHandler {
+public:
+    ECanoeControlHandler(GameApp *game);                    // 0x004d5170
+    virtual ~ECanoeControlHandler();                        // 0x004d5230
+    virtual bool Activate(int flags);                       // 0x004d5250
+    virtual bool Deactivate();                              // 0x004d5330
+    virtual int GetId();                                    // 0x004d51e0
+    virtual const char *GetName();                          // 0x004d51f0
+    virtual void HandleControls_Internal(EInput &input);    // 0x004d53a0
+
+    EEntity *m_canoe;               // 0x230
+    float m_waterLine;              // 0x234
+    float m_238;                    // 0x238
+    float m_23c;                    // 0x23c
+    float m_240;                    // 0x240
+};
+
+ECanoeControlHandler::ECanoeControlHandler(GameApp *game) : EControlHandler(game) // 0x004d5170
+{
+    m_canoe = 0;
+    m_waterLine = 275.0f;
+    m_238 = 1.0f;
+    m_23c = 50.0f;
+    m_240 = 0.2f;
+}
+
+int ECanoeControlHandler::GetId() // 0x004d51e0
+{
+    return 10;
+}
+
+const char *ECanoeControlHandler::GetName() // 0x004d51f0
+{
+    return "canoe";
+}
+
+ECanoeControlHandler::~ECanoeControlHandler() // 0x004d5230
+{
+}
+
+bool ECanoeControlHandler::Activate(int flags) // 0x004d5250
+{
+    if (!flags)
+        return false;
+    EControlHandler::Activate(flags);
+    m_canoe = (EEntity *)flags;
+    m_canoe->GetScriptNumber("fWaterLine", &m_waterLine);
+    EPlayerEntity *player = GetPlayerControl();
+    EPhysics *phys = player->GetPhysics();
+    phys->m_flags.Set(0x32);
+    phys->onEnterCanoe(true);
+    player->ChangeAction(g_actionStand, 0, true, 0);
+    player->ChangeAction(g_actionCanoeIdle, 0, true, 0);
+    return true;
+}
+
+bool ECanoeControlHandler::Deactivate() // 0x004d5330
+{
+    EControlHandler::Deactivate();
+    EPlayerEntity *player = GetPlayerControl();
+    EPhysics *phys = player->GetPhysics();
+    phys->onEnterCanoe(false);
+    player->ClearPhysicsBit(0x32);
+    player->GetScriptObject()->SendMessage("ExitCanoeControlHandler", 0, 0, 0);
+    player->ClearPhysicsBit(0x31);
+    return true;
+}
+
+class ETrapezeControlHandler : public EControlHandler {
+public:
+    ETrapezeControlHandler(GameApp *game);                  // 0x00564a80
+    virtual void Reset();                                   // 0x00564b20
+    virtual bool Activate(int flags);                       // 0x00564b50
+    virtual bool Deactivate();                              // 0x00565440
+    virtual int GetId();                                    // 0x00564ab0
+    virtual const char *GetName();                          // 0x00564ac0
+    virtual EEntity *GetItem();                             // 0x00564ad0
+    virtual void HandleControls_Internal(EInput &input);    // 0x005655d0
+
+    EEntity *m_trapeze;             // 0x230
+    float m_234;                    // 0x234
+    float m_238;                    // 0x238
+};
+
+ETrapezeControlHandler::ETrapezeControlHandler(GameApp *game) : EControlHandler(game) // 0x00564a80
+{
+}
+
+int ETrapezeControlHandler::GetId() // 0x00564ab0
+{
+    return 4;
+}
+
+const char *ETrapezeControlHandler::GetName() // 0x00564ac0
+{
+    return "trapeze";
+}
+
+EEntity *ETrapezeControlHandler::GetItem() // 0x00564ad0
+{
+    return m_trapeze;
+}
+
+void ETrapezeControlHandler::Reset() // 0x00564b20
+{
+    m_234 = 0.0f;
+    m_238 = 0.0f;
+}
+
+
 
 
 

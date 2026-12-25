@@ -1260,6 +1260,7 @@ public:
     void ResetNavInfo(bool resetMask); // 0x0046de70
     bool SRT_MoveAttachments(const EMatrix &m, unsigned int flags, bool flag); // 0x0046ea80
     void onMeshChange();            // 0x0046f650
+    void onEnterCanoe(bool enter);  // 0x004702c0
     void DetachChildren();          // 0x00466db0, provisional name
     void End_ProcessTouch();        // 0x00469110
     void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navInfo.m_zone; cell = m_navInfo.m_cell; }
