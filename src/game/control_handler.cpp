@@ -835,6 +835,192 @@ void ETrapezeControlHandler::Reset() // 0x00564b20
     m_238 = 0.0f;
 }
 
+struct EZeroVec3 {
+    EZeroVec3() { z = 0.0f; y = 0.0f; x = 0.0f; }
+    float x, y, z;
+};
+
+struct EInitVec3 {
+    EInitVec3(float a, float b, float c) { x = a; y = b; z = c; }
+    float x, y, z;
+};
+
+class ETightropeControlHandler : public EControlHandler {
+public:
+    ETightropeControlHandler(GameApp *game);                // 0x0055e4f0
+    virtual void Update();                                  // 0x0055e630
+    virtual void Reset();                                   // 0x0055e600
+    virtual bool Activate(int flags);                       // 0x0055e670
+    virtual bool Deactivate();                              // 0x0055eb60
+    virtual int GetId();                                    // 0x0055e590
+    virtual const char *GetName();                          // 0x0055e5a0
+    virtual void Vf24(int unknown);                         // 0x00560ba0
+    virtual EEntity *GetItem();                             // 0x0055e5b0
+    virtual void HandleControls_Internal(EInput &input);    // 0x0055ec10
+    virtual void Vf3c(int unknown);                         // 0x00560290
+
+    EEntity *m_rope;                // 0x230
+    int m_234;                      // 0x234
+    char pad238[0x244 - 0x238];
+    EZeroVec3 m_244;                // 0x244
+    EZeroVec3 m_250;                // 0x250
+    EZeroVec3 m_25c;                // 0x25c
+};
+
+ETightropeControlHandler::ETightropeControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_rope(0) // 0x0055e4f0
+{
+}
+
+int ETightropeControlHandler::GetId() // 0x0055e590
+{
+    return 7;
+}
+
+const char *ETightropeControlHandler::GetName() // 0x0055e5a0
+{
+    return "Tightrope";
+}
+
+EEntity *ETightropeControlHandler::GetItem() // 0x0055e5b0
+{
+    return m_rope;
+}
+
+void ETightropeControlHandler::Reset() // 0x0055e600
+{
+    EControlHandler::Reset();
+    m_rope = 0;
+    m_234 = 0;
+}
+
+ETKControlHandler::ETKControlHandler(GameApp *game) : EControlHandler(game) // 0x00560c30
+{
+    m_23c = 0;
+    m_244 = 0;
+    m_248 = 0;
+    m_requireHeldButton = true;
+    m_requireTarget = true;
+    m_oldWay = false;
+    m_258 = false;
+    m_259 = false;
+    ZeroVec(&m_25c);
+    m_268 = 0;
+    m_270 = 0;
+    memset(m_230, 0, sizeof(m_230));
+}
+
+int ETKControlHandler::GetId() // 0x00560d00
+{
+    return 8;
+}
+
+const char *ETKControlHandler::GetName() // 0x00560d10
+{
+    return "Telekinesis";
+}
+
+ETKControlHandler::~ETKControlHandler() // 0x00560d50
+{
+    Shutdown();
+}
+
+struct EWallTri {
+    EZeroVec3 v[3];
+};
+
+class EWallControlHandler : public EControlHandler {
+public:
+    EWallControlHandler(GameApp *game);                     // 0x00567530
+    virtual bool Activate(int flags);                       // 0x00567680
+    virtual bool Deactivate();                              // 0x00567760
+    virtual int GetId();                                    // 0x00567630
+    virtual const char *GetName();                          // 0x00567640
+    virtual void HandleControls_Internal(EInput &input);    // 0x00567980
+
+    char pad230[0x238 - 0x230];
+    EWallTri m_238;                 // 0x238
+    EZeroVec3 m_25c;                // 0x25c
+    EZeroVec3 m_268;                // 0x268
+    EInitVec3 m_274;                // 0x274
+    EInitVec3 m_280;                // 0x280
+};
+
+EWallControlHandler::EWallControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_274(0.0f, 0.0f, 0.0f),
+    m_280(1.0f, 0.0f, 0.0f) // 0x00567530
+{
+}
+
+int EWallControlHandler::GetId() // 0x00567630
+{
+    return 9;
+}
+
+const char *EWallControlHandler::GetName() // 0x00567640
+{
+    return "wall";
+}
+
+bool EWallControlHandler::Deactivate() // 0x00567760
+{
+    EControlHandler::Deactivate();
+    ControlsNeedBothHands(false);
+    EPlayerEntity *player = GetPlayerControl();
+    player->ClearPhysicsBit(0x2c);
+    player->ClearPhysicsBit(0x2d);
+    return true;
+}
+
+struct EPsackList : public ContextListBase {
+    EPsackList() : ContextListBase(1) {}
+};
+
+class EPsackControlHandler : public EControlHandler {
+public:
+    EPsackControlHandler(GameApp *game);                    // 0x005470f0
+    virtual ~EPsackControlHandler();                        // 0x00547240
+    virtual bool Activate(int flags);                       // 0x00547270
+    virtual bool Deactivate();                              // 0x00547330
+    virtual int GetId();                                    // 0x005471f0
+    virtual const char *GetName();                          // 0x00547200
+    virtual void HandleControls_Internal(EInput &input);    // 0x00547450
+
+    char pad230[0x238 - 0x230];
+    bool m_238;                     // 0x238
+    char pad239[0x254 - 0x239];
+    EZeroVec3 m_254;                // 0x254
+    EZeroVec3 m_260;                // 0x260
+    EZeroVec3 m_26c;                // 0x26c
+    int m_278;                      // 0x278
+    EZeroVec3 m_27c;                // 0x27c
+    EZeroVec3 m_288;                // 0x288
+    EPsackList m_294;               // 0x294
+};
+
+EPsackControlHandler::EPsackControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_238(true) // 0x005470f0
+{
+}
+
+int EPsackControlHandler::GetId() // 0x005471f0
+{
+    return 2;
+}
+
+const char *EPsackControlHandler::GetName() // 0x00547200
+{
+    return "psack";
+}
+
+EPsackControlHandler::~EPsackControlHandler() // 0x00547240
+{
+}
+
+
 
 
 

@@ -3336,9 +3336,9 @@ address,size,origin,name,status,object
 0x005470c0,48,pointer,UECameraPath::?$EDataArray::ElementDeleteByID,matching,game/idpool.cpp
 0x005470f0,244,pointer,,,
 0x005471f0,16,pointer,,,
-0x00547200,16,pointer,,,
-0x00547210,45,pointer,,,
-0x00547240,42,pointer,,,
+0x00547200,16,pointer,EPsackControlHandler::GetName,matching,control_handler.obj
+0x00547210,45,pointer,EPsackControlHandler::`scalar deleting destructor',matching,control_handler.obj
+0x00547240,42,pointer,EPsackControlHandler::~EPsackControlHandler,matching,control_handler.obj
 0x00547270,180,pointer,,,
 0x00547330,274,pointer,,,
 0x00547450,4606,pointer,,,
@@ -3594,12 +3594,12 @@ address,size,origin,name,status,object
 0x0055d060,4350,pointer,,,
 0x0055e160,144,pointer,,,
 0x0055e1f0,767,pointer,,,
-0x0055e4f0,156,pointer,,,
-0x0055e590,16,pointer,,,
-0x0055e5a0,16,pointer,,,
-0x0055e5b0,20,pointer,,,
+0x0055e4f0,156,pointer,ETightropeControlHandler::ETightropeControlHandler,matching,control_handler.obj
+0x0055e590,16,pointer,ETightropeControlHandler::GetId,matching,control_handler.obj
+0x0055e5a0,16,pointer,ETightropeControlHandler::GetName,matching,control_handler.obj
+0x0055e5b0,20,pointer,ETightropeControlHandler::GetItem,matching,control_handler.obj
 0x0055e5d0,45,pointer,,,
-0x0055e600,45,pointer,,,
+0x0055e600,45,pointer,ETightropeControlHandler::Reset,matching,control_handler.obj
 0x0055e630,64,pointer,,,
 0x0055e670,1258,pointer,,,
 0x0055eb60,175,pointer,,,
@@ -3615,11 +3615,11 @@ address,size,origin,name,status,object
 0x005606c0,221,pointer,,,
 0x005607a0,1020,pointer,,,
 0x00560ba0,142,pointer,,,
-0x00560c30,208,pointer,,,
-0x00560d00,16,pointer,,,
-0x00560d10,16,pointer,,,
-0x00560d20,45,pointer,,,
-0x00560d50,36,pointer,,,
+0x00560c30,208,pointer,ETKControlHandler::ETKControlHandler,matching,control_handler.obj
+0x00560d00,16,pointer,ETKControlHandler::GetId,matching,control_handler.obj
+0x00560d10,16,pointer,ETKControlHandler::GetName,matching,control_handler.obj
+0x00560d20,45,pointer,ETKControlHandler::`scalar deleting destructor',matching,control_handler.obj
+0x00560d50,36,pointer,ETKControlHandler::~ETKControlHandler,matching,control_handler.obj
 0x00560d80,377,pointer,,,
 0x00560f00,424,pointer,,,
 0x005610b0,97,pointer,,,
@@ -3653,12 +3653,12 @@ address,size,origin,name,status,object
 0x00566660,1770,pointer,,,
 0x00566d50,1505,pointer,,,
 0x00567340,490,pointer,,,
-0x00567530,247,pointer,,,
-0x00567630,16,pointer,,,
-0x00567640,16,pointer,,,
+0x00567530,247,pointer,EWallControlHandler::EWallControlHandler,matching,control_handler.obj
+0x00567630,16,pointer,EWallControlHandler::GetId,matching,control_handler.obj
+0x00567640,16,pointer,EWallControlHandler::GetName,matching,control_handler.obj
 0x00567650,45,pointer,,,
 0x00567680,209,pointer,,,
-0x00567760,64,pointer,,,
+0x00567760,64,pointer,EWallControlHandler::Deactivate,matching,control_handler.obj
 0x005677a0,470,pointer,,,
 0x00567980,1115,pointer,,,
 0x00567de0,158,pointer,,,

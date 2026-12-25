@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,227 / 10,930 matching functions (56.97%)** and **783,634 / 2,935,679 mapped bytes (26.69%)**.
-Latest matched batches: full `ESelectionControlHandler` (8 functions), `ECanoeControlHandler` (7 functions including `Activate`/`Deactivate`), and `ETrapezeControlHandler` (5 functions), after earlier `EControlHandler` and `EScriptControlHandler` batches.
+Current function map (`engine/functions.csv`): **6,244 / 10,930 matching functions (57.13%)** and **784,654 / 2,935,679 mapped bytes (26.73%)**.
+Latest matched batches: `ETightropeControlHandler` (5 functions), `ETKControlHandler` (5 functions), `EWallControlHandler` (4 functions including `Deactivate`), and `EPsackControlHandler` (3 functions), after earlier `EControlHandler` and derived handler batches.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

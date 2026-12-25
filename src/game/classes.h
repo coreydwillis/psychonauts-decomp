@@ -215,11 +215,35 @@ public:
 // control handler 8
 class ETKControlHandler : public EControlHandler {
 public:
-    char pad230[0x254 - 0x230];
+    ETKControlHandler(GameApp *game);                       // 0x00560c30
+    virtual ~ETKControlHandler();                           // 0x00560d50
+    virtual void Update();                                  // 0x00560d80
+    virtual void Vf0c();                                    // 0x00561120
+    virtual bool Activate(int flags);                       // 0x00561180
+    virtual bool Deactivate();                              // 0x00562080
+    virtual int GetId();                                    // 0x00560d00
+    virtual const char *GetName();                          // 0x00560d10
+    virtual void HandleControls_Internal(struct EInput &input); // 0x00562640
+
+    void Shutdown();                                        // 0x005610b0
+
+    int m_230[3];                   // 0x230
+    int m_23c;                      // 0x23c
+    int m_240;                      // 0x240
+    int m_244;                      // 0x244
+    int m_248;                      // 0x248
+    char pad24c[0x254 - 0x24c];
     bool m_holding;                 // 0x254
     bool m_requireHeldButton;       // 0x255
     bool m_requireTarget;           // 0x256
     bool m_oldWay;                  // 0x257
+    bool m_258;                     // 0x258
+    bool m_259;                     // 0x259
+    char pad25a[2];
+    Vector3 m_25c;                  // 0x25c
+    int m_268;                      // 0x268
+    int m_26c;                      // 0x26c
+    int m_270;                      // 0x270
 };
 
 // control handler 3
