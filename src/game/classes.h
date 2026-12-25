@@ -974,6 +974,8 @@ public:
 // One node of a tree that belongs to a mesh, 0x80 bytes. What it is for is not known.
 struct EMeshNode80 {
     void RemoveDeleted();               // 0x00463640, provisional name
+    void OnEntityEnterZone(EEntity *entity, unsigned int zone, unsigned int cell);  // 0x00462b80, provisional name
+    void OnEntityLeaveZone(EEntity *entity, unsigned int zone, unsigned int cell);  // 0x00462bf0, provisional name
 };
 
 // Something that is drawn with a mesh; probably a decal or a particle effect.
@@ -1069,6 +1071,9 @@ public:
     bool TestLine(class ELineQuery *query);     // 0x004395d0, provisional name
     void UpdateCollision();             // 0x00439f10, provisional name
     void SetRotation(const Vector3 &degrees);   // 0x00439cc0, provisional name
+    bool UpdateAnims(float ms);         // 0x00438f90, provisional name
+    bool AreJointAnimsDone();           // 0x00437910, provisional name
+    void UpdateAnims2(float secs);      // 0x0043a150, provisional name
 
     char pad0[0x10 - 0x0];
     ETriggerA8 *m_parent;               // 0x10
@@ -1710,6 +1715,7 @@ public:
     void setActive(bool on) { m_active = on; }
     bool IsActive() { return m_active; }
     void Update(EEntity *entity, float secs);           // 0x005e2370, provisional name
+    void UpdateAfterPhysics(EEntity *entity);           // 0x005e4e60, provisional name
     void setRelativeSplineFlag(bool on) { m_relative = on; }
     void setCharacterSplineFlag(bool on) { m_character = on; }
     void setDisplaySplineFlag(bool on) { m_display = on; }
