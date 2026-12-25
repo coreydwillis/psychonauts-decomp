@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,144 / 10,930 matching functions (56.21%)** and **771,008 / 2,935,679 mapped bytes (26.26%)**.
-Latest matched batches: entity/mesh/physics base virtuals (`EEntity::CheckPhysics`, `ETriggerA8::AreJointAnimsDone`, `EMeshEntity::Vf4c`, `EBoxSphere::EBoxSphere`, and 5 `EPhysics` methods), after loading animations, settings files and shader files.
+Current function map (`engine/functions.csv`): **6,146 / 10,930 matching functions (56.23%)** and **772,077 / 2,935,679 mapped bytes (26.30%)**.
+Latest matched batches: `EPhysics::Update` and `EPhysics::End_ProcessTouch` (`EPhysics::Touch` layout), after entity/mesh/physics base virtuals, loading animations, settings files and shader files.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

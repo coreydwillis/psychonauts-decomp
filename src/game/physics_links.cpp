@@ -155,6 +155,6 @@ void EPhysics::SetMass(float mass) // 0x0046de30
 
 void EPhysics::Simulate(float ms) // 0x004690f0
 {
-    UpdateGravity();
+    End_ProcessTouch();
 }
 

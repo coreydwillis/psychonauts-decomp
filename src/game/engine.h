@@ -1224,7 +1224,7 @@ public:
     struct ESphere GetWorldSphere(int i);       // 0x0046a200, provisional name
     struct EScene *GetScene() { return m_scene; }
     ECollideSphere &GetCollideSphere(int i) { return m_spheres[i]; }
-    EEntity *GetTouching(int i) { return m_touching[i]; }
+    EEntity *GetTouching(int i) { return m_touching[i].m_entity; }
     void SetNavGroup(unsigned int group);
     int GetMode();
     void SetMode(int mode, bool on);
@@ -1237,7 +1237,7 @@ public:
     void UpdateMode1();             // 0x0046bb80, provisional name
     void MoveWithModes(float ms);   // 0x00467950, provisional name
     void DetachChildren();          // 0x00466db0, provisional name
-    void UpdateGravity();           // 0x00469110, provisional name
+    void End_ProcessTouch();        // 0x00469110
     void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navZone; cell = m_navCell; }
     void GetPrevNavCell(unsigned int &zone, unsigned int &cell) { zone = m_prevNavZone; cell = m_prevNavCell; }
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
@@ -1289,14 +1289,19 @@ public:
     EBitSet m_flags;                // 0x94
     char pad98[0x9c - 0x98];
     ESurfaceInfo m_surface;         // 0x9c
-    int m_a0;                           // 0xa0
-    unsigned int m_a4_0 : 2;
+    EEntity *m_a0;                      // 0xa0
+    unsigned int m_numTouching : 2;     // 0xa4 bits 0-1
     unsigned int m_a4_2 : 1;
     unsigned int m_a4_3 : 1;
     unsigned int m_a4_4 : 1;
     unsigned int m_navGroup : 3;        // 0xa4 bits 5-7
     unsigned int m_a4High : 24;
-    EEntity *m_touching[4];         // 0xa8
+    struct Touch {
+        EEntity *m_entity;
+    };
+    Touch m_touching[2];                // 0xa8
+    struct ETouchNode *m_pendingTouches; // 0xb0, provisional name
+    int m_b4;                           // 0xb4
 
     EPhysicsAttachment *m_localMatrix;  // 0xb8
     EPhysics *m_nextSibling;            // 0xbc
