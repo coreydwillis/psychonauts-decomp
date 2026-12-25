@@ -667,3 +667,14 @@ float ESlider::GetMouseValue() // 0x00679c20
     return x / width;
 }
 
+bool ERect::Contains(const Vector2 *point) const // 0x00679e20
+{
+    return point->x >= x0 && point->x <= x1 && point->y >= y0 && point->y <= y1;
+}
+
+bool ERect::Overlaps(const ERect *other) const // 0x00679ea0
+{
+    return x1 >= other->x0 && x0 <= other->x1 && y1 >= other->y0 && y0 <= other->y1;
+}
+
+

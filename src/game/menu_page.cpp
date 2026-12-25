@@ -127,3 +127,145 @@ void EMenuPage::SetTitle(const char *title) // 0x00656ce0
     strncpy(m_title, title, sizeof(m_title));
     m_title[sizeof(m_title) - 1] = 0;
 }
+
+class EJournalPropSheet : public EMenuPage {
+public:
+    EJournalPropSheet();                                // 0x00639de0
+    virtual void Vf00() {}                              // 0x00639e40
+    virtual void Vf08() {}                              // 0x00639e50
+    virtual void Vf0c();                                // 0x0063b900
+    virtual void Vf10();                                // 0x0063b980
+    virtual void Vf14();                                // 0x0063b800
+    virtual void Vf18();                                // 0x0063b880
+    virtual void Vf1c() {}                              // 0x00639e60
+    virtual void Vf20() {}                              // 0x00639e70
+    virtual void Vf24();                                // 0x00639e90
+    virtual void Vf28() {}                              // 0x00639e80
+    virtual void Vf30();                                // 0x0063a1b0
+    virtual int Vf34();                                 // 0x0063ba00
+
+    int m_130;                      // 0x130
+    int m_134;                      // 0x134
+    char pad138[0x140 - 0x138];
+    int m_140;                      // 0x140
+};
+
+EJournalPropSheet::EJournalPropSheet() // 0x00639de0
+{
+    m_130 = 0;
+    m_134 = 0;
+    m_f8 = true;
+    m_140 = 0;
+    m_owner = 0;
+}
+
+void EJournalPropSheet::Vf14() // 0x0063b800
+{
+    m_selected++;
+    if (m_selected >= m_numItems)
+        m_selected = 0;
+    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+}
+
+void EJournalPropSheet::Vf18() // 0x0063b880
+{
+    m_selected--;
+    if (m_selected < 0)
+        m_selected = m_numItems - 1;
+    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+}
+
+void EJournalPropSheet::Vf0c() // 0x0063b900
+{
+    int next = m_selected + 5;
+    if (next >= m_numItems) {
+        next = m_selected - 5;
+        if (next < 0)
+            return;
+    }
+    m_selected = next;
+    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+}
+
+void EJournalPropSheet::Vf10() // 0x0063b980
+{
+    int next = m_selected - 5;
+    if (next < 0) {
+        next = m_selected + 5;
+        if (next >= m_numItems)
+            return;
+    }
+    m_selected = next;
+    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+}
+
+int EJournalPropSheet::Vf34() // 0x0063ba00
+{
+    m_selected = 0;
+    return (int)g_game->m_menus->GetScavengerSheet();
+}
+
+class EInGamePageRef : public EMenuPage {
+public:
+    void SetSubPageAndFlag(EMenuPage *sub, bool start)
+    {
+        m_204 = true;
+        if (start)
+            sub->Start();
+        m_subPage = sub;
+    }
+
+    char pad130[0x204 - 0x130];
+    bool m_204;                     // 0x204
+};
+
+class EPCOptionsPage : public EMenuPage {
+public:
+    EPCOptionsPage();                                   // 0x0066b890
+    ~EPCOptionsPage();                                  // 0x0066b8e0
+    virtual void Vf00();                                // 0x0066ba00
+    virtual void SetOwner(EMenuPage *owner);            // 0x0066b930
+    virtual void Vf08() {}                              // 0x0066b9b0
+    virtual void Vf28() {}                              // 0x0066b9c0
+    virtual void Vf30();                                // 0x0066b8c0
+    virtual int Vf34();                                 // 0x0066ba80
+    virtual void Start();                               // 0x0066b9d0
+
+    EWidgetMenu *m_menu;            // 0x130
+};
+
+EPCOptionsPage::EPCOptionsPage() // 0x0066b890
+{
+    m_menu = 0;
+}
+
+void EPCOptionsPage::Vf30() // 0x0066b8c0
+{
+    Vf00();
+}
+
+EPCOptionsPage::~EPCOptionsPage() // 0x0066b8e0
+{
+    delete m_menu;
+}
+
+void EPCOptionsPage::Start() // 0x0066b9d0
+{
+    m_menu->Open();
+}
+
+void EPCOptionsPage::Vf00() // 0x0066ba00
+{
+    if (!EWidgetMenu::s_current) {
+        ((EInGamePageRef *)g_game->m_menus->GetScavengerSheet())->SetSubPageAndFlag((EMenuPage *)g_game->m_menus->GetScavengerSheet(), true);
+    } else {
+        EWidgetMenu::UpdateCurrent();
+    }
+}
+
+int EPCOptionsPage::Vf34() // 0x0066ba80
+{
+    g_game->m_sound->Play(g_game->m_sound->FindSound("JournalDown"), 0, 0);
+    return (int)this;
+}
+

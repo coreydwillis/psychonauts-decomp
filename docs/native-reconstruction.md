@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,281 / 10,930 matching functions (57.47%)** and **787,623 / 2,935,679 mapped bytes (26.83%)**.
-Latest matched batches: Core 3 (`#112`) menu/widget base classes — completing `EWidgetMenu` (`UpdateCurrent`), `ETextButton` (ctor, dtor, deleting dtor), and 8 `ESlider` methods, after Core 2 control handler batches.
+Current function map (`engine/functions.csv`): **6,295 / 10,930 matching functions (57.59%)** and **788,841 / 2,935,679 mapped bytes (26.87%)**.
+Latest matched batches: Core 3 (`#112`) menu/widget batch 2 — `ERect::Contains`/`Overlaps`, `EJournalPropSheet` (6 methods), and `EPCOptionsPage` (6 methods).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
