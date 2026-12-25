@@ -375,6 +375,53 @@ void EWidgetMenu::OnDraw() // 0x00677900
     }
 }
 
+struct EScreenListMenu {
+    char pad0[0x10];
+    int m_count;
+};
+
+struct EScreenList88d8 {
+    bool IsActive() { return m_list->m_count > 0; }
+    int m_0;
+    EScreenListMenu *m_list;
+};
+
+struct EScreenList88dc {
+    bool IsActive() { return m_list->m_count > 0; }
+    int m_0;
+    int m_4;
+    EScreenListMenu *m_list;
+};
+
+bool IsMenuInputPressed(int type); // 0x00405db0
+
+void EWidgetMenu::UpdateCurrent() // 0x00677c40
+{
+    bool blocked;
+    EWidgetMenu *menu = s_current;
+    if (!menu)
+        return;
+    if (IsMenuInputPressed(1) && menu->m_active)
+        menu->Close(true);
+    blocked = g_game->m_88d8->IsActive() || g_game->m_88dc->IsActive();
+    if (!blocked)
+        menu->Update();
+    if (menu->m_active && !blocked)
+        menu->HandleInput();
+    menu->Draw();
+    if (menu && menu != s_current)
+        menu->SetVisible(false);
+}
+
+ETextButton::ETextButton(const char *text) // 0x00677d40
+{
+    m_centered = true;
+    m_shadowColor = g_widgetShadowColor;
+    m_text = text;
+    ResourceListNode *node = g_game->m_fonts.GetFromBack(g_game->m_defaultFontIndex - 1);
+    m_font = (EFont *)node->m_data;
+}
+
 ETextButton::~ETextButton() // 0x00677e10
 {
 }
@@ -562,3 +609,61 @@ void EBitmapButton::FitToTexture() // 0x00678920
     g_game->m_renderer->GetTextureSize(m_texture, (int *)&width, (int *)&height);
     SetSize(Vector2((float)width, (float)height));
 }
+
+ESlider::ESlider() // 0x006793a0
+{
+    m_value = 0.5f;
+    m_barTexture = 0;
+    m_knobTexture = 0;
+    m_margin = 4.0f;
+    m_8c = true;
+    m_8d = true;
+    void *resource = g_game->m_resources->Load("WorkResource/Textures/MenuUI/Journal/SliderBar.dds", 1, 0);
+    m_barTexture = g_game->m_resources->GetTexture(resource, 0);
+}
+
+float ESlider::GetValue() // 0x00679450
+{
+    return m_value;
+}
+
+ESlider::~ESlider() // 0x006794a0
+{
+}
+
+void ESlider::OnClick(EWidget *widget) // 0x00679b50
+{
+    if (widget == this)
+        SetValue(GetMouseValue());
+    EWidget::OnClick(widget);
+}
+
+void ESlider::OnCancel(EWidget *widget) // 0x00679b90
+{
+    if (widget == this)
+        SetValue(GetMouseValue());
+    EWidget::OnCancel(widget);
+}
+
+inline float ClampSlider(float v, float lo, float hi)
+{
+    if (v > hi)
+        return hi;
+    else if (v < lo)
+        return lo;
+    else
+        return v;
+}
+
+void ESlider::SetValue(float value) // 0x00679bd0
+{
+    m_value = ClampSlider(value, 0.0f, 1.0f);
+}
+
+float ESlider::GetMouseValue() // 0x00679c20
+{
+    float x = g_game->GetMousePosition()->x - m_screenRect.x0 - m_margin;
+    float width = m_rect.GetWidth() - m_margin * 2.0f;
+    return x / width;
+}
+

@@ -7605,10 +7605,10 @@ address,size,origin,name,status,object
 0x006777b0,203,pointer,EWidgetMenu::Open,matching,game/widgets.cpp
 0x00677880,127,pointer,EWidgetMenu::Close,matching,game/widgets.cpp
 0x00677900,829,pointer,EWidgetMenu::OnDraw,matching,game/widgets.cpp
-0x00677c40,248,pointer,,,
-0x00677d40,147,pointer,,,
-0x00677de0,45,pointer,,,
-0x00677e10,28,pointer,,,
+0x00677c40,248,pointer,EWidgetMenu::UpdateCurrent,matching,widgets.obj
+0x00677d40,147,pointer,ETextButton::ETextButton,matching,widgets.obj
+0x00677de0,45,pointer,ETextButton::`scalar deleting destructor',matching,widgets.obj
+0x00677e10,28,pointer,ETextButton::~ETextButton,matching,widgets.obj
 0x00677e30,374,pointer,ETextButton::OnDraw,matching,game/widgets.cpp
 0x00677fb0,25,pointer,ETextButton::SetText,matching,game/widgets.cpp
 0x00677fd0,187,pointer,ETextButton::FitToText,matching,game/widgets.cpp
@@ -7645,15 +7645,15 @@ address,size,origin,name,status,object
 0x006792a0,130,pointer,,,
 0x00679330,40,pointer,EOwner_678cd0::ClearItems,matching,game/array_owners.cpp
 0x00679360,56,pointer,,,
-0x006793a0,166,pointer,,,
-0x00679450,17,pointer,,,
-0x00679470,45,pointer,,,
-0x006794a0,28,pointer,,,
+0x006793a0,166,pointer,ESlider::ESlider,matching,widgets.obj
+0x00679450,17,pointer,ESlider::GetValue,matching,widgets.obj
+0x00679470,45,pointer,ESlider::`scalar deleting destructor',matching,widgets.obj
+0x006794a0,28,pointer,ESlider::~ESlider,matching,widgets.obj
 0x006794c0,1679,pointer,,,
-0x00679b50,63,pointer,,,
-0x00679b90,63,pointer,,,
-0x00679bd0,76,pointer,,,
-0x00679c20,114,pointer,,,
+0x00679b50,63,pointer,ESlider::OnClick,matching,widgets.obj
+0x00679b90,63,pointer,ESlider::OnCancel,matching,widgets.obj
+0x00679bd0,76,pointer,ESlider::SetValue,matching,widgets.obj
+0x00679c20,114,pointer,ESlider::GetMouseValue,matching,widgets.obj
 0x00679ca0,99,pointer,,,
 0x00679d10,134,pointer,,,
 0x00679da0,115,pointer,UEItem_679da0::?$TArray::Clear,matching,game/array_owners.cpp

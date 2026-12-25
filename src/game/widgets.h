@@ -140,4 +140,23 @@ public:
     Color m_pressedColor;           // 0x88
 };
 
+class ESlider : public EWidget {
+public:
+    ESlider();                                          // 0x006793a0
+    virtual ~ESlider();                                 // 0x006794a0
+    virtual void OnDraw();                              // 0x14, 0x006794c0
+    virtual void OnClick(EWidget *widget);              // 0x18, 0x00679b50
+    virtual void OnCancel(EWidget *widget);             // 0x20, 0x00679b90
+    virtual void SetValue(float value);                 // 0x4c, 0x00679bd0
+    virtual float GetValue();                           // 0x50, 0x00679450
+    virtual float GetMouseValue();                      // 0x54, 0x00679c20
+
+    float m_value;                  // 0x7c
+    void *m_barTexture;             // 0x80
+    void *m_knobTexture;            // 0x84
+    float m_margin;                 // 0x88
+    bool m_8c;                      // 0x8c
+    bool m_8d;                      // 0x8d
+};
+
 #endif
