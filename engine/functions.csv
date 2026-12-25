@@ -1321,7 +1321,7 @@ address,size,origin,name,status,object
 0x00467320,40,gap,EPhysics::Shutdown,matching,
 0x00467350,119,pointer,EPhysics::AddEffectiveAnimationVelocity,matching,
 0x004673d0,37,gap,EPhysics::SendMessage_BiDir,matching,
-0x00467400,282,gap,,,
+0x00467400,282,gap,EPhysics::SendMessage_BiDir,matching,
 0x00467520,973,pointer,,,
 0x00467910,59,pointer,EPhysics::IsAttachedToJoint,matching,
 0x00467950,1278,pointer,,,
@@ -1375,9 +1375,9 @@ address,size,origin,name,status,object
 0x0046cf20,698,gap,,,
 0x0046d1e0,409,gap,,,
 0x0046d380,163,pointer,RemoveDeletedMode8Entities,matching,game/waiting_lists.cpp
-0x0046d430,154,pointer,,,
-0x0046d4d0,308,pointer,,,
-0x0046d610,113,pointer,,,
+0x0046d430,154,pointer,EPhysics::CanPush,matching,
+0x0046d4d0,308,pointer,EPhysics::onPushed,matching,
+0x0046d610,113,pointer,EPhysics::GetUltimateGravityDir,matching,
 0x0046d690,1067,pointer,,,
 0x0046dac0,409,pointer,PAVEPhysics::?$TArray::SetCount,matching,game/waiting_lists.cpp
 0x0046dc60,85,pointer,PAVEEntity::?$TArrayIterator::RemoveLast,matching,game/waiting_lists.cpp
@@ -1385,7 +1385,7 @@ address,size,origin,name,status,object
 0x0046dd20,136,pointer,EMatrix::SetAxes,matching,game/matrix.cpp
 0x0046ddb0,119,pointer,,,
 0x0046de30,62,pointer,EPhysics::SetMass,matching,physics_links.obj
-0x0046de70,135,pointer,,,
+0x0046de70,135,pointer,EPhysics::ResetNavInfo,matching,
 0x0046df00,99,code,?$TArray::?$TArray,matching,game/array_owners.cpp
 0x0046df70,99,gap,?$TArray::?$TArray,matching,game/entity_types.cpp
 0x0046dfe0,84,pointer,?$TArray::~?$TArray,matching,game/array_owners.cpp
@@ -1394,7 +1394,7 @@ address,size,origin,name,status,object
 0x0046e1b0,279,pointer,,,
 0x0046e2d0,876,pointer,,,
 0x0046e640,1085,pointer,,,
-0x0046ea80,159,pointer,,,
+0x0046ea80,159,pointer,EPhysics::SRT_MoveAttachments,matching,
 0x0046eb20,1534,pointer,,,
 0x0046f120,135,pointer,EPhysics::SetMatrix,matching,game/physics.cpp
 0x0046f1b0,287,pointer,EPhysics::ApplyMove,matching,game/physics.cpp
@@ -1402,11 +1402,11 @@ address,size,origin,name,status,object
 0x0046f400,286,pointer,EPhysics::ApplyRotation,matching,game/physics.cpp
 0x0046f520,149,pointer,EPhysics::SetPosition,matching,game/physics.cpp
 0x0046f5c0,133,pointer,EPhysics::SetLocalRotation,matching,game/physics.cpp
-0x0046f650,91,pointer,,,
+0x0046f650,91,pointer,EPhysics::onMeshChange,matching,
 0x0046f6b0,418,pointer,,,
 0x0046f860,207,pointer,EPhysicsAttachment::GetInverse,matching,game/physics.cpp
 0x0046f930,237,pointer,,,
-0x0046fa20,96,pointer,,,
+0x0046fa20,96,pointer,EPhysicsAttachment::UpdateBone,matching,
 0x0046fa80,103,pointer,,,
 0x0046faf0,94,pointer,,,
 0x0046fb50,284,gap,,,
