@@ -250,3 +250,100 @@ bool EControlHandler::Vf34() // 0x004ea690
         return false;
     return false;
 }
+
+struct EInput {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+};
+
+extern EInput g_emptyInput;             // 0x0078bb20
+bool CallScriptFunction(EScriptObject *so, const char *name, const char *fmt, ...); // 0x005ceb20
+
+class EPlayerControlHandler : public EControlHandler {
+public:
+    char pad230[0x2a4 - 0x230];
+    float m_doubleJumpStart;            // 0x2a4
+    float m_doubleJumpEnd;              // 0x2a8
+};
+
+void EControlHandler::EnableDoubleJump(float delay, float duration) // 0x004e63d0
+{
+    EPlayerControlHandler *handler = (EPlayerControlHandler *)g_game->GetControlHandler(0);
+    handler->m_doubleJumpStart = (float)(delay + g_game->GetTime());
+    handler->m_doubleJumpEnd = handler->m_doubleJumpStart + duration;
+}
+
+bool EControlHandler::ButtonPressed(int button, float window) // 0x004e68a0
+{
+    if (g_playerControlsPaused)
+        return false;
+    float dt = (float)(g_game->GetTime() - g_controlTimes[button]);
+    return dt <= window;
+}
+
+bool EControlHandler::POVPressed(int pov, float window) // 0x004e6900
+{
+    if (g_playerControlsPaused)
+        return false;
+    float dt = (float)(g_game->GetTime() - g_controlTimes2[pov]);
+    return dt <= window;
+}
+
+void EControlHandler::MaybeApplyConfusion(EInput &input) // 0x004e7180
+{
+    int id = GetId();
+    EPlayerEntity *owner = GetPlayerControl();
+    bool confused = owner->m_confused;
+    if (!confused)
+        return;
+    if (id != 0 && id != 3)
+        return;
+    input.m_0c *= -1;
+    input.m_00 *= -1;
+}
+
+void EControlHandler::PostHandleControls(EInput &input) // 0x004e7410
+{
+    if (g_playerDontRun)
+        return;
+    if (g_playerControlsPaused)
+        Vf3c((int)&g_emptyInput);
+    else
+        Vf3c((int)&input);
+}
+
+bool EControlHandler::ShouldInterrupt(EInput &input) // 0x004e76c0
+{
+    Vector3 dir;
+    dir.Zero();
+    float mag = GetPlayerControlInput(input, dir, false);
+    return mag > 0.5;
+}
+
+void EControlHandler::LockInputTransform(bool flag) // 0x004e7900
+{
+    if (!m_174) {
+        m_174 = true;
+        m_175 = flag;
+        ECamera *cam = g_game->GetRenderCamera();
+        m_190 = cam->m_90;
+        m_178 = g_soundOrigin;
+    }
+}
+
+float EControlHandler::GetPlayerControlInputWorldSpace(const EInput &input, Vector3 &dir, const Vector3 &up, bool flag) // 0x004e7e70
+{
+    float mag = GetPlayerControlInput(input, dir, flag);
+    ConvertControlInputToWorldSpace(dir, mag, up, false);
+    return mag;
+}
+
+void EControlHandler::playJumpSound() // 0x004e80a0
+{
+    EPlayerEntity *player = GetPlayerControl();
+    EScriptObject *obj = player->GetScriptObject();
+    CallScriptFunction(obj, "onJumpSound", 0);
+}
+
