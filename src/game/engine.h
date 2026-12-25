@@ -235,6 +235,12 @@ struct Vector2 {
         y += v.y;
         return *this;
     }
+    Vector2 &operator-=(const Vector2 &v)
+    {
+        x -= v.x;
+        y -= v.y;
+        return *this;
+    }
     Vector2 operator+(const Vector2 &v) const { return Vector2(x + v.x, y + v.y); }
     Vector2 operator-(const Vector2 &v) const { return Vector2(x - v.x, y - v.y); }
     Vector2 operator*(float s) const { return Vector2(x * s, y * s); }
@@ -750,6 +756,15 @@ public:
         int index = AddEmpty();
         if (ArrayClearUsesElementLoop<T>::value) {
             for (int i = index; i < index + 1; i++)
+                new (&((T *)m_data)[i]) T;
+        }
+        return index;
+    }
+    int AddCount(int count, bool exact)
+    {
+        int index = AddRaw(sizeof(T), count, exact);
+        if (ArrayClearUsesElementLoop<T>::value) {
+            for (int i = index; i < index + count; i++)
                 new (&((T *)m_data)[i]) T;
         }
         return index;
@@ -2554,6 +2569,7 @@ struct ERect {
     float GetHeight() const { return AbsInPlace(y1 - y0); }
     Vector2 GetSize() const { return Vector2(GetWidth(), GetHeight()); }
     Vector2 &TopLeft() { return *(Vector2 *)&x0; }
+    Vector2 &BottomRight() { return *(Vector2 *)&x1; }
     void Move(const ERect &by) { x0 += by.x0; y0 += by.y0; }
     bool Contains(const Vector2 *point) const;  // 0x00679e20
     bool Overlaps(const ERect *other) const;    // 0x00679ea0

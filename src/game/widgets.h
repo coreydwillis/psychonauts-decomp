@@ -130,6 +130,7 @@ public:
 class EBitmapButton : public EWidget {
 public:
     EBitmapButton(void *texture);
+    POOL_ELEMENT_NEW
     virtual ~EBitmapButton();                           // 0x00678850
     virtual void OnDraw();                              // 0x14, 0x00678870
     virtual void FitToTexture();                        // 0x4c, 0x00678920
@@ -138,6 +139,48 @@ public:
     void *m_texture;                // 0x80
     float m_angle;                  // 0x84
     Color m_pressedColor;           // 0x88
+};
+
+struct ELeftRightSelectorItem {
+    ELeftRightSelectorItem() { m_name = 0; m_data = 0; }
+    ELeftRightSelectorItem(const char *name, void *data); // 0x006789b0
+    ~ELeftRightSelectorItem();                            // 0x006789e0
+    POOL_ELEMENT_DELETE
+
+    char *m_name;                   // 0x00
+    void *m_data;                   // 0x04
+};
+
+template <> inline void TArray<ELeftRightSelectorItem>::Clear()
+{
+    if (ArrayClearUsesElementLoop<ELeftRightSelectorItem>::value) {
+        for (unsigned int i = 0; i < m_count; i++)
+            ((ELeftRightSelectorItem *)m_data)[i].~ELeftRightSelectorItem();
+    }
+    Reserve(sizeof(ELeftRightSelectorItem), 0);
+}
+
+class ELeftRightSelector : public EWidget {
+public:
+    ELeftRightSelector();                               // 0x00678a10
+    virtual ~ELeftRightSelector();                      // 0x00678cd0
+    virtual void OnDraw();                              // 0x14, 0x00678f20
+    virtual void OnClick(EWidget *widget);              // 0x18, 0x00679160
+    virtual void SetSize(const Vector2 &size);          // 0x30, 0x00678d20
+    virtual void SetEnabled(bool enabled);              // 0x48, 0x00678ec0
+
+    void AddItem(const char *name, void *data);         // 0x00679230
+    void SetIndex(int index);                           // 0x006792a0
+    void ClearItems();                                  // 0x00679330
+    ELeftRightSelectorItem *GetCurItem();               // 0x00679360
+
+    void *m_7c;                     // 0x7c
+    void *m_bgTexture;              // 0x80
+    EBitmapButton *m_rightButton;   // 0x84
+    EBitmapButton *m_leftButton;    // 0x88
+    int m_index;                    // 0x8c
+    class EFont *m_font;            // 0x90
+    TArray<ELeftRightSelectorItem> m_items; // 0x94
 };
 
 class ESlider : public EWidget {
