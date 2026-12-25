@@ -2029,9 +2029,12 @@ public:
     bool HC_DoHotkeys(struct EInput &input, bool flag);     // 0x004e87e0
     bool TryAttachTrapeze();                                // 0x004e89e0
     void attachToTrapeze();                                 // 0x004e9aa0
+    bool TryAttachClimbWall(const Vector3 &normal);         // 0x004e9cf0
+    void HC_CheckForUseItem(struct EInput &input);          // 0x004ea250
     void PutAwayItem();                                     // 0x004ea2e0
     void ControlsNeedBothHands(bool needed);                // 0x004ea320
     void HC_CheckForPutAwayItem(struct EInput &input);      // 0x004ea3f0
+    void Detach_JumpBackwards();                            // 0x004ea440
     void Detach_DisableControl(float secs);                 // 0x004ea510
     static void Detach_DisableAirControl(float secs);       // 0x004ea550
     void Detach_DisableAttach(float secs);                  // 0x004ea580

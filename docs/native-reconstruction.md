@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,195 / 10,930 matching functions (56.68%)** and **780,951 / 2,935,679 mapped bytes (26.60%)**.
-Latest matched batches: 7 `EControlHandler` detach/item helpers (`ControlsNeedBothHands`, `HC_CheckForPutAwayItem`, `Detach_DisableControl`, `Detach_DisableAirControl`, `Detach_DisableAttach`, `Detach_IgnoreEntity`, `IsOwnerObstructed`), after earlier `EControlHandler` batches.
+Current function map (`engine/functions.csv`): **6,198 / 10,930 matching functions (56.71%)** and **781,436 / 2,935,679 mapped bytes (26.62%)**.
+Latest matched batches: 3 `EControlHandler` helpers (`TryAttachClimbWall`, `HC_CheckForUseItem`, `Detach_JumpBackwards`), after earlier `EControlHandler` batches.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

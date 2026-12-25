@@ -256,10 +256,13 @@ struct EInput {
     int m_04;
     int m_08;
     int m_0c;
-    char pad10[0x1d - 0x10];
+    char pad10[0x14 - 0x10];
+    unsigned char m_14;
+    char pad15[0x1d - 0x15];
     bool m_1d;
     bool m_1e;
-    char pad1f[0x21 - 0x1f];
+    char pad1f;
+    bool m_20;
     bool m_21;
     char pad22;
     bool m_23;
@@ -472,6 +475,54 @@ bool EControlHandler::IsOwnerObstructed(const Vector3 &offset) // 0x004ea610
     EPhysics *phys = GetPlayerControl()->GetPhysics();
     return phys->PointCheck(MulMatrix(phys->GetMatrix(), TranslationMatrix(offset)), 0, 0);
 }
+
+bool CanAttachClimbWall(const Vector3 &normal, EPhysics *phys); // 0x00567340
+
+bool EControlHandler::TryAttachClimbWall(const Vector3 &normal) // 0x004e9cf0
+{
+    EPhysics *phys;
+    EPlayerEntity *player = GetPlayerControl();
+    phys = player->GetPhysics();
+    if (IsPlayerOnFire())
+        return false;
+    if (!CanAttachClimbWall(normal, phys))
+        return false;
+    g_game->SetControlHandler(9, 0);
+    player->GetPhysics()->GetVelocity() = Vector3(0.0f, 0.0f, 0.0f);
+    return true;
+}
+
+extern bool g_checkedUseItem;           // 0x0078bb04
+
+void EControlHandler::HC_CheckForUseItem(EInput &input) // 0x004ea250
+{
+    g_checkedUseItem = true;
+    if (!input.m_20)
+        return;
+    EScriptObject *script = GetPlayerControl()->GetScriptObject();
+    if (input.m_14 < 200)
+        CallScriptFunction(script, "useSelectedItem", "i", 0);
+    else
+        CallScriptFunction(script, "useSelectedItem", "i", 1);
+    GetPlayerControl()->ResetIdleAnimationTimer();
+}
+
+extern float g_doubleJumpDelay;         // 0x0077f3f8
+extern float g_doubleJumpDuration;      // 0x0077f3fc
+
+inline Vector3 TransformVecCH(const EMatrix &m, const Vector3 &v) { return m.TransformVector(v); }
+
+void EControlHandler::Detach_JumpBackwards() // 0x004ea440
+{
+    static Vector3 jumpVel(0.0f, 800.0f, -300.0f);
+    Detach_DisableAirControl(0.6f);
+    EPhysics *zPhys = GetPlayerControl()->GetPhysics();
+    const EMatrix &aMat = zPhys->GetMatrix();
+    zPhys->GetVelocity() += TransformVecCH(aMat, jumpVel);
+    GetPlayerControl()->ChangeAction(g_actionFall, 0, true, 0);
+    EnableDoubleJump(g_doubleJumpDelay, g_doubleJumpDuration);
+}
+
 
 
 
