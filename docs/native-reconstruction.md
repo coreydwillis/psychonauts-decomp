@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,148 / 10,930 matching functions (56.25%)** and **772,923 / 2,935,679 mapped bytes (26.33%)**.
-Latest matched batches: `EPhysics::UpdateCollision` and `EPhysics::ProcessFrame`, after `EPhysics::Update` / `End_ProcessTouch` and entity/mesh/physics base virtuals.
+Current function map (`engine/functions.csv`): **6,152 / 10,930 matching functions (56.29%)** and **774,034 / 2,935,679 mapped bytes (26.37%)**.
+Latest matched batches: `EPhysics::Move`, `Move_GenericAir`, `Move_External`, and `Move_GenericGround`, after `EPhysics::UpdateCollision` / `ProcessFrame` and `Update` / `End_ProcessTouch`.
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

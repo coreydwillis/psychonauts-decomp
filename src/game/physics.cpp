@@ -278,4 +278,58 @@ void EPhysics::ProcessFrame(float secs) // 0x00467f70
     }
 }
 
+extern float *g_gravity;                    // 0x0077ecfc
+extern float *g_friction;                   // 0x0077ed00
 
+unsigned int EPhysics::Move(EMatrix &matrix, float secs) // 0x00468100
+{
+    if (IsPhysFlagSet(0x40))
+        return Move_Animation(matrix, secs, true, false);
+    unsigned int flags = 0;
+    if (GetRelVelocity() != Vector3(0.0f, 0.0f, 0.0f)) {
+        matrix.GetTranslation() += GetRelVelocity() * secs;
+        flags |= 1;
+    }
+    m_flags.Clear(1);
+    if (IsPhysFlagSet(0x20000)) {
+        flags |= Move_External(matrix, secs);
+    } else if (GetStateFlag(0)) {
+        flags |= Move_GenericGround(matrix, secs);
+    } else {
+        flags |= Move_GenericAir(matrix, secs);
+    }
+    return flags;
+}
+
+unsigned int EPhysics::Move_GenericAir(EMatrix &matrix, float secs) // 0x004682e0
+{
+    unsigned int flags = 4;
+    if (m_splineDelta != Vector3(0.0f, 0.0f, 0.0f)) {
+        matrix.GetTranslation() += m_splineDelta;
+        m_splineDelta.Set(0.0f, 0.0f, 0.0f);
+        flags |= 1;
+    }
+    if (IsPhysFlagSet(8)) {
+        m_velocity += (m_gravityDir * (*g_gravity)) * secs;
+    }
+    return flags;
+}
+
+unsigned int EPhysics::Move_External(EMatrix &matrix, float secs) // 0x00468610
+{
+    matrix.SetTranslation(m_moveTarget);
+    return 5;
+}
+
+unsigned int EPhysics::Move_GenericGround(EMatrix &matrix, float secs) // 0x00468660
+{
+    unsigned int flags = Move_Animation(matrix, secs, true, false);
+    if (IsPhysFlagSet(8) && !GetStateFlag(0x15)) {
+        m_velocity += (float)(*g_gravity * 4.0 * secs) * m_gravityDir;
+    } else {
+        Vector3 dir = m_velocity;
+        float len = dir.Normalize();
+        m_velocity -= dir * Min((*g_friction) * secs, len);
+    }
+    return flags;
+}

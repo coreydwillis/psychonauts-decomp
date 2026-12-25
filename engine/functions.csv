@@ -1328,12 +1328,12 @@ address,size,origin,name,status,object
 0x00467e50,151,pointer,UpdateWaitingPhysics,matching,game/waiting_lists.cpp
 0x00467ef0,121,pointer,EPhysics::UpdateLater,matching,game/waiting_lists.cpp
 0x00467f70,392,pointer,EPhysics::ProcessFrame,matching,physics.obj
-0x00468100,469,pointer,,,
-0x004682e0,275,pointer,,,
+0x00468100,469,pointer,EPhysics::Move,matching,
+0x004682e0,275,pointer,EPhysics::Move_GenericAir,matching,
 0x00468400,107,pointer,,,
 0x00468470,415,pointer,,,
-0x00468610,66,pointer,,,
-0x00468660,301,pointer,,,
+0x00468610,66,pointer,EPhysics::Move_External,matching,
+0x00468660,301,pointer,EPhysics::Move_GenericGround,matching,
 0x00468790,284,pointer,,,
 0x004688b0,243,pointer,,,
 0x004689b0,1684,pointer,,,

@@ -1200,7 +1200,7 @@ public:
     virtual void SetMass(float mass);                       // 0x14
     virtual void UpdateCollision();                         // 0x18, provisional name
     virtual void ProcessFrame(float secs);                  // 0x1c, 0x00467f70
-    virtual void Vf20(int unknown1, int unknown2);          // 0x20, 0x00468100
+    virtual unsigned int Move(EMatrix &matrix, float secs); // 0x20, 0x00468100
     virtual void Vf24(int unknown1, int unknown2, int unknown3);    // 0x24, 0x004689b0
     virtual void Simulate(float ms);                        // 0x28, 0x004690f0, provisional name
     POOL_ELEMENT_NEW
@@ -1236,6 +1236,10 @@ public:
     void SetCollideSpheres(const ECollideSphere *spheres, int count);   // 0x0046b6b0, provisional name
     void UpdateMode1();             // 0x0046bb80, provisional name
     void MoveWithModes(float ms);   // 0x00467950, provisional name
+    unsigned int Move_GenericAir(EMatrix &matrix, float secs);      // 0x004682e0
+    unsigned int Move_Animation(EMatrix &matrix, float secs, bool a, bool b); // 0x00468470
+    unsigned int Move_External(EMatrix &matrix, float secs);        // 0x00468610
+    unsigned int Move_GenericGround(EMatrix &matrix, float secs);   // 0x00468660
     void DetachChildren();          // 0x00466db0, provisional name
     void End_ProcessTouch();        // 0x00469110
     void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navZone; cell = m_navCell; }
@@ -1243,8 +1247,16 @@ public:
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     unsigned int *GetFlagWords() { return m_flags.m_bits; }
+    bool GetStateFlag(int bit)
+    {
+        int index = bit >> 5;
+        unsigned int mask = 1 << (bit & 31);
+        bool b = (m_flags.m_bits[index] & mask) != 0;
+        return b;
+    }
     bool IsPhysFlagSet(unsigned int flag) { return !!(flag & m_physFlags); }
     Vector3 &GetVelocity() { return m_velocity; }
+    Vector3 GetRelVelocity() const { return m_velocity; }
     Vector3 &GetAnimVelocity() { return m_animVelocity; }
     Vector3 GetTotalVelocity() { return m_velocity + m_animVelocity; }
     const EMatrix &GetMatrix() { return m_matrix; }
