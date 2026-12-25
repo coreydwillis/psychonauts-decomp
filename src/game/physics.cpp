@@ -333,3 +333,121 @@ unsigned int EPhysics::Move_GenericGround(EMatrix &matrix, float secs) // 0x0046
     }
     return flags;
 }
+
+EMeshEntity *EPhysics::GetOwnerME() const // 0x00466d10
+{
+    if (m_entity->HasMesh())
+        return (EMeshEntity *)m_entity;
+    else
+        return 0;
+}
+
+void EPhysics::Shutdown() // 0x00467320
+{
+    m_a0 = 0;
+    DetachFromParent();
+    DetachChildren();
+}
+
+void EPhysics::AddEffectiveAnimationVelocity() // 0x00467350
+{
+    float upDot = m_animVelocity.Dot(m_up);
+    if (upDot > 300.0)
+        m_animVelocity += m_up * (float)(300.0 - upDot);
+    m_velocity += m_animVelocity;
+}
+
+void EPhysics::SendMessage_BiDir(EEntity *other, const char *msg, const Vector3 *normal) // 0x004673d0
+{
+    SendMessage_BiDir(other, msg, msg, normal);
+}
+
+bool EPhysics::IsAttachedToJoint() const // 0x00467910
+{
+    return m_localMatrix && m_localMatrix->m_bone;
+}
+
+inline Vector3 BlendAnimVel(const Vector3 &a, const Vector3 &b, float t)
+{
+    return a * (1.0f - t) + b * t;
+}
+
+void EPhysics::SaveRelAnimVel(const Vector3 &vel) // 0x00468400
+{
+    m_animVelocity = BlendAnimVel(vel, m_animVelocity, 0.3f);
+}
+
+unsigned int EPhysics::Move_Animation(EMatrix &matrix, float secs, bool saveVel, bool keepRelVel) // 0x00468470
+{
+    unsigned int flags;
+    if (m_splineDelta != Vector3(0.0f, 0.0f, 0.0f)) {
+        matrix.GetTranslation() += m_splineDelta;
+        flags = 5;
+    } else {
+        flags = 0;
+    }
+    if (saveVel) {
+        SaveRelAnimVel(m_splineDelta * (1.0f / secs));
+    } else {
+        m_animVelocity = Vector3(0.0f, 0.0f, 0.0f);
+    }
+    m_splineDelta.Set(0.0f, 0.0f, 0.0f);
+    if (!keepRelVel) {
+        m_velocity = Vector3(0.0f, 0.0f, 0.0f);
+    }
+    if (m_a4_3) {
+        AddEffectiveAnimationVelocity();
+        m_animVelocity = Vector3(0.0f, 0.0f, 0.0f);
+        m_a4_3 = 0;
+    }
+    return flags;
+}
+
+void EPhysics::Collide(const EMatrix &from, EMatrix &to, bool flag) // 0x00468790
+{
+    if (IsPhysFlagSet(0x80000))
+        return;
+    SetMode(0x80000, true);
+    m_a4_2 = 0;
+    if (Collide_Internal(from, to, flag)) {
+        m_a4_2 = 1;
+        m_flags.Set(0x17);
+    }
+    if (m_10c > 0.0)
+        Collide_UnsetAttachFlags();
+    if (IsPhysFlagSet(0x40000))
+        SetPosition(m_moveTarget, true);
+    SetMode(0x80000, false);
+}
+
+void EPhysics::Collide_UnsetFlags() // 0x0046a320
+{
+    m_flags.Clear(0);
+    m_flags.Clear(0x15);
+    m_flags.Clear(0x17);
+    m_flags.Clear(0x24);
+    m_flags.Clear(0xb);
+    m_flags.Clear(3);
+    m_flags.Clear(0x13);
+    m_flags.Clear(0x28);
+    m_flags.Clear(0x29);
+    m_flags.Clear(0x2a);
+    m_flags.Clear(0x2b);
+    m_flags.Clear(0x2f);
+    m_flags.Clear(0x30);
+    m_flags.Clear(0x3b);
+    Collide_UnsetAttachFlags();
+}
+
+void EPhysics::Collide_UnsetAttachFlags() // 0x0046a730
+{
+    m_flags.Clear(0xa);
+    m_flags.Clear(0x1b);
+    m_flags.Clear(0x11);
+    m_flags.Clear(0x1d);
+    m_flags.Clear(2);
+    m_flags.Clear(0x2c);
+    m_flags.Clear(0x31);
+    m_a0 = 0;
+}
+
