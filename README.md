@@ -11,8 +11,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen" alt="Lua scripts: 100%">
-  <img src="https://img.shields.io/badge/Engine-56.79%25%20(6207%2F10930)-orange" alt="Engine functions: 56.79% (6207/10930)">
-  <img src="https://img.shields.io/badge/Engine%20code-26.66%25-red" alt="Engine code: 26.66%">
+  <img src="https://img.shields.io/badge/Engine-56.97%25%20(6227%2F10930)-orange" alt="Engine functions: 56.97% (6227/10930)">
+  <img src="https://img.shields.io/badge/Engine%20code-26.69%25-red" alt="Engine code: 26.69%">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <a href="https://github.com/coreydwillis/psychonauts-decomp/actions/workflows/public-tooling.yml"><img src="https://github.com/coreydwillis/psychonauts-decomp/actions/workflows/public-tooling.yml/badge.svg" alt="Public tooling CI"></a>
 </p>
@@ -44,7 +44,7 @@ The game is split into two very different parts:
 | Part | Matching | Notes |
 | :--- | :--- | :--- |
 | **Lua scripts** | 106,607 / 106,607 functions (100%) | 9,955 bytecode chunks from `.lub`, `.lpf`, `.ppf`, and `.pkg` files |
-| **Engine** | 6,207 / 10,930 functions (56.79%), 26.66% of code | Lua 4.0 runtime in `src/lua/` complete; script functions and native subsystems in `src/game/` in progress |
+| **Engine** | 6,227 / 10,930 functions (56.97%), 26.69% of code | Lua 4.0 runtime in `src/lua/` complete; script functions and native subsystems in `src/game/` in progress |
 
 ![Progress map](engine/progress.svg)
 
