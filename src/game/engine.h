@@ -2019,8 +2019,17 @@ public:
     float GetPlayerControlInput(const struct EInput &input, Vector3 &dir, bool flag); // 0x004e7720
     void LockInputTransform(bool flag);                     // 0x004e7900
     void ConvertControlInputToWorldSpace(Vector3 &dir, float &mag, const Vector3 &up, bool flag); // 0x004e7990
+    float GetPlayerControlInputWorldSpace(const struct EInput &input, Vector3 &dir, bool flag1, bool flag2); // 0x004e7db0
     float GetPlayerControlInputWorldSpace(const struct EInput &input, Vector3 &dir, const Vector3 &up, bool flag); // 0x004e7e70
+    void interpToPosition(const Vector3 &pos, float speed, bool flag); // 0x004e7eb0
     void playJumpSound();                                   // 0x004e80a0
+    bool OpenThoughtBubble(int mode, bool flag);            // 0x004e80e0
+    bool CheckHotkeys(const struct EInput &input, int &power, int &slot); // 0x004e84b0
+    bool HC_CheckOneHotkey(struct EInput &input, bool flag, int slot); // 0x004e8580
+    bool HC_DoHotkeys(struct EInput &input, bool flag);     // 0x004e87e0
+    bool TryAttachTrapeze();                                // 0x004e89e0
+    void attachToTrapeze();                                 // 0x004e9aa0
+    void PutAwayItem();                                     // 0x004ea2e0
 
     // the matrices are aligned, so the members start at 0x10
     int m_10;                       // 0x10
@@ -3200,7 +3209,9 @@ public:
     unsigned char m_editableLightMode;          // 0xa2
     char pada3[0xa8 - 0xa3];
     bool m_clipScreen;                  // 0xa8, provisional name
-    char pada9[0xb2 - 0xa9];
+    char pada9[0xad - 0xa9];
+    bool m_ad;                          // 0xad
+    char padae[0xb2 - 0xae];
     bool m_camerasEnabled;          // 0xb2
     char padb3[0xba - 0xb3];
     bool m_subtitles;                   // 0xba
