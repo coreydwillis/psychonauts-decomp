@@ -3507,16 +3507,16 @@ address,size,origin,name,status,object
 0x005581d0,279,pointer,,,
 0x005582f0,24,gap,ECamera::ClearPath,matching,game/camera.cpp
 0x00558310,28,gap,ECamera::IsPathRunning,matching,game/camera.cpp
-0x00558330,50,pointer,,,
-0x00558370,16,pointer,,,
-0x00558380,16,pointer,,,
-0x00558390,45,pointer,,,
-0x005583c0,28,pointer,,,
-0x005583e0,95,pointer,,,
+0x00558330,50,pointer,EScriptControlHandler::EScriptControlHandler,matching,control_handler.obj
+0x00558370,16,pointer,EScriptControlHandler::GetId,matching,control_handler.obj
+0x00558380,16,pointer,EScriptControlHandler::GetName,matching,control_handler.obj
+0x00558390,45,pointer,EScriptControlHandler::`scalar deleting destructor',matching,control_handler.obj
+0x005583c0,28,pointer,EScriptControlHandler::~EScriptControlHandler,matching,control_handler.obj
+0x005583e0,95,pointer,EScriptControlHandler::Activate,matching,control_handler.obj
 0x00558440,25,pointer,EScriptControlHandler::SetScript,matching,game/smallmethods.cpp
-0x00558460,85,pointer,,,
-0x005584c0,877,pointer,,,
-0x00558830,85,pointer,,,
+0x00558460,85,pointer,EScriptControlHandler::Deactivate,matching,control_handler.obj
+0x005584c0,877,pointer,EScriptControlHandler::HandleControls_Internal,matching,control_handler.obj
+0x00558830,85,pointer,EScriptControlHandler::Update,matching,control_handler.obj
 0x00558890,36,pointer,,,
 0x005588c0,19,gap,,,
 0x005588e0,142,gap,,,

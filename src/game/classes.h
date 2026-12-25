@@ -1185,7 +1185,16 @@ public:
 
 class EScriptControlHandler : public EControlHandler {
 public:
-    void SetScript(EScriptObject *so);
+    EScriptControlHandler(GameApp *game);                   // 0x00558330
+    virtual ~EScriptControlHandler();                       // 0x005583c0
+    virtual void Update();                                  // 0x00558830
+    virtual bool Activate(int flags);                       // 0x005583e0
+    virtual bool Deactivate();                              // 0x00558460
+    virtual int GetId();                                    // 0x00558370
+    virtual const char *GetName();                          // 0x00558380
+    virtual void HandleControls_Internal(struct EInput &input); // 0x005584c0
+
+    void SetScript(EScriptObject *so);                      // 0x00558440
 
     EScriptObject *m_script;        // 0x230
 };
