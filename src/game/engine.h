@@ -1173,6 +1173,8 @@ struct ESurfaceInfo {
 };
 
 struct ECollideSphere {
+    ECollideSphere *FromBox(const struct EAABB &box); // 0x0042e790, provisional name
+
     Vector3 m_center;
     float m_radius;
 };
@@ -1234,6 +1236,10 @@ public:
     void SetCollideSpheres(const ECollideSphere *spheres, int count);   // 0x0046b6b0, provisional name
     void UpdateMode1();             // 0x0046bb80, provisional name
     void MoveWithModes(float ms);   // 0x00467950, provisional name
+    void DetachChildren();          // 0x00466db0, provisional name
+    void UpdateGravity();           // 0x00469110, provisional name
+    void GetNavCell(unsigned int &zone, unsigned int &cell) { zone = m_navZone; cell = m_navCell; }
+    void GetPrevNavCell(unsigned int &zone, unsigned int &cell) { zone = m_prevNavZone; cell = m_prevNavCell; }
     Vector3 &GetPosition() { return *(Vector3 *)m_matrix.m[3]; }
     bool HasFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
     unsigned int *GetFlagWords() { return m_flags.m_bits; }
@@ -1274,15 +1280,19 @@ public:
     Vector3 m_velocity;                 // 0x68
     Vector3 m_animVelocity;             // 0x74
     Vector3 m_splineDelta;              // 0x80
-    unsigned int m_8cLow : 24;
+    unsigned int m_navZone : 8;         // 0x8c, provisional name
+    unsigned int m_navCell : 16;        // 0x8d, provisional name
     unsigned int m_navMask : 8;         // 0x8f
-    unsigned int m_90Low : 24;
+    unsigned int m_prevNavZone : 8;     // 0x90, provisional name
+    unsigned int m_prevNavCell : 16;    // 0x91, provisional name
     unsigned int m_navMaskBase : 8;     // 0x93
     EBitSet m_flags;                // 0x94
     char pad98[0x9c - 0x98];
     ESurfaceInfo m_surface;         // 0x9c
     int m_a0;                           // 0xa0
-    unsigned int m_a4Low : 4;
+    unsigned int m_a4_0 : 2;
+    unsigned int m_a4_2 : 1;
+    unsigned int m_a4_3 : 1;
     unsigned int m_a4_4 : 1;
     unsigned int m_navGroup : 3;        // 0xa4 bits 5-7
     unsigned int m_a4High : 24;
@@ -1291,7 +1301,7 @@ public:
     EPhysicsAttachment *m_localMatrix;  // 0xb8
     EPhysics *m_nextSibling;            // 0xbc
     EPhysics *m_firstChild;             // 0xc0
-    char padc4[0xc8 - 0xc4];
+    struct EPhysicsWatcher *m_firstWatcher; // 0xc4, provisional name
     Vector3 m_forward;              // 0xc8
     char padd4[0xe0 - 0xd4];
     Vector3 m_up;                   // 0xe0
@@ -1391,6 +1401,7 @@ public:
     void SetFlag(int flag, bool on);
     void SetDomain(EDomain *domain);
     bool SetPhysics(EPhysics *physics);                     // 0x00421f40, provisional name
+    void CheckPhysics();                                    // 0x004223f0, provisional name
     void DetachScript();                                    // 0x004215c0, provisional name
     void UpdateSoundInstance();                             // 0x00421ba0, provisional name
     bool Load(const char *type, const char *name, int a, bool b, bool c, bool d);   // 0x00421560
@@ -1560,6 +1571,8 @@ public:
     EMatrix *GetLookMatrix() { return m_lookMatrix; }
     EEntity *GetLookTarget() { return m_lookAt; }
     bool SetHeadJoint(const char *joint);
+    bool TestLineSpheres(class ELineQuery *query);  // 0x00441e40, provisional name
+    void UpdateLookAt();                            // 0x004436f0, provisional name
 
     // the last skeletal animation
     void PreloadAnim(const char *name, float priority, bool unknown);
@@ -1668,6 +1681,7 @@ struct EGlowProps {
         m_dirty = false;
     }
     ~EGlowProps() {}
+    EGlowProps *Update();           // 0x0043d520, provisional name
     POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
 
@@ -1710,6 +1724,7 @@ struct ERenderProps {
         m_dirty = false;
     }
     ~ERenderProps();                // 0x0043c770
+    ERenderProps *Update();         // 0x0043d6e0, provisional name
     POOL_ELEMENT_NEW
     POOL_ELEMENT_DELETE
 

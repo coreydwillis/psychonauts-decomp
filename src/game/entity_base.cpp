@@ -148,6 +148,13 @@ void EEntity::UpdateCollision() // 0x00422070
     m_physics->UpdateCollision();
 }
 
+void EEntity::CheckPhysics() // 0x004223f0
+{
+    if (GetPhysics() && GetPhysics()->GetEntity() != this) {
+        EEntity *self = this;
+    }
+}
+
 // Tells the script about a collision, in the direction seen from this entity.
 void EEntity::OnCollide(EEntity *other, const Vector3 &direction, int unknown1, int unknown2, bool flip) // 0x00422430
 {

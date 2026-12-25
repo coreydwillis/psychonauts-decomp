@@ -541,7 +541,7 @@ address,size,origin,name,status,object
 0x00422090,491,pointer,,,
 0x00422280,163,pointer,,,
 0x00422330,185,pointer,,,
-0x004223f0,60,pointer,,,
+0x004223f0,60,pointer,EEntity::CheckPhysics,matching,entity_base.obj
 0x00422430,182,pointer,EEntity::OnCollide,matching,game/entity_base.cpp
 0x004224f0,70,pointer,EEntity::OnSupporting,matching,game/entity_base.cpp
 0x00422540,70,pointer,EEntity::OnSupportingExit,matching,game/entity_base.cpp
@@ -715,7 +715,7 @@ address,size,origin,name,status,object
 0x0042e540,114,pointer,,,
 0x0042e5c0,294,pointer,EBox::ClosestPoint,matching,game/geometry.cpp
 0x0042e6f0,158,pointer,,,
-0x0042e790,137,pointer,,,
+0x0042e790,137,pointer,EBoxSphere::EBoxSphere,matching,entity_mesh.obj
 0x0042e820,103,gap,,,
 0x0042e890,129,pointer,,,
 0x0042e920,105,pointer,,,
@@ -815,7 +815,7 @@ address,size,origin,name,status,object
 0x00437260,481,pointer,,,
 0x00437450,1106,gap,,,
 0x004378b0,85,pointer,EBone::GetNext,matching,game/mesh.cpp
-0x00437910,158,pointer,,,
+0x00437910,158,pointer,ETriggerA8::AreJointAnimsDone,matching,entity_mesh.obj
 0x004379b0,178,gap,ETriggerA8::LockLODLevel,matching,game/mesh.cpp
 0x00437a70,292,pointer,,,
 0x00437ba0,35,gap,,,
@@ -919,7 +919,7 @@ address,size,origin,name,status,object
 0x0043d5a0,315,pointer,,,
 0x0043d6e0,130,pointer,,,
 0x0043d770,733,pointer,,,
-0x0043da50,275,pointer,,,
+0x0043da50,275,pointer,EMeshEntity::Vf4c,matching,entity_mesh.obj
 0x0043db70,1049,pointer,,,
 0x0043df90,498,pointer,,,
 0x0043e190,703,pointer,,,
@@ -1303,16 +1303,16 @@ address,size,origin,name,status,object
 0x00466560,45,pointer,,,
 0x00466590,446,pointer,EPhysics::TakeOver,matching,game/physics_links.cpp
 0x00466750,116,pointer,,,
-0x004667d0,121,pointer,,,
+0x004667d0,121,pointer,EPhysics::OnDelete,matching,physics_links.obj
 0x00466850,489,pointer,EPhysics::SetGround,matching,game/physics_links.cpp
 0x00466a40,145,pointer,EPhysics::GetTriCache,matching,game/tri_cache.cpp
 0x00466ae0,367,pointer,,,
-0x00466c50,147,pointer,,,
+0x00466c50,147,pointer,EPhysics::OnDomainChange,matching,physics_links.obj
 0x00466cf0,29,pointer,EPhysics::SetSleeping,matching,game/waiting_lists.cpp
 0x00466d10,51,pointer,,,
 0x00466d50,45,pointer,EPhysicsAnims::DisableAllDeltaTransAnims,matching,game/smallmethods.cpp
 0x00466d80,47,pointer,EPhysics::ResetSplineDelta,matching,game/smallmethods.cpp
-0x00466db0,39,pointer,,,
+0x00466db0,39,pointer,EPhysics::DetachChildren,matching,physics_links.obj
 0x00466de0,302,pointer,,,
 0x00466f10,376,pointer,EPhysics::DetachFromParent,matching,game/physics_links.cpp
 0x00467090,278,pointer,,,
@@ -1338,7 +1338,7 @@ address,size,origin,name,status,object
 0x004688b0,243,pointer,,,
 0x004689b0,1684,pointer,,,
 0x00469050,160,pointer,,,
-0x004690f0,21,pointer,,,
+0x004690f0,21,pointer,EPhysics::Simulate,matching,physics_links.obj
 0x00469110,702,pointer,,,
 0x004693d0,465,pointer,,,
 0x004695b0,246,pointer,,,
@@ -1384,7 +1384,7 @@ address,size,origin,name,status,object
 0x0046dcc0,85,pointer,PAVEEntity::?$TArrayIterator::Remove,matching,game/trigger_volume.cpp
 0x0046dd20,136,pointer,EMatrix::SetAxes,matching,game/matrix.cpp
 0x0046ddb0,119,pointer,,,
-0x0046de30,62,pointer,,,
+0x0046de30,62,pointer,EPhysics::SetMass,matching,physics_links.obj
 0x0046de70,135,pointer,,,
 0x0046df00,99,code,?$TArray::?$TArray,matching,game/array_owners.cpp
 0x0046df70,99,gap,?$TArray::?$TArray,matching,game/entity_types.cpp

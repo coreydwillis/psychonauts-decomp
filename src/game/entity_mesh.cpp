@@ -288,3 +288,54 @@ bool ETriggerA8::WorldMatrixIsIdentity() // 0x004387f0
         GetWorldMatrix();
     return m_worldMatrixIsIdentity;
 }
+
+bool ETriggerA8::AreJointAnimsDone() // 0x00437910
+{
+    if (m_joints.m_count) {
+        for (unsigned int i = 0; i < m_joints.m_count; i++) {
+            EJoint *skel = m_joints[i];
+            ResourceListNode *cur = skel->m_skelAnims.GetLast();
+            while (cur) {
+                ESkelAnimInstance *anim = TList<ESkelAnimInstance>::Next(cur);
+                if (anim->m_frame < anim->m_numFrames)
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+void EMeshEntity::Vf4c() // 0x0043da50
+{
+    int savedAction = m_currentAction;
+    bool step = AdvanceStep(*m_actionCursor, false);
+    bool updated;
+    if (HasFlag(0x1000))
+        updated = m_mesh->UpdateAnims(g_game->GetRealFrameMs());
+    else
+        updated = m_mesh->UpdateAnims(g_game->GetFrameMs());
+    if (!updated && m_10c_2 && m_mesh->AreJointAnimsDone()) {
+        SetFlag(1, false);
+        m_10c_2 = false;
+    }
+    if (step)
+        AdvanceStep(*m_actionCursor, true);
+}
+
+struct EBoxSphere {
+    Vector3 m_center;
+    float m_radius;
+
+    EBoxSphere(const EAABB &box);
+};
+
+EBoxSphere::EBoxSphere(const EAABB &box) // 0x0042e790
+    : m_center(box.GetCenter())
+{
+    Vector3 unit(1.0f, 1.0f, 1.0f);
+    Vector3 ext = box.GetExtent();
+    m_radius = ext.Dot(unit) / 3.0;
+}
+
+
+

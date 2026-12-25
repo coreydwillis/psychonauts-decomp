@@ -7,8 +7,8 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,135 / 10,930 | 769,988 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 4,569 | 2,046,772 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 6,144 / 10,930 | 771,008 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 4,560 | 2,045,752 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_TODO) | 153 | 102,068 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
@@ -20,14 +20,14 @@
 | :--- | :--- | ---: | ---: |
 | #23 | UI | 952 | 447,137 |
 | #13 | Rendering | 802 | 446,822 |
-| #11 | Entities | 518 | 325,256 |
+| #11 | Entities | 517 | 325,196 |
 | #15 | Input and saves | 532 | 199,093 |
-| #8 | Scripts | 369 | 170,011 |
+| #8 | Scripts | 368 | 169,874 |
 | #20 | Boundary review | 7 | 135,921 |
-| #7 | Animation | 209 | 127,219 |
-| #12 | Physics | 262 | 103,746 |
+| #7 | Animation | 208 | 127,180 |
+| #12 | Physics | 258 | 103,395 |
 | #9 | Resources | 291 | 77,744 |
-| #22 | Unclassified | 329 | 74,354 |
+| #22 | Unclassified | 327 | 73,921 |
 | #14 | Audio | 62 | 26,508 |
 | #10 | Meshes | 43 | 18,414 |
 | #21 | Imports and runtime | 419 | 13,466 |
