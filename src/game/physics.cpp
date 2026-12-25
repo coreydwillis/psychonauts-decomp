@@ -2,6 +2,8 @@
 #include "engine.h"
 #include "classes.h"
 #include "geometry.h"
+#include "scene.h"
+#include "tri_cache.h"
 
 void EPhysics::SetPosition(const Vector3 &pos, bool teleport) // 0x0046f520
 {
@@ -202,4 +204,78 @@ void EPhysics::End_ProcessTouch() // 0x00469110
     }
     m_pendingTouches = 0;
 }
+
+extern int g_physicsUpdatesBlocked;         // 0x00786ac0, EPhysics::sm_bDeferCollisionUpdate
+
+struct EBoxSphereLocal {
+    Vector3 m_center;
+    float m_radius;
+
+    EBoxSphereLocal(const EAABB &box)
+        : m_center(box.GetCenter())
+    {
+        Vector3 unit(1.0f, 1.0f, 1.0f);
+        Vector3 ext = box.GetExtent();
+        m_radius = ext.Dot(unit) / 3.0;
+    }
+};
+
+void EPhysics::UpdateCollision() // 0x0046b410
+{
+    EEntity *pEnt = m_entity;
+    ETriggerA8 *pMesh = pEnt->HasMesh() ? ((EMeshEntity *)m_entity)->GetMesh() : 0;
+    g_physicsUpdatesBlocked++;
+    if (!pMesh) {
+        g_physicsUpdatesBlocked--;
+        return;
+    } else if (pEnt->m_splineCollision) {
+        if (pEnt->m_sceneIndex != 0xffff) {
+            pEnt->GetDomain()->m_scene->Remove(pEnt);
+            m_collideType = 5;
+            pEnt->GetDomain()->m_scene->Add(pEnt);
+        } else {
+            m_collideType = 5;
+        }
+    } else if (pMesh->HasJoints()) {
+        EBoxSphereLocal sphere(pMesh->m_box);
+        SetCollideSpheres((const ECollideSphere *)&sphere, 1);
+        SetMode(1, true);
+    } else if (pMesh->HasCollideGeometry()) {
+        m_collideType = 4;
+        SetMode(1, true);
+    } else {
+        m_collideType = 0;
+        SetMode(1, false);
+        SetMode(2, false);
+    }
+    g_physicsUpdatesBlocked--;
+    UpdateMode1();
+}
+
+void EPhysics::ProcessFrame(float secs) // 0x00467f70
+{
+    if (m_triCache)
+        m_triCache->Unused40f550();
+    if (m_collideType == 2 || m_collideType == 3) {
+        bool rotated = false;
+        if (m_up.y < (double)0.999f)
+            rotated = true;
+        if (!rotated) {
+            for (int i = 0; i < m_numSpheres; i++) {
+                if (m_spheres[i].m_center.x != 0.0 || m_spheres[i].m_center.z != 0.0) {
+                    rotated = true;
+                    break;
+                }
+            }
+        }
+        m_collideType = rotated ? 3 : 2;
+    }
+    m_10c = Max(0.0f, m_10c - secs);
+    if (m_ignoreTime >= 0.0) {
+        m_ignoreTime = Max(0.0f, m_ignoreTime - secs);
+        if (m_ignoreTime == 0.0)
+            m_ignoreEntity = 0;
+    }
+}
+
 

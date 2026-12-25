@@ -1073,6 +1073,7 @@ public:
     void SetRotation(const Vector3 &degrees);   // 0x00439cc0, provisional name
     bool UpdateAnims(float ms);         // 0x00438f90, provisional name
     bool AreJointAnimsDone();           // 0x00437910, provisional name
+    bool HasJoints() { return m_joints.m_count > 0; }
     void UpdateAnims2(float secs);      // 0x0043a150, provisional name
 
     char pad0[0x10 - 0x0];

@@ -1327,7 +1327,7 @@ address,size,origin,name,status,object
 0x00467950,1278,pointer,,,
 0x00467e50,151,pointer,UpdateWaitingPhysics,matching,game/waiting_lists.cpp
 0x00467ef0,121,pointer,EPhysics::UpdateLater,matching,game/waiting_lists.cpp
-0x00467f70,392,pointer,,,
+0x00467f70,392,pointer,EPhysics::ProcessFrame,matching,physics.obj
 0x00468100,469,pointer,,,
 0x004682e0,275,pointer,,,
 0x00468400,107,pointer,,,
@@ -1352,7 +1352,7 @@ address,size,origin,name,status,object
 0x0046a320,1029,pointer,,,
 0x0046a730,467,pointer,,,
 0x0046a910,2801,pointer,,,
-0x0046b410,454,pointer,,,
+0x0046b410,454,pointer,EPhysics::UpdateCollision,matching,physics.obj
 0x0046b5e0,205,pointer,,,
 0x0046b6b0,278,pointer,EPhysics::SetCollideSpheres,matching,game/waiting_lists.cpp
 0x0046b7d0,162,gap,EPhysics::SetCollideMode,matching,game/waiting_lists.cpp

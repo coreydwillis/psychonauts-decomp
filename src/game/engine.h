@@ -1199,7 +1199,7 @@ public:
     virtual void Update();                                  // 0x10, provisional name
     virtual void SetMass(float mass);                       // 0x14
     virtual void UpdateCollision();                         // 0x18, provisional name
-    virtual void Vf1c(int unknown);                         // 0x1c, 0x00467f70
+    virtual void ProcessFrame(float secs);                  // 0x1c, 0x00467f70
     virtual void Vf20(int unknown1, int unknown2);          // 0x20, 0x00468100
     virtual void Vf24(int unknown1, int unknown2, int unknown3);    // 0x24, 0x004689b0
     virtual void Simulate(float ms);                        // 0x28, 0x004690f0, provisional name
@@ -1317,7 +1317,8 @@ public:
     float m_mass;                   // 0x104, provisional name
     unsigned short m_pushSpeed;     // 0x108
     unsigned char m_pushPriority;   // 0x10a
-    char pad10b[0x110 - 0x10b];
+    char pad10b;
+    float m_10c;                    // 0x10c
     int m_collideType;              // 0x110
     float m_stepHeight;             // 0x114
     Vector3 m_surfaceNormal;        // 0x118
