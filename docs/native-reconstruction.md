@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,348 / 10,930 matching functions (58.08%)** and **794,589 / 2,935,679 mapped bytes (27.07%)**.
-Latest matched batches: Core 5 (`#114`) renderer/device batch 1 — `ERenderer` device/shader/pool helpers, `EDeviceCaps` ctor/dtor, vertex/pixel shader pool ctors/dtors, and `EDataArray<EPalette>` (+20 new functions, +1,273 bytes).
+Current function map (`engine/functions.csv`): **6,356 / 10,930 matching functions (58.15%)** and **795,624 / 2,935,679 mapped bytes (27.10%)**.
+Latest matched batches: Core 5 (`#114`) renderer/device batch 2 — `ERenderer` occlusion queries (`Begin`/`End`/`GetResult`), `InvalidateState`, `AllocConstantBuffer`, `HashShaderString`, and `EDisplaySettings` (+8 new functions, +1,035 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

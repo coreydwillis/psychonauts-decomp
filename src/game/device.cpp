@@ -453,6 +453,129 @@ void ERenderer::PreEndFrame() // 0x0067e6b0
 {
 }
 
+void ERenderer::BeginOcclusionQuery() // 0x0067ab90
+{
+    if (!m_caps.m_occlusionSupported)
+        return;
+    EQueryEntry *entry = m_freeQueries;
+    while (entry && entry->m_0 != -1)
+        entry = entry->m_next;
+    if (!entry) {
+        entry = new EQueryEntry;
+        long hr = m_owner->m_device->CreateQuery(9, &entry->m_query);
+        if (hr < 0) {
+            ReportDirect3DError(hr);
+            return;
+        }
+        entry->m_next = m_freeQueries;
+        m_freeQueries = entry;
+    }
+    entry->m_query->Issue(2);
+    m_usedQueries = entry;
+}
+
+bool ERenderer::EndOcclusionQuery(int id) // 0x0067acb0
+{
+    if (!m_caps.m_occlusionSupported)
+        return false;
+    if (!m_usedQueries)
+        return false;
+    EQueryEntry *entry = m_usedQueries;
+    m_usedQueries = 0;
+    entry->m_0 = id;
+    entry->m_query->Issue(1);
+    return true;
+}
+
+unsigned int ERenderer::GetOcclusionQueryResult(int id) // 0x0067ad20
+{
+    if (!m_caps.m_occlusionSupported)
+        return 0;
+    EQueryEntry *entry = m_freeQueries;
+    while (entry) {
+        if (entry->m_0 == id)
+            break;
+        entry = entry->m_next;
+    }
+    if (!entry)
+        return 0;
+    unsigned int result = 0;
+    entry->m_query->GetData(&result, 4, 1);
+    entry->m_0 = -1;
+    return result;
+}
+
+unsigned int HashShaderString(const char *str, unsigned int hash) // 0x0067aec0
+{
+    unsigned int h = hash;
+    for (const unsigned char *s = (const unsigned char *)str; *s; s++)
+        h = (h ^ *s) * 0x1000193;
+    return HashShaderKey(h);
+}
+
+struct EAlignedUInt {
+    unsigned int m_value;
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+};
+
+unsigned int *ERenderer::AllocConstantBuffer(int id, unsigned int count) // 0x0067b860
+{
+    m_2b8 = (unsigned int *)new EAlignedUInt[count];
+    m_2bc = 0;
+    m_2c0 = id;
+    return m_2b8;
+}
+
+void ERenderer::InvalidateState() // 0x006800e0
+{
+    m_drawState.m_isSet = false;
+    for (int i = 0; i < NUM_TEXTURES; i++)
+        m_textureStates[i].m_isSet = false;
+    m_vertexShader = (unsigned int)-1;
+    m_pixelShader = (unsigned int)-1;
+    m_targetConstantsSet = false;
+    m_vertexConstantsSet->ClearAll();
+    m_pixelConstantsSet->ClearAll();
+}
+
+struct EDisplaySettings {
+    EDisplaySettings();             // 0x00680fa0
+    void SetPreset(int preset);     // 0x00680fd0
+
+    int m_width;                    // 0x00
+    int m_height;                   // 0x04
+    int m_refreshRate;              // 0x08
+    int m_c;                        // 0x0c
+    int m_10;                       // 0x10
+};
+
+EDisplaySettings::EDisplaySettings() // 0x00680fa0
+{
+    memset(this, 0, sizeof(*this));
+    SetPreset(1);
+}
+
+void EDisplaySettings::SetPreset(int preset) // 0x00680fd0
+{
+    switch (preset) {
+    case 0:
+        m_width = 640;
+        m_height = 480;
+        m_refreshRate = 75;
+        break;
+    case 1:
+        m_width = 800;
+        m_height = 600;
+        m_refreshRate = 75;
+        break;
+    case 2:
+        m_width = 800;
+        m_height = 600;
+        m_refreshRate = 75;
+        break;
+    }
+}
+
 // Reads what the card can do.
 void EDeviceCaps::Read(void *direct3D, unsigned int adapter, int type) // 0x0067d370
 {
