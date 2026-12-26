@@ -18539,6 +18539,365 @@ bool EMenuSys_655620::HandleBack(bool isBack, bool allowClose) // 0x00655620
     ResetIdle();
     return false;
 }
+
+// =========================================================================
+// Batch 40: Mega-function byte surge (~3.9 KB across 8 functions)
+// =========================================================================
+
+// --- 0x005dbdd0 (235 B): EPathFollower_5dbdd0::EPathFollower_5dbdd0 ---
+struct EPathFollowerBase_5dbdd0 {
+    unsigned char m_pad0[0xd];
+    unsigned char m_d;
+    unsigned char m_pad1[0x2];
+    int m_10;
+    unsigned char m_pad2[0x10];
+    EPathFollowerBase_5dbdd0(int a, int b);
+};
+
+struct EPathSub_5e1ed0 {
+    unsigned char m_pad[0xc];
+    EPathSub_5e1ed0(int a, int b);
+};
+
+struct EPathArr_45a480 {
+    unsigned char m_pad[0xc];
+    EPathArr_45a480(int a, int b);
+};
+
+struct EPathObj_5dbdd0 {
+    int m_0;
+    EPathObj_5dbdd0();
+};
+
+struct EPathFollower_5dbdd0 : EPathFollowerBase_5dbdd0 {
+    EPathSub_5e1ed0 m_24;
+    EPathArr_45a480 m_30;
+    int m_3c;
+    int m_40;
+    unsigned char m_44[0x3c];
+    int m_80;
+    float m_84;
+    float m_88;
+    float m_8c;
+    float m_90;
+    int m_94;
+    int m_98;
+    int m_9c;
+    unsigned char m_a0;
+    unsigned char m_padA1[3];
+    float m_a4;
+    int m_a8;
+    unsigned char m_ac;
+    unsigned char m_padAd[0xf];
+    EPathObj_5dbdd0 m_bc;
+
+    void Init_5ddfb0();
+    EPathFollower_5dbdd0();
+};
+
+EPathFollower_5dbdd0::EPathFollower_5dbdd0()
+    : EPathFollowerBase_5dbdd0(0, 0),
+      m_24(0, 0),
+      m_30(0, 0) {
+    memset(m_44, 0, 0x3c);
+    m_3c = 0;
+    m_40 = 0;
+    m_84 = 0.0f;
+    m_8c = 0.0f;
+    m_90 = 0.0f;
+    m_94 = 0;
+    m_88 = 0.0f;
+    m_98 = 0;
+    m_a0 = 0;
+    m_a4 = 0.0f;
+    m_ac = 0;
+    m_10 = 0;
+    Init_5ddfb0();
+    m_d = 0;
+}
+
+// --- 0x004acbe0 (449 B): EPartBuf_4acbe0::PopParticle (#114) ---
+struct EPartS64_4acbe0 { int d[16]; };
+struct EPartS48_4acbe0 { int d[12]; };
+struct EPartS32_4acbe0 { int d[8]; };
+struct EPartS40_4acbe0 { int d[10]; };
+struct EPartS20_4acbe0 { int d[5]; };
+struct EPartS28_4acbe0 { int d[7]; };
+struct EPartS12_4acbe0 { int d[3]; };
+
+struct EPartBuf_4acbe0 {
+    unsigned char m_pad0[0x6c];
+    EPartS20_4acbe0 *m_6c;
+    EPartS32_4acbe0 *m_70;
+    EPartS64_4acbe0 *m_74;
+    EPartS28_4acbe0 *m_78;
+    EPartS40_4acbe0 *m_7c;
+    EPartS48_4acbe0 *m_80;
+    EPartS12_4acbe0 *m_84;
+    unsigned char m_pad88[0x1c];
+    int m_a4;
+    int m_a8;
+    int m_ac;
+    int m_b0;
+    unsigned char m_padB4[0x4c];
+    float m_100;
+    float m_104;
+    unsigned char m_pad108[0x18];
+    unsigned int m_120;
+
+    void PopParticle(void *outA, void *outB, EPartS12_4acbe0 *outVel);
+};
+
+extern const float kEps_4acbe0;
+
+void EPartBuf_4acbe0::PopParticle(void *outA, void *outB, EPartS12_4acbe0 *outVel) {
+    if (m_104 - m_100 > kEps_4acbe0 || (m_120 & 0x20000)) {
+        if (m_120 & 0x20) {
+            *(EPartS64_4acbe0 *)outA = m_74[m_b0];
+            *(EPartS48_4acbe0 *)outB = m_80[m_b0];
+        } else if (m_120 & 0x800) {
+            *(EPartS32_4acbe0 *)outA = m_70[m_b0];
+            *(EPartS40_4acbe0 *)outB = m_7c[m_b0];
+        } else {
+            *(EPartS20_4acbe0 *)outA = m_6c[m_b0];
+            *(EPartS28_4acbe0 *)outB = m_78[m_b0];
+        }
+        if (outVel) {
+            *outVel = m_84[m_b0];
+        }
+    }
+    m_a8--;
+    m_b0++;
+    if (m_b0 >= m_a4) {
+        m_b0 -= m_a4;
+    }
+}
+
+// --- 0x00465680 (350 B): Win32 Localization ---
+extern "C" {
+__declspec(dllimport) void *__stdcall GetModuleHandleA(const char *lpModuleName);
+__declspec(dllimport) int __stdcall LoadStringA(void *hInstance, unsigned int uID, char *lpBuffer, int nBufferMax);
+}
+
+extern int g_lang_465680;
+extern char g_locBuf0_465680[0x1000];
+extern char g_locBuf1_465680[0x1000];
+extern char g_locBuf2_465680[0x1000];
+extern char *g_pLocStr0_465680;
+extern char *g_pLocStr1_465680;
+extern char *g_pLocStr2_465680;
+
+void LoadLocalizedStrings_465680(int lang) {
+    g_lang_465680 = lang;
+    switch (g_lang_465680) {
+    case 0:
+        LoadStringA(GetModuleHandleA(0), 0x6f, g_locBuf0_465680, 0x1000);
+        LoadStringA(GetModuleHandleA(0), 0x6d, g_locBuf1_465680, 0x1000);
+        LoadStringA(GetModuleHandleA(0), 0x6e, g_locBuf2_465680, 0x1000);
+        break;
+    case 1:
+        LoadStringA(GetModuleHandleA(0), 0xd3, g_locBuf0_465680, 0x1000);
+        LoadStringA(GetModuleHandleA(0), 0xd1, g_locBuf1_465680, 0x1000);
+        LoadStringA(GetModuleHandleA(0), 0xd2, g_locBuf2_465680, 0x1000);
+        break;
+    case 2:
+        LoadStringA(GetModuleHandleA(0), 0x137, g_locBuf0_465680, 0x1000);
+        LoadStringA(GetModuleHandleA(0), 0x135, g_locBuf1_465680, 0x1000);
+        LoadStringA(GetModuleHandleA(0), 0x136, g_locBuf2_465680, 0x1000);
+        break;
+    }
+    g_pLocStr0_465680 = g_locBuf0_465680;
+    g_pLocStr1_465680 = g_locBuf1_465680;
+    g_pLocStr2_465680 = g_locBuf2_465680;
+}
+
+// --- 0x0062b5e0 (423 B) & 0x0062b790 (420 B): EJournal_62b5e0::MoveRight / MoveLeft (#112) ---
+struct ESoundMgr_62b5e0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void PlaySound(int snd, int a, int b);
+};
+
+struct ESaveMgr_62b5e0 {
+    void Refresh_5336b0();
+};
+
+struct EApp_62b5e0 {
+    unsigned char m_pad0[0x198];
+    ESoundMgr_62b5e0 *m_198;
+    unsigned char m_pad1[0x811a];
+    unsigned char m_82b6;
+    unsigned char m_82b7;
+    unsigned char m_pad2[0xce8];
+    ESaveMgr_62b5e0 *m_8fa0;
+};
+
+extern EApp_62b5e0 *g_pApp_62b5e0;
+
+struct EJournalPage_62b5e0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3_Next();
+    virtual void V4_Prev();
+    virtual void V5_Right();
+    virtual void V6_Left();
+    virtual void V7();
+    virtual void V8_Refresh();
+};
+
+struct EJournal_62b5e0 {
+    unsigned char m_pad0[0xfa];
+    unsigned char m_fa;
+    unsigned char m_pad1[5];
+    EJournalPage_62b5e0 *m_100;
+    unsigned char m_pad2[0x34];
+    int m_138;
+    unsigned char m_pad3[0x4c];
+    EJournalPage_62b5e0 *m_188;
+    unsigned char m_pad4[4];
+    EJournalPage_62b5e0 *m_190;
+    unsigned char m_pad5[8];
+    int m_19c;
+    unsigned char m_1a0;
+    unsigned char m_pad6[3];
+    float m_1a4;
+    unsigned char m_pad7[0x34];
+    unsigned char m_1dc;
+    unsigned char m_pad8[3];
+    int m_1e0;
+
+    void MoveRight();
+    void MoveLeft();
+};
+
+void EJournal_62b5e0::MoveRight() {
+    if (m_1dc) {
+        return;
+    }
+    bool switchTab = true;
+    if (g_pApp_62b5e0->m_82b7) {
+        switchTab = true;
+    }
+    if (m_100 == (EJournalPage_62b5e0 *)this) {
+        if (!switchTab) {
+            m_188->V3_Next();
+            return;
+        }
+        int prevTab = m_19c;
+        if (m_fa) {
+            m_19c = (m_19c + 1) % m_1e0;
+            g_pApp_62b5e0->m_198->PlaySound(m_138, 0, 0);
+        } else if (m_19c < m_1e0 - 1) {
+            m_19c = m_19c + 1;
+            g_pApp_62b5e0->m_198->PlaySound(m_138, 0, 0);
+        }
+        m_1a4 = 0.0f;
+        m_1a0 = 1;
+        if (m_19c != prevTab && m_19c == 5) {
+            g_pApp_62b5e0->m_8fa0->Refresh_5336b0();
+            m_190->V8_Refresh();
+        }
+    } else {
+        m_100->V5_Right();
+    }
+}
+
+void EJournal_62b5e0::MoveLeft() {
+    if (m_1dc) {
+        return;
+    }
+    bool switchTab = true;
+    if (g_pApp_62b5e0->m_82b6) {
+        switchTab = true;
+    }
+    if (m_100 == (EJournalPage_62b5e0 *)this) {
+        if (!switchTab) {
+            m_188->V4_Prev();
+            return;
+        }
+        int prevTab = m_19c;
+        if (m_fa) {
+            m_19c = (m_19c + m_1e0 - 1) % m_1e0;
+            g_pApp_62b5e0->m_198->PlaySound(m_138, 0, 0);
+        } else if (m_19c > 0) {
+            m_19c = m_19c - 1;
+            g_pApp_62b5e0->m_198->PlaySound(m_138, 0, 0);
+        }
+        m_1a4 = 0.0f;
+        m_1a0 = 0;
+        if (m_19c != prevTab && m_19c == 5) {
+            g_pApp_62b5e0->m_8fa0->Refresh_5336b0();
+            m_190->V8_Refresh();
+        }
+    } else {
+        m_100->V6_Left();
+    }
+}
+
+// --- 0x006491f0 (930 B): EKidBrainMenu_6491f0::Init (#112) ---
+struct EKidBrainVec2_6491f0 {
+    float x, y;
+    void Set(float x_, float y_) {
+        x = x_;
+        y = y_;
+    }
+};
+
+struct EKidBrainEntry_6491f0 {
+    int d[0x82];
+    EKidBrainEntry_6491f0(const char *name, const char *locId);
+};
+
+struct EKidBrainMenu_6491f0 {
+    unsigned char m_pad0[0xe4];
+    int m_e4;
+    EKidBrainVec2_6491f0 m_e8;
+    unsigned char m_padF0[0x54];
+    EKidBrainEntry_6491f0 m_entries[19];
+
+    void SetNumItems(int n) { m_e4 = n - 1; }
+    void SetTitle(const char *t);
+    void SetName(const char *n);
+    void SetOwner(void *owner);
+    void Init(void *owner);
+};
+
+void EKidBrainMenu_6491f0::Init(void *owner) {
+    SetNumItems(0);
+    m_e8.Set(0.0f, 0.0f);
+    SetTitle("IngameMenu");
+    SetName("KidBrainMenu");
+    m_entries[0] = EKidBrainEntry_6491f0("bobby", "/GLZD530TO/");
+    m_entries[1] = EKidBrainEntry_6491f0("dogen", "/GLZD531TO/");
+    m_entries[2] = EKidBrainEntry_6491f0("benny", "/GLZD532TO/");
+    m_entries[3] = EKidBrainEntry_6491f0("elka", "/GLZD533TO/");
+    m_entries[4] = EKidBrainEntry_6491f0("kitty", "/GLZD534TO/");
+    m_entries[5] = EKidBrainEntry_6491f0("chloe", "/GLZD535TO/");
+    m_entries[6] = EKidBrainEntry_6491f0("franke", "/GLZD536TO/");
+    m_entries[7] = EKidBrainEntry_6491f0("jt", "/GLZD537TO/");
+    m_entries[8] = EKidBrainEntry_6491f0("quentin", "/GLZD538TO/");
+    m_entries[9] = EKidBrainEntry_6491f0("vernon", "/GLZD539TO/");
+    m_entries[10] = EKidBrainEntry_6491f0("milka", "/GLZD540TO/");
+    m_entries[11] = EKidBrainEntry_6491f0("crystal", "/GLZD541TO/");
+    m_entries[12] = EKidBrainEntry_6491f0("clem", "/GLZD542TO/");
+    m_entries[13] = EKidBrainEntry_6491f0("nils", "/GLZD543TO/");
+    m_entries[14] = EKidBrainEntry_6491f0("maloof", "/GLZD544TO/");
+    m_entries[15] = EKidBrainEntry_6491f0("mikhail", "/GLZD545TO/");
+    m_entries[16] = EKidBrainEntry_6491f0("phoebe", "/GLZD546TO/");
+    m_entries[17] = EKidBrainEntry_6491f0("elton", "/GLZD547TO/");
+    m_entries[18] = EKidBrainEntry_6491f0("chops", "/GLZD548TO/");
+    SetOwner(owner);
+}
 #endif
 
 
