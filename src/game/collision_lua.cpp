@@ -18,11 +18,43 @@ LUA_FUNCTION_TODO(CheckForCollision)
 
 LUA_FUNCTION_TODO(MultiCheckCollision)
 
-LUA_FUNCTION_TODO(SetSwitchableCollisionEnable)
+extern void EmptyTriCaches(); // 0x0040ef20
+extern void InvalidateCollision_4d3590(); // 0x004d3590
+extern float GetPhysicsConstant_466070(unsigned int id); // 0x00466070
+
+LUA_FUNCTION(SetSwitchableCollisionEnable)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    unsigned int v = (unsigned int)GetNumberArg(L, 1, false);
+    bool n = GetNumberArg(L, 2, false) != 0.0;
+    if (v < 1 || v > 3)
+        return 0;
+    ELevel *u = g_game->GetLevel();
+    unsigned int i = 1 << v;
+    if (n)
+        u->m_collideGroups |= i;
+    else
+        u->m_collideGroups &= ~i;
+    EmptyTriCaches();
+    InvalidateCollision_4d3590();
+    return 0;
+}
 
 LUA_FUNCTION_TODO(SnapEntityToGround)
 
-LUA_FUNCTION_TODO(GetEntityGround)
+LUA_FUNCTION(GetEntityGround)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *v = GetEntityArg(L, 1, false, 0);
+    if (!v)
+        return 0;
+    PushEntity(L, v->GetPhysics()->GetGroundEntity(), false);
+    return 1;
+}
 
 LUA_FUNCTION(GetEntityTouching)
 {
@@ -237,9 +269,47 @@ LUA_FUNCTION(SetEntityCollideIgnoreEntity)
     return 0;
 }
 
-LUA_FUNCTION_TODO(SetPhysicsState)
+LUA_FUNCTION(SetPhysicsState)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EEntity *v = GetEntityArg(L, 1, false, 0);
+    if (!v)
+        return 0;
+    unsigned int i = (unsigned int)GetNumberArg(L, 2, false);
+    if (lua_type(L, 2) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    bool u = w >= 3 ? GetNumberArg(L, 3, true) != 0.0 : true;
+    if (u)
+        ((EMeshEntity *)v)->SetPhysicsBit(i);
+    else
+        ((EMeshEntity *)v)->ClearPhysicsBit(i);
+    return 0;
+}
 
-LUA_FUNCTION_TODO(GetPhysicsState)
+LUA_FUNCTION(GetPhysicsState)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *v = GetEntityArg(L, 1, false, 0);
+    if (!v)
+        return 0;
+    unsigned int i = (unsigned int)GetNumberArg(L, 2, false);
+    if (lua_type(L, 2) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    EPhysics *g = v->m_physics;
+    int f = (int)i >> 5;
+    unsigned int u = 1 << (i & 31);
+    bool q = (g->GetFlagWords()[f] & u) != 0;
+    lua_pushint(L, q != 0);
+    return 1;
+}
 
 LUA_FUNCTION(SetPhysicsFlag)
 {
@@ -336,9 +406,34 @@ LUA_FUNCTION(MM_DisableOOWKludge)
 
 LUA_FUNCTION_TODO(CubeGravityForAll)
 
-LUA_FUNCTION_TODO(GetPhysicsConstant)
+LUA_FUNCTION(GetPhysicsConstant)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    unsigned int v = (unsigned int)GetNumberArg(L, 1, false);
+    if (lua_type(L, 1) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    lua_pushnumber(L, GetPhysicsConstant_466070(v));
+    return 1;
+}
 
-LUA_FUNCTION_TODO(SetMass)
+LUA_FUNCTION(SetMass)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *v = GetEntityArg(L, 1, false, 0);
+    if (!v)
+        return 0;
+    float i = GetNumberArg(L, 2, false);
+    if (i <= 0.0)
+        return 0;
+    v->GetPhysics()->SetMass(i);
+    return 0;
+}
 
 LUA_FUNCTION(SetPushParams)
 {
