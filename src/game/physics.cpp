@@ -9748,7 +9748,423 @@ bool EClassNode_41c9b0::IsKindOf(const EClassNode_41c9b0 *target) // 0x0041c9b0
     }
     return false;
 }
+
+// ============================================================================
+// Core Engine Functions Batch 22 (50-54 B, toward 66.00%!)
+// ============================================================================
+
+extern "C" {
+    __declspec(dllimport) unsigned long __stdcall FormatMessageA(unsigned long dwFlags, const void *lpSource, unsigned long dwMessageId, unsigned long dwLanguageId, char *lpBuffer, unsigned long nSize, void *Arguments);
+}
+
+// 1. 0x005c9f20 (54 B)
+struct EArgSlot_5c9f20 {
+    char pad0[0x28];
+    char m_28[0xc];
+    int m_34[3];
+    bool SetInt(int idx, int val); // 0x005c9f20
+};
+
+bool EArgSlot_5c9f20::SetInt(int idx, int val) // 0x005c9f20
+{
+    if (idx < 0 || idx >= 3) {
+        return false;
+    }
+    m_28[idx] = 'i';
+    m_34[idx] = val;
+    return true;
+}
+
+// 2. 0x00623830 (54 B) -- Issue #112
+struct EResLoader_623830 {
+    virtual void V00();
+    virtual void V04();
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual void V14();
+    virtual void V18();
+    virtual void V1C();
+    virtual void *V20(const char *name);
+};
+struct EAppRes_623830 {
+    char pad0[0x198];
+    EResLoader_623830 *m_198;
+};
+extern EAppRes_623830 *g_app_623830;
+struct EGoalScratch_623830 {
+    char pad0[0x58];
+    void *m_58;
+    void Load(); // 0x00623830
+};
+
+void EGoalScratch_623830::Load() // 0x00623830
+{
+    m_58 = g_app_623830->m_198->V20("GoalScratch");
+}
+
+// 3. 0x0062af90 (54 B) -- Issue #112
+struct EPageVis_62af90 {
+    char pad0[0x100];
+    int m_100;
+    char pad104[0x15c - 0x104];
+    int m_15c;
+    char pad160[0x204 - 0x160];
+    bool m_204;
+    bool IsVisible(); // 0x0062af90
+};
+
+bool EPageVis_62af90::IsVisible() // 0x0062af90
+{
+    return (m_15c == m_100) ? true : m_204;
+}
+
+// 4. 0x00495a70 (54 B)
+char *StrDup_495a70(const char *s, int tag);
+struct ENameLower_495a70 {
+    char pad0[0x5c];
+    char *m_5c;
+    void SetName(const char *s); // 0x00495a70
+};
+
+void ENameLower_495a70::SetName(const char *s) // 0x00495a70
+{
+    char *p = StrDup_495a70(s, 9);
+    _strlwr(p);
+    m_5c = p;
+}
+
+// 5. 0x004f32b0 (54 B) -- Issue #111
+struct ECtrlClr_4f32b0 {
+    char pad4[0x230 - 4];
+    unsigned char m_230;
+    unsigned char m_231;
+    unsigned char m_232;
+    virtual void V00();
+    virtual void V04();
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual void V14();
+    virtual void V18();
+    void Clear(); // 0x004f32b0
+};
+
+void ECtrlClr_4f32b0::Clear() // 0x004f32b0
+{
+    m_230 = 0;
+    m_231 = 0;
+    m_232 = 0;
+    V18();
+}
+
+// 6. 0x00553b40 (54 B)
+struct ESlotOp_553b40 {
+    int GetSlot();
+    void Submit(int slot, int flag);
+    void Run(int *outSlot); // 0x00553b40
+};
+
+void ESlotOp_553b40::Run(int *outSlot) // 0x00553b40
+{
+    int slot = GetSlot();
+    if (outSlot) {
+        *outSlot = slot;
+    }
+    Submit(slot, 0);
+}
+
+// 7. 0x004a5030 (53 B)
+struct EInit4_4a5030 {
+    int m_4;
+    int m_8;
+    int m_c;
+    virtual void V00();
+    EInit4_4a5030(); // 0x004a5030
+};
+
+EInit4_4a5030::EInit4_4a5030() // 0x004a5030
+{
+    m_4 = 1;
+    m_8 = 0;
+    m_c = 0;
+}
+
+// 8. 0x004b5fb0 (53 B)
+struct EZeroVec20_4b5fb0 {
+    char pad0[0x20];
+    EVec3Copy_5f5a50 m_20;
+    void Reset(int a, int b); // 0x004b5fb0
+};
+
+void EZeroVec20_4b5fb0::Reset(int a, int b) // 0x004b5fb0
+{
+    EVec3Copy_5f5a50 z;
+    z.x = 0.0f;
+    z.y = 0.0f;
+    z.z = 0.0f;
+    m_20 = z;
+}
+
+// 9. 0x005507f0 (53 B)
+struct EEntScr_5507f0 {
+    char pad0[0xc];
+    EScriptObject *m_c;
+};
+struct EAppEnt_5507f0 {
+    char pad0[0x818c];
+    EEntScr_5507f0 *m_818c;
+};
+extern EAppEnt_5507f0 *g_app_5507f0;
+struct ESaveMsg_5507f0 {
+    void NotifySaving(); // 0x005507f0
+};
+
+void ESaveMsg_5507f0::NotifySaving() // 0x005507f0
+{
+    EScriptObject *s = g_app_5507f0->m_818c->m_c;
+    SendScriptMessage(s, "Saving", 0, 1, 0);
+}
+
+// 10. 0x005c9ae0 (53 B)
+void ClearArgs_5c9ae0(void *a, void *b);
+struct EArgReset_5c9ae0 {
+    char pad0[0x28];
+    int m_28;
+    int m_2c;
+    int m_30;
+    int m_34;
+    void Reset(); // 0x005c9ae0
+};
+
+void EArgReset_5c9ae0::Reset() // 0x005c9ae0
+{
+    ClearArgs_5c9ae0(&m_28, &m_34);
+    m_2c = 0;
+    m_30 = 0;
+}
+
+// 11. 0x005e7c40 (53 B)
+struct ESub20_5e7c40 {
+    void Dispatch(int id, int a, int b, int c);
+};
+struct EBase8000_5e7c40 {
+    char pad0[0x20];
+    ESub20_5e7c40 m_20;
+    void Dispatch(int id, int a, int b, int c, int d); // 0x005e7c40
+};
+
+void EBase8000_5e7c40::Dispatch(int id, int a, int b, int c, int d) // 0x005e7c40
+{
+    int adj = id - 0x8000;
+    m_20.Dispatch(adj, a, b, c);
+}
+
+// 12. 0x005e8560 (53 B) -- Issue #110 (EMeshManager::Destroy)
+struct EMeshMgr_5e8560 {
+    void Destroy(void *m);
+};
+extern EMeshMgr_5e8560 *g_meshMgr_5e8560;
+void CreateMeshMgr_5e8560();
+struct EMeshHolder_5e8560 {
+    char pad0[0x14];
+    void *m_14;
+    void ReleaseMesh(); // 0x005e8560
+};
+
+void EMeshHolder_5e8560::ReleaseMesh() // 0x005e8560
+{
+    if (!g_meshMgr_5e8560) {
+        CreateMeshMgr_5e8560();
+    }
+    g_meshMgr_5e8560->Destroy(m_14);
+    m_14 = 0;
+}
+
+// 13. 0x00636080 (53 B) -- Issue #112
+void WalkGoals_636080(int a, void *b, void *cb);
+struct EGoalWalk_636080 {
+    char pad0[0x118];
+    int m_118;
+    int m_11c;
+    int m_120;
+    void Walk(void *cb); // 0x00636080
+};
+
+void EGoalWalk_636080::Walk(void *cb) // 0x00636080
+{
+    if (!cb) {
+        return;
+    }
+    WalkGoals_636080(m_118, &m_120, cb);
+}
+
+// 14. 0x0065b650 (53 B) -- Issue #112
+struct ELoadScreen_65b650 {
+    char pad0[0xf4];
+    void *m_f4;
+    void InitAfter();
+    void LoadRight(); // 0x0065b650
+};
+
+void ELoadScreen_65b650::LoadRight() // 0x0065b650
+{
+    m_f4 = g_app_623ef0->m_19c->LoadFont("Workresource\\Textures\\MenuUi\\LoadScreen_right.tga", 0, 0);
+    InitAfter();
+}
+
+// 15. 0x0048f7a0 (52 B)
+struct EPoolElem_48f7a0 {
+    int m_0;
+    inline bool IsValid() { return m_0 != 0; }
+};
+struct EPoolDel_48f7a0 {
+    void ElementDelete(EPoolElem_48f7a0 *e);
+};
+struct EPool50Del_48f7a0 {
+    char pad0[0x5c];
+    EPoolDel_48f7a0 *m_5c;
+    void Delete(EPoolElem_48f7a0 *e); // 0x0048f7a0
+};
+
+void EPool50Del_48f7a0::Delete(EPoolElem_48f7a0 *e) // 0x0048f7a0
+{
+    if (e && e->IsValid()) {
+        m_5c->ElementDelete(e);
+    }
+}
+
+// 16. 0x004f6a50 (52 B) -- Issue #111 (EControlHandler::Deactivate)
+struct EApp204_4f6a50 {
+    char pad0[0x204];
+    unsigned char m_204;
+};
+extern EApp204_4f6a50 *g_app_4f6a50;
+struct ECtrlDeact_4f6a50 {
+    char pad0[0x230];
+    unsigned char m_230;
+    unsigned char m_231;
+    void BaseDeactivate();
+    void Deactivate(); // 0x004f6a50
+};
+
+void ECtrlDeact_4f6a50::Deactivate() // 0x004f6a50
+{
+    m_230 = 0;
+    m_231 = 1;
+    g_app_4f6a50->m_204 = 1;
+    BaseDeactivate();
+}
+
+// 17. 0x005e2330 (52 B)
+struct ESub98_5e2330 {
+    void SetParam(int a, float b);
+};
+struct EWrap98_5e2330 {
+    char pad0[0x98];
+    ESub98_5e2330 *m_98;
+    void SetParam(int a, float b); // 0x005e2330
+};
+
+void EWrap98_5e2330::SetParam(int a, float b) // 0x005e2330
+{
+    if (!m_98) {
+        return;
+    }
+    m_98->SetParam(a, b);
+}
+
+// 18. 0x00696cc0 (52 B)
+float Vec3Dot_696cc0(const EVec3Copy_5f5a50 *a, const EVec3Copy_5f5a50 *b) // 0x00696cc0
+{
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+// 19. 0x00696d00 (52 B)
+float Vec3LenSq_696d00(const EVec3Copy_5f5a50 *a) // 0x00696d00
+{
+    return a->x * a->x + a->y * a->y + a->z * a->z;
+}
+
+// 20. 0x0040b2d0 (51 B)
+const char *FormatWinErr_40b2d0(unsigned long err) // 0x0040b2d0
+{
+    char *msg;
+    if (!FormatMessageA(0x1100, 0, err, 0, (char *)&msg, 0, 0)) {
+        return "Unknown";
+    } else {
+        return msg;
+    }
+}
+
+// 21. 0x00445a90 (51 B)
+struct EVec4Ctor_445a90 {
+    float x, y, z, w;
+    EVec4Ctor_445a90(float a, float b, float c, float d); // 0x00445a90
+};
+
+EVec4Ctor_445a90::EVec4Ctor_445a90(float a, float b, float c, float d) // 0x00445a90
+{
+    x = a;
+    y = b;
+    z = c;
+    w = d;
+}
+
+// 22. 0x004c35e0 (51 B)
+struct EClamp24_4c35e0 {
+    char pad0[0x1c];
+    int m_1c;
+    int m_20;
+    int m_24;
+    void Set24(int v); // 0x004c35e0
+    void Set20(int v); // 0x004c3720
+};
+
+void EClamp24_4c35e0::Set24(int v) // 0x004c35e0
+{
+    m_24 = v;
+    if (m_24 >= m_1c) {
+        m_24 = m_1c - 1;
+    }
+}
+
+// 23. 0x004c3720 (51 B)
+void EClamp24_4c35e0::Set20(int v) // 0x004c3720
+{
+    m_20 = v;
+    if (m_20 >= m_1c) {
+        m_20 = m_1c - 1;
+    }
+}
+
+// 24. 0x00553c40 (51 B)
+struct ESubSlot_553c40 {
+    int Find(int a);
+    void Exec(int b, int idx, bool flag);
+    void Run(int a, int b, bool flag); // 0x00553c40
+};
+
+void ESubSlot_553c40::Run(int a, int b, bool flag) // 0x00553c40
+{
+    int idx = Find(a);
+    Exec(b, idx, flag);
+}
+
+// 25. 0x00675090 (51 B) -- Issue #112
+struct EMenuStr2_675090 {
+    char pad0[0x135];
+    char m_135[0xff];
+    void Set(const char *s); // 0x00675090
+};
+
+void EMenuStr2_675090::Set(const char *s) // 0x00675090
+{
+    strncpy(m_135, s, 0xff);
+    m_135[0xfe] = 0;
+}
 #endif
+
 
 
 
