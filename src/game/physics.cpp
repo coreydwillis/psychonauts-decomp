@@ -17698,6 +17698,483 @@ bool IsValidProfileChar_64ce90(unsigned char ch) // 0x0064ce90
     }
     return false;
 }
+
+// =========================================================================
+// Batch 38: Core Engine Helpers (12 functions, 65-305 B, +2.3 KB)
+// =========================================================================
+
+// 0x0053b750 (202 B): CanAttach_53b750
+struct EAttObj_53b750 {
+    int m_0;
+    unsigned int m_flags;
+    unsigned char m_pad8[0x50];
+    int m_58;
+    bool IsActive() { return (m_flags & 1) != 0; }
+};
+struct EPlrCtrl_53b750 {
+    unsigned char m_pad0[0x80];
+    EAttObj_53b750 *m_80;
+};
+struct ECtrlH_53b750 {
+    EPlrCtrl_53b750 *GetPlayerControl();
+};
+extern bool CheckSub_53b750(ECtrlH_53b750 *h);
+extern bool IsInAnyAction_53b750(ECtrlH_53b750 *h, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
+extern int g_act1_53b750, g_act2_53b750, g_act3_53b750, g_act4_53b750, g_act5_53b750;
+extern int g_act6_53b750, g_act7_53b750, g_act8_53b750, g_act9_53b750;
+bool CanAttach_53b750(ECtrlH_53b750 *h, bool *outBlocked) // 0x0053b750
+{
+    EAttObj_53b750 *att;
+    EPlrCtrl_53b750 *pc = h->GetPlayerControl();
+    att = pc->m_80;
+    if (att) {
+        int v = att->m_58;
+        if (v <= 0 || !att->IsActive()) {
+            *outBlocked = true;
+            return false;
+        }
+    }
+    if (CheckSub_53b750(h)) {
+        return true;
+    }
+    if (IsInAnyAction_53b750(h, g_act1_53b750, g_act2_53b750, g_act3_53b750, g_act4_53b750, g_act5_53b750,
+                             g_act6_53b750, g_act7_53b750, g_act8_53b750, g_act9_53b750, 0)) {
+        return true;
+    }
+    *outBlocked = false;
+    return false;
+}
+
+// 0x00634d10 (220 B): EMenuPage_634d10::GoBack
+struct EMenuMgr_634d10 {
+    int m_0;
+    bool HasActive() { return (m_0 != 0) ? true : false; }
+};
+struct EApp_634d10 {
+    unsigned char m_pad0[0x100];
+    float m_100;
+    float m_104;
+    unsigned char m_pad108[4];
+    bool m_10c;
+    unsigned char m_pad10d[0x8c64 - 0x10d];
+    EMenuMgr_634d10 *m_8c64;
+};
+extern EApp_634d10 *g_pApp_634d10;
+struct EMenuPage_634d10 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void V11();
+    virtual void V12();
+    virtual EMenuPage_634d10 *V13_OnBack();
+    virtual void V14();
+    virtual void V15_OnClose();
+    unsigned char m_pad4[0x100 - 4];
+    EMenuPage_634d10 *m_cur;
+    EMenuPage_634d10 *m_parent;
+    unsigned char m_pad108[0x125 - 0x108];
+    bool m_125;
+    unsigned char m_pad126[0x15c - 0x126];
+    EMenuPage_634d10 *m_15c;
+    void BaseBack();
+    EMenuPage_634d10 *GoBack();
+};
+EMenuPage_634d10 *EMenuPage_634d10::GoBack() // 0x00634d10
+{
+    if (m_cur != this) {
+        EMenuPage_634d10 *special = m_15c;
+        if (m_cur == special) {
+            g_pApp_634d10->m_100 = g_pApp_634d10->m_104;
+            g_pApp_634d10->m_10c = false;
+        }
+        if (!m_cur->m_125) {
+            m_cur = m_cur->V13_OnBack();
+        }
+        return m_cur;
+    }
+    if (!g_pApp_634d10->m_8c64->HasActive()) {
+        V15_OnClose();
+    }
+    BaseBack();
+    return m_parent;
+}
+
+// 0x004e3d10 (65 B): EChaseCam_4e3d10::GetClampedDist
+static inline float MinF_4e3d10(float a, float b) { return (a < b) ? a : b; }
+struct EChaseCam_4e3d10 {
+    float GetIdealDistance();
+    float GetClampedDist();
+};
+float EChaseCam_4e3d10::GetClampedDist() // 0x004e3d10
+{
+    float d = GetIdealDistance();
+    float lim = 450.0f;
+    return MinF_4e3d10(d, lim);
+}
+
+// 0x006ae8a0 (112 B): ETimers_6ae8a0::GetOrCreate
+extern char g_timerPool_6ae8a0;
+extern void *AllocFromPool_6ae8a0(unsigned int sz, void *pool);
+struct ETimer_6ae8a0 {
+    unsigned char m_pad[0x38];
+    ETimer_6ae8a0(const char *name, int flag);
+    static void *operator new(unsigned int sz) { return AllocFromPool_6ae8a0(sz, &g_timerPool_6ae8a0); }
+};
+struct EList_6ae8a0 {
+    void PushFront(ETimer_6ae8a0 *t);
+};
+struct ETimers_6ae8a0 {
+    unsigned char m_pad0[0x10];
+    EList_6ae8a0 m_list;
+    ETimer_6ae8a0 *FindTimer(const char *name);
+    ETimer_6ae8a0 *GetOrCreate(const char *name, int flag);
+};
+ETimer_6ae8a0 *ETimers_6ae8a0::GetOrCreate(const char *name, int flag) // 0x006ae8a0
+{
+    ETimer_6ae8a0 *t = FindTimer(name);
+    if (!t) {
+        t = new ETimer_6ae8a0(name, flag);
+        m_list.PushFront(t);
+    }
+    return t;
+}
+
+// 0x004acdb0 (346 B): EBoxGrow_4acdb0::ExpandPoint
+struct EVec3_4acdb0 { float x, y, z; };
+struct EBox_4acdb0 {
+    EVec3_4acdb0 min;
+    EVec3_4acdb0 max;
+    void SetPoint(const EVec3_4acdb0 &p) { min = p; max = p; }
+};
+struct EBoxGrow_4acdb0 {
+    unsigned char m_pad0[0x120];
+    unsigned int m_flags;
+    unsigned char m_pad124[0x14];
+    EBox_4acdb0 m_box;
+    void ExpandPoint(const EVec3_4acdb0 &p, bool *inited);
+};
+void EBoxGrow_4acdb0::ExpandPoint(const EVec3_4acdb0 &p, bool *inited) // 0x004acdb0
+{
+    if (!(m_flags & 0x20000000)) {
+        if (!*inited) {
+            m_box.SetPoint(p);
+            *inited = true;
+        } else {
+            if (p.x < m_box.min.x) m_box.min.x = p.x;
+            if (p.y < m_box.min.y) m_box.min.y = p.y;
+            if (p.z < m_box.min.z) m_box.min.z = p.z;
+            if (p.x > m_box.max.x) m_box.max.x = p.x;
+            if (p.y > m_box.max.y) m_box.max.y = p.y;
+            if (p.z > m_box.max.z) m_box.max.z = p.z;
+        }
+    }
+}
+
+// 0x004bc9d0 (347 B): EInvCtrl_4bc9d0::ReleaseTextures
+struct ERend_4bc9d0 { void ReleaseTexture(void *t, int f); };
+struct EResMgr_4bc9d0 { void ReleaseTexture(void *t, int f); };
+struct EApp_4bc9d0 {
+    unsigned char m_pad0[0x194];
+    ERend_4bc9d0 *m_194;
+    void *m_198;
+    EResMgr_4bc9d0 *m_19c;
+};
+extern EApp_4bc9d0 *g_pApp_4bc9d0;
+struct ESlot74_4bc9d0 {
+    void *m_tex;
+    unsigned char m_pad[0x70];
+};
+struct EInvCtrl_4bc9d0 {
+    unsigned char m_pad0[0x2a0];
+    void *m_2a0;
+    void *m_2a4;
+    void *m_2a8;
+    void *m_2ac;
+    void *m_2b0;
+    void *m_2b4;
+    void *m_2b8;
+    void *m_2bc;
+    void *m_2c0;
+    void *m_2c4;
+    void *m_2c8;
+    unsigned char m_pad2cc[0x34c - 0x2cc];
+    ESlot74_4bc9d0 m_slots[3];
+    void ReleaseTextures();
+};
+void EInvCtrl_4bc9d0::ReleaseTextures() // 0x004bc9d0
+{
+    for (unsigned int i = 0; i < 3; i++) {
+        g_pApp_4bc9d0->m_194->ReleaseTexture(m_slots[i].m_tex, 1);
+        m_slots[i].m_tex = 0;
+    }
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2a0, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2a4, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2a8, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2ac, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2b4, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2bc, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2c0, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2c8, 1);
+    g_pApp_4bc9d0->m_19c->ReleaseTexture(m_2b8, 1);
+}
+
+// 0x0043a8c0 (159 B): EEntity_43a8c0::CopyTransform
+struct EVec3_43a8c0 { float x, y, z; };
+struct EMat4_43a8c0 { int m[16]; };
+struct EBox_43a8c0 { int m[6]; };
+struct EState_43a8c0 {
+    int m_0;
+    int m_4;
+    EVec3_43a8c0 m_8;
+    unsigned char m_pad14[0xc];
+    EMat4_43a8c0 m_20;
+    EVec3_43a8c0 m_60;
+    unsigned char m_pad6c[0x18];
+    EBox_43a8c0 m_84;
+};
+struct EEntity_43a8c0 {
+    unsigned char m_pad0[0x1c];
+    EBox_43a8c0 m_1c;
+    unsigned char m_pad34[0x9c - 0x34];
+    EVec3_43a8c0 m_9c;
+    unsigned char m_pada8[8];
+    EMat4_43a8c0 m_b0;
+    unsigned char m_padf0[0x1b0 - 0xf0];
+    EVec3_43a8c0 m_1b0;
+    EEntity_43a8c0 *CopyTransform(const EState_43a8c0 *st);
+};
+EEntity_43a8c0 *EEntity_43a8c0::CopyTransform(const EState_43a8c0 *st) // 0x0043a8c0
+{
+    m_9c = st->m_8;
+    EMat4_43a8c0 *dst = &m_b0;
+    *dst = st->m_20;
+    m_1b0 = st->m_60;
+    m_1c = st->m_84;
+    return this;
+}
+
+// 0x0060eda0 (250 B): ELevBall_60eda0::UpdateFX
+struct EApp_60eda0 {
+    int GetCurrentControlHandlerId();
+};
+extern EApp_60eda0 *g_pApp_60eda0;
+extern int g_levAct_60eda0;
+struct EFX_60eda0 {
+    virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3();
+    virtual void V4(); virtual void V5(); virtual void V6(); virtual void V7();
+    virtual void V8(); virtual void V9(); virtual void V10(); virtual void V11();
+    virtual void V12(); virtual void V13(); virtual void V14(); virtual void V15();
+    virtual void V16(); virtual void V17(); virtual void V18(); virtual void V19();
+    virtual void V20(); virtual void V21(); virtual void V22(); virtual void V23();
+    virtual void V24(); virtual void V25(); virtual void V26(); virtual void V27();
+    virtual void V28(); virtual void V29(); virtual void V30(); virtual void V31();
+    virtual void V32(); virtual void V33(); virtual void V34(); virtual void V35();
+    virtual void V36(); virtual void V37(); virtual void V38(); virtual void V39();
+    virtual void V40();
+    virtual void Stop();
+    virtual bool IsActive();
+};
+struct ELevBall_60eda0 {
+    unsigned char m_pad0[0x114];
+    EFX_60eda0 *m_114;
+    EFX_60eda0 *m_118;
+    EFX_60eda0 *m_11c;
+    EFX_60eda0 *m_120;
+    bool IsCurrentAction(int act);
+    void UpdateActive();
+    void UpdateFX();
+};
+void ELevBall_60eda0::UpdateFX() // 0x0060eda0
+{
+    bool isDefault = (g_pApp_60eda0->GetCurrentControlHandlerId() == 1) ? true : false;
+    if (!isDefault && m_114->IsActive()) {
+        m_114->Stop();
+    }
+    if (IsCurrentAction(g_levAct_60eda0)) {
+        UpdateActive();
+    } else {
+        m_114->Stop();
+        m_118->Stop();
+        m_11c->Stop();
+        m_120->Stop();
+    }
+}
+
+// 0x0041ed00 (270 B): EObjDesc_41ed00::Read
+struct EStream_41ed00 {
+    virtual void V0();
+    virtual void V1();
+    virtual void ReadBytes(void *dst, int len);
+    char *ReadString(int tag);
+};
+extern void RemoveExtCall_41ed00(char *s);
+extern float g_scale_41ed00;
+struct EVec3S_41ed00 {
+    float x, y, z;
+    void Scale(float s);
+};
+struct EObjDesc_41ed00 {
+    char *m_0;
+    char *m_4;
+    char *m_8;
+    EVec3S_41ed00 m_c;
+    EVec3S_41ed00 m_18;
+    EVec3S_41ed00 m_24;
+    int m_30;
+    int m_34;
+    int m_38;
+    bool Read(EStream_41ed00 *s, unsigned int ver);
+};
+bool EObjDesc_41ed00::Read(EStream_41ed00 *s, unsigned int ver) // 0x0041ed00
+{
+    m_0 = s->ReadString(0x1a);
+    m_4 = s->ReadString(0x1a);
+    RemoveExtCall_41ed00(m_4);
+    int hasExtra;
+    s->ReadBytes(&hasExtra, 4);
+    if (hasExtra) {
+        m_8 = s->ReadString(0x1a);
+    }
+    s->ReadBytes(&m_c, 0xc);
+    s->ReadBytes(&m_18, 0xc);
+    s->ReadBytes(&m_24, 0xc);
+    m_18.Scale(g_scale_41ed00);
+    s->ReadBytes(&m_38, 4);
+    if (ver < 0x12f) {
+        return true;
+    }
+    s->ReadBytes(&m_30, 4);
+    s->ReadBytes(&m_34, 4);
+    return true;
+}
+
+// 0x0061faa0 (290 B): EProfCreate_61faa0::CreateProfile
+struct EProfMenu_61faa0 {
+    unsigned char m_pad0[0x238];
+    bool m_238;
+    void SendLevelMsg(const char *msg, int arg);
+};
+struct EDlgSys_61faa0 {
+    int ShowMsg(const char *txt, int a, int b, int c);
+};
+struct ESaveMgr_61faa0 {
+    void Create(int idx, const char *name);
+};
+struct EApp_61faa0 {
+    unsigned char m_pad0[0x88c4];
+    EProfMenu_61faa0 *m_88c4;
+    unsigned char m_pad88c8[0x88d8 - 0x88c8];
+    EDlgSys_61faa0 *m_88d8;
+    unsigned char m_pad88dc[0x8c80 - 0x88dc];
+    ESaveMgr_61faa0 *m_8c80;
+    unsigned char m_pad8c84[0x989a - 0x8c84];
+    char m_levelName[16];
+    const char *GetText(const char *key);
+};
+extern EApp_61faa0 *g_pApp_61faa0;
+struct EProfCreate_61faa0 {
+    unsigned char m_pad0[0xc5];
+    bool m_c5;
+    unsigned char m_padc6[2];
+    float m_c8;
+    int m_cc;
+    float m_d0;
+    unsigned char m_padd4[0x1d4 - 0xd4];
+    int m_1d4;
+    bool m_1d8;
+    char m_name[0x100];
+    void CreateProfile(int idx, const char *name);
+};
+void EProfCreate_61faa0::CreateProfile(int idx, const char *name) // 0x0061faa0
+{
+    const char *lvl = g_pApp_61faa0->m_levelName;
+    if (_stricmp(lvl, "cabu") != 0) {
+        return;
+    }
+    m_1d4 = idx;
+    strncpy(m_name, name, 0xff);
+    m_name[0xfe] = 0;
+    if (g_pApp_61faa0->m_88c4->m_238) {
+        g_pApp_61faa0->m_8c80->Create(m_1d4, m_name);
+        g_pApp_61faa0->m_88c4->SendLevelMsg("ProfileCreated", 0);
+    } else {
+        m_1d8 = true;
+        m_c5 = true;
+        m_cc = g_pApp_61faa0->m_88d8->ShowMsg(g_pApp_61faa0->GetText("/GLZD434TO/"), 8, 0, 0);
+        m_d0 = 800.0f;
+        m_c8 = 350.0f;
+    }
+}
+
+// 0x0064c6e0 (305 B): ENameEdit_64c6e0::Reset
+struct EVec2Z_64c6e0 {
+    float x, y;
+    void Zero() { x = 0.0f; y = 0.0f; }
+};
+struct ESndSys_64c6e0 {
+    virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3();
+    virtual void V4(); virtual void V5(); virtual void V6(); virtual void V7();
+    virtual int LoadSound(const char *name);
+};
+struct EApp_64c6e0 {
+    unsigned char m_pad0[0x198];
+    ESndSys_64c6e0 *m_198;
+};
+extern EApp_64c6e0 *g_pApp_64c6e0;
+extern float g_blinkRate_64c6e0;
+extern void KeyCallback_64c6e0();
+extern void SetKeyBindCallback_64c6e0(void (*cb)(), void *ctx);
+struct ENameEdit_64c6e0 {
+    char m_text[0x104];
+    int m_104;
+    unsigned char m_pad108[0x10];
+    EVec2Z_64c6e0 m_118;
+    float m_120;
+    int m_124;
+    float m_128;
+    bool m_12c;
+    unsigned char m_pad12d[3];
+    int m_130;
+    char m_buf[0x100];
+    int m_234;
+    int m_238;
+    float m_23c;
+    float m_240;
+    bool m_244;
+    unsigned char m_pad245[0x261 - 0x245];
+    bool m_261;
+    bool m_262;
+    void Reset();
+};
+void ENameEdit_64c6e0::Reset() // 0x0064c6e0
+{
+    m_text[0] = 0;
+    m_104 = 0;
+    m_118.Zero();
+    m_124 = 0;
+    m_128 = g_blinkRate_64c6e0;
+    m_12c = false;
+    m_120 = g_blinkRate_64c6e0;
+    m_buf[0] = 0;
+    *(char *)&m_234 = 0;
+    m_130 = -1;
+    m_234 = g_pApp_64c6e0->m_198->LoadSound("ChalkWrite");
+    m_238 = g_pApp_64c6e0->m_198->LoadSound("ChalkErase");
+    m_244 = true;
+    m_23c = 0.0f;
+    m_240 = 0.0f;
+    m_261 = false;
+    m_262 = false;
+    SetKeyBindCallback_64c6e0(KeyCallback_64c6e0, this);
+}
 #endif
 
 
