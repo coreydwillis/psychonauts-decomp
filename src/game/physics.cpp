@@ -18175,6 +18175,370 @@ void ENameEdit_64c6e0::Reset() // 0x0064c6e0
     m_262 = false;
     SetKeyBindCallback_64c6e0(KeyCallback_64c6e0, this);
 }
+
+// =========================================================================
+// Batch 39: Large frame=8 Engine Functions (7 functions, +2,584 B)
+// =========================================================================
+
+// 0x006530c0 (275 B): EMenuSys_6530c0::ResetSelections
+struct ESubSel_6530c0 {
+    unsigned char m_pad0[0x114];
+    int m_114;
+};
+struct ESubNote_6530c0 {
+    unsigned char m_pad0[0x10];
+    int m_10;
+};
+struct EJournal_6530c0 {
+    unsigned char m_pad0[0x114];
+    int m_114;
+    unsigned char m_pad118[0x158 - 0x118];
+    ESubSel_6530c0 *m_158;
+    int m_15c;
+    ESubSel_6530c0 *m_160;
+    ESubSel_6530c0 *m_164;
+    unsigned char m_pad168[0x188 - 0x168];
+    ESubNote_6530c0 *m_188;
+};
+struct EProfPage_6530c0 {
+    unsigned char m_pad0[0x234];
+    int m_234;
+    unsigned char m_pad238[0xc];
+    int m_244;
+};
+struct EArr_6530c0 {
+    unsigned char m_pad0[0x10];
+    int m_count;
+    bool HasItems() { return m_count > 0; }
+};
+struct EPool_6530c0 {
+    int m_0;
+    int m_4;
+    EArr_6530c0 *m_8;
+    void ClearAll();
+};
+struct EApp_6530c0 {
+    unsigned char m_pad0[0x8238];
+    void *m_activePage;
+    unsigned char m_pad823c[0x88c4 - 0x823c];
+    EProfPage_6530c0 *m_88c4;
+    void *m_88c8;
+    EProfPage_6530c0 *m_88cc;
+    unsigned char m_pad88d0[0xc];
+    EPool_6530c0 *m_88dc;
+};
+extern EApp_6530c0 *g_pApp_6530c0;
+struct EMenuSys_6530c0 {
+    unsigned char m_pad0[0x1d0];
+    EJournal_6530c0 *m_1d0;
+    void ResetSelections();
+};
+void EMenuSys_6530c0::ResetSelections() // 0x006530c0
+{
+    ESubNote_6530c0 *n = m_1d0->m_188;
+    n->m_10 = -1;
+    m_1d0->m_114 = -1;
+    m_1d0->m_160->m_114 = -1;
+    m_1d0->m_164->m_114 = -1;
+    m_1d0->m_158->m_114 = -1;
+    if (g_pApp_6530c0->m_88c4 == g_pApp_6530c0->m_activePage) {
+        g_pApp_6530c0->m_88c4->m_234 = -1;
+    }
+    if (g_pApp_6530c0->m_88cc == g_pApp_6530c0->m_activePage) {
+        g_pApp_6530c0->m_88cc->m_244 = -1;
+    }
+    if (g_pApp_6530c0->m_88dc->m_8->HasItems()) {
+        g_pApp_6530c0->m_88dc->ClearAll();
+    }
+}
+
+// 0x0043d5a0 (315 B): EMatProps_43d5a0::IsDefault
+struct EMatProps_43d5a0 {
+    float m_0, m_4, m_8, m_c;
+    float m_10, m_14, m_18, m_1c;
+    float m_20, m_24, m_28, m_2c, m_30;
+    bool IsDefault();
+};
+bool EMatProps_43d5a0::IsDefault() // 0x0043d5a0
+{
+    return true
+        && m_0 == 1.0 && m_4 == 1.0 && m_8 == 1.0 && m_c == 0.0
+        && m_10 == 1.0 && m_14 == 1.0 && m_18 == 1.0 && m_1c == 1.0
+        && m_20 == 0.0 && m_24 == 1.0 && m_28 == 0.0 && m_2c == 0.0 && m_30 == 0.0;
+}
+
+// 0x005e4d00 (342 B): WrapAnimTime_5e4d00
+void WrapAnimTime_5e4d00(float *t, float *dir, int mode) // 0x005e4d00
+{
+    if (*t < 0.0) {
+        switch (mode) {
+        case 0:
+            *t = 0.0f;
+            break;
+        case 1:
+            while (*t < 0.0) {
+                *t = (float)(*t + 1.0);
+            }
+            break;
+        case 2:
+            while (*t < 0.0) {
+                *t = (float)(*t + 1.0);
+            }
+            *t = 1.0f - *t;
+            *dir = -*dir;
+            break;
+        default:
+            *t = 0.0f;
+            break;
+        }
+    }
+    if (*t > 1.0) {
+        switch (mode) {
+        case 0:
+            *t = 1.0f;
+            break;
+        case 1:
+            while (*t > 1.0) {
+                *t = (float)(*t - 1.0);
+            }
+            break;
+        case 2:
+            while (*t > 1.0) {
+                *t = (float)(*t - 1.0);
+            }
+            *t = 1.0f - *t;
+            *dir = -*dir;
+            break;
+        default:
+            *t = 1.0f;
+            break;
+        }
+    }
+}
+
+// 0x00560d80 (377 B): EPlrRefs_560d80::PruneDeleted
+struct EEntDel_560d80 {
+    unsigned char m_pad0[0x64];
+    unsigned int m_flags;
+    bool IsDeleted() { return (m_flags & 3) != 0; }
+};
+struct EPlrRefs_560d80 {
+    unsigned char m_pad0[0x230];
+    EEntDel_560d80 *m_arr[3];
+    EEntDel_560d80 *m_23c;
+    void *m_240;
+    EEntDel_560d80 *m_244;
+    EEntDel_560d80 *m_248;
+    unsigned char m_pad24c[0x268 - 0x24c];
+    EEntDel_560d80 *m_268;
+    void *m_26c;
+    EEntDel_560d80 *m_270;
+    void BasePrune();
+    void PruneDeleted();
+};
+void EPlrRefs_560d80::PruneDeleted() // 0x00560d80
+{
+    BasePrune();
+    for (unsigned int i = 0; i < 3; i++) {
+        if (m_arr[i] && m_arr[i]->IsDeleted()) {
+            m_arr[i] = 0;
+        }
+    }
+    if (m_23c && m_23c->IsDeleted()) {
+        m_23c = 0;
+    }
+    if (m_244 && m_244->IsDeleted()) {
+        m_244 = 0;
+    }
+    if (m_248 && m_248->IsDeleted()) {
+        m_248 = 0;
+    }
+    if (m_268 && m_268->IsDeleted()) {
+        m_268 = 0;
+    }
+    if (m_270 && m_270->IsDeleted()) {
+        m_270 = 0;
+    }
+}
+
+// 0x0048c8a0 (394 B): EAnimBlend_48c8a0::UpdateWeight
+struct EAnimData_48c8a0 {
+    int m_0;
+    int m_4;
+    float m_len;
+    bool m_once;
+};
+struct EAnimBlend_48c8a0 {
+    EAnimData_48c8a0 *m_anim;
+    unsigned char m_pad4[0x100];
+    float m_104;
+    float m_108;
+    bool m_10c;
+    bool m_10d;
+    bool m_10e;
+    bool m_10f;
+    int m_110;
+    float m_114;
+    float m_118;
+    void UpdateWeight(float dt);
+};
+void EAnimBlend_48c8a0::UpdateWeight(float dt) // 0x0048c8a0
+{
+    if (m_108 < 0.0 || m_104 < m_108) {
+        dt = m_104;
+    }
+    if (!m_10c) {
+        if (m_114 > 0.0) {
+            m_118 -= m_114 * dt;
+        } else {
+            m_118 -= dt * 10.0;
+        }
+        if (m_118 < 0.0) {
+            m_118 = 0.0f;
+        }
+    } else if (m_10f && m_118 < 1.0) {
+        m_118 += m_114 * dt;
+        if (m_118 > 1.0) {
+            m_10f = false;
+            m_118 = 1.0f;
+        }
+    }
+    bool once = m_anim->m_once;
+    if (once && m_104 >= m_anim->m_len && !m_10d) {
+        m_10e = true;
+        m_10c = false;
+    }
+}
+
+// 0x00559de0 (436 B): EHUDTextMgr_559de0::UpdateText
+struct EVec2_559de0 { float x, y; };
+struct EVec3_559de0 { float x, y, z; };
+struct EHUDText_559de0 {
+    int m_id;
+    char m_text[0x100];
+    float m_104;
+    float m_108;
+    float m_10c;
+    float m_110;
+    unsigned char m_pad114[0x10];
+    float m_124;
+    float m_128;
+    float m_12c;
+    float m_130;
+    float m_134;
+    float m_138;
+    float m_13c;
+};
+struct EHUDTextArr_559de0 {
+    EHUDText_559de0 *ElementTryToGet(int id);
+};
+struct EApp_559de0 {
+    const char *GetText(const char *key);
+};
+extern EApp_559de0 *g_pApp_559de0;
+struct EHUDTextMgr_559de0 {
+    EHUDTextArr_559de0 *m_arr;
+    int *m_ids;
+    void UpdateText(int idx, const EVec2_559de0 &pos, const EVec2_559de0 &scale, const EVec3_559de0 &c1, const EVec3_559de0 &c2, const char *key);
+};
+void EHUDTextMgr_559de0::UpdateText(int idx, const EVec2_559de0 &pos, const EVec2_559de0 &scale, const EVec3_559de0 &c1, const EVec3_559de0 &c2, const char *key) // 0x00559de0
+{
+    EHUDText_559de0 *t = m_arr->ElementTryToGet(m_ids[idx]);
+    if (!t) {
+        return;
+    }
+    if (pos.x >= 0.0) t->m_104 = pos.x;
+    if (pos.y >= 0.0) t->m_108 = pos.y;
+    if (scale.x >= 0.0) t->m_10c = scale.x;
+    if (scale.y >= 0.0) t->m_110 = scale.y;
+    if (c1.x >= 0.0) t->m_124 = c1.x;
+    if (c1.y >= 0.0) t->m_128 = c1.y;
+    if (c1.z >= 0.0) t->m_12c = c1.z;
+    if (c2.x >= 0.0) t->m_134 = c2.x;
+    if (c2.y >= 0.0) t->m_138 = c2.y;
+    if (c2.x >= 0.0) t->m_13c = c2.z;
+    if (key) {
+        strncpy(t->m_text, g_pApp_559de0->GetText(key), 0xff);
+        t->m_text[0xfe] = 0;
+    }
+}
+
+// 0x00655620 (445 B): EMenuSys_655620::HandleBack
+struct EProfPage_655620 {
+    unsigned char m_pad0[0x234];
+    int m_234;
+    void Cancel();
+};
+struct EApp_655620 {
+    unsigned char m_pad0[0x8238];
+    void *m_activePage;
+    unsigned char m_pad823c[0x88c4 - 0x823c];
+    EProfPage_655620 *m_88c4;
+    unsigned char m_pad88c8[0x9579 - 0x88c8];
+    bool m_9579;
+};
+extern EApp_655620 *g_pApp_655620;
+struct EMenuBase_655620 {
+    virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3();
+    virtual void V4(); virtual void V5(); virtual void V6(); virtual void V7();
+    virtual void V8();
+    virtual void V9_Close();
+    unsigned char m_pad4[0x130 - 4];
+    bool m_130;
+    unsigned char m_pad131[0x1dc - 0x131];
+    bool m_1dc;
+    unsigned char m_pad1dd[0x764 - 0x1dd];
+    bool m_764;
+    bool IsReady() { return m_764; }
+    void Open();
+};
+struct EMenuSys_655620 {
+    int m_mode;
+    unsigned char m_pad4[0x1c8 - 4];
+    EMenuBase_655620 *m_1c8;
+    EMenuBase_655620 *m_1cc;
+    EMenuBase_655620 *m_1d0;
+    bool m_1d4;
+    void ResetIdle();
+    bool HandleBack(bool isBack, bool allowClose);
+};
+bool EMenuSys_655620::HandleBack(bool isBack, bool allowClose) // 0x00655620
+{
+    if (g_pApp_655620->m_88c4 == g_pApp_655620->m_activePage && g_pApp_655620->m_88c4->m_234 != -1) {
+        g_pApp_655620->m_88c4->Cancel();
+        return true;
+    }
+    if (isBack) {
+        if (m_mode == 1) {
+            bool locked = m_1d0->m_1dc;
+            if (!locked) {
+                m_1d0->V9_Close();
+                return true;
+            } else {
+                return false;
+            }
+        } else if (m_mode == 2) {
+            m_1c8->V9_Close();
+            m_1d4 = true;
+            return true;
+        }
+    } else {
+        if (!g_pApp_655620->m_9579) {
+            if (allowClose && !m_1cc->m_130 && m_1cc->IsReady()) {
+                m_1cc->m_130 = true;
+            } else if (m_1cc->m_130) {
+                m_1cc->V9_Close();
+            } else {
+                m_1cc->Open();
+            }
+        } else if (m_1cc->m_130) {
+            m_1cc->V9_Close();
+        }
+        return true;
+    }
+    ResetIdle();
+    return false;
+}
 #endif
 
 
