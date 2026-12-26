@@ -2725,5 +2725,336 @@ void ETKClaw_600880::OnEnd() // 0x00600880
     if (g_gameApp_600880->GetCurrentControlHandlerId() == 8)
         g_gameApp_600880->GetCamera()->SetSecondaryTarget(m_120, 2, 1);
 }
+
+// =========================================================================
+// Batch 8 medium core functions
+// =========================================================================
+
+struct EVec2_533450 {
+    float x, y;
+    void Zero() { x = 0.0f; y = 0.0f; }
+};
+
+extern const float g_k30000_533450;
+
+struct ECamera_533450 {
+    int m_0; // 0x00
+    char pad4[0xa60 - 0x04];
+    float m_a60; // 0xa60
+    float m_a64; // 0xa64
+    float m_a68; // 0xa68
+    char pad_a6c[0xa78 - 0xa6c];
+    EVec2_533450 m_a78; // 0xa78
+    EVec2_533450 m_a80; // 0xa80
+    EVec2_533450 m_a88; // 0xa88
+    EVec2_533450 m_a90; // 0xa90
+    void SetSubMode(int mode); // 0x00533510
+    void InitMode4(); // 0x00533450
+};
+
+void ECamera_533450::InitMode4() // 0x00533450
+{
+    m_0 = 4;
+    SetSubMode(2);
+    m_a60 = 0.0f;
+    m_a64 = 0.0f;
+    m_a68 = g_k30000_533450;
+    m_a78.Zero();
+    m_a80.Zero();
+    m_a88.Zero();
+    m_a90.Zero();
+}
+
+struct EDataArray_637ca0 {
+    char pad0[0x30];
+    static void *operator new(size_t sz) { return _aligned_malloc(sz, 16); }
+    EDataArray_637ca0(const char *name, int a, int b, int c); // 0x0064a460
+};
+
+struct EGoalEntry_637ca0 {
+    int m_0;                 // 0x00
+    EDataArray_637ca0 *m_4;  // 0x04
+    int m_8;                 // 0x08
+    int m_c[10];             // 0x0c (40 bytes)
+    unsigned char m_34;      // 0x34
+    char pad35[0xfc - 0x35];
+    unsigned char m_fc;      // 0xfc
+    unsigned char m_fd;      // 0xfd
+    unsigned char m_fe;      // 0xfe
+    EGoalEntry_637ca0(); // 0x00637ca0
+};
+
+EGoalEntry_637ca0::EGoalEntry_637ca0() // 0x00637ca0
+{
+    m_34 = 0;
+    m_fe = 0;
+    m_fd = 0;
+    memset(m_c, 0, sizeof(m_c));
+    m_4 = new EDataArray_637ca0("Journal Sub Goals", 10, 0, 15);
+    m_8 = 0;
+    m_fc = 1;
+}
+
+struct EColor4_6581e0 {
+    float r, g, b, a;
+    EColor4_6581e0(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
+};
+
+struct EFadeMgr_6581e0 {
+    void Fade(EColor4_6581e0 *c1, const char *s1, EColor4_6581e0 *c2, const char *s2, float f, int a, int b); // 0x00554a60
+};
+
+struct ESubMgr_6581e0 {
+    void Reset(); // 0x0064d9b0
+};
+
+struct EGameApp_6581e0 {
+    char pad0[0x88c8];
+    ESubMgr_6581e0 *m_88c8; // 0x88c8
+    char pad88cc[0x8c68 - 0x88cc];
+    EFadeMgr_6581e0 *m_8c68; // 0x8c68
+};
+
+extern EGameApp_6581e0 *g_gameApp_6581e0; // 0x0078bc20
+
+struct EScreen_6581e0 {
+    virtual void V0() = 0;
+    virtual void V1() = 0;
+    virtual void V2() = 0;
+    virtual void V3() = 0;
+    virtual void V4() = 0;
+    virtual void V5() = 0;
+    virtual void V6() = 0;
+    virtual void V7() = 0;
+    virtual void V8() = 0;
+    virtual void V9() = 0;
+    virtual void V10() = 0;
+    virtual void V2C(EScreen_6581e0 *self, int flag) = 0; // +0x2c
+    char pad4[0x768 - 0x04];
+    float m_768; // 0x768
+    int m_76c;   // 0x76c
+    void Hide(); // 0x006581e0
+};
+
+void EScreen_6581e0::Hide() // 0x006581e0
+{
+    m_768 = 0.0f;
+    m_76c = 0;
+    V2C(this, 1);
+    EColor4_6581e0 c1(0.0f, 0.0f, 0.0f, 1.0f);
+    EColor4_6581e0 c2(0.0f, 0.0f, 0.0f, 1.0f);
+    g_gameApp_6581e0->m_8c68->Fade(&c2, "", &c1, "", 0.0f, 0, 60);
+    g_gameApp_6581e0->m_88c8->Reset();
+}
+
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(__int64 *lpPerformanceCount);
+
+struct EPerfTimer_6aece0 {
+    __int64 m_0; // 0x00
+    __int64 m_8; // 0x08
+    int m_10;    // 0x10
+    int m_14;    // 0x14
+    void Stop(); // 0x006aece0
+};
+
+void EPerfTimer_6aece0::Stop() // 0x006aece0
+{
+    m_14 = m_14 - 1;
+    if (m_14 == 0) {
+        __int64 now;
+        QueryPerformanceCounter(&now);
+        m_8 = ((double)(now - m_0) < 0.0) ? -(now - m_0) : (now - m_0);
+    }
+}
+
+struct EVec3_475fb0 {
+    float x, y, z;
+};
+
+extern EVec3_475fb0 g_vecZero_475fb0; // 0x007952b8
+
+struct ESubObj_475fb0 {
+    char pad0[0x60];
+    int m_60;           // 0x60
+    EVec3_475fb0 m_64;  // 0x64
+    EVec3_475fb0 m_70;  // 0x70
+    void Init() {
+        m_60 = 0;
+        m_64 = g_vecZero_475fb0;
+        m_70 = g_vecZero_475fb0;
+    }
+};
+
+struct ERenderObj_475fb0 {
+    int m_0;           // 0x00
+    int m_4;           // 0x04
+    int m_8;           // 0x08
+    int m_c;           // 0x0c
+    ESubObj_475fb0 m_10; // 0x10
+    int m_8c;          // 0x8c
+    ERenderObj_475fb0(); // 0x00475fb0
+};
+
+ERenderObj_475fb0::ERenderObj_475fb0() // 0x00475fb0
+{
+    m_4 = 0;
+    m_8 = 0;
+    m_c = 0;
+    m_10.Init();
+    m_8c = 0;
+}
+
+struct ETypeNode_4207c0 {
+    const char *m_0;          // 0x00
+    int m_4;                  // 0x04
+    int m_8;                  // 0x08
+    ETypeNode_4207c0 *m_c;    // 0x0c
+};
+
+extern ETypeNode_4207c0 *g_typeHead_4207c0; // 0x007831f4
+
+ETypeNode_4207c0 *FindType_4207c0(const char *name) // 0x004207c0
+{
+    for (ETypeNode_4207c0 *n = g_typeHead_4207c0; n; n = n->m_c) {
+        if (strcmp(name, n->m_0) == 0)
+            return n;
+    }
+    return 0;
+}
+
+struct ECurve_6a12d0 {
+    float m_0;  // 0x00
+    float m_4;  // 0x04
+    float m_8;  // 0x08
+    float m_c;  // 0x0c
+    float m_10; // 0x10
+    void SetRamp(float a, float b); // 0x006a12d0
+};
+
+void ECurve_6a12d0::SetRamp(float a, float b) // 0x006a12d0
+{
+    m_0 = a;
+    m_4 = b;
+    float rem = 1.0f - (m_0 + m_4);
+    m_8 = 1.0 / ((m_0 + m_4) * 0.5 + rem);
+    m_c = (m_0 * m_8) * 0.5;
+    m_10 = (m_4 * m_8) * 0.5;
+}
+
+extern int g_luaTag1_5bb850; // 0x0078cbbc
+extern int g_luaTag2_5bb850; // 0x0078cbc0
+
+void LuaTagTableRecursive_5bb850(lua_State *L) // 0x005bb850
+{
+    lua_settag(L, g_luaTag1_5bb850);
+    lua_pushnil(L);
+    while (lua_next(L, -2)) {
+        if (lua_type(L, -1) == 4 && lua_tag(L, -1) == g_luaTag2_5bb850)
+            LuaTagTableRecursive_5bb850(L);
+        lua_settop(L, -2);
+    }
+}
+
+struct EBaseStream_6ab430 {
+    virtual void V0() {}
+};
+
+struct ESubStream_6ab430 : public EBaseStream_6ab430 {
+    int m_4;            // 0x04
+    void *m_8;          // 0x08
+    void *m_c;          // 0x0c
+    int m_10;           // 0x10
+    unsigned char m_14; // 0x14
+    static void *operator new(size_t sz) { return _aligned_malloc(sz, 16); }
+    ESubStream_6ab430(void *a, void *b, int mode) {
+        m_8 = a;
+        m_c = b;
+        m_10 = 0;
+        m_14 = (mode == 1);
+    }
+};
+
+ESubStream_6ab430 *CreateStream_6ab430(void *a, void *b, int mode) // 0x006ab430
+{
+    return new ESubStream_6ab430(a, b, mode);
+}
+
+struct ELightRec_43a1c0 {
+    char pad0[0x90];
+};
+
+struct EScene_43a1c0 {
+    void UpdateLight(ELightRec_43a1c0 *light); // 0x0040c530
+};
+
+struct EDomain_43a1c0 {
+    EScene_43a1c0 *m_0; // 0x00
+};
+
+struct ELightHeader_43a1c0 {
+    char pad0[0xa0];
+    unsigned int m_a0; // 0xa0
+};
+
+struct ELightGroup_43a1c0 {
+    char pad0[0x18];
+    ELightHeader_43a1c0 *m_18; // 0x18
+    char pad1c[0x98 - 0x1c];
+    ELightRec_43a1c0 *m_98; // 0x98
+    EDomain_43a1c0 *GetDomain(); // 0x00437bd0
+    void UpdateLights(); // 0x0043a1c0
+};
+
+void ELightGroup_43a1c0::UpdateLights() // 0x0043a1c0
+{
+    if (m_18->m_a0 > 0) {
+        EScene_43a1c0 *scene = GetDomain()->m_0;
+        for (unsigned int i = 0; i < m_18->m_a0; ++i)
+            scene->UpdateLight(&m_98[i]);
+    }
+}
+
+struct EAppDel_5610b0 {
+    void DeleteLater(void *obj); // 0x004fa190
+};
+
+extern EAppDel_5610b0 *g_gameApp_5610b0; // 0x0078bc20
+
+struct EEntity_5610b0 {
+    char pad0[0x230];
+    void *m_230[3]; // 0x230
+    void ClearSlots(); // 0x005610b0
+};
+
+void EEntity_5610b0::ClearSlots() // 0x005610b0
+{
+    for (unsigned int i = 0; i < 3; ++i) {
+        if (m_230[i]) {
+            g_gameApp_5610b0->DeleteLater(m_230[i]);
+            m_230[i] = 0;
+        }
+    }
+}
+
+struct ECamera_557970 {
+    int m_0; // 0x00
+    char pad4[0x544 - 0x04];
+    unsigned char m_544_b0 : 1; // 0x544
+    void ClearPrimary(int a, int b); // 0x004cf510
+    void SetSecondaryTarget(void *ent, int a, int b); // 0x004cf720
+    void ResetMode1(); // 0x00557970
+};
+
+void ECamera_557970::ResetMode1() // 0x00557970
+{
+    m_0 = 1;
+    ClearPrimary(0, 0);
+    SetSecondaryTarget(0, 1, 0);
+    m_544_b0 = 0;
+}
 #endif
+
+
+
+
 
