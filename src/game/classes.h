@@ -1186,6 +1186,9 @@ public:
     bool Close();
     unsigned int Read(void *data, unsigned int size, unsigned int count);   // 0x006aaf30
     unsigned int GetSize();             // 0x006aaf70
+    unsigned int ReadLine(char *buf, unsigned int cap); // 0x006aaf90
+    const char *GetName();              // 0x006ab020
+    unsigned int ReadAll(void **out);   // 0x006ab040
 
     class DiagnosticFile *m_handle; // 0x00
     bool m_open;                    // 0x04
@@ -1199,6 +1202,9 @@ public:
     ~EMemFile();                    // 0x006ab0e0
     bool Open(void *data, unsigned int size, bool unknown, bool owned);    // 0x006ab100
     void Close();                   // 0x006ab160
+    unsigned int Read(void *data, unsigned int size, unsigned int count);  // 0x006ab1c0
+    unsigned int Seek(int offset, int origin);                             // 0x006ab240
+    unsigned int ReadLine(char *buf, int cap);                             // 0x006ab340
 
     bool m_open;                    // 0x00
     char *m_data;                   // 0x04
