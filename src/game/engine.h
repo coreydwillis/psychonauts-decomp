@@ -2811,7 +2811,8 @@ public:
     float m_fogStart;                   // 0x2c
     float m_fogEnd;                     // 0x30
     Vector2 m_heightFogRange;           // 0x34
-    char pad3c[0x50 - 0x3c];
+    char pad3c[0x40 - 0x3c];
+    Color m_volumeFogColor;             // 0x40
     float m_detailCullStart;            // 0x50
     float m_detailCullEnd;              // 0x54
     void *m_distortionTexture;          // 0x58
@@ -2819,7 +2820,8 @@ public:
     Vector3 m_distortionColor;          // 0x60
     unsigned int m_distortionFilter;    // 0x6c
     bool m_distortionFullScreen;        // 0x70
-    char pad71[0x84 - 0x71];
+    char pad71[0x74 - 0x71];
+    Color m_shadowColor;                // 0x74
     int m_shadowBlendMode;              // 0x84
     bool m_shadowFixedDirection;        // 0x88
     char pad89[0x8c - 0x89];
@@ -2837,12 +2839,15 @@ public:
     float m_refractionBumpScale;    // 0xc8
     float m_fresnelBumpScale;       // 0xcc
     unsigned int m_numGlowBlurs;        // 0xd0
-    char padd4[0xe4 - 0xd4];
+    Color m_glareColor;                 // 0xd4
     bool m_auras;                       // 0xe4
     char pade5[0xe8 - 0xe5];
     void *m_environmentMap;             // 0xe8
     bool m_motionBlur;                  // 0xec
-    char paded[0xfc - 0xed];
+    char paded[0xf0 - 0xed];
+    float m_motionBlurInput;            // 0xf0
+    float m_motionBlurCenterX;          // 0xf4
+    float m_motionBlurCenterY;          // 0xf8
     float m_motionBlurOutput;           // 0xfc
     char pad100[0x104 - 0x100];
     float m_motionBlurTime;             // 0x104
@@ -3248,6 +3253,9 @@ public:
     class EPathManager *GetPathManager() { return m_pathManager; }
     class EPsiBlastManager *GetPsiBlasts() { return m_psiBlasts; }
     void SetVideoVolume(int volume) { m_videoVolume = volume; }
+#ifdef _M_IX86
+    void PlayVideo(const char *name, void (*cb)(), bool skippable, float volume, int arg5, bool arg6); // 0x00489440
+#endif
     class ETelekinesis *GetTelekinesis() { return m_telekinesis; }
     EScriptHolder *GetThoughtBubble() { return m_8190; }
     void SetClairvoyanceMask(void *texture) { m_clairvoyanceMask = texture; }
