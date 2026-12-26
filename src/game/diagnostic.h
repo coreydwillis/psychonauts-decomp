@@ -53,11 +53,17 @@ public:
     bool CopyFile(const char *src, int srcMode, const char *dst, int dstMode); // 0x006a92c0
 #endif
 
-    char pad4[0x20 - 4];
+    const char *m_04;                // +0x04
+    const char *m_08;                // +0x08
+    char *m_0c;                      // +0x0c
+    const char *m_10;                // +0x10
+    char pad14[8];                   // +0x14 (EString header)
+    const char *m_1c;                // +0x1c (EString data)
     unsigned int m_category : 5;
     unsigned int m_entryCount : 27; // packed array count at +0x20
     char pad24[0x38 - 0x24];
     void (*m_errorCallback)(int code); // +0x38; called on disc read errors
+    char m_resolvedPath[260];        // +0x3c
 };
 
 typedef EFileManager DiagnosticFileFactory; // preserve existing source spelling

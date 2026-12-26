@@ -349,6 +349,7 @@ void *GetActivePackageHandle(PackageHeader *pkg) // 0x006aad00
 struct SearchPathEntry {
     SearchPathEntry() : m_path(0x1a, false), m_pkg(0) {}
     ~SearchPathEntry();
+    void operator delete(void *p) { _aligned_free(p); }
 
     EString m_path;                 // 0x00
     PackageHeader *m_pkg;           // 0x0c
@@ -357,6 +358,121 @@ struct SearchPathEntry {
 SearchPathEntry::~SearchPathEntry() // 0x006a8880
 {
     ClosePackageFile(m_pkg);
+}
+
+template <> struct ArrayClearUsesElementLoop<SearchPathEntry> { enum { value = 1 }; };
+
+template <> void TArray<SearchPathEntry>::Clear() // 0x006a9ab0
+{
+    if (ArrayClearUsesElementLoop<SearchPathEntry>::value) {
+        for (unsigned int i = 0; i < m_count; i++)
+            ((SearchPathEntry *)m_data)[i].~SearchPathEntry();
+    }
+    Reserve(sizeof(SearchPathEntry), 0);
+}
+
+class EFileManagerDtorLayout {
+public:
+    virtual void Vf00();
+    const char *m_04;
+    const char *m_08;
+    char *m_0c;
+    const char *m_10;
+    EString m_14;
+    TArray<SearchPathEntry> m_20;
+    ~EFileManagerDtorLayout();
+};
+
+EFileManagerDtorLayout::~EFileManagerDtorLayout() // 0x006a8ab0
+{
+    free(m_0c);
+}
+
+extern PackageEntry *FindPackageEntry(PackageHeader *pkg, const char *name); // 0x006aa840
+
+const char *EFileManager::ResolvePath(const char *name, int mode, void **first, void **second) // 0x006a8ca0
+{
+    name = StripPrefix(name);
+    char cleanName[260];
+    int a = 0;
+    for (a = 0; name[a] && a < 259; a++) {
+        if (name[a] == '/' || name[a] == '\\') {
+            if (name[a + 1])
+                cleanName[a] = '\\';
+            else
+                cleanName[a] = 0;
+        } else {
+            cleanName[a] = name[a];
+        }
+    }
+    cleanName[a] = 0;
+    if (cleanName[0] && cleanName[1] == ':')
+        mode = 9;
+
+    const char *i = 0;
+    switch (mode) {
+    case 9:
+        strcpy(m_resolvedPath, cleanName);
+        return m_resolvedPath;
+    case 1:
+    case 2:
+    case 3:
+    {
+        bool checkPkg = (mode == 1 || mode == 3);
+        bool checkDisk = (mode != 3);
+        TArrayIterator<SearchPathEntry> it(*(TArray<SearchPathEntry> *)((char *)this + 0x20));
+        for (; it.IsValid(); it.Next()) {
+            i = it.Get().m_path.GetText();
+            if (checkPkg && it.Get().m_pkg) {
+                PackageEntry *entry = FindPackageEntry(it.Get().m_pkg, name);
+                if (entry) {
+                    if (first && second) {
+                        *first = it.Get().m_pkg;
+                        *second = entry;
+                        strcpy(m_resolvedPath, name);
+                        return m_resolvedPath;
+                    } else {
+                        break;
+                    }
+                }
+            } else if (checkDisk) {
+                if (_snprintf(m_resolvedPath, 260, "%s\\%s", i, cleanName) < 0) {
+                    goto fail;
+                }
+                if (NativePathExists(m_resolvedPath))
+                    return m_resolvedPath;
+            }
+        }
+        if (!it.IsValid())
+            return 0;
+        break;
+    }
+    case 0:
+    case 4:
+        i = m_1c;
+        break;
+    case 5:
+        i = m_04;
+        break;
+    case 8:
+        i = m_10;
+        break;
+    case 7:
+        i = m_0c;
+        break;
+    case 6:
+        i = m_08;
+        break;
+    default:
+        return 0;
+    }
+
+    if (_snprintf(m_resolvedPath, 260, "%s%s%s", i, "\\", cleanName) < 0) {
+fail:
+        return 0;
+    } else {
+        return m_resolvedPath;
+    }
 }
 #endif
 
