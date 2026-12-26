@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,413 / 10,930 matching functions (58.67%)** and **800,726 / 2,935,679 mapped bytes (27.28%)**.
-Latest matched batches: Core 3 (`#112`) menu pages batch 2 — `EOfficialLevelsPage`, `EPlaybackPage`, `ESoundPage`, `ECameraPage::Vf34`, and `EControllerPage::Vf24`/`Vf34` (+27 new functions, +2,796 bytes).
+Current function map (`engine/functions.csv`): **6,431 / 10,930 matching functions (58.84%)** and **802,236 / 2,935,679 mapped bytes (27.33%)**.
+Latest matched batches: Core 4 (`#113`) / Trigger volumes batch — `EBackpatch<unsigned short/int>`, `Transfer(unsigned int)`, `ETriggerBase`, `ETriggerVolume`, `ETriggerOBBData`, and `ETriggerOBB` (+18 new functions, +1,510 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
