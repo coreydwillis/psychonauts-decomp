@@ -1,4 +1,6 @@
 // The base class of the menu pages. Names are provisional.
+#include <stdio.h>
+#include <string.h>
 #include "engine.h"
 #include "classes.h"
 #include "widgets.h"
@@ -571,4 +573,397 @@ void EControllerPage::Vf28() // 0x00662af0
 {
     m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\SaylineCloud.tga", 0, 0);
 }
+
+int ECameraPage::Vf34() // 0x006619d0
+{
+    ClearSelection();
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    g_game->m_save->SetCurrentProfileSettings(settings);
+    if (!m_saving) {
+        m_saving = true;
+        m_turnTime = 0.0f;
+    }
+    g_game->m_sound->Play(g_game->m_sound->FindSound("MenuBack"), 0, 0);
+    return (int)this;
+}
+
+void EControllerPage::Vf24() // 0x00662b20
+{
+    if (m_114 == 0) {
+        SaveAndLeave(false);
+    } else if (m_114 == 1) {
+        m_owner->Vf34();
+    } else if (m_114 == 2) {
+        m_vibration = true;
+    } else if (m_114 == 3) {
+        m_vibration = false;
+    }
+    if (m_114 != -1)
+        return;
+    SaveAndLeave(false);
+}
+
+int EControllerPage::Vf34() // 0x00662bb0
+{
+    ClearSelection();
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    g_game->m_save->SetCurrentProfileSettings(settings);
+    if (!m_saving) {
+        m_saving = true;
+        m_turnTime = 0.0f;
+    }
+    g_game->m_sound->Play(g_game->m_sound->FindSound("MenuBack"), 0, 0);
+    return (int)this;
+}
+
+struct EOfficialLevelGroup {
+    char pad0[0x24];
+    bool m_expanded;                // 0x24
+};
+
+class EOfficialLevelsPage : public EMenuPage {
+public:
+    EOfficialLevelsPage();                              // 0x0065b810
+    virtual void Vf00();                                // 0x0065bd70
+    virtual void SetOwner(EMenuPage *owner);            // 0x0065d140
+    virtual void Vf08();                                // 0x0065b8b0
+    virtual void Vf0c();                                // 0x0065ba30
+    virtual void Vf10();                                // 0x0065baf0
+    virtual void Vf24();                                // 0x0065d380
+    virtual void Vf28();                                // 0x0065d2d0
+    virtual void Vf30();                                // 0x0065bb80
+    virtual int Vf34();                                 // 0x0065d410
+
+    void ResetSelection();                              // 0x0065ba00
+    void ToggleGroup();                                 // 0x0065d300
+
+    int m_130;                                          // 0x130
+    TArray<EOfficialLevelGroup> m_groups;               // 0x134
+    float m_140;                                        // 0x140
+    int m_scroll;                                       // 0x144
+    int m_148;                                          // 0x148
+    EOfficialLevelGroup *m_14c;                         // 0x14c
+    EOfficialLevelGroup *m_150;                         // 0x150
+    char m_levelName[256];                              // 0x154
+};
+
+EOfficialLevelsPage::EOfficialLevelsPage() // 0x0065b810
+{
+    EMenuPage();
+    m_bgTexture = 0;
+    m_selected = 0;
+    m_7c = false;
+    m_scroll = 0;
+    m_140 = 0.0f;
+}
+
+void EOfficialLevelsPage::ResetSelection() // 0x0065ba00
+{
+    m_selected = 0;
+    m_scroll = 0;
+}
+
+void EOfficialLevelsPage::Vf0c() // 0x0065ba30
+{
+    int visible = 8;
+    if (m_selected < m_numItems - 1) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected++;
+    }
+    if (m_selected >= m_scroll + 8 && m_scroll + 8 <= m_numItems) {
+        m_scroll++;
+    }
+}
+
+void EOfficialLevelsPage::Vf10() // 0x0065baf0
+{
+    if (m_selected > 0) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected--;
+    }
+    if (m_selected < m_scroll) {
+        m_scroll--;
+    }
+}
+
+void EOfficialLevelsPage::Vf30() // 0x0065bb80
+{
+    Vf00();
+}
+
+void EOfficialLevelsPage::Vf28() // 0x0065d2d0
+{
+    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\MenuBg.tga", 0, 0);
+}
+
+void EOfficialLevelsPage::ToggleGroup() // 0x0065d300
+{
+    int visible = 8;
+    if (m_150) {
+        m_150->m_expanded = !m_150->m_expanded;
+        if (m_selected - m_scroll >= 7 && m_150->m_expanded) {
+            m_scroll++;
+        }
+    }
+}
+
+void EOfficialLevelsPage::Vf24() // 0x0065d380
+{
+    char buf[256];
+    if (m_150 && m_150 == m_14c) {
+        m_owner->CloseOwner();
+    } else {
+        _snprintf(buf, 255, "%s", m_levelName);
+        buf[254] = 0;
+        g_game->ResetLevel(buf, true);
+    }
+}
+
+int EOfficialLevelsPage::Vf34() // 0x0065d410
+{
+    return (int)this;
+    m_selected = 0;
+    m_scroll = 0;
+    ClearSelection();
+    return (int)m_owner;
+}
+
+class EPlaybackPage : public EMenuPage {
+public:
+    EPlaybackPage();                                    // 0x0065d450
+    virtual void Vf00();                                // 0x0065d650
+    virtual void SetOwner(EMenuPage *owner);            // 0x0065da30
+    virtual void Vf08();                                // 0x0065d4e0
+    virtual void Vf0c();                                // 0x0065d4f0
+    virtual void Vf10();                                // 0x0065d5a0
+    virtual void Vf24();                                // 0x0065db50
+    virtual void Vf28();                                // 0x0065db20
+    virtual void Vf30();                                // 0x0065d630
+    virtual int Vf34();                                 // 0x0065dc10
+
+    int m_scroll;                                       // 0x130
+    int m_134;                                          // 0x134
+    TArray< TArray<char> > m_files;                     // 0x138
+};
+
+EPlaybackPage::EPlaybackPage() // 0x0065d450
+{
+    EMenuPage();
+    m_bgTexture = 0;
+    m_selected = 0;
+    m_scroll = 0;
+    m_134 = 0;
+}
+
+void EPlaybackPage::Vf08() // 0x0065d4e0
+{
+}
+
+void EPlaybackPage::Vf0c() // 0x0065d4f0
+{
+    if (m_selected < m_numItems - 1) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected++;
+    }
+    if (m_selected >= m_scroll + 10 && m_scroll + 10 <= m_numItems) {
+        m_scroll++;
+    }
+}
+
+void EPlaybackPage::Vf10() // 0x0065d5a0
+{
+    if (m_selected > 0) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected--;
+    }
+    if (m_selected < m_scroll) {
+        m_scroll--;
+    }
+}
+
+void EPlaybackPage::Vf30() // 0x0065d630
+{
+    Vf00();
+}
+
+void EPlaybackPage::Vf28() // 0x0065db20
+{
+    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\MenuBg.tga", 0, 0);
+}
+
+void EPlaybackPage::Vf24() // 0x0065db50
+{
+    char buf[256];
+    strncpy(buf, "Playback\\", 255);
+    TArray<char> *entry = &m_files[m_selected];
+    const char *name = (const char *)entry->m_data;
+    strncat(buf, name, 255);
+    g_game->m_menus->CloseAll();
+    g_game->m_recorder->PlaybackWithReset(buf, true);
+    m_scroll = 0;
+}
+
+int EPlaybackPage::Vf34() // 0x0065dc10
+{
+    ClearSelection();
+    return (int)m_owner;
+}
+
+class ESoundPage : public EMenuPage {
+public:
+    ESoundPage();                                       // 0x0065dc40
+    virtual void Vf00();                                // 0x0065e040
+    virtual void SetOwner(EMenuPage *owner);            // 0x0065f180
+    virtual void Vf08();                                // 0x0065df20
+    virtual void Vf0c();                                // 0x0065df30
+    virtual void Vf10();                                // 0x0065dfb0
+    virtual void Vf14();                                // 0x0065dd60
+    virtual void Vf18();                                // 0x0065dd80
+    virtual void Vf1c();                                // 0x0065f340
+    virtual void Vf20();                                // 0x0065f6d0
+    virtual void Vf24();                                // 0x0065f720
+    virtual void Vf28();                                // 0x0065f6e0
+    virtual void Vf30();                                // 0x0065e020
+    virtual int Vf34();                                 // 0x0065f830
+    virtual void Start();                               // 0x0065de80
+
+    void SaveSettings();                                // 0x0065f7d0
+
+    int m_130;                                          // 0x130
+    int m_134;                                          // 0x134
+    int m_138;                                          // 0x138
+    int m_13c;                                          // 0x13c
+    int m_140;                                          // 0x140
+    bool m_144;                                         // 0x144
+    bool m_subtitles;                                   // 0x145
+    char pad146[2];
+    float m_musicVol;                                   // 0x148
+    float m_masterVol;                                  // 0x14c
+    float m_sfxVol;                                     // 0x150
+    float m_voiceVol;                                   // 0x154
+};
+
+ESoundPage::ESoundPage() // 0x0065dc40
+{
+    EMenuPage();
+    m_bgTexture = 0;
+    m_selected = 0;
+    m_144 = true;
+    m_134 = 0;
+    m_138 = 0;
+    m_13c = 0;
+    m_130 = 0;
+    m_masterVol = 0.0f;
+    m_musicVol = 0.0f;
+    m_sfxVol = 0.0f;
+    m_voiceVol = 0.0f;
+    m_114 = -1;
+    m_subtitles = false;
+    m_f8 = true;
+    m_10e = true;
+}
+
+void ESoundPage::Vf14() // 0x0065dd60
+{
+    Vf1c();
+}
+
+void ESoundPage::Vf18() // 0x0065dd80
+{
+    Vf20();
+}
+
+void ESoundPage::Start() // 0x0065de80
+{
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    m_masterVol = settings->m_masterVol;
+    m_musicVol = settings->m_musicVol;
+    m_sfxVol = settings->m_sfxVol;
+    m_voiceVol = settings->m_voiceVol;
+    settings->m_subtitles = g_game->m_subtitles;
+    m_subtitles = settings->m_subtitles;
+    EMenuPage::Start();
+}
+
+void ESoundPage::Vf08() // 0x0065df20
+{
+}
+
+void ESoundPage::Vf0c() // 0x0065df30
+{
+    if (m_subPage == this && m_selected < m_numItems - 1) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected++;
+    }
+}
+
+void ESoundPage::Vf10() // 0x0065dfb0
+{
+    if (m_subPage == this && m_selected > 0) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected--;
+    }
+}
+
+void ESoundPage::Vf30() // 0x0065e020
+{
+    Vf00();
+}
+
+void ESoundPage::Vf1c() // 0x0065f340
+{
+}
+
+void ESoundPage::Vf20() // 0x0065f6d0
+{
+}
+
+void ESoundPage::Vf28() // 0x0065f6e0
+{
+    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\MenuBg.tga", 8, 0);
+    m_bgTexture = m_bgTexture;
+}
+
+void ESoundPage::Vf24() // 0x0065f720
+{
+    if (m_114 != -1) {
+        switch (m_114) {
+        case 0:
+            SaveAndLeave(false);
+            break;
+        case 1:
+            m_owner->Vf34();
+            break;
+        case 2:
+            m_subtitles = true;
+            m_selected = 4;
+            break;
+        case 3:
+            m_subtitles = false;
+            m_selected = 4;
+            break;
+        }
+    } else {
+        SaveAndLeave(false);
+    }
+}
+
+void ESoundPage::SaveSettings() // 0x0065f7d0
+{
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    g_game->m_save->SetCurrentProfileSettings(settings);
+}
+
+int ESoundPage::Vf34() // 0x0065f830
+{
+    SaveSettings();
+    ClearSelection();
+    if (!m_saving) {
+        m_saving = true;
+        m_turnTime = 0.0f;
+    }
+    g_game->m_sound->Play(g_game->m_sound->FindSound("MenuBack"), 0, 0);
+    return (int)this;
+}
+
 
