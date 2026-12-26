@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,688 / 10,930 | 856,076 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,691 / 10,930 | 861,173 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,115 | 2,002,879 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 54 | 59,873 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 51 | 54,776 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -19,7 +19,7 @@
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
 | #13 | Rendering | 736 | 431,655 |
-| #23 | UI | 796 | 423,404 |
+| #23 | UI | 793 | 418,307 |
 | #11 | Entities | 474 | 313,653 |
 | #15 | Input and saves | 447 | 193,036 |
 | #8 | Scripts | 347 | 167,748 |
@@ -32,7 +32,7 @@
 | #10 | Meshes | 39 | 17,550 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (129 entries)
+## Named Unresolved Symbols (126 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -66,9 +66,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x0059f110` | `SplineSetValues_impl` | 438 | 1 (SplineSetValues) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005a1c40` | `SayLine` | 3,070 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x005a34d0` | `PrintMessage` | 1,465 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #23 (UI) |
-| `0x005a4230` | `DisplayText3_impl` | 1,176 | 1 (DisplayText3) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a4e90` | `DisplayText_impl` | 2,346 | 1 (DisplayText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a5ae0` | `AdjustTextLine_impl` | 1,575 | 1 (AdjustTextLine) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a9210` | `DialogChoiceBubble` | 1,069 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #23 (UI) |
 | `0x005ae630` | `GetStringDims_impl` | 731 | 1 (GetStringDims) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005b0ce0` | `AttachInventoryEntityToPlayer_impl` | 692 | 1 (AttachInventoryEntityToPlayer) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |

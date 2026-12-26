@@ -5031,7 +5031,7 @@ address,size,origin,name,status,object
 0x005a40d0,94,gap,Text3DAttachToBone,matching,game/dialog_lua.cpp
 0x005a4130,147,gap,Text3DAttachToBone_impl,matching,game/dialog_lua.cpp
 0x005a41d0,94,gap,DisplayText3,matching,game/dialog_lua.cpp
-0x005a4230,1176,gap,DisplayText3_impl,,
+0x005a4230,1176,gap,DisplayText3_impl,matching,game/dialog_lua.cpp
 0x005a46d0,94,gap,AdjustColor3,matching,game/dialog_lua.cpp
 0x005a4730,257,gap,AdjustColor3_impl,matching,game/dialog_lua.cpp
 0x005a4840,94,gap,AdjustPos3,matching,game/dialog_lua.cpp
@@ -5045,7 +5045,7 @@ address,size,origin,name,status,object
 0x005a4c30,94,gap,DrawStringWorldSpace,matching,game/dialog_lua.cpp
 0x005a4c90,402,gap,DrawStringWorldSpace_impl,matching,game/dialog_lua.cpp
 0x005a4e30,94,gap,DisplayText,matching,game/dialog_lua.cpp
-0x005a4e90,2346,gap,DisplayText_impl,,
+0x005a4e90,2346,gap,DisplayText_impl,matching,game/dialog_lua.cpp
 0x005a57c0,94,gap,TextFadeOnHUD,matching,game/dialog_lua.cpp
 0x005a5820,148,gap,TextFadeOnHUD_impl,matching,game/dialog_lua.cpp
 0x005a58c0,94,gap,SetTextPriority,matching,game/dialog_lua.cpp
@@ -5053,7 +5053,7 @@ address,size,origin,name,status,object
 0x005a59b0,94,gap,RemoveText,matching,game/dialog_lua.cpp
 0x005a5a10,100,gap,RemoveText_impl,matching,game/dialog_lua.cpp
 0x005a5a80,94,gap,AdjustTextLine,matching,game/dialog_lua.cpp
-0x005a5ae0,1575,gap,AdjustTextLine_impl,,
+0x005a5ae0,1575,gap,AdjustTextLine_impl,matching,game/dialog_lua.cpp
 0x005a6110,94,gap,ShowHealth,matching,game/dialog_lua.cpp
 0x005a6170,28,gap,ShowHealth_impl,matching,game/dialog_lua.cpp
 0x005a6190,94,gap,HideHUD,matching,game/dialog_lua.cpp
