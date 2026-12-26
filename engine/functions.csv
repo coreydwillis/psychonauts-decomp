@@ -3764,9 +3764,9 @@ address,size,origin,name,status,object
 0x0056bdf0,94,gap,SetCameraIR,matching,game/camera_lua.cpp
 0x0056be50,151,gap,SetCameraIR_impl,matching,game/camera_lua.cpp
 0x0056bef0,94,gap,PointVisibleFromCamera,matching,game/camera_lua.cpp
-0x0056bf50,305,gap,PointVisibleFromCamera_impl,,
+0x0056bf50,305,gap,PointVisibleFromCamera_impl,matching,game/camera_lua.cpp
 0x0056c090,94,gap,EntityVisibleFromCamera,matching,game/camera_lua.cpp
-0x0056c0f0,347,gap,EntityVisibleFromCamera_impl,,
+0x0056c0f0,347,gap,EntityVisibleFromCamera_impl,matching,game/camera_lua.cpp
 0x0056c250,94,gap,TestSphereInScene,matching,game/camera_lua.cpp
 0x0056c2b0,228,gap,TestSphereInScene_impl,matching,game/camera_lua.cpp
 0x0056c3a0,94,gap,CreateNewCamera,matching,game/camera_lua.cpp
@@ -4128,9 +4128,9 @@ address,size,origin,name,status,object
 0x0057af30,94,gap,LPEDrawWaveyLine,matching,game/particles_lua.cpp
 0x0057af90,453,gap,LPEDrawWaveyLine_impl,matching,game/particles_lua.cpp
 0x0057b160,94,gap,LPEDrawWaveyCircle,matching,game/particles_lua.cpp
-0x0057b1c0,529,gap,LPEDrawWaveyCircle_impl,,
+0x0057b1c0,529,gap,LPEDrawWaveyCircle_impl,matching,game/particles_lua.cpp
 0x0057b3e0,94,gap,LPEDrawWaveyEllipse,matching,game/particles_lua.cpp
-0x0057b440,563,gap,LPEDrawWaveyEllipse_impl,,
+0x0057b440,563,gap,LPEDrawWaveyEllipse_impl,matching,game/particles_lua.cpp
 0x0057b680,94,gap,LPEDrawWaveyHelix,matching,game/particles_lua.cpp
 0x0057b6e0,803,gap,LPEDrawWaveyHelix_impl,,
 0x0057ba10,85,gap,,,
@@ -4143,7 +4143,7 @@ address,size,origin,name,status,object
 0x0057be90,94,gap,LPESetJointFlare,matching,game/particles_lua.cpp
 0x0057bef0,251,gap,LPESetJointFlare_impl,matching,game/particles_lua.cpp
 0x0057bff0,94,gap,LPEDrawWaveySkeleton,matching,game/particles_lua.cpp
-0x0057c050,544,gap,LPEDrawWaveySkeleton_impl,,
+0x0057c050,544,gap,LPEDrawWaveySkeleton_impl,matching,game/particles_lua.cpp
 0x0057c270,94,gap,LPEDrawWaveyCurve,matching,game/particles_lua.cpp
 0x0057c2d0,738,gap,LPEDrawWaveyCurve_impl,,
 0x0057c5c0,94,gap,LPESetPeriod,matching,game/particles_lua.cpp
@@ -4187,7 +4187,7 @@ address,size,origin,name,status,object
 0x0057eac0,94,gap,PEGetDepthSort,matching,game/particles_lua.cpp
 0x0057eb20,137,gap,PEGetDepthSort_impl,matching,game/particles_lua.cpp
 0x0057ebb0,94,gap,PESetGlare,matching,game/particles_lua.cpp
-0x0057ec10,343,gap,PESetGlare_impl,,
+0x0057ec10,343,gap,PESetGlare_impl,matching,game/particles_lua.cpp
 0x0057ed70,94,gap,PEGetGlare,matching,game/particles_lua.cpp
 0x0057edd0,194,gap,PEGetGlare_impl,matching,game/particles_lua.cpp
 0x0057eea0,94,gap,PESetLit,matching,game/particles_lua.cpp

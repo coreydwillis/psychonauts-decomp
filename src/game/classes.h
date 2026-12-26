@@ -521,6 +521,9 @@ struct ECamera {
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     void SetFreeOrientation(bool on);
     bool TestSphere(const Vector3 &center, float radius);
+    bool BoxVisible(EAABB box, void *cache, bool b);    // 0x004cdc60
+    Vector3 QuatToEuler(const EQuat &q);                // 0x004d1200, provisional name
+    void SetIdealAzimuth(float azimuth);                // 0x004e3990
     static void SetPhysicsAltitude(unsigned int index, float altitude);
     static void SetPhysicsRadius(unsigned int index, float radius);
 
@@ -2046,6 +2049,8 @@ public:
         }
     }
     bool TestFlag(unsigned int flag) { return (m_flags & flag) != 0; }
+    void SetFlag(unsigned int flag) { m_flags |= flag; }
+    void ClearFlag(unsigned int flag) { m_flags &= ~flag; }
     void SetFlag(unsigned int flag, bool on)
     {
         if (on)
@@ -2182,6 +2187,7 @@ public:
     virtual void DrawEllipse(EMatrix *mat, float a, float b, const Color &color);  // 0x9c
     virtual void Vfa0();
     virtual void Deactivate();                  // 0xa4
+    void DrawSkeleton(const EMatrix *mat, struct EJoint *joint, const Color &color, float width, struct EBone *bone); // 0x004a1100, provisional name
 
     char pad4[0x1a0 - 0x4];
     float m_periodMin;              // 0x1a0

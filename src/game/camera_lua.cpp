@@ -6,6 +6,7 @@
 
 #include "classes.h"
 #include "angles.h"
+#include "geometry.h"
 
 extern bool g_cameraShakeEnabled;
 void SetPVSCamera(ECamera *cam);
@@ -635,9 +636,46 @@ LUA_FUNCTION(SetCameraIR)
     return 0;
 }
 
-LUA_FUNCTION_TODO(PointVisibleFromCamera)
+LUA_FUNCTION(PointVisibleFromCamera)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    float f = GetNumberArg(L, 1, false);
+    float u = GetNumberArg(L, 2, false);
+    float b = GetNumberArg(L, 3, false);
+    ECamera *q = g_game->GetCamera();
+    Vector3 g(f, u, b);
+    EBox i(g, g);
+    unsigned int w = q->BoxVisible(i, 0, false);
+    lua_pushuint(L, w);
+    return 1;
+}
 
-LUA_FUNCTION_TODO(EntityVisibleFromCamera)
+LUA_FUNCTION(EntityVisibleFromCamera)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ECamera *u = g_game->GetCamera();
+    if (lua_type(L, 1) == LUA_TNIL) {
+        lua_pushnumber(L, 0.0f);
+        return 1;
+    }
+    EEntity *f = GetEntityArg(L, 1, false, 0);
+    if (!f) {
+        lua_pushnumber(L, 0.0f);
+        return 1;
+    }
+    if (!f->HasMesh()) {
+        lua_pushnumber(L, 0.0f);
+        return 1;
+    }
+    EMeshEntity *i = (EMeshEntity *)f;
+    unsigned int w = u->BoxVisible(i->GetMesh()->GetBox(), (char *)i->GetMesh() + 0x1f4, false);
+    lua_pushuint(L, w);
+    return 1;
+}
 
 LUA_FUNCTION(TestSphereInScene)
 {

@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,611 / 10,930 | 821,631 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,617 / 10,930 | 824,262 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,117 | 2,003,356 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 129 | 93,841 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 123 | 91,210 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,7 +18,7 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 751 | 438,461 |
+| #13 | Rendering | 745 | 435,830 |
 | #23 | UI | 812 | 432,363 |
 | #11 | Entities | 498 | 322,817 |
 | #15 | Input and saves | 449 | 193,930 |
@@ -32,7 +32,7 @@
 | #10 | Meshes | 40 | 17,987 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (204 entries)
+## Named Unresolved Symbols (198 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -41,8 +41,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x00434710` | `CreateTightropeCollision_impl` | 1,024 | 1 (CreateTightropeCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00435070` | `Spline_FindClosestTo_impl` | 385 | 1 (Spline_FindClosestTo) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00435260` | `Spline_FindClosest_impl` | 529 | 1 (Spline_FindClosest) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x0056bf50` | `PointVisibleFromCamera_impl` | 305 | 1 (PointVisibleFromCamera) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x0056c0f0` | `EntityVisibleFromCamera_impl` | 347 | 1 (EntityVisibleFromCamera) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0056d660` | `SetChaseCameraAzimuth_impl` | 300 | 1 (SetChaseCameraAzimuth) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0056e710` | `CreateCameraPath_impl` | 1,961 | 1 (CreateCameraPath) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0056ef20` | `LoadCameraPath_impl` | 1,751 | 1 (LoadCameraPath) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
@@ -61,13 +59,9 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x00575410` | `FragDebug_CanSee_impl` | 306 | 1 (FragDebug_CanSee) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x00575720` | `SetPCDisplayOptions_impl` | 456 | 1 (SetPCDisplayOptions) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005762a0` | `SetupWaterTextures_impl` | 465 | 1 (SetupWaterTextures) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x0057b1c0` | `LPEDrawWaveyCircle_impl` | 529 | 1 (LPEDrawWaveyCircle) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x0057b440` | `LPEDrawWaveyEllipse_impl` | 563 | 1 (LPEDrawWaveyEllipse) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057b6e0` | `LPEDrawWaveyHelix_impl` | 803 | 1 (LPEDrawWaveyHelix) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x0057c050` | `LPEDrawWaveySkeleton_impl` | 544 | 1 (LPEDrawWaveySkeleton) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057c2d0` | `LPEDrawWaveyCurve_impl` | 738 | 1 (LPEDrawWaveyCurve) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057ca40` | `PESetDistribution_impl` | 4,277 | 1 (PESetDistribution) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x0057ec10` | `PESetGlare_impl` | 343 | 1 (PESetGlare) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x00582b70` | `FindPathToEntity_impl` | 1,610 | 1 (FindPathToEntity) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00583950` | `FindPathToPosition_impl` | 1,794 | 1 (FindPathToPosition) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005840c0` | `IsPositionOnPath_impl` | 331 | 1 (IsPositionOnPath) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
