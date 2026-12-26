@@ -752,7 +752,7 @@ address,size,origin,name,status,object
 0x00430fa0,358,pointer,,,
 0x00431110,1001,gap,,,
 0x00431500,1270,gap,,,
-0x00431a00,165,pointer,,,
+0x00431a00,165,pointer,ECollBox_431a00::GetWorldBox,matching,game/spline_objects.cpp
 0x00431ab0,772,pointer,,,
 0x00431dc0,209,pointer,,,
 0x00431ea0,94,pointer,EBoxVert_431ea0::GetCorner,matching,game/physics.cpp
@@ -2115,7 +2115,7 @@ address,size,origin,name,status,object
 0x004a8360,168,pointer,EParticleEmitter::SetStageDuration,matching,game/particles.cpp
 0x004a8410,48,pointer,EParticleEmitter::UpdateLifetime,matching,game/particles.cpp
 0x004a8440,249,pointer,,,
-0x004a8540,32,pointer,,,
+0x004a8540,32,pointer,EEmitterB_4a8540::ClearState,matching,game/spline_objects.cpp
 0x004a8560,11,pointer,,,
 0x004a8570,19,pointer,,,
 0x004a8590,135,pointer,EParticleEmitter::SetActive,matching,game/particles.cpp
@@ -2218,7 +2218,7 @@ address,size,origin,name,status,object
 0x004b6330,13,pointer,,,
 0x004b6340,307,gap,ETextLabel_4b6340::SetText,matching,game/physics.cpp
 0x004b6480,94,pointer,,,
-0x004b64e0,121,pointer,,,
+0x004b64e0,121,pointer,EDerived_4b64e0::EDerived_4b64e0,matching,game/spline_objects.cpp
 0x004b6560,45,pointer,,,
 0x004b6590,28,pointer,,,
 0x004b65b0,13,pointer,,,
@@ -2332,7 +2332,7 @@ address,size,origin,name,status,object
 0x004c5610,389,gap,,,
 0x004c57a0,149,pointer,,,
 0x004c5840,34,pointer,ECtrlGet_4c5840::GetVal,matching,game/physics.cpp
-0x004c5870,88,pointer,,,
+0x004c5870,88,pointer,EIdxFinder_4c5870::FindIndex,matching,game/spline_objects.cpp
 0x004c58d0,302,pointer,,,
 0x004c5a00,286,pointer,,,
 0x004c5b20,128,pointer,EControl_4c5b20::OnEnter,matching,game/physics.cpp
@@ -2965,7 +2965,7 @@ address,size,origin,name,status,object
 0x0051aaf0,2920,pointer,EGameAppPS_51aaf0::DestroyPixelShaders,matching,game/physics.cpp
 0x0051b660,5054,pointer,,,
 0x0051ca60,50,pointer,EZero4_51ca60::EZero4_51ca60,matching,game/physics.cpp
-0x0051caa0,43,pointer,,,
+0x0051caa0,43,pointer,EPtrClear_51caa0::Clear,matching,game/spline_objects.cpp
 0x0051cad0,254,pointer,,,
 0x0051cbd0,111,pointer,GameApp::ReadGeometryModule,matching,game/shader_files.cpp
 0x0051cc60,220,pointer,GameApp::ReadDiffuseModule,matching,game/shader_files.cpp
@@ -3194,7 +3194,7 @@ address,size,origin,name,status,object
 0x00534dd0,19,gap,EAppAddr_534dd0::GetPairPtr,matching,game/physics.cpp
 0x00534df0,34,pointer,EAppPair_534df0::SetPair,matching,game/physics.cpp
 0x00534e20,45,pointer,,,
-0x00534e50,121,pointer,,,
+0x00534e50,121,pointer,EAppSub_534e50::~EAppSub_534e50,matching,game/spline_objects.cpp
 0x00534ed0,126,pointer,,,
 0x00534f50,454,pointer,,,
 0x00535120,33,pointer,ESteamApp_535120::Update,matching,game/physics.cpp
@@ -3293,7 +3293,7 @@ address,size,origin,name,status,object
 0x00541fb0,100,gap,SetPlayerMovementScale_impl,matching,game/playercontrol_lua.cpp
 0x00542020,94,gap,EnablePlayerJumping,matching,game/playercontrol_lua.cpp
 0x00542080,132,gap,EnablePlayerJumping_impl,matching,game/playercontrol_lua.cpp
-0x00542110,32,pointer,,,
+0x00542110,32,pointer,ECtrlResetSub_542110::Reset,matching,game/spline_objects.cpp
 0x00542130,72,pointer,,,
 0x00542180,762,pointer,,,
 0x00542480,87,pointer,ECtrlSub_542480::Deactivate,matching,game/physics.cpp
@@ -6123,7 +6123,7 @@ address,size,origin,name,status,object
 0x005dcfa0,34,gap,EOwnerSet_5dcfa0::Set,matching,game/physics.cpp
 0x005dcfd0,2141,gap,,,
 0x005dd830,258,gap,,,
-0x005dd940,72,gap,,,
+0x005dd940,72,gap,ESaylineMgr_5dd940::IsLineDone,matching,game/spline_objects.cpp
 0x005dd990,95,gap,ESaylineManager::IsDone,matching,game/sayline.cpp
 0x005dd9f0,1343,gap,,,
 0x005ddf30,123,gap,,,
@@ -6952,7 +6952,7 @@ address,size,origin,name,status,object
 0x00636bb0,503,gap,,,
 0x00636db0,159,pointer,EJournalGoals_636db0::RemoveAllGoals,matching,game/menu_page.cpp
 0x00636e50,196,pointer,EGoalMgr_636e50::DestroyTree,matching,game/physics.cpp
-0x00636f20,137,gap,,,
+0x00636f20,137,gap,CountNodes_636f20,matching,game/spline_objects.cpp
 0x00636fb0,55,gap,EGoalCnt_636fb0::GetCount,matching,game/physics.cpp
 0x00636ff0,1337,gap,,,
 0x00637530,1903,pointer,,,
@@ -7162,7 +7162,7 @@ address,size,origin,name,status,object
 0x006504c0,498,gap,,,
 0x006506c0,383,gap,,,
 0x00650840,1408,pointer,,,
-0x00650dc0,176,gap,,,
+0x00650dc0,176,gap,PollSkipInput_650dc0,matching,game/spline_objects.cpp
 0x00650e70,2333,pointer,,,
 0x00651790,76,gap,,,
 0x006517e0,115,pointer,,,
@@ -7551,7 +7551,7 @@ address,size,origin,name,status,object
 0x00674950,264,pointer,,,
 0x00674a60,77,gap,EMenuPage_674a60::ResetSlots,matching,game/physics.cpp
 0x00674ab0,19,gap,,,
-0x00674ad0,45,pointer,,,
+0x00674ad0,45,pointer,ELoadMenu_674ad0::LoadBg,matching,game/spline_objects.cpp
 0x00674b00,492,pointer,,,
 0x00674cf0,134,pointer,EJournalPop_674cf0::PlayClose,matching,game/physics.cpp
 0x00674d80,240,pointer,,,
@@ -7745,8 +7745,8 @@ address,size,origin,name,status,object
 0x0067edf0,49,pointer,ERenderer::DeletePixelShader,matching,game/shader_state.cpp
 0x0067ee30,353,pointer,ERenderer::SetVertexConstants,matching,game/shader_state.cpp
 0x0067efa0,353,pointer,ERenderer::SetPixelConstants,matching,game/shader_state.cpp
-0x0067f110,253,pointer,,,
-0x0067f210,280,pointer,,,
+0x0067f110,253,pointer,MakePerspShadowMatrix_67f110,matching,game/spline_objects.cpp
+0x0067f210,280,pointer,MakeOrthoShadowMatrix_67f210,matching,game/spline_objects.cpp
 0x0067f330,320,pointer,,,
 0x0067f490,735,gap,ERenderer::SetTarget,matching,game/gpu_textures.cpp
 0x0067f770,514,gap,ERenderer::RestoreTarget,matching,game/gpu_textures.cpp
@@ -9281,7 +9281,7 @@ address,size,origin,name,status,object
 0x006ee310,30,pointer,,,
 0x006ee330,33,pointer,,,
 0x006ee360,41,pointer,,,
-0x006ee390,76,pointer,,,
+0x006ee390,76,pointer,InitInvScale_6ee390,matching,game/spline_objects.cpp
 0x006ee3e0,24,pointer,dynamic initializer for g_sectionCMUpdate,matching,game/profile_sections.cpp
 0x006ee400,24,pointer,dynamic initializer for g_sectionCMCollide,matching,game/profile_sections.cpp
 0x006ee420,24,pointer,dynamic initializer for g_sectionCMTune,matching,game/profile_sections.cpp
