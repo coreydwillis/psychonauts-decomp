@@ -138,7 +138,34 @@ LUA_FUNCTION(SetWaterFresnelTexture)
     return 0;
 }
 
-LUA_FUNCTION_TODO(SetupWaterTextures)
+LUA_FUNCTION(SetupWaterTextures)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 0, 3))
+        return 0;
+    EResource *v = w >= 1 ? (EResource *)GetResourceArg(L, 1) : 0;
+    EResource *u = w >= 2 ? (EResource *)GetResourceArg(L, 2) : 0;
+    EResource *i = w >= 3 ? (EResource *)GetResourceArg(L, 3) : 0;
+    if (v) {
+        g_game->m_water->SetRefractionTexture(v->m_handle);
+    } else {
+        void *f = g_game->m_resources->Load("Textures/FXTextures/Water/Bumps/waterNoise2.tga", 0, 0);
+        g_game->m_water->SetRefractionTexture(f);
+    }
+    if (u) {
+        g_game->m_water->SetBumpTexture(u->m_handle);
+    } else {
+        void *q = g_game->m_resources->Load("Textures/FXTextures/Water/Bumps/DefaultWaterBump.atx", 0, 0);
+        g_game->m_water->SetBumpTexture(q);
+    }
+    if (i) {
+        g_game->m_water->SetFresnelTexture(i->m_handle);
+    } else {
+        void *g = g_game->m_resources->Load("Textures/FXTextures/Water/Bumps/fresnel-refract.tga", 0, 0);
+        g_game->m_water->SetFresnelTexture(g);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(TestTableArray)
 {

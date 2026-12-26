@@ -5,6 +5,7 @@
 
 #include "classes.h"
 #include "invisibility.h"
+#include "diagnostic.h"
 #include <math.h>
 
 // Constants the original gets from shared headers. Every file that includes them
@@ -560,7 +561,37 @@ LUA_FUNCTION(SetClairvoyanceNightvision)
     return 0;
 }
 
-LUA_FUNCTION_TODO(CreateTKClaw)
+LUA_FUNCTION(CreateTKClaw)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    const char *f = GetStringArg(L, 1, false);
+    Vector3 v(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EDomain *k = 0;
+    EScriptObject *q = GetThreadScript(L);
+    if (q) {
+        EEntity *l = q->GetEntity();
+        if (l)
+            k = l->m_domain;
+    }
+    if (!k)
+        k = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
+    ETKClaw *u = CreateEntity<ETKClaw>(k, f);
+    bool g = ((EEntity *)u)->Load("TKClaw", f, 0, 0, 0, true);
+    if (g == 1) {
+        lua_getref(L, ((EEntity *)u)->GetScriptObject()->m_ref);
+    } else {
+        delete (EEntity *)u;
+        lua_pushnil(L);
+        GetDiagnosticSink()->Write("ScriptVM: CreateTKClaw error: could not create entity");
+    }
+    ((EEntity *)u)->GetPhysics()->SetMode(2, false);
+    ((EEntity *)u)->GetPhysics()->SetMode(1, false);
+    u->SetSource(v);
+    u->SetState(2);
+    return 1;
+}
 
 LUA_FUNCTION(CloseTKClaw)
 {
