@@ -2249,8 +2249,14 @@ struct EProfileSettings {
     bool m_invertCamX;              // 0x02
     bool m_invertCamY;              // 0x03
     bool m_camAssist;               // 0x04
-    char pad5[0x14 - 5];
+    char pad5[3];
+    float m_sfxVol;                 // 0x08
+    float m_musicVol;               // 0x0c
+    float m_voiceVol;               // 0x10
     bool m_vibration;               // 0x14
+    bool m_subtitles;               // 0x15
+    char pad16[2];
+    float m_masterVol;              // 0x18
 };
 
 struct EProfile {
@@ -2269,7 +2275,7 @@ struct EProfile {
 
     char pad0[0xc];
     EProfileSettings m_settings;    // 0x0c
-    char pad21[0x16f4 - 0x0c - sizeof(EProfileSettings)];
+    char pad28[0x16f4 - 0x0c - sizeof(EProfileSettings)];
     const char *m_name;             // 0x16f4
     char pad16f8[0x16fc - 0x16f8];
     EGlobalSettings m_options;          // 0x16fc
@@ -2280,8 +2286,10 @@ class ESaveManager {
 public:
     void GetSaveString(TArray<char> &out);
     void ClearRazTable();
+    void SetProfileSettings(int profile, EProfileSettings *settings); // 0x00551900
     EProfile *GetCurrentProfile() { return &m_profiles[m_current]; }
     EProfileSettings *GetCurrentProfileSettings() { return &m_profiles[m_current].m_settings; }
+    void SetCurrentProfileSettings(EProfileSettings *settings) { SetProfileSettings(m_current, settings); }
     const char *GetCurrentProfileName() { return GetCurrentProfile()->GetName(); }
 
     char pad0[0xc];
@@ -2613,6 +2621,8 @@ public:
     virtual void Leave();                               // 0x48
 
     void DrawMouseCursor(void *texture);                // 0x00655ed0
+    void SaveAndLeave(bool flag);                       // 0x00656290
+    void CloseOwner();                                  // 0x006581e0
     float DrawTurningPicture(bool secondHalf, float width, float height, Vector2 *position, int unknown, int layer, bool centered, void *texture);  // 0x00656420
     float GetFadeIn();                                  // 0x006569a0
     void SetName(const char *name);                     // 0x00656c50, provisional name
@@ -2620,7 +2630,8 @@ public:
 
     ERect m_rect;                   // 0x04
     int m_14;                       // 0x14
-    char pad18[0x7d - 0x18];
+    char pad18[0x7c - 0x18];
+    bool m_7c;                      // 0x7c
     char m_name[50];                // 0x7d, provisional name
     char m_title[50];               // 0xaf, provisional name
     char pade1[0xe4 - 0xe1];
@@ -2659,11 +2670,13 @@ public:
     char pad134[0x13c - 0x134];
     EMenuList *m_list;                  // 0x13c
 };
+
 class EMenuManager {
 public:
     bool IsOpen() { return m_state ? true : false; }
     struct EScavengerSheet *GetScavengerSheet() { return m_scavenger; }
     struct EListNode *GetPages() { return m_pages; }
+    void CloseAll();                                    // 0x00655ad0
     void InitMap(const char *name);
     void ShowMap();
     EMenuPage *GetPage(const char *name);
@@ -2978,6 +2991,7 @@ struct EInputRecorder {
     void Record(const char *path);
     void StartRecording(const char *path);  // 0x0054bf70, provisional name
     void StartPlayback(const char *path);   // 0x0054c900, provisional name
+    void PlaybackWithReset(const char *path, bool flag); // 0x0054d080, provisional name
 
     char pad0[5];
     bool m_active;                  // 0x05, provisional
