@@ -1205,5 +1205,324 @@ void EMenuCursor::SetWidth(float w) // 0x00662d10
     m_10 = w;
 }
 
+#ifdef _M_IX86
+#include <string.h>
+
+struct EMenuManager_655990 {
+    void AddMapLabel(const char *, float, float, float, float, float, float, float, int); // 0x00655990
+};
+
+void EMenuManager_655990::AddMapLabel(const char *, float, float, float, float, float, float, float, int) // 0x00655990
+{
+}
+
+struct EGoalSub24 {
+    char pad0[0x20];
+    bool m_20;
+    void Add(const char *s); // 0x00623680
+};
+
+struct EGoalSub28 {
+    char pad0[0x1c];
+    bool m_1c;
+    void Add(const char *s); // 0x00623dd0
+};
+
+struct EGoalUI_61e450 {
+    char pad0[0x24];
+    EGoalSub24 *m_24;
+    EGoalSub28 *m_28;
+    void AddNewGoal(const char *s); // 0x0061e450
+    void AddCompletedGoal(const char *s); // 0x0061e470
+    bool IsNewGoalDone(); // 0x0061e490
+    bool IsCompletedGoalDone(); // 0x0061e4b0
+};
+
+void EGoalUI_61e450::AddNewGoal(const char *s) // 0x0061e450
+{
+    m_24->Add(s);
+}
+
+void EGoalUI_61e450::AddCompletedGoal(const char *s) // 0x0061e470
+{
+    m_28->Add(s);
+}
+
+bool EGoalUI_61e450::IsNewGoalDone() // 0x0061e490
+{
+    bool b = m_24->m_20;
+    return b;
+}
+
+bool EGoalUI_61e450::IsCompletedGoalDone() // 0x0061e4b0
+{
+    bool b = m_28->m_1c;
+    return b;
+}
+
+struct EDebugItem_628ec0 {
+    char pad0[0x12c];
+};
+
+struct EInGameDebugPage_628ec0 {
+    char pad0[0x1c];
+    EDebugItem_628ec0 *m_items;
+    EDebugItem_628ec0 *GetItem(int i); // 0x00628ec0
+};
+
+EDebugItem_628ec0 *EInGameDebugPage_628ec0::GetItem(int i) // 0x00628ec0
+{
+    return &m_items[i];
+}
+
+struct EDebugMenuNode_627d10 {
+    void Append(); // 0x00629440
+};
+
+struct EDebugMenuRoot_627d10 {
+    EDebugMenuNode_627d10 *Find(const char *a, const char *b, const char *c); // 0x00628e60
+};
+
+struct EDebugMenu_627d10 {
+    char pad0[0x13c];
+    EDebugMenuRoot_627d10 *m_root;
+    void Append(const char *a, const char *b, const char *c); // 0x00627d10
+};
+
+void EDebugMenu_627d10::Append(const char *a, const char *b, const char *c) // 0x00627d10
+{
+    m_root->Find(a, b, c)->Append();
+}
+
+struct EFadeState_5549f0 {
+    int m_words[0x50];
+};
+
+struct EFadeManager_5549f0 {
+    EFadeState_5549f0 m_state;
+    EFadeState_5549f0 GetState(); // 0x005549f0
+};
+
+EFadeState_5549f0 EFadeManager_5549f0::GetState() // 0x005549f0
+{
+    return m_state;
+}
+
+struct EGameAppCam_4fa3d0 {
+    void *GetCameraByIndex(int a, int b); // 0x004fa560
+    void SetCameraType(void *cam); // 0x004fa400
+    void SetCameraByIndex(int a, int b); // 0x004fa3d0
+};
+
+extern EGameAppCam_4fa3d0 *g_appCam_78bc20; // 0x0078bc20
+
+void EGameAppCam_4fa3d0::SetCameraByIndex(int a, int b) // 0x004fa3d0
+{
+    SetCameraType(g_appCam_78bc20->GetCameraByIndex(a, b));
+}
+
+struct EProfileSync_4faca0 {
+    void Sub1(); // 0x004facd0
+    void Sub2(); // 0x004faf20
+    void Sub3(); // 0x004faf30
+    void Sub4(); // 0x004faf40
+    void SyncAll(); // 0x004faca0
+};
+
+void EProfileSync_4faca0::SyncAll() // 0x004faca0
+{
+    Sub1();
+    Sub2();
+    Sub3();
+    Sub4();
+}
+
+struct EScriptVM_5d0780 {
+    char pad0[8];
+    lua_State *m_lua;
+    void CollectGarbage(); // 0x005d0780
+};
+
+void EScriptVM_5d0780::CollectGarbage() // 0x005d0780
+{
+    lua_setgcthreshold(m_lua, 1);
+}
+
+struct EParticleEmitterVtbl_5cba40 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual bool IsActive();
+};
+
+struct EParticleHandle_5cba40 {
+    EParticleEmitterVtbl_5cba40 *m_ptr;
+    EParticleEmitterVtbl_5cba40 *GetActive(); // 0x005cba40
+};
+
+EParticleEmitterVtbl_5cba40 *EParticleHandle_5cba40::GetActive() // 0x005cba40
+{
+    if (m_ptr && m_ptr->IsActive())
+        return m_ptr;
+    else
+        return 0;
+}
+
+struct EBlendShapes_48f730 {
+    int DebugDump(); // 0x0048f730
+};
+
+int EBlendShapes_48f730::DebugDump() // 0x0048f730
+{
+    int n = 0;
+    return n;
+}
+
+struct ETimer_6aed80 {
+    char pad0[8];
+    __int64 m_time;
+    void Sub1(); // 0x006aece0
+    void Sub2(); // 0x006aec00
+    __int64 Update(); // 0x006aed80
+};
+
+__int64 ETimer_6aed80::Update() // 0x006aed80
+{
+    Sub1();
+    Sub2();
+    return m_time;
+}
+
+struct EChaseCam_4e3b10 {
+    Vector3 Sub4e3a90(); // 0x004e3a90
+    Vector3 GetTargetPoint(bool b); // 0x004cf990
+    EMatrix Sub4d1710(const Vector3 &v); // 0x004d1710
+    EMatrix GetIdealOrientation(); // 0x004e3b10
+};
+
+EMatrix EChaseCam_4e3b10::GetIdealOrientation() // 0x004e3b10
+{
+    return Sub4d1710(GetTargetPoint(true) - Sub4e3a90());
+}
+
+struct EJournal_62bb90 {
+    char pad0[0x100];
+    EJournal_62bb90 *m_100;
+    char pad104[0x70];
+    bool m_174;
+    char pad175[0x21];
+    bool m_196;
+    char pad197[0x45];
+    bool m_1dc;
+    void SetVisible(bool v); // 0x0062bb90
+};
+
+void EJournal_62bb90::SetVisible(bool v) // 0x0062bb90
+{
+    m_196 = v;
+    if (m_196) {
+        m_174 = true;
+        m_1dc = false;
+        m_100 = this;
+    }
+}
+
+struct EMenuPageName_655f80 {
+    char pad0[0x7d];
+    char m_name[128];
+    const char *GetName(); // 0x00655f80
+};
+
+const char *EMenuPageName_655f80::GetName() // 0x00655f80
+{
+    int n = strlen(m_name);
+    m_name[n + 1] = 0;
+    return m_name;
+}
+
+struct ETKClaw_606f00 {
+    char pad0[0x15f];
+    bool m_15f;
+    char pad160[0x318 - 0x160];
+    char m_318[100];
+    void SetSnapType(const char *s); // 0x00606f00
+};
+
+void ETKClaw_606f00::SetSnapType(const char *s) // 0x00606f00
+{
+    if (!s || !*s) {
+        m_15f = false;
+    } else {
+        m_15f = true;
+        strncpy(m_318, s, 99);
+        m_318[99] = 0;
+    }
+}
+
+struct EClairvoyanceVtbl_503db0 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30();
+    virtual void Vf34();
+    virtual void Vf38();
+    virtual void Vf3c();
+    virtual void Vf40();
+    virtual void Vf44();
+    virtual void Vf48();
+    virtual void Vf4c();
+    virtual void Vf50();
+    virtual void Vf54();
+    virtual void Vf58();
+    virtual void Vf5c();
+    virtual void Vf60();
+    virtual void Vf64();
+    virtual void Vf68();
+    virtual void Vf6c();
+    virtual void Vf70();
+    virtual void Vf74();
+    virtual void Vf78();
+    virtual void Vf7c();
+    virtual void Vf80();
+    virtual void Vf84();
+    virtual void Vf88();
+    virtual void Vf8c();
+    virtual void Vf90();
+    virtual void Vf94();
+    virtual void Vf98();
+    virtual void Vf9c();
+    virtual void Vfa0();
+    virtual void Vfa4();
+};
+
+struct EGameAppCloud_503db0 {
+    char pad0[0x8464];
+    bool m_8464;
+    char pad8465[0x9d20 - 0x8465];
+    EClairvoyanceVtbl_503db0 *m_9d20;
+    void ExitClairvoyanceCloud(); // 0x00503db0
+};
+
+void EGameAppCloud_503db0::ExitClairvoyanceCloud() // 0x00503db0
+{
+    if (m_8464) {
+        m_8464 = false;
+        m_9d20->Vf70();
+        m_9d20->Vfa4();
+    }
+}
+#endif
+
+
 
 
