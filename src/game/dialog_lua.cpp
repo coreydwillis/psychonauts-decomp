@@ -197,6 +197,8 @@ struct EMainMenu {
     void DrawText(int index);
     void HideText(int index);
     void ProcessSelection(int index);
+    int AddCreditsTextToMesh(const char *a, const char *b, Vector2 scale, Vector2 pos, float h1, float h2, EMeshEntity *mesh, float maxW, int flags); // 0x0064f250
+    int SetCreditsText(const char *a, const char *b, int idx, Vector2 pos, float h1, Vector2 scale, float h2, float maxW, int flags); // 0x0064ed50
     void PurgeCredits();
 
     char pad4[0x2d4 - 4];
@@ -1231,9 +1233,98 @@ LUA_FUNCTION(AddSprite)
     return 1;
 }
 
-LUA_FUNCTION_TODO(AddSpriteHandle)
+LUA_FUNCTION(AddSpriteHandle)
+{
+    int i = lua_gettop(L);
+    if (!CheckArgs(L, 3, 14))
+        return 0;
+    float bb;
+    void **q = (void **)GetResourceArg(L, 1);
+    float j, m, o;
+    m = (float)GetNumberArg(L, 2, false);
+    float r = (float)GetNumberArg(L, 3, false);
+    float g = i >= 4 ? (float)GetNumberArg(L, 4, true) : 1.0f;
+    float aa = i >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
+    float c = i >= 6 ? (float)GetNumberArg(L, 6, true) : 1.0f;
+    o = i >= 7 ? (float)GetNumberArg(L, 7, true) : 0.0f;
+    bool f = i >= 8 ? (GetNumberArg(L, 8, true) != 0) : 0;
+    unsigned int w = i >= 9 ? (unsigned int)GetNumberArg(L, 9, true) : 1;
+    float k = i >= 10 ? (float)GetNumberArg(L, 10, true) : 1.0f;
+    float u = i >= 11 ? (float)GetNumberArg(L, 11, true) : 1.0f;
+    j = i >= 12 ? (float)GetNumberArg(L, 12, true) : 255.0f;
+    float l = i >= 13 ? (float)GetNumberArg(L, 13, true) : 255.0f;
+    bb = i >= 14 ? (float)GetNumberArg(L, 14, true) : 255.0f;
+    Color t(Clamp((float)(j / 255.0), 0.0f, 1.0f),
+            Clamp((float)(l / 255.0), 0.0f, 1.0f),
+            Clamp((float)(bb / 255.0), 0.0f, 1.0f),
+            Clamp(g, 0.0f, 1.0f));
+    int v = g_game->m_overlay->Display(*q, Vector2(m, r), aa, c, -1.0f, o, k, u, f, w, t);
+    lua_pushrawnumber(L, v);
+    return 1;
+}
 
-LUA_FUNCTION_TODO(SpriteAdjust)
+LUA_FUNCTION(SpriteAdjust)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 12))
+        return 0;
+    void *i = lua_torawvalue(L, 1);
+    int v = lua_gettop(L);
+    EOverlaySprite *u = g_game->m_overlay->FindSprite(i);
+    if (!u)
+        return 0;
+    int f = 2;
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 2 ? (float)GetNumberArg(L, 2, true) : u->m_x;
+        u->m_x = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 3 ? (float)GetNumberArg(L, 3, true) : u->m_y;
+        u->m_y = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 4 ? (float)GetNumberArg(L, 4, true) : u->m_color.a;
+        if (val > 1.0)
+            val = (float)(val / 255.0);
+        u->m_color.a = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 5 ? (float)GetNumberArg(L, 5, true) : u->m_sx;
+        u->m_sx = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 6 ? (float)GetNumberArg(L, 6, true) : u->m_sy;
+        u->m_sy = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 7 ? (float)GetNumberArg(L, 7, true) : u->m_rot;
+        u->m_rot = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 8 ? (float)GetNumberArg(L, 8, true) : u->m_u1;
+        u->m_u1 = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 9 ? (float)GetNumberArg(L, 9, true) : u->m_v1;
+        u->m_v1 = val;
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 10 ? (float)GetNumberArg(L, 10, true) : (float)(u->m_color.r * 255.0);
+        val = (float)(val / 255.0);
+        u->m_color.r = Clamp(val, 0.0f, 1.0f);
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 11 ? (float)GetNumberArg(L, 11, true) : (float)(u->m_color.g * 255.0);
+        val = (float)(val / 255.0);
+        u->m_color.g = Clamp(val, 0.0f, 1.0f);
+    }
+    if (v >= f && lua_type(L, f++) != LUA_TNIL) {
+        float val = w >= 12 ? (float)GetNumberArg(L, 12, true) : (float)(u->m_color.b * 255.0);
+        val = (float)(val / 255.0);
+        u->m_color.b = Clamp(val, 0.0f, 1.0f);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(SpriteColor)
 {
@@ -1887,7 +1978,35 @@ LUA_FUNCTION(ShowMap)
     return 0;
 }
 
-LUA_FUNCTION_TODO(AddMapLabel)
+LUA_FUNCTION(AddMapLabel)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 6))
+        return 0;
+    float q = w >= 2 ? (float)GetNumberArg(L, 2, true) : 231.0f;
+    float k = w >= 3 ? (float)GetNumberArg(L, 3, true) : 203.0f;
+    float i = w >= 4 ? (float)GetNumberArg(L, 4, true) : 0.0f;
+    float u = w >= 5 ? (float)GetNumberArg(L, 5, true) : 255.0f;
+    float f = w >= 6 ? (float)GetNumberArg(L, 6, true) : 30.0f;
+    Vector3 v;
+    v.z = 0.0f;
+    v.y = 0.0f;
+    v.x = 0.0f;
+    const char *r = 0;
+    const void *l = lua_topointer(L, 1);
+    if (!l)
+        return 0;
+    EScriptObject *g = GetScriptObjectArg(L, (int)l, false, false);
+    if (g) {
+        v = g->m_entity->GetPosition();
+        g->GetStringField("label", &r);
+    } else {
+        return 0;
+    }
+    v /= 100.0f;
+    g_game->m_menus->AddMapLabel(v, r, Color((float)(q / 255.0), (float)(k / 255.0), (float)(i / 255.0), (float)(u / 255.0)), f);
+    return 0;
+}
 
 LUA_FUNCTION(CollectibleToJournalDisplay)
 {
@@ -2290,9 +2409,49 @@ LUA_FUNCTION(DoesAnyGameProfileExist)
     return 1;
 }
 
-LUA_FUNCTION_TODO(AddCreditsTextToMesh)
+LUA_FUNCTION(AddCreditsTextToMesh)
+{
+    int u = lua_gettop(L);
+    if (!CheckArgs(L, 2, 11))
+        return 0;
+    const char *l = GetStringArg(L, 1, false);
+    const char *f = GetStringArg(L, 2, false);
+    EMeshEntity *q = u >= 3 ? GetTriggerArg(L, 3, true) : 0;
+    float t = u >= 4 ? (float)GetNumberArg(L, 4, true) : 1.0f;
+    float i = u >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
+    float g = u >= 6 ? (float)GetNumberArg(L, 6, true) : 1.0f;
+    float c = u >= 7 ? (float)GetNumberArg(L, 7, true) : 1.0f;
+    float k = u >= 8 ? (float)GetNumberArg(L, 8, true) : 40.0f;
+    float v = u >= 9 ? (float)GetNumberArg(L, 9, true) : 40.0f;
+    float w = u >= 10 ? (float)GetNumberArg(L, 10, true) : 500.0f;
+    int o = u >= 11 ? (int)GetNumberArg(L, 11, true) : -1;
+    if (!q)
+        return 0;
+    int r = g_game->m_mainMenu->AddCreditsTextToMesh(l, f, Vector2(g, c), Vector2(t, t), v, k, q, w, o);
+    lua_pushnumber(L, (float)r);
+    return 1;
+}
 
-LUA_FUNCTION_TODO(SetCreditsText)
+LUA_FUNCTION(SetCreditsText)
+{
+    int u = lua_gettop(L);
+    if (!CheckArgs(L, 3, 11))
+        return 0;
+    const char *k = GetStringArg(L, 1, false);
+    const char *f = GetStringArg(L, 2, false);
+    int l = (int)GetNumberArg(L, 3, false);
+    float t = u >= 4 ? (float)GetNumberArg(L, 4, true) : 1.0f;
+    float i = u >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
+    float q = u >= 6 ? (float)GetNumberArg(L, 6, true) : 1.0f;
+    float c = u >= 7 ? (float)GetNumberArg(L, 7, true) : 1.0f;
+    float g = u >= 8 ? (float)GetNumberArg(L, 8, true) : 40.0f;
+    float v = u >= 9 ? (float)GetNumberArg(L, 9, true) : 40.0f;
+    float w = u >= 10 ? (float)GetNumberArg(L, 10, true) : 500.0f;
+    int o = u >= 11 ? (int)GetNumberArg(L, 11, true) : -1;
+    int r = g_game->m_mainMenu->SetCreditsText(k, f, l, Vector2(t, i), g, Vector2(q, c), v, w, o);
+    lua_pushnumber(L, (float)r);
+    return 1;
+}
 
 LUA_FUNCTION(PurgeCreditsText)
 {

@@ -2442,6 +2442,7 @@ public:
     void SetSpriteColor(void *sprite, Color color);
     void FadeSprite(void *sprite, bool in, int frames);
     void RemoveSprite(void *sprite);
+    struct EOverlaySprite *FindSprite(void *handle); // 0x00559080
     struct EListNode *GetSprites() { return m_sprites; }
 
     char pad0[0x10];
@@ -2452,9 +2453,17 @@ public:
 struct EOverlaySprite {
     char pad0[4];
     void *m_handle;                 // 0x04, what Display returned
-    char pad8[0x30 - 8];
+    float m_x;                      // 0x08
+    float m_y;                      // 0x0c
+    char pad10[0x1c - 0x10];
+    float m_sx;                     // 0x1c
+    float m_sy;                     // 0x20
+    char pad24[0x2c - 0x24];
+    float m_rot;                    // 0x2c
     Color m_color;                  // 0x30
-    char pad40[0x50 - 0x40];
+    char pad40[0x48 - 0x40];
+    float m_u1;                     // 0x48
+    float m_v1;                     // 0x4c
     bool m_fadeIn;                  // 0x50
     int m_fadeFrames;               // 0x54
 };
@@ -2717,6 +2726,7 @@ public:
     void CloseAll();                                    // 0x00655ad0
     void InitMap(const char *name);
     void ShowMap();
+    void AddMapLabel(Vector3 pos, const char *label, Color color, float size); // 0x00655990
     EMenuPage *GetPage(const char *name);
     void ToggleInGameMenu();
     void ShowQuickPickMenu(bool all);
