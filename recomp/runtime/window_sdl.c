@@ -19,6 +19,114 @@ static unsigned queue_in, queue_out;
 static SDL_AtomicInt focused;
 static float wheel_rest, move_rest[2];
 
+/* SDL3 gamepads mapped onto XInput slots 0..3. */
+static SDL_Gamepad *pad_handle[4];
+static SDL_JoystickID pad_id[4];
+static bool pad_connected[4];
+static WindowGamepad pad_state[4];
+static uint16_t pad_rumble_left[4], pad_rumble_right[4];
+static bool pad_rumble_dirty[4];
+
+static int gamepad_slot(SDL_JoystickID id) {
+    for (int i = 0; i < 4; i++) if (pad_handle[i] && pad_id[i] == id) return i;
+    return -1;
+}
+
+static uint16_t gamepad_button_mask(uint8_t button) {
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_DPAD_UP:        return 0x0001;
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN:      return 0x0002;
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT:      return 0x0004;
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:     return 0x0008;
+    case SDL_GAMEPAD_BUTTON_START:          return 0x0010;
+    case SDL_GAMEPAD_BUTTON_BACK:           return 0x0020;
+    case SDL_GAMEPAD_BUTTON_LEFT_STICK:     return 0x0040;
+    case SDL_GAMEPAD_BUTTON_RIGHT_STICK:    return 0x0080;
+    case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:  return 0x0100;
+    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return 0x0200;
+    case SDL_GAMEPAD_BUTTON_SOUTH:          return 0x1000;
+    case SDL_GAMEPAD_BUTTON_EAST:           return 0x2000;
+    case SDL_GAMEPAD_BUTTON_WEST:           return 0x4000;
+    case SDL_GAMEPAD_BUTTON_NORTH:          return 0x8000;
+    default: return 0;
+    }
+}
+
+static int16_t invert_y(int16_t v) { return v == -32768 ? 32767 : (int16_t)-v; }
+
+static void gamepad_add(SDL_JoystickID id) {
+    if (gamepad_slot(id) >= 0) return;
+    int slot = -1;
+    for (int i = 0; i < 4; i++) if (!pad_handle[i]) { slot = i; break; }
+    if (slot < 0) return;
+    SDL_Gamepad *pad = SDL_OpenGamepad(id);
+    if (!pad) return;
+    pad_handle[slot] = pad;
+    pad_id[slot] = id;
+    SDL_LockMutex(lock);
+    pad_connected[slot] = true;
+    pad_state[slot] = (WindowGamepad){.packet = 1};
+    pad_rumble_dirty[slot] = false;
+    SDL_UnlockMutex(lock);
+}
+
+static void gamepad_remove(SDL_JoystickID id) {
+    int slot = gamepad_slot(id);
+    if (slot < 0) return;
+    SDL_CloseGamepad(pad_handle[slot]);
+    pad_handle[slot] = NULL;
+    pad_id[slot] = 0;
+    SDL_LockMutex(lock);
+    pad_connected[slot] = false;
+    pad_state[slot] = (WindowGamepad){0};
+    pad_rumble_dirty[slot] = false;
+    SDL_UnlockMutex(lock);
+}
+
+static void gamepad_button(SDL_JoystickID id, uint8_t button, bool down) {
+    int slot = gamepad_slot(id);
+    uint16_t mask = gamepad_button_mask(button);
+    if (slot < 0 || !mask) return;
+    SDL_LockMutex(lock);
+    if (down) pad_state[slot].buttons |= mask;
+    else pad_state[slot].buttons &= (uint16_t)~mask;
+    pad_state[slot].packet++;
+    SDL_UnlockMutex(lock);
+}
+
+static void gamepad_axis(SDL_JoystickID id, uint8_t axis, int16_t value) {
+    int slot = gamepad_slot(id);
+    if (slot < 0) return;
+    SDL_LockMutex(lock);
+    switch (axis) {
+    case SDL_GAMEPAD_AXIS_LEFTX:         pad_state[slot].lx = value; break;
+    case SDL_GAMEPAD_AXIS_LEFTY:         pad_state[slot].ly = invert_y(value); break;
+    case SDL_GAMEPAD_AXIS_RIGHTX:        pad_state[slot].rx = value; break;
+    case SDL_GAMEPAD_AXIS_RIGHTY:        pad_state[slot].ry = invert_y(value); break;
+    case SDL_GAMEPAD_AXIS_LEFT_TRIGGER:  pad_state[slot].left_trigger = (uint8_t)(value > 0 ? (value >> 7) : 0); break;
+    case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER: pad_state[slot].right_trigger = (uint8_t)(value > 0 ? (value >> 7) : 0); break;
+    default: SDL_UnlockMutex(lock); return;
+    }
+    pad_state[slot].packet++;
+    SDL_UnlockMutex(lock);
+}
+
+static void gamepad_flush_rumble(void) {
+    for (int i = 0; i < 4; i++) {
+        uint16_t left = 0, right = 0;
+        bool dirty = false;
+        SDL_LockMutex(lock);
+        if (pad_rumble_dirty[i]) {
+            left = pad_rumble_left[i];
+            right = pad_rumble_right[i];
+            pad_rumble_dirty[i] = false;
+            dirty = true;
+        }
+        SDL_UnlockMutex(lock);
+        if (dirty && pad_handle[i]) SDL_RumbleGamepad(pad_handle[i], left, right, 0);
+    }
+}
+
 /* DirectInput scan codes. */
 static const uint8_t scan[SDL_SCANCODE_COUNT] = {
     [SDL_SCANCODE_ESCAPE] = 0x01, [SDL_SCANCODE_1] = 0x02, [SDL_SCANCODE_2] = 0x03, [SDL_SCANCODE_3] = 0x04,
@@ -103,26 +211,50 @@ static void handle(const SDL_Event *e) {
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED: case SDL_EVENT_QUIT:
         fputs("[recomp] asked to close\n", stderr);
         put(E_POST, 0x10, 0); break;    /* WM_CLOSE */
+    case SDL_EVENT_GAMEPAD_ADDED:
+        gamepad_add(e->gdevice.which);
+        break;
+    case SDL_EVENT_GAMEPAD_REMOVED:
+        gamepad_remove(e->gdevice.which);
+        break;
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN: case SDL_EVENT_GAMEPAD_BUTTON_UP:
+        gamepad_button(e->gbutton.which, e->gbutton.button, e->gbutton.down);
+        break;
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        gamepad_axis(e->gaxis.which, e->gaxis.axis, e->gaxis.value);
+        break;
     default: break;
     }
 }
 
 bool window_start(void) {
     SDL_SetHint(SDL_HINT_MAC_CTRL_CLICK_EMULATE_RIGHT_CLICK, "0");
-    if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return false; }
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return false; }
     lock = SDL_CreateMutex();
-    return lock != NULL;
+    if (!lock) return false;
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    if (ids) {
+        for (int i = 0; i < count; i++) gamepad_add(ids[i]);
+        SDL_free(ids);
+    }
+    return true;
 }
 void window_run(void) {
     /* The time limit matters: a request from SDL_RunOnMainThread() does not always end the wait. */
-    for (SDL_Event e;;)
+    for (SDL_Event e;;) {
         if (SDL_WaitEventTimeout(&e, 2)) handle(&e);
+        gamepad_flush_rumble();
+    }
 }
 
 typedef struct { const char *title; int width, height; } Request;
 static void open_window(void *data) {
     Request *r = data;
-    sdl_window = SDL_CreateWindow(r->title, r->width, r->height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    const char *fs = getenv("PSY_RECOMP_FULLSCREEN");
+    if (fs && fs[0] == '1') flags |= SDL_WINDOW_FULLSCREEN;
+    sdl_window = SDL_CreateWindow(r->title, r->width, r->height, flags);
     if (!sdl_window) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); exit(1); }
     SDL_StartTextInput(sdl_window);
     focus(true);    /* a new window is in front; an event says so if it is not */
@@ -172,4 +304,26 @@ void window_screen_size(int *w, int *h) {
     SDL_RunOnMainThread(screen_size, size, true);
     *w = size[0];
     *h = size[1];
+}
+
+bool window_gamepad_state(unsigned index, WindowGamepad *out) {
+    if (!lock || index >= 4 || !out) return false;
+    SDL_LockMutex(lock);
+    bool ok = pad_connected[index];
+    if (ok) *out = pad_state[index];
+    SDL_UnlockMutex(lock);
+    return ok;
+}
+
+bool window_gamepad_rumble(unsigned index, uint16_t left, uint16_t right) {
+    if (!lock || index >= 4) return false;
+    SDL_LockMutex(lock);
+    bool ok = pad_connected[index];
+    if (ok) {
+        pad_rumble_left[index] = left;
+        pad_rumble_right[index] = right;
+        pad_rumble_dirty[index] = true;
+    }
+    SDL_UnlockMutex(lock);
+    return ok;
 }

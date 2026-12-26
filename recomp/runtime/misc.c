@@ -1,6 +1,7 @@
 /* Gamepad, sound, video, store and shell imports. Sound reports that it is missing, and videos are
  * one black frame. */
 #include "shims.h"
+#include "window.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +17,25 @@ u32 com_table(const ComMethod *methods, int count) {
     return table;
 }
 
-SHIM(m_XInputGetState) { RET_STD(2, 1167); }   /* ERROR_DEVICE_NOT_CONNECTED */
+SHIM(m_XInputGetState) {
+    WindowGamepad g;
+    if (!ARG(1) || !window_gamepad_state(ARG(0), &g)) RET_STD(2, 1167);  /* ERROR_DEVICE_NOT_CONNECTED */
+    u32 out = ARG(1);
+    wr32(c, out + 0, g.packet);
+    wr16(c, out + 4, g.buttons);
+    wr8(c, out + 6, g.left_trigger);
+    wr8(c, out + 7, g.right_trigger);
+    wr16(c, out + 8, (u16)g.lx);
+    wr16(c, out + 10, (u16)g.ly);
+    wr16(c, out + 12, (u16)g.rx);
+    wr16(c, out + 14, (u16)g.ry);
+    RET_STD(2, 0);
+}
+SHIM(m_XInputSetState) {
+    if (!ARG(1)) RET_STD(2, 1167);
+    u16 left = rd16(c, ARG(1)), right = rd16(c, ARG(1) + 2);
+    RET_STD(2, window_gamepad_rumble(ARG(0), left, right) ? 0 : 1167);
+}
 SHIM(m_DirectSoundCreate) { if (ARG(1)) wr32(c, ARG(1), 0); RET_STD(3, 0x88780078u); }  /* DSERR_NODRIVER */
 
 SHIM(m_ret0) { RET_STD(0, 0); }
@@ -62,7 +81,7 @@ SHIM(m_SysFreeString) { if (ARG(0)) gfree(ARG(0) - 4); RET_STD(1, 0); }
 SHIM(m_SysStringLen) { RET_STD(1, ARG(0) ? rd32(c, ARG(0) - 4) / 2 : 0); }
 
 const RcShim misc_shims[] = {
-    {"XINPUT1_3", "ord_2", m_XInputGetState}, {"XINPUT1_3", "ord_3", m_XInputGetState},
+    {"XINPUT1_3", "ord_2", m_XInputGetState}, {"XINPUT1_3", "ord_3", m_XInputSetState},
     {"DSOUND", "ord_1", m_DirectSoundCreate},
     {"BINKW32", "_BinkSetSoundSystem@8", m_ret2}, {"BINKW32", "_BinkOpenDirectSound@4", m_ret1},
     {"BINKW32", "_BinkOpen@8", m_BinkOpen}, {"BINKW32", "_BinkGetTrackID@8", m_ret2},
