@@ -3850,6 +3850,396 @@ void EControl_4c5b20::OnEnter() // 0x004c5b20
     g_gameApp_4c5ba0->GetCamera()->SetFlag6(1);
     g_gameApp_4c5ba0->GetPlayer()->GetPhysics()->SetMode(4, 1);
 }
+
+// =========================================================================
+// Batch 11 medium core functions
+// =========================================================================
+
+struct ESubMem_5e20c0 {
+    int GetSize(); // 0x006a3b70
+};
+
+struct EDataRec_5e20c0 {
+    int m_active;          // 0x00
+    ESubMem_5e20c0 m_sub;  // 0x04
+    char pad8[0x24 - 0x08];
+    bool IsValid() { return m_active != 0; }
+};
+
+struct EDataTable_5e20c0 {
+    char pad0[0x0c];
+    int m_cap;             // 0x0c
+    int m_count;           // 0x10
+    int m_maxIdx;          // 0x14
+    EDataRec_5e20c0 *m_data; // 0x18
+};
+
+struct EDataMem_5e20c0 {
+    EDataTable_5e20c0 *m_0; // 0x00
+    int GetMemUsage(); // 0x005e20c0
+};
+
+int EDataMem_5e20c0::GetMemUsage() // 0x005e20c0
+{
+    int total = 0;
+    for (int i = 0; i <= m_0->m_maxIdx; ++i) {
+        EDataRec_5e20c0 *rec = &m_0->m_data[i];
+        if (!rec->IsValid())
+            continue;
+        total += rec->m_sub.GetSize();
+    }
+    total += m_0->m_cap * 0x3c;
+    return total;
+}
+
+extern double GetScriptTime_5ca900(); // 0x005ca8e0
+extern char *StrDup_5ca900(const char *s, int tag); // 0x006a6e50
+
+#pragma pack(push, 4)
+struct EScriptTimer_5ca900 {
+    void *m_0;           // 0x00
+    void *m_4;           // 0x04
+    char *m_8;           // 0x08
+    double m_c;          // 0x0c
+    float m_14;          // 0x14
+    unsigned short m_18; // 0x18
+    EScriptTimer_5ca900(void *a, void *b, float delay, unsigned short id, unsigned short flags, const char *name); // 0x005ca900
+};
+#pragma pack(pop)
+
+EScriptTimer_5ca900::EScriptTimer_5ca900(void *a, void *b, float delay, unsigned short id, unsigned short flags, const char *name) // 0x005ca900
+{
+    m_0 = a;
+    m_4 = b;
+    m_8 = 0;
+    m_18 = id;
+    m_c = GetScriptTime_5ca900() + delay;
+    m_14 = (flags & 1) ? 0.0f : delay;
+    if (name)
+        m_8 = StrDup_5ca900(name, 4);
+}
+
+struct EGameApp_617810 {
+    char pad0[0x148];
+    float m_148; // 0x148
+};
+
+extern EGameApp_617810 *g_gameApp_617810; // 0x0078bc20
+extern const float g_k1000_617810;        // 0x00714424
+extern const float g_k3000_617810;        // 0x0071442c
+
+struct EWidgetTimer_617810 {
+    char pad0[0x1c];
+    float m_1c; // 0x1c
+    char pad20[0x74 - 0x20];
+    float m_74; // 0x74
+    char pad78[0x1e8 - 0x78];
+    unsigned int m_1e8; // 0x1e8
+    void Update(); // 0x00617810
+};
+
+void EWidgetTimer_617810::Update() // 0x00617810
+{
+    if ((m_1e8 & 3) == 3)
+        return;
+    m_1c -= (float)(g_gameApp_617810->m_148 * 1000.0) / g_k1000_617810;
+    m_74 = g_k3000_617810;
+    if (m_1c <= 0.0) {
+        m_1e8 = 1;
+        m_1c = 0.0f;
+    }
+}
+
+struct EHandlePool_5e7bc0 {
+    int m_0;               // 0x00
+    unsigned int m_4;      // 0x04
+    int m_8;               // 0x08
+    int m_c;               // 0x0c
+    void **m_10;           // 0x10
+    char pad14[0x24 - 0x14];
+    unsigned int m_24;     // 0x24
+    unsigned int Alloc(int unused, void *ptr); // 0x005e7bc0
+};
+
+unsigned int EHandlePool_5e7bc0::Alloc(int unused, void *ptr) // 0x005e7bc0
+{
+    (void)unused;
+    if (m_4 < 32) {
+        for (unsigned int i = 0; i < 32; ++i) {
+            if (!m_10[i]) {
+                m_10[i] = ptr;
+                m_4 += 1;
+                unsigned int cnt = m_4;
+                m_24 = cnt;
+                return i + 0xa000;
+            }
+        }
+    }
+    return 0;
+}
+
+struct EControlBase_4c9110 {
+    void Update(); // 0x004e5e80
+};
+
+struct EControlSub_4c9110 : public EControlBase_4c9110 {
+    char pad0[0x5a0];
+    ESlotTarget_617890 *m_5a0; // 0x5a0
+    ESlotTarget_617890 *m_5a4; // 0x5a4
+    void Update(); // 0x004c9110
+};
+
+void EControlSub_4c9110::Update() // 0x004c9110
+{
+    EControlBase_4c9110::Update();
+    if (m_5a0 && m_5a0->IsDead())
+        m_5a0 = 0;
+    if (m_5a4 && m_5a4->IsDead())
+        m_5a4 = 0;
+}
+
+struct EInvTab_4bf170 {
+    char pad0[0x8d];
+    unsigned char m_8d; // 0x8d
+    unsigned char m_8e; // 0x8e
+    char pad8f;
+    int m_90;           // 0x90
+    int m_94;           // 0x94
+    int m_98;           // 0x98
+    const char *GetTabName(); // 0x004bf170
+};
+
+const char *EInvTab_4bf170::GetTabName() // 0x004bf170
+{
+    if (m_90 < m_98 - 1) {
+        if (m_8e && m_90 == m_98 - 2)
+            return "Emo Tags";
+        if (m_8d && m_90 == 0)
+            return "Items";
+        return "Default";
+    } else {
+        return "Powers";
+    }
+}
+
+struct ERefreshable_62d790 {
+    virtual void V0() = 0;
+    virtual void V1() = 0;
+    virtual void V2() = 0;
+    virtual void V3() = 0;
+    virtual void V4() = 0;
+    virtual void V5() = 0;
+    virtual void V6() = 0;
+    virtual void V7() = 0;
+    virtual void V8() = 0;
+    virtual void V9() = 0;
+    virtual void V10() = 0;
+    virtual void V11() = 0;
+    virtual void V12() = 0;
+    virtual void V13() = 0;
+    virtual void V14() = 0;
+    virtual void V3C() = 0; // +0x3c
+};
+
+struct EMenuGroup_62d790 : public ERefreshable_62d790 {
+    char pad4[0x15c - 0x04];
+    ERefreshable_62d790 *m_15c; // 0x15c
+    ERefreshable_62d790 *m_160; // 0x160
+    ERefreshable_62d790 *m_164; // 0x164
+    ERefreshable_62d790 *m_168; // 0x168
+    void RefreshAll(); // 0x0062d790
+};
+
+void EMenuGroup_62d790::RefreshAll() // 0x0062d790
+{
+    V3C();
+    m_15c->V3C();
+    m_160->V3C();
+    m_164->V3C();
+    m_168->V3C();
+}
+
+struct EFileMgr_513c30 {
+    const char *NextName(const char *prefix, const char *ext, int flags); // 0x006a70c0
+    const char *ResolvePath(const char *path, int flags, int a, int b);   // 0x006a8ca0
+};
+
+extern EFileMgr_513c30 *g_fileMgr_513c30; // 0x00781d90
+
+struct ERendererSS_513c30 {
+    void SaveBMP(int slot, const char *path); // 0x0067aa10
+};
+
+struct EGameApp_513c30 {
+    char pad0[0x194];
+    ERendererSS_513c30 *m_194; // 0x194
+};
+
+extern EGameApp_513c30 *g_gameApp_513c30; // 0x0078bc20
+
+struct EScreenshot_513c30 {
+    char pad0[0xc1];
+    unsigned char m_c1; // 0xc1
+    bool Prepare(); // 0x00513cb0
+    void SaveAlt(const char *path); // 0x005143e0
+    void TakeScreenshot(); // 0x00513c30
+};
+
+void EScreenshot_513c30::TakeScreenshot() // 0x00513c30
+{
+    const char *name = g_fileMgr_513c30->NextName("LiPo_SS", "bmp", 4);
+    if (!m_c1) {
+        g_gameApp_513c30->m_194->SaveBMP(-2, g_fileMgr_513c30->ResolvePath(name, 4, 0, 0));
+    } else {
+        if (!Prepare())
+            return;
+        SaveAlt(name);
+    }
+}
+
+struct ERendererTex_50d220 {
+    void *CreateTexture(int a, int b, int c, int d, int e, int f); // 0x006846c0
+    unsigned int *LockTexture(void *tex, int a, int b, int c, int d); // 0x00684e50
+    void UnlockTexture(void *tex, int a, int b, int c); // 0x006850a0
+};
+
+struct EGameApp_50d220 {
+    char pad0[0x194];
+    ERendererTex_50d220 *m_194; // 0x194
+    void *CreateFlatNormalTexture(); // 0x0050d220
+};
+
+void *EGameApp_50d220::CreateFlatNormalTexture() // 0x0050d220
+{
+    void *tex = 0;
+    tex = m_194->CreateTexture(0, 1, 1, 1, 0, 0);
+    if (!tex)
+        return 0;
+    unsigned int *px = m_194->LockTexture(tex, 0, 0, 0, 0);
+    *px = 0xff7f7fff;
+    m_194->UnlockTexture(tex, 0, 1, 0);
+    return tex;
+}
+
+struct EPage_670880 {
+    char pad0[0x118];
+    int m_118; // 0x118
+    int m_11c; // 0x11c
+    void ScrollDown(); // 0x00670880
+};
+
+void EPage_670880::ScrollDown() // 0x00670880
+{
+    m_118 += 1;
+    if (m_118 >= m_11c)
+        m_118 = m_11c - 1;
+    else
+        g_gameApp_642390->m_198->PlaySound2C(g_gameApp_642390->m_8444, 0, 0);
+}
+
+struct EScriptThreadMgr_5cdf30 {
+    char pad0[0x138];
+    void *m_138[64];       // 0x138
+    unsigned int m_238[2]; // 0x238
+    bool IsBitSet(unsigned int i) { return (m_238[i >> 5] & (1 << (i & 31))) != 0; }
+    int CountInactive(); // 0x005cdf30
+};
+
+int EScriptThreadMgr_5cdf30::CountInactive() // 0x005cdf30
+{
+    int count = 0;
+    for (unsigned int i = 0; i < 64; ++i) {
+        unsigned int idx = i;
+        if (!IsBitSet(idx) && m_138[idx])
+            count += 1;
+    }
+    return count;
+}
+
+struct ERendererPass_522620 {
+    void SetVertexShader(int vs); // 0x0067ec20
+    void SetPixelShader(int ps);  // 0x0067ed00
+    void SetTextureStates(int a, int b); // 0x00685430
+};
+
+struct EPassSlot_522620 {
+    int m_vs; // 0x00
+    char pad4[0x14b8 - 0x04];
+};
+
+extern float g_screenColor_522620[4]; // 0x00791508
+
+struct EGameApp_522620 {
+    char pad0[0x194];
+    ERendererPass_522620 *m_194; // 0x194
+    char pad198[0x238 - 0x198];
+    int m_238;                   // 0x238
+    char pad23c[0x49c - 0x23c];
+    EPassSlot_522620 m_passes[5]; // 0x49c
+    char pad_tail[0x7fb0 - (0x49c + 5 * 0x14b8)];
+    int m_7fb0;                  // 0x7fb0
+    void SetScreenColor(float *c); // 0x0051d050
+    void SetTransformConstants();  // 0x0051d080
+    void SetupPass(); // 0x00522620
+};
+
+void EGameApp_522620::SetupPass() // 0x00522620
+{
+    int idx = m_238;
+    m_194->SetVertexShader(m_passes[idx].m_vs);
+    SetScreenColor(g_screenColor_522620);
+    SetTransformConstants();
+    m_194->SetPixelShader(m_7fb0);
+    m_194->SetTextureStates(0, 0);
+}
+
+struct EOutStream_4f18c0 {
+    virtual void __cdecl Printf(const char *fmt, ...) = 0; // +0x00
+    virtual void V1() = 0;                                  // +0x04
+    virtual void Indent(int n) = 0;                         // +0x08
+};
+
+struct EGameApp_4f18c0 {
+    char pad0[0x9030];
+    int m_9030; // 0x9030
+    void PrintAnimCompression(EOutStream_4f18c0 *out); // 0x004f18c0
+};
+
+void EGameApp_4f18c0::PrintAnimCompression(EOutStream_4f18c0 *out) // 0x004f18c0
+{
+    out->Printf("Anim Compression Info");
+    out->Indent(1);
+    out->Printf("Total Position Keys removed = %i", m_9030);
+    int diff = m_9030 * 16;
+    out->Printf("Memory size difference = %i", diff);
+}
+
+extern unsigned char g_btn0_4c6220; // 0x00787930
+extern unsigned char g_btn1_4c6220; // 0x00787931
+extern unsigned char g_btn2_4c6220; // 0x00787932
+
+struct EInput_4c6220 {
+    void UpdateButtonState(int btn, int val); // 0x004c6220
+};
+
+void EInput_4c6220::UpdateButtonState(int btn, int val) // 0x004c6220
+{
+    if (val < (btn == 7 ? 0x30 : 0x20)) {
+        if (btn == 5)
+            g_btn1_4c6220 = 0;
+        else if (btn == 2)
+            g_btn0_4c6220 = 0;
+        else if (btn == 7)
+            g_btn2_4c6220 = 0;
+    } else {
+        if (btn == 5)
+            g_btn1_4c6220 = 1;
+        else if (btn == 2)
+            g_btn0_4c6220 = 1;
+        else if (btn == 7)
+            g_btn2_4c6220 = 1;
+    }
+}
 #endif
 
 
