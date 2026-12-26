@@ -367,6 +367,7 @@ struct ENGINE_ALIGN(16) EMatrix {
     }
     explicit EMatrix(const struct EQuat &q);
     EMatrix(const struct EQuat &q, const Vector3 &pos);
+    explicit EMatrix(const struct EMatrix3 &m); // 0x0060f590
     EMatrix Inverse() const;
     EMatrix RigidInverse() const;           // 0x006927c0, of a matrix that only turns and moves; provisional name
     struct EPlane TransformPlane(const struct EPlane &plane) const;  // 0x00692e80

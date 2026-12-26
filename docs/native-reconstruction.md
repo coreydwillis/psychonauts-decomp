@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,458 / 10,930 matching functions (59.09%)** and **804,761 / 2,935,679 mapped bytes (27.41%)**.
-Latest matched batches: Core 4 (`#113`) file & memory buffer batch — 100% of `EFile` and `EMemFile`, `SetFileManagerReady`, and `ERAMFile` (`Read`, `Seek`, dtor) (+16 new functions, +1,560 bytes).
+Current function map (`engine/functions.csv`): **6,473 / 10,930 matching functions (59.22%)** and **805,427 / 2,935,679 mapped bytes (27.44%)**.
+Latest matched batches: Core 4 (`#113`) audio & core math/alignment batch — `EISACTSoundManager::GetStreamCount`/`GetStream`, `EPlayingSound::DestroyVoice`, `ESoundManager` ctor, `GetThreadMemStack`, and 10 math/alignment helpers (+15 new functions, +666 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

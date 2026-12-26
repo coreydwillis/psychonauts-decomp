@@ -905,6 +905,55 @@ void EPlayingSound::CreateVoice() // 0x0068f750
     g_soundDevice->CreateVoice(&m_voice);
 }
 
+void EPlayingSound::DestroyVoice() // 0x0068f780
+{
+    if (m_voice)
+        g_soundDevice->DestroyVoice(m_voice);
+    memset(this, 0, sizeof(*this));
+}
+
+unsigned int EISACTSoundManager::GetStreamCount() // 0x0068f3b0
+{
+    return m_streams.GetCount();
+}
+
+void *EISACTSoundManager::GetStream(unsigned int index) // 0x0068f3d0
+{
+    if (index < m_streams.GetCount())
+        return m_streams[index];
+    return 0;
+}
+
+class ESoundManagerInit {
+public:
+    ESoundManagerInit(int unused);          // 0x00691cc0
+    virtual void Vf00() {}
+
+    int m_bytes;                            // 0x04
+    bool m_available;                       // 0x08
+    char pad9[3];
+    int m_0c;                               // 0x0c
+    char pad10[0x34 - 0x10];
+    bool m_ducking;                         // 0x34
+    char pad35[3];
+    int m_38;                               // 0x38
+    Vector3 m_listenerPosition;             // 0x3c
+    Vector3 m_listenerDir;                  // 0x48
+    Vector3 m_listenerUp;                   // 0x54
+};
+
+ESoundManagerInit::ESoundManagerInit(int unused) // 0x00691cc0
+{
+    m_bytes = 0;
+    m_available = false;
+    m_0c = 0;
+    m_ducking = false;
+    m_38 = 0;
+    m_listenerPosition = g_soundOrigin;
+    m_listenerDir = g_soundForward;
+    m_listenerUp = g_soundUp;
+}
+
 bool EPlayingSound::Start(ESound *sound) // 0x0068f7d0
 {
     if (g_soundDevice->SetVoiceSound(m_voice, sound->m_1c))

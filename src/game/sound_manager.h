@@ -54,7 +54,8 @@ public:
     virtual void Vfd8(); virtual void Vfdc(); virtual void Vfe0(); virtual void Vfe4();
     virtual void Vfe8();
     virtual int CreateVoice(void **voice);                             // 0xec
-    virtual void Vff0(); virtual void Vff4(); virtual void Vff8(); virtual void Vffc();
+    virtual int DestroyVoice(void *voice);                             // 0xf0
+    virtual void Vff4(); virtual void Vff8(); virtual void Vffc();
     virtual int SetVoiceSample(void *voice, void *data, void *sample, float offset); // 0x100
     virtual void Vf104();
     virtual int ClearVoice(void *voice);                               // 0x108
@@ -184,6 +185,8 @@ public:
     void FindGroups();
     bool FindCategory(void *group, int *category);
     bool CanPlay(ESound *sound);
+    unsigned int GetStreamCount();          // 0x0068f3b0
+    void *GetStream(unsigned int index);    // 0x0068f3d0
 
     int m_bytes;                            // 0x04, memory used by sounds
     bool m_available;                       // 0x08
@@ -207,6 +210,8 @@ public:
     char pad468[0x470 - 0x468];
     float m_masterVolume;                   // 0x470
     float m_musicParameter;                 // 0x474
+    char pad478[0x4a4 - 0x478];
+    TArray<void *> m_streams;               // 0x4a4
 };
 
 extern ESoundDevice *g_soundDevice;         // 0x007932f8
@@ -215,6 +220,8 @@ extern int g_soundResult;                   // 0x007932c0
 extern int g_soundFrame;                    // 0x00793304
 extern EDataArray<ERangeLimit> g_rangeLimits;   // 0x00793308
 extern Vector3 g_soundOrigin;               // 0x007952b8
+extern Vector3 g_soundUp;                   // 0x007952e0
+extern Vector3 g_soundForward;              // 0x007952ec
 
 extern ESoundBankName g_soundBankNames[102];    // 0x00781880
 extern const char *g_soundGroupNames[SOUND_CATEGORIES];     // 0x00781bb0
