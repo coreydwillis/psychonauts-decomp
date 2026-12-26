@@ -9,19 +9,21 @@ public:
     ETriggerBase();                                     // 0x00485550
     virtual ~ETriggerBase();                            // 0x00, 0x00485660
     virtual bool AddListener(EScriptObject *listener);  // 0x04, 0x004858a0
-    virtual void Vf08();
-    virtual void Vf0c();
+    virtual bool CheckEntity(EEntity *ent);             // 0x08
+    virtual void ParentMoved(EPhysics *phys);           // 0x0c
     virtual void Vf10();
-    virtual void GetAABB(EAABB *box);                   // 0x14
-    virtual void Vf18();
+    virtual EAABB GetAABB();                            // 0x14
+    virtual void ProcessIntersection(const struct ESweepHitQuery &query, bool flag); // 0x18
     virtual void Vf1c();
     virtual void Vf20();
     virtual void Vf24();
-    virtual void Vf28();
-    virtual void Vf2c();
+    virtual void FormatName(char *buf, int cap);        // 0x28
+    virtual void RequestRender();                       // 0x2c
     virtual const char *GetName();                      // 0x30
 
     void SetScene(class EScene *scene);                 // 0x004859f0
+    void SetSleeping(bool sleeping);                    // 0x00485a40
+    void DrawDebugLabel(const char *label, const Vector3 &pos); // 0x00485ab0, provisional name
     void SetOwnerScene(EEntity *ent);                   // 0x00485700
     void FormatDefaultName(char *buf, int cap);         // 0x004857a0
     bool RemoveListener(EScriptObject *listener);
@@ -29,6 +31,8 @@ public:
     int GetType() { return m_type; }
     int GetHandle() { return m_handle; }
     struct ETriggerSet *GetSet() { return m_set; }
+
+    void operator delete(void *p) { _aligned_free(p); }
 
     EEntity *m_owner;               // 0x04
     ETriggerBase *m_next;           // 0x08
@@ -43,7 +47,6 @@ public:
 class ETriggerVolume : public ETriggerBase {
 public:
     ETriggerVolume();                                   // 0x00485c20
-    virtual ~ETriggerVolume() {}                        // 0x00485c80
     virtual bool AddListener(EScriptObject *listener);  // 0x04, 0x00485cc0
     virtual const char *GetName();                      // 0x30, 0x00485c70
 

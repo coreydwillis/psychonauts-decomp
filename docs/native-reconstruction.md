@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,502 / 10,930 matching functions (59.49%)** and **807,060 / 2,935,679 mapped bytes (27.49%)**.
-Latest matched batches: Core 2 (`#111`) input & allocator helpers batch — `GetJoystickDeadzone`, `ClearGamepadState`, `SavePrevGamepadButtons`, `IsMouseCaptured`, `GetMouseDelta`, `NotifyKeyBindCallback`, `ClearKeyEdgeFlags`, `ClearMouseInput`, `IsXInputConnected`, `AlignedAlloc16`, `AlignedFree16` (+11 new functions, +447 bytes; crossed 6,500+ functions).
+Current function map (`engine/functions.csv`): **6,517 / 10,930 matching functions (59.62%)** and **808,635 / 2,935,679 mapped bytes (27.55%)**.
+Latest matched batches: Core 4 (`#113`) `ETriggerSphere` (`ctor`, `ParentMoved`, `FormatName`) & `ETriggerMesh` (overloaded ctors, `Init`, `dtor`, `SetPosition`, `SetRotation`, `ParentMoved`, `GetAABB`, `CheckEntity`, `FormatName`, `RequestRender`) batch (+15 new functions, +1,575 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

@@ -4,6 +4,10 @@
 #include "engine.h"
 #include "classes.h"
 #include "geometry.h"
+#include "scene.h"
+#include "mesh_manager.h"
+#include "debug_draw.h"
+#include "font.h"
 #include "resource_cache.h"
 #include "trigger_volume.h"
 
@@ -280,3 +284,191 @@ EMatrix ETriggerOBB::GetWorldMatrix() // 0x00486e20
         return m_mesh->GetWorldMatrix() * m_matrix.RigidInverse();
     return m_matrix.RigidInverse();
 }
+
+extern EScene g_mainScene;              // 0x00782f80
+extern EDebugDraw *g_debugDraw;         // 0x0078bc1c
+extern Vector2 g_debugTextOffset;       // 0x007952b0
+
+struct ESweepHitQuery {
+    EEntity *m_entity;                  // 0x00
+    char pad4[0x0c - 0x04];
+    Vector3 m_start;                    // 0x0c
+    Vector3 m_dir;                      // 0x18
+    float m_t;                          // 0x24
+    float m_radius;                     // 0x28
+};
+
+struct ETriggerColor {
+    float r, g, b, a;
+    ETriggerColor() {}
+    ETriggerColor(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
+    Color operator*(float s) const;     // 0x00418b70
+};
+
+struct EZeroVec3XYZ : public Vector3 {
+    __forceinline EZeroVec3XYZ() { x = 0.0f; y = 0.0f; z = 0.0f; }
+};
+
+inline float TriggerSqr(float x) { return x * x; }
+
+__forceinline bool SphereIntersects(const ESphere &a, const ESphere &b)
+{
+    float r = a.radius + b.radius;
+    return (b.center - a.center).LengthSq() < TriggerSqr(r);
+}
+
+class ETriggerSphere : public ETriggerVolume {
+public:
+    ETriggerSphere(const ESphere &sphere, EEntity *owner);  // 0x00487b60
+    virtual bool CheckEntity(EEntity *ent);                 // 0x00487f20
+    virtual void ParentMoved(EPhysics *phys);               // 0x00487d80
+    virtual EAABB GetAABB();                                // 0x00488080
+    virtual void ProcessIntersection(const ESweepHitQuery &query, bool flag); // 0x00487f90
+    virtual void FormatName(char *buf, int cap);            // 0x00487ec0
+    virtual void RequestRender();                           // 0x00487de0
+
+    EZeroVec3XYZ m_center;              // 0x34
+    ESphere m_sphere;                   // 0x40
+};
+
+ETriggerSphere::ETriggerSphere(const ESphere &sphere, EEntity *owner) // 0x00487b60
+{
+    m_owner = owner;
+    (Vector3 &)m_center = sphere.center;
+    if (m_owner) {
+        EPhysics *a = m_owner->GetPhysics();
+        Vector3 z = a->m_matrix.TransformPoint(m_center);
+        m_sphere.center = z;
+        m_next = (ETriggerBase *)a->m_firstWatcher;
+        a->m_firstWatcher = (EPhysicsWatcher *)this;
+    } else {
+        m_sphere.center = m_center;
+    }
+    m_sphere.radius = sphere.radius;
+    m_type = 2;
+    SetScene(&g_mainScene);
+    SetSleeping(false);
+}
+
+void ETriggerSphere::ParentMoved(EPhysics *phys) // 0x00487d80
+{
+    Vector3 world = phys->m_matrix.TransformPoint(m_center);
+    m_sphere.center = world;
+    GetSet()->Update(this);
+}
+
+void ETriggerSphere::FormatName(char *buf, int cap) // 0x00487ec0
+{
+    _snprintf(buf, cap, "TS:%s", m_listeners.GetCount() ? m_listeners[0]->GetName() : 0);
+}
+
+class ETriggerMesh : public ETriggerVolume {
+public:
+    ETriggerMesh(const char *name, const EMatrix &mat);     // 0x00488140
+    ETriggerMesh(const char *name, EEntity *owner);         // 0x004881b0
+    virtual ~ETriggerMesh();                                // 0x00488300
+    virtual bool CheckEntity(EEntity *ent);                 // 0x00488450
+    virtual void ParentMoved(EPhysics *phys);               // 0x004883e0
+    virtual EAABB GetAABB();                                // 0x00488430
+    virtual void FormatName(char *buf, int cap);            // 0x004887b0
+    virtual void RequestRender();                           // 0x004887f0
+
+    void Init(const char *name, const EMatrix &mat);        // 0x00488230
+    void SetPosition(const Vector3 &pos);                   // 0x00488360
+    void SetRotation(const EMatrix &mat);                   // 0x004883a0
+
+    ETriggerA8 *m_mesh;                 // 0x34
+};
+
+ETriggerMesh::ETriggerMesh(const char *name, const EMatrix &mat) // 0x00488140
+{
+    Init(name, mat);
+}
+
+ETriggerMesh::ETriggerMesh(const char *name, EEntity *owner) // 0x004881b0
+{
+    m_owner = owner;
+    EPhysics *phys = m_owner->GetPhysics();
+    m_next = (ETriggerBase *)phys->m_firstWatcher;
+    phys->m_firstWatcher = (EPhysicsWatcher *)this;
+    Init(name, m_owner->GetPhysics()->m_matrix);
+}
+
+void ETriggerMesh::Init(const char *name, const EMatrix &mat) // 0x00488230
+{
+    m_mesh = GetMeshManager()->LoadMesh(name, 4);
+    if (!m_mesh)
+        return;
+    if (!m_mesh->m_model->m_collide) {
+        if (!g_meshManager)
+            CreateMeshManager();
+        g_meshManager->Destroy(m_mesh);
+        m_mesh = 0;
+        return;
+    }
+    m_mesh->SetRotation(mat);
+    m_mesh->SetPosition(*(const Vector3 *)mat.m[3]);
+    m_type = 4;
+    SetScene(&g_mainScene);
+    SetSleeping(false);
+}
+
+ETriggerMesh::~ETriggerMesh() // 0x00488300
+{
+    if (m_mesh) {
+        if (!g_meshManager)
+            CreateMeshManager();
+        g_meshManager->Destroy(m_mesh);
+    }
+    m_mesh = (ETriggerA8 *)0xdeadbeef;
+}
+
+void ETriggerMesh::SetPosition(const Vector3 &pos) // 0x00488360
+{
+    m_mesh->SetPosition(pos);
+    GetSet()->Update(this);
+}
+
+void ETriggerMesh::SetRotation(const EMatrix &mat) // 0x004883a0
+{
+    m_mesh->SetRotation(mat);
+    GetSet()->Update(this);
+}
+
+void ETriggerMesh::ParentMoved(EPhysics *phys) // 0x004883e0
+{
+    const EMatrix &mat = phys->m_matrix;
+    m_mesh->SetPosition(*(const Vector3 *)mat.m[3]);
+    m_mesh->SetRotation(mat);
+    GetSet()->Update(this);
+}
+
+EAABB ETriggerMesh::GetAABB() // 0x00488430
+{
+    return m_mesh->GetBounds();
+}
+
+bool ETriggerMesh::CheckEntity(EEntity *ent) // 0x00488450
+{
+    ESphere s = GetEntitySphere(ent);
+    Vector3 pt = s.center + ent->GetPhysics()->m_up * (-s.radius);
+    return m_mesh->Contains(&pt, 1);
+}
+
+void ETriggerMesh::FormatName(char *buf, int cap) // 0x004887b0
+{
+    _snprintf(buf, cap, "Mesh Trig %s", m_mesh->GetModel()->GetName());
+}
+
+void ETriggerMesh::RequestRender() // 0x004887f0
+{
+    static Color cFace(1.0f, 1.0f, 1.0f, 0.3f);
+    static Color cEdge(1.0f, 1.0f, 1.0f, 1.0f);
+    int a = 1;
+    const EMatrix &mat = m_mesh->GetWorldMatrix();
+    ECollideMesh *z = m_mesh->m_model->m_collide;
+    z->DebugDraw(mat, 0, cFace, 0);
+    z->DebugDraw(mat, 3, cEdge, 0);
+    DrawDebugLabel("Mesh Trig", *(const Vector3 *)mat.m[3]);
+}
+
