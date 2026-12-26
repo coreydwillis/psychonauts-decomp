@@ -3440,6 +3440,416 @@ bool EColQuery_489a60::TestBox(EBox6_489a60 *box, unsigned int mask, void *bound
     m_0->Query(0, ColQueryCb_489a60, this, box);
     return m_28;
 }
+
+// =========================================================================
+// Batch 10 medium core functions
+// =========================================================================
+
+struct EPage_65a390 {
+    char pad0[0xf0];
+    int m_f0; // 0xf0
+    char padf4[0x134 - 0xf4];
+    int m_134; // 0x134
+    void PrevItem(); // 0x0065a390
+};
+
+void EPage_65a390::PrevItem() // 0x0065a390
+{
+    if (m_f0 > 0) {
+        g_gameApp_642390->m_198->PlaySound2C(g_gameApp_642390->m_8444, 0, 0);
+        m_f0 -= 1;
+    }
+    if (m_f0 < m_134)
+        m_134 -= 1;
+}
+
+struct EAnimTrack_48cc60 {
+    char pad0[0x0c];
+    float Eval(float t, int flag); // 0x0048d4b0
+};
+
+struct EAnimDef_48cc60 {
+    unsigned int m_count;       // 0x00
+    EAnimTrack_48cc60 *m_tracks; // 0x04
+};
+
+struct EAnimEval_48cc60 {
+    EAnimDef_48cc60 *m_0; // 0x00
+    float m_vals[71];     // 0x04..0x120
+    int *m_120;           // 0x120
+    void Reset(); // 0x0048d310
+    float *Evaluate(float t); // 0x0048cc60
+};
+
+float *EAnimEval_48cc60::Evaluate(float t) // 0x0048cc60
+{
+    Reset();
+    if (m_0->m_tracks) {
+        for (unsigned int i = 0; i < m_0->m_count; ++i) {
+            int slot = m_120[i];
+            if (slot != -1)
+                m_vals[slot] = m_0->m_tracks[i].Eval(t, 1);
+        }
+    }
+    return m_vals;
+}
+
+struct EIdxCache_427d60 {
+    int Lookup(int key, int def); // 0x006a6510
+    void Insert(int key, int val); // 0x006a63a0
+};
+
+struct EIdxEntry_427d60 {
+    char pad0[0x10];
+    static void *operator new(size_t sz, void *arr, int flag); // 0x00428490
+    EIdxEntry_427d60(int key); // 0x004270e0
+};
+
+struct EIdxArr_427d60 {
+    unsigned int m_countFlags; // 0x00
+    int m_4;                   // 0x04
+    void *m_8;                 // 0x08
+    unsigned int GetCount() { return (m_countFlags >> 5) & 0x7ffffff; }
+};
+
+struct EIndexTable_427d60 {
+    char pad0[0x14];
+    EIdxArr_427d60 m_14;   // 0x14
+    EIdxCache_427d60 m_20; // 0x20
+    unsigned short GetOrAdd(int key); // 0x00427d60
+};
+
+unsigned short EIndexTable_427d60::GetOrAdd(int key) // 0x00427d60
+{
+    int idx = m_20.Lookup(key, -1);
+    if (idx == -1) {
+        idx = m_14.GetCount();
+        new (&m_14, 0) EIdxEntry_427d60(key);
+        m_20.Insert(key, idx);
+    }
+    return (unsigned short)idx;
+}
+
+struct EVec3Set_45a000 {
+    float x, y, z;
+    void SetOne() { x = 1.0f; y = 1.0f; z = 1.0f; }
+    void SetHalf(const float &v) { x = v; y = v; z = v; }
+};
+
+extern const float g_k8_45a000;
+extern const float g_k05_45a000;
+
+struct EGridCfg_45a000 {
+    int m_0;             // 0x00
+    int m_4;             // 0x04
+    int m_8;             // 0x08
+    EVec3Set_45a000 m_c; // 0x0c
+    float m_18;          // 0x18
+    EVec3Set_45a000 m_1c; // 0x1c
+    EGridCfg_45a000(); // 0x0045a000
+};
+
+EGridCfg_45a000::EGridCfg_45a000() // 0x0045a000
+{
+    m_0 = 0;
+    m_4 = 0;
+    m_8 = 0;
+    m_c.SetOne();
+    m_18 = g_k8_45a000;
+    m_1c.SetHalf(g_k05_45a000);
+}
+
+struct EBaseIdx_427120 {
+    char pad0[0x14];
+    EBaseIdx_427120(int a); // 0x00428080
+};
+
+struct EArrIdx_427120 {
+    char pad0[0x0c];
+    EArrIdx_427120(int a, int b); // 0x00428230
+};
+
+struct ECacheIdxBase_427120 {
+    char pad0[0x20];
+    ECacheIdxBase_427120(int a); // 0x006a6100
+};
+
+struct ECacheIdx_427120 : public ECacheIdxBase_427120 {
+    ECacheIdx_427120() : ECacheIdxBase_427120(0) {}
+};
+
+extern float g_dist_427120; // 0x00783230
+
+struct EResIndex_427120 : public EBaseIdx_427120 {
+    EArrIdx_427120 m_14;   // 0x14
+    ECacheIdx_427120 m_20; // 0x20
+    unsigned char m_40;    // 0x40
+    float m_44;            // 0x44
+    float m_48;            // 0x48
+    int m_4c;              // 0x4c
+    int m_50;              // 0x50
+    int m_54;              // 0x54
+    EResIndex_427120(); // 0x00427120
+};
+
+EResIndex_427120::EResIndex_427120() : EBaseIdx_427120(6), m_14(6, 0) // 0x00427120
+{
+    m_40 = 0;
+    m_44 = g_dist_427120 * g_dist_427120;
+    m_48 = g_dist_427120 * g_dist_427120;
+    m_4c = 0;
+    m_50 = 100;
+    m_54 = 10;
+}
+
+struct ESceneNode_439920 {
+    char pad0[0x48];
+    unsigned int m_48;          // 0x48
+    int m_4c;                   // 0x4c
+    ESceneNode_439920 **m_50;   // 0x50
+    char pad54[0x78 - 0x54];
+    void *m_78;                 // 0x78
+    char pad7c[0x94 - 0x7c];
+    unsigned char m_94_b0 : 1;
+    unsigned char m_94_b1 : 1;  // 0x94 bit 1
+    unsigned int GetChildCount() { return (m_48 >> 5) & 0x7ffffff; }
+    void *GetMesh() { return m_78; }
+    bool IsAllHidden(); // 0x00439920
+};
+
+bool ESceneNode_439920::IsAllHidden() // 0x00439920
+{
+    if (!GetMesh()) {
+        for (unsigned int i = 0; i < GetChildCount(); ++i) {
+            ESceneNode_439920 *child = m_50[i];
+            if (!child->IsAllHidden())
+                return false;
+        }
+        return true;
+    }
+    return !m_94_b1;
+}
+
+struct EProfScope_42f9c0 {
+    unsigned char m_pad;
+    EProfScope_42f9c0(const char *name, void *stat); // 0x00680f80
+    ~EProfScope_42f9c0(); // 0x00680f90
+};
+
+extern int g_profTrails_42f9c0; // 0x00783290
+
+struct ETrailRec_42f9c0 {
+    int m_active;
+    char pad4[0x54 - 0x04];
+    bool IsValid() { return m_active != 0; }
+};
+
+struct ETrailTable_42f9c0 {
+    char pad0[0x14];
+    int m_maxIdx;          // 0x14
+    ETrailRec_42f9c0 *m_data; // 0x18
+};
+
+struct ETrailMgr_42f9c0 {
+    ETrailTable_42f9c0 *m_0; // 0x00
+    void DrawOne(ETrailRec_42f9c0 *rec); // 0x0042fa50
+    void DrawTrails(); // 0x0042f9c0
+};
+
+void ETrailMgr_42f9c0::DrawTrails() // 0x0042f9c0
+{
+    EProfScope_42f9c0 prof("Draw Trails", &g_profTrails_42f9c0);
+    int idx = 0;
+    ETrailRec_42f9c0 *rec = &m_0->m_data[idx];
+    for (; idx <= m_0->m_maxIdx; ++idx, ++rec) {
+        if (!rec->IsValid())
+            continue;
+        DrawOne(rec);
+    }
+}
+
+struct EWidgetRec_66e070 {
+    int m_active;
+    char pad4[0x520 - 0x04];
+    bool IsValid() { return m_active != 0; }
+    void Update(); // 0x0066f3b0
+};
+
+struct EWidgetTable_66e070 {
+    char pad0[0x10];
+    int m_count;             // 0x10
+    int m_maxIdx;            // 0x14
+    EWidgetRec_66e070 *m_data; // 0x18
+};
+
+struct EWidgetMgr_66e070 {
+    EWidgetRec_66e070 *m_0;    // 0x00
+    int m_4;                   // 0x04
+    EWidgetTable_66e070 *m_8;  // 0x08
+    void UpdateActive(); // 0x0066e070
+};
+
+void EWidgetMgr_66e070::UpdateActive() // 0x0066e070
+{
+    if (!m_8->m_count)
+        return;
+    EWidgetRec_66e070 *rec = 0;
+    int idx = 0;
+    rec = m_8->m_data;
+    for (; idx <= m_8->m_maxIdx; ++idx, ++rec) {
+        if (!rec->IsValid())
+            continue;
+        if (m_0 == rec)
+            rec->Update();
+    }
+}
+
+struct EVec3_69e670 {
+    float x, y, z;
+};
+
+int OctantMask_69e670(const EVec3_69e670 *a, const EVec3_69e670 *b) // 0x0069e670
+{
+    return (a->x < b->x ? 1 : 0) | (a->y < b->y ? 2 : 0) | (a->z < b->z ? 4 : 0);
+}
+
+struct EAudioFind_676680 {
+    virtual void V0() = 0;
+    virtual void V1() = 0;
+    virtual void V2() = 0;
+    virtual void V3() = 0;
+    virtual void V4() = 0;
+    virtual void V5() = 0;
+    virtual void V6() = 0;
+    virtual void V7() = 0;
+    virtual int Find20(const char *name) = 0; // +0x20
+    virtual void V9() = 0;
+    virtual void V10() = 0;
+    virtual void Play2C(int id, int a, int b) = 0; // +0x2c
+};
+
+struct EGameApp_676680 {
+    char pad0[0x198];
+    EAudioFind_676680 *m_198; // 0x198
+};
+
+extern EGameApp_676680 *g_gameApp_676680; // 0x0078bc20
+
+struct EJournal_676680 {
+    char pad0[0xfb];
+    unsigned char m_fb; // 0xfb
+    char padfc[0x11c - 0xfc];
+    float m_11c; // 0x11c
+    void ResetPage(); // 0x00676700
+    EJournal_676680 *Close(); // 0x00676680
+};
+
+EJournal_676680 *EJournal_676680::Close() // 0x00676680
+{
+    if (m_fb == 1) {
+        ResetPage();
+        m_11c = 0.0f;
+        m_fb = 0;
+    }
+    g_gameApp_676680->m_198->Play2C(g_gameApp_676680->m_198->Find20("JournalDown"), 0, 0);
+    return this;
+}
+
+struct EPage_6424a0 {
+    char pad0[0xf0];
+    int m_f0; // 0xf0
+    char padf4[0x144 - 0xf4];
+    unsigned int m_144; // 0x144
+    unsigned int GetCount() { return (m_144 >> 5) & 0x7ffffff; }
+    void NextItem(); // 0x006424a0
+};
+
+void EPage_6424a0::NextItem() // 0x006424a0
+{
+    if (m_f0 < (int)GetCount() - 1)
+        m_f0 += 1;
+    else
+        m_f0 = 0;
+    g_gameApp_642390->m_198->PlaySound2C(g_gameApp_642390->m_8444, 0, 0);
+}
+
+struct EColor4Set_6413b0 {
+    float r, g, b, a;
+    void Set(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
+};
+
+struct EMenuPageBase_6413b0 {
+    virtual void V0() {}
+    EMenuPageBase_6413b0(); // 0x00655fd0
+    char pad4[0xe4 - 0x04];
+    int m_e4; // 0xe4
+    char pade8[0xf0 - 0xe8];
+    int m_f0; // 0xf0
+    char padf4[0x13c - 0xf4];
+    int m_13c; // 0x13c
+    int m_140; // 0x140
+    EColor4Set_6413b0 m_144; // 0x144
+};
+
+struct EMenuPageSub_6413b0 : public EMenuPageBase_6413b0 {
+    EMenuPageSub_6413b0(); // 0x006413b0
+};
+
+EMenuPageSub_6413b0::EMenuPageSub_6413b0() // 0x006413b0
+{
+    m_f0 = 0;
+    m_e4 = 0;
+    m_13c = 0;
+    m_140 = 0;
+    m_144.Set(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+struct ETabSlot_55b830 {
+    float a;
+    float b;
+};
+
+extern float g_tabA_55b830; // 0x0078c968
+extern float g_tabB_55b830; // 0x0078c96c
+
+struct ETabBar_55b830 {
+    char pad0[0x23c];
+    int m_23c;               // 0x23c
+    int m_240;               // 0x240
+    int m_244;               // 0x244
+    ETabSlot_55b830 m_248[8]; // 0x248
+    char pad288[0x304 - 0x288];
+    unsigned char m_304;     // 0x304
+    char pad305[0x41c - 0x305];
+    float m_41c;             // 0x41c
+    void CommitTab(); // 0x0055b830
+};
+
+void ETabBar_55b830::CommitTab() // 0x0055b830
+{
+    if (m_23c == m_240)
+        return;
+    m_23c = m_240;
+    if (m_304)
+        m_248[m_23c].a = g_tabA_55b830;
+    else
+        m_248[m_23c].a = g_tabB_55b830;
+    m_41c = 0.0f;
+}
+
+struct EControl_4c5b20 {
+    char pad0[0x594];
+    float m_594; // 0x594
+    void OnEnter(); // 0x004c5b20
+};
+
+void EControl_4c5b20::OnEnter() // 0x004c5b20
+{
+    m_594 = g_gameApp_4c5ba0->m_100;
+    g_gameApp_4c5ba0->m_100 = 0.0f;
+    g_gameApp_4c5ba0->GetCamera()->SetFlag6(1);
+    g_gameApp_4c5ba0->GetPlayer()->GetPhysics()->SetMode(4, 1);
+}
 #endif
 
 
