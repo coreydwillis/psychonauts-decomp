@@ -15458,7 +15458,263 @@ void EBadgeHint_671ce0::Init() // 0x00671ce0
     m_11c = node->m_val;
     m_14c = 0.0f;
 }
+
+// === Batch 33 (18 functions, 45-394 B, crosses 32.00% code bytes!) ===
+#include <stdarg.h>
+#include <stdio.h>
+
+// 1. 0x00506710 (394 B) -- Issue #114 (GameApp::UpdateMenus)
+struct EAppSubA_506710 {
+    char pad0[0x230];
+    bool m_230;
+    char pad231[7];
+    bool m_238;
+    void On238();
+    void On230();
+};
+struct EAppSubB_506710 {
+    char pad0[0x230];
+    bool m_230;
+    bool m_231;
+    void On231();
+    void On230();
+};
+struct EAppSubC_506710 {
+    bool m_00;
+    void On20a();
+    void On00();
+};
+struct EAppSubD_506710 {
+    void On207();
+    void On204();
+};
+struct EGameAppMenu_506710 {
+    char pad0[0x204];
+    bool m_204;
+    bool m_205;
+    bool m_206;
+    bool m_207;
+    char pad208[2];
+    bool m_20a;
+    char pad20b[0x86c1];
+    EAppSubB_506710* m_88cc;
+    int pad88d0;
+    EAppSubA_506710* m_88d4;
+    char pad88d8[0x84];
+    EAppSubC_506710* m_895c;
+    char pad8960[0x304];
+    EAppSubD_506710* m_8c64;
+    bool HasActiveType(int t);
+    void UpdateMenus(); // 0x00506710
+};
+
+void EGameAppMenu_506710::UpdateMenus() // 0x00506710
+{
+    if (m_207) {
+        m_8c64->On207();
+    }
+    if (m_88d4->m_238) {
+        m_88d4->On238();
+    }
+    if (m_88cc->m_231) {
+        m_88cc->On231();
+    }
+    if (m_20a) {
+        m_895c->On20a();
+    }
+    if (m_205) {
+        g_pAppGoal_670fc0->m_snd->V88();
+    }
+    if (m_204) {
+        m_8c64->On204();
+    }
+    if (HasActiveType(0x11)) {
+        if (m_88d4->m_230) {
+            m_88d4->On230();
+        }
+    } else if (HasActiveType(0x13)) {
+        if (m_88cc->m_230) {
+            m_88cc->On230();
+        }
+    }
+    if (m_895c->m_00) {
+        m_895c->On00();
+    }
+    m_204 = false;
+    m_206 = false;
+    m_207 = false;
+    m_205 = false;
+    m_20a = false;
+}
+
+// 2. 0x00453c80 (380 B)
+struct EAppRendMode_453c80 {
+    char pad0[0x228];
+    int m_mode;
+    int m_22c;
+    char pad230[0x8dbc];
+    int m_8fec;
+    inline bool IsZero8fec() const { return m_8fec == 0; }
+};
+extern EAppRendMode_453c80* g_pAppRM_453c80;
+
+struct EMeshEnt_453c80 {
+    int pad0;
+    unsigned int m_flags;
+    inline bool HasFlag(unsigned int mask) const { return (m_flags & mask) != 0; }
+    float GetVisibleInvisibility();
+    float GetSolidColorIntensity();
+};
+
+struct ERendMesh_453c80 {
+    char pad0[0x18];
+    EMeshEnt_453c80* m_ent;
+    char pad1c[0x54];
+    unsigned int m_70;
+    inline bool HasFlag70() const { return (m_70 & 0x10) != 0; }
+    void DrawInvisA();
+    void DrawInvisB();
+    void DrawFlag28();
+    void DrawFlag30();
+    void DrawSolid();
+    bool RenderSpecial(); // 0x00453c80
+};
+
+bool ERendMesh_453c80::RenderSpecial() // 0x00453c80
+{
+    if (HasFlag70() && g_pAppRM_453c80->m_mode == 0 && g_pAppRM_453c80->m_22c == -1) {
+        if (m_ent->GetVisibleInvisibility() != 0.0) {
+            DrawInvisA();
+        } else {
+            DrawInvisB();
+        }
+        return true;
+    }
+    if (m_ent->HasFlag(0x10000000)) {
+        DrawFlag28();
+        return true;
+    }
+    if (m_ent->HasFlag(0x40000000) && g_pAppRM_453c80->m_mode != 6 && !g_pAppRM_453c80->IsZero8fec()) {
+        DrawFlag30();
+        return true;
+    }
+    if (m_ent->HasFlag(0x20000000)) {
+        return true;
+    }
+    if (m_ent->GetSolidColorIntensity() != 0.0 && g_pAppRM_453c80->m_mode == 0 && g_pAppRM_453c80->m_22c == -1) {
+        DrawSolid();
+        return true;
+    }
+    if (m_ent->HasFlag(0x400) && g_pAppRM_453c80->m_mode != 4) {
+        return true;
+    }
+    return false;
+}
+
+// 3. 0x006a7090 (45 B)
+char* FormatStr_6a7090(char* buf, const char* fmt, ...) // 0x006a7090
+{
+    va_list args;
+    va_start(args, fmt);
+    vsprintf(buf, fmt, args);
+    va_end(args);
+    return buf;
+}
+
+// 8. 0x006122a0 (53 B)
+struct EVec2F_6122a0 {
+    float x, y;
+    inline EVec2F_6122a0(float a, float b) { x = a; y = b; }
+};
+
+EVec2F_6122a0 MulVec2_6122a0(const EVec2F_6122a0& v, float s) // 0x006122a0
+{
+    float nx = v.x * s;
+    float ny = v.y * s;
+    return EVec2F_6122a0(nx, ny);
+}
+
+// 10. 0x005cd9f0 (59 B)
+extern void (*g_fnNoExt_5cd9f0)(char*);
+
+void RemoveExtCall_5cd9f0(char* s) // 0x005cd9f0
+{
+    char* dot = strrchr(s, '.');
+    if (!dot) {
+        return;
+    }
+    *dot = 0;
+    g_fnNoExt_5cd9f0(s);
+    *dot = '.';
+}
+
+// 13. 0x004c3760 (68 B)
+struct ECtxList_4c3760 {
+    void Clear();
+    ~ECtxList_4c3760();
+};
+struct ECtxHolder_4c3760 {
+    ECtxList_4c3760 m_list;
+    virtual ~ECtxHolder_4c3760() { m_list.Clear(); }
+};
+static void ForceEmit_4c3760(ECtxHolder_4c3760* p) { delete p; }
+
+// 14. 0x00489f10 (79 B)
+struct ERefArr_489f10 {
+    int* m_data;
+    int pad8;
+    unsigned int m_cap;
+    virtual ~ERefArr_489f10() {
+        if (m_cap > 1) {
+            delete m_data;
+        }
+    }
+};
+static void ForceEmit_489f10(ERefArr_489f10* p) { delete p; }
+
+// 15. 0x00402810 (80 B)
+extern void InitActionNames_402810();
+extern void InitKeyTables_402810();
+extern void InitBtnAliases_402810();
+extern void ClearMouseInput_402810(int a);
+extern void* (__stdcall *g_GetModuleHandle_402810)(const char*);
+extern int __stdcall DirectInput8Create_402810(void* hinst, int ver, void* riid, void** out, void* unk);
+extern char g_iidDI8_402810[16];
+extern void* g_pDI8_402810;
+
+int InitDirectInput_402810() // 0x00402810
+{
+    InitActionNames_402810();
+    InitKeyTables_402810();
+    InitBtnAliases_402810();
+    int hr = DirectInput8Create_402810(g_GetModuleHandle_402810(0), 0x800, g_iidDI8_402810, &g_pDI8_402810, 0);
+    if (hr < 0) {
+        return hr;
+    }
+    ClearMouseInput_402810(0);
+    return 0;
+}
+
+// 18. 0x00431ea0 (94 B)
+struct EVec3_431ea0 { float x, y, z; };
+struct EBoxVert_431ea0 {
+    char pad0[0xd4];
+    unsigned int m_d4;
+    int pad_d8;
+    EVec3_431ea0* m_dc;
+    void Rebuild();
+    EVec3_431ea0 GetCorner(int idx, bool high); // 0x00431ea0
+};
+
+EVec3_431ea0 EBoxVert_431ea0::GetCorner(int idx, bool high) // 0x00431ea0
+{
+    if (((m_d4 >> 5) & 0x7ffffff) == 0) {
+        Rebuild();
+    }
+    return m_dc[idx * 2 + (high ? 0 : 1)];
+}
 #endif
+
 
 
 
