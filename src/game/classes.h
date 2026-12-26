@@ -1044,6 +1044,11 @@ struct EMeshNode80 {
     void RemoveDeleted();               // 0x00463640, provisional name
     void OnEntityEnterZone(EEntity *entity, unsigned int zone, unsigned int cell);  // 0x00462b80, provisional name
     void OnEntityLeaveZone(EEntity *entity, unsigned int zone, unsigned int cell);  // 0x00462bf0, provisional name
+    void *FindNavLink(const char *name);                    // 0x00462a20, provisional name
+    void ConnectNavLinks(void *a, void *b, bool twoWay);    // 0x00462b00, provisional name
+    void DisconnectNavLink(void *link);                     // 0x00462b50, provisional name
+    void RenderReachable(int zone, unsigned int cell);      // 0x0045c8a0, provisional name
+    void ListObstacles(int zone);                           // 0x00463510, provisional name
 };
 
 // Something that is drawn with a mesh; probably a decal or a particle effect.
@@ -1676,6 +1681,7 @@ public:
     void createFromPoints(TArray<Vector3> *points, TArray<Vector3> *normals, int type, TArray<float> *lengths, bool looping);   // 0x004302d0
     void setLengths(int type, TArray<float> *lengths);  // 0x00430330, provisional name
     void rebuild(bool full);        // 0x00430860, provisional name
+    float GetLengthAt(int seg, float t); // 0x00430690, provisional name
     float GetLength(float from, float to);      // 0x00433180, provisional name
     unsigned int FindSegment(float t, float *frac, int flags); // 0x00431ab0
     void AddSkip(unsigned int index);           // 0x00430540

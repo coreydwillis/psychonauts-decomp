@@ -184,7 +184,19 @@ LUA_FUNCTION(Trigger_UnregisterListener)
     return 0;
 }
 
-LUA_FUNCTION_TODO(Trigger_GetListeners)
+LUA_FUNCTION(Trigger_GetListeners)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerVolume *i = GetTriggerVolumeArg(L, 1, false);
+    if (!i)
+        return 0;
+    TArray<EScriptObject *> *v = &i->m_listeners;
+    for (TArrayIterator<EScriptObject *> u(*v); u.IsValid(); u.Next())
+        PushScriptObject(L, u.Get());
+    return v->m_count;
+}
 
 LUA_FUNCTION(TriggerSphere_New)
 {

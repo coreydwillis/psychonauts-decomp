@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,617 / 10,930 | 824,262 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,627 / 10,930 | 827,224 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,117 | 2,003,356 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 123 | 91,210 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 113 | 88,248 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,21 +18,21 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 745 | 435,830 |
+| #13 | Rendering | 744 | 435,544 |
 | #23 | UI | 812 | 432,363 |
-| #11 | Entities | 498 | 322,817 |
+| #11 | Entities | 491 | 320,702 |
 | #15 | Input and saves | 449 | 193,930 |
 | #8 | Scripts | 348 | 168,177 |
 | #20 | Boundary review | 7 | 135,921 |
 | #7 | Animation | 187 | 124,980 |
-| #12 | Physics | 210 | 93,938 |
+| #12 | Physics | 208 | 93,377 |
 | #9 | Resources | 259 | 75,302 |
 | #22 | Unclassified | 283 | 70,736 |
 | #14 | Audio | 57 | 26,138 |
 | #10 | Meshes | 40 | 17,987 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (198 entries)
+## Named Unresolved Symbols (188 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -64,33 +64,25 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x0057ca40` | `PESetDistribution_impl` | 4,277 | 1 (PESetDistribution) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x00582b70` | `FindPathToEntity_impl` | 1,610 | 1 (FindPathToEntity) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00583950` | `FindPathToPosition_impl` | 1,794 | 1 (FindPathToPosition) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005840c0` | `IsPositionOnPath_impl` | 331 | 1 (IsPositionOnPath) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00584520` | `IsEntityOnPath_impl` | 361 | 1 (IsEntityOnPath) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005846f0` | `IsPathToEntitySolid_impl` | 1,042 | 1 (IsPathToEntitySolid) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00584b70` | `IsPathToPositionSolid_impl` | 1,087 | 1 (IsPathToPositionSolid) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00585010` | `GetPathInfo_impl` | 1,113 | 1 (GetPathInfo) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005854d0` | `SlerpVectors_impl` | 443 | 1 (SlerpVectors) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005856f0` | `RegisterNavLink_impl` | 1,065 | 1 (RegisterNavLink) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x00585b80` | `ConnectNavLinks_impl` | 392 | 1 (ConnectNavLinks) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x00585d70` | `DisconnectNavLink_impl` | 346 | 1 (DisconnectNavLink) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005861e0` | `RegisterNavObstacle_impl` | 898 | 1 (RegisterNavObstacle) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005865d0` | `DeregisterNavObstacle_impl` | 462 | 1 (DeregisterNavObstacle) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x00586800` | `ListNavObstacles_impl` | 267 | 1 (ListNavObstacles) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x00586970` | `RenderReachable_impl` | 286 | 1 (RenderReachable) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x00586c70` | `CheckForCollision_impl` | 822 | 1 (CheckForCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00587010` | `MultiCheckCollision_impl` | 1,118 | 1 (MultiCheckCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00587640` | `SnapEntityToGround_impl` | 694 | 1 (SnapEntityToGround) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00588310` | `SetEntityCollideCylinder_impl` | 306 | 1 (SetEntityCollideCylinder) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005884b0` | `SetEntityCollideSphere_impl` | 854 | 1 (SetEntityCollideSphere) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x00589880` | `CubeGravityForAll_impl` | 376 | 1 (CubeGravityForAll) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x00589ed0` | `Rail_ShowClosestPoints_impl` | 352 | 1 (Rail_ShowClosestPoints) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x0058a090` | `PrecomputeTrajectory_impl` | 1,079 | 1 (PrecomputeTrajectory) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x0058d680` | `CreateTKClaw_impl` | 533 | 1 (CreateTKClaw) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00592320` | `RenderSpline_impl` | 640 | 1 (RenderSpline) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005927d0` | `RenderLightTrail_impl` | 1,054 | 1 (RenderLightTrail) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005980d0` | `PlaySoundWithBabble` | 2,099 | 0 (Lua reg in `src/game/sound_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x0059f110` | `SplineSetValues_impl` | 438 | 1 (SplineSetValues) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005a0030` | `Trigger_GetListeners_impl` | 185 | 1 (Trigger_GetListeners) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a0e40` | `TriggerOBB_SetExtent_impl` | 482 | 1 (TriggerOBB_SetExtent) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a1090` | `TriggerMesh_New_impl` | 714 | 1 (TriggerMesh_New) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a1500` | `GetTriggerVolumeBounds_impl` | 312 | 1 (GetTriggerVolumeBounds) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
@@ -173,8 +165,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005ed9d0` | `MoverAddSpring_impl` | 788 | 1 (MoverAddSpring) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005edeb0` | `MoverAddTorqueSpring_impl` | 1,030 | 1 (MoverAddTorqueSpring) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005ee6d0` | `MoverAddWaterSpring_impl` | 423 | 1 (MoverAddWaterSpring) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x005ee8e0` | `RelativeRazPos_impl` | 144 | 1 (RelativeRazPos) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005f2920` | `PlayerGetSuckStatus_LLLL_impl` | 283 | 1 (PlayerGetSuckStatus_LLLL) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x006eb98e` | `dinput8.dll!DirectInput8Create` | 6 | 1 (unnamed) | DLL import | #21 (Imports and runtime) |
 | `0x006eccd0` | `d3d9.dll!Direct3DCreate9` | 6 | 1 (unnamed) | DLL import | #21 (Imports and runtime) |
 | `0x006eccd6` | `d3dx9_40.dll!D3DXSaveSurfaceToFileA` | 6 | 1 (unnamed) | DLL import | #21 (Imports and runtime) |
