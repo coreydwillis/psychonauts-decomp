@@ -2014,6 +2014,445 @@ bool EPrintMgr_5dbd00::DeletePrintMessages() // 0x005dbd00
     }
     return a;
 }
+
+struct EGoalSub28_623dd0 {
+    char pad0[0x1c];
+    bool m_1c; // 0x1c
+    char pad1d[0x34 - 0x1d];
+    float m_34; // 0x34
+    float m_38; // 0x38
+    char m_3c[0xc]; // 0x3c
+    float m_48; // 0x48
+    char pad4c[4];
+    float m_50; // 0x50
+    void Reset(); // 0x00623a80
+    void Add(const char *key); // 0x00623dd0
+};
+
+void EGoalSub28_623dd0::Add(const char *key) // 0x00623dd0
+{
+    Reset();
+    EGoalFontNode_623680 *z = g_goalGame_78bc20->m_fonts.GetFromBack(g_goalGame_78bc20->m_83ac - 1);
+    EGoalFont_623680 *a = z->m_font;
+    m_38 = a->WrapText(g_goalGame_78bc20->GetText(key), 320.0f, m_3c, m_48);
+    m_1c = false;
+    m_34 = 1.0f;
+    m_50 = 1e-5f;
+}
+
+struct EDemoAudio_61c170 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30();
+    virtual void Vf34();
+    virtual void Vf38();
+    virtual void Vf3c();
+    virtual void Vf40();
+    virtual void Vf44();
+    virtual void Vf48();
+    virtual void Vf4c();
+    virtual void Vf50();
+    virtual void Vf54();
+    virtual void Vf58();
+    virtual void Vf5c();
+    virtual void Vf60();
+    virtual void Vf64();
+    virtual void Vf68();
+    virtual void Vf6c();
+    virtual void Vf70();
+    virtual void Vf74();
+    virtual void Vf78();
+    virtual void Vf7c();
+};
+
+struct EDemoGame_61c170 {
+    char pad0[0x100];
+    float m_100; // 0x100
+    char pad104[0x198 - 0x104];
+    EDemoAudio_61c170 *m_198; // 0x198
+    char pad19c[0x205 - 0x19c];
+    bool m_205; // 0x205
+    bool m_206; // 0x206
+};
+
+extern EDemoGame_61c170 *g_demoGame_78bc20; // 0x0078bc20
+
+struct EDemoEndScreen_61c170 {
+    char pad0[0x328];
+    bool m_328; // 0x328
+    bool m_329; // 0x329
+    char pad32a[2];
+    float m_32c; // 0x32c
+    float m_330; // 0x330
+    void Show(bool visible, bool timed); // 0x0061c170
+};
+
+void EDemoEndScreen_61c170::Show(bool visible, bool timed) // 0x0061c170
+{
+    m_328 = visible;
+    m_329 = timed;
+    if (visible && m_329) {
+        m_32c = 5000.0f;
+        m_330 = 25000.0f;
+    }
+    if (m_328) {
+        g_demoGame_78bc20->m_100 = 0.0f;
+        g_demoGame_78bc20->m_198->Vf74();
+        g_demoGame_78bc20->m_206 = true;
+    } else {
+        g_demoGame_78bc20->m_100 = 1.0f;
+        g_demoGame_78bc20->m_198->Vf7c();
+        g_demoGame_78bc20->m_205 = true;
+    }
+}
+
+struct EGoalPool_636db0 {
+    void ElementDeleteAll(); // 0x0064a7c0
+};
+
+struct EJournalGoals_636db0 {
+    char pad0[4];
+    int m_4; // 0x4
+    char pad8[8];
+    int m_10; // 0x10
+    char pad14[0x114 - 0x14];
+    int m_114; // 0x114
+    EGoalPool_636db0 *m_118; // 0x118
+    int m_11c; // 0x11c
+    char m_120[0x50]; // 0x120
+    char pad170[0x184 - 0x170];
+    int m_184; // 0x184
+    int m_188; // 0x188
+    void ClearSlotRefs(EGoalPool_636db0 *pool, void *slots); // 0x00636e50
+    void RemoveAllGoals(); // 0x00636db0
+};
+
+void EJournalGoals_636db0::RemoveAllGoals() // 0x00636db0
+{
+    if (m_118) {
+        ClearSlotRefs(m_118, m_120);
+        m_118->ElementDeleteAll();
+    }
+    memset(m_120, 0, 0x50);
+    m_11c = 0;
+    m_10 = 0;
+    m_114 = 0;
+    m_4 = 0;
+    m_184 = 0;
+    m_188 = 11;
+}
+
+extern bool IsInputPressed_405930(int key); // 0x00405930
+extern bool IsActionPressed_405d50(int action); // 0x00405d50
+
+struct EVideoGame_503950 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30(void *a, void *b);
+    char pad4[0x8294 - 4];
+    char m_8294[0x82b1 - 0x8294];
+    unsigned char m_82b1; // 0x82b1
+    char pad82b2[0x8314 - 0x82b2];
+    char m_8314[0x9035 - 0x8314];
+    unsigned char m_9035_b0 : 1; // 0x9035
+};
+
+extern EVideoGame_503950 *g_videoGame_78bc20; // 0x0078bc20
+
+bool ShouldSkipVideo_503950() // 0x00503950
+{
+    g_videoGame_78bc20->Vf30(g_videoGame_78bc20->m_8294, g_videoGame_78bc20->m_8314);
+    if (g_videoGame_78bc20->m_82b1) {
+        g_videoGame_78bc20->m_82b1 = 0;
+        g_videoGame_78bc20->m_9035_b0 = 1;
+        return true;
+    }
+    if (IsInputPressed_405930(1) || IsActionPressed_405d50(7)) {
+        g_videoGame_78bc20->m_82b1 = 0;
+        g_videoGame_78bc20->m_9035_b0 = 1;
+        return true;
+    }
+    return false;
+}
+
+struct EJournalSheet_633c90 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30();
+    virtual void Vf34();
+    virtual void Vf38();
+};
+
+struct EJournalMgr_633c90 {
+    int m_0;
+    char pad4[0x1d0 - 4];
+    EJournal_62bb90 *m_1d0;
+    void PrepareShow(); // 0x00653960
+    bool IsOpen() { return (bool)m_0; }
+    EJournal_62bb90 *GetJournal() { return m_1d0; }
+};
+
+struct EJournalGame_633c90 {
+    char pad0[0x8c64];
+    EJournalMgr_633c90 *m_8c64;
+};
+
+extern EJournalGame_633c90 *g_journalGame_78bc20; // 0x0078bc20
+
+struct EJournalScav_633c90 {
+    char pad0[0x100];
+    EJournalSheet_633c90 *m_100; // 0x100
+    char pad104[0x148 - 0x104];
+    bool m_148; // 0x148
+    char pad149[0x158 - 0x149];
+    EJournalSheet_633c90 *m_158; // 0x158
+    char pad15c[0x204 - 0x15c];
+    bool m_204; // 0x204
+    void SetSheet(EJournalSheet_633c90 *sheet, bool activate) {
+        if (activate)
+            sheet->Vf38();
+        m_100 = sheet;
+        m_148 = true;
+    }
+    void ShowScavengerHuntSheet(bool show); // 0x00633c90
+};
+
+void EJournalScav_633c90::ShowScavengerHuntSheet(bool show) // 0x00633c90
+{
+    if (show) {
+        EJournalSheet_633c90 *sheet;
+        EJournal_62bb90 *journal = g_journalGame_78bc20->m_8c64->GetJournal();
+        journal->SetVisible(true);
+        g_journalGame_78bc20->m_8c64->PrepareShow();
+        sheet = m_158;
+        m_204 = true;
+        SetSheet(sheet, true);
+    } else if (g_journalGame_78bc20->m_8c64->IsOpen()) {
+        m_158->Vf34();
+    }
+}
+
+struct ESaveGame_5504a0 {
+    void ResetLevel(const char *level, int flag); // 0x004ffa40
+};
+
+extern ESaveGame_5504a0 *g_saveMgrGame_78bc20; // 0x0078bc20
+
+struct ESaveMgr_5504a0 {
+    bool m_0; // 0x0
+    char pad1[3];
+    int m_4; // 0x4
+    char pad8[0x4580 - 8];
+    char m_4580[0x46b2 - 0x4580]; // 0x4580
+    char m_46b2[256]; // 0x46b2
+    bool ExecuteOp(int flag); // 0x00550980
+    bool LoadSave(const char *name); // 0x005504a0
+};
+
+bool ESaveMgr_5504a0::LoadSave(const char *name) // 0x005504a0
+{
+    if (!name)
+        return false;
+    strncpy(m_4580, name, 255);
+    m_4 = 9;
+    if (!ExecuteOp(0)) {
+        m_0 = false;
+    } else if (m_46b2[0]) {
+        g_saveMgrGame_78bc20->ResetLevel(m_46b2, 0);
+        m_0 = true;
+    }
+    return m_0;
+}
+
+struct EFadeColor_641670 {
+    float r, g, b, a;
+    EFadeColor_641670() {}
+    EFadeColor_641670(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
+};
+
+struct EFadeState_641670 {
+    int m[0x50];
+};
+
+struct EFadeMgr_641670 {
+    void GetState(EFadeState_641670 *outBuf); // 0x005549f0
+    void StartFade(EFadeState_641670 *fromBuf, const char *s1, const EFadeColor_641670 &toCol, const char *s2, float dur, int a, int b); // 0x00554a60
+};
+
+struct EFadeGame_641670 {
+    char pad0[0x8c68];
+    EFadeMgr_641670 *m_8c68;
+};
+
+extern EFadeGame_641670 *g_fadeGame_78bc20; // 0x0078bc20
+
+struct EQuickPickMenu_641670 {
+    char pad0[0x158];
+    int m_158; // 0x158
+    float m_15c; // 0x15c
+    void Show(); // 0x00641670
+};
+
+void EQuickPickMenu_641670::Show() // 0x00641670
+{
+    m_158 = 0;
+    m_15c = 0.0f;
+    EFadeState_641670 state;
+    g_fadeGame_78bc20->m_8c68->GetState(&state);
+    g_fadeGame_78bc20->m_8c68->StartFade(&state, "", EFadeColor_641670(0.0f, 0.0f, 0.0f, 1.0f), "", 1.0f, 0, 50);
+}
+
+struct ETimerEntry_6ae7c0 {
+    char pad0[0x18];
+    char m_name[32];
+};
+
+struct ETimerNode_6ae7c0 {
+    ETimerNode_6ae7c0 *m_next;
+    ETimerNode_6ae7c0 *m_prev;
+    ETimerEntry_6ae7c0 *m_val;
+};
+
+struct ETimerIter_6ae7c0 {
+    ETimerNode_6ae7c0 *m_cur;
+    ETimerIter_6ae7c0(ETimerNode_6ae7c0 *n) : m_cur(n) {}
+    ETimerEntry_6ae7c0 *Next() {
+        ETimerNode_6ae7c0 *p = m_cur;
+        m_cur = m_cur->m_next;
+        return p->m_val;
+    }
+};
+
+struct ETimers_6ae7c0 {
+    char pad0[0x20];
+    ETimerNode_6ae7c0 *m_head;
+    ETimerEntry_6ae7c0 *FindTimer(const char *name); // 0x006ae7c0
+};
+
+ETimerEntry_6ae7c0 *ETimers_6ae7c0::FindTimer(const char *name) // 0x006ae7c0
+{
+    ETimerIter_6ae7c0 it(m_head);
+    while (it.m_cur) {
+        ETimerEntry_6ae7c0 *t = it.Next();
+        if (!strncmp(name, t->m_name, 31))
+            return t;
+    }
+    return 0;
+}
+
+struct EGoalPool_637d50 {
+    void ElementDeleteAll(); // 0x0064a7c0
+    ~EGoalPool_637d50(); // 0x0064a530
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct EGoalPoolOwner_637d50 {
+    int m_0;
+    EGoalPool_637d50 *m_pool; // 0x4
+    void Clear(); // 0x00637d50
+};
+
+void EGoalPoolOwner_637d50::Clear() // 0x00637d50
+{
+    if (m_pool) {
+        m_pool->ElementDeleteAll();
+        delete m_pool;
+        m_pool = 0;
+    }
+}
+
+struct ESpriteItem_559080 {
+    int m_0;
+    int m_id; // 0x4
+};
+
+struct ESpriteNode_559080 {
+    ESpriteNode_559080 *m_next;
+    ESpriteNode_559080 *m_prev;
+    ESpriteItem_559080 *m_val;
+};
+
+struct ESpriteIter_559080 {
+    ESpriteNode_559080 *m_cur;
+    ESpriteIter_559080(ESpriteNode_559080 *n) : m_cur(n) {}
+    ESpriteItem_559080 *Next() {
+        ESpriteNode_559080 *p = m_cur;
+        m_cur = m_cur->m_next;
+        return p->m_val;
+    }
+};
+
+struct ESpriteList_559080 {
+    char pad0[0x10];
+    ESpriteNode_559080 *m_head;
+    ESpriteItem_559080 *FindById(int id); // 0x00559080
+};
+
+ESpriteItem_559080 *ESpriteList_559080::FindById(int id) // 0x00559080
+{
+    ESpriteIter_559080 it(m_head);
+    while (it.m_cur) {
+        ESpriteItem_559080 *item = it.Next();
+        if (item && item->m_id == id)
+            return item;
+    }
+    return 0;
+}
+
+struct EDiagListBase_402450 {
+    int m_count;
+    char pad4[0x18];
+    int GetCount() { return m_count; }
+    void *PopFront(); // 0x006a5460
+    ~EDiagListBase_402450(); // 0x006a50e0
+};
+
+struct EDiagLogStream_402450 {
+    ~EDiagLogStream_402450(); // 0x006a4cb0
+};
+
+struct EDiagSink_402450 : public EDiagListBase_402450 {
+    EDiagLogStream_402450 m_stream; // 0x1c
+    ~EDiagSink_402450(); // 0x00402450
+};
+
+EDiagSink_402450::~EDiagSink_402450() // 0x00402450
+{
+    while (GetCount()) {
+        void *p = PopFront();
+        _aligned_free(p);
+    }
+}
 #endif
 
 
