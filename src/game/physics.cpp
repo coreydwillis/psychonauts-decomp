@@ -609,3 +609,181 @@ void EPhysics::SetAbsRotation(const Vector3 &fwd, const Vector3 &up, const Vecto
     m.SetTranslation(pos);
     ApplyTransform(m, (teleport ? 8 : 4) | 2, 0);
 }
+
+#ifdef _M_IX86
+struct ENavLink_462b50 {
+    char pad0[0x10];
+    void *m_10;
+};
+
+struct ENavInfo_462b50 {
+    bool DisconnectLink(ENavLink_462b50 *link); // 0x00462b50
+    bool ConnectLinks(ENavLink_462b50 *a, ENavLink_462b50 *b, bool bidir); // 0x00462b00
+};
+
+bool ENavInfo_462b50::DisconnectLink(ENavLink_462b50 *link) // 0x00462b50
+{
+    if (link->m_10) {
+        link->m_10 = 0;
+        return true;
+    }
+    return false;
+}
+
+bool ENavInfo_462b50::ConnectLinks(ENavLink_462b50 *a, ENavLink_462b50 *b, bool bidir) // 0x00462b00
+{
+    if (a->m_10 || (bidir && b->m_10))
+        return false;
+    a->m_10 = b;
+    if (bidir)
+        b->m_10 = a;
+    return true;
+}
+
+struct ECollisionDisplay_4eb230 {
+    char pad0[4];
+    int m_mode;
+    void Cycle(); // 0x004eb230
+};
+
+void ECollisionDisplay_4eb230::Cycle() // 0x004eb230
+{
+    m_mode = (m_mode + 1) % 4;
+}
+
+struct EPhysicsAttach_421dd0 {
+    void Attach(EPhysicsAttach_421dd0 *other, int a, int b); // 0x00466de0
+};
+
+struct EEntityAttach_421dd0 {
+    char pad0[0x10];
+    EPhysicsAttach_421dd0 *m_physics;
+    void AttachTo(EEntityAttach_421dd0 *other, int a, int b); // 0x00421dd0
+};
+
+void EEntityAttach_421dd0::AttachTo(EEntityAttach_421dd0 *other, int a, int b) // 0x00421dd0
+{
+    m_physics->Attach(other->m_physics, a, b);
+}
+
+struct ENavCell_45c8a0 {
+    char pad0[0x80];
+    void Render(int b); // 0x0045c8d0
+};
+
+struct ENavMesh_45c8a0 {
+    char pad0[0x54];
+    ENavCell_45c8a0 *m_cells;
+    void RenderReachable(int idx, int b); // 0x0045c8a0
+};
+
+void ENavMesh_45c8a0::RenderReachable(int idx, int b) // 0x0045c8a0
+{
+    ENavCell_45c8a0 *cell = &m_cells[idx];
+    cell->Render(b);
+}
+
+struct EEntitySub1d4 {
+    void Update(float dt); // 0x0048e3e0
+};
+
+struct EEntitySim_43a0e0 {
+    char pad0[0x1d4];
+    EEntitySub1d4 *m_1d4;
+    void UpdateSub1d4(float dt); // 0x0043a0e0
+};
+
+void EEntitySim_43a0e0::UpdateSub1d4(float dt) // 0x0043a0e0
+{
+    if (m_1d4)
+        m_1d4->Update(dt);
+}
+
+struct ESplineSub98 {
+    char pad0[8];
+    float m_length;
+    void SetSubdiv(int a); // 0x006a2d60
+};
+
+struct ESpline_5e2300 {
+    char pad0[0x98];
+    ESplineSub98 *m_98;
+    void SetSubdiv(int a); // 0x005e2300
+    void SetPosPct(float pct); // 0x005e5020
+    void SetPosMeters(float meters); // 0x005e5140
+};
+
+void ESpline_5e2300::SetSubdiv(int a) // 0x005e2300
+{
+    if (!m_98)
+        return;
+    m_98->SetSubdiv(a);
+}
+
+void ESpline_5e2300::SetPosMeters(float meters) // 0x005e5140
+{
+    if (m_98) {
+        float len = m_98->m_length;
+        if (len != 0.0) {
+            float pct = (float)(meters * 100.0 / len);
+            SetPosPct(pct);
+        }
+    }
+}
+
+struct EThoughtBubbleTrail_5e8920 {
+    char pad0[0x110];
+    void *m_110;
+    void SetOwner(void *p); // 0x005e8920
+};
+
+void EThoughtBubbleTrail_5e8920::SetOwner(void *p) // 0x005e8920
+{
+    m_110 = p;
+}
+
+struct EKnapsackTarget_49a480 {
+    char pad0[0xa8];
+    void *m_a8;
+};
+
+struct EKnapsack_49a480 {
+    char pad0[0x20];
+    EKnapsackTarget_49a480 *m_20;
+    bool Attach(EKnapsackTarget_49a480 *e); // 0x0049a480
+};
+
+bool EKnapsack_49a480::Attach(EKnapsackTarget_49a480 *e) // 0x0049a480
+{
+    if (m_20)
+        return false;
+    void *p = e->m_a8;
+    if (!p)
+        return false;
+    m_20 = e;
+    return true;
+}
+
+struct EContextList_4637a0 {
+    void Clear(); // 0x006a5090
+};
+
+struct ENavNode_4637a0 {
+    char pad0[0x4c];
+    TArray<ENavNode_4637a0> m_children; // 0x4c
+    char pad58[0x10];
+    EContextList_4637a0 m_list; // 0x68
+    char pad69[0x80 - 0x69];
+    void ClearRecursive(); // 0x004637a0
+};
+
+void ENavNode_4637a0::ClearRecursive() // 0x004637a0
+{
+    m_list.Clear();
+    for (unsigned int i = 0; i < m_children.GetCount(); i++) {
+        ENavNode_4637a0 *c = &m_children[i];
+        c->ClearRecursive();
+    }
+}
+#endif
+
