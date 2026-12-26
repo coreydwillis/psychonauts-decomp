@@ -5,8 +5,33 @@
 
 #include "lines2d.h"
 #include "engine.h"
+#include "font.h"
 #include "luafunc.h"
 #include "classes.h"
+
+extern Vector2 g_origin;
+
+void HandleGIOCollectible(lua_State *L, EScriptObject *so, int num, const char *path); // 0x005a6560
+
+static inline EFont *GetDialogFontByBackIndex(int idx)
+{
+    ResourceListNode *n = g_game->m_fonts.GetFromBack(idx);
+    return (EFont *)n->m_data;
+}
+
+struct EPrintParams {
+    bool m_enabled;                 // 0x00
+    char pad1[3];
+    int m_font;                     // 0x04
+    float m_x;                      // 0x08
+    float m_y;                      // 0x0c
+    float m_scaleX;                 // 0x10
+    float m_scaleY;                 // 0x14
+    Color m_color;                  // 0x18
+    Color m_shadowColor;            // 0x28
+    char pad38[0x138 - 0x38];
+    float m_fade;                   // 0x138
+};
 
 struct EDialogChoice {
     char pad0[0x0c];
@@ -18,6 +43,8 @@ struct EDialogChoice {
 struct EDialogBubble {
     void SetSelection(int index);
     void Exit(int choice);
+    void ClearOatmealTextures();            // 0x005d9030
+    void AddOatmealTexture(const char *t);  // 0x005d8d30
 
     char pad0[0x230];
     TArray<EDialogChoice> m_choices;// 0x230
@@ -66,7 +93,13 @@ struct EScrapbook {
     void RegisterEnvelope(const char *a, const char *b, const char *c);
     void AddScrapbookItem(const char *b, const char *a, const char *c);
     void AddEmoBagItem(const char *b, const char *a, const char *c);
+    void AddMovie(const char *name, const char *level); // 0x006383c0
 };
+
+static inline EPlayerEntity *GetPlayerEntity()
+{
+    return g_game->m_playerControl;
+}
 
 struct EGameMenuList {
     void Add(const char *name, const char *command);
@@ -518,7 +551,41 @@ LUA_FUNCTION(IsSaylineDone)
     return 1;
 }
 
-LUA_FUNCTION_TODO(SetMeshSayLineParams)
+LUA_FUNCTION(SetMeshSayLineParams)
+{
+    if (lua_gettop(L) < 11 || lua_gettop(L) > 11)
+        return 0;
+    EHUD *i = &g_game->m_hud;
+    EPrintParams *v = (EPrintParams *)((char *)i + 0x144);
+    if (!lua_isstring(L, 2)) {
+        ScriptError("ScriptVM: PrintMessage ERROR: arg2 must be a string. Usage: SetPrintMessageParams(bBlock,\"Tahoma\",0 / 1);");
+        return 0;
+    }
+    v->m_enabled = true;
+    if (lua_tonumber(L, 1) == 0.0)
+        v->m_enabled = false;
+    const char *w = lua_tostring(L, 2);
+    if (_stricmp(w, "Tahoma") == 0)
+        v->m_font = (int)g_game->m_83b4;
+    else if (_stricmp(w, "Arial") == 0)
+        v->m_font = (int)g_game->m_83b0;
+    else
+        v->m_font = g_game->m_defaultFontIndex;
+    v->m_color.r = (float)lua_tonumber(L, 3);
+    v->m_color.g = (float)lua_tonumber(L, 4);
+    v->m_color.b = (float)lua_tonumber(L, 5);
+    v->m_color.a = 255.0f;
+    v->m_color /= 255.0f;
+    v->m_shadowColor.r = (float)lua_tonumber(L, 6);
+    v->m_shadowColor.g = (float)lua_tonumber(L, 7);
+    v->m_shadowColor.b = (float)lua_tonumber(L, 8);
+    v->m_shadowColor.a = 255.0f;
+    v->m_shadowColor /= 255.0f;
+    v->m_scaleX = (float)lua_tonumber(L, 9);
+    v->m_scaleY = (float)lua_tonumber(L, 10);
+    v->m_fade = (float)lua_tonumber(L, 11);
+    return 0;
+}
 
 LUA_FUNCTION(RemoveSayline)
 {
@@ -545,7 +612,43 @@ LUA_FUNCTION(IsLSOShowingDialog)
     return 1;
 }
 
-LUA_FUNCTION_TODO(SetPrintMessageParams)
+LUA_FUNCTION(SetPrintMessageParams)
+{
+    if (lua_gettop(L) < 13 || lua_gettop(L) > 13)
+        return 0;
+    EHUD *i = &g_game->m_hud;
+    EPrintParams *v = (EPrintParams *)((char *)i + 8);
+    if (!lua_isstring(L, 2)) {
+        ScriptError("ScriptVM: PrintMessage ERROR: arg2 must be a string. Usage: SetPrintMessageParams(self,\"Tahoma\",0 / 1);");
+        return 0;
+    }
+    v->m_enabled = true;
+    if (lua_tonumber(L, 1) == 0.0)
+        v->m_enabled = false;
+    const char *w = lua_tostring(L, 2);
+    if (_stricmp(w, "Tahoma") == 0)
+        v->m_font = (int)g_game->m_83b4;
+    else if (_stricmp(w, "Arial") == 0)
+        v->m_font = (int)g_game->m_83b0;
+    else
+        v->m_font = g_game->m_defaultFontIndex;
+    v->m_x = 0.0f;
+    v->m_y = 0.0f;
+    v->m_color.r = (float)lua_tonumber(L, 3);
+    v->m_color.g = (float)lua_tonumber(L, 4);
+    v->m_color.b = (float)lua_tonumber(L, 5);
+    v->m_color.a = 255.0f;
+    v->m_color /= 255.0f;
+    v->m_shadowColor.r = (float)lua_tonumber(L, 6);
+    v->m_shadowColor.g = (float)lua_tonumber(L, 7);
+    v->m_shadowColor.b = (float)lua_tonumber(L, 8);
+    v->m_shadowColor.a = 255.0f;
+    v->m_shadowColor /= 255.0f;
+    v->m_scaleX = (float)lua_tonumber(L, 9);
+    v->m_scaleY = (float)lua_tonumber(L, 10);
+    v->m_fade = (float)lua_tonumber(L, 11);
+    return 0;
+}
 
 LUA_FUNCTION(DeletePrintMessages)
 {
@@ -659,7 +762,24 @@ LUA_FUNCTION(Text3DAttachToBone)
 
 LUA_FUNCTION_TODO(DisplayText3)
 
-LUA_FUNCTION_TODO(AdjustColor3)
+LUA_FUNCTION(AdjustColor3)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 5, 5))
+        return 0;
+    void *w = lua_torawvalue(L, 1);
+    float k = (float)GetNumberArg(L, 2, false);
+    float q = (float)GetNumberArg(L, 3, false);
+    float f = (float)GetNumberArg(L, 4, false);
+    float i = (float)GetNumberArg(L, 5, false);
+    EText3D *u = g_game->m_text3d->Find(w);
+    if (!u)
+        return 0;
+    Color g(k, q, f, i);
+    g /= 255.0f;
+    u->m_color = g;
+    return 0;
+}
 
 LUA_FUNCTION(AdjustPos3)
 {
@@ -715,7 +835,22 @@ LUA_FUNCTION(GetLocalizedText)
     return 1;
 }
 
-LUA_FUNCTION_TODO(DrawStringWorldSpace)
+LUA_FUNCTION(DrawStringWorldSpace)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 4, 7))
+        return 0;
+    Vector3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    const char *q = GetStringArg(L, 4, false);
+    float g = v >= 5 ? (float)GetNumberArg(L, 5, true) : 2000.0f;
+    float f = v >= 6 ? (float)GetNumberArg(L, 6, true) : 0.0f;
+    bool w = v >= 7 ? GetNumberArg(L, 7, true) != 0 : false;
+    EFont *u = GetDialogFontByBackIndex(2);
+    if (w)
+        q = g_game->GetText(q);
+    u->DrawTextAt(i, q, f, g, g_white, g_origin, 1);
+    return 0;
+}
 
 LUA_FUNCTION_TODO(DisplayText)
 
@@ -777,7 +912,44 @@ LUA_FUNCTION(HideHUD)
     return 0;
 }
 
-LUA_FUNCTION_TODO(CollectiblePickedUp)
+LUA_FUNCTION(CollectiblePickedUp)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *i = GetScriptObjectArg(L, 1, false, 0);
+    if (!i)
+        return 0;
+    EScriptManager *f = &g_game->m_scripts;
+    EScriptObject *q = GetPlayerEntity()->GetScriptObject();
+    char u[300];
+    strncpy(u, "saved.", 300);
+    strncat(u, g_game->m_levelName, 50);
+    u[299] = 0;
+    int v;
+    if (f->GetValue(i, "GIOColNum", &v)) {
+        if (v == -1) {
+            char buf[1024];
+            _snprintf(buf, 1024, "GIO Collectible '%s' has not had it's collectible number set", i->GetName());
+            buf[1023] = 0;
+            return 0;
+        }
+        HandleGIOCollectible(L, i, v, u);
+        strncat(u, ".GIOCollectibles", 50);
+        u[299] = 0;
+    } else if (f->GetValue(i, "RegCollectibleNumber", &v)) {
+        strncat(u, ".Collectibles", 50);
+        u[299] = 0;
+    } else {
+        DebugName(i->GetName());
+        return 0;
+    }
+    if (!f->SetBitfieldBit(q, u, v, true)) {
+        f->ClearBitfield(q, u);
+        f->SetBitfieldBit(q, u, v, true);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(UI_SetNumCollectibles)
 {
@@ -840,7 +1012,28 @@ LUA_FUNCTION(ShowRecPlayInfo)
     return 0;
 }
 
-LUA_FUNCTION_TODO(RecordControllerInput)
+LUA_FUNCTION(RecordControllerInput)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 0, 2))
+        return 0;
+    const char *v = w >= 1 ? GetStringArg(L, 1, true) : 0;
+    if (w == 1) {
+        g_game->m_recorder->RecordWithLevel(v, 0);
+    } else if (w == 2) {
+        const char *u = w >= 2 ? GetStringArg(L, 2, true) : 0;
+        char i[256];
+        strncpy(i, "workresource\\Levels\\", 255);
+        strncat(i, u, 100);
+        if (!strchr(i, '.'))
+            strncat(i, ".plb", 50);
+        i[254] = 0;
+        g_game->m_recorder->RecordWithLevel(v, i);
+    } else {
+        g_game->m_recorder->RecordWithLevel("demo", 0);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(AttractModeRecordInput)
 {
@@ -1015,14 +1208,28 @@ LUA_FUNCTION(Draw2DLine)
     float a = nArgs >= 9 ? GetNumberArg(L, 9, true) : 255.0f;
     Color curC(R, rG, B, a);
     curC /= 255.0f;
-    int nId;  // not used, the original has one more local here
     Vector2 cTo(fX, theY2);
     Vector2 src(x1, inY);
     g_game->m_lines2d->DrawLine(src, cTo, scale, curC, 20);
     return 1;
 }
 
-LUA_FUNCTION_TODO(AddSprite)
+LUA_FUNCTION(AddSprite)
+{
+    int i = lua_gettop(L);
+    if (!CheckArgs(L, 3, 7))
+        return 0;
+    void **u = (void **)GetResourceArg(L, 1);
+    float l = (float)GetNumberArg(L, 2, false);
+    float g = (float)GetNumberArg(L, 3, false);
+    float q = i >= 4 ? (float)GetNumberArg(L, 4, true) : 0.5f;
+    float w = i >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
+    float f = i >= 6 ? (float)GetNumberArg(L, 6, true) : 1.0f;
+    float k = i >= 7 ? (float)GetNumberArg(L, 7, true) : 0.0f;
+    int v = g_game->m_overlay->Display(*u, Vector2(l, g), w, f, q, k, 1.0f, 1.0f, 0, 1, g_white);
+    lua_pushrawnumber(L, v);
+    return 1;
+}
 
 LUA_FUNCTION_TODO(AddSpriteHandle)
 
@@ -1080,9 +1287,70 @@ LUA_FUNCTION(Autosave)
     return 0;
 }
 
-LUA_FUNCTION_TODO(RegisterCollectible)
+LUA_FUNCTION(RegisterCollectible)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *i = GetScriptObjectArg(L, 1, false, 0);
+    if (!i)
+        return 0;
+    EScriptManager *f = &g_game->m_scripts;
+    EScriptObject *q = GetPlayerEntity()->GetScriptObject();
+    char u[300];
+    strncpy(u, "saved.", 300);
+    strncat(u, g_game->m_levelName, 50);
+    u[299] = 0;
+    int v;
+    if (f->GetValue(i, "GIOColNum", &v)) {
+        if (v == -1) {
+            char buf[1024];
+            _snprintf(buf, 1024, "GIO Collectible '%s' has not had it's collectible number set", i->GetName());
+            lua_pushint(L, 0);
+            return 1;
+        }
+        strncat(u, ".GIOCollectibles", 50);
+    } else {
+        v = g_game->m_regCollectibleCount++;
+        f->SetValue(i, "RegCollectibleNumber", v);
+        strncat(u, ".Collectibles", 50);
+    }
+    if (!f->GetBitfieldBit(q, u, v))
+        lua_pushint(L, 1);
+    else
+        lua_pushint(L, 0);
+    return 1;
+}
 
-LUA_FUNCTION_TODO(DialogChoiceAddOatmealTextures)
+LUA_FUNCTION(DialogChoiceAddOatmealTextures)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    if (lua_type(L, 1) != 4) {
+        lua_pushnil(L);
+        return 1;
+    }
+    g_game->m_dialogBubble->ClearOatmealTextures();
+    int w = lua_gettop(L);
+    int f = lua_getn(L, 1);
+    int i = (int)lua_tonumber(L, 1);
+    char u[256];
+    for (int q = i; q <= f; q++) {
+        _snprintf(u, 255, "[%i]", q);
+        u[254] = 0;
+        lua_pushstring(L, u);
+        lua_rawgeti(L, 1, q);
+        if (lua_type(L, -1) != 1) {
+            const char *g = lua_tostring(L, -1);
+            if (g)
+                g_game->m_dialogBubble->AddOatmealTexture(g);
+        }
+        lua_settop(L, -3);
+    }
+    lua_settop(L, w);
+    return 0;
+}
 
 LUA_FUNCTION_NOSTACK_TODO(DialogChoiceBubble)
 
@@ -1135,7 +1403,24 @@ LUA_FUNCTION(SetDialogBubbleFont)
     return 0;
 }
 
-LUA_FUNCTION_TODO(SetDialogBubbleFontColors)
+LUA_FUNCTION(SetDialogBubbleFontColors)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 3, 6))
+        return 0;
+    float l = (float)GetNumberArg(L, 1, false);
+    float w = (float)GetNumberArg(L, 2, false);
+    float i = (float)GetNumberArg(L, 3, false);
+    float g = v >= 4 ? (float)GetNumberArg(L, 4, true) : 178.0f;
+    float u = v >= 5 ? (float)GetNumberArg(L, 5, true) : 226.0f;
+    float q = v >= 6 ? (float)GetNumberArg(L, 6, true) : 71.0f;
+    Color k(l, w, i, 255.0f);
+    k /= 255.0f;
+    Color f(g, u, q, 255.0f);
+    f /= 255.0f;
+    SetDialogFontColors(k, f);
+    return 0;
+}
 
 LUA_FUNCTION(SetDialogBubbleFontScale)
 {
@@ -1229,7 +1514,42 @@ LUA_FUNCTION(JournalAddEmoBagItem)
     return 0;
 }
 
-LUA_FUNCTION_TODO(JournalAddMovie)
+LUA_FUNCTION(JournalAddMovie)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *i = GetStringArg(L, 1, false);
+    EGameMenuPage *w = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    if (w) {
+        EScrapbook *f = w->m_scrapbook;
+        char u[500];
+        strncpy(u, i, 500);
+        u[499] = 0;
+        _strlwr(u);
+        char q[20];
+        if (strstr(u, "intro") || strstr(u, "slac")) {
+            strncpy(q, "CA", 20);
+        } else {
+            char *g = strrchr(u, '/');
+            if (!g)
+                g = strrchr(u, '/');
+            if (!g)
+                g = u;
+            if (g) {
+                g++;
+                q[0] = *g;
+                g++;
+                q[1] = *g;
+                q[2] = 0;
+            }
+            _strupr(q);
+        }
+        if (f)
+            f->AddMovie(i, q);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(RegisterScrapbookEnvelope)
 {
@@ -2056,7 +2376,27 @@ LUA_FUNCTION(ShowDemoEndScreen)
     return 0;
 }
 
-LUA_FUNCTION_TODO(AddFontTexturedMesh)
+LUA_FUNCTION(AddFontTexturedMesh)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 2, 9))
+        return 0;
+    EMeshEntity *u = GetTriggerArg(L, 1, false);
+    if (!u)
+        return 0;
+    const char *l = GetStringArg(L, 2, false);
+    float f = v >= 3 ? (float)GetNumberArg(L, 3, true) : 255.0f;
+    float k = v >= 4 ? (float)GetNumberArg(L, 4, true) : 255.0f;
+    float i = v >= 5 ? (float)GetNumberArg(L, 5, true) : 255.0f;
+    float w = v >= 6 ? (float)GetNumberArg(L, 6, true) : 0.95f;
+    float c = v >= 7 ? (float)GetNumberArg(L, 7, true) : 0.95f;
+    float t = v >= 8 ? (float)GetNumberArg(L, 8, true) : 600.0f;
+    float g = v >= 9 ? (float)GetNumberArg(L, 9, true) : 240.0f;
+    Color q(f, k, i, 255.0f);
+    q /= 255.0f;
+    g_game->AddFontTexturedMesh(u, l, q, Vector2(w, c), t, g);
+    return 0;
+}
 
 LUA_FUNCTION(RemoveAllFontTexturedMeshes)
 {

@@ -278,7 +278,15 @@ struct Color {
     void Set(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
     Color &operator*=(float s);
     Color operator*(const Color &c) const { return Color(r * c.r, g * c.g, b * c.b, a * c.a); }
-    Color &operator/=(float s);
+    Color &operator/=(float s)      // 0x005061a0
+    {
+        float inv = 1.0f / s;
+        r *= inv;
+        g *= inv;
+        b *= inv;
+        a *= inv;
+        return *this;
+    }
 };
 
 inline int Clamp(int x, int lo, int hi)
@@ -1930,7 +1938,7 @@ public:
     bool ReloadClass(const char *name, char *buf, int size, const char *source, int flags);
     int GetMemoryUsage();
     void ClearBitfield(EScriptObject *so, const char *name);                // 0x005d12b0
-    void SetBitfieldBit(EScriptObject *so, const char *name, int bit, bool value);  // 0x005d1cb0
+    bool SetBitfieldBit(EScriptObject *so, const char *name, int bit, bool value);  // 0x005d1cb0
     bool GetBitfieldBit(EScriptObject *so, const char *name, int bit);      // 0x005d1e30
 
     char pad0[8];
@@ -3020,6 +3028,7 @@ struct EInputRecorder {
     bool WaitForPlayback();
     void PauseRecording(bool pause);
     void Record(const char *path);
+    void RecordWithLevel(const char *name, const char *level);  // 0x0054c2c0, provisional name
     void StartRecording(const char *path);  // 0x0054bf70, provisional name
     void StartPlayback(const char *path);   // 0x0054c900, provisional name
     void PlaybackWithReset(const char *path, bool flag); // 0x0054d080, provisional name
@@ -3222,6 +3231,7 @@ public:
     int GetLanguage() { return m_language; }
     bool SetControlHandler(int id, int flags);
     const char *GetText(const char *id);        // 0x00504bf0, provisional name
+    void AddFontTexturedMesh(EMeshEntity *ent, const char *text, Color color, Vector2 scale, float maxWidth, float maxHeight); // 0x00505b50, provisional name
     const char *FindText(const char *code);     // 0x00504af0, provisional name
     void ReplaceInputNames(char *text);         // 0x00504f60, provisional name
     void SaveProfiles();            // 0x004faca0, provisional name
@@ -3488,7 +3498,8 @@ public:
     bool m_skipDialog;                  // 0x82b0
     char pad82b1[0x8398 - 0x82b1];
     TArray<char> m_levelFilter;         // 0x8398, a string that grows as needed
-    char pad83a4[0x83ac - 0x83a4];
+    int m_regCollectibleCount;          // 0x83a4
+    char pad83a8[0x83ac - 0x83a8];
     int m_defaultFontIndex;             // 0x83ac
     void *m_83b0;                       // 0x83b0
     void *m_83b4;                       // 0x83b4
