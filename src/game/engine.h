@@ -770,6 +770,18 @@ public:
         }
         return index;
     }
+#ifdef _M_IX86
+    int InsertRaw(int elemSize, int index, int count); // 0x00649830
+    int InsertCount(int pos, int count)
+    {
+        int index = InsertRaw(sizeof(T), pos, count);
+        if (ArrayClearUsesElementLoop<T>::value) {
+            for (int i = index; i < index + count; i++)
+                new (&((T *)m_data)[i]) T;
+        }
+        return index;
+    }
+#endif
     bool IsValid(unsigned int i) { return i < m_count; }
     // The order of the other elements can change.
     void Remove(int index, int count)
@@ -1080,6 +1092,10 @@ public:
     void *PopBack();
     ResourceListNode *InsertAfter(ResourceListNode *position, void *data);
     ResourceListNode *FindFromBack(void *data, ResourceListNode *start);
+#ifdef _M_IX86
+    int FindNodeIndex(ResourceListNode *node); // 0x006a56d0
+    void BubbleSort(int (*cmp)(void *, void *)); // 0x006a5720
+#endif
     bool IsEmpty() { return m_count == 0; }
 
     unsigned int m_count;

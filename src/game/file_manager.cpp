@@ -342,5 +342,22 @@ void *GetActivePackageHandle(PackageHeader *pkg) // 0x006aad00
         return ((PackageRawHandle *)pkg->m_rawFile)->m_handle;
     return 0;
 }
+
+#include "engine.h"
+#include "estring.h"
+
+struct SearchPathEntry {
+    SearchPathEntry() : m_path(0x1a, false), m_pkg(0) {}
+    ~SearchPathEntry();
+
+    EString m_path;                 // 0x00
+    PackageHeader *m_pkg;           // 0x0c
+};
+
+SearchPathEntry::~SearchPathEntry() // 0x006a8880
+{
+    ClosePackageFile(m_pkg);
+}
 #endif
+
 

@@ -7,6 +7,8 @@
 
 class EAnimManager {
 public:
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    void operator delete(void *p) { _aligned_free(p); }
     EAnimManager(unsigned int cacheSize);
     ~EAnimManager();
     AnimationStub *PreloadAnim(const char *name, float priority, int flags);

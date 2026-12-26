@@ -18,6 +18,9 @@ public:
     bool IsWriting() { return m_flags == 1; }
     void ReadString(char *data, int capacity);
     void ReadString2b(char *data, int capacity);
+#ifdef _M_IX86
+    void ReadString1b(char *data, int capacity); // 0x006a5b60
+#endif
     char *ReadAllocatedString(int category);
     void TransferBytes(void *data, unsigned int size) { Read(data, size); }
     void Skip(int size) { Read(0, size); }
