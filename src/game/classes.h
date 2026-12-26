@@ -324,11 +324,18 @@ struct ESkeleton {
 
 struct ESkelBone {
     EBoneInfo *GetInfo() { return &m_skeleton->m_bones[m_index]; }
+    ESkelBone *GetNext();           // 0x004378b0
+    ESkelBone *GetParent();         // 0x00492720
+    ESkelBone *GetFirstChild() { return m_hasChildren ? this + 1 : 0; }
 
     char pad0[0x9c];
     Vector3 m_pos;                  // 0x9c
     ESkeleton *m_skeleton;          // 0xa8
     unsigned char m_index;          // 0xac
+    char padad[0xaf - 0xad];
+    unsigned char m_af_0 : 2;       // 0xaf
+    unsigned char m_hasChildren : 1;
+    unsigned char m_af_3 : 5;
 };
 
 // how EMeshEntity::PlayAnim plays an animation

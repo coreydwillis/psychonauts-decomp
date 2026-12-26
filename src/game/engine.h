@@ -1929,6 +1929,9 @@ public:
     int GetSharedBase(const char *name, const char *source, int flags);
     bool ReloadClass(const char *name, char *buf, int size, const char *source, int flags);
     int GetMemoryUsage();
+    void ClearBitfield(EScriptObject *so, const char *name);                // 0x005d12b0
+    void SetBitfieldBit(EScriptObject *so, const char *name, int bit, bool value);  // 0x005d1cb0
+    bool GetBitfieldBit(EScriptObject *so, const char *name, int bit);      // 0x005d1e30
 
     char pad0[8];
     lua_State *m_L;         // 0x08
@@ -3315,7 +3318,9 @@ public:
     bool m_screenshotA;                 // 0xc1
     bool m_screenshotB;                 // 0xc2
     bool m_movieCapture;                // 0xc3
-    char padc4[0xca - 0xc4];
+    char padc4[0xc6 - 0xc4];
+    bool m_c6;                          // 0xc6
+    char padc7[0xca - 0xc7];
     bool m_captureEnvironmentMap;       // 0xca
     bool m_refreshVertexShaders;        // 0xcb
     bool m_refreshPixelShaders;         // 0xcc
