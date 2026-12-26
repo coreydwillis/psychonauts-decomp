@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,637 / 10,930 | 831,333 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,644 / 10,930 | 834,602 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,117 | 2,003,356 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 103 | 84,139 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 96 | 80,870 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,21 +18,21 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 744 | 435,544 |
+| #13 | Rendering | 743 | 435,079 |
 | #23 | UI | 812 | 432,363 |
-| #11 | Entities | 486 | 318,619 |
+| #11 | Entities | 484 | 317,649 |
 | #15 | Input and saves | 449 | 193,930 |
 | #8 | Scripts | 347 | 167,748 |
 | #20 | Boundary review | 7 | 135,921 |
 | #7 | Animation | 185 | 124,206 |
-| #12 | Physics | 208 | 93,377 |
+| #12 | Physics | 204 | 91,543 |
 | #9 | Resources | 259 | 75,302 |
 | #22 | Unclassified | 283 | 70,736 |
 | #14 | Audio | 56 | 25,752 |
 | #10 | Meshes | 39 | 17,550 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (178 entries)
+## Named Unresolved Symbols (171 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -58,7 +58,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x00574280` | `DebugDumpMemory_impl` | 114 | 1 (DebugDumpMemory) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x00575410` | `FragDebug_CanSee_impl` | 306 | 1 (FragDebug_CanSee) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x00575720` | `SetPCDisplayOptions_impl` | 456 | 1 (SetPCDisplayOptions) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005762a0` | `SetupWaterTextures_impl` | 465 | 1 (SetupWaterTextures) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057b6e0` | `LPEDrawWaveyHelix_impl` | 803 | 1 (LPEDrawWaveyHelix) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057c2d0` | `LPEDrawWaveyCurve_impl` | 738 | 1 (LPEDrawWaveyCurve) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057ca40` | `PESetDistribution_impl` | 4,277 | 1 (PESetDistribution) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
@@ -78,15 +77,10 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x00588310` | `SetEntityCollideCylinder_impl` | 306 | 1 (SetEntityCollideCylinder) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005884b0` | `SetEntityCollideSphere_impl` | 854 | 1 (SetEntityCollideSphere) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x0058a090` | `PrecomputeTrajectory_impl` | 1,079 | 1 (PrecomputeTrajectory) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x0058d680` | `CreateTKClaw_impl` | 533 | 1 (CreateTKClaw) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00592320` | `RenderSpline_impl` | 640 | 1 (RenderSpline) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005927d0` | `RenderLightTrail_impl` | 1,054 | 1 (RenderLightTrail) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005980d0` | `PlaySoundWithBabble` | 2,099 | 0 (Lua reg in `src/game/sound_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x0059f110` | `SplineSetValues_impl` | 438 | 1 (SplineSetValues) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005a0e40` | `TriggerOBB_SetExtent_impl` | 482 | 1 (TriggerOBB_SetExtent) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x005a1090` | `TriggerMesh_New_impl` | 714 | 1 (TriggerMesh_New) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x005a1500` | `GetTriggerVolumeBounds_impl` | 312 | 1 (GetTriggerVolumeBounds) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x005a1860` | `RegisterTriggerVolume_impl` | 326 | 1 (RegisterTriggerVolume) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005a1c40` | `SayLine` | 3,070 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x005a2cc0` | `SetMeshSayLineParams_impl` | 522 | 1 (SetMeshSayLineParams) | stub (LUA_FUNCTION_TODO) | #14 (Audio) |
 | `0x005a3130` | `SetPrintMessageParams_impl` | 536 | 1 (SetPrintMessageParams) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
@@ -151,7 +145,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005c6aa0` | `EvaluateCurve_impl` | 753 | 1 (EvaluateCurve) | stub (LUA_FUNCTION_TODO) | #8 (Scripts) |
 | `0x005c6e70` | `NudgeTowardPosition_impl` | 1,255 | 1 (NudgeTowardPosition) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005c7ec0` | `NativeMulQuatVec_impl` | 319 | 1 (NativeMulQuatVec) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005ca370` | `RotateBraintank_impl` | 437 | 1 (RotateBraintank) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005ed9d0` | `MoverAddSpring_impl` | 788 | 1 (MoverAddSpring) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005edeb0` | `MoverAddTorqueSpring_impl` | 1,030 | 1 (MoverAddTorqueSpring) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x005ee6d0` | `MoverAddWaterSpring_impl` | 423 | 1 (MoverAddWaterSpring) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
