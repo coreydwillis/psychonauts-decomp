@@ -43,19 +43,37 @@ struct EPMAnimParticle {
     EPMUV uv[4];          // +0x20..+0x3f (sizeof = 0x40)
 };
 
+struct EPMNormalParticle {
+    EPMVec3 pos;          // +0x00
+    unsigned int color;   // +0x0c
+    float size;           // +0x10 (sizeof = 0x14)
+};
+
 struct EParticleEmitterEntity {
-    char pad0[0x70];
-    EPMParticle *m_particles;         // +0x70
-    EPMAnimParticle *m_animParticles; // +0x74
+    char pad0[0x6c];
+    EPMNormalParticle *m_normalParticles; // +0x6c
+    EPMParticle *m_particles;             // +0x70
+    EPMAnimParticle *m_animParticles;     // +0x74
     char pad78[0xa4 - 0x78];
-    int m_maxParticles;               // +0xa4
+    int m_maxParticles;                   // +0xa4
+    int m_numParticles;                   // +0xa8
+    int m_padac;                          // +0xac
+    int m_startIdx;                       // +0xb0
 };
 
 struct EPMRenderer {
     char pad0[0x2bc];
     int m_streamBytes; // +0x2bc
+    unsigned int *AllocConstantBuffer(int a, int words); // 0x0067b860
+    void EndConstantBuffer(unsigned int *ptr);           // 0x0067b8d0
 };
 
+struct EPMGameApp {
+    char pad0[0x194];
+    EPMRenderer *m_renderer; // +0x194
+};
+
+extern EPMGameApp *g_pmApp;       // 0x0078bc20
 extern EPMRenderer *g_pmRenderer; // 0x007914a8
 extern float g_pmSinTable[];      // 0x007872c0
 extern float g_pmCosTable[];      // 0x00786d18
@@ -77,11 +95,139 @@ static inline void PMPush(const T &v, unsigned int *&p) {
 }
 
 struct EParticleManager {
+    void DrawPointSprites(EParticleEmitterEntity *emitter); // 0x004af0c0
+    void DrawNormalQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
+                               int totalVerts, int startIdx, unsigned int *&outPtr); // 0x004af4f0
+    void DrawAnimatedQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
+                                 int totalVerts, int startIdx, unsigned int *&outPtr); // 0x004afa60
     void DrawRotatedQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
                                 int totalVerts, int startIdx, unsigned int *&outPtr); // 0x004affe0
     void DrawAnimatedRotatedQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
                                         int totalVerts, int startIdx, unsigned int *&outPtr); // 0x004b1240
 };
+
+void EParticleManager::DrawPointSprites(EParticleEmitterEntity *emitter)
+{
+    int v15 = emitter->m_numParticles;
+    int v6;
+    if (v15 <= 0x198) {
+        v6 = 1;
+    } else {
+        v6 = (v15 * 5) / 0x7f8 + 1;
+    }
+    int v3 = v15 * 7 + v6 + 4;
+    unsigned int *v14 = g_pmApp->m_renderer->AllocConstantBuffer(0, v3);
+    int v1 = emitter->m_startIdx;
+
+    while (v6--) {
+        int v18 = v6 ? 0x198 : v15;
+        v15 -= v18;
+
+        for (int v16 = 0; v16 < v18; ++v16, ++v1) {
+            if (v1 == emitter->m_maxParticles) {
+                v1 = 0;
+            }
+            EPMNormalParticle *v10 = &emitter->m_normalParticles[v1];
+            PMPush(v10->pos, v14);
+            PMPush(v10->color, v14);
+            PMPush(v10->size, v14);
+        }
+    }
+
+    g_pmApp->m_renderer->EndConstantBuffer(v14);
+}
+
+void EParticleManager::DrawNormalQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
+                                             int totalVerts, int startIdx, unsigned int *&outPtr)
+{
+    int v6 = startIdx;
+    while (numBatches--) {
+        int v3 = numBatches ? 0x120 : totalVerts;
+        int v14 = v3 >> 2;
+        totalVerts -= v3;
+
+        for (int v1 = 0; v1 < v14; ++v1, ++v6) {
+            if (v6 == emitter->m_maxParticles) {
+                v6 = 0;
+            }
+            float v16;
+            EPMNormalParticle *v18 = &emitter->m_normalParticles[v6];
+            v16 = (float)(v18->size * 0.5);
+            int v15 = (int)(-v16);
+            int v10 = (int)(v16);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(0.0f, outPtr);
+            PMPush(1.0f, outPtr);
+            PMPush((unsigned int)((v15 << 16) | (v15 & 0xffff)), outPtr);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(1.0f, outPtr);
+            PMPush(1.0f, outPtr);
+            PMPush((unsigned int)((v15 << 16) | (v10 & 0xffff)), outPtr);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(1.0f, outPtr);
+            PMPush(0.0f, outPtr);
+            PMPush((unsigned int)((v10 << 16) | (v10 & 0xffff)), outPtr);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(0.0f, outPtr);
+            PMPush(0.0f, outPtr);
+            PMPush((unsigned int)((v10 << 16) | (v15 & 0xffff)), outPtr);
+        }
+    }
+}
+
+void EParticleManager::DrawAnimatedQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
+                                               int totalVerts, int startIdx, unsigned int *&outPtr)
+{
+    int v6 = startIdx;
+    while (numBatches--) {
+        int v3 = numBatches ? 0x120 : totalVerts;
+        int v14 = v3 >> 2;
+        totalVerts -= v3;
+
+        for (int v1 = 0; v1 < v14; ++v1, ++v6) {
+            if (v6 == emitter->m_maxParticles) {
+                v6 = 0;
+            }
+            float v16;
+            EPMAnimParticle *v18 = &emitter->m_animParticles[v6];
+            v16 = (float)(v18->size * 0.5);
+            int v15 = (int)(-v16);
+            int v10 = (int)(v16);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(v18->uv[0].u, outPtr);
+            PMPush(1.0f - v18->uv[0].v, outPtr);
+            PMPush((unsigned int)((v15 << 16) | (v15 & 0xffff)), outPtr);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(v18->uv[1].u, outPtr);
+            PMPush(1.0f - v18->uv[1].v, outPtr);
+            PMPush((unsigned int)((v15 << 16) | (v10 & 0xffff)), outPtr);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(v18->uv[2].u, outPtr);
+            PMPush(1.0f - v18->uv[2].v, outPtr);
+            PMPush((unsigned int)((v10 << 16) | v10), outPtr);
+
+            PMPush(v18->pos, outPtr);
+            PMPush(v18->color, outPtr);
+            PMPush(v18->uv[3].u, outPtr);
+            PMPush(1.0f - v18->uv[3].v, outPtr);
+            PMPush((unsigned int)((v10 << 16) | (v15 & 0xffff)), outPtr);
+        }
+    }
+}
 
 void EParticleManager::DrawRotatedQuadSprites(EParticleEmitterEntity *emitter, int numBatches,
                                               int totalVerts, int startIdx, unsigned int *&outPtr)
