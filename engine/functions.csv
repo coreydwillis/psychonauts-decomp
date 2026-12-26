@@ -5339,7 +5339,7 @@ address,size,origin,name,status,object
 0x005b1250,94,gap,DetachEntityFromParent,matching,game/script_lua.cpp
 0x005b12b0,158,gap,DetachEntityFromParent_impl,matching,game/script_lua.cpp
 0x005b1350,94,gap,AttachKnapsackToPlayer,matching,game/script_lua.cpp
-0x005b13b0,370,gap,AttachKnapsackToPlayer_impl,,
+0x005b13b0,370,gap,AttachKnapsackToPlayer_impl,matching,game/script_lua.cpp
 0x005b1530,94,gap,DetachChildEntity,matching,game/script_lua.cpp
 0x005b1590,145,gap,DetachChildEntity_impl,matching,game/script_lua.cpp
 0x005b1630,94,gap,GetBoneWorldPosition,matching,game/script_lua.cpp
@@ -5379,9 +5379,9 @@ address,size,origin,name,status,object
 0x005b39f0,94,gap,DotProduct,matching,game/script_lua.cpp
 0x005b3a50,338,gap,DotProduct_impl,matching,game/script_lua.cpp
 0x005b3bb0,94,gap,GetAngleBetween,matching,game/script_lua.cpp
-0x005b3c10,430,gap,GetAngleBetween_impl,,
+0x005b3c10,430,gap,GetAngleBetween_impl,matching,game/script_lua.cpp
 0x005b3dc0,94,gap,GetAxisAngleBetween,matching,game/script_lua.cpp
-0x005b3e20,484,gap,GetAxisAngleBetween_impl,,
+0x005b3e20,484,gap,GetAxisAngleBetween_impl,matching,game/script_lua.cpp
 0x005b4010,94,gap,RotateLike,matching,game/script_lua.cpp
 0x005b4070,476,gap,RotateLike_impl,,
 0x005b4250,94,gap,MathRotateY,matching,game/script_lua.cpp
@@ -5389,7 +5389,7 @@ address,size,origin,name,status,object
 0x005b4430,94,gap,ApplyOrientation,matching,game/script_lua.cpp
 0x005b4490,576,gap,ApplyOrientation_impl,,
 0x005b46d0,94,gap,InvertOrientation,matching,game/script_lua.cpp
-0x005b4730,364,gap,InvertOrientation_impl,,
+0x005b4730,364,gap,InvertOrientation_impl,matching,game/script_lua.cpp
 0x005b48a0,94,gap,RotateVector,matching,game/script_lua.cpp
 0x005b4900,281,gap,RotateVector_impl,matching,game/script_lua.cpp
 0x005b4a20,94,gap,RandomVector,matching,game/script_lua.cpp
@@ -5447,7 +5447,7 @@ address,size,origin,name,status,object
 0x005b7210,94,gap,SetHeadConstraint,matching,game/script_lua.cpp
 0x005b7270,216,gap,SetHeadConstraint_impl,matching,game/script_lua.cpp
 0x005b7350,94,gap,GetHeadForwardVector,matching,game/script_lua.cpp
-0x005b73b0,435,gap,GetHeadForwardVector_impl,,
+0x005b73b0,435,gap,GetHeadForwardVector_impl,matching,game/script_lua.cpp
 0x005b7570,94,gap,SetPlayerLookBox,matching,game/script_lua.cpp
 0x005b75d0,218,gap,SetPlayerLookBox_impl,matching,game/script_lua.cpp
 0x005b76b0,94,gap,CreateNamedTimer,matching,game/script_lua.cpp
@@ -5473,7 +5473,7 @@ address,size,origin,name,status,object
 0x005b8db0,94,gap,CanHandleMessage,matching,game/script_lua.cpp
 0x005b8e10,164,gap,CanHandleMessage_impl,matching,game/script_lua.cpp
 0x005b8ec0,94,gap,FindScriptObject,matching,game/script_lua.cpp
-0x005b8f20,429,gap,FindScriptObject_impl,,
+0x005b8f20,429,gap,FindScriptObject_impl,matching,game/script_lua.cpp
 0x005b90d0,94,gap,PreloadLuaClass,matching,game/script_lua.cpp
 0x005b9130,94,gap,PreloadLuaClass_impl,matching,game/script_lua.cpp
 0x005b9190,171,gap,DoFile,matching,game/script_lua.cpp
@@ -5548,11 +5548,11 @@ address,size,origin,name,status,object
 0x005bc600,94,gap,GetLocalTime,matching,game/script_lua.cpp
 0x005bc660,77,gap,GetLocalTime_impl,matching,game/script_lua.cpp
 0x005bc6b0,94,gap,XSayLine,matching,game/script_lua.cpp
-0x005bc710,386,gap,XSayLine_impl,,
+0x005bc710,386,gap,XSayLine_impl,matching,game/script_lua.cpp
 0x005bc8a0,94,gap,ResetMeshSkelPos,matching,game/script_lua.cpp
 0x005bc900,267,gap,ResetMeshSkelPos_impl,matching,game/script_lua.cpp
 0x005bca10,94,gap,SetSkeletonScale,matching,game/script_lua.cpp
-0x005bca70,423,gap,SetSkeletonScale_impl,,
+0x005bca70,423,gap,SetSkeletonScale_impl,matching,game/script_lua.cpp
 0x005bcc20,94,gap,GetSkeletonScale,matching,game/script_lua.cpp
 0x005bcc80,295,gap,GetSkeletonScale_impl,matching,game/script_lua.cpp
 0x005bcdb0,94,gap,IsSkelAnimDone,matching,game/script_lua.cpp
@@ -5704,7 +5704,7 @@ address,size,origin,name,status,object
 0x005c2860,94,gap,PreloadMesh,matching,game/script_lua.cpp
 0x005c28c0,274,gap,PreloadMesh_impl,matching,game/script_lua.cpp
 0x005c29e0,94,gap,LoadMesh,matching,game/script_lua.cpp
-0x005c2a40,437,gap,LoadMesh_impl,,
+0x005c2a40,437,gap,LoadMesh_impl,matching,game/script_lua.cpp
 0x005c2c00,94,gap,LoadWorldMesh,matching,game/script_lua.cpp
 0x005c2c60,657,gap,LoadWorldMesh_impl,,
 0x005c2f00,94,gap,SetWorldMeshActive,matching,game/script_lua.cpp
@@ -5734,7 +5734,7 @@ address,size,origin,name,status,object
 0x005c4420,94,gap,SetAnimCompletion,matching,game/script_lua.cpp
 0x005c4480,551,gap,SetAnimCompletion_impl,,
 0x005c46b0,94,gap,GetCurrentAnimName,matching,game/script_lua.cpp
-0x005c4710,351,gap,GetCurrentAnimName_impl,,
+0x005c4710,351,gap,GetCurrentAnimName_impl,matching,game/script_lua.cpp
 0x005c4870,94,gap,SetMeshIsBackwards,matching,game/script_lua.cpp
 0x005c48d0,162,gap,SetMeshIsBackwards_impl,matching,game/script_lua.cpp
 0x005c4980,94,gap,GetMeshIsBackwards,matching,game/script_lua.cpp
