@@ -1,0 +1,3938 @@
+// Script functions, file name made up.
+
+#include <math.h>
+#include <stdio.h>
+#include "win32.h"
+#include "engine.h"
+#include "luafunc.h"
+#include "classes.h"
+#include "player_actions.h"
+#include "anim_manager.h"
+#include "mesh_manager.h"
+#include "script_stack.h"
+#include "entity_types.h"
+#include "split_text.h"
+#include "diagnostic.h"
+
+EAxisAngle RotationAboutAxis(const Vector3 &from, const Vector3 &to, const Vector3 &axis); // 0x0069bf40
+extern EMatrix RotationYMatrix(float angle);
+extern int g_scriptObjectTag;       // 0x0078cbc4
+
+struct EWorldMeshMgr {
+    void SetActiveMesh(void *mesh); // 0x0041f920
+
+    char pad0[0x1c];
+    ResourceList m_meshes;          // 0x1c
+};
+
+static inline void RotateMatrixY(EMatrix &m, float a)
+{
+    if (a != 0.0f)
+        m = m * RotationYMatrix(a);
+}
+
+struct EEntityTableEntry {
+    EEntity *m_entity;              // 0x00
+    EDomain *m_domain;              // 0x04
+};
+
+class EEntityIterator {
+public:
+    EEntityIterator(EDomain *domain, bool recurse, bool all);
+    ~EEntityIterator();
+    void Next()
+    {
+        m_index++;
+        unsigned int count = m_table->GetCount();
+        for (; m_index < count; m_index++) {
+            EEntityTableEntry *entry = &((EEntityTableEntry *)m_table->m_data)[m_index];
+            if ((int)entry->m_entity < 0)
+                continue;
+            if (m_all)
+                break;
+            if (!m_domain || *((bool *)entry->m_domain + 0x43))
+                break;
+        }
+    }
+    bool IsValid() { return m_table->IsValid(m_index); }
+    EEntity *Get() { return ((EEntityTableEntry *)m_table->m_data)[m_index].m_entity; }
+
+    EDomain *m_domain;              // 0x00
+    TArray<EEntityTableEntry> *m_table; // 0x04
+    unsigned int m_index;           // 0x08
+    bool m_recurse;                 // 0x0c
+    bool m_all;                     // 0x0d
+};
+
+static inline EScriptManager *GetScriptMgr()
+{
+    return &g_game->m_scripts;
+}
+
+static inline const char *GetCurrentScriptType(EScriptManager *m)
+{
+    return (const char *)m + 0xc;
+}
+
+static inline bool HasPhysFlag(EPhysics *p, unsigned int flag)
+{
+    return (flag & p->m_physFlags) != 0;
+}
+
+static inline int SetAnimFrame(ESkelAnimInstance *a, float f)
+{
+    a->Changed();
+    a->m_frame = f;
+    *(float *)((char *)a + 0x10) = f;
+    return 0;
+}
+
+static inline int SetAnimFrac(ESkelAnimInstance *a, float f)
+{
+    a->Changed();
+    a->m_frame = (float)a->m_numFrames * f;
+    return 0;
+}
+
+extern bool g_useGLSO;
+struct EDiagChannel8 {
+    bool m_enabled;
+    char pad[7];
+};
+extern EDiagChannel8 g_diagChannels[];
+static inline bool IsDiagChannelOn(int ch) { return g_diagChannels[ch].m_enabled; }
+
+// Constants the original gets from shared headers. Every file that includes them
+// has its own copy, set up by a dynamic initializer at startup.
+static const double PI = 3.14159265358979323846;
+static const double RAD_TO_DEG = 180.0 / PI;
+static const float RAD_TO_DEG_F = (float)RAD_TO_DEG;
+
+inline float RadToDeg(float rad) { return rad * RAD_TO_DEG_F; }
+static const float CONST_150 = 150.0f;
+static const float CONST_50 = 50.0f;
+static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
+static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
+
+
+// pushes the three components, PushVector in luafunc.cpp does the same out of line
+inline void PushVector3(lua_State *L, const Vector3 &v)
+{
+    lua_pushnumber(L, v.x);
+    lua_pushnumber(L, v.y);
+    lua_pushnumber(L, v.z);
+}
+
+// random number generator used by the scripts
+class ERandom {
+public:
+    int Rand();
+};
+extern ERandom g_scriptRandom;
+
+LUA_FUNCTION_NOSTACK(Yield)
+{
+    g_game->m_scripts.Yield(L);
+    return 0;
+}
+
+static inline void PushVectorXYZ(lua_State *L, const Vector3 &v)
+{
+    lua_pushnumber(L, v.x);
+    lua_pushnumber(L, v.y);
+    lua_pushnumber(L, v.z);
+}
+
+LUA_FUNCTION(IsDead)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, true, true);
+    if (so && !so->IsDead())
+        lua_pushint(L, 0);
+    else
+        lua_pushint(L, 1);
+    return 1;
+}
+
+LUA_FUNCTION(PassItemToPsack)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *item = GetStringArg(L, 1, false);
+    bool bFlag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (g_game->m_actionItems && g_game->m_actionItems->GetId() == 2)
+        g_game->GetActionItems()->PassItem(item);
+    if (1)
+        g_game->GetPlayer()->AddItem(item, bFlag);
+    return 0;
+}
+
+LUA_FUNCTION(NotifyItemRemovedFromInventory)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    ((EPlayer *)g_game->m_player)->ItemRemoved(name);
+    return 0;
+}
+
+LUA_FUNCTION(GetParentEntity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    PushEntity(L, ent->GetParent(), false);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(AttachInventoryEntityToPlayer)
+
+LUA_FUNCTION(AttachEntityToEntity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    EEntity *pParent = GetEntityArg(L, 2, false, 0);
+    if (!pParent)
+        return 0;
+    bool keep = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
+    if (keep)
+        ent->AttachTo(pParent, 0, 0);
+    else
+        ent->AttachTo(pParent, &g_identityMatrix, 0);
+    return 0;
+}
+
+LUA_FUNCTION(AttachEntityToEntityBone)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    EEntity *pParent = GetTriggerArg(L, 2, false);
+    if (!pParent)
+        return 0;
+    const char *szBone = GetStringArg(L, 3, false);
+    bool keep = n >= 4 ? GetNumberArg(L, 4, true) != 0 : false;
+    ent->AttachTo(pParent, keep ? 0 : &g_identityMatrix, szBone);
+    return 0;
+}
+
+LUA_FUNCTION(DetachEntityFromParent)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    EEntity *parent = n >= 2 ? GetEntityArg(L, 2, true, 0) : 0;
+    if (!parent || parent == ent->GetParent())
+        ent->Detach();
+    return 0;
+}
+
+static inline ESkelAnimInstance *PlayAnimDefault(EMeshEntity *e, const char *name, float blend, bool looping)
+{
+    EAnimPlayParams p;
+    return e->PlayAnim(name, blend, looping, &p);
+}
+
+LUA_FUNCTION(AttachKnapsackToPlayer)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 0, 1))
+        return 0;
+    EMeshEntity *u = w >= 1 ? (EMeshEntity *)GetTriggerArg(L, 1, true) : (EMeshEntity *)g_game->GetPlayerControl();
+    EJoint *q = u->m_mesh->FindJoint("hatRoot_1");
+    EBone *f = u->GetMesh()->FindBone("headJEnd_1");
+    q->AttachToBone(f);
+    PlayAnimDefault(u, "anims/dartNew/Helmet/DartHelmetDefPose.jan", 0.0f, false);
+    EJoint *i = u ? u->m_mesh->FindJoint("PackRootJ_1") : 0;
+    EBone *v = (u && u->GetMesh()) ? u->GetMesh()->FindBone("spineJC_1") : 0;
+    if (!i || !v)
+        return 0;
+    i->AttachToBone(v);
+    return 0;
+}
+
+LUA_FUNCTION(DetachChildEntity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *parent = GetEntityArg(L, 1, false, 0);
+    if (!parent)
+        return 0;
+    EEntity *child = (EEntity *)GetEntityArg(L, 2, false, 0);
+    if (!child)
+        return 0;
+    if (child->GetParent() != parent)
+        return 0;
+    child->Detach();
+    return 0;
+}
+
+static inline EMatrix MulMat(const EMatrix &a, const EMatrix &b);
+
+LUA_FUNCTION(GetBoneWorldPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    ETriggerA8 *mesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!mesh)
+        return 0;
+    const char *name = GetStringArg(L, 2, false);
+    unsigned int idx = n >= 3 ? (unsigned int)GetNumberArg(L, 3, true) : 0;
+    EBone *bone = idx ? mesh->GetBoneByNumber((unsigned short)idx) : mesh->FindBone(name);
+    if (!bone)
+        return 0;
+    EMatrix m = MulMat(mesh->GetWorldMatrix(), bone->GetMatrix());
+    PushVector3(L, m.GetTranslation());
+    Vector3 e;
+    e.Set(m.ToEuler());
+    lua_pushnumber(L, e.x);
+    lua_pushnumber(L, e.y);
+    lua_pushnumber(L, e.z);
+    return 6;
+}
+
+LUA_FUNCTION(GetBoneID)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    ETriggerA8 *pAnim1 = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pAnim1)
+        return 0;
+    const char *name = GetStringArg(L, 2, false);
+    if (!name)
+        return 0;
+    EBone *bone = pAnim1->FindBone(name);
+    if (bone) {
+        unsigned short nId = bone->GetId();
+        lua_pushnumber(L, nId);
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+LUA_FUNCTION(GetJointID)
+{
+    return GetBoneID_impl(L);
+}
+
+LUA_FUNCTION_NOSTACK_TODO(RotateTowards2D)
+
+LUA_FUNCTION_NOSTACK_TODO(RotateTowards3D)
+
+LUA_FUNCTION(GetEntityOrientationVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 dir(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    Vector3 newEuler;
+    newEuler.Set(ent->GetMesh()->m_animMatrix.ToEuler());
+    Vector3 result = dir.Rotate(newEuler);
+    result.Normalize();
+    lua_pushnumber(L, result.x);
+    lua_pushnumber(L, result.y);
+    lua_pushnumber(L, result.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetEntityForwardVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 dir = ent->GetPhysics()->m_forward;
+    lua_pushnumber(L, dir.x);
+    lua_pushnumber(L, dir.y);
+    lua_pushnumber(L, dir.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetEntityGravityDir)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 dirObj(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    dirObj.Normalize();
+    ent->GetPhysics()->m_gravityDir = dirObj;
+    return 0;
+}
+
+LUA_FUNCTION(GetEntityUp)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 dirObj = ent->GetPhysics()->m_up;
+    lua_pushnumber(L, dirObj.x);
+    lua_pushnumber(L, dirObj.y);
+    lua_pushnumber(L, dirObj.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetEntityGravityDir)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 dirObj = ent->GetPhysics()->m_gravityDir;
+    lua_pushnumber(L, dirObj.x);
+    lua_pushnumber(L, dirObj.y);
+    lua_pushnumber(L, dirObj.z);
+    return 3;
+}
+
+LUA_FUNCTION(AlignY)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    float fX1 = GetNumberArg(L, 1, false);
+    float fZ13 = GetNumberArg(L, 2, false);
+    float fX21 = GetNumberArg(L, 3, false);
+    float z2 = GetNumberArg(L, 4, false);
+    float fAngle2 = atan2f(fX1 - fX21, fZ13 - z2);
+    lua_pushnumber(L, RadToDeg(fAngle2));
+    return 1;
+}
+
+LUA_FUNCTION_TODO(RotateEntityY)
+
+
+LUA_FUNCTION(NormalizeVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    float len = v.Normalize();
+    PushVectorXYZ(L, v);
+    lua_pushnumber(L, len);
+    return 4;
+}
+
+LUA_FUNCTION(EulerToAxisAngle)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EAxisAngle out = euler.ToAxisAngle();
+    lua_pushnumber(L, out.axis.x);
+    lua_pushnumber(L, out.axis.y);
+    lua_pushnumber(L, out.axis.z);
+    lua_pushnumber(L, out.angle);
+    return 4;
+}
+
+LUA_FUNCTION(AxisAngleToEuler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    Vector3 axis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    float angle = GetNumberArg(L, 4, false);
+    EAxisAngle myAa(axis, angle);
+    EEulerAngles newEuler = myAa.ToEuler();
+    lua_pushnumber(L, newEuler.x);
+    lua_pushnumber(L, newEuler.y);
+    lua_pushnumber(L, newEuler.z);
+    return 3;
+}
+
+LUA_FUNCTION(VectorToEuler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 6))
+        return 0;
+    Vector3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    Vector3 up = n >= 4 ? Vector3((float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true), (float)GetNumberArg(L, 6, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    if (v.x != 0.0 || v.y != 0.0 || v.z != 0.0) {
+        EMatrix m = g_identityMatrix;
+        m.SetOrientation(v, up);
+        Vector3 e;
+        e.Set(m.ToEuler());
+        lua_pushnumber(L, e.x);
+        lua_pushnumber(L, e.y);
+        lua_pushnumber(L, e.z);
+    } else {
+        lua_pushnumber(L, v.x);
+        lua_pushnumber(L, v.y);
+        lua_pushnumber(L, v.z);
+    }
+    return 3;
+}
+
+LUA_FUNCTION(EulerToVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 euler2(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 dir2 = euler2.EulerToVector();
+    lua_pushnumber(L, dir2.x);
+    lua_pushnumber(L, dir2.y);
+    lua_pushnumber(L, dir2.z);
+    return 3;
+}
+
+LUA_FUNCTION(CrossProduct)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 7))
+        return 0;
+    Vector3 pA(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 b(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    bool normalize = n >= 7 ? GetNumberArg(L, 7, true) != 0 : false;
+    if (normalize) {
+        pA.Normalize();
+        b.Normalize();
+    }
+    PushVector3(L, pA.Cross(b));
+    return 3;
+}
+
+LUA_FUNCTION(DotProduct)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 7))
+        return 0;
+    Vector3 rot(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 b(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    bool normalize = n >= 7 ? GetNumberArg(L, 7, true) != 0 : false;
+    if (normalize) {
+        rot.Normalize();
+        b.Normalize();
+    }
+    lua_pushnumber(L, rot.Dot(b));
+    return 1;
+}
+
+LUA_FUNCTION(GetAngleBetween)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 6, 9))
+        return 0;
+    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    Vector3 w = v >= 7 ? Vector3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    i.Normalize();
+    u.Normalize();
+    w.Normalize();
+    EAxisAngle f = RotationAboutAxis(i, u, w);
+    lua_pushnumber(L, f.angle);
+    return 1;
+}
+
+LUA_FUNCTION(GetAxisAngleBetween)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 6, 9))
+        return 0;
+    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    Vector3 w = v >= 7 ? Vector3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    i.Normalize();
+    u.Normalize();
+    w.Normalize();
+    EAxisAngle f = RotationAboutAxis(i, u, w);
+    lua_pushnumber(L, f.axis.x);
+    lua_pushnumber(L, f.axis.y);
+    lua_pushnumber(L, f.axis.z);
+    lua_pushnumber(L, f.angle);
+    return 4;
+}
+
+LUA_FUNCTION_TODO(RotateLike)
+
+LUA_FUNCTION(MathRotateY)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    float angle = (float)GetNumberArg(L, 1, false);
+    float x = (float)GetNumberArg(L, 2, false);
+    float z = (float)GetNumberArg(L, 3, false);
+    Vector3 v(x, 0.0f, z);
+    EMatrix m = g_identityMatrix;
+    RotateMatrixY(m, angle);
+    v = m.TransformPoint(v);
+    lua_pushnumber(L, v.x);
+    lua_pushnumber(L, v.z);
+    return 2;
+}
+
+LUA_FUNCTION(ApplyOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    Vector3 v1((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    Vector3 v2((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EMatrix m1 = EulerToMatrix(EEulerAngles(v1));
+    EMatrix m2 = EulerToMatrix(EEulerAngles(v2));
+    EMatrix m3 = m1 * m2;
+    m1 = m3;
+    EEulerAngles e(m1.ToEuler());
+    lua_pushnumber(L, e.x);
+    lua_pushnumber(L, e.y);
+    lua_pushnumber(L, e.z);
+    return 3;
+}
+
+LUA_FUNCTION(InvertOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EEulerAngles res(EulerToMatrix(EEulerAngles(v)).RigidInverse().ToEuler());
+    lua_pushnumber(L, res.x);
+    lua_pushnumber(L, res.y);
+    lua_pushnumber(L, res.z);
+    return 3;
+}
+
+LUA_FUNCTION(RotateVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    Vector3 curVec(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 rot(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    Vector3 aResult = rot.Rotate(curVec);
+    lua_pushnumber(L, aResult.x);
+    lua_pushnumber(L, aResult.y);
+    lua_pushnumber(L, aResult.z);
+    return 3;
+}
+
+LUA_FUNCTION(RandomVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 2))
+        return 0;
+    float myMaxLen = n >= 1 ? GetNumberArg(L, 1, true) : 1.0f;
+    float theMinLen = n >= 2 ? GetNumberArg(L, 2, true) : -1.0f;
+    PushVectorXYZ(L, GetRandomVector(myMaxLen, theMinLen, -1.0f, -1.0f));
+    return 3;
+}
+
+LUA_FUNCTION(random)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 2))
+        return 0;
+    int myA = n >= 1 ? (int)GetNumberArg(L, 1, true) : 0;
+    int newBVal = n >= 2 ? (int)GetNumberArg(L, 2, true) : 0;
+    double r = (g_scriptRandom.Rand() % 0x7fff) / 32767.0;
+    int count = lua_gettop(L);
+    int curLo = count == 2 ? myA : 0;
+    int myHi = count == 2 ? newBVal : myA;
+    int result = 0;
+    switch (count) {
+    case 0:
+        lua_pushnumber(L, (float)r);
+        break;
+    case 1:
+        result = (int)(myHi * r) + 1;
+        lua_pushint(L, result);
+        break;
+    case 2:
+        result = (int)((myHi - curLo + 1) * r) + curLo;
+        lua_pushint(L, result);
+        break;
+    default:
+        lua_error(L, "wrong number of arguments");
+    }
+    return 1;
+}
+
+LUA_FUNCTION(GetCurrentLevelName)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    const char *name = g_game->m_levelName;
+    lua_pushstring(L, name);
+    return 1;
+}
+
+LUA_FUNCTION(Reset)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    char myPath[200];
+    _snprintf(myPath, 200, "workresource\\levels\\%s.plb", g_game->m_levelName);
+    myPath[199] = 0;
+    for (int nIndex = 0; myPath[nIndex]; nIndex++) {
+        if (myPath[nIndex] == '/')
+            myPath[nIndex] = '\\';
+    }
+    EFile theFile;
+    if (!theFile.Open(myPath, 0)) {
+        LuaCallSite(L);
+    } else {
+        theFile.Close();
+        g_game->ResetLevel(myPath, 0);
+    }
+    return 0;
+}
+
+LUA_FUNCTION(ReturnToStartMenu)
+{
+    g_game->ReturnToStartMenu();
+    return 0;
+}
+
+LUA_FUNCTION_TODO(ShootEntityAtTarget)
+
+LUA_FUNCTION_TODO(LaunchEntity)
+
+LUA_FUNCTION_TODO(FindTrajectory)
+
+LUA_FUNCTION(IsSimulationCulled)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    lua_pushnumber(L, ent->IsSimulationCulled());
+    return 1;
+}
+
+LUA_FUNCTION(SetSimulationCullDistance)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    float dist = GetNumberArg(L, 2, false);
+    ent->SetSimulationCullDistance(dist);
+    return 0;
+}
+
+LUA_FUNCTION(GetSimulationCullDistance)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    float dist = ent->m_cullDistSq;
+    if (dist > 0)
+        dist = Sqrt(dist);
+    lua_pushnumber(L, dist);
+    return 1;
+}
+
+LUA_FUNCTION(SetEntityFlag)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    unsigned int type = (unsigned int)GetNumberArg(L, 2, false);
+    if (lua_type(L, 2) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    bool on = GetNumberArg(L, 3, false) != 0;
+    if (type == 0x10) {
+        ent->GetPhysics()->SetMode(0x80, on);
+        return 0;
+    }
+    ((EEntity *)ent)->SetFlag(type, on);
+    if (type == 0x200000 && ((EMeshEntity *)ent)->HasMesh()) {
+        EMeshEntity *theMesh = (EMeshEntity *)ent;
+        theMesh->UpdateCollisionMesh();
+    }
+    if (type == 0x80000000 && ((EMeshEntity *)ent)->HasMesh() && on)
+        ((EMeshEntity *)ent)->FadeIn(0.001f);
+    return 0;
+}
+
+LUA_FUNCTION(GetEntityFlag)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    unsigned int flag = (unsigned int)GetNumberArg(L, 2, false);
+    if (lua_type(L, 2) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    if (flag == 0x10) {
+        float val = ent->GetPhysics()->HasFlag(0x80) ? 1.0f : 0.0f;
+        lua_pushnumber(L, val);
+        return 1;
+    }
+    float val = ent->HasFlag(flag) ? 1.0f : 0.0f;
+    lua_pushnumber(L, val);
+    return 1;
+}
+
+LUA_FUNCTION(SetMaxViewDistance)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *ent = (EEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    float dist = GetNumberArg(L, 2, false);
+    ent->m_maxViewDistance = dist;
+    return 0;
+}
+
+LUA_FUNCTION(SetEntityInterestLevel)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    int nLevelNum = (int)GetNumberArg(L, 2, false);
+    ent->m_interestLevel = nLevelNum;
+    return 0;
+}
+
+LUA_FUNCTION(SetEntityLookOffsetPos)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ent->m_lookOffset = pt;
+    return 0;
+}
+
+LUA_FUNCTION(GetEntityLookOffsetPos)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pt = ent->GetLookOffsetPos();
+    lua_pushnumber(L, pt.x);
+    lua_pushnumber(L, pt.y);
+    lua_pushnumber(L, pt.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetEntityLookOffsetPos_Local)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pt = ent->GetLookOffsetPosLocal();
+    lua_pushnumber(L, pt.x);
+    lua_pushnumber(L, pt.y);
+    lua_pushnumber(L, pt.z);
+    return 3;
+}
+
+LUA_FUNCTION(EnableLooking)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    bool bEnable = GetNumberArg(L, 2, false) != 0;
+    ((EEntity *)ent)->SetFlag(0x40, bEnable);
+    return 0;
+}
+
+LUA_FUNCTION(GetLookTarget)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    EEntity *look = ent->m_lookAt;
+    if (look && look->GetScriptObject()) {
+        lua_getref(L, look->GetScriptObject()->m_ref);
+        if ((void *)g_game->GetPlayerControl() != ent)
+            lua_pushnil(L);
+        else
+            lua_pushint(L, g_game->GetPlayerControl()->IsZLocked() != 0);
+    } else {
+        lua_pushnil(L);
+        lua_pushnil(L);
+    }
+    return 2;
+}
+
+LUA_FUNCTION(IsRazZLocked)
+{
+    lua_pushint(L, g_game->GetPlayerControl()->IsZLocked() != 0);
+    return 1;
+}
+
+LUA_FUNCTION(BreakZLock)
+{
+    g_game->GetPlayerControl()->SetZLock(false);
+    return 0;
+}
+
+LUA_FUNCTION(LookAtEntity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    EMeshEntity *target = GetTriggerArg(L, 2, true);
+    ((EMeshEntity *)ent)->LookAt(target, 1, 1);
+    return 0;
+}
+
+LUA_FUNCTION(SetHeadJoint)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *target = GetTriggerArg(L, 1, false);
+    if (!target)
+        return 0;
+    const char *joint = GetStringArg(L, 2, false);
+    bool bOk3 = target->SetHeadJoint(joint);
+    return 0;
+}
+
+LUA_FUNCTION(SetMeshLookAtParams)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 theAxis(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    float lenSqArg = theAxis.LengthSq();
+    if (lenSqArg > 1.0) {
+        theAxis /= sqrt(lenSqArg);
+        lenSqArg = 1.0f;
+    }
+    EQuat rot(0, 0, 0, 1);
+    *(Vector3 *)&rot = theAxis;
+    rot.w = sqrt(1.0f - lenSqArg);
+    EQuat *myDst = &ent->m_lookRot;
+    *myDst = rot;
+    return 0;
+}
+
+LUA_FUNCTION(DumpMeshLookAtParams)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    if (ent->m_lookMatrix) {
+        EQuat rot(*ent->GetLookMatrix());
+        if (rot.w < 0)
+            rot = rot * -1.0f;
+    }
+    return 0;
+}
+
+LUA_FUNCTION(SetHeadConstraint)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 curLimits(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    for (int index = 0; index < 3; index++)
+        ent->m_headConstraint[index] = (int)(&curLimits.x)[index] >> 1;
+    return 0;
+}
+
+static inline EMatrix MulMat(const EMatrix &a, const EMatrix &b)
+{
+    return a * b;
+}
+
+LUA_FUNCTION(GetHeadForwardVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    ETriggerA8 *mesh = ent->GetMesh();
+    float z = (float)(ent->m_meshBackwards ? 1 : -1);
+    Vector3 fwd(0.0f, 0.0f, z);
+    Vector3 headRot = *(Vector3 *)((char *)ent + 0x88);
+    EMatrix m = MulMat(mesh->GetWorldMatrix(), EulerToMatrix(EEulerAngles(headRot)));
+    Vector3 res = m.TransformVector(fwd);
+    lua_pushnumber(L, res.x);
+    lua_pushnumber(L, res.y);
+    lua_pushnumber(L, res.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetPlayerLookBox)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    float width = GetNumberArg(L, 1, false);
+    float height = GetNumberArg(L, 2, false);
+    float fDepth = n >= 3 ? GetNumberArg(L, 3, true) : -1.0f;
+    EPlayerEntity *myPc = g_game->GetPlayerControl();
+    myPc->m_lookBoxWidth = width;
+    myPc->m_lookBoxHeight = height;
+    if (fDepth > 0.0)
+        g_game->GetPlayerControl()->m_lookTargetSearchDist = fDepth;
+    return 0;
+}
+
+LUA_FUNCTION(CreateNamedTimer)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 5))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    float secs = GetNumberArg(L, 2, false);
+    const char *szName = GetStringArg(L, 3, false);
+    unsigned short idx = (unsigned short)GetNumberArg(L, 4, false);
+    bool bRepeat = n >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
+    if (szName && !*szName)
+        szName = 0;
+    if (secs <= 0.0 || !idx)
+        LuaCallSite(L);
+    else
+        g_game->m_scripts.CreateTimer(so, secs, idx, bRepeat != 0, szName);
+    return 0;
+}
+
+LUA_FUNCTION(GetTimerSecs)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    unsigned short id = (unsigned short)GetNumberArg(L, 2, false);
+    const char *szName = n >= 3 ? GetStringArg(L, 3, true) : 0;
+    ETimer *timer = GetScriptManager()->FindTimer(so, id, szName, 0);
+    if (!timer) {
+        lua_pushnumber(L, -1.0f);
+        return 1;
+    } else {
+        lua_pushnumber(L, (float)(timer->m_endTime - GetScriptTime()));
+        return 1;
+    }
+}
+
+LUA_FUNCTION(KillAllTimers)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    g_game->m_scripts.KillAllTimers(so);
+    return 0;
+}
+
+LUA_FUNCTION(KillTimer)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 4))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    unsigned short id = (unsigned short)GetNumberArg(L, 2, false);
+    bool quiet = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    const char *name = n >= 4 ? GetStringArg(L, 4, true) : 0;
+    if (!id) {
+        LuaCallSite(L);
+        return 0;
+    }
+    if (!GetScriptManager()->KillTimer(so, id, name) && !quiet)
+        DebugPrintf("%s: no timer on %s", LuaCallSite(L), so->GetName());
+    return 0;
+}
+
+LUA_FUNCTION(HardBreak)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *msg = GetStringArg(L, 1, false);
+    g_game->m_scripts.Break(msg, 0);
+    return 0;
+}
+
+LUA_FUNCTION(HasEntity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    if (so->m_entity)
+        lua_pushnumber(L, 1);
+    else
+        lua_pushnumber(L, 0);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(SpawnScript)
+
+LUA_FUNCTION(SendMessage)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 5))
+        return 0;
+    EScriptObject *target = GetScriptObjectArg(L, 1, false, false);
+    if (!target)
+        return 0;
+    EScriptObject *theSender = GetScriptObjectArg(L, 2, false, false);
+    if (!theSender)
+        return 0;
+    const char *szMsg = GetStringArg(L, 3, false);
+    const char *pszData = lua_tostring(L, 4);
+    int nFrames = n >= 5 ? (int)GetNumberArg(L, 5, true) : 0;
+    int time = nFrames;
+    if (!pszData)
+        pszData = "";
+    if (!szMsg) {
+        LuaCallSite(L);
+        return 0;
+    }
+    g_game->m_scripts.SendMessage(szMsg, pszData, theSender, target, time);
+    return 0;
+}
+
+LUA_FUNCTION_TODO(SendMessageEx)
+
+LUA_FUNCTION(SendMessageToDomain)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 5, 6))
+        return 0;
+    EScriptObject *myFromVal = GetScriptObjectArg(L, 1, false, false);
+    if (!myFromVal)
+        return 0;
+    const char *pszDomainName = GetStringArg(L, 2, false);
+    bool bRecurse = GetNumberArg(L, 3, false) != 0;
+    const char *myMsg = GetStringArg(L, 4, false);
+    const char *pszData = GetStringArg(L, 5, false);
+    int delay = n >= 6 ? (int)GetNumberArg(L, 6, true) : 0;
+    int frames = delay;
+    if (!pszDomainName || !myMsg || !pszData) {
+        LuaCallSite(L);
+        return 0;
+    }
+    EDomain *domain = g_game->m_levels->GetDomainManager()->FindDomain(pszDomainName);
+    if (!domain) {
+        LuaCallSite(L);
+        return 0;
+    }
+    domain->SendMessage(myFromVal, myMsg, pszData, delay, bRecurse);
+    return 0;
+}
+
+LUA_FUNCTION(CanHandleMessage)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    const char *szMsg = GetStringArg(L, 2, false);
+    if (so->CanHandleMessage(szMsg))
+        lua_pushnumber(L, 1);
+    else
+        lua_pushnumber(L, 0);
+    return 1;
+}
+
+LUA_FUNCTION(FindScriptObject)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *i = GetStringArg(L, 1, false);
+    bool v = w >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (!i || !i[0])
+        return 0;
+    if (g_useGLSO) {
+        lua_getglobal(L, "gLSO");
+        lua_pushstring(L, i);
+        lua_rawget(L, -2);
+        lua_remove(L, -2);
+        if (!v && lua_type(L, -1) == LUA_TNIL) {
+            LuaOwnerName(L);
+            if (IsDiagChannelOn(10))
+                PrintScriptStack(L, 0, 0);
+        }
+        return 1;
+    } else {
+        EScriptObject *u = g_game->GetScriptManager()->FindByName(i);
+        if (!u) {
+            if (!v)
+                LuaOwnerName(L);
+            lua_pushnil(L);
+        } else {
+            lua_getref(L, u->m_ref);
+        }
+        return 1;
+    }
+}
+
+LUA_FUNCTION(PreloadLuaClass)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    g_game->m_scripts.PreloadClass(name);
+    return 0;
+}
+
+LUA_FUNCTION_NOSTACK(DoFile)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    bool bOnce1 = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    g_game->m_scripts.DoFile(name, bOnce1);
+    return 0;
+}
+
+LUA_FUNCTION(GetBoundingBox)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pMesh)
+        return 0;
+    Vector3 myCenter = pMesh->m_box.GetCenter();
+    lua_pushnumber(L, myCenter.x);
+    lua_pushnumber(L, myCenter.y);
+    lua_pushnumber(L, myCenter.z);
+    Vector3 newExtent = pMesh->m_box.GetExtent();
+    lua_pushnumber(L, newExtent.x);
+    lua_pushnumber(L, newExtent.y);
+    lua_pushnumber(L, newExtent.z);
+    return 6;
+}
+
+LUA_FUNCTION(SetMeshProperty)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 4))
+        return 0;
+    ETriggerA8 *theMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!theMesh)
+        return 0;
+    unsigned int nProp = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int fVal = (unsigned int)GetNumberArg(L, 3, false);
+    EResource *pTex = n >= 4 ? (EResource *)GetResourceArg(L, 4) : 0;
+    if (!nProp)
+        ScriptError("ScriptVM: 0 passed in as property constant. This probably isn't what you want.");
+    theMesh->SetProperty(nProp, fVal != 0, pTex ? pTex->m_handle : 0);
+    return 0;
+}
+
+LUA_FUNCTION(SetMeshMaterialProperty)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 4))
+        return 0;
+    ETriggerA8 *theMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!theMesh)
+        return 0;
+    unsigned int nProp = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int fVal = (unsigned int)GetNumberArg(L, 3, false);
+    EResource *pTex = n >= 4 ? (EResource *)GetResourceArg(L, 4) : 0;
+    if (!nProp)
+        ScriptError("ScriptVM: 0 passed in as property constant. This probably isn't what you want.");
+    theMesh->SetMaterialProperty(nProp, fVal != 0, pTex ? pTex->m_handle : 0);
+    return 0;
+}
+
+LUA_FUNCTION(SetAnimSpeedScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!anim)
+        return 0;
+    float fScale = GetNumberArg(L, 2, false);
+    anim->m_animSpeedScale = fScale;
+    return 0;
+}
+
+LUA_FUNCTION(PointIsContainedBy)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    Vector3 pt(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    ETriggerA8 *pAnimPtr = (ETriggerA8 *)GetTriggerA8Arg(L, 4, false);
+    if (!pAnimPtr)
+        return 0;
+    bool inside = pAnimPtr->Contains(&pt, 0);
+    lua_pushnumber(L, inside);
+    return 1;
+}
+
+LUA_FUNCTION(SetEntityAnimSpeedScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!anim)
+        return 0;
+    float fScale = GetNumberArg(L, 2, false);
+    anim->m_animSpeedScale = fScale;
+    return 0;
+}
+
+LUA_FUNCTION(GetEntityAnimSpeedScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!anim)
+        return 0;
+    lua_pushnumber(L, anim->GetAnimSpeedScale());
+    return 1;
+}
+
+LUA_FUNCTION(SetEntityDomain)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *e = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!e)
+        return 0;
+    const char *name = GetStringArg(L, 2, false);
+    if (!name) {
+        LuaCallSite(L);
+        return 0;
+    }
+    EDomain *pDomain2 = g_game->GetLevelManager()->GetDomainManager()->FindDomain(name);
+    if (!pDomain2) {
+        LuaCallSite(L);
+        return 0;
+    }
+    e->SetDomain(pDomain2);
+    return 0;
+}
+
+LUA_FUNCTION(GetEntityDomain)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    lua_pushstring(L, ent->GetDomain()->GetName());
+    return 1;
+}
+
+LUA_FUNCTION_TODO(FindNearestEntity)
+
+LUA_FUNCTION(ControlsArePaused)
+{
+    lua_pushint(L, ControlsPaused() != 0);
+    return 1;
+}
+
+LUA_FUNCTION(PausePlayerControls)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    bool pause = GetNumberArg(L, 1, false) != 0;
+    bool flag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (!SetPlayerControlsPaused(pause, flag))
+        DebugPrintf("%s: %s", LuaOwnerName(L), LuaCallSite(L));
+    return 0;
+}
+
+LUA_FUNCTION(APIDontRunPlayerControls)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    bool bDontRun = GetNumberArg(L, 1, false) != 0;
+    bool keep = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (!keep) {
+        ResetPlayerInput(0);
+        g_game->SetControlHandler(0, 0);
+        EPlayerEntity *pPc = g_game->GetPlayerControl();
+        if (bDontRun)
+            g_game->GetPlayerControl()->ChangeAction(g_actionDoNothing, 0, true, 0);
+        else
+            g_game->GetPlayerControl()->ChangeAction(g_actionStand, 0, true, 0);
+    }
+    if (!SetPlayerDontRun(bDontRun))
+        LuaCallSite(L);
+    return 0;
+}
+
+LUA_FUNCTION(GetPlayerControlCameraRelativeVector)
+{
+    EZeroVector3 v;
+    g_game->GetActionItems()->GetCameraRelativeVector(g_game->m_moveInput, &v, 0, 0);
+    lua_pushnumber(L, v.x);
+    lua_pushnumber(L, v.y);
+    lua_pushnumber(L, v.z);
+    return 3;
+}
+
+LUA_FUNCTION(RegisterCutscene)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    g_game->m_scripts.RegisterCutscene(so);
+    return 0;
+}
+
+LUA_FUNCTION(UnregisterCutscene)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    g_game->m_scripts.UnregisterCutscene(so);
+    return 0;
+}
+
+LUA_FUNCTION_NOSTACK_TODO(ForEachEntityInRadius)
+
+LUA_FUNCTION_NOSTACK_TODO(foreach_entity)
+
+LUA_FUNCTION_NOSTACK_TODO(foreach_lso)
+
+LUA_FUNCTION_NOSTACK_TODO(foreach_entity_unsafe)
+
+LUA_FUNCTION(MakeSharedTableWritable)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    if (lua_type(L, 1) != LUA_TTABLE) {
+        ScriptWarning("MakeSharedTableWritable Error: first arg is not a table");
+        return 0;
+    }
+    MakeSharedTableWritableImpl(L);
+    return 0;
+}
+
+LUA_FUNCTION(SetSkyBox)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    int nIndex = n >= 2 ? (int)GetNumberArg(L, 2, true) : 0;
+    if (!name)
+        return 0;
+    if (!g_game->SetSkyBox(name, nIndex))
+        return 0;
+    return 0;
+}
+
+LUA_FUNCTION(SetActiveSkyBox)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    int index = (int)GetNumberArg(L, 1, false);
+    g_game->SetActiveSkyBox(index);
+    return 0;
+}
+
+LUA_FUNCTION(LoadNewLevel)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    if (!name)
+        return 0;
+    const char *ext = strrchr(name, '.');
+    char path[200];
+    if (!ext) {
+        _snprintf(path, 200, "workresource\\levels\\%s.plb", name);
+        path[199] = 0;
+    } else {
+        strncpy(path, name, 200);
+        path[199] = 0;
+    }
+    for (int i = 0; path[i]; i++) {
+        if (path[i] == '/')
+            path[i] = '\\';
+    }
+    if (g_game->m_skipLevelCheck) {
+        g_game->ResetLevel(path, 0);
+    } else {
+        EFile file;
+        if (!file.Open(path, 0)) {
+            LuaCallSite(L);
+        } else {
+            file.Close();
+            g_game->ResetLevel(path, 0);
+        }
+    }
+    return 0;
+}
+
+LUA_FUNCTION(DomainExists)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *str = GetStringArg(L, 1, false);
+    if (!str) {
+        lua_pushnumber(L, 0);
+        return 1;
+    }
+    EDomain *domain = ((EDomainManager *)g_game->m_mainDomain)->FindDomain(str);
+    int exists = 0;
+    if (domain)
+        exists = 1;
+    lua_pushint(L, exists);
+    return 1;
+}
+
+LUA_FUNCTION(DomainSleep)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    const char *szName1 = GetStringArg(L, 1, false);
+    int nSleep = (int)GetNumberArg(L, 2, false);
+    if (szName1) {
+        EDomain *domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain(szName1);
+        if (!domain)
+            return 0;
+        domain->SetSleeping(nSleep != 0);
+        g_game->UpdateDomainSleep();
+    }
+    return 0;
+}
+
+LUA_FUNCTION(IsEntitySleeping)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    lua_pushint(L, ent->IsSleeping() != 0);
+    return 1;
+}
+
+LUA_FUNCTION(IsDomainSleeping)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *szName1 = GetStringArg(L, 1, false);
+    int sleeping = 1;
+    if (szName1) {
+        EDomain *domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain(szName1);
+        if (!domain)
+            DebugPrintf("no domain");
+        else if (!domain->IsSleeping())
+            sleeping = 0;
+    }
+    lua_pushint(L, sleeping);
+    return 1;
+}
+
+LUA_FUNCTION(CreateChildDomain)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    const char *theParentName = GetStringArg(L, 1, false);
+    const char *szName = GetStringArg(L, 2, false);
+    if (!theParentName || !szName)
+        return 0;
+    EDomain *existing = g_game->GetLevelManager()->GetDomainManager()->FindDomain(szName);
+    if (existing)
+        LuaCallSite(L);
+    EDomain *parent = ((EDomainManager *)g_game->m_mainDomain)->FindDomain(theParentName);
+    if (!parent)
+        return 0;
+    parent->CreateChild(szName, 0);
+    return 0;
+}
+
+LUA_FUNCTION(GetFrameCount)
+{
+    lua_pushuint(L, g_game->m_frameCount);
+    return 1;
+}
+
+LUA_FUNCTION(GetFrame60ths)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 1))
+        return 0;
+    int nRealValue = n >= 1 ? (int)GetNumberArg(L, 1, true) : 0;
+    float frames;
+    if (nRealValue)
+        frames = g_game->GetRealFrameSecs() * 60.0f;
+    else
+        frames = g_game->GetFrameSecs() * 60.0f;
+    lua_pushnumber(L, frames);
+    return 1;
+}
+
+LUA_FUNCTION(GetFrameSecs)
+{
+    lua_pushnumber(L, g_game->GetFrameSecs());
+    return 1;
+}
+
+LUA_FUNCTION(GetGameTimeSecs)
+{
+    float secs = (float)g_game->GetTime();
+    lua_pushnumber(L, secs);
+    return 1;
+}
+
+LUA_FUNCTION(GetPeriodicGameTimeSecs)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    float fPeriod = GetNumberArg(L, 1, false);
+    if (fPeriod > kMinPeriod) {
+        float t = (float)g_game->GetTime();
+        t = ((int)(t * 1000.0f) % (int)(fPeriod * 1000.0f)) / 1000.0f;
+        lua_pushnumber(L, t);
+    } else {
+        lua_pushnumber(L, 0);
+    }
+    return 1;
+}
+
+LUA_FUNCTION(GetLocalTime)
+{
+    SYSTEMTIME st;
+    ::GetLocalTime(&st);
+    lua_pushnumber(L, st.wHour);
+    lua_pushnumber(L, st.wMinute);
+    return 2;
+}
+
+LUA_FUNCTION(XSayLine)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *v = GetStringArg(L, 1, false);
+    if (!v)
+        return 0;
+    char i[256];
+    char u[] = "English";
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.txt", u, v);
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.jan", u, v);
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.pba", u, v);
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.wav", u, v);
+    if (g_game->m_sound->IsAvailable()) {
+        void *f = g_game->m_sound->FindSound(i);
+        lua_pushrawnumber(L, (int)f);
+    } else {
+        lua_pushrawnumber(L, 0);
+    }
+    return 1;
+}
+
+LUA_FUNCTION(ResetMeshSkelPos)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pMesh)
+        return 0;
+    for (unsigned int idx = 0; idx < pMesh->m_joints.m_count; idx++) {
+        EJoint *joint = ((EJoint **)pMesh->m_joints.m_data)[idx];
+        joint->m_bone->m_pos = Vector3(0, 0, 0);
+        joint->m_bone->GetInfo()->m_restPos = joint->m_bone->m_pos;
+        joint->Update();
+    }
+    return 0;
+}
+
+static inline void DebugLogName(const char *) {}
+
+LUA_FUNCTION(SetSkeletonScale)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 4, 5))
+        return 0;
+    ETriggerA8 *i = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!i)
+        return 0;
+    Vector3 f(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    unsigned int v = w >= 5 ? (unsigned int)GetNumberArg(L, 5, true) : 0;
+    if (v < 0 || v >= i->m_joints.m_count) {
+        DebugLogName(i->GetModel()->GetName());
+        PrintScriptStack(L, 0, 0);
+        return 0;
+    }
+    EJoint *u = i->m_joints[v];
+    if (f.x == u->m_scale.x || f.y == u->m_scale.y || f.z == u->m_scale.z)
+        return 0;
+    u->m_scale = f;
+    u->m_scaleDirty = 1;
+    u->UpdateScale();
+    i->UpdateBounds();
+    return 0;
+}
+
+LUA_FUNCTION(GetSkeletonScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pMesh)
+        return 0;
+    unsigned int index = n >= 2 ? (unsigned int)GetNumberArg(L, 2, true) : 0;
+    if (index < 0 || index >= pMesh->m_joints.m_count) {
+        DebugName(pMesh->GetModel()->GetName());
+        return 0;
+    }
+    EJoint *joint = ((EJoint **)pMesh->m_joints.m_data)[index];
+    PushVectorXYZ(L, joint->m_scale);
+    return 3;
+}
+
+LUA_FUNCTION(IsSkelAnimDone)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    lua_pushint(L, ent->IsSkelAnimDone() != 0);
+    return 1;
+}
+
+LUA_FUNCTION(SetLastSkelAnimTranslateMode)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *e = GetTriggerArg(L, 1, false);
+    if (!e)
+        return 0;
+    int nMode2 = (int)GetNumberArg(L, 2, false);
+    e->SetLastSkelAnimTranslateMode(nMode2);
+    return 0;
+}
+
+LUA_FUNCTION(GetLastSkelAnimLenSecs)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    lua_pushnumber(L, ent->GetLastSkelAnimLenSecs());
+    return 1;
+}
+
+LUA_FUNCTION(StartMeshAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    int nAnim = (int)GetNumberArg(L, 2, false);
+    bool loop = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    ETriggerA8 *aMesh = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(name);
+    if (!aMesh)
+        return 0;
+    aMesh->StartMeshAnim(nAnim, loop);
+    return 0;
+}
+
+LUA_FUNCTION(StopMeshAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *str = GetStringArg(L, 1, false);
+    bool now = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    ETriggerA8 *pAnim1 = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(str);
+    if (!pAnim1)
+        return 0;
+    pAnim1->StopMeshAnim(now);
+    return 0;
+}
+
+LUA_FUNCTION(IsMeshAnimDone)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    ETriggerA8 *anim = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(name);
+    if (!anim)
+        return 0;
+    lua_pushint(L, !anim->m_meshAnimPlaying);
+    return 1;
+}
+
+LUA_FUNCTION(StartEntityMeshAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!anim)
+        return 0;
+    int i = (int)GetNumberArg(L, 2, false);
+    bool bLoop = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    anim->StartMeshAnim(i, bLoop);
+    return 0;
+}
+
+LUA_FUNCTION(StopEntityMeshAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    ETriggerA8 *pAnim1 = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pAnim1)
+        return 0;
+    bool now = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    pAnim1->StopMeshAnim(now);
+    return 0;
+}
+
+LUA_FUNCTION(IsEntityMeshAnimDone)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!anim)
+        return 0;
+    lua_pushint(L, !anim->m_meshAnimPlaying);
+    return 1;
+}
+
+LUA_FUNCTION(GetJointWorldPos)
+{
+    return GetBoneWorldPosition_impl(L);
+    return 3;
+}
+
+LUA_FUNCTION(RoundToInt)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    float f = lua_tonumber(L, 1);
+    int i = (int)(f + 0.5);
+    lua_pushint(L, i);
+    return 1;
+}
+
+LUA_FUNCTION(SetActionTable)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    const char *name = GetStringArg(L, 2, false);
+    bool bFlag = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
+    if (!name)
+        return 0;
+    if (!ent->SetActionTable(name, bFlag, 1))
+        LuaCallSite(L);
+    return 0;
+}
+
+LUA_FUNCTION(ResetAction)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    ent->ResetAction();
+    return 0;
+}
+
+LUA_FUNCTION(SetNewAction)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    const char *action = GetStringArg(L, 2, false);
+    const char *szState = n >= 3 ? GetStringArg(L, 3, true) : 0;
+    if (!action) {
+        LuaCallSite(L);
+        return 0;
+    }
+    if (szState) {
+        if (!ent->SetNewActionState(action, 0, 0, szState))
+            LuaCallSite(L);
+    } else {
+        if (!ent->SetNewAction(action, 0))
+            LuaCallSite(L);
+    }
+    return 0;
+}
+
+LUA_FUNCTION(GetActionState)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *entity = GetTriggerArg(L, 1, false);
+    if (!entity)
+        return 0;
+    const char *szState = entity->GetActionState(-1);
+    lua_pushstring(L, szState);
+    return 1;
+}
+
+LUA_FUNCTION(ResetIdleAnimationTimer)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    ent->ResetIdleAnimationTimer();
+    return 1;
+}
+
+LUA_FUNCTION(AddExtraRazIdle)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 3))
+        return 0;
+    const char *anim = GetStringArg(L, 1, false);
+    bool bLoop = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    bool enable = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    g_game->GetPlayerControl()->AddExtraIdle(anim, bLoop, enable);
+    return 0;
+}
+
+LUA_FUNCTION(ClearExtraRazIdles)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    g_game->GetPlayerControl()->ClearExtraIdles();
+    return 0;
+}
+
+LUA_FUNCTION(TEST_RazIdleBeat)
+{
+    g_game->GetPlayerControl()->Vf40(0);
+    return 0;
+}
+
+LUA_FUNCTION(ApplyVelocity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ((EPhysicsVel *)ent->GetPhysics())->m_velocity += vel;
+    return 0;
+}
+
+LUA_FUNCTION(ApplyRelativeVelocity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EMeshEntity *ent = GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ent->ApplyRelativeVelocity(&vel);
+    return 0;
+}
+
+LUA_FUNCTION(SetScriptControlHandler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *obj = GetScriptObjectArg(L, 1, true, false);
+    EScriptControlHandler *pHandler = (EScriptControlHandler *)g_game->GetControlHandler(11);
+    pHandler->SetScript(obj);
+    g_game->SetControlHandler(11, 0);
+    return 0;
+}
+
+LUA_FUNCTION(SetUIControlHandler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    int index = (unsigned int)GetNumberArg(L, 1, false);
+    if (lua_type(L, 1) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    switch (index) {
+    case 11: {
+        EScriptObject *obj = n >= 2 ? GetScriptObjectArg(L, 2, false, false) : 0;
+        EScriptControlHandler *pHandler = (EScriptControlHandler *)g_game->GetControlHandler(index);
+        pHandler->SetScript(obj);
+        g_game->PushControlHandler(index);
+        break;
+    }
+    case -1:
+        g_game->PushControlHandler(index);
+        break;
+    default:
+        LuaCallSite(L);
+    }
+    return 0;
+}
+
+LUA_FUNCTION(SetControlHandler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    int index = (unsigned int)GetNumberArg(L, 1, false);
+    if (lua_type(L, 1) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    int cur = g_game->GetCurrentControlHandlerId();
+    if (cur != index) {
+        switch (index) {
+        case 15: {
+            EEntity *theLadder = n >= 2 ? GetEntityArg(L, 2, true, 0) : 0;
+            if (!theLadder)
+                return 0;
+            g_game->GetActionItems()->SetLadderEntity(theLadder);
+            break;
+        }
+        case 10: {
+            EEntity *e = n >= 2 ? GetEntityArg(L, 2, true, 0) : 0;
+            if (!e)
+                return 0;
+            g_game->SetControlHandler(index, (int)e);
+            break;
+        }
+        default:
+            g_game->SetControlHandler(index, 0);
+        }
+    }
+    lua_pushint(L, cur);
+    return 1;
+}
+
+LUA_FUNCTION(GetControlHandler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    int nId = g_game->GetCurrentControlHandlerId();
+    lua_pushint(L, nId);
+    return 1;
+}
+
+LUA_FUNCTION(GetPlayerActionItem)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    EActionItems *items = g_game->m_actionItems;
+    PushEntity(L, items->GetItem(), false);
+    return 1;
+}
+
+LUA_FUNCTION(APISetState)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    so->SetState(L);
+    return 0;
+}
+
+LUA_FUNCTION(ShowAllCommands)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    int num = 0;
+    ELuaFunction *f = ELuaFunction::s_first;
+    while (f)
+        f = f->m_next;
+    return 0;
+}
+
+LUA_FUNCTION(DaveCo)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 5))
+        return 0;
+    float f = GetNumberArg(L, 1, false);
+    const char *name = GetStringArg(L, 2, false);
+    EEntity *ent = GetTriggerArg(L, 3, false);
+    if (!ent)
+        return 0;
+    int mode = n >= 4 ? (int)GetNumberArg(L, 4, true) : 0x45;
+    bool flag = n >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
+    int nIvalue = (int)f;
+    lua_pushnumber(L, 4.0f);
+    return 1;
+}
+
+LUA_FUNCTION(PurgeBlends)
+{
+    return 0;
+}
+
+LUA_FUNCTION(DebugLookAt)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    int top = lua_gettop(L);
+    int on = (int)GetNumberArg(L, 1, false);
+    g_game->m_debugLookAt = on != 0;
+    return 0;
+}
+
+LUA_FUNCTION(LevelFilter)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 1))
+        return 0;
+    int top = lua_gettop(L);
+    char all = '*';
+    const char *szFilter3;
+    if (top == 1)
+        szFilter3 = lua_tostring(L, 1);
+    else
+        szFilter3 = &all;
+    FormatString(&g_game->m_levelFilter, "%s.plb", szFilter3);
+    if (g_game->m_menus)
+        ((EMenuManager2 *)g_game->m_menus)->RefreshLevels();
+    return 0;
+}
+
+LUA_FUNCTION(RazBlink)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    float fAngle = GetNumberArg(L, 1, false);
+    float b = GetNumberArg(L, 2, false);
+    float cnt = GetNumberArg(L, 3, false);
+    if (g_game->m_actionItems) {
+        EActionItems *items = g_game->m_actionItems;
+        items->m_blink1 = fAngle;
+        items->m_blink2 = b;
+        items->m_blink3 = cnt;
+    }
+    return 0;
+}
+
+LUA_FUNCTION(CreateProceduralTexture)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    unsigned int width = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int height = (unsigned int)GetNumberArg(L, 2, false);
+    const char *szName = n >= 3 ? GetStringArg(L, 3, true) : 0;
+    void *tex = g_game->m_renderer->CreateTexture(0, width, height, 1, 0x50008, 0);
+    int idx = g_game->m_resources->AddTexture(tex, true, szName);
+    lua_pushrawnumber(L, idx);
+    return 1;
+}
+
+LUA_FUNCTION(FadeGetCurrentState)
+{
+    if (lua_gettop(L) < 0 || lua_gettop(L) > 0)
+        return 0;
+    EFadeInfo theInfo;
+    g_game->m_fader->GetFadeInfo(&theInfo);
+    char curMsg[300];
+    strncpy(curMsg, theInfo.name, 300);
+    curMsg[299] = 0;
+    ScriptError(curMsg);
+    Color c = theInfo.color;
+    c *= 255.0f;
+    lua_pushnumber(L, c.r);
+    lua_pushnumber(L, c.g);
+    lua_pushnumber(L, c.b);
+    lua_pushnumber(L, c.a);
+    lua_pushstring(L, theInfo.name);
+    return 5;
+}
+
+LUA_FUNCTION(GetFadeCompletion)
+{
+    EFadeInfo info;
+    g_game->m_fader->GetFadeInfo(&info);
+    lua_pushnumber(L, info.completion);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(FadeToColor)
+
+LUA_FUNCTION_TODO(MakeDialogFile)
+
+LUA_FUNCTION(MakeEventFile)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    int angle = 0;
+    int nB3 = 0;
+    const char *name = GetStringArg(L, 1, false);
+    const char *src = GetStringArg(L, 2, false);
+    g_game->m_events->MakeEventFile(name, src);
+    lua_pushnumber(L, 1);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(LoadBlendAnim)
+
+LUA_FUNCTION(StopAllBlendAnims)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    float newBlend = n >= 2 ? GetNumberArg(L, 2, true) : -1.0f;
+    bool keep = false;
+    bool active = true;
+    EBlendStopFlags newFlags;
+    newFlags.m_now = false;
+    if (newBlend > kMinPeriod)
+        ent->GetMesh()->StopBlendAnim(0, newBlend);
+    else if (newBlend < -kMinPeriod)
+        ent->GetMesh()->StopBlendAnim(0, newBlend);
+    else
+        ent->GetMesh()->StopBlendAnimNow(0);
+    lua_pushnumber(L, 1);
+    return 1;
+}
+
+LUA_FUNCTION(StopBlendAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EEntity *entity = GetTriggerArg(L, 1, false);
+    if (!entity)
+        return 0;
+    const char *aName = GetStringArg(L, 2, false);
+    float blend = n >= 3 ? GetNumberArg(L, 3, true) : -1.0f;
+    EMeshEntity *pMesh = (EMeshEntity *)entity;
+    if (blend > kMinPeriod)
+        pMesh->GetMesh()->StopBlendAnim(aName, blend);
+    else if (blend < -kMinPeriod)
+        pMesh->GetMesh()->StopBlendAnim(aName, blend);
+    else
+        pMesh->GetMesh()->StopBlendAnimNow(aName);
+    lua_pushnumber(L, 1);
+    return 1;
+}
+
+LUA_FUNCTION(GetBlendAnimCompletion)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *time = GetTriggerArg(L, 1, false);
+    if (!time)
+        return 0;
+    const char *szName1 = GetStringArg(L, 2, false);
+    EAnimEntity *ent = (EAnimEntity *)time;
+    float fCompletion = ent->GetAnimState()->GetBlendAnimCompletion(szName1);
+    lua_pushnumber(L, fCompletion);
+    return 1;
+}
+
+LUA_FUNCTION(GamePrint)
+{
+    int n = lua_gettop(L);
+    const char *msg = lua_tostring(L, -1);
+    int nLevelObj = n == 2 ? (unsigned int)lua_tonumber(L, -2) : 2;
+    if (nLevelObj == 0) {
+        g_console.Print(msg);
+    } else {
+        const char *caller = GetScriptManager()->GetCallerName(L);
+        g_console.Printf(nLevelObj, "%s %s", caller, msg);
+    }
+    return 0;
+}
+
+LUA_FUNCTION(DebugPrint)
+{
+    int n = lua_gettop(L);
+    if (!n)
+        return 0;
+    for (int i = 1; i <= n; i++) {
+        int luaType = lua_type(L, i);
+        const char *typeName = lua_typename(L, luaType);
+        switch (luaType) {
+        case LUA_TUSERDATA:
+        case LUA_TTABLE: {
+            EScriptObject *so = GetScriptObjectArg(L, i, true, true);
+            if (so) {
+                const char *name = "??";
+                const char *objType = "??";
+                so->GetStringField("Name", &name);
+                so->GetStringField("Type", &objType);
+            }
+            break;
+        }
+        case LUA_TNONE:
+        case LUA_TNIL:
+        case LUA_TNUMBER:
+        case LUA_TFUNCTION:
+            lua_tonumber(L, i);
+            break;
+        case LUA_TSTRING:
+            lua_tostring(L, i);
+            break;
+        default:
+            DebugPrintf("%s", typeName ? typeName : "unknown");
+        }
+    }
+    return 0;
+}
+
+LUA_FUNCTION(DebugPrint2)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    const char *prefix = GetStringArg(L, 1, false);
+    int index = 2;
+    int luaType = lua_type(L, 2);
+    const char *tn = lua_typename(L, luaType);
+    switch (luaType) {
+    case LUA_TUSERDATA:
+    case LUA_TTABLE: {
+        EScriptObject *so = GetScriptObjectArg(L, 2, false, true);
+        if (so) {
+            const char *name = "??";
+            const char *objType = "??";
+            so->GetStringField("Name", &name);
+            so->GetStringField("Type", &objType);
+        }
+        break;
+    }
+    case LUA_TNONE:
+    case LUA_TNIL:
+    case LUA_TNUMBER:
+    case LUA_TFUNCTION:
+        lua_tonumber(L, 2);
+        break;
+    case LUA_TSTRING:
+        lua_tostring(L, 2);
+        break;
+    }
+    return 0;
+}
+
+LUA_FUNCTION(KillScript)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    if (!so->IsDead())
+        g_game->m_scripts.KillScript(so);
+    return 0;
+}
+
+LUA_FUNCTION(GetDistance)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    Vector3 v1(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 v2(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    lua_pushnumber(L, (v2 - v1).Length());
+    return 1;
+}
+
+LUA_FUNCTION(GetPlayerDist)
+{
+    EEntity *ent = 0;
+    if (lua_gettop(L) > 0)
+        ent = GetEntityArg(L, 1, false, 0);
+    else
+        ent = LUA_OWNER(L)->m_entity;
+    if (!ent) {
+        lua_pushnumber(L, 0);
+        return 1;
+    }
+    Vector3 playerPos = g_game->GetPlayerControl()->GetPhysics()->GetPosition();
+    Vector3 loc = ent->GetPhysics()->GetPosition();
+    Vector3 myDiff = loc - playerPos;
+    lua_pushnumber(L, myDiff.Length());
+    return 1;
+}
+
+LUA_FUNCTION(LoadNewPlayerMesh)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    bool flag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (name) {
+        EPlayerEntity *pc = g_game->GetPlayerControl();
+        EMatrix saved = pc->GetPhysics()->m_matrix;
+        pc->LoadPlayerMesh(name, 3, flag);
+        pc->GetPhysics()->SetMatrix(saved, 0xb);
+    }
+    return 0;
+}
+
+LUA_FUNCTION(GetPlayerLSO)
+{
+    EScriptObject *so = g_game->GetPlayerControl()->GetScriptObject();
+    lua_getref(L, so->m_ref);
+    return 1;
+}
+
+LUA_FUNCTION(GetAbsPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos = ent->GetPhysics()->GetPosition();
+    lua_pushnumber(L, pos.x);
+    lua_pushnumber(L, pos.y);
+    lua_pushnumber(L, pos.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetRelPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos = ent->GetPhysics()->GetLocalMatrix().GetTranslation();
+    lua_pushnumber(L, pos.x);
+    lua_pushnumber(L, pos.y);
+    lua_pushnumber(L, pos.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetAbsPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 6))
+        return 0;
+    EEntity *target = GetEntityArg(L, 1, false, 0);
+    if (!target)
+        return 0;
+    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    bool move = n >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
+    bool noCollide = n >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
+    EPhysics *phys = target->GetPhysics();
+    if (move)
+        phys->MoveTo(pt, 3, 0);
+    else
+        phys->SetAbsPosition(pt, !noCollide);
+    phys->m_a0 = 0;
+    PhysicsChanged(phys, "Lua setpos");
+    return 0;
+}
+
+LUA_FUNCTION(SetRelPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 5))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EPhysics *phys = ent->GetPhysics();
+    phys->SetPosition(pt, true);
+    phys->m_a0 = 0;
+    PhysicsChanged(phys, "Lua setpos");
+    return 0;
+}
+
+LUA_FUNCTION(GetAbsOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    EMatrix rot = ent->GetPhysics()->m_matrix.GetRotation();
+    Vector3 euler;
+    euler.Set(rot.ToEuler());
+    lua_pushnumber(L, euler.x);
+    lua_pushnumber(L, euler.y);
+    lua_pushnumber(L, euler.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetRelOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    EMatrix rot = ent->GetPhysics()->GetLocalMatrix().GetRotation();
+    Vector3 euler;
+    euler.Set(rot.ToEuler());
+    lua_pushnumber(L, euler.x);
+    lua_pushnumber(L, euler.y);
+    lua_pushnumber(L, euler.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetAbsOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 euler(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    Vector3 angles;
+    angles.Set(euler);
+    ent->GetPhysics()->SetRotation(EulerToMatrix(angles), 0);
+    PhysicsChanged(ent->GetPhysics(), "Lua setori");
+    return 0;
+}
+
+LUA_FUNCTION(SetRelOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 euler(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    Vector3 angles;
+    angles.Set(euler);
+    ent->GetPhysics()->SetLocalRotation(EulerToMatrix(angles), 0);
+    PhysicsChanged(ent->GetPhysics(), "Lua setori");
+    return 0;
+}
+
+LUA_FUNCTION(GetOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    if (HasPhysFlag(ent->GetPhysics(), 0x400000) || !ent->HasMesh()) {
+        EMatrix mat = ent->GetPhysics()->m_matrix.WithoutTranslation();
+        Vector3 e;
+        e.Set(mat.ToEuler());
+        lua_pushnumber(L, e.x);
+        lua_pushnumber(L, e.y);
+        lua_pushnumber(L, e.z);
+    } else if (ent->HasMesh()) {
+        EMeshEntity *m = (EMeshEntity *)ent;
+        Vector3 e;
+        e.Set(m->GetMesh()->m_animMatrix.ToEuler());
+        lua_pushnumber(L, e.x);
+        lua_pushnumber(L, e.y);
+        lua_pushnumber(L, e.z);
+    }
+    return 3;
+}
+
+LUA_FUNCTION(SetOrientation)
+{
+    return SetRelOrientation_impl(L);
+}
+
+LUA_FUNCTION(GetPosition)
+{
+    return GetAbsPosition_impl(L);
+}
+
+LUA_FUNCTION(SetPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 5))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    bool move = n >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
+    if (move)
+        ent->GetPhysics()->MoveTo(pt, 3, 0);
+    else
+        ent->GetPhysics()->SetPosition(pt, true);
+    ent->GetPhysics()->m_a0 = 0;
+    PhysicsChanged(ent->GetPhysics(), "Lua setpos");
+    return 0;
+}
+
+LUA_FUNCTION(GetPlayerPosition)
+{
+    Vector3 pos = g_game->GetPlayerControl()->GetPhysics()->GetPosition();
+    lua_pushnumber(L, pos.x);
+    lua_pushnumber(L, pos.y);
+    lua_pushnumber(L, pos.z);
+    return 3;
+}
+
+LUA_FUNCTION(InitPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ent->GetPhysics()->SetPosition(pos, true);
+    return 0;
+}
+
+LUA_FUNCTION(MoveToPosition)
+{
+    int aN = lua_gettop(L);
+    if (!CheckArgs(L, 4, 6))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    bool teleport = aN >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
+    bool flag = aN >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
+    ent->GetPhysics()->MoveToPosition(pos, teleport);
+    return 0;
+}
+
+LUA_FUNCTION(GetVelocity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos = ent->GetPhysics()->GetVelocity();
+    lua_pushnumber(L, pos.x);
+    lua_pushnumber(L, pos.y);
+    lua_pushnumber(L, pos.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetTotalVelocity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 vel = ent->GetPhysics()->GetTotalVelocity();
+    lua_pushnumber(L, vel.x);
+    lua_pushnumber(L, vel.y);
+    lua_pushnumber(L, vel.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetVelocity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ent->GetPhysics()->GetVelocity() = vel;
+    return 0;
+}
+
+LUA_FUNCTION(GetAnimVelocity)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos = ent->GetPhysics()->GetAnimVelocity();
+    lua_pushnumber(L, pos.x);
+    lua_pushnumber(L, pos.y);
+    lua_pushnumber(L, pos.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 size = ent->GetMesh()->GetScale();
+    lua_pushnumber(L, size.x);
+    lua_pushnumber(L, size.y);
+    lua_pushnumber(L, size.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 fScale(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    Vector3 one(1, 1, 1);
+    EPhysics *thePhys;
+    if (fScale != one) {
+        thePhys = ent->GetPhysics();
+        if (thePhys->GetMode() == 4 && thePhys->HasFlag(1)) {
+            LuaCallSite(L);
+            thePhys->SetMode(1, 0);
+        }
+    }
+    ent->m_mesh->SetScale(fScale);
+    return 0;
+}
+
+LUA_FUNCTION(PlayerLockInputTransform)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 1))
+        return 0;
+    bool locked = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
+    g_game->GetActionItems()->LockInputTransform(false);
+    return 0;
+}
+
+LUA_FUNCTION(PreloadMesh)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *name = GetStringArg(L, 1, false);
+    bool big = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (!name) {
+        LuaCallSite(L);
+        DumpLuaStack(L, 0, 0);
+        return 0;
+    }
+    int nModeVal = !big && g_game->m_startupComplete ? 3 : 1;
+    if (!g_meshManager)
+        CreateMeshManager();
+    g_meshManager->PreloadMesh(name, nModeVal);
+    return 0;
+}
+
+static inline bool IsMeshInvalid(ETriggerA8 *mesh)
+{
+    return *(int *)((char *)mesh + 8) == -1;
+}
+
+LUA_FUNCTION(LoadMesh)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EMeshEntity *f = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!f)
+        return 0;
+    const char *i = GetStringArg(L, 2, false);
+    bool q = w >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    int u = (!q && g_game->m_startupComplete) ? 3 : 1;
+    EMeshEntity *v = f;
+    if (IsMeshInvalid(v->GetMesh())) {
+        lua_pushnil(L);
+        return 1;
+    }
+    if (!v->LoadMesh(i, u) && i) {
+        LuaCallSite(L);
+        lua_pushnil(L);
+        return 1;
+    }
+    if (v == (EMeshEntity *)g_game->GetPlayerControl()) {
+        EKnapsackEntity *g = g_game->GetPlayerControl()->GetBackpack();
+        g->OnPlayerMeshChanged();
+    }
+    lua_pushnumber(L, 1.0f);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(LoadWorldMesh)
+
+LUA_FUNCTION(SetWorldMeshActive)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    unsigned int q = (unsigned int)lua_torawvalue(L, 1);
+    bool i = GetNumberArg(L, 2, false) != 0;
+    bool w = v >= 3 ? (GetNumberArg(L, 3, true) != 0) : 1;
+    void *f;
+    if (q < 100) {
+        ResourceList *list = &((EWorldMeshMgr *)g_game->m_mainDomain)->m_meshes;
+        ResourceListNode *node = list->GetFromBack(q);
+        if (!node)
+            node = list->GetFromBack(0);
+        if (!node)
+            f = 0;
+        else
+            f = node->m_data;
+    } else {
+        f = (void *)q;
+    }
+    EMeshNode80 *u = g_game->GetLevelManager()->GetLevel()->GetNavigation();
+    if (u && u->GetOwnerMesh() != f)
+        u->ClearObstacles();
+    ((EWorldMeshMgr *)g_game->m_mainDomain)->SetActiveMesh(f);
+    ELevel *g = g_game->GetLevelManager()->GetLevel();
+    if (g && g->GetMeshAnims()) {
+        for (EEntityIterator it((EDomain *)g->GetMeshAnims(), true, false); it.IsValid(); it.Next()) {
+            EPhysics *p = it.Get()->GetPhysics();
+            if (p)
+                p->ResetNavInfo(false);
+        }
+    }
+    return 0;
+}
+
+static inline ELevelManager *GetLevelMgr()
+{
+    return g_game->m_levels;
+}
+
+LUA_FUNCTION(DebugDumpDomainEntities)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 0, 2))
+        return 0;
+    const char *i = v >= 1 ? GetStringArg(L, 1, true) : 0;
+    bool w = v >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    EDomain *u = i ? ((EDomain *)GetLevelMgr()->GetDomainManager())->FindDomain(i) : (EDomain *)GetLevelMgr()->GetDomainManager();
+    if (!u)
+        return 0;
+    ScriptError("Starting entity dump of domains");
+    for (EEntityIterator f(u, w, false); f.IsValid(); f.Next()) {
+        if (w)
+            NativeDiagnostic("(%s) - %s", f.Get()->GetDomain()->GetName(), f.Get()->GetName());
+        else
+            NativeDiagnostic("- %s", f.Get()->GetName());
+    }
+    return 0;
+}
+
+LUA_FUNCTION(LockMeshEntityLODLevel)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    unsigned int nLevel = (unsigned int)GetNumberArg(L, 2, false);
+    ent->m_mesh->LockLODLevel(nLevel);
+    return 0;
+}
+
+LUA_FUNCTION(LoadAnim)
+{
+    int i = lua_gettop(L);
+    if (!CheckArgs(L, 2, 6))
+        return 0;
+    EMeshEntity *u = GetTriggerArg(L, 1, false);
+    if (!u)
+        return 0;
+    const char *k = GetStringArg(L, 2, false);
+    float w = i >= 3 ? (float)GetNumberArg(L, 3, true) : 0.5f;
+    bool q = i >= 4 ? GetNumberArg(L, 4, true) != 0 : true;
+    bool f = i >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
+    bool g = i >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
+    if (!k) {
+        LuaCallSite(L);
+        return 0;
+    }
+    EAnimPlayParams v;
+    if (f)
+        v.m_position = 0;
+    if (g)
+        v.m_d = true;
+    if (!u->PlayAnim(k, w, q, &v)) {
+        LuaCallSite(L);
+        return 0;
+    }
+    lua_pushnumber(L, 1.0f);
+    return 1;
+}
+
+LUA_FUNCTION(PreloadAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 4))
+        return 0;
+    const char *szAnim = GetStringArg(L, 2, false);
+    float priority = n >= 3 ? GetNumberArg(L, 3, true) : 0.0f;
+    bool enable = n >= 4 ? GetNumberArg(L, 4, true) != 0 : false;
+    if (!szAnim) {
+        LuaCallSite(L);
+        return 0;
+    }
+    if (priority < 0.0)
+        LuaCallSite(L);
+    int nFlags = 1;
+    if (enable)
+        nFlags |= 4;
+    g_animManager->PreloadAnim(szAnim, priority, nFlags);
+    return 0;
+}
+
+LUA_FUNCTION(PreloadAnimData)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *szAnim = GetStringArg(L, 1, false);
+    float priority = n >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
+    if (priority < 0.0)
+        LuaCallSite(L);
+    g_animManager->PreloadAnim(szAnim, priority, 0);
+    return 0;
+}
+
+LUA_FUNCTION(LoadPriorityAnim)
+{
+    int i = lua_gettop(L);
+    if (!CheckArgs(L, 3, 6))
+        return 0;
+    EMeshEntity *u = GetTriggerArg(L, 1, false);
+    if (!u)
+        return 0;
+    const char *k = GetStringArg(L, 2, false);
+    int q = (int)GetNumberArg(L, 3, false);
+    float w = i >= 4 ? (float)GetNumberArg(L, 4, true) : 0.5f;
+    bool f = i >= 5 ? GetNumberArg(L, 5, true) != 0 : true;
+    bool g = i >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
+    if (!k) {
+        LuaCallSite(L);
+        return 0;
+    }
+    EAnimPlayParams v;
+    v.m_channel = q;
+    v.m_d = g;
+    if (!u->PlayAnim(k, w, f, &v)) {
+        LuaCallSite(L);
+        return 0;
+    }
+    lua_pushnumber(L, 1.0f);
+    return 1;
+}
+
+LUA_FUNCTION(UnLoadPriorityAnim)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    int animIndex = (int)GetNumberArg(L, 2, false);
+    float blendSecs = n >= 3 ? GetNumberArg(L, 3, true) : 0.5f;
+    ent->UnloadPriorityAnim(animIndex, blendSecs);
+    return 0;
+}
+
+LUA_FUNCTION(DisableAllDeltaTransAnims)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    ent->DisableDeltaTransAnims();
+    ((EPhysicsAnims *)ent->GetPhysics())->DisableAllDeltaTransAnims();
+    return 0;
+}
+
+LUA_FUNCTION(EntityHasSkeleton)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, true);
+    if (pMesh && pMesh->m_joints.m_count > 0)
+        lua_pushnumber(L, 1);
+    else
+        lua_pushnumber(L, 0);
+    return 1;
+}
+
+LUA_FUNCTION(IsPlayingAnim)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    EMeshEntity *u = GetTriggerArg(L, 1, false);
+    if (!u)
+        return 0;
+    const char *w = v >= 2 ? GetStringArg(L, 2, true) : 0;
+    if (!u->GetMesh() || u->GetMesh()->m_joints.m_count == 0) {
+        lua_pushnumber(L, 0.0f);
+        return 1;
+    }
+    TList<ESkelAnimInstance> *i = &u->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnimInstance> &q = *i;
+    ResourceListNode *f;
+    for (f = q.Begin(true); q.IsValid(f); q.StepForward(f)) {
+        if (w && _stricmp(q.Get(f)->GetName(), w) != 0)
+            continue;
+        if (q.Get(f)->m_looping || q.Get(f)->IsDone())
+            lua_pushnumber(L, 2.0f);
+        else
+            lua_pushnumber(L, 1.0f);
+        return 1;
+    }
+    lua_pushnumber(L, 0.0f);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(GetAnimCompletion)
+
+LUA_FUNCTION(SetAnimCompletion)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 3, 4))
+        return 0;
+    EMeshEntity *f = GetTriggerArg(L, 1, false);
+    if (!f)
+        return 0;
+    const char *i = GetStringArg(L, 2, false);
+    float u = (float)GetNumberArg(L, 3, false);
+    bool q = w >= 4 ? GetNumberArg(L, 4, true) != 0 : false;
+    if (!f->GetMesh() || f->GetMesh()->m_joints.m_count == 0) {
+        lua_pushnil(L);
+        return 1;
+    }
+    TList<ESkelAnimInstance> *v = &f->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnimInstance> &k = *v;
+    ResourceListNode *g;
+    for (g = k.Begin(true); k.IsValid(g); k.StepForward(g)) {
+        if (i && _stricmp(k.Get(g)->GetName(), i) != 0)
+            continue;
+        q ? SetAnimFrame(k.Get(g), u) : SetAnimFrac(k.Get(g), u);
+        return 0;
+    }
+    return 0;
+}
+
+LUA_FUNCTION(GetCurrentAnimName)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *u = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!u)
+        return 0;
+    float f = -1.0f;
+    const char *i = 0;
+    TList<ESkelAnimInstance> *v = &u->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnimInstance> &g = *v;
+    ResourceListNode *q;
+    for (q = g.Begin(true); g.IsValid(q); g.StepForward(q)) {
+        float k = *(float *)((char *)g.Get(q) + 0x58);
+        if (k > f) {
+            f = k;
+            i = g.Get(q)->GetName();
+        }
+    }
+    if (i) {
+        lua_pushstring(L, i);
+        return 1;
+    }
+    lua_pushstring(L, "");
+    return 1;
+}
+
+LUA_FUNCTION(SetMeshIsBackwards)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    bool flag = GetNumberArg(L, 2, false) != 0;
+    ent->m_meshBackwards = flag;
+    return 0;
+}
+
+LUA_FUNCTION(GetMeshIsBackwards)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    lua_pushnumber(L, ent->m_meshBackwards);
+    return 1;
+}
+
+LUA_FUNCTION(SetPhysics)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    int myMode = (int)GetNumberArg(L, 2, false);
+    Vector3 pt = ent->GetPhysics()->GetPosition();
+    switch (myMode) {
+    case 0:
+        break;
+    case 1:
+        ent->GetPhysics()->SetMode(1, true);
+        break;
+    case 2:
+        ent->GetPhysics()->SetMode(1, true);
+        ent->GetPhysics()->SetMode(2, true);
+        ent->GetPhysics()->SetMode(8, true);
+        ent->GetPhysics()->SetMode(0x20, true);
+        break;
+    default:
+        lua_pushnumber(L, 0);
+        return 1;
+    }
+    lua_pushnumber(L, 1);
+    return 1;
+}
+
+static inline int SplitCount(ESplitText &s)
+{
+    return s.m_count + 1;
+}
+
+LUA_FUNCTION(CreateObject)
+{
+    if (lua_gettop(L) >= 1)
+        lua_gettop(L);
+    lua_newtable(L);
+    char w[260];
+    strncpy(w, GetCurrentScriptType(GetScriptMgr()), 260);
+    w[259] = 0;
+    if (lua_type(L, 1) != 1) {
+        const char *v = lua_tostring(L, 1);
+        if (v) {
+            ESplitText u(v, '.');
+            const char *f = u.Get(SplitCount(u) - 1);
+            int i = GetScriptMgr()->LoadClass(v, lua_tostring(L, -1), false);
+            if (!i)
+                return 0;
+            lua_getref(L, i);
+        }
+        lua_pushstring(L, "Parent");
+        lua_pushvalue(L, -2);
+        lua_settable(L, -4);
+        lua_settop(L, -2);
+    }
+    lua_pushstring(L, "Type");
+    lua_pushstring(L, w);
+    lua_settable(L, -3);
+    lua_settag(L, g_scriptObjectTag);
+    return 1;
+}
+
+LUA_FUNCTION(GetBaseClass)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *cname = GetStringArg(L, 1, false);
+    int ref = GetScriptManager()->GetSharedBase(cname, "GetBaseClass", 1);
+    if (!ref)
+        lua_pushnil(L);
+    else
+        lua_getref(L, ref);
+    return 1;
+}
+
+LUA_FUNCTION_TODO(GetDirectoryListing)
+
+LUA_FUNCTION_NOSTACK_TODO(DoFileDirectory)
+
+LUA_FUNCTION(GetBillboard)
+{
+    EMatrix view = g_game->GetRenderCamera()->GetViewMatrix();
+    EZeroVector3 right;
+    EZeroVector3 up;
+    EZeroVector3 dir;
+    view.GetBillboardAxes(&right, &up, &dir);
+    lua_pushnumber(L, up.x);
+    lua_pushnumber(L, up.y);
+    lua_pushnumber(L, up.z);
+    lua_pushnumber(L, right.x);
+    lua_pushnumber(L, right.y);
+    lua_pushnumber(L, right.z);
+    return 6;
+}
+
+LUA_FUNCTION(SetPhysicsConstant)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    int index = (int)GetNumberArg(L, 2, false);
+    float val = GetNumberArg(L, 3, false);
+    if (lua_type(L, 2) == LUA_TNIL) {
+        LuaCallSite(L);
+        return 0;
+    }
+    if (index < 0 || index >= 0x54) {
+        LuaCallSite(L);
+        return 0;
+    }
+    SetPhysicsConstant(index, val);
+    return 0;
+}
+
+LUA_FUNCTION(SetKnapsackConstant)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    int index = (int)GetNumberArg(L, 1, false);
+    float val = GetNumberArg(L, 2, false);
+    if (index < 0 || index >= 6)
+        return 0;
+    SetKnapsackConstant(index, val);
+    return 0;
+}
+
+LUA_FUNCTION(GetKnapsackConstant)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    int index = (int)GetNumberArg(L, 1, false);
+    if (index < 0 || index >= 6)
+        return 0;
+    float val = GetKnapsackConstant(index);
+    lua_pushnumber(L, val);
+    return 1;
+}
+
+LUA_FUNCTION(SetViewCone)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    float fov = GetNumberArg(L, 2, false);
+    ent->m_viewCone = fov;
+    return 0;
+}
+
+LUA_FUNCTION_TODO(AttachDecal)
+
+LUA_FUNCTION(RemoveDecal)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    void *index = lua_torawvalue(L, 1);
+    bool now = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (now)
+        g_game->m_decals->RemoveDecalNow(index);
+    else
+        g_game->m_decals->RemoveDecal(index);
+    return 0;
+}
+
+LUA_FUNCTION(RemoveAllDecals)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 2))
+        return 0;
+    ETriggerA8 *newMesh = n >= 1 ? (ETriggerA8 *)GetTriggerA8Arg(L, 1, true) : 0;
+    EResource *tex = n >= 2 ? (EResource *)GetResourceArg(L, 2) : 0;
+    g_game->m_decals->RemoveAll(newMesh, tex ? tex->m_handle : 0);
+    return 0;
+}
+
+LUA_FUNCTION(GetEntityFeelCenter)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pMesh)
+        return 0;
+    Vector3 center = pMesh->m_model->m_collide->m_box.GetCenter();
+    lua_pushnumber(L, center.x);
+    lua_pushnumber(L, center.y);
+    lua_pushnumber(L, center.z);
+    return 3;
+}
+
+LUA_FUNCTION(GetEntityFeelExtent)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pMesh)
+        return 0;
+    if (pMesh->m_model->m_collide) {
+        Vector3 extentVal = pMesh->m_model->m_collide->m_box.GetExtent();
+        lua_pushnumber(L, extentVal.x);
+        lua_pushnumber(L, extentVal.y);
+        lua_pushnumber(L, extentVal.z);
+        return 3;
+    } else {
+        Vector3 size = pMesh->GetBounds().GetExtent();
+        lua_pushnumber(L, size.x);
+        lua_pushnumber(L, size.y);
+        lua_pushnumber(L, size.z);
+        return 3;
+    }
+}
+
+LUA_FUNCTION(GetEntityLookCenter)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    Vector3 center = ent->GetLookBox().GetCenter();
+    lua_pushnumber(L, center.x);
+    lua_pushnumber(L, center.y);
+    lua_pushnumber(L, center.z);
+    return 3;
+}
+
+LUA_FUNCTION(SetEntityAnimationMovementScale)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    float speed = GetNumberArg(L, 2, false);
+    ent->m_animMovementScale = speed;
+    return 0;
+}
+
+LUA_FUNCTION(DoNothing)
+{
+    return 0;
+}
+
+LUA_FUNCTION(Levitate)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    EEntity *e = GetTriggerArg(L, 1, false);
+    if (!e)
+        return 0;
+    float height = GetNumberArg(L, 2, false);
+    float timeArg = GetNumberArg(L, 3, false);
+    e->GetPhysics()->MoveBy(Vector3(0, height, 0));
+    return 0;
+}
+
+LUA_FUNCTION(LinkCheckOnly)
+{
+    LinkScriptFunctions1();
+    LinkScriptFunctions2();
+    LinkScriptFunctions3();
+    LinkScriptFunctions4();
+    LinkScriptFunctions5();
+    return 0;
+}
+
+LUA_FUNCTION(CalculateRightVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 dir(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    PushVectorXYZ(L, dir.CrossNormalized(g_upVector));
+    return 3;
+}
+
+LUA_FUNCTION_TODO(EvaluateCurve)
+
+LUA_FUNCTION(PurgeBlendAnims)
+{
+    return 0;
+}
+
+LUA_FUNCTION_TODO(NudgeTowardPosition)
+
+LUA_FUNCTION(SetScriptValueTest)
+{
+    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes1", g_game->Get8190()->GetScriptObject());
+    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes2", "Howdy");
+    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes3", 34.0f);
+    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes4", 98.7f);
+    return 0;
+}
+
+LUA_FUNCTION(CopyStaticPose)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    ETriggerA8 *newFrom = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!newFrom)
+        return 0;
+    ETriggerA8 *theTo = (ETriggerA8 *)GetTriggerA8Arg(L, 2, false);
+    if (!theTo)
+        return 0;
+    bool flag = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    theTo->CopyStaticPose(newFrom, flag);
+    return 0;
+}
+
+LUA_FUNCTION(SetEditableLightMode)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    int lightMode = (int)GetNumberArg(L, 1, false);
+    g_game->m_editableLightMode = lightMode == 0;
+    return 0;
+}
+
+LUA_FUNCTION(EnterClairvoyanceCloud)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 4))
+        return 0;
+    float r = n >= 1 ? GetNumberArg(L, 1, true) : 252.0f;
+    float g = n >= 2 ? GetNumberArg(L, 2, true) : 103.0f;
+    float b = n >= 3 ? GetNumberArg(L, 3, true) : 0.0f;
+    float angle = n >= 4 ? GetNumberArg(L, 4, true) : 51.0f;
+    Color num(r, g, b, angle);
+    num /= 255.0f;
+    g_game->EnterClairvoyanceCloud(num);
+    return 0;
+}
+
+LUA_FUNCTION(ExitClairvoyanceCloud)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    g_game->ExitClairvoyanceCloud();
+    return 0;
+}
+
+LUA_FUNCTION(SetPlayerIsConfused)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    bool confused = GetNumberArg(L, 1, false) != 0;
+    g_game->GetPlayerControl()->m_confused = confused;
+    return 0;
+}
+
+LUA_FUNCTION(ForceRazJump)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *to = GetStringArg(L, 1, false);
+    EPlayerEntity *pc = g_game->GetPlayerControl();
+    if (g_game->GetCurrentControlHandlerId())
+        g_game->SetControlHandler(0, 0);
+    ENormalControlHandler *myHandler = (ENormalControlHandler *)g_game->GetControlHandler(0);
+    pc->ChangeAction(g_actionStand, 0, true, 0);
+    pc->GetPhysics()->m_flags.Set(0x15);
+    myHandler->ForceJump(true, to);
+    return 0;
+}
+
+LUA_FUNCTION(IsRunningAtDF)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    int result = !g_game->m_runningAtDF;
+    lua_pushint(L, result);
+    return 1;
+}
+
+LUA_FUNCTION(IsOXMBuild)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 0))
+        return 0;
+    int result = g_game->m_oxmBuild != 0;
+    lua_pushint(L, result);
+    return 1;
+}
+
+LUA_FUNCTION(NativeMulQuatQuat)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 8, 8))
+        return 0;
+    EQuat q1(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EQuat q2(GetNumberArg(L, 5, false), GetNumberArg(L, 6, false), GetNumberArg(L, 7, false), GetNumberArg(L, 8, false));
+    PushColor(L, *(Color *)&(q1 * q2));
+    return 4;
+}
+
+LUA_FUNCTION(NativeMulQuatVec)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 7, 7))
+        return 0;
+    EQuat q((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false), (float)GetNumberArg(L, 4, false));
+    Vector3 v((float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false), (float)GetNumberArg(L, 7, false));
+    PushVector3(L, q * v);
+    return 3;
+}
+
+LUA_FUNCTION(NativeQuatToEuler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EQuat q(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    PushVectorXYZ(L, q.ToEuler());
+    return 3;
+}
+
+LUA_FUNCTION(NativeEulerToQuat)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 theEuler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EQuat q;
+    Vector3 newAngles;
+    newAngles.x = theEuler.x;
+    newAngles.y = theEuler.y;
+    newAngles.z = theEuler.z;
+    q.SetEuler(newAngles);
+    PushColor(L, *(Color *)&q);
+    return 4;
+}
+
+LUA_FUNCTION(NativeQuatFromAxisAngle)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    Vector3 myAxis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    float angle = GetNumberArg(L, 4, false);
+    EQuat result;
+    EAxisAngle myAa(myAxis, angle);
+    result.SetAxisAngle(myAa);
+    PushColor(L, *(Color *)&result);
+    return 4;
+}
+
+LUA_FUNCTION(NativeQuatFromVectorPair)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    Vector3 from(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 newToVal(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    from.Normalize();
+    newToVal.Normalize();
+    PushColor(L, *(Color *)&QuatFromVectors(from, newToVal));
+    return 4;
+}
+
+LUA_FUNCTION(NativeQuatSlerp)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 9, 9))
+        return 0;
+    EQuat newFrom(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EQuat theTo(GetNumberArg(L, 5, false), GetNumberArg(L, 6, false), GetNumberArg(L, 7, false), GetNumberArg(L, 8, false));
+    float t = GetNumberArg(L, 9, false);
+    PushColor(L, *(Color *)&newFrom.Slerp(theTo, t, true));
+    return 4;
+}
+
+LUA_FUNCTION(BitAnd)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    unsigned int lhs = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int rhs = (unsigned int)GetNumberArg(L, 2, false);
+    lua_pushuint(L, lhs & rhs);
+    return 1;
+}
+
+LUA_FUNCTION(BitOr)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    unsigned int lhs = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int rhs = (unsigned int)GetNumberArg(L, 2, false);
+    lua_pushuint(L, lhs | rhs);
+    return 1;
+}
+
+LUA_FUNCTION(BitXor)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    unsigned int lhs = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int rhs = (unsigned int)GetNumberArg(L, 2, false);
+    lua_pushuint(L, lhs ^ rhs);
+    return 1;
+}
+
+LUA_FUNCTION(BitNot)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    unsigned int bits = (unsigned int)GetNumberArg(L, 1, false);
+    lua_pushuint(L, ~bits & 0x7fffff);
+    return 1;
+}
+
+LUA_FUNCTION(BitLsh)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    unsigned int bits = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int shift = (unsigned int)GetNumberArg(L, 2, false);
+    lua_pushuint(L, bits << shift);
+    return 1;
+}
+
+LUA_FUNCTION(BitRsh)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    unsigned int bits = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int shift = (unsigned int)GetNumberArg(L, 2, false);
+    lua_pushuint(L, bits >> shift);
+    return 1;
+}
+
+LUA_FUNCTION(BitStore)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    unsigned int value = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int iBits = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int myShift = (unsigned int)GetNumberArg(L, 3, false);
+    unsigned int width = (unsigned int)GetNumberArg(L, 4, false);
+    if (width + myShift > 32) {
+        // does not fit into one word, the value stays as it is
+    } else {
+        unsigned int nMask = (1 << width) - 1;
+        if (~nMask & iBits)
+            iBits &= nMask;
+        nMask <<= myShift;
+        iBits <<= myShift;
+        if (value & nMask)
+            value &= ~nMask;
+        value |= iBits;
+    }
+    lua_pushrawnumber(L, value);
+    return 1;
+}
+
+LUA_FUNCTION(BitFetch)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    unsigned int value = (unsigned int)GetNumberArg(L, 1, false);
+    unsigned int shift = (unsigned int)GetNumberArg(L, 2, false);
+    unsigned int bits = (unsigned int)GetNumberArg(L, 3, false);
+    unsigned int result = 0;
+    if (bits + shift > 32) {
+        // more than one word, the result stays 0
+    } else {
+        unsigned int mask = (1 << bits) - 1;
+        result = (value >> shift) & mask;
+    }
+    lua_pushrawnumber(L, result);
+    return 1;
+}
+
+static void ListDomainTree(EDomain *domain, int depth);
+
+LUA_FUNCTION(ListDomains)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 0, 1))
+        return 0;
+    const char *name = n >= 1 ? GetStringArg(L, 1, true) : 0;
+    EDomain *theDomain = name ? g_game->GetLevelManager()->GetDomainManager()->FindDomain(name)
+                           : (EDomain *)g_game->GetLevelManager()->GetDomainManager();
+    if (!theDomain)
+        return 0;
+    ScriptWarning("Listing domains starting at '%s'", theDomain->GetName() ? theDomain->GetName() : "Root");
+    ListDomainTree(theDomain, 0);
+    return 0;
+}
+
+static void ListDomainTree(EDomain *domain, int depth)
+{
+    int i = 0;
+    char indent[100];
+    for (i = 0; i < depth; i++)
+        indent[i] = ' ';
+    indent[i] = 0;
+    ScriptWarning("%s%s", indent, domain->GetName() ? domain->GetName() : "Root");
+    EListNode *myNode = domain->GetChildren();
+    while (myNode) {
+        EDomain *kid = (EDomain *)ListNext(myNode);
+        ListDomainTree(kid, depth + 4);
+    }
+}
+
+LUA_FUNCTION(GetRootJointName)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!pMesh)
+        return 0;
+    if (pMesh->m_joints.m_count > 0) {
+        lua_pushstring(L, GetBoneName(pMesh->m_joints[0]->m_bone));
+        return 1;
+    }
+    return 0;
+}
+
+LUA_FUNCTION(GameLog)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 5))
+        return 0;
+    return 0;
+}
+
+LUA_FUNCTION(SetHackAnimYaw)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    float yaw = GetNumberArg(L, 1, false);
+    g_hackAnimYaw = yaw;
+    return 0;
+}
+
+LUA_FUNCTION(Get2DCoordsFromPos)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    EEntity *who = GetTriggerArg(L, 1, false);
+    if (!who)
+        return 0;
+    float fScale = n >= 2 ? GetNumberArg(L, 2, true) : 1.0f;
+    Vector3 pos = who->GetPhysics()->GetPosition();
+    Vector3 screen = g_game->GetCamera()->WorldToScreen(pos, 0);
+    float z = screen.z != 0 ? screen.z : 1.0f;
+    float size = 1000.0 / z * fScale;
+    lua_pushnumber(L, screen.x);
+    lua_pushnumber(L, screen.y);
+    lua_pushnumber(L, size);
+    return 3;
+}
+
+LUA_FUNCTION(PauseScript)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
+    if (!so)
+        return 0;
+    int pause = (int)GetNumberArg(L, 2, false);
+    so->m_paused = pause != 0;
+    return 0;
+}
+
+LUA_FUNCTION(FreezeManager_SetInstaThaw)
+{
+    g_game->m_freeze->SetInstaThaw();
+    return 0;
+}
+
+LUA_FUNCTION(IDsAreEqual)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    void *lhs = lua_torawvalue(L, 1);
+    void *rhs = lua_torawvalue(L, 2);
+    lua_pushnumber(L, lhs == rhs);
+    return 1;
+}
