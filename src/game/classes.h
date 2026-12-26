@@ -1059,6 +1059,11 @@ struct EMeshNode80 {
     void DisconnectNavLink(void *link);                     // 0x00462b50, provisional name
     void RenderReachable(int zone, unsigned int cell);      // 0x0045c8a0, provisional name
     void ListObstacles(int zone);                           // 0x00463510, provisional name
+    void ClearObstacles();                                  // 0x004637a0, provisional name
+    void *GetOwnerMesh() { return m_64; }
+
+    char pad0[0x64];
+    void *m_64;                                             // 0x64
 };
 
 // Something that is drawn with a mesh; probably a decal or a particle effect.

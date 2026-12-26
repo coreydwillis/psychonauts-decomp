@@ -412,6 +412,7 @@ struct ENGINE_ALIGN(16) EMatrix {
     Vector3 GetPosition() const { return *(const Vector3 *)m[3]; }
     void SetRotationPart(const EMatrix &rot); // 0x0046ddb0
     void SetAxes(const Vector3 &right, const Vector3 &up, const Vector3 &back);     // 0x0046dd20, provisional name
+    void SetOrientation(const Vector3 &dir, const Vector3 &up); // 0x00692c50, provisional name
     EMatrix Transposed() const  // 0x0042e2a0, provisional name
     {
         return EMatrix(m[0][0], m[1][0], m[2][0], m[3][0],
@@ -501,7 +502,17 @@ struct EQuat {
     EQuat operator+(const EQuat &q) const { return EQuat(x + q.x, y + q.y, z + q.z, w + q.w); }    // 0x006a0290
     EQuat operator-(const EQuat &q) const { return EQuat(x - q.x, y - q.y, z - q.z, w - q.w); }    // 0x004e5470
     EQuat operator*(const EQuat &q) const;
-    Vector3 operator*(const Vector3 &v) const;
+    Vector3 operator*(const Vector3 &v) const // 0x004942e0
+    {
+        const EQuat &q = *this;
+        EQuat p(v.x * q.w - v.y * q.z + v.z * q.y,
+                v.x * q.z + v.y * q.w - v.z * q.x,
+                -v.x * q.y + v.y * q.x + v.z * q.w,
+                v.x * q.x + v.y * q.y + v.z * q.z);
+        return Vector3(q.w * p.x + q.x * p.w + q.y * p.z - q.z * p.y,
+                       q.w * p.y - q.x * p.z + q.y * p.w + q.z * p.x,
+                       q.w * p.z + q.x * p.y - q.y * p.x + q.z * p.w);
+    }
     EQuat operator*(float s) const { return EQuat(x * s, y * s, z * s, w * s); }
     EQuat operator/(float s) const { return EQuat(x / s, y / s, z / s, w / s); }        // 0x004d5020
     EQuat Slerp(const EQuat &to, float t, bool shortest) const;     // 0x0069f7d0

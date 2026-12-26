@@ -5343,7 +5343,7 @@ address,size,origin,name,status,object
 0x005b1530,94,gap,DetachChildEntity,matching,game/script_lua.cpp
 0x005b1590,145,gap,DetachChildEntity_impl,matching,game/script_lua.cpp
 0x005b1630,94,gap,GetBoneWorldPosition,matching,game/script_lua.cpp
-0x005b1690,585,gap,GetBoneWorldPosition_impl,,
+0x005b1690,585,gap,GetBoneWorldPosition_impl,matching,game/script_lua.cpp
 0x005b18e0,94,gap,GetBoneID,matching,game/script_lua.cpp
 0x005b1940,183,gap,GetBoneID_impl,matching,game/script_lua.cpp
 0x005b1a00,94,gap,GetJointID,matching,game/script_lua.cpp
@@ -5371,7 +5371,7 @@ address,size,origin,name,status,object
 0x005b3240,94,gap,AxisAngleToEuler,matching,game/script_lua.cpp
 0x005b32a0,245,gap,AxisAngleToEuler_impl,matching,game/script_lua.cpp
 0x005b33a0,94,gap,VectorToEuler,matching,game/script_lua.cpp
-0x005b3400,689,gap,VectorToEuler_impl,,
+0x005b3400,689,gap,VectorToEuler_impl,matching,game/script_lua.cpp
 0x005b36c0,94,gap,EulerToVector,matching,game/script_lua.cpp
 0x005b3720,202,gap,EulerToVector_impl,matching,game/script_lua.cpp
 0x005b37f0,94,gap,CrossProduct,matching,game/script_lua.cpp
@@ -5387,7 +5387,7 @@ address,size,origin,name,status,object
 0x005b4250,94,gap,MathRotateY,matching,game/script_lua.cpp
 0x005b42b0,382,gap,MathRotateY_impl,matching,game/script_lua.cpp
 0x005b4430,94,gap,ApplyOrientation,matching,game/script_lua.cpp
-0x005b4490,576,gap,ApplyOrientation_impl,,
+0x005b4490,576,gap,ApplyOrientation_impl,matching,game/script_lua.cpp
 0x005b46d0,94,gap,InvertOrientation,matching,game/script_lua.cpp
 0x005b4730,364,gap,InvertOrientation_impl,matching,game/script_lua.cpp
 0x005b48a0,94,gap,RotateVector,matching,game/script_lua.cpp
@@ -5708,7 +5708,7 @@ address,size,origin,name,status,object
 0x005c2c00,94,gap,LoadWorldMesh,matching,game/script_lua.cpp
 0x005c2c60,657,gap,LoadWorldMesh_impl,,
 0x005c2f00,94,gap,SetWorldMeshActive,matching,game/script_lua.cpp
-0x005c2f60,543,gap,SetWorldMeshActive_impl,,
+0x005c2f60,543,gap,SetWorldMeshActive_impl,matching,game/script_lua.cpp
 0x005c3180,94,gap,DebugDumpDomainEntities,matching,game/script_lua.cpp
 0x005c31e0,480,gap,DebugDumpDomainEntities_impl,matching,game/script_lua.cpp
 0x005c33c0,94,gap,LockMeshEntityLODLevel,matching,game/script_lua.cpp
@@ -5808,7 +5808,7 @@ address,size,origin,name,status,object
 0x005c7cd0,94,gap,NativeMulQuatQuat,matching,game/script_lua.cpp
 0x005c7d30,289,gap,NativeMulQuatQuat_impl,matching,game/script_lua.cpp
 0x005c7e60,94,gap,NativeMulQuatVec,matching,game/script_lua.cpp
-0x005c7ec0,319,gap,NativeMulQuatVec_impl,,
+0x005c7ec0,319,gap,NativeMulQuatVec_impl,matching,game/script_lua.cpp
 0x005c8000,94,gap,NativeQuatToEuler,matching,game/script_lua.cpp
 0x005c8060,240,gap,NativeQuatToEuler_impl,matching,game/script_lua.cpp
 0x005c8150,94,gap,NativeEulerToQuat,matching,game/script_lua.cpp
