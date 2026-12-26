@@ -186,6 +186,90 @@ float DistanceBetweenBoxes(const EBox &a, const EBox &b) // 0x00694690
 }
 
 bool ClipLineToBox(const Vector3 &origin, const Vector3 &dir, float length, const EBox &box, float &tNear, float &tFar); // 0x00694ea0, below
+int IntersectTriangle(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv); // 0x00694980
+int IntersectTriangleFront(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv); // 0x00694b30
+
+struct ERay {
+    Vector3 origin;                 // 0x00
+    Vector3 end;                    // 0x0c
+    Vector3 dir;                    // 0x18
+    float length;                   // 0x24
+};
+
+float Distance(const Vector3 &a, const Vector3 &b) // 0x004018b0
+{
+    float d = DistanceSq(a, b);
+    float r = Sqrt(d);
+    return r;
+}
+
+float PlaneDistance(const Vector3 &p, const EPlane &plane) // 0x004018e0
+{
+    float d = p.Dot(plane.normal) + plane.d;
+    return d;
+}
+
+bool PointInSphere(const Vector3 &p, const ESphere &sphere) // 0x00401940
+{
+    return DistanceSq(p, sphere.center) < sphere.radius * sphere.radius;
+}
+
+bool PointInAABB(const Vector3 &p, const EBox &box) // 0x00401990
+{
+    return p.x >= box.min.x && p.x <= box.max.x &&
+           p.y >= box.min.y && p.y <= box.max.y &&
+           p.z >= box.min.z && p.z <= box.max.z;
+}
+
+bool RayHitsTriangle(const ERay &ray, const ETriangle &tri, float &dist, Vector2 *uv) // 0x00401a30
+{
+    return IntersectTriangle(ray.origin, ray.dir, ray.length, tri, dist, uv) != 0;
+}
+
+bool RayHitsTriangleFront(const ERay &ray, const ETriangle &tri, float &dist, Vector2 *uv) // 0x00401a70
+{
+    return IntersectTriangleFront(ray.origin, ray.dir, ray.length, tri, dist, uv) != 0;
+}
+
+bool RayHitsTriangleBool(const ERay &ray, const ETriangle &tri) // 0x00401ab0
+{
+    float dist;
+    return IntersectTriangle(ray.origin, ray.dir, ray.length, tri, dist, 0) != 0;
+}
+
+bool RayHitsTriangleFrontBool(const ERay &ray, const ETriangle &tri) // 0x00401af0
+{
+    float dist;
+    return IntersectTriangleFront(ray.origin, ray.dir, ray.length, tri, dist, 0) != 0;
+}
+
+bool SegmentHitsBox(const ESegment &seg, const EBox &box, float &tNear) // 0x00401f90
+{
+    Vector3 dir = seg.end - seg.start;
+    float tFar;
+    return ClipLineToBox(seg.start, dir, 1.0f, box, tNear, tFar);
+}
+
+bool RayHitsBox(const ERay &ray, const EBox &box, float &tNear) // 0x00401fd0
+{
+    float tFar;
+    return ClipLineToBox(ray.origin, ray.dir, ray.length, box, tNear, tFar);
+}
+
+static inline int AbsIntLocal(int x)
+{
+    return (x & 0x80000000) ? -x : x;
+}
+
+int MaxAbsInt(int a, int b) // 0x00402740
+{
+    return AbsIntLocal(a) > AbsIntLocal(b) ? a : b;
+}
+
+unsigned char MaxAbsByte(unsigned char a, unsigned char b) // 0x004027a0
+{
+    return AbsIntLocal(a) > AbsIntLocal(b) ? a : b;
+}
 
 inline bool ClipSegmentToBox(const EBox &segment, const EBox &box, float &tNear)
 {

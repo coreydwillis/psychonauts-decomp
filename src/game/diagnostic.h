@@ -64,25 +64,47 @@ extern bool g_fileManagerReady; // 0x00781e78, provisional name: EFile::Open che
 
 class DiagnosticStream {
 public:
+#ifdef _M_IX86
+    bool Open(const char *name);  // 0x006a4cd0
+    void Close();                 // 0x006a4e80
+#endif
     bool Write(const char *text); // native 0x006a4ee0; AL return now observed
 
     char pad0[4];
     unsigned char m_enabled;      // observed byte at sink +0x20
     char pad5[0x10 - 5];
     const char *m_name;           // +0x10; passed to factory, exact role provisional
+    int m_14;                     // +0x14
 };
 
 class DiagnosticSink {
 public:
+#ifdef _M_IX86
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    void operator delete(void *block) { _aligned_free(block); }
+    DiagnosticSink();             // 0x00402410
+    ~DiagnosticSink();            // 0x00402450
+    void Init(int a, int b);      // 0x004024a0
+    void StartLog();              // 0x00402660
+    void StopLog();               // 0x004026b0
+#endif
     void Write(const char *text); // 0x004024d0
     void VPrintf(const char *format, va_list args); // 0x00402560
     void Printf(const char *format, ...); // 0x00402530
 
-    char pad0[0x1c];
+    char pad0[0x18];
+    int m_18;                     // +0x18
     DiagnosticStream m_stream;    // observed receiver at sink +0x1c
+    int m_34;                     // +0x34
 };
 
 extern DiagnosticSink *g_diagnosticSink; // 0x00781fd8
+#ifdef _M_IX86
+void StartDiagnosticLog(); // 0x004022a0
+void StopDiagnosticLog(); // 0x004022c0
+void InitDiagnosticSink(int a, int b); // 0x00402340
+void ShutdownDiagnosticSink(); // 0x004023a0
+#endif
 void NativeDiagnostic(const char *format, ...); // 0x00402300
 void ScriptError(const char *format, ...); // 0x004022e0
 DiagnosticSink *GetDiagnosticSink(); // 0x00402400

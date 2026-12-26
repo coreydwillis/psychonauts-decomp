@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,473 / 10,930 matching functions (59.22%)** and **805,427 / 2,935,679 mapped bytes (27.44%)**.
-Latest matched batches: Core 4 (`#113`) audio & core math/alignment batch — `EISACTSoundManager::GetStreamCount`/`GetStream`, `EPlayingSound::DestroyVoice`, `ESoundManager` ctor, `GetThreadMemStack`, and 10 math/alignment helpers (+15 new functions, +666 bytes).
+Current function map (`engine/functions.csv`): **6,491 / 10,930 matching functions (59.39%)** and **806,613 / 2,935,679 mapped bytes (27.48%)**.
+Latest matched batches: Core 1 (`#110`) geometry & diagnostics batch — `PlaneDistance`, `PointInSphere`, `PointInAABB`, `RayHitsTriangle`/`Box`, `SegmentHitsBox`, `MaxAbsInt`/`Byte`, and `DiagnosticSink` lifecycle/logging helpers (+18 new functions, +1,186 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
