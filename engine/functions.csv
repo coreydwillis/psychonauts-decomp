@@ -2768,7 +2768,7 @@ address,size,origin,name,status,object
 0x00505b50,259,gap,,,
 0x00505c60,137,pointer,,,
 0x00505cf0,1198,pointer,,,
-0x005061a0,86,pointer,?_0Color,matching,game/color.cpp
+0x005061a0,86,pointer,?_0Color,matching,game/dialog_lua.cpp
 0x00506200,664,gap,,,
 0x005064a0,157,pointer,GameApp::PushControlHandler,matching,game/gameapp.cpp
 0x00506540,107,pointer,,,
@@ -5002,13 +5002,13 @@ address,size,origin,name,status,object
 0x005a2b40,94,gap,IsSaylineDone,matching,game/dialog_lua.cpp
 0x005a2ba0,184,gap,IsSaylineDone_impl,matching,game/dialog_lua.cpp
 0x005a2c60,94,gap,SetMeshSayLineParams,matching,game/dialog_lua.cpp
-0x005a2cc0,522,gap,SetMeshSayLineParams_impl,,
+0x005a2cc0,522,gap,SetMeshSayLineParams_impl,matching,game/dialog_lua.cpp
 0x005a2ed0,94,gap,RemoveSayline,matching,game/dialog_lua.cpp
 0x005a2f30,148,gap,RemoveSayline_impl,matching,game/dialog_lua.cpp
 0x005a2fd0,94,gap,IsLSOShowingDialog,matching,game/dialog_lua.cpp
 0x005a3030,154,gap,IsLSOShowingDialog_impl,matching,game/dialog_lua.cpp
 0x005a30d0,94,gap,SetPrintMessageParams,matching,game/dialog_lua.cpp
-0x005a3130,536,gap,SetPrintMessageParams_impl,,
+0x005a3130,536,gap,SetPrintMessageParams_impl,matching,game/dialog_lua.cpp
 0x005a3350,94,gap,DeletePrintMessages,matching,game/dialog_lua.cpp
 0x005a33b0,60,gap,DeletePrintMessages_impl,matching,game/dialog_lua.cpp
 0x005a33f0,94,gap,IsPrintMessageDone,matching,game/dialog_lua.cpp
@@ -5033,7 +5033,7 @@ address,size,origin,name,status,object
 0x005a41d0,94,gap,DisplayText3,matching,game/dialog_lua.cpp
 0x005a4230,1176,gap,DisplayText3_impl,,
 0x005a46d0,94,gap,AdjustColor3,matching,game/dialog_lua.cpp
-0x005a4730,257,gap,AdjustColor3_impl,,
+0x005a4730,257,gap,AdjustColor3_impl,matching,game/dialog_lua.cpp
 0x005a4840,94,gap,AdjustPos3,matching,game/dialog_lua.cpp
 0x005a48a0,208,gap,AdjustPos3_impl,matching,game/dialog_lua.cpp
 0x005a4970,94,gap,AdjustScale3,matching,game/dialog_lua.cpp
@@ -5043,7 +5043,7 @@ address,size,origin,name,status,object
 0x005a4b60,94,gap,GetLocalizedText,matching,game/dialog_lua.cpp
 0x005a4bc0,104,gap,GetLocalizedText_impl,matching,game/dialog_lua.cpp
 0x005a4c30,94,gap,DrawStringWorldSpace,matching,game/dialog_lua.cpp
-0x005a4c90,402,gap,DrawStringWorldSpace_impl,,
+0x005a4c90,402,gap,DrawStringWorldSpace_impl,matching,game/dialog_lua.cpp
 0x005a4e30,94,gap,DisplayText,matching,game/dialog_lua.cpp
 0x005a4e90,2346,gap,DisplayText_impl,,
 0x005a57c0,94,gap,TextFadeOnHUD,matching,game/dialog_lua.cpp
@@ -5059,7 +5059,7 @@ address,size,origin,name,status,object
 0x005a6190,94,gap,HideHUD,matching,game/dialog_lua.cpp
 0x005a61f0,241,gap,HideHUD_impl,matching,game/dialog_lua.cpp
 0x005a62f0,94,gap,CollectiblePickedUp,matching,game/dialog_lua.cpp
-0x005a6350,514,gap,CollectiblePickedUp_impl,,
+0x005a6350,514,gap,CollectiblePickedUp_impl,matching,game/dialog_lua.cpp
 0x005a6560,703,gap,,,
 0x005a6820,94,gap,UI_SetNumCollectibles,matching,game/dialog_lua.cpp
 0x005a6880,191,gap,UI_SetNumCollectibles_impl,matching,game/dialog_lua.cpp
@@ -5070,7 +5070,7 @@ address,size,origin,name,status,object
 0x005a6c70,94,gap,ShowRecPlayInfo,matching,game/dialog_lua.cpp
 0x005a6cd0,129,gap,ShowRecPlayInfo_impl,matching,game/dialog_lua.cpp
 0x005a6d60,94,gap,RecordControllerInput,matching,game/dialog_lua.cpp
-0x005a6dc0,358,gap,RecordControllerInput_impl,,
+0x005a6dc0,358,gap,RecordControllerInput_impl,matching,game/dialog_lua.cpp
 0x005a6f30,94,gap,AttractModeRecordInput,matching,game/dialog_lua.cpp
 0x005a6f90,206,gap,AttractModeRecordInput_impl,matching,game/dialog_lua.cpp
 0x005a7060,94,gap,AttractModeRecordInputUseSaveGame,matching,game/dialog_lua.cpp
@@ -5098,7 +5098,7 @@ address,size,origin,name,status,object
 0x005a7a60,94,gap,Draw2DLine,matching,game/dialog_lua.cpp
 0x005a7ac0,385,gap,Draw2DLine_impl,matching,game/dialog_lua.cpp
 0x005a7c50,94,gap,AddSprite,matching,game/dialog_lua.cpp
-0x005a7cb0,415,gap,AddSprite_impl,,
+0x005a7cb0,415,gap,AddSprite_impl,matching,game/dialog_lua.cpp
 0x005a7e50,94,gap,AddSpriteHandle,matching,game/dialog_lua.cpp
 0x005a7eb0,1124,gap,AddSpriteHandle_impl,,
 0x005a8320,94,gap,SpriteAdjust,matching,game/dialog_lua.cpp
@@ -5114,9 +5114,9 @@ address,size,origin,name,status,object
 0x005a8d10,94,gap,Autosave,matching,game/dialog_lua.cpp
 0x005a8d70,74,gap,Autosave_impl,matching,game/dialog_lua.cpp
 0x005a8dc0,94,gap,RegisterCollectible,matching,game/dialog_lua.cpp
-0x005a8e20,484,gap,RegisterCollectible_impl,,
+0x005a8e20,484,gap,RegisterCollectible_impl,matching,game/dialog_lua.cpp
 0x005a9010,94,gap,DialogChoiceAddOatmealTextures,matching,game/dialog_lua.cpp
-0x005a9070,402,gap,DialogChoiceAddOatmealTextures_impl,,
+0x005a9070,402,gap,DialogChoiceAddOatmealTextures_impl,matching,game/dialog_lua.cpp
 0x005a9210,1069,gap,DialogChoiceBubble,,
 0x005a9640,94,gap,DialogChoiceSetLineColor,matching,game/dialog_lua.cpp
 0x005a96a0,327,gap,DialogChoiceSetLineColor_impl,matching,game/dialog_lua.cpp
@@ -5127,7 +5127,7 @@ address,size,origin,name,status,object
 0x005a9940,94,gap,SetDialogBubbleFont,matching,game/dialog_lua.cpp
 0x005a99a0,105,gap,SetDialogBubbleFont_impl,matching,game/dialog_lua.cpp
 0x005a9a10,94,gap,SetDialogBubbleFontColors,matching,game/dialog_lua.cpp
-0x005a9a70,457,gap,SetDialogBubbleFontColors_impl,,
+0x005a9a70,457,gap,SetDialogBubbleFontColors_impl,matching,game/dialog_lua.cpp
 0x005a9c40,94,gap,SetDialogBubbleFontScale,matching,game/dialog_lua.cpp
 0x005a9ca0,199,gap,SetDialogBubbleFontScale_impl,matching,game/dialog_lua.cpp
 0x005a9d70,94,gap,JournalAddGoal,matching,game/dialog_lua.cpp
@@ -5141,7 +5141,7 @@ address,size,origin,name,status,object
 0x005aa240,94,gap,JournalAddEmoBagItem,matching,game/dialog_lua.cpp
 0x005aa2a0,204,gap,JournalAddEmoBagItem_impl,matching,game/dialog_lua.cpp
 0x005aa370,94,gap,JournalAddMovie,matching,game/dialog_lua.cpp
-0x005aa3d0,451,gap,JournalAddMovie_impl,,
+0x005aa3d0,451,gap,JournalAddMovie_impl,matching,game/dialog_lua.cpp
 0x005aa5a0,94,gap,RegisterScrapbookEnvelope,matching,game/dialog_lua.cpp
 0x005aa600,179,gap,RegisterScrapbookEnvelope_impl,matching,game/dialog_lua.cpp
 0x005aa6c0,94,gap,ShowQuickPickMenu,matching,game/dialog_lua.cpp
@@ -5284,7 +5284,7 @@ address,size,origin,name,status,object
 0x005aecd0,94,gap,ShowDemoEndScreen,matching,game/dialog_lua.cpp
 0x005aed30,129,gap,ShowDemoEndScreen_impl,matching,game/dialog_lua.cpp
 0x005aedc0,94,gap,AddFontTexturedMesh,matching,game/dialog_lua.cpp
-0x005aee20,528,gap,AddFontTexturedMesh_impl,,
+0x005aee20,528,gap,AddFontTexturedMesh_impl,matching,game/dialog_lua.cpp
 0x005af030,94,gap,RemoveAllFontTexturedMeshes,matching,game/dialog_lua.cpp
 0x005af090,63,gap,RemoveAllFontTexturedMeshes_impl,matching,game/dialog_lua.cpp
 0x005af0d0,94,gap,GetCurrentProfileName,matching,game/dialog_lua.cpp

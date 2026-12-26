@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,656 / 10,930 | 839,449 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,668 / 10,930 | 844,775 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,116 | 2,003,113 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 85 | 76,266 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 73 | 70,940 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,21 +18,21 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 738 | 432,314 |
-| #23 | UI | 809 | 431,545 |
+| #13 | Rendering | 736 | 431,655 |
+| #23 | UI | 801 | 427,758 |
 | #11 | Entities | 483 | 317,372 |
-| #15 | Input and saves | 448 | 193,394 |
+| #15 | Input and saves | 447 | 193,036 |
 | #8 | Scripts | 347 | 167,748 |
 | #20 | Boundary review | 7 | 135,921 |
 | #7 | Animation | 183 | 123,755 |
 | #12 | Physics | 204 | 91,543 |
 | #9 | Resources | 259 | 75,302 |
 | #22 | Unclassified | 283 | 70,736 |
-| #14 | Audio | 56 | 25,752 |
+| #14 | Audio | 55 | 25,230 |
 | #10 | Meshes | 39 | 17,550 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (160 entries)
+## Named Unresolved Symbols (148 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -71,29 +71,17 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005980d0` | `PlaySoundWithBabble` | 2,099 | 0 (Lua reg in `src/game/sound_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x0059f110` | `SplineSetValues_impl` | 438 | 1 (SplineSetValues) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005a1c40` | `SayLine` | 3,070 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
-| `0x005a2cc0` | `SetMeshSayLineParams_impl` | 522 | 1 (SetMeshSayLineParams) | stub (LUA_FUNCTION_TODO) | #14 (Audio) |
-| `0x005a3130` | `SetPrintMessageParams_impl` | 536 | 1 (SetPrintMessageParams) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a34d0` | `PrintMessage` | 1,465 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #23 (UI) |
 | `0x005a4230` | `DisplayText3_impl` | 1,176 | 1 (DisplayText3) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a4730` | `AdjustColor3_impl` | 257 | 1 (AdjustColor3) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005a4c90` | `DrawStringWorldSpace_impl` | 402 | 1 (DrawStringWorldSpace) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005a4e90` | `DisplayText_impl` | 2,346 | 1 (DisplayText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a5ae0` | `AdjustTextLine_impl` | 1,575 | 1 (AdjustTextLine) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a6350` | `CollectiblePickedUp_impl` | 514 | 1 (CollectiblePickedUp) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a6dc0` | `RecordControllerInput_impl` | 358 | 1 (RecordControllerInput) | stub (LUA_FUNCTION_TODO) | #15 (Input and saves) |
-| `0x005a7cb0` | `AddSprite_impl` | 415 | 1 (AddSprite) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a7eb0` | `AddSpriteHandle_impl` | 1,124 | 1 (AddSpriteHandle) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a8380` | `SpriteAdjust_impl` | 1,511 | 1 (SpriteAdjust) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a8e20` | `RegisterCollectible_impl` | 484 | 1 (RegisterCollectible) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a9070` | `DialogChoiceAddOatmealTextures_impl` | 402 | 1 (DialogChoiceAddOatmealTextures) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a9210` | `DialogChoiceBubble` | 1,069 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #23 (UI) |
-| `0x005a9a70` | `SetDialogBubbleFontColors_impl` | 457 | 1 (SetDialogBubbleFontColors) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005aa3d0` | `JournalAddMovie_impl` | 451 | 1 (JournalAddMovie) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005abc20` | `AddMapLabel_impl` | 572 | 1 (AddMapLabel) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005adf50` | `AddCreditsTextToMesh_impl` | 586 | 1 (AddCreditsTextToMesh) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005ae200` | `SetCreditsText_impl` | 561 | 1 (SetCreditsText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005ae630` | `GetStringDims_impl` | 731 | 1 (GetStringDims) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005aee20` | `AddFontTexturedMesh_impl` | 528 | 1 (AddFontTexturedMesh) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005b0ce0` | `AttachInventoryEntityToPlayer_impl` | 692 | 1 (AttachInventoryEntityToPlayer) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005b1690` | `GetBoneWorldPosition_impl` | 585 | 2 (GetBoneWorldPosition, GetJointWorldPos_impl) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
 | `0x005b1a80` | `RotateTowards2D` | 1,147 | 0 (Lua reg in `src/game/script_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #11 (Entities) |

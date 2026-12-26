@@ -3192,7 +3192,6 @@ LUA_FUNCTION(EnterClairvoyanceCloud)
     float b = n >= 3 ? GetNumberArg(L, 3, true) : 0.0f;
     float angle = n >= 4 ? GetNumberArg(L, 4, true) : 51.0f;
     Color num(r, g, b, angle);
-    float pos;  // not used, but the original has it on the stack too
     num /= 255.0f;
     g_game->EnterClairvoyanceCloud(num);
     return 0;
