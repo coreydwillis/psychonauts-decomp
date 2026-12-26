@@ -7612,6 +7612,485 @@ EPageInit_64adc0::EPageInit_64adc0() // 0x0064adc0
     m_268 = 1;
     m_26c = 0;
 }
+
+// =========================================================================
+// Batch 18 core engine helper functions (pushing toward 65.00%)
+// =========================================================================
+
+// 1. 0x0043a060 (80 B)
+struct EAnimPlaySub_43a060 {
+    bool PlayAnim(int a, bool b, bool c, int d, float e, bool f, bool g);
+};
+struct EEntAnim_43a060 {
+    char pad0[0x1d4];
+    EAnimPlaySub_43a060 *m_1d4;
+    bool Play(int a, bool b, bool c, int d, float e, bool f, bool g); // 0x0043a060
+};
+
+bool EEntAnim_43a060::Play(int a, bool b, bool c, int d, float e, bool f, bool g) // 0x0043a060
+{
+    if (m_1d4) {
+        return m_1d4->PlayAnim(a, b, c, d, e, f, g);
+    } else {
+        return false;
+    }
+}
+
+// 2. 0x00464ea0 (80 B)
+struct EVecPair2_464ea0 {
+    char pad0[0x14];
+    EVec3Zero_4a7c00 m_14;
+    EVec3Zero_4a7c00 m_20;
+    EVecPair2_464ea0(); // 0x00464ea0
+};
+
+EVecPair2_464ea0::EVecPair2_464ea0() // 0x00464ea0
+{
+}
+
+// 3. 0x004aedb0 (80 B)
+int __cdecl CompareFloatDesc_4aedb0(const void *a, const void *b) // 0x004aedb0
+{
+    const float *pb;
+    {
+        const float *pa = (const float *)a;
+        pb = (const float *)b;
+        if (*pa < *pb) {
+            return 1;
+        } else if (*pa > *pb) {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
+}
+
+// 4. 0x004d50e0 (80 B)
+struct ECamCol_4d50e0 {
+    char pad0[0x324];
+    float m_324;
+    char pad328[0x334 - 0x328];
+    float m_334;
+    char pad338[0x344 - 0x338];
+    float m_344;
+    EVec3Out_43bec0 GetCol(); // 0x004d50e0
+};
+
+EVec3Out_43bec0 ECamCol_4d50e0::GetCol() // 0x004d50e0
+{
+    return EVec3Out_43bec0(m_324, m_334, m_344);
+}
+
+// 5. 0x00558180 (80 B)
+struct ECamUpd_558180 {
+    char pad0[0x47c];
+    int m_47c;
+    int m_480;
+    char pad484[0x4a8 - 0x484];
+    unsigned char m_4a8_b0 : 1;
+    unsigned char m_4a8_b1 : 1;
+    EVec3_5f8230 GetTargetPoint(int flag);
+    void ApplyTarget(const EVec3_5f8230 &pt);
+    void UpdateTarget(); // 0x00558180
+};
+
+void ECamUpd_558180::UpdateTarget() // 0x00558180
+{
+    if (m_47c || m_480 || m_4a8_b1) {
+        ApplyTarget(GetTargetPoint(1));
+    }
+}
+
+// 6. 0x005368d0 (79 B)
+struct ESndCtrlSub_5368d0 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18();
+    virtual void V1C(int a);
+    virtual void V20(); virtual void V24();
+    virtual void V28();
+};
+struct ESndCtrl_5368d0 {
+    char pad0[0x9e6c];
+    ESndCtrlSub_5368d0 *m_9e6c;
+    void SetAndApply(int a); // 0x005368d0
+};
+
+void ESndCtrl_5368d0::SetAndApply(int a) // 0x005368d0
+{
+    if (m_9e6c) {
+        m_9e6c->V1C(a);
+        m_9e6c->V28();
+    }
+}
+
+// 7. 0x00546df0 (79 B)
+extern int g_msgTag_546df0;
+extern void __cdecl SendScriptMsg_546df0(EScriptObj_642170 *obj, const char *msg, int a, int b, void *tag, int arg);
+struct ELevelMsg_546df0 {
+    void Send(const char *msg, int arg); // 0x00546df0
+};
+
+void ELevelMsg_546df0::Send(const char *msg, int arg) // 0x00546df0
+{
+    EScriptObj_642170 *obj = g_appScr_642170->GetScriptMgr()->FindByName("LevelScript");
+    if (obj) {
+        SendScriptMsg_546df0(obj, msg, 0, 1, &g_msgTag_546df0, arg);
+    }
+}
+
+// 8. 0x005cfa30 (79 B)
+struct ECutObj_5cfa30 {
+    void SendMessage(const char *msg, ECutObj_5cfa30 *sender, int a, int b);
+};
+struct ECutNode_5cfa30 {
+    int m_0;
+    int m_4;
+    ECutObj_5cfa30 *m_8;
+};
+struct ECutscene_5cfa30 {
+    char pad0[0x258];
+    int m_258;
+    char pad25c[0x26c - 0x25c];
+    ECutNode_5cfa30 *m_26c;
+    inline bool IsEmpty() { return m_258 == 0; }
+    bool Override(); // 0x005cfa30
+};
+
+bool ECutscene_5cfa30::Override() // 0x005cfa30
+{
+    if (!IsEmpty()) {
+        ECutObj_5cfa30 *obj;
+        ECutNode_5cfa30 *node = m_26c;
+        obj = node->m_8;
+        obj->SendMessage("CutsceneOverride", obj, 0, 0);
+    }
+    return true;
+}
+
+// 9. 0x006448b0 (79 B)
+struct EArr26_6448b0 {
+    int pad0[3];
+    EArr26_6448b0(int a, int b);
+};
+struct EArrWrap_6448b0 {
+    EArr26_6448b0 m_arr;
+    inline EArrWrap_6448b0() : m_arr(0x1a, 0) {}
+};
+struct EThreeArr_6448b0 {
+    int pad0;
+    EArrWrap_6448b0 m_4;
+    EArrWrap_6448b0 m_10;
+    EArrWrap_6448b0 m_1c;
+    EThreeArr_6448b0(); // 0x006448b0
+};
+
+EThreeArr_6448b0::EThreeArr_6448b0() // 0x006448b0
+{
+}
+
+// 10. 0x00489bb0 (78 B)
+struct ERing4_489bb0 {
+    int m_0[4];
+    unsigned char m_10[4];
+    unsigned int m_14;
+    void Push(int val, unsigned char flag); // 0x00489bb0
+};
+
+void ERing4_489bb0::Push(int val, unsigned char flag) // 0x00489bb0
+{
+    m_0[m_14] = val;
+    m_10[m_14] = flag;
+    m_14 += 1;
+    if (m_14 >= 4) {
+        m_14 = 0;
+    }
+}
+
+// 11. 0x004c1490 (78 B) - Issue #111
+struct EMeshIdle_4c1490 {
+    void ResetIdleAnimationTimer();
+};
+struct EPlayerIdle_4c1490 {
+    char pad0[0x27c];
+    int m_27c;
+    EMeshIdle_4c1490 *GetPlayerControl();
+    bool CallA();
+    bool CallB();
+    bool HandleState(); // 0x004c1490
+};
+
+bool EPlayerIdle_4c1490::HandleState() // 0x004c1490
+{
+    GetPlayerControl()->ResetIdleAnimationTimer();
+    switch (m_27c) {
+    case 3:
+        return CallA();
+        break;
+    case 6:
+        return CallB();
+    }
+    return true;
+}
+
+// 12. 0x004f21e0 (78 B)
+struct EVarCalc_4f21e0 {
+    float m_0[3];
+    float m_c[3];
+    float Variance(int i); // 0x004f21e0
+};
+
+float EVarCalc_4f21e0::Variance(int i) // 0x004f21e0
+{
+    float v = m_c[i] - m_0[i] * m_0[i];
+    return (v < 0.0) ? 0.0f : v;
+}
+
+// 13. 0x0050e7b0 (78 B)
+struct EChanInfo_50e7b0 {
+    int m_0;
+    unsigned int m_4;
+    int m_8;
+    int m_c;
+    void *m_10;
+};
+struct EGameChan_50e7b0 {
+    char pad0[0x63];
+    unsigned char m_63;
+    char pad64[0x228 - 0x64];
+    int m_228;
+    EChanInfo_50e7b0 *GetChannel(int ch);
+    void *GetChanVal(int ch); // 0x0050e7b0
+};
+
+void *EGameChan_50e7b0::GetChanVal(int ch) // 0x0050e7b0
+{
+    if (!m_63 || m_228 == 2) {
+        return 0;
+    }
+    EChanInfo_50e7b0 *c = GetChannel(ch);
+    if (c->m_4 & 4) {
+        return 0;
+    }
+    return c->m_10;
+}
+
+// 14. 0x004a3280 (77 B)
+struct EBaseChild2_4a3280 : public EBaseParent_4b5340 {
+    int m_4;
+    int m_8;
+    int padc;
+    float m_10;
+    float m_14;
+    int pad18;
+    int m_1c;
+    EBaseChild2_4a3280(); // 0x004a3280
+};
+
+EBaseChild2_4a3280::EBaseChild2_4a3280() // 0x004a3280
+{
+    m_10 = 0.0f;
+    m_14 = 0.0f;
+    m_1c = 0;
+    m_4 = 1;
+    m_8 = 2;
+}
+
+// 15. 0x004d5090 (77 B)
+struct ECamNeg_4d5090 {
+    char pad0[0x58];
+    float m_58;
+    char pad5c[0x68 - 0x5c];
+    float m_68;
+    char pad6c[0x78 - 0x6c];
+    float m_78;
+    EVec3Out_43bec0 GetNegCol(); // 0x004d5090
+};
+
+EVec3Out_43bec0 ECamNeg_4d5090::GetNegCol() // 0x004d5090
+{
+    return EVec3Out_43bec0(-m_58, -m_68, -m_78);
+}
+
+// 16. 0x00627170 (77 B)
+struct EDebugObj_627170 {
+    void Cleanup();
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+struct EDebugHold_627170 {
+    char pad0[0x130];
+    EDebugObj_627170 *m_130;
+    void Clear(); // 0x00627170
+};
+
+void EDebugHold_627170::Clear() // 0x00627170
+{
+    if (m_130) {
+        m_130->Cleanup();
+        delete m_130;
+        m_130 = 0;
+    }
+}
+
+// 17. 0x0062a7b0 (77 B)
+struct EStateVal_62a7b0 {
+    int pad0;
+    int pad4;
+    int m_8;
+    char padc[0x18 - 0xc];
+    unsigned char m_18;
+    char pad19[3];
+    int m_1c;
+    int m_20;
+    void Update();
+    int GetVal(); // 0x0062a7b0
+};
+
+int EStateVal_62a7b0::GetVal() // 0x0062a7b0
+{
+    Update();
+    switch (m_8) {
+    default:
+        return m_1c;
+    case 2:
+    case 4:
+        if (m_18) {
+            return m_20;
+        } else {
+            return m_1c;
+        }
+    }
+}
+
+// 18. 0x00655580 (77 B) & 19. 0x006555d0 (77 B)
+struct EPageFlag_655580 {
+    char pad0[0x100];
+    EPageFlag_655580 *m_100;
+    char pad104[0x10c - 0x104];
+    bool m_10c;
+    bool m_10d;
+    bool GetFlagA(); // 0x00655580
+    bool GetFlagB(); // 0x006555d0
+};
+
+bool EPageFlag_655580::GetFlagA() // 0x00655580
+{
+    if (!m_100) {
+        return false;
+    }
+    return (m_100 == this) ? m_10c : m_100->GetFlagA();
+}
+
+bool EPageFlag_655580::GetFlagB() // 0x006555d0
+{
+    if (!m_100) {
+        return false;
+    }
+    return (m_100 == this) ? m_10d : m_100->GetFlagB();
+}
+
+// 20. 0x00674a60 (77 B)
+struct EProfSub_674a60 {
+    void Call552aa0(int a);
+};
+struct EAppProf_674a60 {
+    char pad0[0x8c80];
+    EProfSub_674a60 *m_8c80;
+};
+extern EAppProf_674a60 *g_appProf_674a60;
+struct EMenuPage_674a60 {
+    char pad0[0xe4];
+    int m_e4;
+    char pade8[0x134 - 0xe8];
+    int m_134;
+    void ResetSlots(); // 0x00674a60
+};
+
+void EMenuPage_674a60::ResetSlots() // 0x00674a60
+{
+    EProfSub_674a60 *p = g_appProf_674a60->m_8c80;
+    p->Call552aa0(0);
+    m_134 = 7;
+    int n = m_134;
+    m_e4 = n - 1;
+}
+
+// 21. 0x00470830 (76 B) - Issue #110
+struct EPhysics_470830 {
+    char pad0[0x184];
+    int m_184;
+    EVec3_5f8230 ComputeMove(int *p, float a, float b, float c);
+    void MoveTo(const EVec3_5f8230 *v, int a, int b);
+    void StepMove(float a, float b); // 0x00470830
+};
+
+void EPhysics_470830::StepMove(float a, float b) // 0x00470830
+{
+    EVec3_5f8230 v = ComputeMove(&m_184, a, b, -1.0f);
+    MoveTo(&v, 3, 0);
+}
+
+// 22. 0x00490f50 (76 B)
+struct ERefDec_490f50 {
+    int pad0;
+    int m_4;
+    ERefDec_490f50 *m_8;
+    void Release(); // 0x00490f50
+};
+
+void ERefDec_490f50::Release() // 0x00490f50
+{
+    if (!m_8) {
+        m_4 -= 1;
+    } else if (m_8 == (ERefDec_490f50 *)-1) {
+        return;
+    } else {
+        ERefDec_490f50 *p = m_8;
+        p->m_4 -= 1;
+    }
+}
+
+// 23. 0x004d4cd0 (76 B)
+struct EVec3Neg_4d4cd0 {
+    float x, y, z;
+    EVec3Out_43bec0 Neg(); // 0x004d4cd0
+};
+
+EVec3Out_43bec0 EVec3Neg_4d4cd0::Neg() // 0x004d4cd0
+{
+    return EVec3Out_43bec0(-x, -y, -z);
+}
+
+// 24. 0x00503440 (76 B)
+struct ESndDelSub_503440 {
+    virtual ~ESndDelSub_503440();
+};
+struct EAppSndDel_503440 {
+    char pad0[0x198];
+    ESndDelSub_503440 *m_198;
+    void DestroySound(); // 0x00503440
+};
+
+void EAppSndDel_503440::DestroySound() // 0x00503440
+{
+    delete m_198;
+    m_198 = 0;
+}
+
+// 25. 0x006a72b0 (76 B)
+struct ETripleSub_6a72b0 {
+    char pad0[0x18];
+    void Init(float v);
+    inline ETripleSub_6a72b0() { Init(0.0f); }
+};
+struct ETripleInit_6a72b0 : public ETripleSub_6a72b0 {
+    ETripleSub_6a72b0 m_18;
+    ETripleSub_6a72b0 m_30;
+    ETripleInit_6a72b0(); // 0x006a72b0
+};
+
+ETripleInit_6a72b0::ETripleInit_6a72b0() // 0x006a72b0
+{
+}
 #endif
 
 
