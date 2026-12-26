@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,442 / 10,930 matching functions (58.94%)** and **803,201 / 2,935,679 mapped bytes (27.36%)**.
-Latest matched batches: Core 4 (`#113`) memory/stream utilities batch — `DebugOutputBuffer`, `EMemStack` ctor/dtor, `ELogStream`, `EMemReader` constructors, `ResourceCache::GetMemoryUsage`, and `AsciiToWide` (+11 new functions, +965 bytes).
+Current function map (`engine/functions.csv`): **6,458 / 10,930 matching functions (59.09%)** and **804,761 / 2,935,679 mapped bytes (27.41%)**.
+Latest matched batches: Core 4 (`#113`) file & memory buffer batch — 100% of `EFile` and `EMemFile`, `SetFileManagerReady`, and `ERAMFile` (`Read`, `Seek`, dtor) (+16 new functions, +1,560 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 
