@@ -328,8 +328,7 @@ LUA_FUNCTION(TriggerOBB_GetAABB)
     ETriggerOBB *pTrig = GetTriggerOBBArg(L, 1, false);
     if (!pTrig)
         return 0;
-    EAABB box;
-    pTrig->GetAABB(&box);
+    EAABB box = pTrig->GetAABB();
     PushVector(L, box.GetCenter());
     PushVector(L, box.GetExtent());
     return 6;

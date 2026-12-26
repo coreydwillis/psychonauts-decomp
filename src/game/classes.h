@@ -287,6 +287,7 @@ struct ECollideMesh {
     void FindTriangles(const struct ESphere &sphere, class EMemStack *stack, unsigned int flags, int **triangles, int *count);  // 0x004182a0
     struct ETriangle GetTriangle(int index);        // 0x00414770
     bool TestLine(class ELineQuery *query);         // 0x004158a0
+    void DebugDraw(const EMatrix &matrix, int mode, const Color &color, int flags); // 0x00414eb0, provisional name
 
     int m_numQueries;               // 0x00
     char pad4[0xc - 4];
@@ -1132,6 +1133,8 @@ public:
     bool WorldMatrixIsIdentity();       // 0x004387f0, provisional name
     bool TestLine(class ELineQuery *query);     // 0x004395d0, provisional name
     void UpdateCollision();             // 0x00439f10, provisional name
+    void SetPosition(const Vector3 &pos);       // 0x00439bb0, provisional name
+    void SetRotation(const EMatrix &mat);       // 0x00439c10, provisional name
     void SetRotation(const Vector3 &degrees);   // 0x00439cc0, provisional name
     bool UpdateAnims(float ms);         // 0x00438f90, provisional name
     bool AreJointAnimsDone();           // 0x00437910, provisional name
