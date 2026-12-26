@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [recomp, main]
+  pull_request:
+    branches: [recomp, main]
+  workflow_dispatch:
+
+jobs:
+  portable-64bit:
+    name: Portable 64-bit (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build/native-64bit -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build/native-64bit --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build/native-64bit -C Release --output-on-failure
+
+  recompiler:
+    name: Recompiler translator tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install -r recomp/requirements.txt
+
+      - name: Run translator equivalence tests
+        env:
+          CC: clang
+        run: python3 -B recomp/tests/test_translate.py
+
+  recompiler-runtime:
+    name: Recompiler runtime (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux graphics and shader dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang \
+            cmake \
+            pkg-config \
+            libshaderc-dev \
+            libvulkan-dev \
+            mesa-vulkan-drivers \
+            xvfb \
+            libx11-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libxi-dev \
+            libxfixes-dev \
+            libxcursor-dev \
+            libxss-dev \
+            libxrender-dev \
+            libxkbcommon-dev
+
+      - name: Configure
+        run: |
+          cmake -S recomp -B build/recomp/out \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++
+
+      - name: Build
+        run: cmake --build build/recomp/out --parallel
+
+      - name: Test (Linux Vulkan / lavapipe)
+        if: runner.os == 'Linux'
+        env:
+          SDL_VIDEODRIVER: x11
+        run: xvfb-run -a -s "-screen 0 640x480x24" ctest --test-dir build/recomp/out --output-on-failure
+
+      - name: Test (macOS Metal)
+        if: runner.os == 'macOS'
+        run: ctest --test-dir build/recomp/out --output-on-failure
