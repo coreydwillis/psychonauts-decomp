@@ -11046,6 +11046,551 @@ int CmpU32Gt_47f370(const void *a, const void *b) // 0x0047f370
     const ECmpU32Rec_6135b0 *pb = (const ECmpU32Rec_6135b0 *)b;
     return pa->m_4 > pb->m_4;
 }
+
+// ============================================================================
+// Core Engine Functions Batch 25 (33-38 B) -- 66% Milestone
+// ============================================================================
+
+extern "C" {
+    __declspec(dllimport) int __stdcall ShowWindow(void *hWnd, int nCmdShow);
+    __declspec(dllimport) int __stdcall DestroyWindow(void *hWnd);
+    __declspec(dllimport) void __cdecl SteamAPI_RunCallbacks();
+    __declspec(dllimport) void __cdecl SteamAPI_Shutdown();
+}
+
+// 1. 0x0048a140 (38 B)
+struct ERangeCall_48a140 {
+    float m_0;
+    float m_4;
+    void Apply(float a, float b);
+    void ApplySelf(); // 0x0048a140
+};
+
+void ERangeCall_48a140::ApplySelf() // 0x0048a140
+{
+    Apply(m_0, m_4);
+}
+
+// 2. 0x006348d0 (38 B) -- Issue #112
+struct EMenuSubV20_6348d0 {
+    virtual void V00();
+    virtual void V04();
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual void V14();
+    virtual void V18();
+    virtual void V1C();
+    virtual void V20();
+};
+struct EMenuWrap_6348d0 {
+    char pad0[0x190];
+    EMenuSubV20_6348d0 *m_190;
+    void Invoke(); // 0x006348d0
+};
+
+void EMenuWrap_6348d0::Invoke() // 0x006348d0
+{
+    m_190->V20();
+}
+
+// 3. 0x004450a0 (37 B)
+struct EVec3ZeroCtor_4450a0 {
+    float x, y, z;
+    EVec3ZeroCtor_4450a0(); // 0x004450a0
+};
+
+EVec3ZeroCtor_4450a0::EVec3ZeroCtor_4450a0() // 0x004450a0
+{
+    z = 0.0f;
+    y = 0.0f;
+    x = 0.0f;
+}
+
+// 4. 0x004f3460 (37 B)
+struct ERangeReset_4f3460 {
+    char pad0[0x240];
+    float m_240;
+    char pad244[8];
+    float m_24c;
+    void Reset(); // 0x004f3460
+};
+
+void ERangeReset_4f3460::Reset() // 0x004f3460
+{
+    m_240 = 0.0f;
+    m_24c = 250.0f;
+}
+
+// 5. 0x005287b0 (37 B)
+struct EScaleDef_5287b0 {
+    void SetScale(float sx, float sy, int flags);
+    void ResetScale(int flags); // 0x005287b0
+};
+
+void EScaleDef_5287b0::ResetScale(int flags) // 0x005287b0
+{
+    SetScale(1.0f, 1.0f, flags);
+}
+
+// 6. 0x005d5b20 (37 B)
+struct EBaseLoad_5d5b20 {
+    char pad0[0x279];
+    unsigned char m_279;
+    void LoadBase(int arg);
+    bool Load(int arg); // 0x005d5b20
+};
+
+bool EBaseLoad_5d5b20::Load(int arg) // 0x005d5b20
+{
+    LoadBase(arg);
+    m_279 = 1;
+    return true;
+}
+
+// 7. 0x00611b00 (37 B)
+float KinematicDisp_611b00(float v0, float a, float t) // 0x00611b00
+{
+    float d = (float)(a * 0.5 * t * t + v0 * t);
+    return d;
+}
+
+// 8. 0x00623f30 (37 B) -- Issue #112
+struct EMenuCtor_623f30 {
+    int m_0;
+    void Init(int a);
+    EMenuCtor_623f30(int a); // 0x00623f30
+};
+
+EMenuCtor_623f30::EMenuCtor_623f30(int a) // 0x00623f30
+{
+    m_0 = 0;
+    Init(a);
+}
+
+// 9. 0x006292f0 (37 B) -- Issue #112
+struct EMenuPick_6292f0 {
+    char pad0[0x24];
+    int m_24;
+    int m_28;
+    int Pick(bool second); // 0x006292f0
+};
+
+int EMenuPick_6292f0::Pick(bool second) // 0x006292f0
+{
+    if (second) {
+        return m_28;
+    } else {
+        return m_24;
+    }
+}
+
+// 10. 0x0066cd30 (37 B) -- Issue #112
+struct EWidgetClose_66cd30 {
+    char pad0[0xc0];
+    unsigned char m_c0;
+    void CloseBase();
+    void CloseSelf();
+    void Close(); // 0x0066cd30
+};
+
+void EWidgetClose_66cd30::Close() // 0x0066cd30
+{
+    CloseBase();
+    CloseSelf();
+    m_c0 = 0;
+}
+
+// 11. 0x0042c8c0 (36 B) -- Issue #110
+struct EPhysSub_42c8c0 {
+    void Remove(void *p);
+};
+struct EPhysOwner_42c8c0 {
+    char pad0[0x48];
+    EPhysSub_42c8c0 *m_48;
+    void RemoveChild(void *p); // 0x0042c8c0
+};
+
+void EPhysOwner_42c8c0::RemoveChild(void *p) // 0x0042c8c0
+{
+    if (!p) {
+        return;
+    }
+    m_48->Remove(p);
+}
+
+// 12. (0x004a3f60 skipped - reloc-identical dtor twin)
+
+// 13. 0x00504ac0 (36 B)
+struct EScrExec_504ac0 {
+    void DoString(const char *s, int a, int b, int c);
+};
+struct EGameApp_504ac0 {
+    char pad0[0x9a34];
+    EScrExec_504ac0 m_9a34;
+    void ClearLevelStringTable(); // 0x00504ac0
+};
+
+void EGameApp_504ac0::ClearLevelStringTable() // 0x00504ac0
+{
+    m_9a34.DoString("Global.StringTable.Level = {}", 0, 0, 0);
+}
+
+// 14. 0x005d0240 (36 B)
+struct EScrVal_5d0240 {
+    char pad0[0x28c];
+    int m_28c;
+    float m_290;
+    int GetVal(float *out); // 0x005d0240
+};
+
+int EScrVal_5d0240::GetVal(float *out) // 0x005d0240
+{
+    *out = m_290;
+    return m_28c;
+}
+
+// 15. 0x00615c30 (36 B)
+struct EWinHide_615c30 {
+    int pad0;
+    int m_4;
+    char pad8[8];
+    void *m_10;
+    void Hide(); // 0x00615c30
+};
+
+void EWinHide_615c30::Hide() // 0x00615c30
+{
+    ShowWindow(m_10, 0);
+    m_4 = 0;
+}
+
+// 16. 0x00623f60 (36 B) -- Issue #112
+struct EAppSub_623f60 {
+    void Release(int id, int flag);
+};
+struct EApp_623f60 {
+    char pad0[0x19c];
+    EAppSub_623f60 *m_19c;
+};
+extern EApp_623f60 *g_app_623f60;
+struct EMenuRel_623f60 {
+    int m_0;
+    void Release(); // 0x00623f60
+};
+
+void EMenuRel_623f60::Release() // 0x00623f60
+{
+    g_app_623f60->m_19c->Release(m_0, 1);
+}
+
+// 17. 0x00676350 (36 B) -- Issue #112
+struct EWidgetShow_676350 {
+    char pad0[0x130];
+    float m_130;
+    void SetVisible(int v);
+    void ShowWithTimer(); // 0x00676350
+};
+
+void EWidgetShow_676350::ShowWithTimer() // 0x00676350
+{
+    SetVisible(1);
+    m_130 = 350.0f;
+}
+
+// 18. 0x00437ba0 (35 B)
+struct ESubFwd_437ba0 {
+    char pad0[0x1d0];
+    int m_1d0;
+    void Forward(int a, int b);
+    void Call(int b); // 0x00437ba0
+};
+
+void ESubFwd_437ba0::Call(int b) // 0x00437ba0
+{
+    Forward(m_1d0, b);
+}
+
+// 19. 0x00489a30 (35 B)
+void CallbackA_489a30();
+void CallbackB_489a30();
+struct ERegSub_489a30 {
+    void Register(void (*a)(), void (*b)(), int c, int d);
+};
+struct ERegOwner_489a30 {
+    ERegSub_489a30 *m_0;
+    void Register(); // 0x00489a30
+};
+
+void ERegOwner_489a30::Register() // 0x00489a30
+{
+    m_0->Register(CallbackA_489a30, CallbackB_489a30, 0, 0);
+}
+
+// 20. 0x004a45e0 (35 B)
+struct EInit3_4a45e0 {
+    void Step1();
+    void Step2();
+    void Step3();
+    void ResetAll(); // 0x004a45e0
+};
+
+void EInit3_4a45e0::ResetAll() // 0x004a45e0
+{
+    Step1();
+    Step2();
+    Step3();
+}
+
+// 21. 0x004f2770 (35 B)
+struct EStrideAdv_4f2770 {
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    void Advance(int n); // 0x004f2770
+};
+
+void EStrideAdv_4f2770::Advance(int n) // 0x004f2770
+{
+    m_10 += n * m_14;
+}
+
+// 22. 0x0055bf90 (35 B)
+struct ECondCall_55bf90 {
+    char pad0[0x410];
+    unsigned char m_410;
+    void DoWork();
+    void TryWork(); // 0x0055bf90
+};
+
+void ECondCall_55bf90::TryWork() // 0x0055bf90
+{
+    if (!m_410) {
+        return;
+    }
+    DoWork();
+}
+
+// 23. 0x004a1400 (34 B)
+struct EClearV70_4a1400 {
+    char pad0[0x240];
+    unsigned char m_244;
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38(); virtual void V3C();
+    virtual void V40(); virtual void V44(); virtual void V48(); virtual void V4C();
+    virtual void V50(); virtual void V54(); virtual void V58(); virtual void V5C();
+    virtual void V60(); virtual void V64(); virtual void V68(); virtual void V6C();
+    virtual void V70();
+    void Clear(); // 0x004a1400
+};
+
+void EClearV70_4a1400::Clear() // 0x004a1400
+{
+    m_244 = 0;
+    V70();
+}
+
+// 24. 0x004c5840 (34 B) -- Issue #111
+struct ECtrlSub_4c5840 {
+    char pad0[0x20];
+    int m_20;
+};
+struct ECtrlGet_4c5840 {
+    char pad0[0x260];
+    ECtrlSub_4c5840 *m_260;
+    int GetVal(int unused); // 0x004c5840
+};
+
+int ECtrlGet_4c5840::GetVal(int unused) // 0x004c5840
+{
+    int ret = -1;
+    return m_260->m_20;
+}
+
+// 25 & 26. 0x004eb1d0 (34 B), 0x004eb200 (34 B)
+struct ECycle_4eb1d0 {
+    char pad0[8];
+    int m_8;
+    int m_c;
+    void Next3(); // 0x004eb1d0
+    void Next6(); // 0x004eb200
+};
+
+void ECycle_4eb1d0::Next3() // 0x004eb1d0
+{
+    m_8 = (m_8 + 1) % 3;
+}
+
+void ECycle_4eb1d0::Next6() // 0x004eb200
+{
+    m_c = (m_c + 1) % 6;
+}
+
+// 27. 0x00534df0 (34 B)
+struct EPair8_534df0 {
+    int a, b;
+};
+struct EAppPair_534df0 {
+    char pad0[0x9e58];
+    EPair8_534df0 m_9e58;
+    void SetPair(EPair8_534df0 v); // 0x00534df0
+};
+
+void EAppPair_534df0::SetPair(EPair8_534df0 v) // 0x00534df0
+{
+    m_9e58 = v;
+}
+
+// 28. 0x00549a60 (34 B)
+struct EAddFlt_549a60 {
+    char pad0[0x240];
+    float m_240;
+    void Add(float d); // 0x00549a60
+};
+
+void EAddFlt_549a60::Add(float d) // 0x00549a60
+{
+    m_240 += d;
+}
+
+// 29. 0x00559390 (34 B)
+struct EInitPair_559390 {
+    char pad0[8];
+    int m_8;
+    char padc[8];
+    int m_14;
+    EInitPair_559390(); // 0x00559390
+};
+
+EInitPair_559390::EInitPair_559390() // 0x00559390
+{
+    m_8 = 0;
+    m_14 = 0;
+}
+
+// 30. 0x00560290 (34 B)
+struct EFltFwd_560290 {
+    char pad0[0x238];
+    float m_238;
+    void Apply(float v);
+    void ApplyDefault(int unused); // 0x00560290
+};
+
+void EFltFwd_560290::ApplyDefault(int unused) // 0x00560290
+{
+    Apply(m_238);
+}
+
+// 31. 0x005dcfa0 (34 B)
+struct ESubSet_5dcfa0 {
+    char pad0[0x20];
+    int m_20;
+};
+struct EOwnerSet_5dcfa0 {
+    char pad0[0x3c];
+    ESubSet_5dcfa0 *m_3c;
+    void Set(int v); // 0x005dcfa0
+};
+
+void EOwnerSet_5dcfa0::Set(int v) // 0x005dcfa0
+{
+    if (m_3c) {
+        m_3c->m_20 = v;
+    }
+}
+
+// 32. 0x00622020 (34 B) -- Issue #112
+struct EMenuPair_622020 {
+    char pad0[0x1fc];
+    EPair8_534df0 m_1fc;
+    void SetPair(EPair8_534df0 v); // 0x00622020
+};
+
+void EMenuPair_622020::SetPair(EPair8_534df0 v) // 0x00622020
+{
+    m_1fc = v;
+}
+
+// 33. 0x00508b70 (33 B)
+struct EFlagsMask_508b70 {
+    char pad0[0x9e04];
+    unsigned int m_9e04;
+    bool HasFlags(unsigned int mask); // 0x00508b70
+};
+
+bool EFlagsMask_508b70::HasFlags(unsigned int mask) // 0x00508b70
+{
+    return (m_9e04 & mask) == mask;
+}
+
+// 34 & 35. 0x00535120 (33 B), 0x00535150 (33 B)
+struct ESteamApp_535120 {
+    bool BaseUpdate();
+    bool BaseShutdown();
+    bool Update(); // 0x00535120
+    bool Shutdown(); // 0x00535150
+};
+
+bool ESteamApp_535120::Update() // 0x00535120
+{
+    bool ok = BaseUpdate();
+    SteamAPI_RunCallbacks();
+    return ok;
+}
+
+bool ESteamApp_535120::Shutdown() // 0x00535150
+{
+    bool ok = BaseShutdown();
+    SteamAPI_Shutdown();
+    return ok;
+}
+
+// 36. 0x005cc2c0 (33 B)
+struct EScrErr_5cc2c0 {
+    void ReportError(const char *msg, void *L);
+};
+struct EAppScr_5cc2c0 {
+    char pad0[0x9a34];
+    EScrErr_5cc2c0 m_9a34;
+};
+extern EAppScr_5cc2c0 *g_appScr_5cc2c0;
+
+int SharedBaseSetError_5cc2c0(void *L) // 0x005cc2c0
+{
+    g_appScr_5cc2c0->m_9a34.ReportError("Tried to set value in shared base class table", L);
+    return 0;
+}
+
+// 37. 0x00615aa0 (33 B)
+struct EWinDtor_615aa0 {
+    char pad4[0xc];
+    void *m_10;
+    virtual ~EWinDtor_615aa0(); // 0x00615aa0
+};
+
+EWinDtor_615aa0::~EWinDtor_615aa0() // 0x00615aa0
+{
+    DestroyWindow(m_10);
+}
+
+// 38. 0x00655ea0 (33 B) -- Issue #112
+struct ESubRefr_655ea0 {
+    void Refresh();
+};
+struct EMenuRefr_655ea0 {
+    char pad0[0x1cc];
+    ESubRefr_655ea0 *m_1cc;
+    void RefreshBase();
+    void Refresh(); // 0x00655ea0
+};
+
+void EMenuRefr_655ea0::Refresh() // 0x00655ea0
+{
+    m_1cc->Refresh();
+    RefreshBase();
+}
 #endif
 
 
