@@ -7,8 +7,8 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 7,364 / 10,930 | 930,580 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 3,447 | 1,936,184 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 7,371 / 10,930 | 938,809 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 3,440 | 1,927,955 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_TODO) | 46 | 52,064 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
@@ -18,8 +18,8 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 618 | 418,728 |
-| #23 | UI | 598 | 397,998 |
+| #13 | Rendering | 616 | 414,827 |
+| #23 | UI | 593 | 393,670 |
 | #11 | Entities | 405 | 305,118 |
 | #15 | Input and saves | 379 | 188,102 |
 | #8 | Scripts | 287 | 162,196 |

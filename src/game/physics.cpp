@@ -14991,7 +14991,476 @@ bool ParsePhysicsFlag_407870(const char* name, bool* outIsBit, int* outBit, int*
     *outIsBit = (*outBit != -1);
     return true;
 }
+
+// === Batch 32 (MEGA-FUNCTIONS: 981-2920 B, +7.4 KB in 4 functions!) ===
+
+// 1. 0x0051aaf0 (2920 B) -- Issue #114 (GameApp::DestroyPixelShaders)
+struct ERendPS_51aaf0 {
+    void SetPixelShader(void* ps);
+    void DeletePixelShader(void* ps);
+};
+
+struct EGameAppPS_51aaf0 {
+    char pad0[0x194];
+    ERendPS_51aaf0* m_rend;
+    char pad198[0x7e18];
+    void* m_ps[59]; // 0x7fb0 .. 0x8098
+    bool DestroyPixelShaders(); // 0x0051aaf0
+};
+
+#define DEL_PS_51AAF0(idx) if (m_ps[idx]) { m_rend->DeletePixelShader(m_ps[idx]); m_ps[idx] = 0; }
+bool EGameAppPS_51aaf0::DestroyPixelShaders() // 0x0051aaf0
+{
+    m_rend->SetPixelShader(0);
+    DEL_PS_51AAF0(0);  DEL_PS_51AAF0(1);  DEL_PS_51AAF0(2);  DEL_PS_51AAF0(3);
+    DEL_PS_51AAF0(4);  DEL_PS_51AAF0(5);  DEL_PS_51AAF0(6);  DEL_PS_51AAF0(7);
+    DEL_PS_51AAF0(8);  DEL_PS_51AAF0(9);  DEL_PS_51AAF0(10); DEL_PS_51AAF0(11);
+    DEL_PS_51AAF0(12); DEL_PS_51AAF0(13); DEL_PS_51AAF0(14); DEL_PS_51AAF0(15);
+    DEL_PS_51AAF0(16); DEL_PS_51AAF0(17); DEL_PS_51AAF0(18); DEL_PS_51AAF0(19);
+    DEL_PS_51AAF0(20); DEL_PS_51AAF0(21); DEL_PS_51AAF0(22); DEL_PS_51AAF0(23);
+    DEL_PS_51AAF0(24); DEL_PS_51AAF0(25); DEL_PS_51AAF0(26); DEL_PS_51AAF0(27);
+    DEL_PS_51AAF0(28); DEL_PS_51AAF0(29); DEL_PS_51AAF0(30); DEL_PS_51AAF0(31);
+    DEL_PS_51AAF0(32); DEL_PS_51AAF0(33); DEL_PS_51AAF0(34); DEL_PS_51AAF0(35);
+    DEL_PS_51AAF0(36); DEL_PS_51AAF0(37); DEL_PS_51AAF0(38); DEL_PS_51AAF0(39);
+    DEL_PS_51AAF0(40); DEL_PS_51AAF0(41); DEL_PS_51AAF0(42); DEL_PS_51AAF0(43);
+    DEL_PS_51AAF0(44); DEL_PS_51AAF0(45); DEL_PS_51AAF0(46); DEL_PS_51AAF0(47);
+    DEL_PS_51AAF0(48); DEL_PS_51AAF0(49); DEL_PS_51AAF0(50); DEL_PS_51AAF0(51);
+    DEL_PS_51AAF0(52); DEL_PS_51AAF0(53); DEL_PS_51AAF0(54); DEL_PS_51AAF0(55);
+    DEL_PS_51AAF0(56); DEL_PS_51AAF0(57); DEL_PS_51AAF0(58);
+    return true;
+}
+#undef DEL_PS_51AAF0
+
+// 2. 0x00404cd0 (1803 B)
+struct EBtnAlias_404cd0 {
+    const char* name;
+    const char* upper;
+    const char* val;
+    int pad0c;
+    int actionId;
+    bool isStr;
+    char pad15[3];
+};
+extern EBtnAlias_404cd0 g_btnAliases_404cd0[20];
+extern const char* GetActionName_404cd0(int actionId);
+
+#define ADD_BTN_ALIAS_404CD0(a, b, aid) \
+    g_btnAliases_404cd0[idx].name = (a); \
+    g_btnAliases_404cd0[idx].upper = (b); \
+    g_btnAliases_404cd0[idx].actionId = (aid); \
+    g_btnAliases_404cd0[idx].val = GetActionName_404cd0(g_btnAliases_404cd0[idx].actionId); \
+    g_btnAliases_404cd0[idx].isStr = false; \
+    idx++;
+
+void InitButtonAliases_404cd0() // 0x00404cd0
+{
+    int idx = 0;
+    ADD_BTN_ALIAS_404CD0("/AButton/", "/ABUTTON/", 4);
+    ADD_BTN_ALIAS_404CD0("/BButton/", "/BBUTTON/", 7);
+    ADD_BTN_ALIAS_404CD0("/XButton/", "/XBUTTON/", 5);
+    ADD_BTN_ALIAS_404CD0("/YButton/", "/YBUTTON/", 6);
+    ADD_BTN_ALIAS_404CD0("/DPadLeft/", "/DPADLEFT/", 0xc);
+    ADD_BTN_ALIAS_404CD0("/DPadRight/", "/DPADRIGHT/", 0xd);
+    ADD_BTN_ALIAS_404CD0("/LeftFlipper/", "/LEFTFLIPPER/", 8);
+    ADD_BTN_ALIAS_404CD0("/RightFlipper/", "/RIGHTFLIPPER/", 9);
+    ADD_BTN_ALIAS_404CD0("/BlackButton/", "/BLACKBUTTON/", 0xa);
+    ADD_BTN_ALIAS_404CD0("/WhiteButton/", "/WHITEBUTTON/", 0xb);
+    ADD_BTN_ALIAS_404CD0("/StartButton/", "/STARTBUTTON/", 0xf);
+    ADD_BTN_ALIAS_404CD0("/JournalButton/", "/JOURNALBUTTON/", 0xf);
+    ADD_BTN_ALIAS_404CD0("/BackButton/", "/BACKBUTTON/", 0xd);
+    ADD_BTN_ALIAS_404CD0("/RClick/", "/RCLICK/", 0xe);
+    ADD_BTN_ALIAS_404CD0("/LClick/", "/LCLICK/", 0x10);
+    g_btnAliases_404cd0[idx].name = "/MovementControls/";
+    g_btnAliases_404cd0[idx].upper = "/MOVEMENTCONTROLS/";
+    g_btnAliases_404cd0[idx].val = "Left";
+    g_btnAliases_404cd0[idx].isStr = true;
+    idx++;
+    g_btnAliases_404cd0[idx].name = "/LookControls/";
+    g_btnAliases_404cd0[idx].upper = "/LOOKCONTROLS/";
+    g_btnAliases_404cd0[idx].val = "Right";
+    g_btnAliases_404cd0[idx].isStr = true;
+    idx++;
+    ADD_BTN_ALIAS_404CD0("/MeleeButton/", "/MELEEBUTTON/", 5);
+}
+#undef ADD_BTN_ALIAS_404CD0
+
+// 3. 0x00502da0 (1685 B) -- Issue #113 / #114 (GameApp::LoadCommonSounds)
+struct EFileMgr_502da0 {
+    void FindFiles(void* outList, const char* dir, const char* pat, int flags);
+};
+extern EFileMgr_502da0* g_pFileMgr_502da0;
+
+struct ESndLoader_502da0 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void* LoadSound(const char* name);
+};
+
+struct EGameAppSnd_502da0 {
+    char pad0[0x198];
+    ESndLoader_502da0* m_snd;
+    char pad19c[0x8220];
+    void* m_83bc; void* m_83c0; void* m_83c4; void* m_83c8;
+    void* m_83cc; void* m_83d0; void* m_83d4; void* m_83d8;
+    void* m_83dc; void* m_83e0; void* m_83e4; void* m_83e8;
+    void* m_83ec; void* m_83f0; void* m_83f4; void* m_83f8;
+    void* m_83fc; void* m_8400; void* m_8404; void* m_8408;
+    void* m_840c; void* m_8410; void* m_8414; void* m_8418;
+    void* m_841c; void* m_8420; void* m_8424; void* m_8428;
+    void* m_842c; void* m_8430; void* m_8434; void* m_8438;
+    void* m_843c; void* m_8440; void* m_8444; void* m_8448;
+    void* m_844c; void* m_8450; void* m_8454; void* m_8458;
+    char pad845c[0x1124];
+    bool m_9580;
+    char pad9581[0x847];
+    int m_9dc8;
+    char pad9dcc[0x14];
+    int m_9de0;
+    void LoadBank(const char* name, int a, int b);
+    void LoadCommonSounds(int unused); // 0x00502da0
+};
+
+void EGameAppSnd_502da0::LoadCommonSounds(int unused) // 0x00502da0
+{
+    g_pFileMgr_502da0->FindFiles(&m_9dc8, ".\\WorkResource\\Sounds", "*.isb", 9);
+    g_pFileMgr_502da0->FindFiles(&m_9de0, ".\\WorkResource\\Sounds", "*.icb", 9);
+    if (m_9580) {
+        LoadBank("common", 1, 0);
+    } else {
+        LoadBank(0, 1, 0);
+    }
+    m_83bc = m_snd->LoadSound("DoubleJumpBubble");
+    m_83c0 = m_snd->LoadSound("Dirt_jump_2");
+    m_83c4 = m_snd->LoadSound("TubeSlide");
+    m_83c8 = m_snd->LoadSound("PsiBlastCharge");
+    m_83cc = m_snd->LoadSound("PsiBlast");
+    m_83d0 = m_snd->LoadSound("psi_blast_fire_fullycharged");
+    m_83d4 = m_snd->LoadSound("psi_blast_collide");
+    m_83d8 = m_snd->LoadSound("thought_balloon_appear");
+    m_83dc = m_snd->LoadSound("thought_balloon_climb");
+    m_83e0 = m_snd->LoadSound("TBBounce");
+    m_83e4 = m_snd->LoadSound("TBBounce");
+    m_83e8 = m_snd->LoadSound("thought_balloon_pop");
+    m_83ec = m_snd->LoadSound("WorkResource\\Sounds\\FX\\inventory_loop.sgt");
+    m_83f0 = m_snd->LoadSound("MenuBubbleHum");
+    m_83f4 = m_snd->LoadSound("PsiBubbleHum");
+    m_83f8 = m_snd->LoadSound("PsiBubbleRoll");
+    m_83fc = m_snd->LoadSound("tb_chuteopen01");
+    m_8400 = m_snd->LoadSound("Ledge_Grab");
+    m_8404 = m_snd->LoadSound("CantileverSwing");
+    m_8408 = m_snd->LoadSound("Ledge_Grab");
+    m_840c = m_snd->LoadSound("LadderMount");
+    m_8410 = m_snd->LoadSound("Ledge_Grab");
+    m_8414 = m_snd->LoadSound("ledge_climb");
+    m_8418 = m_snd->LoadSound("TightropeJump");
+    m_841c = m_snd->LoadSound("TK_HoldingLoop");
+    m_8420 = m_snd->LoadSound("TK_Grab");
+    m_8424 = m_snd->LoadSound("TK_Throw");
+    m_8428 = m_snd->LoadSound("flower_off");
+    m_842c = m_snd->LoadSound("Janitor'sSacredHall");
+    m_8430 = m_snd->LoadSound("Menu_Toggle_Bubble");
+    m_8434 = m_snd->LoadSound("raz_melee_swipe");
+    m_8444 = m_snd->LoadSound("MenuLetterToggle");
+    m_8438 = m_snd->LoadSound("ZTarget_On");
+    m_843c = m_snd->LoadSound("ZTarget_Off");
+    m_8440 = m_snd->LoadSound("ZTarget_Switch");
+    m_8448 = m_snd->LoadSound("Negative");
+    m_844c = m_snd->LoadSound("JournalMapZoomIn");
+    m_8450 = m_snd->LoadSound("JournalMapZoomOut");
+    m_8454 = m_snd->LoadSound("JournalMapScroll");
+    m_8458 = m_snd->LoadSound("Popup");
+}
+
+// 4. 0x004bc3a0 (981 B) -- Issue #111 / #112 (EInventoryMenuControlHandler ctor)
+extern float g_invLim_4bc3a0;
+
+struct EInvSlot_4bc3a0 {
+    int m_00; // +0x2dc
+    unsigned char m_04; // +0x2e0
+    char pad05[3];
+    int m_08; // +0x2e4
+    char pad0c[0x64];
+    int m_70; // +0x34c
+};
+
+struct EInvBase_4bc3a0 {
+    EInvBase_4bc3a0(void* p);
+    virtual void V0();
+};
+
+struct EInvCtrl_4bc3a0 : EInvBase_4bc3a0 {
+    char pad04[0x19];
+    unsigned char m_1d;
+    char pad1e[0x212];
+    int m_230;
+    char pad234[8];
+    int m_23c;
+    int m_240;
+    char pad244[0x18];
+    int m_25c;
+    char pad260[8];
+    int m_268;
+    int m_26c;
+    int m_270;
+    unsigned char m_274;
+    unsigned char m_275;
+    unsigned char m_276;
+    char pad277;
+    int m_278;
+    int pad27c;
+    int m_280;
+    int m_284;
+    int m_288;
+    int pad28c;
+    unsigned char m_290;
+    char pad291[3];
+    float m_294;
+    float m_298;
+    int pad29c;
+    int m_2a0;
+    int m_2a4;
+    int m_2a8;
+    int m_2ac;
+    int pad2b0;
+    int m_2b4;
+    int m_2b8;
+    int m_2bc;
+    int m_2c0;
+    int m_2c4;
+    int m_2c8;
+    int m_2cc;
+    int m_2d0;
+    int m_2d4;
+    int pad2d8;
+    EInvSlot_4bc3a0 m_slots[3]; // 0x2dc, 0x350, 0x3c4 (0x74 each -> ends at 0x438)
+    char pad438[0x15c];
+    float m_594;
+    unsigned char m_598;
+    char pad599[7];
+    int m_5a0;
+    int m_5a4;
+    void InitIcons();
+    EInvCtrl_4bc3a0(void* p); // 0x004bc3a0
+};
+
+EInvCtrl_4bc3a0::EInvCtrl_4bc3a0(void* p) // 0x004bc3a0
+    : EInvBase_4bc3a0(p)
+{
+    m_230 = 0;
+    m_23c = 0;
+    m_240 = 0;
+    m_25c = 0;
+    m_268 = 0;
+    m_26c = -1;
+    m_270 = 0;
+    m_274 = 0;
+    m_275 = 1;
+    m_276 = 0;
+    m_278 = -1;
+    m_280 = 3;
+    m_284 = -1;
+    m_288 = -1;
+    m_290 = 0;
+    m_294 = g_invLim_4bc3a0;
+    m_298 = -g_invLim_4bc3a0;
+    m_594 = 1.0f;
+    m_598 = 0;
+    m_5a0 = 0;
+    m_5a4 = 0;
+    m_1d = 1;
+    for (unsigned int i = 0; i < 3; i++) {
+        m_slots[i].m_04 = 0;
+        m_slots[i].m_08 = -1;
+        m_slots[i].m_00 = -1;
+        m_slots[i].m_70 = 0;
+    }
+    m_slots[0].m_00 = 2;
+    m_slots[1].m_00 = 5;
+    m_slots[2].m_00 = 7;
+    m_slots[1].m_08 = 0;
+    m_slots[1].m_04 = 0;
+    m_slots[0].m_08 = 1;
+    m_slots[0].m_04 = 0;
+    m_slots[2].m_08 = -1;
+    m_slots[2].m_04 = 0;
+    m_2a0 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/LtriggerArrow_PC_01.tga", 1, 0);
+    m_2a4 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/RtriggerArrow_PC_01.tga", 1, 0);
+    m_2a8 = g_pAppRes_63a010->m_res->LoadTexture("Workresource\\Textures\\icons\\ui_icons\\UI_Dpad_LEFT.tga", 1, 0);
+    m_2ac = g_pAppRes_63a010->m_res->LoadTexture("Workresource\\Textures\\icons\\ui_icons\\UI_Dpad_RIGHT.tga", 1, 0);
+    m_2b4 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/Bubble/EmptySlot.tga", 1, 0);
+    m_2bc = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/Bubble/Bracket.tga", 1, 0);
+    m_2c0 = g_pAppRes_63a010->m_res->LoadTexture("Textures/bubble.tga", 1, 0);
+    m_2c4 = g_pAppRes_63a010->m_res->LoadTexture("textures/fxtextures/fog shapes/fog_shapes_bubble_01.atx", 1, 0);
+    m_2c8 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/Bubble/BackpackInv.tga", 1, 0);
+    m_2b8 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/Bubble/BackpackInv_EmptySlot.tga", 1, 0);
+    m_2cc = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/Bubble/Clairvoyanceable_Eye.tga", 1, 0);
+    m_2d0 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/Bubble/Clairvoyanceable_Burst.tga", 1, 0);
+    m_2d4 = g_pAppRes_63a010->m_res->LoadTexture("Textures/icons/InventoryArrow.tga", 1, 0);
+    InitIcons();
+}
+
+// 5 & 6. 0x00658ff0 (278 B) & 0x00659110 (251 B) -- Issue #112
+struct EProfMgrSimple_658ff0 {
+    char pad0[0x46b0];
+    bool m_46b0;
+};
+
+struct ESndPlay_658ff0 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void* LoadSound(const char* name);
+    virtual void V24(); virtual void V28();
+    virtual void Play(void* snd, int a, int b);
+    virtual void V30();
+    virtual bool IsPlaying(void* snd);
+};
+
+struct EPopupMgr_658ff0 {
+    int Show(const char* txt, int a, int b, int c);
+    void Hide(int id);
+};
+
+struct EAppUI_658ff0 {
+    char pad0[0x14c];
+    float m_dt;
+    char pad150[0x48];
+    ESndPlay_658ff0* m_snd;
+    char pad19c[0x82a8];
+    void* m_8444;
+    char pad8448[0x490];
+    EPopupMgr_658ff0* m_popup;
+    char pad88dc[0x3a4];
+    EProfMgrSimple_658ff0* m_prof;
+    const char* GetText(const char* key);
+};
+extern EAppUI_658ff0* g_pAppUI_658ff0;
+
+struct EMenuChild_658ff0 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10();
+    virtual void OnDown();
+    virtual void OnUp();
+    virtual void V1C(); virtual void V20(); virtual void V24(); virtual void V28();
+    virtual void V2C(); virtual void V30();
+    virtual void Close();
+};
+
+struct EMenuScroll_658ff0 {
+    char pad0[0xe4];
+    int m_e4;
+    char pade8[8];
+    int m_f0;
+    char padf4[0xc];
+    EMenuChild_658ff0* m_100;
+    char pad104[0x4c];
+    EMenuChild_658ff0* m_150;
+    void OnDown(); // 0x00658ff0
+    void OnUp();   // 0x00659110
+};
+
+void EMenuScroll_658ff0::OnDown() // 0x00658ff0
+{
+    if (m_100 == (EMenuChild_658ff0*)this) {
+        bool flag = g_pAppUI_658ff0->m_prof->m_46b0;
+        if (!flag) {
+            if (m_f0 < 2) {
+                m_f0 = m_e4;
+                g_pAppUI_658ff0->m_snd->Play(g_pAppUI_658ff0->m_8444, 0, 0);
+            }
+        } else if (m_f0 < m_e4) {
+            m_f0++;
+            g_pAppUI_658ff0->m_snd->Play(g_pAppUI_658ff0->m_8444, 0, 0);
+        }
+    } else if (m_100 == m_150) {
+        m_100->OnDown();
+    }
+}
+
+void EMenuScroll_658ff0::OnUp() // 0x00659110
+{
+    if (m_100 == (EMenuChild_658ff0*)this) {
+        bool flag = g_pAppUI_658ff0->m_prof->m_46b0;
+        if (!flag) {
+            m_f0 = 0;
+            g_pAppUI_658ff0->m_snd->Play(g_pAppUI_658ff0->m_8444, 0, 0);
+        } else if (m_f0 > 0) {
+            g_pAppUI_658ff0->m_snd->Play(g_pAppUI_658ff0->m_8444, 0, 0);
+            m_f0--;
+        }
+    } else if (m_100 == m_150) {
+        m_100->OnUp();
+    }
+}
+
+// 7. 0x00671ce0 (311 B) -- Issue #112
+extern float g_badgeFade_671ce0;
+extern float g_badgeHold_671ce0;
+
+struct EResListNode_671ce0 {
+    int pad0;
+    int pad4;
+    void* m_val;
+};
+struct EResList_671ce0 {
+    EResListNode_671ce0* GetFromBack(int idx);
+};
+struct EAppBadge_671ce0 {
+    char pad0[0x19c];
+    EResMgr_63a010* m_res;
+    char pad1a0[0x6c];
+    EResList_671ce0 m_list;
+    char pad20d[0x819f];
+    int m_83ac;
+    const char* GetText(const char* key);
+};
+extern EAppBadge_671ce0* g_pAppBadge_671ce0;
+
+struct EVec2_671ce0 { int x, y; };
+
+struct EBadgeHint_671ce0 {
+    int m_00;
+    int m_04;
+    float m_08;
+    EVec2_671ce0 m_0c;
+    char m_text[0xfe];
+    char m_112;
+    char pad113;
+    EVec2_671ce0 m_114;
+    void* m_11c;
+    char pad120[0x18];
+    void* m_138;
+    int pad13c;
+    int m_140;
+    float m_144;
+    float m_148;
+    float m_14c;
+    int pad150;
+    float m_154;
+    float m_158;
+    void Init(); // 0x00671ce0
+};
+
+void EBadgeHint_671ce0::Init() // 0x00671ce0
+{
+    m_00 = 2;
+    m_140 = g_pAppBadge_671ce0->m_res->LoadTexture("WorkResource/Textures/UI/Sayline Heads/Ford_BadgeHintIcon.tga", 1, 0);
+    m_138 = g_pAppBadge_671ce0->m_res->GetTexture(m_140, 0);
+    strncpy(m_text, g_pAppBadge_671ce0->GetText("/GLZF027TO/"), 0xff);
+    m_112 = 0;
+    m_144 = 0.0f;
+    m_148 = 0.0f;
+    m_158 = 0.0f;
+    m_154 = 100.0f;
+    m_04 = 3;
+    m_08 = g_badgeFade_671ce0 + g_badgeHold_671ce0 + g_badgeFade_671ce0;
+    m_0c = m_114;
+    EResListNode_671ce0* node = g_pAppBadge_671ce0->m_list.GetFromBack(g_pAppBadge_671ce0->m_83ac - 1);
+    m_11c = node->m_val;
+    m_14c = 0.0f;
+}
 #endif
+
+
 
 
 
