@@ -836,7 +836,7 @@ address,size,origin,name,status,object
 0x00438e00,41,pointer,ETriggerA8::GetBonePosition,matching,game/meshentity.cpp
 0x00438e30,254,gap,,,
 0x00438f30,89,pointer,ETriggerA8::GetBoneByNumber,matching,game/mesh_fragments.cpp
-0x00438f90,335,pointer,,,
+0x00438f90,335,pointer,ESceneNode_438f90::Update,matching,game/physics.cpp
 0x004390e0,134,pointer,ETriggerA8::HasCollideGeometry,matching,game/mesh.cpp
 0x00439170,87,pointer,,,
 0x004391d0,1017,pointer,,,
@@ -863,7 +863,7 @@ address,size,origin,name,status,object
 0x0043a180,55,pointer,,,
 0x0043a1c0,105,pointer,,,
 0x0043a230,302,gap,,,
-0x0043a360,283,pointer,,,
+0x0043a360,283,pointer,ETriggerA8_43a360::GetWorldAABB,matching,game/physics.cpp
 0x0043a480,382,pointer,,,
 0x0043a600,690,pointer,,,
 0x0043a8c0,159,pointer,,,
@@ -2386,7 +2386,7 @@ address,size,origin,name,status,object
 0x004cf510,526,pointer,,,
 0x004cf720,170,pointer,ECamera::SetSecondaryTarget,matching,game/camera.cpp
 0x004cf7d0,41,pointer,ECamera::SetTertiaryTarget,matching,game/camera.cpp
-0x004cf800,236,pointer,,,
+0x004cf800,236,pointer,ECamera_4cf800::SetTargetPoint,matching,game/physics.cpp
 0x004cf8f0,62,gap,ECamera::SetFloatingTarget,matching,game/camera.cpp
 0x004cf930,86,pointer,,,
 0x004cf990,393,pointer,ECamera::GetTargetPoint,matching,game/camera_target.cpp
@@ -2503,7 +2503,7 @@ address,size,origin,name,status,object
 0x004e3a20,109,gap,ECamera::SetAltitude,matching,game/camera.cpp
 0x004e3a90,118,gap,,,
 0x004e3b10,69,gap,EChaseCam_4e3b10::GetIdealOrientation,matching,game/menu_page.cpp
-0x004e3b60,253,pointer,,,
+0x004e3b60,253,pointer,EChaseCam_4e3b60::GetIdealDistance,matching,game/physics.cpp
 0x004e3c60,164,pointer,,,
 0x004e3d10,65,pointer,,,
 0x004e3d60,311,pointer,,,
@@ -3169,7 +3169,7 @@ address,size,origin,name,status,object
 0x00531920,283,pointer,EParticleEmitter::SetAffector,matching,game/particles.cpp
 0x00531a40,175,pointer,EParticleEmitter::AddAffector,matching,game/particles.cpp
 0x00531af0,452,pointer,,,
-0x00531cc0,226,pointer,,,
+0x00531cc0,226,pointer,ESphereDeflector_531cc0::Init,matching,game/physics.cpp
 0x00531db0,2669,pointer,,,
 0x00532820,2229,pointer,,,
 0x005330e0,213,pointer,,,
@@ -3668,7 +3668,7 @@ address,size,origin,name,status,object
 0x00568760,671,pointer,,,
 0x00568a00,114,pointer,,,
 0x00568a80,5,gap,,,
-0x00568a90,330,gap,,,
+0x00568a90,330,gap,GetPositionArg_568a90,matching,game/physics.cpp
 0x00568be0,94,gap,SetCamera,matching,game/camera_lua.cpp
 0x00568c40,270,gap,SetCamera_impl,matching,game/camera_lua.cpp
 0x00568d50,94,gap,GetCamera,matching,game/camera_lua.cpp
@@ -6145,7 +6145,7 @@ address,size,origin,name,status,object
 0x005e2000,177,pointer,,,
 0x005e20c0,127,gap,,,
 0x005e2140,92,gap,,,
-0x005e21a0,240,pointer,,,
+0x005e21a0,240,pointer,ESplineMover_5e21a0::Reset,matching,game/physics.cpp
 0x005e2290,111,pointer,ESplineController::RemoveDeleted,matching,game/spline_objects.cpp
 0x005e2300,45,gap,ESpline_5e2300::SetSubdiv,matching,game/physics.cpp
 0x005e2330,52,gap,,,
@@ -6153,7 +6153,7 @@ address,size,origin,name,status,object
 0x005e4d00,342,pointer,,,
 0x005e4e60,252,pointer,,,
 0x005e4f60,183,gap,,,
-0x005e5020,276,gap,,,
+0x005e5020,276,gap,ESplineMover_5e5020::SetParametric,matching,game/physics.cpp
 0x005e5140,88,gap,ESpline_5e2300::SetPosMeters,matching,game/physics.cpp
 0x005e51a0,167,pointer,,,
 0x005e5250,163,pointer,,,
@@ -6481,7 +6481,7 @@ address,size,origin,name,status,object
 0x005ff090,2031,pointer,,,
 0x005ff880,11,pointer,,,
 0x005ff890,3306,pointer,,,
-0x00600580,223,pointer,,,
+0x00600580,223,pointer,ETKClawPunch_600580::PunchBalloon,matching,game/physics.cpp
 0x00600660,309,gap,,,
 0x006007a0,224,gap,ETKClawOpen_6007a0::OpenClaw,matching,game/physics.cpp
 0x00600880,183,gap,,,
@@ -6612,7 +6612,7 @@ address,size,origin,name,status,object
 0x00613680,79,pointer,,,
 0x006136d0,420,pointer,,,
 0x00613880,2293,pointer,,,
-0x00614180,207,pointer,,,
+0x00614180,207,pointer,ETrampoline_614180::SetTarget,matching,game/physics.cpp
 0x00614250,109,pointer,,,
 0x006142c0,33,gap,GetScriptStringOr,matching,game/smallmethods.cpp
 0x006142f0,33,pointer,GetScriptNumberOr,matching,game/smallmethods.cpp
@@ -7669,7 +7669,7 @@ address,size,origin,name,status,object
 0x0067a4c0,98,gap,EMeanHistory2::GetCovariance,matching,game/mean_history.cpp
 0x0067a530,76,pointer,EMeanHistory3::GetCovariance,matching,game/mean_history.cpp
 0x0067a580,53,pointer,EDecayTable::EDecayTable,matching,game/mean_history.cpp
-0x0067a5c0,167,pointer,,,
+0x0067a5c0,167,pointer,EDecay_67a5c0::Eval,matching,game/physics.cpp
 0x0067a670,100,gap,?DEMatrix2,matching,game/mean_history.cpp
 0x0067a6e0,111,gap,?HEMatrix2,matching,game/mean_history.cpp
 0x0067a750,303,pointer,,,
