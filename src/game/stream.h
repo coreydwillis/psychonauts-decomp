@@ -18,6 +18,9 @@ public:
     bool IsWriting() { return m_flags == 1; }
     void ReadString(char *data, int capacity);
     void ReadString2b(char *data, int capacity);
+#ifdef _M_IX86
+    void ReadString1b(char *data, int capacity); // 0x006a5b60
+#endif
     char *ReadAllocatedString(int category);
     void TransferBytes(void *data, unsigned int size) { Read(data, size); }
     void Skip(int size) { Read(0, size); }
@@ -39,9 +42,24 @@ public:
     bool m_error;                  // +0x0c
 };
 
+struct EMemBuf4 {
+    char pad0[4];
+    char *m_data;                   // 0x04
+    int m_size;                     // 0x08
+};
+
+struct EMemBuf8 {
+    char pad0[8];
+    char *m_data;                   // 0x08
+    int m_size;                     // 0x0c
+};
+
 // Reads from a block of memory.
 class EMemReader : public EStream {
 public:
+    EMemReader(char *data, int size, int mode);         // 0x006a5e70
+    EMemReader(EMemBuf4 *buf);                          // 0x006a5f00
+    EMemReader(EMemBuf8 *buf);                          // 0x006a5f60
     EMemReader(TArray<char> *data);                     // 0x006a5fc0
     virtual ~EMemReader();                              // 0x006a6030
     virtual void Read(void *data, unsigned int size);   // 0x006a60e0

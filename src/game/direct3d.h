@@ -118,6 +118,9 @@ struct EPresentParameters {
 // IDirect3DQuery9
 struct EDirect3DQuery {
     DEVICE_UNKNOWN
+    DEVICE_VF(3) DEVICE_VF(4) DEVICE_VF(5)
+    virtual long __stdcall Issue(unsigned long flags); // 0x18
+    virtual long __stdcall GetData(void *data, unsigned long size, unsigned long flags); // 0x1c
 };
 
 // IDirect3DPixelShader9
@@ -154,6 +157,7 @@ struct EShaderConstantTable {
 };
 
 struct EQueryEntry {
+    EQueryEntry() : m_0(-1), m_query(0), m_next(0) {}
     ~EQueryEntry()                  // 0x0067c1a0
     {
         if (m_query) {
@@ -161,6 +165,7 @@ struct EQueryEntry {
             m_query = 0;
         }
     }
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     void operator delete(void *block) { _aligned_free(block); }
 
     int m_0;                        // 0x00
@@ -229,7 +234,9 @@ struct EDirect3D {
 
 // IDirect3DDevice9
 struct EDirect3DDevice {
-    DEVICE_VF(0) DEVICE_VF(1) DEVICE_VF(2) DEVICE_VF(3) DEVICE_VF(4)
+    DEVICE_VF(0) DEVICE_VF(1) DEVICE_VF(2)
+    virtual long __stdcall TestCooperativeLevel(); // 0x0c
+    virtual unsigned int __stdcall GetAvailableTextureMem(); // 0x10
     virtual long __stdcall EvictManagedResources(); // 0x14
 
     DEVICE_VF(6) DEVICE_VF(7) DEVICE_VF(8) DEVICE_VF(9) DEVICE_VF(10) DEVICE_VF(11)

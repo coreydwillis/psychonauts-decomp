@@ -294,3 +294,217 @@ bool EScriptManager::PushPath(const char *path, bool forSet) // 0x005d1520
         lua_pushstring(m_L, split.Get(i));
     return true;
 }
+
+extern "C" {
+    void lua_cleanup_6b1f70(void *L, void *stack, int a, int b); // 0x006b1f70
+    void lua_unref(lua_State *L, int ref); // 0x006b0070
+}
+extern double GetScriptTime(); // 0x005ca8e0
+extern char *CopyFileName(const char *s, int category); // 0x006a6e50
+extern void *FindEntityClassById(int id); // 0x00420850
+extern void *FindEntityClassByName(const char *name); // 0x004207c0
+extern int g_defaultEntityClass; // 0x007834b4
+
+struct EScriptThreadEx {
+    ~EScriptThreadEx();                 // 0x005ca5e0
+    void *GetStackTop();                // 0x005ca650
+    void SetWaitState(int state);       // 0x005ca670
+
+    char pad0[0x40];
+    struct LuaStateView {
+        void *top;
+        void *stack;
+    } *m_L;                             // 0x40
+    void *m_44;                         // 0x44
+    char pad48[0x4c - 0x48];
+    int m_status;                       // 0x4c
+    char *m_stackBase;                  // 0x50
+    int m_stackSize;                    // 0x54
+    int m_waitState;                    // 0x58
+};
+
+EScriptThreadEx::~EScriptThreadEx() // 0x005ca5e0
+{
+    lua_cleanup_6b1f70(m_L, m_L->stack, 0, -1);
+    void *a = m_L;
+    _aligned_free(a);
+    void *b = m_44;
+    _aligned_free(b);
+    void *c = m_stackBase;
+    _aligned_free(c);
+}
+
+void *EScriptThreadEx::GetStackTop() // 0x005ca650
+{
+    return (void *)(m_stackSize + (int)m_stackBase - 4);
+}
+
+void EScriptThreadEx::SetWaitState(int state) // 0x005ca670
+{
+    m_waitState = state;
+    m_status = 1;
+}
+
+#pragma pack(push, 4)
+struct EScriptTimer {
+    EScriptTimer(int id, EScriptObject *obj, float delay, unsigned short type, unsigned short flags, const char *msg); // 0x005ca900
+    ~EScriptTimer();                    // 0x005ca980
+    void CleanupDeleted();              // 0x005ca9b0
+    void ClearTarget();                 // 0x005ca9f0
+
+    int m_id;                           // 0x00
+    EScriptObject *m_obj;               // 0x04
+    char *m_msg;                        // 0x08
+    double m_fireTime;                  // 0x0c
+    float m_interval;                   // 0x14
+    unsigned short m_type;              // 0x18
+};
+#pragma pack(pop)
+
+bool CompareScriptTimer(const EScriptTimer **a, const EScriptTimer **b) // 0x005ca8a0
+{
+    return (*a)->m_fireTime < (*b)->m_fireTime;
+}
+
+EScriptTimer::EScriptTimer(int id, EScriptObject *obj, float delay, unsigned short type, unsigned short flags, const char *msg) // 0x005ca900
+{
+    m_id = id;
+    m_obj = obj;
+    m_msg = 0;
+    m_type = type;
+    m_fireTime = GetScriptTime() + delay;
+    m_interval = (flags & 1) ? 0.0f : delay;
+    if (msg)
+        m_msg = CopyFileName(msg, 4);
+}
+
+EScriptTimer::~EScriptTimer() // 0x005ca980
+{
+    char *p = m_msg;
+    _aligned_free(p);
+}
+
+void EScriptTimer::CleanupDeleted() // 0x005ca9b0
+{
+    if (m_obj && m_obj->IsPendingKill())
+        ClearTarget();
+}
+
+void EScriptTimer::ClearTarget() // 0x005ca9f0
+{
+    m_obj = 0;
+}
+
+struct EScriptRef {
+    EScriptRef();                       // 0x005cab50
+    ~EScriptRef();                      // 0x005cab70
+    void Release();                     // 0x005cab90
+
+    int m_ref;                          // 0x00
+};
+
+EScriptRef::EScriptRef() // 0x005cab50
+{
+    m_ref = -1;
+}
+
+EScriptRef::~EScriptRef() // 0x005cab70
+{
+    Release();
+}
+
+void EScriptRef::Release() // 0x005cab90
+{
+    if (m_ref != -1) {
+        EScriptManager *mgr = GetScriptManager();
+        lua_State *L = mgr->m_L;
+        lua_unref(L, m_ref);
+        m_ref = -1;
+    }
+}
+
+struct EScriptWatcher {
+    ~EScriptWatcher();                  // 0x005c9900
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+class EScriptObjectStorage {
+public:
+    ~EScriptObjectStorage();            // 0x005cada0
+    void OnDestroy(int flag);           // 0x005caf20
+
+    EEntity *m_entity;                  // 0x00
+    ContextListBase m_watchers;         // 0x04
+    bool m_dead : 1;                    // 0x1c
+    bool m_1c_1 : 1;
+    bool m_1c_2 : 1;
+    bool m_1c_3 : 1;
+    bool m_1c_4 : 1;
+    bool m_paused : 1;
+    unsigned char m_1d;                 // 0x1d
+    unsigned char m_pendingKill;        // 0x1e
+    unsigned char m_threadIndex;        // 0x1f
+    short m_ref;                        // 0x20
+};
+
+EScriptObjectStorage::~EScriptObjectStorage() // 0x005cada0
+{
+    if (!m_pendingKill)
+        ((EScriptObject *)this)->ReleaseTable();
+    m_pendingKill = 2;
+    OnDestroy(0);
+    m_entity = (EEntity *)0xdeadbeef;
+    while (!((ResourceList *)&m_watchers)->IsEmpty())
+        delete (EScriptWatcher *)((ResourceList *)&m_watchers)->PopBack();
+}
+
+const char *EScriptObject::GetDebugName() // 0x005caf00
+{
+    return GetName();
+}
+
+void *EScriptObject::GetEntityClass() // 0x005cb0a0
+{
+    void *a = 0;
+    const char *b;
+    int c;
+    if (GetIntField("EntityType", &c)) {
+        if (c == -1)
+            return 0;
+        a = FindEntityClassById(c);
+        if (!a)
+            GetName();
+    } else if (GetStringField("EntityType", &b)) {
+        a = FindEntityClassByName(b);
+        if (!a)
+            GetName();
+    }
+    if (!a)
+        a = &g_defaultEntityClass;
+    return a;
+}
+
+bool EScriptObject::AttachEntity(EEntity *entity) // 0x005cb140
+{
+    EScriptObject *existing = entity->m_scriptObject;
+    if (existing)
+        return false;
+    if (m_entity)
+        return false;
+    entity->m_scriptObject = this;
+    m_entity = entity;
+    m_1c_4 = false;
+    return true;
+}
+
+bool EScriptObject::DetachEntity() // 0x005cb190
+{
+    if (!m_entity)
+        return false;
+    EEntity *ent = m_entity;
+    ent->m_scriptObject = 0;
+    m_entity = 0;
+    m_1c_4 = true;
+    return true;
+}
+

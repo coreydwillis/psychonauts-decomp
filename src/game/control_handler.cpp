@@ -250,3 +250,1056 @@ bool EControlHandler::Vf34() // 0x004ea690
         return false;
     return false;
 }
+
+struct EInput {
+    int m_00;
+    int m_04;
+    int m_08;
+    int m_0c;
+    union {
+        unsigned char m_buttonState[12];
+        struct {
+            char pad10[0x14 - 0x10];
+            unsigned char m_14;
+        };
+    };
+    union {
+        unsigned char m_buttonPressed[12];
+        struct {
+            char pad1c;
+            bool m_1d;
+            bool m_1e;
+            char pad1f;
+            bool m_20;
+            bool m_21;
+            char pad22;
+            bool m_23;
+        };
+    };
+    unsigned char m_buttonReleased[12];
+    char pad34[0x6c - 0x34];
+    int m_pov;
+};
+
+extern EInput g_emptyInput;             // 0x0078bb20
+bool CallScriptFunction(EScriptObject *so, const char *name, const char *fmt, ...); // 0x005ceb20
+
+class EPlayerControlHandler : public EControlHandler {
+public:
+    void onActionChanged(int oldAction, int newAction);     // 0x00537560
+    void SetMusicState(int state);                          // 0x005375c0
+    bool RecentlyHitWall();                                 // 0x00537620
+    void BeginPsiFloat();                                   // 0x0053f510
+    void EndPsiFloat();                                     // 0x0053f580
+    void CleanupReferences();                               // 0x0053f5f0
+
+    char pad230[0x28c - 0x230];
+    float m_lastWallHitTime;            // 0x28c
+    char pad290[0x2a4 - 0x290];
+    float m_doubleJumpStart;            // 0x2a4
+    float m_doubleJumpEnd;              // 0x2a8
+    char pad2ac[0x2b3 - 0x2ac];
+    bool m_psiFloating;                 // 0x2b3
+    char pad2b4[0x2bc - 0x2b4];
+    int m_musicState;                   // 0x2bc
+};
+
+void EControlHandler::EnableDoubleJump(float delay, float duration) // 0x004e63d0
+{
+    EPlayerControlHandler *handler = (EPlayerControlHandler *)g_game->GetControlHandler(0);
+    handler->m_doubleJumpStart = (float)(delay + g_game->GetTime());
+    handler->m_doubleJumpEnd = handler->m_doubleJumpStart + duration;
+}
+
+bool EControlHandler::ButtonPressed(int button, float window) // 0x004e68a0
+{
+    if (g_playerControlsPaused)
+        return false;
+    float dt = (float)(g_game->GetTime() - g_controlTimes[button]);
+    return dt <= window;
+}
+
+bool EControlHandler::POVPressed(int pov, float window) // 0x004e6900
+{
+    if (g_playerControlsPaused)
+        return false;
+    float dt = (float)(g_game->GetTime() - g_controlTimes2[pov]);
+    return dt <= window;
+}
+
+void EControlHandler::MaybeApplyConfusion(EInput &input) // 0x004e7180
+{
+    int id = GetId();
+    EPlayerEntity *owner = GetPlayerControl();
+    bool confused = owner->m_confused;
+    if (!confused)
+        return;
+    if (id != 0 && id != 3)
+        return;
+    input.m_0c *= -1;
+    input.m_00 *= -1;
+}
+
+void EControlHandler::PostHandleControls(EInput &input) // 0x004e7410
+{
+    if (g_playerDontRun)
+        return;
+    if (g_playerControlsPaused)
+        Vf3c((int)&g_emptyInput);
+    else
+        Vf3c((int)&input);
+}
+
+bool EControlHandler::ShouldInterrupt(EInput &input) // 0x004e76c0
+{
+    Vector3 dir;
+    dir.Zero();
+    float mag = GetPlayerControlInput(input, dir, false);
+    return mag > 0.5;
+}
+
+void EControlHandler::LockInputTransform(bool flag) // 0x004e7900
+{
+    if (!m_174) {
+        m_174 = true;
+        m_175 = flag;
+        ECamera *cam = g_game->GetRenderCamera();
+        m_190 = cam->m_90;
+        m_178 = g_soundOrigin;
+    }
+}
+
+float EControlHandler::GetPlayerControlInputWorldSpace(const EInput &input, Vector3 &dir, const Vector3 &up, bool flag) // 0x004e7e70
+{
+    float mag = GetPlayerControlInput(input, dir, flag);
+    ConvertControlInputToWorldSpace(dir, mag, up, false);
+    return mag;
+}
+
+void EControlHandler::playJumpSound() // 0x004e80a0
+{
+    EPlayerEntity *player = GetPlayerControl();
+    EScriptObject *obj = player->GetScriptObject();
+    CallScriptFunction(obj, "onJumpSound", 0);
+}
+
+float EControlHandler::GetPlayerControlInputWorldSpace(const EInput &input, Vector3 &dir, bool flag1, bool flag2) // 0x004e7db0
+{
+    float mMag = GetPlayerControlInput(input, dir, flag1);
+    if (flag1) {
+        float aScale = g_game->m_ad ? 1.0f : -1.0f;
+        dir.x *= aScale;
+    }
+    EPhysics *zPhys = m_game->GetPlayerControl()->GetPhysics();
+    Vector3 uUp = zPhys->m_up;
+    ConvertControlInputToWorldSpace(dir, mMag, uUp, flag2);
+    return mMag;
+}
+
+bool EControlHandler::CheckHotkeys(const EInput &input, int &power, int &slot) // 0x004e84b0
+{
+    EPlayer *player = g_game->GetPlayer();
+    power = -1;
+    if (input.m_21) {
+        slot = 1;
+        int p = player->m_buttons[slot].m_power;
+        power = p;
+    }
+    if (input.m_1e) {
+        slot = 0;
+        int p = player->m_buttons[slot].m_power;
+        power = p;
+    }
+    if (input.m_23) {
+        slot = 2;
+        int p = player->m_buttons[slot].m_power;
+        power = p;
+    }
+    return power != -1;
+}
+
+bool EControlHandler::HC_DoHotkeys(EInput &input, bool flag) // 0x004e87e0
+{
+    bool handled = HC_CheckOneHotkey(input, flag, 1) || HC_CheckOneHotkey(input, flag, 0) || HC_CheckOneHotkey(input, flag, 2);
+    if (handled) {
+        GetPlayerControl()->ResetIdleAnimationTimer();
+        if (!IsCurrentAction(g_actionStandReady))
+            return OpenThoughtBubble(0, true);
+        else
+            return true;
+    } else {
+        return g_game->GetCurrentControlHandlerId() != GetId();
+    }
+}
+
+bool EControlHandler::TryAttachTrapeze() // 0x004e89e0
+{
+    if (!IsCurrentAction(g_actionTrapezeIdle) && HasPlayerPhysicsBit(0xa)) {
+        attachToTrapeze();
+        return true;
+    }
+    return false;
+}
+
+void EControlHandler::PutAwayItem() // 0x004ea2e0
+{
+    EScriptObject *script = GetPlayerControl()->GetScriptObject();
+    CallScriptFunction(script, "replaceSelectedItemInPsack", "b", 0);
+}
+
+void EControlHandler::ControlsNeedBothHands(bool needed) // 0x004ea320
+{
+    signed char state = !needed ? 0 : (GetId() == 0 && IsCurrentAction(g_actionPsiFloat) ? 1 : 2);
+    if (state != m_1e) {
+        m_1e = state;
+        EScriptObject *script = GetPlayerControl()->GetScriptObject();
+        CallScriptFunction(script, "onControlsNeedBothHands", "bb", m_1e > 0, m_1e == 1);
+    }
+}
+
+inline bool IsCamFirstPerson(ECamera *cam) { return cam->m_positionMode == 2; }
+
+void EControlHandler::HC_CheckForPutAwayItem(EInput &input) // 0x004ea3f0
+{
+    if (input.m_1d) {
+        ECamera *cam = g_game->GetCamera();
+        if (!IsCamFirstPerson(cam))
+            PutAwayItem();
+    }
+}
+
+extern float g_disableControlUntil;     // 0x0078bb18
+extern float g_disableAirControlUntil;  // 0x0078bb0c
+
+void EControlHandler::Detach_DisableControl(float secs) // 0x004ea510
+{
+    g_disableControlUntil = (float)(g_game->m_time * 1000.0) + secs * 1000.0;
+}
+
+void EControlHandler::Detach_DisableAirControl(float secs) // 0x004ea550
+{
+    g_disableAirControlUntil = (float)(g_game->m_time * 1000.0) + secs * 1000.0;
+}
+
+void EControlHandler::Detach_DisableAttach(float secs) // 0x004ea580
+{
+    GetPlayerControl()->GetPhysics()->m_10c = secs;
+}
+
+void EControlHandler::Detach_IgnoreEntity(EEntity *ent, float secs) // 0x004ea5b0
+{
+    GetPlayerControl()->GetPhysics()->SetIgnoreEntity(ent, secs);
+    GetPlayerControl()->GetPhysics()->m_a0 = 0;
+}
+
+EMatrix TranslationMatrix(const Vector3 &pos); // 0x00691e00
+
+inline EMatrix MulMatrix(const EMatrix &a, const EMatrix &b) { return a * b; }
+
+bool EControlHandler::IsOwnerObstructed(const Vector3 &offset) // 0x004ea610
+{
+    EPhysics *phys = GetPlayerControl()->GetPhysics();
+    return phys->PointCheck(MulMatrix(phys->GetMatrix(), TranslationMatrix(offset)), 0, 0);
+}
+
+bool CanAttachClimbWall(const Vector3 &normal, EPhysics *phys); // 0x00567340
+
+bool EControlHandler::TryAttachClimbWall(const Vector3 &normal) // 0x004e9cf0
+{
+    EPhysics *phys;
+    EPlayerEntity *player = GetPlayerControl();
+    phys = player->GetPhysics();
+    if (IsPlayerOnFire())
+        return false;
+    if (!CanAttachClimbWall(normal, phys))
+        return false;
+    g_game->SetControlHandler(9, 0);
+    player->GetPhysics()->GetVelocity() = Vector3(0.0f, 0.0f, 0.0f);
+    return true;
+}
+
+extern bool g_checkedUseItem;           // 0x0078bb04
+
+void EControlHandler::HC_CheckForUseItem(EInput &input) // 0x004ea250
+{
+    g_checkedUseItem = true;
+    if (!input.m_20)
+        return;
+    EScriptObject *script = GetPlayerControl()->GetScriptObject();
+    if (input.m_14 < 200)
+        CallScriptFunction(script, "useSelectedItem", "i", 0);
+    else
+        CallScriptFunction(script, "useSelectedItem", "i", 1);
+    GetPlayerControl()->ResetIdleAnimationTimer();
+}
+
+extern float g_doubleJumpDelay;         // 0x0077f3f8
+extern float g_doubleJumpDuration;      // 0x0077f3fc
+
+inline Vector3 TransformVecCH(const EMatrix &m, const Vector3 &v) { return m.TransformVector(v); }
+
+void EControlHandler::Detach_JumpBackwards() // 0x004ea440
+{
+    static Vector3 jumpVel(0.0f, 800.0f, -300.0f);
+    Detach_DisableAirControl(0.6f);
+    EPhysics *zPhys = GetPlayerControl()->GetPhysics();
+    const EMatrix &aMat = zPhys->GetMatrix();
+    zPhys->GetVelocity() += TransformVecCH(aMat, jumpVel);
+    GetPlayerControl()->ChangeAction(g_actionFall, 0, true, 0);
+    EnableDoubleJump(g_doubleJumpDelay, g_doubleJumpDuration);
+}
+
+struct EScriptButtonMap {
+    const char *name;
+    int index;
+};
+
+static EScriptButtonMap g_scriptButtonMap[12] = {
+    { "JOY_A", 0 },
+    { "JOY_B", 1 },
+    { "JOY_X", 3 },
+    { "JOY_Y", 4 },
+    { "JOY_WHITE", 5 },
+    { "JOY_BLACK", 2 },
+    { "JOY_START", 11 },
+    { "JOY_SELECT", 10 },
+    { "JOY_XBTRIG_L", 6 },
+    { "JOY_XBTRIG_R", 7 },
+    { "JOY_THUMB_L", 8 },
+    { "JOY_THUMB_R", 9 },
+};
+
+EScriptControlHandler::EScriptControlHandler(GameApp *game) : EControlHandler(game) // 0x00558330
+{
+    m_script = 0;
+}
+
+int EScriptControlHandler::GetId() // 0x00558370
+{
+    return 11;
+}
+
+const char *EScriptControlHandler::GetName() // 0x00558380
+{
+    return "script";
+}
+
+EScriptControlHandler::~EScriptControlHandler() // 0x005583c0
+{
+}
+
+bool EScriptControlHandler::Activate(int flags) // 0x005583e0
+{
+    if (!m_script) {
+        ScriptError("ScriptControlHandler ERROR: There is no controlling script set up for the script control handler");
+        return false;
+    }
+    m_game->m_scripts.SendMessage("ActivateScriptController", "", m_script, 0, 1);
+    return EControlHandler::Activate(flags);
+}
+
+bool EScriptControlHandler::Deactivate() // 0x00558460
+{
+    if (m_script)
+        m_game->m_scripts.SendMessage("DeactivateScriptController", "", m_script, 0, 1);
+    m_script = 0;
+    return EControlHandler::Deactivate();
+}
+
+void EScriptControlHandler::HandleControls_Internal(EInput &input) // 0x005584c0
+{
+    if (!m_script) {
+        g_game->SetControlHandler(0, 0);
+        return;
+    }
+
+    EScriptManager *scripts = &m_game->m_scripts;
+    lua_State *L = scripts->m_L;
+
+    lua_getglobal(L, "ControlTable");
+
+    lua_pushstring(L, "forward");
+    lua_pushint(L, input.m_00);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "side");
+    lua_pushint(L, input.m_0c);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "rotatex");
+    lua_pushint(L, input.m_08);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "rotatey");
+    lua_pushint(L, input.m_04);
+    lua_settable(L, -3);
+
+    lua_pushstring(L, "button_pressed");
+    lua_gettable(L, -2);
+    for (unsigned int i = 0; i < 12; i++) {
+        lua_pushstring(L, g_scriptButtonMap[i].name);
+        if (g_game->m_skipSounds && g_scriptButtonMap[i].index == 0)
+            lua_pushnumber(L, 1.0f);
+        else
+            lua_pushnumber(L, (float)input.m_buttonPressed[g_scriptButtonMap[i].index]);
+        lua_settable(L, -3);
+    }
+    lua_pushstring(L, "pov");
+    lua_pushint(L, input.m_pov);
+    lua_settable(L, -3);
+    lua_pop(L, 1);
+
+    lua_pushstring(L, "button_released");
+    lua_gettable(L, -2);
+    for (unsigned int i = 0; i < 12; i++) {
+        lua_pushstring(L, g_scriptButtonMap[i].name);
+        lua_pushnumber(L, (float)input.m_buttonReleased[g_scriptButtonMap[i].index]);
+        lua_settable(L, -3);
+    }
+    lua_pop(L, 1);
+
+    lua_pushstring(L, "button_state");
+    lua_gettable(L, -2);
+    for (unsigned int i = 0; i < 12; i++) {
+        lua_pushstring(L, g_scriptButtonMap[i].name);
+        lua_pushnumber(L, (float)input.m_buttonState[g_scriptButtonMap[i].index]);
+        lua_settable(L, -3);
+    }
+    lua_pop(L, 1);
+
+    lua_pop(L, 1);
+
+    CallScriptFunction(m_script, "handleScriptControls", 0);
+}
+
+void EScriptControlHandler::Update() // 0x00558830
+{
+    EControlHandler::Update();
+    if (m_script && m_script->IsPendingKill()) {
+        m_script = 0;
+        g_game->SetControlHandler(0, 0);
+    }
+}
+
+class ESelectionControlHandler : public EControlHandler {
+public:
+    ESelectionControlHandler(GameApp *game);                // 0x0055b0f0
+    virtual ~ESelectionControlHandler();                    // 0x0055b1a0
+    virtual bool Activate(int flags);                       // 0x0055b1c0
+    virtual bool Deactivate();                              // 0x0055b1e0
+    virtual int GetId();                                    // 0x0055b150
+    virtual const char *GetName();                          // 0x0055b160
+    virtual void HandleControls_Internal(EInput &input);    // 0x0055b200
+
+    int m_230;                      // 0x230
+    int m_234;                      // 0x234
+    Vector3 m_238;                  // 0x238
+};
+
+inline void ZeroVec(Vector3 *v)
+{
+    v->z = 0.0f;
+    v->y = 0.0f;
+    v->x = 0.0f;
+}
+
+ESelectionControlHandler::ESelectionControlHandler(GameApp *game) : EControlHandler(game) // 0x0055b0f0
+{
+    m_234 = 0;
+    ZeroVec(&m_238);
+}
+
+int ESelectionControlHandler::GetId() // 0x0055b150
+{
+    return 13;
+}
+
+const char *ESelectionControlHandler::GetName() // 0x0055b160
+{
+    return "Selection";
+}
+
+ESelectionControlHandler::~ESelectionControlHandler() // 0x0055b1a0
+{
+}
+
+bool ESelectionControlHandler::Activate(int flags) // 0x0055b1c0
+{
+    EControlHandler::Activate(flags);
+    return true;
+}
+
+bool ESelectionControlHandler::Deactivate() // 0x0055b1e0
+{
+    EControlHandler::Deactivate();
+    return true;
+}
+
+void ESelectionControlHandler::HandleControls_Internal(EInput &input) // 0x0055b200
+{
+}
+
+class ECanoeControlHandler : public EControlHandler {
+public:
+    ECanoeControlHandler(GameApp *game);                    // 0x004d5170
+    virtual ~ECanoeControlHandler();                        // 0x004d5230
+    virtual bool Activate(int flags);                       // 0x004d5250
+    virtual bool Deactivate();                              // 0x004d5330
+    virtual int GetId();                                    // 0x004d51e0
+    virtual const char *GetName();                          // 0x004d51f0
+    virtual void HandleControls_Internal(EInput &input);    // 0x004d53a0
+
+    EEntity *m_canoe;               // 0x230
+    float m_waterLine;              // 0x234
+    float m_238;                    // 0x238
+    float m_23c;                    // 0x23c
+    float m_240;                    // 0x240
+};
+
+ECanoeControlHandler::ECanoeControlHandler(GameApp *game) : EControlHandler(game) // 0x004d5170
+{
+    m_canoe = 0;
+    m_waterLine = 275.0f;
+    m_238 = 1.0f;
+    m_23c = 50.0f;
+    m_240 = 0.2f;
+}
+
+int ECanoeControlHandler::GetId() // 0x004d51e0
+{
+    return 10;
+}
+
+const char *ECanoeControlHandler::GetName() // 0x004d51f0
+{
+    return "canoe";
+}
+
+ECanoeControlHandler::~ECanoeControlHandler() // 0x004d5230
+{
+}
+
+bool ECanoeControlHandler::Activate(int flags) // 0x004d5250
+{
+    if (!flags)
+        return false;
+    EControlHandler::Activate(flags);
+    m_canoe = (EEntity *)flags;
+    m_canoe->GetScriptNumber("fWaterLine", &m_waterLine);
+    EPlayerEntity *player = GetPlayerControl();
+    EPhysics *phys = player->GetPhysics();
+    phys->m_flags.Set(0x32);
+    phys->onEnterCanoe(true);
+    player->ChangeAction(g_actionStand, 0, true, 0);
+    player->ChangeAction(g_actionCanoeIdle, 0, true, 0);
+    return true;
+}
+
+bool ECanoeControlHandler::Deactivate() // 0x004d5330
+{
+    EControlHandler::Deactivate();
+    EPlayerEntity *player = GetPlayerControl();
+    EPhysics *phys = player->GetPhysics();
+    phys->onEnterCanoe(false);
+    player->ClearPhysicsBit(0x32);
+    player->GetScriptObject()->SendMessage("ExitCanoeControlHandler", 0, 0, 0);
+    player->ClearPhysicsBit(0x31);
+    return true;
+}
+
+class ETrapezeControlHandler : public EControlHandler {
+public:
+    ETrapezeControlHandler(GameApp *game);                  // 0x00564a80
+    virtual void Reset();                                   // 0x00564b20
+    virtual bool Activate(int flags);                       // 0x00564b50
+    virtual bool Deactivate();                              // 0x00565440
+    virtual int GetId();                                    // 0x00564ab0
+    virtual const char *GetName();                          // 0x00564ac0
+    virtual EEntity *GetItem();                             // 0x00564ad0
+    virtual void HandleControls_Internal(EInput &input);    // 0x005655d0
+
+    EEntity *m_trapeze;             // 0x230
+    float m_234;                    // 0x234
+    float m_238;                    // 0x238
+};
+
+ETrapezeControlHandler::ETrapezeControlHandler(GameApp *game) : EControlHandler(game) // 0x00564a80
+{
+}
+
+int ETrapezeControlHandler::GetId() // 0x00564ab0
+{
+    return 4;
+}
+
+const char *ETrapezeControlHandler::GetName() // 0x00564ac0
+{
+    return "trapeze";
+}
+
+EEntity *ETrapezeControlHandler::GetItem() // 0x00564ad0
+{
+    return m_trapeze;
+}
+
+void ETrapezeControlHandler::Reset() // 0x00564b20
+{
+    m_234 = 0.0f;
+    m_238 = 0.0f;
+}
+
+struct EZeroVec3 {
+    EZeroVec3() { z = 0.0f; y = 0.0f; x = 0.0f; }
+    float x, y, z;
+};
+
+struct EInitVec3 {
+    EInitVec3(float a, float b, float c) { x = a; y = b; z = c; }
+    float x, y, z;
+};
+
+class ETightropeControlHandler : public EControlHandler {
+public:
+    ETightropeControlHandler(GameApp *game);                // 0x0055e4f0
+    virtual void Update();                                  // 0x0055e630
+    virtual void Reset();                                   // 0x0055e600
+    virtual bool Activate(int flags);                       // 0x0055e670
+    virtual bool Deactivate();                              // 0x0055eb60
+    virtual int GetId();                                    // 0x0055e590
+    virtual const char *GetName();                          // 0x0055e5a0
+    virtual void Vf24(int unknown);                         // 0x00560ba0
+    virtual EEntity *GetItem();                             // 0x0055e5b0
+    virtual void HandleControls_Internal(EInput &input);    // 0x0055ec10
+    virtual void Vf3c(int unknown);                         // 0x00560290
+
+    EEntity *m_rope;                // 0x230
+    int m_234;                      // 0x234
+    char pad238[0x244 - 0x238];
+    EZeroVec3 m_244;                // 0x244
+    EZeroVec3 m_250;                // 0x250
+    EZeroVec3 m_25c;                // 0x25c
+};
+
+ETightropeControlHandler::ETightropeControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_rope(0) // 0x0055e4f0
+{
+}
+
+int ETightropeControlHandler::GetId() // 0x0055e590
+{
+    return 7;
+}
+
+const char *ETightropeControlHandler::GetName() // 0x0055e5a0
+{
+    return "Tightrope";
+}
+
+EEntity *ETightropeControlHandler::GetItem() // 0x0055e5b0
+{
+    return m_rope;
+}
+
+void ETightropeControlHandler::Reset() // 0x0055e600
+{
+    EControlHandler::Reset();
+    m_rope = 0;
+    m_234 = 0;
+}
+
+ETKControlHandler::ETKControlHandler(GameApp *game) : EControlHandler(game) // 0x00560c30
+{
+    m_23c = 0;
+    m_244 = 0;
+    m_248 = 0;
+    m_requireHeldButton = true;
+    m_requireTarget = true;
+    m_oldWay = false;
+    m_258 = false;
+    m_259 = false;
+    ZeroVec(&m_25c);
+    m_268 = 0;
+    m_270 = 0;
+    memset(m_230, 0, sizeof(m_230));
+}
+
+int ETKControlHandler::GetId() // 0x00560d00
+{
+    return 8;
+}
+
+const char *ETKControlHandler::GetName() // 0x00560d10
+{
+    return "Telekinesis";
+}
+
+ETKControlHandler::~ETKControlHandler() // 0x00560d50
+{
+    Shutdown();
+}
+
+struct EWallTri {
+    EZeroVec3 v[3];
+};
+
+class EWallControlHandler : public EControlHandler {
+public:
+    EWallControlHandler(GameApp *game);                     // 0x00567530
+    virtual bool Activate(int flags);                       // 0x00567680
+    virtual bool Deactivate();                              // 0x00567760
+    virtual int GetId();                                    // 0x00567630
+    virtual const char *GetName();                          // 0x00567640
+    virtual void HandleControls_Internal(EInput &input);    // 0x00567980
+
+    char pad230[0x238 - 0x230];
+    EWallTri m_238;                 // 0x238
+    EZeroVec3 m_25c;                // 0x25c
+    EZeroVec3 m_268;                // 0x268
+    EInitVec3 m_274;                // 0x274
+    EInitVec3 m_280;                // 0x280
+};
+
+EWallControlHandler::EWallControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_274(0.0f, 0.0f, 0.0f),
+    m_280(1.0f, 0.0f, 0.0f) // 0x00567530
+{
+}
+
+int EWallControlHandler::GetId() // 0x00567630
+{
+    return 9;
+}
+
+const char *EWallControlHandler::GetName() // 0x00567640
+{
+    return "wall";
+}
+
+bool EWallControlHandler::Deactivate() // 0x00567760
+{
+    EControlHandler::Deactivate();
+    ControlsNeedBothHands(false);
+    EPlayerEntity *player = GetPlayerControl();
+    player->ClearPhysicsBit(0x2c);
+    player->ClearPhysicsBit(0x2d);
+    return true;
+}
+
+struct EPsackList : public ContextListBase {
+    EPsackList() : ContextListBase(1) {}
+};
+
+class EPsackControlHandler : public EControlHandler {
+public:
+    EPsackControlHandler(GameApp *game);                    // 0x005470f0
+    virtual ~EPsackControlHandler();                        // 0x00547240
+    virtual bool Activate(int flags);                       // 0x00547270
+    virtual bool Deactivate();                              // 0x00547330
+    virtual int GetId();                                    // 0x005471f0
+    virtual const char *GetName();                          // 0x00547200
+    virtual void HandleControls_Internal(EInput &input);    // 0x00547450
+
+    char pad230[0x238 - 0x230];
+    bool m_238;                     // 0x238
+    char pad239[0x254 - 0x239];
+    EZeroVec3 m_254;                // 0x254
+    EZeroVec3 m_260;                // 0x260
+    EZeroVec3 m_26c;                // 0x26c
+    int m_278;                      // 0x278
+    EZeroVec3 m_27c;                // 0x27c
+    EZeroVec3 m_288;                // 0x288
+    EPsackList m_294;               // 0x294
+};
+
+EPsackControlHandler::EPsackControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_238(true) // 0x005470f0
+{
+}
+
+int EPsackControlHandler::GetId() // 0x005471f0
+{
+    return 2;
+}
+
+const char *EPsackControlHandler::GetName() // 0x00547200
+{
+    return "psack";
+}
+
+EPsackControlHandler::~EPsackControlHandler() // 0x00547240
+{
+}
+
+struct EZeroSeg3 {
+    EZeroVec3 a;
+    EZeroVec3 b;
+};
+
+struct EZeroVec2 {
+    EZeroVec2() { x = 0.0f; y = 0.0f; }
+    float x, y;
+};
+
+struct EIdentityMat {
+    EMatrix m;
+    EIdentityMat() { m = g_identityMatrix; }
+};
+
+class ELadderControlHandler : public EControlHandler {
+public:
+    ELadderControlHandler(GameApp *game);                   // 0x005291f0
+    virtual void Update();                                  // 0x00529680
+    virtual void Reset();                                   // 0x00529390
+    virtual bool Activate(int flags);                       // 0x005293e0
+    virtual bool Deactivate();                              // 0x00529550
+    virtual int GetId();                                    // 0x00529320
+    virtual const char *GetName();                          // 0x00529330
+    virtual EEntity *GetItem();                             // 0x00529340
+    virtual void HandleControls_Internal(EInput &input);    // 0x00529a10
+
+    EEntity *m_ladder;              // 0x230
+    EZeroVec3 m_234;                // 0x234
+    char pad240[0x248 - 0x240];
+    EZeroVec3 m_248;                // 0x248
+    EZeroVec3 m_254;                // 0x254
+    EZeroSeg3 m_260;                // 0x260
+    EZeroVec3 m_278;                // 0x278
+    EZeroVec3 m_284;                // 0x284
+};
+
+ELadderControlHandler::ELadderControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_ladder(0) // 0x005291f0
+{
+}
+
+int ELadderControlHandler::GetId() // 0x00529320
+{
+    return 15;
+}
+
+const char *ELadderControlHandler::GetName() // 0x00529330
+{
+    return "Ladder";
+}
+
+EEntity *ELadderControlHandler::GetItem() // 0x00529340
+{
+    return m_ladder;
+}
+
+void ELadderControlHandler::Reset() // 0x00529390
+{
+    EControlHandler::Reset();
+    m_ladder = 0;
+    *(Vector3 *)&m_234 = Vector3(0.0f, 1.0f, 0.0f);
+}
+
+class ECantileverControlHandler : public EControlHandler {
+public:
+    ECantileverControlHandler(GameApp *game);               // 0x004d5db0
+    virtual void Update();                                  // 0x004d72b0
+    virtual bool Activate(int flags);                       // 0x004d5f40
+    virtual bool Deactivate();                              // 0x004d7100
+    virtual int GetId();                                    // 0x004d5ed0
+    virtual const char *GetName();                          // 0x004d5ee0
+    virtual void Vf24(int unknown);                         // 0x004db310
+    virtual EEntity *GetItem();                             // 0x004d5ef0
+    virtual void HandleControls_Internal(EInput &input);    // 0x004d7e30
+    virtual void Vf3c(int unknown);                         // 0x004da060
+
+    char pad230[0x280 - 0x230];
+    EEntity *m_cantilever;          // 0x280
+    char pad284[0x290 - 0x284];
+    EIdentityMat m_290;             // 0x290
+    char pad2d0[0x2e0 - 0x2d0];
+    EIdentityMat m_2e0;             // 0x2e0
+    char pad320[0x324 - 0x320];
+    EZeroVec3 m_324;                // 0x324
+    EZeroVec3 m_330;                // 0x330
+    EZeroVec3 m_33c;                // 0x33c
+    int m_348;                      // 0x348
+    float m_34c;                    // 0x34c
+    bool m_350;                     // 0x350
+    char pad351[3];
+    int m_354;                      // 0x354
+    char pad358[0x360 - 0x358];
+    float m_360;                    // 0x360
+    EZeroVec2 m_364;                // 0x364
+};
+
+ECantileverControlHandler::ECantileverControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_cantilever(0),
+    m_34c(0.0f),
+    m_350(false),
+    m_354(0),
+    m_360(0.0f) // 0x004d5db0
+{
+}
+
+int ECantileverControlHandler::GetId() // 0x004d5ed0
+{
+    return 5;
+}
+
+const char *ECantileverControlHandler::GetName() // 0x004d5ee0
+{
+    return "cantilever";
+}
+
+EEntity *ECantileverControlHandler::GetItem() // 0x004d5ef0
+{
+    return m_cantilever;
+}
+
+class ERailControlHandler : public EControlHandler {
+public:
+    ERailControlHandler(GameApp *game);                     // 0x00549240
+    virtual void Update();                                  // 0x00549720
+    virtual bool Activate(int flags);                       // 0x005493d0
+    virtual bool Deactivate();                              // 0x00549830
+    virtual int GetId();                                    // 0x00549360
+    virtual const char *GetName();                          // 0x00549370
+    virtual void Vf24(int unknown);                         // 0x005497a0
+    virtual EEntity *GetItem();                             // 0x00549380
+    virtual void HandleControls_Internal(EInput &input);    // 0x00549d60
+    virtual void Vf3c(int unknown);                         // 0x00549f00
+
+    EEntity *m_rail;                // 0x230
+    EZeroVec3 m_234;                // 0x234
+    char pad240[0x25c - 0x240];
+    EZeroVec3 m_25c;                // 0x25c
+    EZeroVec3 m_268;                // 0x268
+    EZeroVec3 m_274;                // 0x274
+    int m_280;                      // 0x280
+    EZeroVec3 m_284;                // 0x284
+    EZeroVec3 m_290;                // 0x290
+    int m_29c;                      // 0x29c
+    int m_2a0;                      // 0x2a0
+};
+
+ERailControlHandler::ERailControlHandler(GameApp *game) :
+    EControlHandler(game),
+    m_rail(0),
+    m_2a0(0) // 0x00549240
+{
+}
+
+int ERailControlHandler::GetId() // 0x00549360
+{
+    return 16;
+}
+
+const char *ERailControlHandler::GetName() // 0x00549370
+{
+    return "RailSlide";
+}
+
+EEntity *ERailControlHandler::GetItem() // 0x00549380
+{
+    return m_rail;
+}
+
+inline void ZeroVecXYZ(Vector3 *v)
+{
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
+}
+
+ELevitationControlHandler::ELevitationControlHandler(GameApp *game) : EControlHandler(game) // 0x004b7600
+{
+    ZeroVecXYZ(&m_230);
+    m_23c = 0;
+    m_244 = false;
+    m_245 = false;
+    m_246 = false;
+    m_247 = false;
+    m_248 = 0;
+    m_24c = 0.0f;
+    ZeroVec(&m_250);
+    m_25c = 0.0f;
+    m_jumpInhibitUntil = 0.0f;
+}
+
+int ELevitationControlHandler::GetId() // 0x004b7730
+{
+    return 3;
+}
+
+const char *ELevitationControlHandler::GetName() // 0x004b7740
+{
+    return "ball";
+}
+
+ELevitationControlHandler::~ELevitationControlHandler() // 0x004b7780
+{
+}
+
+void ELevitationControlHandler::Reset() // 0x004b77a0
+{
+    m_25c = 0.0f;
+    ZeroVecXYZ(&m_230);
+}
+
+void EPlayerControlHandler::onActionChanged(int oldAction, int newAction) // 0x00537560
+{
+    bool needBoth = IsInAnyAction(this, g_actionHangLedge, g_actionHangDismount, g_actionHangStill, g_actionHangShimmyL, g_actionHangShimmyR, g_actionPsiFloat, 0);
+    ControlsNeedBothHands(needBoth);
+}
+
+void EPlayerControlHandler::SetMusicState(int state) // 0x005375c0
+{
+    if (state == m_musicState)
+        return;
+    EPlayerEntity *player = GetPlayerControl();
+    EScriptObject *script = player->GetScriptObject();
+    CallScriptFunction(script, "onSetMusicState", "i", state);
+    m_musicState = state;
+}
+
+bool EPlayerControlHandler::RecentlyHitWall() // 0x00537620
+{
+    return g_game->GetTime() - m_lastWallHitTime < 0.1f;
+}
+
+extern bool g_endedPsiFloat;            // 0x0078bb05
+
+void EPlayerControlHandler::BeginPsiFloat() // 0x0053f510
+{
+    EPlayerEntity *player = GetPlayerControl();
+    if (m_psiFloating)
+        EndPsiFloat();
+    m_psiFloating = true;
+    player->SetPhysicsBit(0xe);
+    player->ResetIdleAnimationTimer();
+    player->GetThoughtBubble()->ChangeAction(g_bubbleActionOpenPsiFloat, 0, true, 0);
+}
+
+void EPlayerControlHandler::EndPsiFloat() // 0x0053f580
+{
+    if (!m_psiFloating)
+        return;
+    m_psiFloating = false;
+    g_endedPsiFloat = true;
+    GetPlayerControl()->ClearPhysicsBit(0xe);
+    GetPlayerControl()->GetThoughtBubble()->ChangeAction(g_bubbleActionClosePsiFloat, 0, true, 0);
+}
+
+void EPlayerControlHandler::CleanupReferences() // 0x0053f5f0
+{
+    EControlHandler::Update();
+}
+
+
+
+
+
+
+
+
+

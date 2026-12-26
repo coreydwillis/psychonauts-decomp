@@ -154,3 +154,103 @@ AnimationStub::~AnimationStub() // 0x00496050
     m_events = (EOwner_5e5340 *)0xdeadbeef;
     m_blend = (EOwner_48bc10 *)0xdeadbeef;
 }
+
+#include "stream.h"
+
+struct EAnimKey16 {
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void operator delete[](void *p) { _aligned_free(p); }
+    float v[4];
+};
+
+class EAnimTrackRoot {
+public:
+    EAnimTrackRoot() : m_04(0), m_parent(0) {}
+    virtual ~EAnimTrackRoot() {}
+    void operator delete(void *p) { _aligned_free(p); }
+
+    int m_04;                       // 0x04
+    class EAnimTrack *m_parent;     // 0x08
+};
+
+class EAnimTrackBase : public EAnimTrackRoot {
+public:
+    EAnimTrackBase() {}
+    virtual ~EAnimTrackBase() {}    // scalar deleting dtor: 0x00408ee0
+};
+
+class EAnimTrack : public EAnimTrackBase {
+public:
+    void *operator new(size_t size) { return _aligned_malloc(size, 16); }
+    EAnimTrack();                   // 0x00408e20
+    virtual ~EAnimTrack();          // 0x00408f60 (scalar deleting dtor: 0x00408f30)
+    bool Load(EStream *s);          // 0x00408fc0
+    EAnimTrack *Clone();            // 0x004092b0
+
+    int m_0c;                       // 0x0c
+    int m_10;                       // 0x10
+    float m_14;                     // 0x14
+    int m_18;                       // 0x18
+    EAnimKey16 *m_keys;             // 0x1c
+};
+
+EAnimTrack::EAnimTrack() // 0x00408e20
+{
+    m_0c = 0;
+    m_10 = 0;
+    m_14 = 1.0f;
+    m_18 = 0;
+}
+
+EAnimTrack::~EAnimTrack() // 0x00408f60
+{
+    if (!m_parent)
+        delete[] m_keys;
+    m_keys = 0;
+}
+
+bool EAnimTrack::Load(EStream *s) // 0x00408fc0
+{
+    s->Read(&m_0c, 4);
+    s->Read(&m_10, 4);
+    s->Read(&m_18, 4);
+    m_keys = new EAnimKey16[m_18];
+    s->Transfer((void *)m_keys, (unsigned int)sizeof(EAnimKey16), m_18);
+    return true;
+}
+
+EAnimTrack *EAnimTrack::Clone() // 0x004092b0
+{
+    EAnimTrack *c = new EAnimTrack();
+    c->m_parent = this;
+    c->m_0c = m_0c;
+    c->m_10 = m_10;
+    c->m_18 = m_18;
+    c->m_keys = m_keys;
+    return c;
+}
+
+extern EAnimManager *g_animManager; // 0x00782f24
+
+bool CreateAnimManager(unsigned int cacheSize) // 0x00409370
+{
+    if (!cacheSize)
+        cacheSize = 0x480000;
+    if (!g_animManager) {
+        g_animManager = new EAnimManager(cacheSize);
+        return true;
+    }
+    return false;
+}
+
+bool DestroyAnimManager() // 0x004093d0
+{
+    if (g_animManager) {
+        delete g_animManager;
+        g_animManager = 0;
+        return true;
+    } else {
+        return false;
+    }
+}
+

@@ -172,3 +172,11 @@ void ResourceCache::RemoveAll() // 0x006a6360
     Clear();
     memset(m_buckets, 0xff, m_bucketCount * sizeof(ResourceCacheHandle));
 }
+
+unsigned int ResourceCache::GetMemoryUsage() // 0x006a6180
+{
+    unsigned int bytes = 0;
+    bytes += m_bucketCount * sizeof(ResourceCacheHandle);
+    bytes += m_capacity * sizeof(ResourceCacheEntry);
+    return bytes;
+}

@@ -2,6 +2,16 @@
 // on what. Most names are provisional.
 #include "engine.h"
 #include "classes.h"
+#include "scene.h"
+#include "tri_cache.h"
+
+extern EScene g_noDomainScene;              // 0x00782fb4, the scene without a domain
+
+struct EPhysicsWatcher {
+    char pad0[4];
+    EPhysics *m_owner;              // 0x04
+    EPhysicsWatcher *m_next;        // 0x08
+};
 
 EPhysics *NewPhysics(EEntity *entity) // 0x004660a0
 {
@@ -104,3 +114,47 @@ void EPhysics::SetGround(EPhysics *ground, bool quiet) // 0x00466850
     }
     GetEntity()->OnGroundChange(from, to, quiet);
 }
+
+void EPhysics::DetachChildren() // 0x00466db0
+{
+    while (m_firstChild)
+        m_firstChild->DetachFromParent();
+}
+
+void EPhysics::OnDelete() // 0x004667d0
+{
+    DetachChildren();
+    DetachFromParent();
+    while (m_firstOnGround)
+        m_firstOnGround->SetGround(0, false);
+    SetGround(0, false);
+    for (EPhysicsWatcher *w = m_firstWatcher; w; w = w->m_next)
+        w->m_owner = 0;
+    m_firstWatcher = 0;
+}
+
+void EPhysics::OnDomainChange(EDomain *from, EDomain *to) // 0x00466c50
+{
+    if (from)
+        from->m_scene->Remove(GetEntity());
+    m_scene = &g_noDomainScene;
+    if (to) {
+        m_scene = GetEntity()->GetDomain()->m_scene;
+        m_scene->Add(GetEntity());
+    }
+    if (m_triCache)
+        m_triCache->OnDomainChange(from, to);
+}
+
+static const float kMinMass = 0.001f;
+
+void EPhysics::SetMass(float mass) // 0x0046de30
+{
+    m_mass = kMinMass < mass ? kMinMass : mass;
+}
+
+void EPhysics::Simulate(float ms) // 0x004690f0
+{
+    End_ProcessTouch();
+}
+

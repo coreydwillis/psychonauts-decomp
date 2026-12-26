@@ -351,6 +351,7 @@ public:
     virtual void Vf48();
     virtual void Vf4c();
     virtual bool Vf64(int unknown);
+    void OnPlayerMeshChanged();                             // 0x005eb370, provisional name
 
     bool m_6c;                      // 0x6c
     bool m_bounceDisabled;          // 0x6d
