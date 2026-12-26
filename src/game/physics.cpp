@@ -10163,7 +10163,397 @@ void EMenuStr2_675090::Set(const char *s) // 0x00675090
     strncpy(m_135, s, 0xff);
     m_135[0xfe] = 0;
 }
+
+// ============================================================================
+// Core Engine Functions Batch 23 (45-50 B, crossing 31.00% code bytes!)
+// ============================================================================
+
+// 1. 0x004270a0 (50 B)
+void FreeFileName_4270a0(void *p, int a, int b);
+struct EFileState_4270a0 {
+    int m_0;
+    void *m_4;
+    char pad8[0x28];
+    int m_30;
+    void SetState(int s); // 0x004270a0
+};
+
+void EFileState_4270a0::SetState(int s) // 0x004270a0
+{
+    if (m_30 == 1) {
+        FreeFileName_4270a0(m_4, 0x1a, 1);
+    }
+    m_30 = s;
+}
+
+// 2. 0x0048a170 (50 B)
+struct EReset3_48a170 {
+    char pad0[0x114];
+    int m_114;
+    char pad118[0x1a4 - 0x118];
+    int m_1a4;
+    char pad1a8[8];
+    int m_1b0;
+    void Reset(); // 0x0048a170
+};
+
+void EReset3_48a170::Reset() // 0x0048a170
+{
+    m_1a4 = 0;
+    m_114 = 0;
+    m_1b0 = 0;
+}
+
+// 3. 0x0051ca60 (50 B)
+struct EZero4_51ca60 {
+    int m_0;
+    int m_4;
+    unsigned __int64 m_8;
+    EZero4_51ca60(); // 0x0051ca60
+};
+
+EZero4_51ca60::EZero4_51ca60() // 0x0051ca60
+{
+    m_0 = 0;
+    m_4 = 0;
+    m_8 = 0;
+}
+
+// 4. 0x005cb5a0 (50 B)
+struct EScrFwd5_5cb5a0 {
+    void Call(int a, int b, int c, int d, int e); // 0x005cb5a0
+};
+struct EScrMgr5_5cb5a0 {
+    void Call5(int a, int b, int c, int d, int e);
+};
+struct EAppScr5_5cb5a0 {
+    char pad0[0x9a34];
+    EScrMgr5_5cb5a0 m_9a34;
+};
+extern EAppScr5_5cb5a0 *g_app_5cb5a0;
+
+void EScrFwd5_5cb5a0::Call(int a, int b, int c, int d, int e) // 0x005cb5a0
+{
+    g_app_5cb5a0->m_9a34.Call5(a, b, c, d, e);
+}
+
+// 5. 0x005f06c0 (50 B)
+struct EFacialAnim_5f06c0 {
+    void Load(const char *path);
+};
+struct EFacialWrap_5f06c0 {
+    char pad0[0x1d4];
+    EFacialAnim_5f06c0 *m_1d4;
+};
+struct EDartFacial_5f06c0 {
+    char pad0[0xa8];
+    EFacialWrap_5f06c0 *m_a8;
+    void SetDefault(); // 0x005f06c0
+};
+
+void EDartFacial_5f06c0::SetDefault() // 0x005f06c0
+{
+    EFacialAnim_5f06c0 *s = m_a8->m_1d4;
+    if (s) {
+        s->Load("Anims/DartNew/GeneralFacial/Default.pba");
+    }
+}
+
+// 6. 0x00611370 (50 B)
+struct EEntFlags_611370 {
+    bool GetScriptInt(const char *name, int *out);
+    bool IsCantilever(); // 0x00611370
+};
+
+bool EEntFlags_611370::IsCantilever() // 0x00611370
+{
+    int v;
+    if (GetScriptInt("bCantilever", &v)) {
+        return v != 0;
+    }
+    return false;
+}
+
+// 7. 0x00627130 (50 B) -- Issue #112
+struct EPageInit_627130 {
+    char pad0[0xf0];
+    int m_f0;
+    char padf4[0x134 - 0xf4];
+    int m_134;
+    int m_138;
+    void Init(); // 0x00627130
+};
+
+void EPageInit_627130::Init() // 0x00627130
+{
+    m_134 = 2;
+    m_f0 = 0;
+    m_138 = 0;
+}
+
+// 8. 0x00412230 (49 B)
+struct ERect16_412230 {
+    int a, b, c, d;
+};
+struct EGetB0_412230 {
+    char pad0[0xb0];
+    ERect16_412230 m_b0;
+    ERect16_412230 Get(); // 0x00412230
+};
+
+ERect16_412230 EGetB0_412230::Get() // 0x00412230
+{
+    return m_b0;
+}
+
+// 9. 0x0048d2b0 (49 B)
+struct EAnimSet_48d2b0 {
+    char pad0[0x104];
+    float m_104;
+    char pad108[4];
+    unsigned char m_10c;
+    char pad10d[0xb];
+    float m_118;
+    void Set(unsigned char a, float b, float c); // 0x0048d2b0
+};
+
+void EAnimSet_48d2b0::Set(unsigned char a, float b, float c) // 0x0048d2b0
+{
+    m_10c = a;
+    m_118 = b;
+    m_104 = c;
+}
+
+// 10. 0x004f1880 (49 B)
+struct EDumpStrm_4f1880 {
+    virtual void __cdecl V00(const char *fmt, ...);
+    virtual void V04();
+    virtual void V08(int n);
+};
+struct EAnimInfo_4f1880 {
+    void Dump(EDumpStrm_4f1880 *s); // 0x004f1880
+};
+
+void EAnimInfo_4f1880::Dump(EDumpStrm_4f1880 *s) // 0x004f1880
+{
+    s->V00("Event Animation Info");
+    s->V08(1);
+}
+
+// 11. 0x00503670 (49 B)
+struct EVaTgt_503670 {
+    void Call(int a, int b, int c, int d, char *ap);
+};
+
+void FwdVa5_503670(EVaTgt_503670 *o, int a, int b, int c, int d, ...) // 0x00503670
+{
+    char *ap = (char *)(&d + 1);
+    o->Call(a, b, c, d, ap);
+    ap = 0;
+}
+
+// 12. 0x00421e20 (48 B)
+struct ENode18_421e20 {
+    char pad0[0x18];
+    ENode18_421e20 *m_18;
+    inline ENode18_421e20 *GetParent() { return m_18; }
+    ENode18_421e20 *GetRoot(); // 0x00421e20
+};
+
+ENode18_421e20 *ENode18_421e20::GetRoot() // 0x00421e20
+{
+    ENode18_421e20 *p = this;
+    while (p->GetParent()) {
+        p = p->m_18;
+    }
+    return p;
+}
+
+// 13. 0x00509d20 (48 B)
+struct EGameApp_509d20 {
+    char pad0[0x9a34];
+    EScriptMgr_509d50 m_9a34;
+    void StartupScripts(); // 0x00509d20
+};
+
+void EGameApp_509d20::StartupScripts() // 0x00509d20
+{
+    bool ok = CallHook_509d50(&m_9a34, "run_hook", "s", "startup");
+}
+
+// 14. 0x005d96d0 (48 B)
+struct EColorSet_5d96d0 {
+    float r, g, b, a;
+    void Set(float rIn, float gIn, float bIn, float aIn); // 0x005d96d0
+};
+
+void EColorSet_5d96d0::Set(float rIn, float gIn, float bIn, float aIn) // 0x005d96d0
+{
+    r = rIn;
+    g = gIn;
+    b = bIn;
+    a = aIn;
+}
+
+// 15. 0x00629410 (48 B) -- Issue #112
+struct EPageSet_629410 {
+    int m_0;
+    int m_4;
+    void Init(int a, int b, int mode);
+    void Refresh();
+    void Set(int a, int b, int c); // 0x00629410
+};
+
+void EPageSet_629410::Set(int a, int b, int c) // 0x00629410
+{
+    Init(a, b, 2);
+    m_4 = c;
+    Refresh();
+}
+
+// 16. 0x0045c6a0 (47 B)
+struct ESlotRec_45c6a0 {
+    int m_0;
+    int m_4;
+    char pad8[0x18];
+};
+struct ESlotValid_45c6a0 {
+    char pad0[0x24];
+    ESlotRec_45c6a0 *m_24;
+    bool IsValid(int idx); // 0x0045c6a0
+};
+
+bool ESlotValid_45c6a0::IsValid(int idx) // 0x0045c6a0
+{
+    ESlotRec_45c6a0 *r = &m_24[idx];
+    if (r->m_4 == -1) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+// 17. 0x0041fe70 (46 B) -- Issue #110 (EScene::TestSphere)
+struct ESceneSph_41fe70 {
+    void TestSphere(int a, int b, int c, int d, float e);
+};
+struct ESceneWrap_41fe70 {
+    ESceneSph_41fe70 *m_0;
+    void TestSphere(int a, int b, int c, int d, float e); // 0x0041fe70
+};
+
+void ESceneWrap_41fe70::TestSphere(int a, int b, int c, int d, float e) // 0x0041fe70
+{
+    m_0->TestSphere(a, b, c, d, e);
+}
+
+// 18. 0x00489c70 (46 B)
+struct ECbObj_489c70 {
+    char pad0[0x28];
+    unsigned char m_28;
+    bool Check(int e);
+};
+
+bool ECb_489c70(int a, ECbObj_489c70 *o, int c, int d, int e) // 0x00489c70
+{
+    ECbObj_489c70 *p = o;
+    if (p->Check(e)) {
+        p->m_28 = 1;
+        return false;
+    }
+    return true;
+}
+
+// 22. 0x00553c80 (46 B)
+struct EAutoSave_553c80 {
+    int Calc(const char *name, int a, int b);
+    int GetSize(); // 0x00553c80
+};
+
+int EAutoSave_553c80::GetSize() // 0x00553c80
+{
+    int sz = 0;
+    sz += Calc("Autosave", 0, 0);
+    return sz;
+}
+
+// 23. 0x005cb5e0 (46 B)
+struct EScrMgr4_5cb5e0 {
+    void Call4(void *self, int a, int b, int c);
+};
+struct EAppScr4_5cb5e0 {
+    char pad0[0x9a34];
+    EScrMgr4_5cb5e0 m_9a34;
+};
+extern EAppScr4_5cb5e0 *g_app_5cb5e0;
+struct EScrObjCall_5cb5e0 {
+    void Call(int a, int b, int c); // 0x005cb5e0
+};
+
+void EScrObjCall_5cb5e0::Call(int a, int b, int c) // 0x005cb5e0
+{
+    g_app_5cb5e0->m_9a34.Call4(this, a, b, c);
+}
+
+// 24. 0x005d9740 (46 B)
+struct EArr18_5d9740 {
+    char pad0[0xc];
+    EArrWrap_507860 m_c;
+    unsigned short m_18;
+    EArr18_5d9740(); // 0x005d9740
+};
+
+EArr18_5d9740::EArr18_5d9740() // 0x005d9740
+{
+    m_18 = 0;
+}
+
+// 25. 0x005ec7a0 (46 B)
+struct EPairSub_5ec7a0 {
+    char pad0[0x18c];
+    EVecPairSet_5f5a50 m_18c;
+};
+struct ESetPair_5ec7a0 {
+    char pad0[0x10];
+    EPairSub_5ec7a0 *m_10;
+    void Set(const EVec3Copy_5f5a50 *a, const EVec3Copy_5f5a50 *b); // 0x005ec7a0
+};
+
+void ESetPair_5ec7a0::Set(const EVec3Copy_5f5a50 *a, const EVec3Copy_5f5a50 *b) // 0x005ec7a0
+{
+    EPairSub_5ec7a0 *s = m_10;
+    s->m_18c.Set(a, b);
+}
+
+// 26. 0x005f5930 (46 B)
+struct ESetVec6c_5f5930 {
+    char pad0[0x6c];
+    EVec3Copy_5f5a50 m_6c;
+    void Update();
+    void Set(const EVec3Copy_5f5a50 *v); // 0x005f5930
+};
+
+void ESetVec6c_5f5930::Set(const EVec3Copy_5f5a50 *v) // 0x005f5930
+{
+    m_6c = *v;
+    Update();
+}
+
+// 27. 0x0042c600 (45 B)
+struct EVec4Zero_42c600 {
+    float x, y, z, w;
+    EVec4Zero_42c600(); // 0x0042c600
+};
+
+EVec4Zero_42c600::EVec4Zero_42c600() // 0x0042c600
+{
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    w = 0.0f;
+}
 #endif
+
 
 
 
