@@ -1275,7 +1275,7 @@ address,size,origin,name,status,object
 0x00464ef0,73,pointer,,,
 0x00464f40,103,gap,,,
 0x00464fb0,67,pointer,,,
-0x00465000,71,pointer,?_0Vector3,matching,game/matrix.cpp
+0x00465000,71,pointer,?_0Vector3,matching,game/dialog_lua.cpp
 0x00465050,107,pointer,,,
 0x004650c0,118,pointer,,,
 0x00465140,107,pointer,,,
@@ -5100,9 +5100,9 @@ address,size,origin,name,status,object
 0x005a7c50,94,gap,AddSprite,matching,game/dialog_lua.cpp
 0x005a7cb0,415,gap,AddSprite_impl,matching,game/dialog_lua.cpp
 0x005a7e50,94,gap,AddSpriteHandle,matching,game/dialog_lua.cpp
-0x005a7eb0,1124,gap,AddSpriteHandle_impl,,
+0x005a7eb0,1124,gap,AddSpriteHandle_impl,matching,game/dialog_lua.cpp
 0x005a8320,94,gap,SpriteAdjust,matching,game/dialog_lua.cpp
-0x005a8380,1511,gap,SpriteAdjust_impl,,
+0x005a8380,1511,gap,SpriteAdjust_impl,matching,game/dialog_lua.cpp
 0x005a8970,94,gap,SpriteColor,matching,game/dialog_lua.cpp
 0x005a89d0,134,gap,SpriteColor_impl,matching,game/dialog_lua.cpp
 0x005a8a60,94,gap,SpriteFadeOnHUD,matching,game/dialog_lua.cpp
@@ -5187,7 +5187,7 @@ address,size,origin,name,status,object
 0x005abb10,94,gap,ShowMap,matching,game/dialog_lua.cpp
 0x005abb70,68,gap,ShowMap_impl,matching,game/dialog_lua.cpp
 0x005abbc0,94,gap,AddMapLabel,matching,game/dialog_lua.cpp
-0x005abc20,572,gap,AddMapLabel_impl,,
+0x005abc20,572,gap,AddMapLabel_impl,matching,game/dialog_lua.cpp
 0x005abe60,94,gap,CollectibleToJournalDisplay,matching,game/dialog_lua.cpp
 0x005abec0,322,gap,CollectibleToJournalDisplay_impl,matching,game/dialog_lua.cpp
 0x005ac010,94,gap,HUDRankup,matching,game/dialog_lua.cpp
@@ -5262,9 +5262,9 @@ address,size,origin,name,status,object
 0x005ade10,94,gap,DoesAnyGameProfileExist,matching,game/dialog_lua.cpp
 0x005ade70,115,gap,DoesAnyGameProfileExist_impl,matching,game/dialog_lua.cpp
 0x005adef0,94,gap,AddCreditsTextToMesh,matching,game/dialog_lua.cpp
-0x005adf50,586,gap,AddCreditsTextToMesh_impl,,
+0x005adf50,586,gap,AddCreditsTextToMesh_impl,matching,game/dialog_lua.cpp
 0x005ae1a0,94,gap,SetCreditsText,matching,game/dialog_lua.cpp
-0x005ae200,561,gap,SetCreditsText_impl,,
+0x005ae200,561,gap,SetCreditsText_impl,matching,game/dialog_lua.cpp
 0x005ae440,94,gap,PurgeCreditsText,matching,game/dialog_lua.cpp
 0x005ae4a0,68,gap,PurgeCreditsText_impl,matching,game/dialog_lua.cpp
 0x005ae4f0,94,gap,IsMainMenuStartPressed,matching,game/dialog_lua.cpp
