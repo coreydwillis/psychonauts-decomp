@@ -797,7 +797,7 @@ address,size,origin,name,status,object
 0x00434e90,94,gap,Spline_GetRight,matching,game/linecollision_lua.cpp
 0x00434ef0,274,gap,Spline_GetRight_impl,matching,game/linecollision_lua.cpp
 0x00435010,94,gap,Spline_FindClosestTo,matching,game/linecollision_lua.cpp
-0x00435070,385,gap,Spline_FindClosestTo_impl,,
+0x00435070,385,gap,Spline_FindClosestTo_impl,matching,game/linecollision_lua.cpp
 0x00435200,94,gap,Spline_FindClosest,matching,game/linecollision_lua.cpp
 0x00435260,529,gap,Spline_FindClosest_impl,,
 0x00435480,377,pointer,,,
@@ -4294,7 +4294,7 @@ address,size,origin,name,status,object
 0x005840c0,331,gap,IsPositionOnPath_impl,matching,game/navigation_lua.cpp
 0x00584210,679,gap,,,
 0x005844c0,94,gap,IsEntityOnPath,matching,game/navigation_lua.cpp
-0x00584520,361,gap,IsEntityOnPath_impl,,
+0x00584520,361,gap,IsEntityOnPath_impl,matching,game/navigation_lua.cpp
 0x00584690,94,gap,IsPathToEntitySolid,matching,game/navigation_lua.cpp
 0x005846f0,1042,gap,IsPathToEntitySolid_impl,,
 0x00584b10,94,gap,IsPathToPositionSolid,matching,game/navigation_lua.cpp
@@ -4302,7 +4302,7 @@ address,size,origin,name,status,object
 0x00584fb0,94,gap,GetPathInfo,matching,game/navigation_lua.cpp
 0x00585010,1113,gap,GetPathInfo_impl,,
 0x00585470,94,gap,SlerpVectors,matching,game/navigation_lua.cpp
-0x005854d0,443,gap,SlerpVectors_impl,,
+0x005854d0,443,gap,SlerpVectors_impl,matching,game/navigation_lua.cpp
 0x00585690,94,gap,RegisterNavLink,matching,game/navigation_lua.cpp
 0x005856f0,1065,gap,RegisterNavLink_impl,,
 0x00585b20,94,gap,ConnectNavLinks,matching,game/navigation_lua.cpp
@@ -4318,7 +4318,7 @@ address,size,origin,name,status,object
 0x00586180,94,gap,RegisterNavObstacle,matching,game/navigation_lua.cpp
 0x005861e0,898,gap,RegisterNavObstacle_impl,,
 0x00586570,94,gap,DeregisterNavObstacle,matching,game/navigation_lua.cpp
-0x005865d0,462,gap,DeregisterNavObstacle_impl,,
+0x005865d0,462,gap,DeregisterNavObstacle_impl,matching,game/navigation_lua.cpp
 0x005867a0,94,gap,ListNavObstacles,matching,game/navigation_lua.cpp
 0x00586800,267,gap,ListNavObstacles_impl,matching,game/navigation_lua.cpp
 0x00586910,94,gap,RenderReachable,matching,game/navigation_lua.cpp
@@ -4356,9 +4356,9 @@ address,size,origin,name,status,object
 0x005881d0,94,gap,SetEntityStepHeight,matching,game/collision_lua.cpp
 0x00588230,125,gap,SetEntityStepHeight_impl,matching,game/collision_lua.cpp
 0x005882b0,94,gap,SetEntityCollideCylinder,matching,game/collision_lua.cpp
-0x00588310,306,gap,SetEntityCollideCylinder_impl,,
+0x00588310,306,gap,SetEntityCollideCylinder_impl,matching,game/collision_lua.cpp
 0x00588450,94,gap,SetEntityCollideSphere,matching,game/collision_lua.cpp
-0x005884b0,854,gap,SetEntityCollideSphere_impl,,
+0x005884b0,854,gap,SetEntityCollideSphere_impl,matching,game/collision_lua.cpp
 0x00588810,94,gap,GetEntityCollideSpheres,matching,game/collision_lua.cpp
 0x00588870,198,gap,GetEntityCollideSpheres_impl,matching,game/collision_lua.cpp
 0x00588940,94,gap,SetEntityCollideGeometry,matching,game/collision_lua.cpp

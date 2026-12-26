@@ -1253,7 +1253,9 @@ public:
     class EMeshEntity *GetOwnerME() const;                  // 0x00466d10
     EPhysics *GetParent() { return m_localMatrix ? m_localMatrix->m_parent : 0; }
     EEntity *GetEntity() { return m_entity; }
+    EPhysics *GetGround() { return m_ground; }
     EEntity *GetGroundEntity() { return m_ground ? m_ground->GetEntity() : 0; }
+    void GetNavInfo(unsigned int &zone, unsigned int &cell) { zone = m_navInfo.m_zone; cell = m_navInfo.m_cell; }
     unsigned int GetPhysFlags() { return m_physFlags; }
     EEntity *GetIgnoreEntity() { return m_ignoreEntity; }
     bool TestPhysFlag(unsigned int flag) { return (flag & m_physFlags) != 0; }
@@ -1267,6 +1269,7 @@ public:
     struct ESphere GetWorldSphere(int i);       // 0x0046a200, provisional name
     struct EScene *GetScene() { return m_scene; }
     ECollideSphere &GetCollideSphere(int i) { return m_spheres[i]; }
+    int GetNumCollideSpheres() { return m_numSpheres; }
     EEntity *GetTouching(int i) { return m_touching[i].m_entity; }
     void SetNavGroup(unsigned int group);
     int GetMode();

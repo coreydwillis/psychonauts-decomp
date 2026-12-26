@@ -48,7 +48,39 @@ LUA_FUNCTION(IsPositionOnPath)
     return 1;
 }
 
-LUA_FUNCTION_TODO(IsEntityOnPath)
+LUA_FUNCTION(IsEntityOnPath)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    EEntity *g = GetEntityArg(L, 1, false, 0);
+    if (!g)
+        return 0;
+    bool u = v >= 2 ? (GetNumberArg(L, 2, true) != 0) : 0;
+    EMeshNode80 *e;
+    bool t = false;
+    EMeshNode80 *m;
+    int o = 0;
+    ELevel *q = g_game->GetLevelManager()->m_level;
+    EMeshAnimManager *c = q->m_meshAnims;
+    EMeshNode80 *r = q->GetNavigation();
+    m = r;
+    e = r;
+    void *l = 0;
+    int i = 0;
+    int k = 0xff;
+    Vector3 f;
+    f.z = 0.0f;
+    f.y = 0.0f;
+    f.x = 0.0f;
+    int w;
+    FindEntityNavInfo(c, g, &f, 0, &l, &m, &k, &w, u);
+    if (k != 0xff)
+        lua_pushnumber(L, 1.0f);
+    else
+        lua_pushnumber(L, 0.0f);
+    return 1;
+}
 
 LUA_FUNCTION_TODO(IsPathToEntitySolid)
 
@@ -56,7 +88,23 @@ LUA_FUNCTION_TODO(IsPathToPositionSolid)
 
 LUA_FUNCTION_TODO(GetPathInfo)
 
-LUA_FUNCTION_TODO(SlerpVectors)
+LUA_FUNCTION(SlerpVectors)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 7, 7))
+        return 0;
+    Vector3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    Vector3 u((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    float l = (float)GetNumberArg(L, 7, false);
+    EQuat k(i.ToEuler());
+    EQuat f(u.ToEuler());
+    EQuat v = k.Slerp(f, l, true);
+    Vector3 q;
+    q.Set(v.ToEuler());
+    Vector3 g = q.EulerToVector();
+    PushVector(L, g);
+    return 3;
+}
 
 LUA_FUNCTION_TODO(RegisterNavLink)
 
@@ -175,7 +223,36 @@ LUA_FUNCTION(SelectNavGroup)
 
 LUA_FUNCTION_TODO(RegisterNavObstacle)
 
-LUA_FUNCTION_TODO(DeregisterNavObstacle)
+LUA_FUNCTION(DeregisterNavObstacle)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EEntity *i = GetEntityArg(L, 1, false, 0);
+    if (!i)
+        return 0;
+    unsigned int u, v;
+    i->GetPhysics()->GetNavInfo(u, v);
+    if (u != 0xff) {
+        ELevel *f = g_game->GetLevelManager()->m_level;
+        Vector3 g;
+        g.z = 0.0f;
+        g.y = 0.0f;
+        g.x = 0.0f;
+        EMeshNode80 *q = f->GetNavigation();
+        if (!i->GetPhysics()->GetGround() ||
+            i->GetPhysics()->GetGround()->GetEntity() == (EEntity *)g_game->GetGameScript()) {
+            EMeshNode80 *k = f->GetNavigation();
+            k->OnEntityLeaveZone(i, u, v);
+        } else if (i->GetPhysics()->GetGround()->GetOwnerME() &&
+                   i->GetPhysics()->GetGround()->GetOwnerME()->GetMesh()) {
+            EMeshNode80 *l = i->GetPhysics()->GetGround()->GetOwnerME()->GetMesh()->m_34;
+            if (l)
+                l->OnEntityLeaveZone(i, u, v);
+        }
+    }
+    return 0;
+}
 
 LUA_FUNCTION(ListNavObstacles)
 {

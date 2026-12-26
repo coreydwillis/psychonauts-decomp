@@ -133,6 +133,28 @@ LUA_FUNCTION(Spline_GetRight)
     return 3;
 }
 
-LUA_FUNCTION_TODO(Spline_FindClosestTo)
+float FindNearestToPoint(const Vector3 &pos, ESplineCollision *spline, int *seg, float *t, int flags); // 0x00433620
+
+LUA_FUNCTION(Spline_FindClosestTo)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    EEntity *ent = GetEntityArg(L, 1, false, 0);
+    if (!ent)
+        return 0;
+    Vector3 pos((float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false), (float)GetNumberArg(L, 4, false));
+    ESplineCollision *col = *(ESplineCollision **)((char *)ent + 0x68);
+    if (!col)
+        return 0;
+    EMatrix inv = ent->GetPhysics()->m_matrix.RigidInverse();
+    Vector3 tmp = inv.TransformPoint(pos);
+    pos = tmp;
+    int seg;
+    float t;
+    float dist = FindNearestToPoint(pos, col, &seg, &t, 1);
+    lua_pushnumber(L, col->GetLengthAt(seg, t));
+    return 1;
+}
 
 LUA_FUNCTION_TODO(Spline_FindClosest)
