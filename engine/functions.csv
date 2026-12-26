@@ -1293,7 +1293,7 @@ address,size,origin,name,status,object
 0x004657e0,480,gap,,,
 0x004659c0,1051,code,,,
 0x00465de0,18,gap,,,
-0x00465e00,359,gap,,,
+0x00465e00,359,gap,MainWndProc_465e00,matching,game/menus.cpp
 0x00465fc0,172,code,,,
 0x00466070,15,gap,,,
 0x00466080,18,gap,SetPhysicsConstant,matching,game/game_constants.cpp
@@ -1971,7 +1971,7 @@ address,size,origin,name,status,object
 0x0049a920,142,pointer,ESkeleton::GetBoneId,matching,game/mesh.cpp
 0x0049a9b0,59,pointer,EJoint::GetBone,matching,game/mesh_fragments.cpp
 0x0049a9f0,73,pointer,,,
-0x0049aa40,488,pointer,,,
+0x0049aa40,488,pointer,EWind_49aa40::EvalNoise,matching,game/menus.cpp
 0x0049ac30,192,pointer,,,
 0x0049acf0,41,gap,EFwd3F_49acf0::Call2,matching,game/physics.cpp
 0x0049ad20,258,gap,EAnimCtrl_49ad20::EAnimCtrl_49ad20,matching,game/physics.cpp
@@ -2834,7 +2834,7 @@ address,size,origin,name,status,object
 0x00509cd0,79,pointer,EGameApp_509cd0::InitScripts,matching,game/physics.cpp
 0x00509d20,48,pointer,EGameApp_509d20::StartupScripts,matching,game/physics.cpp
 0x00509d50,74,pointer,EGameApp_509d50::ShutdownScripts,matching,game/physics.cpp
-0x00509da0,296,pointer,,,
+0x00509da0,296,pointer,EGameApp_509da0::InitControlHandlers,matching,game/menus.cpp
 0x00509ed0,23,gap,,,
 0x00509ef0,1351,pointer,,,
 0x0050a440,447,pointer,,,
@@ -7207,7 +7207,7 @@ address,size,origin,name,status,object
 0x00655920,73,gap,EMenuManager::InitMap,matching,game/menus.cpp
 0x00655970,21,pointer,,,
 0x00655990,13,gap,EMenuManager_655990::AddMapLabel,matching,game/menu_page.cpp
-0x006559a0,304,pointer,,,
+0x006559a0,304,pointer,EMenuSys_6559a0::Draw,matching,game/menus.cpp
 0x00655ad0,203,pointer,,,
 0x00655ba0,123,pointer,EPages_655ba0::Forward0c,matching,game/small_objects.cpp
 0x00655c20,123,pointer,EPages_655ba0::Forward10,matching,game/small_objects.cpp
@@ -7414,7 +7414,7 @@ address,size,origin,name,status,object
 0x00667500,869,pointer,,,
 0x00667870,135,pointer,EDisplayOptionsWidget::OnCancel,matching,game/pc_options_widgets.cpp
 0x00667900,1106,pointer,,,
-0x00667d60,304,pointer,,,
+0x00667d60,304,pointer,EDisplayOptionsPage_667e90::HasChanges,matching,game/menus.cpp
 0x00667e90,353,pointer,,,
 0x00668000,1294,pointer,,,
 0x00668510,104,pointer,EDisplayOptionsWidget::FindDisplayMode,matching,game/pc_options_widgets.cpp
@@ -7500,7 +7500,7 @@ address,size,origin,name,status,object
 0x0066f5d0,100,pointer,EPage_66f5d0::Reset,matching,game/physics.cpp
 0x0066f640,671,pointer,,,
 0x0066f8e0,17,pointer,,,
-0x0066f900,494,pointer,,,
+0x0066f900,494,pointer,EJournalDialog_66f900::HandleInput,matching,game/menus.cpp
 0x0066faf0,996,pointer,,,
 0x0066fee0,2464,pointer,,,
 0x00670880,122,pointer,EPage_670880::ScrollDown,matching,game/physics.cpp
