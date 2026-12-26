@@ -18,6 +18,13 @@ EAxisAngle RotationAboutAxis(const Vector3 &from, const Vector3 &to, const Vecto
 extern EMatrix RotationYMatrix(float angle);
 extern int g_scriptObjectTag;       // 0x0078cbc4
 
+struct EWorldMeshMgr {
+    void SetActiveMesh(void *mesh); // 0x0041f920
+
+    char pad0[0x1c];
+    ResourceList m_meshes;          // 0x1c
+};
+
 static inline void RotateMatrixY(EMatrix &m, float a)
 {
     if (a != 0.0f)
@@ -278,7 +285,30 @@ LUA_FUNCTION(DetachChildEntity)
     return 0;
 }
 
-LUA_FUNCTION_TODO(GetBoneWorldPosition)
+static inline EMatrix MulMat(const EMatrix &a, const EMatrix &b);
+
+LUA_FUNCTION(GetBoneWorldPosition)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    ETriggerA8 *mesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!mesh)
+        return 0;
+    const char *name = GetStringArg(L, 2, false);
+    unsigned int idx = n >= 3 ? (unsigned int)GetNumberArg(L, 3, true) : 0;
+    EBone *bone = idx ? mesh->GetBoneByNumber((unsigned short)idx) : mesh->FindBone(name);
+    if (!bone)
+        return 0;
+    EMatrix m = MulMat(mesh->GetWorldMatrix(), bone->GetMatrix());
+    PushVector3(L, m.GetTranslation());
+    Vector3 e;
+    e.Set(m.ToEuler());
+    lua_pushnumber(L, e.x);
+    lua_pushnumber(L, e.y);
+    lua_pushnumber(L, e.z);
+    return 6;
+}
 
 LUA_FUNCTION(GetBoneID)
 {
@@ -446,7 +476,28 @@ LUA_FUNCTION(AxisAngleToEuler)
     return 3;
 }
 
-LUA_FUNCTION_TODO(VectorToEuler)
+LUA_FUNCTION(VectorToEuler)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 6))
+        return 0;
+    Vector3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    Vector3 up = n >= 4 ? Vector3((float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true), (float)GetNumberArg(L, 6, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    if (v.x != 0.0 || v.y != 0.0 || v.z != 0.0) {
+        EMatrix m = g_identityMatrix;
+        m.SetOrientation(v, up);
+        Vector3 e;
+        e.Set(m.ToEuler());
+        lua_pushnumber(L, e.x);
+        lua_pushnumber(L, e.y);
+        lua_pushnumber(L, e.z);
+    } else {
+        lua_pushnumber(L, v.x);
+        lua_pushnumber(L, v.y);
+        lua_pushnumber(L, v.z);
+    }
+    return 3;
+}
 
 LUA_FUNCTION(EulerToVector)
 {
@@ -547,7 +598,23 @@ LUA_FUNCTION(MathRotateY)
     return 2;
 }
 
-LUA_FUNCTION_TODO(ApplyOrientation)
+LUA_FUNCTION(ApplyOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    Vector3 v1((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    Vector3 v2((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EMatrix m1 = EulerToMatrix(EEulerAngles(v1));
+    EMatrix m2 = EulerToMatrix(EEulerAngles(v2));
+    EMatrix m3 = m1 * m2;
+    m1 = m3;
+    EEulerAngles e(m1.ToEuler());
+    lua_pushnumber(L, e.x);
+    lua_pushnumber(L, e.y);
+    lua_pushnumber(L, e.z);
+    return 3;
+}
 
 LUA_FUNCTION(InvertOrientation)
 {
@@ -2840,7 +2907,41 @@ LUA_FUNCTION(LoadMesh)
 
 LUA_FUNCTION_TODO(LoadWorldMesh)
 
-LUA_FUNCTION_TODO(SetWorldMeshActive)
+LUA_FUNCTION(SetWorldMeshActive)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    unsigned int q = (unsigned int)lua_torawvalue(L, 1);
+    bool i = GetNumberArg(L, 2, false) != 0;
+    bool w = v >= 3 ? (GetNumberArg(L, 3, true) != 0) : 1;
+    void *f;
+    if (q < 100) {
+        ResourceList *list = &((EWorldMeshMgr *)g_game->m_mainDomain)->m_meshes;
+        ResourceListNode *node = list->GetFromBack(q);
+        if (!node)
+            node = list->GetFromBack(0);
+        if (!node)
+            f = 0;
+        else
+            f = node->m_data;
+    } else {
+        f = (void *)q;
+    }
+    EMeshNode80 *u = g_game->GetLevelManager()->GetLevel()->GetNavigation();
+    if (u && u->GetOwnerMesh() != f)
+        u->ClearObstacles();
+    ((EWorldMeshMgr *)g_game->m_mainDomain)->SetActiveMesh(f);
+    ELevel *g = g_game->GetLevelManager()->GetLevel();
+    if (g && g->GetMeshAnims()) {
+        for (EEntityIterator it((EDomain *)g->GetMeshAnims(), true, false); it.IsValid(); it.Next()) {
+            EPhysics *p = it.Get()->GetPhysics();
+            if (p)
+                p->ResetNavInfo(false);
+        }
+    }
+    return 0;
+}
 
 static inline ELevelManager *GetLevelMgr()
 {
@@ -3537,7 +3638,16 @@ LUA_FUNCTION(NativeMulQuatQuat)
     return 4;
 }
 
-LUA_FUNCTION_TODO(NativeMulQuatVec)
+LUA_FUNCTION(NativeMulQuatVec)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 7, 7))
+        return 0;
+    EQuat q((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false), (float)GetNumberArg(L, 4, false));
+    Vector3 v((float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false), (float)GetNumberArg(L, 7, false));
+    PushVector3(L, q * v);
+    return 3;
+}
 
 LUA_FUNCTION(NativeQuatToEuler)
 {

@@ -28,18 +28,6 @@ EQuat EQuat::operator*(const EQuat &q) const // 0x0069f320
     return r;
 }
 
-Vector3 EQuat::operator*(const Vector3 &v) const // 0x004942e0
-{
-    const EQuat &q = *this;
-    EQuat p(v.x * q.w - v.y * q.z + v.z * q.y,
-            v.x * q.z + v.y * q.w - v.z * q.x,
-            -v.x * q.y + v.y * q.x + v.z * q.w,
-            v.x * q.x + v.y * q.y + v.z * q.z);
-    return Vector3(q.w * p.x + q.x * p.w + q.y * p.z - q.z * p.y,
-                   q.w * p.y - q.x * p.z + q.y * p.w + q.z * p.x,
-                   q.w * p.z + q.x * p.y - q.y * p.x + q.z * p.w);
-}
-
 extern "C" EQuat *__stdcall D3DXQuaternionRotationMatrix(EQuat *out, const EMatrix *m);
 extern "C" EMatrix *__stdcall D3DXMatrixRotationQuaternion(EMatrix *out, const EQuat *q);
 
