@@ -5066,7 +5066,7 @@ address,size,origin,name,status,object
 0x005a6940,94,gap,UI_AdjustCollectible,matching,game/dialog_lua.cpp
 0x005a69a0,240,gap,UI_AdjustCollectible_impl,matching,game/dialog_lua.cpp
 0x005a6a90,94,gap,UI_AddFigment,matching,game/dialog_lua.cpp
-0x005a6af0,373,gap,UI_AddFigment_impl,,
+0x005a6af0,373,gap,UI_AddFigment_impl,matching,game/dialog_lua.cpp
 0x005a6c70,94,gap,ShowRecPlayInfo,matching,game/dialog_lua.cpp
 0x005a6cd0,129,gap,ShowRecPlayInfo_impl,matching,game/dialog_lua.cpp
 0x005a6d60,94,gap,RecordControllerInput,matching,game/dialog_lua.cpp
@@ -5119,7 +5119,7 @@ address,size,origin,name,status,object
 0x005a9070,402,gap,DialogChoiceAddOatmealTextures_impl,,
 0x005a9210,1069,gap,DialogChoiceBubble,,
 0x005a9640,94,gap,DialogChoiceSetLineColor,matching,game/dialog_lua.cpp
-0x005a96a0,327,gap,DialogChoiceSetLineColor_impl,,
+0x005a96a0,327,gap,DialogChoiceSetLineColor_impl,matching,game/dialog_lua.cpp
 0x005a97f0,94,gap,SetDialogBubbleCurSelection,matching,game/dialog_lua.cpp
 0x005a9850,99,gap,SetDialogBubbleCurSelection_impl,matching,game/dialog_lua.cpp
 0x005a98c0,94,gap,ExitDialogChoiceBubble,matching,game/dialog_lua.cpp
@@ -5131,7 +5131,7 @@ address,size,origin,name,status,object
 0x005a9c40,94,gap,SetDialogBubbleFontScale,matching,game/dialog_lua.cpp
 0x005a9ca0,199,gap,SetDialogBubbleFontScale_impl,matching,game/dialog_lua.cpp
 0x005a9d70,94,gap,JournalAddGoal,matching,game/dialog_lua.cpp
-0x005a9dd0,388,gap,JournalAddGoal_impl,,
+0x005a9dd0,388,gap,JournalAddGoal_impl,matching,game/dialog_lua.cpp
 0x005a9f60,94,gap,JournalCompletedGoal,matching,game/dialog_lua.cpp
 0x005a9fc0,128,gap,JournalCompletedGoal_impl,matching,game/dialog_lua.cpp
 0x005aa040,94,gap,JournalRemoveAllGoals,matching,game/dialog_lua.cpp
@@ -5177,11 +5177,11 @@ address,size,origin,name,status,object
 0x005ab540,94,gap,ClearAllQuickMenuItems,matching,game/dialog_lua.cpp
 0x005ab5a0,96,gap,ClearAllQuickMenuItems_impl,matching,game/dialog_lua.cpp
 0x005ab600,94,gap,SetQuickMenuTextColor,matching,game/dialog_lua.cpp
-0x005ab660,248,gap,SetQuickMenuTextColor_impl,,
+0x005ab660,248,gap,SetQuickMenuTextColor_impl,matching,game/dialog_lua.cpp
 0x005ab760,94,gap,SetQuickMenuFont,matching,game/dialog_lua.cpp
 0x005ab7c0,143,gap,SetQuickMenuFont_impl,matching,game/dialog_lua.cpp
 0x005ab850,94,gap,AddTutorialBox,matching,game/dialog_lua.cpp
-0x005ab8b0,408,gap,AddTutorialBox_impl,,
+0x005ab8b0,408,gap,AddTutorialBox_impl,matching,game/dialog_lua.cpp
 0x005aba50,94,gap,InitMap,matching,game/dialog_lua.cpp
 0x005abab0,94,gap,InitMap_impl,matching,game/dialog_lua.cpp
 0x005abb10,94,gap,ShowMap,matching,game/dialog_lua.cpp
@@ -5189,7 +5189,7 @@ address,size,origin,name,status,object
 0x005abbc0,94,gap,AddMapLabel,matching,game/dialog_lua.cpp
 0x005abc20,572,gap,AddMapLabel_impl,,
 0x005abe60,94,gap,CollectibleToJournalDisplay,matching,game/dialog_lua.cpp
-0x005abec0,322,gap,CollectibleToJournalDisplay_impl,,
+0x005abec0,322,gap,CollectibleToJournalDisplay_impl,matching,game/dialog_lua.cpp
 0x005ac010,94,gap,HUDRankup,matching,game/dialog_lua.cpp
 0x005ac070,156,gap,HUDRankup_impl,matching,game/dialog_lua.cpp
 0x005ac110,94,gap,ActivateBunkControlHandler,matching,game/dialog_lua.cpp
