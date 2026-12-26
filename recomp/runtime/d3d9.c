@@ -386,6 +386,7 @@ static Object *new_shader(Cpu *c, enum Kind kind, u32 code) {
     s->code_size = 4 * (n + 1);
     s->code = malloc(s->code_size);
     memcpy(s->code, GPTR(u8, code), s->code_size);
+    gpu_add_shader(s);
     return s;
 }
 METHOD(v_CreateVertexShader) { wr32(c, ARG(2), new_shader(c, K_VSHADER, ARG(1))->va); RET_STD(3, OK); }

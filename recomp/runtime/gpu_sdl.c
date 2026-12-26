@@ -41,6 +41,13 @@ static u32 hash(const void *data, size_t size, u32 h) {
     return h ^ h >> 15;
 }
 
+static u64 hash64(const void *data, size_t size) {
+    const u8 *p = data;
+    u64 h = 14695981039346656037u;
+    for (size_t i = 0; i < size; i++) h = (h ^ p[i]) * 1099511628211u;
+    return h;
+}
+
 /* Everything made once and looked up later: shaders, pipelines and samplers. Keys are plain bytes. */
 typedef struct { void *key, *value; size_t size; } Entry;
 typedef struct { Entry *entries; u32 room, count; } Cache;
@@ -259,10 +266,15 @@ static SDL_GPUSampler *sampler(const u32 *s) {
 /* Shaders ----------------------------------------------------------------------------------------------- */
 typedef struct {
     u32 id;
+    u64 code_hash;
     ShaderInfo info;
     u32 *code;
 } Program;
+enum { MOST_PROGRAMS = 2048 };
+static Program *programs[MOST_PROGRAMS];
+static u32 program_count;
 
+/* NULL if the driver refuses it. */
 static SDL_GPUShader *compile(const char *source, bool pixel, u32 samplers) {
     SDL_GPUShaderCreateInfo info = {.stage = pixel ? SDL_GPU_SHADERSTAGE_FRAGMENT : SDL_GPU_SHADERSTAGE_VERTEX,
                                     .num_samplers = samplers, .num_uniform_buffers = 1};
@@ -274,12 +286,15 @@ static SDL_GPUShader *compile(const char *source, bool pixel, u32 samplers) {
     info.code_size = strlen(source) + 1;
     s = SDL_CreateGPUShader(gpu, &info);
 #else
-    static shaderc_compiler_t compiler;
+    static _Thread_local shaderc_compiler_t compiler;   /* one compiler can't be shared by threads */
     if (!compiler) compiler = shaderc_compiler_initialize();
     shaderc_compilation_result_t r = shaderc_compile_into_spv(
         compiler, source, strlen(source), pixel ? shaderc_fragment_shader : shaderc_vertex_shader, "shader", "main", NULL);
-    if (shaderc_result_get_compilation_status(r) != shaderc_compilation_status_success)
-        rc_fatal(NULL, "shader: %s\n%s", shaderc_result_get_error_message(r), source);
+    if (shaderc_result_get_compilation_status(r) != shaderc_compilation_status_success) {
+        rc_log("shader: %s\n%s", shaderc_result_get_error_message(r), source);
+        shaderc_result_release(r);
+        return NULL;
+    }
     info.format = SDL_GPU_SHADERFORMAT_SPIRV;
     info.entrypoint = "main";
     info.code = (const Uint8 *)shaderc_result_get_bytes(r);
@@ -287,42 +302,26 @@ static SDL_GPUShader *compile(const char *source, bool pixel, u32 samplers) {
     s = SDL_CreateGPUShader(gpu, &info);
     shaderc_result_release(r);
 #endif
-    if (!s) rc_fatal(NULL, "shader: %s\n%s", SDL_GetError(), source);
+    if (!s) rc_log("shader: %s\n%s", SDL_GetError(), source);
     return s;
 }
 
 /* The game may create the same shader many times, so programs are found by their code. */
 static Program *program(Object *o) {
     static Cache cache;
-    static u32 count;
     if (o->gpu) return o->gpu;
     void **v = cached(&cache, o->code, o->code_size);
     if (!*v) {
         Program *p = *v = calloc(1, sizeof *p);
-        p->id = ++count;
+        if (program_count == MOST_PROGRAMS) rc_fatal(NULL, "too many shaders");
         p->code = malloc(o->code_size);
         memcpy(p->code, o->code, o->code_size);
+        p->code_hash = hash64(o->code, o->code_size);
         if (!shader_info(p->code, &p->info)) rc_fatal(NULL, "a shader can't be translated: %s", shader_error);
+        p->id = program_count;
+        programs[program_count++] = p;
     }
     return o->gpu = *v;
-}
-static SDL_GPUShader *shader(Program *p, const ShaderVariant *variant) {
-    static Cache cache;
-    struct { u32 id; ShaderVariant variant; } key;
-    memset(&key, 0, sizeof key);
-    key.id = p->id;
-    key.variant = *variant;
-    void **v = cached(&cache, &key, sizeof key);
-    if (*v) return *v;
-#ifdef __APPLE__
-    char *text = shader_source(p->code, variant, SHADER_METAL);
-#else
-    char *text = shader_source(p->code, variant, SHADER_GLSL);
-#endif
-    if (!text) rc_fatal(NULL, "a shader can't be translated: %s", shader_error);
-    *v = compile(text, p->info.pixel, (u32)p->info.samplers);
-    free(text);
-    return *v;
 }
 
 /* Pipelines ------------------------------------------------------------------------------------------------ */
@@ -338,6 +337,203 @@ typedef struct {
     u8 stencil_ops[8];
     float bias, slope;
 } Key;
+
+/* Compiling a shader or a pipeline can take longer than a frame, so threads make them ahead of
+ * time where possible. Whoever needs one first makes it, and everyone else waits for that. */
+typedef enum { WAITING, MAKING, MADE } Stage;
+typedef struct Work {
+    Stage stage;
+    bool queued;
+    void *result;               /* NULL if it could not be made */
+    Program *program, *pixel;   /* `pixel` only for a pipeline */
+    ShaderVariant variant;      /* for a shader */
+    Key key;                    /* for a pipeline */
+    struct Work *next;
+} Work;
+static SDL_Mutex *work_lock;    /* for everything here, and the caches of shaders and pipelines */
+static SDL_Condition *work_added, *work_made;
+static struct { Work *first, *last; } work_queue[2];    /* known pipelines, then likely shaders */
+static SDL_Thread *workers[4];
+static bool work_stop;
+
+static void *make_shader(const Work *w);
+static void *make_pipeline(const Work *w);
+static void *finish(Work *w) {
+    SDL_LockMutex(work_lock);
+    if (w->stage == WAITING) {
+        w->stage = MAKING;
+        SDL_UnlockMutex(work_lock);
+        void *result = w->pixel ? make_pipeline(w) : make_shader(w);
+        SDL_LockMutex(work_lock);
+        w->result = result;
+        w->stage = MADE;
+        SDL_BroadcastCondition(work_made);
+    }
+    while (w->stage != MADE) SDL_WaitCondition(work_made, work_lock);
+    SDL_UnlockMutex(work_lock);
+    return w->result;
+}
+static void prepare(Work *w, int urgency) {
+    SDL_LockMutex(work_lock);
+    if (w->stage == WAITING && !w->queued) {
+        w->queued = true;
+        if (work_queue[urgency].first) work_queue[urgency].last->next = w;
+        else work_queue[urgency].first = w;
+        work_queue[urgency].last = w;
+        SDL_SignalCondition(work_added);
+    }
+    SDL_UnlockMutex(work_lock);
+}
+static int work(void *unused) {
+    (void)unused;
+    SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
+    SDL_LockMutex(work_lock);
+    while (!work_stop) {
+        int from = work_queue[0].first ? 0 : 1;
+        Work *w = work_queue[from].first;
+        if (!w) { SDL_WaitCondition(work_added, work_lock); continue; }
+        work_queue[from].first = w->next;
+        if (w->stage != WAITING) continue;
+        SDL_UnlockMutex(work_lock);
+        finish(w);
+        SDL_LockMutex(work_lock);
+    }
+    SDL_UnlockMutex(work_lock);
+    return 0;
+}
+/* The driver must not be in use while the program's libraries shut down. */
+static void stop_workers(void) {
+    SDL_LockMutex(work_lock);
+    work_stop = true;
+    SDL_BroadcastCondition(work_added);
+    SDL_UnlockMutex(work_lock);
+    for (size_t i = 0; i < SDL_arraysize(workers); i++) SDL_WaitThread(workers[i], NULL);
+}
+static void start_workers(void) {
+    CHECK(work_lock = SDL_CreateMutex());
+    CHECK(work_added = SDL_CreateCondition());
+    CHECK(work_made = SDL_CreateCondition());
+    int count = SDL_clamp(SDL_GetNumLogicalCPUCores() / 2, 1, (int)SDL_arraysize(workers));
+    for (int i = 0; i < count; i++) workers[i] = SDL_CreateThread(work, "effects", NULL);
+    atexit(stop_workers);
+}
+
+static Work *shader_work(Program *p, const ShaderVariant *variant) {
+    static Cache cache;
+    struct { u32 id; ShaderVariant variant; } key;
+    memset(&key, 0, sizeof key);
+    key.id = p->id;
+    key.variant = *variant;
+    SDL_LockMutex(work_lock);
+    void **v = cached(&cache, &key, sizeof key);
+    Work *w = *v;
+    if (!w) {
+        CHECK(w = *v = calloc(1, sizeof *w));
+        w->program = p;
+        w->variant = *variant;
+    }
+    SDL_UnlockMutex(work_lock);
+    return w;
+}
+static void *make_shader(const Work *w) {
+#ifdef __APPLE__
+    char *text = shader_source(w->program->code, &w->variant, SHADER_METAL);
+#else
+    char *text = shader_source(w->program->code, &w->variant, SHADER_GLSL);
+#endif
+    if (!text) { rc_log("a shader can't be translated: %s", shader_error); return NULL; }
+    SDL_GPUShader *s = compile(text, w->program->info.pixel, (u32)w->program->info.samplers);
+    free(text);
+    return s;
+}
+static Work *pipeline_work(const Key *k, bool *is_new) {
+    static Cache cache;
+    SDL_LockMutex(work_lock);
+    void **v = cached(&cache, k, sizeof *k);
+    Work *w = *v;
+    *is_new = !w;
+    if (!w) {
+        CHECK(w = *v = calloc(1, sizeof *w));
+        w->program = programs[k->vs];
+        w->pixel = programs[k->ps];
+        w->key = *k;
+    }
+    SDL_UnlockMutex(work_lock);
+    return w;
+}
+
+/* Every pipeline that was drawn with is noted in the save folder and made early the next time.
+ * The notes hold the drawing state and a hash of each shader, not the shaders. */
+typedef struct { u64 vs, ps; Key key; u64 sum; } Note;
+static const char notes_header[16] = "psy effects 1";
+static FILE *notes_file;
+static Note *notes;
+static u32 note_count;
+
+static u64 note_sum(const Note *n) { return hash64(n, offsetof(Note, sum)); }
+static void open_notes(void) {
+    char path[4096], header[sizeof notes_header] = "";
+    if (!path_resolve("effects.cache", path, sizeof path, true)) return;
+    FILE *f = fopen(path, "rb");
+    if (f) {
+        bool ours = fread(header, sizeof header, 1, f) == 1 && !memcmp(header, notes_header, sizeof header);
+        for (Note n; ours && fread(&n, sizeof n, 1, f) == 1 && n.sum == note_sum(&n); note_count++) {
+            if (!(note_count & (note_count - 1))) CHECK(notes = realloc(notes, (note_count ? note_count * 2 : 1) * sizeof n));
+            notes[note_count] = n;
+        }
+        fclose(f);
+    }
+    /* Written again so that a damaged end does not stay. */
+    notes_file = fopen(path, "wb");
+    if (!notes_file) { rc_log("can't write %s", path); return; }
+    fwrite(notes_header, sizeof notes_header, 1, notes_file);
+    if (note_count) fwrite(notes, sizeof *notes, note_count, notes_file);
+    fflush(notes_file);
+}
+static void note(const Key *k) {
+    if (!notes_file) return;
+    Note n;
+    memset(&n, 0, sizeof n);
+    n.vs = programs[k->vs]->code_hash;
+    n.ps = programs[k->ps]->code_hash;
+    memcpy(&n.key, k, sizeof n.key);
+    n.key.vs = n.key.ps = 0;
+    n.sum = note_sum(&n);
+    fwrite(&n, sizeof n, 1, notes_file);
+    fflush(notes_file);
+}
+static Program *program_with(u64 code_hash) {
+    for (u32 i = 0; i < program_count; i++) if (programs[i]->code_hash == code_hash) return programs[i];
+    return NULL;
+}
+
+/* The game creates all its shaders when it starts, long before most are drawn with. */
+void gpu_add_shader(Object *o) {
+    u32 before = program_count;
+    Program *p = program(o);
+    if (program_count == before) return;
+    for (u32 i = 0; i < note_count; i++) {
+        if (notes[i].vs != p->code_hash && notes[i].ps != p->code_hash) continue;
+        Program *vs = program_with(notes[i].vs), *ps = program_with(notes[i].ps);
+        if (!vs || !ps) continue;
+        Key k = notes[i].key;
+        k.vs = vs->id;
+        k.ps = ps->id;
+        bool is_new;
+        prepare(pipeline_work(&k, &is_new), 0);
+    }
+    /* What a pipeline needs is not known before it is drawn with, but the shader's own part mostly is. */
+    ShaderVariant v = {0};
+    if (p->info.pixel) {
+        v.alpha_test = 6;       /* the game leaves this on for nearly everything */
+        prepare(shader_work(p, &v), 1);
+        v.alpha_test = 0;
+    } else for (int i = 0; i < p->info.input_count; i++) {
+        bool color = p->info.input[i].usage == 10 || (p->info.input[i].usage == 5 && p->info.input[i].index == 6);
+        v.input[p->info.input[i].reg] = color ? INPUT_BGRA : INPUT_PLAIN;
+    }
+    prepare(shader_work(p, &v), 1);
+}
 
 static SDL_GPUCompareOp compare(u32 f) {
     return f >= 1 && f <= 8 ? (SDL_GPUCompareOp)(SDL_GPU_COMPAREOP_NEVER + f - 1) : SDL_GPU_COMPAREOP_ALWAYS;
@@ -358,10 +554,10 @@ static SDL_GPUStencilOpState stencil_ops(const u8 *o) {
 #define OP(x) ((x) >= 1 && (x) <= 8 ? (SDL_GPUStencilOp)(SDL_GPU_STENCILOP_KEEP + (x) - 1) : SDL_GPU_STENCILOP_KEEP)
     return (SDL_GPUStencilOpState){.fail_op = OP(o[0]), .depth_fail_op = OP(o[1]), .pass_op = OP(o[2]), .compare_op = compare(o[3])};
 }
-static SDL_GPUGraphicsPipeline *pipeline(const Key *k, Program *vs, Program *ps) {
-    static Cache cache;
-    void **v = cached(&cache, k, sizeof *k);
-    if (*v) return *v;
+static void *make_pipeline(const Work *w) {
+    const Key *k = &w->key;
+    SDL_GPUShader *vertex = finish(shader_work(w->program, &k->vertex)), *pixel = finish(shader_work(w->pixel, &k->pixel));
+    if (!vertex || !pixel) return NULL;
     SDL_GPUVertexBufferDescription buffers[8];
     for (u32 i = 0; i < k->streams; i++) buffers[i] = (SDL_GPUVertexBufferDescription){.slot = i, .pitch = k->stride[i]};
     static const SDL_GPUPrimitiveType types[] = {0, SDL_GPU_PRIMITIVETYPE_POINTLIST, SDL_GPU_PRIMITIVETYPE_LINELIST,
@@ -375,7 +571,7 @@ static SDL_GPUGraphicsPipeline *pipeline(const Key *k, Program *vs, Program *ps)
             .dst_alpha_blendfactor = factor(k->alpha_to, k->target_alpha), .alpha_blend_op = blend_op(k->alpha_op),
             .enable_color_write_mask = true, .color_write_mask = k->write}};
     SDL_GPUGraphicsPipelineCreateInfo info = {
-        .vertex_shader = shader(vs, &k->vertex), .fragment_shader = shader(ps, &k->pixel),
+        .vertex_shader = vertex, .fragment_shader = pixel,
         .vertex_input_state = {buffers, k->streams, k->attribute, k->attributes},
         .primitive_type = types[k->primitive],
         .rasterizer_state = {
@@ -391,8 +587,23 @@ static SDL_GPUGraphicsPipeline *pipeline(const Key *k, Program *vs, Program *ps)
             .back_stencil_state = stencil_ops(k->stencil_ops + (k->stencil_two ? 4 : 0))},
         .target_info = {.color_target_descriptions = &color, .num_color_targets = 1, .depth_stencil_format = depth_format,
                         .has_depth_stencil_target = k->depth_target}};
-    CHECK(*v = SDL_CreateGPUGraphicsPipeline(gpu, &info));
-    return *v;
+    SDL_GPUGraphicsPipeline *p = SDL_CreateGPUGraphicsPipeline(gpu, &info);
+    if (!p) rc_log("pipeline: %s", SDL_GetError());
+    return p;
+}
+static SDL_GPUGraphicsPipeline *pipeline(const Key *k) {
+    static int log = -1;
+    if (log < 0) log = getenv("RECOMP_LOG_EFFECTS") != NULL;
+    bool is_new;
+    Work *w = pipeline_work(k, &is_new);
+    if (is_new) note(k);
+    Uint64 start = log ? SDL_GetTicksNS() : 0;
+    SDL_GPUGraphicsPipeline *p = finish(w);
+    if (!p) rc_fatal(NULL, "an effect can't be drawn, see above");
+    double wait = log ? (double)(SDL_GetTicksNS() - start) / 1e6 : 0;
+    if (is_new && log) rc_log("frame %u waited %.1f ms for a new effect", gpu_frame, wait);
+    else if (wait > 1) rc_log("frame %u waited %.1f ms for a known effect", gpu_frame, wait);
+    return p;
 }
 
 /* Render passes ----------------------------------------------------------------------------------------------- */
@@ -633,7 +844,7 @@ void gpu_draw(const State *s, const Draw *d) {
     } else if (indexed) indices = place(s->indices, d->first_index * index_size, used * index_size);
 
     begin_pass();
-    SDL_GPUGraphicsPipeline *p = pipeline(&k, vs, ps);
+    SDL_GPUGraphicsPipeline *p = pipeline(&k);
     if (p != pass.pipeline) { SDL_BindGPUGraphicsPipeline(drawing, p); pass.pipeline = p; }
     set_area(s);
     if (k.streams) SDL_BindGPUVertexBuffers(drawing, 0, vertices, k.streams);
@@ -671,6 +882,7 @@ static void draw_clear(const State *s, u32 flags, const SDL_FColor *color, float
         pixel = compile("#version 450\nlayout(set = 3, binding = 0) uniform C { vec4 color; };\nlayout(location = 0) out vec4 result;\n"
                         "void main() { result = color; }\n", true, 0);
 #endif
+        if (!vertex || !pixel) rc_fatal(NULL, "a clear can't be drawn, see above");
     }
     begin_pass();
     u32 which = (flags & 7) | (pass.depth ? 8 : 0);
@@ -863,6 +1075,8 @@ bool gpu_open(int width, int height) {
     CHECK(stream_upload = SDL_CreateGPUTransferBuffer(gpu, &upload));
     upload.size = 16;
     CHECK(stream_start = SDL_CreateGPUTransferBuffer(gpu, &upload));
+    open_notes();
+    start_workers();
     begin_frame();
     blank = make_blank(SDL_GPU_TEXTURETYPE_2D, 1);
     blank_cube = make_blank(SDL_GPU_TEXTURETYPE_CUBE, 6);
