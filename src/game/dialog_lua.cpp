@@ -351,6 +351,9 @@ struct EText3DManager {
     void FadeOnHUD(void *text, bool in);
     void SetPriority(void *text, unsigned int priority);
     void Remove(void *text);
+    int Display3(const char *text, const Vector3 *pos, const Vector3 *scale, const Color *color, const Color *shadow, int font, const Vector3 *rot, bool flag1, bool flag2); // 0x0055a070
+    int Display(const char *text, const Vector2 *pos, const Vector2 *scale, const Color *color, const Color *shadow, float duration, float fade, int font, bool f1, bool f2, bool f3, float maxW, int align); // 0x00559630
+    void AdjustLine(unsigned int handle, const Vector2 *pos, const Vector2 *scale, const Color *color, const Color *shadow, const char *text); // 0x00559de0
 
     EDataArray<EHUDText> *m_hudTexts;   // 0x00
     unsigned int *m_hudTextIds;         // 0x04, pool ids by handle
@@ -762,7 +765,52 @@ LUA_FUNCTION(Text3DAttachToBone)
     return 0;
 }
 
-LUA_FUNCTION_TODO(DisplayText3)
+LUA_FUNCTION(DisplayText3)
+{
+    int sy = lua_gettop(L);
+    if (!CheckArgs(L, 4, 18))
+        return 0;
+    int n;
+    float rx;
+    float scale;
+    bool sg;
+    float rot;
+    Vector3 ry;
+    float pos;
+    const char *sr = GetStringArg(L, 1, false);
+    float py = (float)GetNumberArg(L, 2, false);
+    float px = (float)GetNumberArg(L, 3, false);
+    float rz = (float)GetNumberArg(L, 4, false);
+    float f1 = sy >= 5 ? (float)GetNumberArg(L, 5, true) : 0.0f;
+    scale = sy >= 6 ? (float)GetNumberArg(L, 6, true) : 0.0f;
+    rot = sy >= 7 ? (float)GetNumberArg(L, 7, true) : 0.0f;
+    rx = sy >= 8 ? (float)GetNumberArg(L, 8, true) : 1.0f;
+    float scol = sy >= 9 ? (float)GetNumberArg(L, 9, true) : 1.0f;
+    int font = sy >= 10 ? (int)GetNumberArg(L, 10, true) : 1;
+    float g = sy >= 11 ? (float)GetNumberArg(L, 11, true) : 255.0f;
+    float sx = sy >= 12 ? (float)GetNumberArg(L, 12, true) : 255.0f;
+    pos = sy >= 13 ? (float)GetNumberArg(L, 13, true) : 255.0f;
+    float col = sy >= 14 ? (float)GetNumberArg(L, 14, true) : 0.0f;
+    float pz = sy >= 15 ? (float)GetNumberArg(L, 15, true) : 0.0f;
+    float r = sy >= 16 ? (float)GetNumberArg(L, 16, true) : 0.0f;
+    bool text = sy >= 17 ? (GetNumberArg(L, 17, true) != 0) : 1;
+    sg = sy >= 18 ? (GetNumberArg(L, 18, true) != 0) : 0;
+    Color b(g, sx, pos, 255.0f);
+    Color f2(col, pz, r, 255.0f);
+    ry.x = rx; ry.y = scol; ry.z = 1.0f;
+    Vector3 handle(py, px, rz);
+    Vector3 sb(f1, scale, rot);
+    b /= 255.0f;
+    f2 /= 255.0f;
+    if (!sr) {
+        lua_pushrawnumber(L, 0);
+        return 1;
+    }
+    n = 0;
+    n = g_game->m_text3d->Display3(sr, &handle, &ry, &b, &f2, font, &sb, text, sg);
+    lua_pushrawnumber(L, n);
+    return 1;
+}
 
 LUA_FUNCTION(AdjustColor3)
 {
@@ -854,7 +902,110 @@ LUA_FUNCTION(DrawStringWorldSpace)
     return 0;
 }
 
-LUA_FUNCTION_TODO(DisplayText)
+LUA_FUNCTION(DisplayText)
+{
+    int col = lua_gettop(L);
+    if (!CheckArgs(L, 3, 19))
+        return 0;
+    bool text;
+    int alignFlag = lua_gettop(L);
+    int n;
+    bool scale;
+    int x;
+    float y;
+    float idx;
+    const char *b2 = GetStringArg(L, 1, false);
+    float b3 = (float)GetNumberArg(L, 2, false);
+    idx = (float)GetNumberArg(L, 3, false);
+    int fade;
+    int font = 4;
+    Color dur(255.0f, 255.0f, 255.0f, 255.0f);
+    Color align(0.0f, 0.0f, 0.0f, 255.0f);
+    Vector2 pos(1.0f, 1.0f);
+    bool b1;
+    Vector2 handle(b3, idx);
+    float maxW = 0.0f;
+    y = 0.0f;
+    text = false;
+    scale = true;
+    b1 = false;
+    float scol = 400.0f;
+    fade = 0;
+    int top = 1;
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 4 ? (float)GetNumberArg(L, 4, true) : 1.0f;
+        pos.x = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
+        pos.y = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        int val = col >= 6 ? (int)GetNumberArg(L, 6, true) : 1;
+        top = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 7 ? (float)GetNumberArg(L, 7, true) : 0.0f;
+        maxW = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 8 ? (float)GetNumberArg(L, 8, true) : 0.0f;
+        y = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 9 ? (float)GetNumberArg(L, 9, true) : 255.0f;
+        dur.r = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 10 ? (float)GetNumberArg(L, 10, true) : 255.0f;
+        dur.g = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 11 ? (float)GetNumberArg(L, 11, true) : 255.0f;
+        dur.b = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 12 ? (float)GetNumberArg(L, 12, true) : 0.0f;
+        align.r = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 13 ? (float)GetNumberArg(L, 13, true) : 0.0f;
+        align.g = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 14 ? (float)GetNumberArg(L, 14, true) : 0.0f;
+        align.b = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        bool val = col >= 15 ? (GetNumberArg(L, 15, true) != 0) : 0;
+        text = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        bool val = col >= 16 ? (GetNumberArg(L, 16, true) != 0) : 1;
+        scale = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        bool val = col >= 17 ? (GetNumberArg(L, 17, true) != 0) : 0;
+        b1 = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        float val = col >= 18 ? (float)GetNumberArg(L, 18, true) : 400.0f;
+        scol = val;
+    }
+    if (alignFlag >= font && lua_type(L, font++) != LUA_TNIL) {
+        int val = col >= 19 ? (int)GetNumberArg(L, 19, true) : 0;
+        fade = val;
+    }
+    dur /= 255.0f;
+    align /= 255.0f;
+    maxW = (float)(maxW * 1000.0);
+    y = (float)(y * 1000.0);
+    n = (fade == 1) ? 8 : 0;
+    x = 0;
+    x = g_game->m_text3d->Display(b2, &handle, &pos, &dur, &align, maxW, y, top, scale, text, b1, scol, n);
+    lua_pushrawnumber(L, x);
+    return 1;
+}
 
 LUA_FUNCTION(TextFadeOnHUD)
 {
@@ -891,7 +1042,84 @@ LUA_FUNCTION(RemoveText)
     return 0;
 }
 
-LUA_FUNCTION_TODO(AdjustTextLine)
+LUA_FUNCTION(AdjustTextLine)
+{
+    int x, y;
+    unsigned int sx;
+    y = lua_gettop(L);
+    if (!CheckArgs(L, 1, 12))
+        return 0;
+    sx = (unsigned int)lua_torawvalue(L, 1);
+    x = lua_gettop(L);
+    int top = 2;
+    float n, scale;
+    float g, b;
+    scale = -1.0f;
+    b = -1.0f;
+    float sy = -1.0f;
+    n = -1.0f;
+    float col = -1.0f;
+    float sb = -1.0f;
+    float sg = -1.0f;
+    float text = -1.0f;
+    float scol = -1.0f;
+    g = -1.0f;
+    const char *handle = 0;
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 2 ? (float)GetNumberArg(L, 2, true) : -1.0f;
+        scale = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 2 ? (float)GetNumberArg(L, 2, true) : -1.0f;
+        b = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 2 ? (float)GetNumberArg(L, 2, true) : -1.0f;
+        sy = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 5 ? (float)GetNumberArg(L, 5, true) : -1.0f;
+        n = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 6 ? (float)GetNumberArg(L, 6, true) : -1.0f;
+        col = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 6 ? (float)GetNumberArg(L, 6, true) : -1.0f;
+        sb = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 8 ? (float)GetNumberArg(L, 8, true) : -1.0f;
+        sg = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 8 ? (float)GetNumberArg(L, 8, true) : -1.0f;
+        text = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 10 ? (float)GetNumberArg(L, 10, true) : -1.0f;
+        scol = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        float val = y >= 11 ? (float)GetNumberArg(L, 11, true) : -1.0f;
+        g = val;
+    }
+    if (x >= top && lua_type(L, top++) != LUA_TNIL) {
+        const char *val = y >= 12 ? GetStringArg(L, 12, true) : 0;
+        handle = val;
+    }
+    if (sx < 0)
+        return 0;
+    Vector2 r(scale, b);
+    Vector2 pos(sy, n);
+    Color idx(col, sb, sg, 255.0f);
+    Color sr(text, scol, g, 255.0f);
+    idx /= 255.0f;
+    sr /= 255.0f;
+    g_game->m_text3d->AdjustLine(sx, &r, &pos, &idx, &sr, handle);
+    return 0;
+}
 
 LUA_FUNCTION(ShowHealth)
 {
