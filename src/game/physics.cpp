@@ -13507,7 +13507,810 @@ void EVecPrint_4f24b0::PrintVec3(int x, int dx, const char *label, const EVec3_5
     PrintAt(x + dx * 2, "%0.1f", (double)v->y);
     PrintAt(x + dx * 3, "%0.1f", (double)v->z);
 }
+
+// ============================================================================
+// Core Engine Functions Batch 30 (180-204 B tiny-frame, ~2.14 KB)
+// ============================================================================
+
+// 1. 0x00535560 (180 B)
+struct EPadState_535560 {
+    int m_0, m_4, m_8, m_c;
+    unsigned char m_10[12];
+    unsigned char m_1c[12];
+    unsigned char m_28[12];
+    char pad34[0x4c - 0x34];
+    int m_4c[4];
+    int m_5c[4];
+    int m_6c[4];
+    unsigned char m_7c;
+};
+
+void ResetPadState_535560(EPadState_535560 *p) // 0x00535560
+{
+    p->m_0 = 0;
+    p->m_4 = 0;
+    p->m_8 = 0;
+    p->m_c = 0;
+    for (unsigned int i = 0; i < 12; ++i) {
+        p->m_10[i] = 0;
+        p->m_1c[i] = 0;
+        p->m_28[i] = 0;
+    }
+    for (int j = 0; j < 4; ++j) {
+        p->m_4c[j] = -1;
+        p->m_5c[j] = -1;
+        p->m_6c[j] = -1;
+    }
+    p->m_7c = 0;
+}
+
+// 2. 0x005ccc00 (184 B)
+void LuaPushNil_5ccc00(void *L);
+int LuaNext_5ccc00(void *L, int idx);
+int LuaType_5ccc00(void *L, int idx);
+int LuaTag_5ccc00(void *L, int idx);
+void LuaSetTag_5ccc00(void *L, int tag);
+void LuaSetTop_5ccc00(void *L, int idx);
+extern int g_tagA_5ccc00;
+extern int g_tagB_5ccc00;
+struct EScrTag_5ccc00 {
+    char pad0[8];
+    void *m_8;
+    void TagTables(bool recurse); // 0x005ccc00
+};
+
+void EScrTag_5ccc00::TagTables(bool recurse) // 0x005ccc00
+{
+    LuaPushNil_5ccc00(m_8);
+    while (LuaNext_5ccc00(m_8, -2)) {
+        if (LuaType_5ccc00(m_8, -1) == 4) {
+            int tag = LuaTag_5ccc00(m_8, -1);
+            if (tag != g_tagA_5ccc00 && tag != g_tagB_5ccc00) {
+                LuaSetTag_5ccc00(m_8, g_tagB_5ccc00);
+                if (recurse) {
+                    TagTables(recurse);
+                }
+            }
+        }
+        LuaSetTop_5ccc00(m_8, -2);
+    }
+}
+
+// 3. 0x00413610 (187 B)
+struct EMat4Init_413610 {
+    float m[4][4];
+    EMat4Init_413610(const EVec3_5f8230 *r0, const EVec3_5f8230 *r1, const EVec3_5f8230 *r2, const EVec3_5f8230 *r3); // 0x00413610
+};
+
+EMat4Init_413610::EMat4Init_413610(const EVec3_5f8230 *r0, const EVec3_5f8230 *r1, const EVec3_5f8230 *r2, const EVec3_5f8230 *r3) // 0x00413610
+{
+    m[0][0] = r0->x; m[0][1] = r0->y; m[0][2] = r0->z; m[0][3] = 0.0f;
+    m[1][0] = r1->x; m[1][1] = r1->y; m[1][2] = r1->z; m[1][3] = 0.0f;
+    m[2][0] = r2->x; m[2][1] = r2->y; m[2][2] = r2->z; m[2][3] = 0.0f;
+    m[3][0] = r3->x; m[3][1] = r3->y; m[3][2] = r3->z; m[3][3] = 1.0f;
+}
+
+// 4. 0x006aa780 (187 B)
+struct ETstNode_6aa780 {
+    unsigned char ch;
+    unsigned char pad1;
+    unsigned short left;
+    unsigned short right;
+    unsigned short mid;
+    unsigned short valA;
+    unsigned short valB;
+};
+struct ETstHdr_6aa780 {
+    char pad0[0x10];
+    ETstNode_6aa780 *nodes;
+};
+
+void TstLookup_6aa780(ETstHdr_6aa780 *hdr, const char *key, unsigned int *outA, unsigned int *outB) // 0x006aa780
+{
+    ETstNode_6aa780 *node;
+    int idx = 0;
+    do {
+        node = &hdr->nodes[idx];
+        if (*key == node->ch) {
+            ++key;
+            if (*key == 0) {
+                *outA = node->valA;
+                *outB = node->valB;
+                return;
+            }
+            idx = node->mid;
+        } else if (*key < node->ch) {
+            idx = node->left;
+        } else if (*key > node->ch) {
+            idx = node->right;
+        }
+    } while (idx != 0);
+    *outB = 0;
+    *outA = 0;
+}
+
+// 5. 0x005cc2f0 (190 B)
+void LuaPushStr_5cc2f0(void *L, const char *s);
+void LuaRawGet_5cc2f0(void *L, int idx);
+void LuaPushVal_5cc2f0(void *L, int idx);
+void LuaRemove_5cc2f0(void *L, int idx);
+
+int LuaInheritIndex_5cc2f0(void *L) // 0x005cc2f0
+{
+    LuaPushStr_5cc2f0(L, "Parent");
+    LuaRawGet_5cc2f0(L, 1);
+    while (LuaType_5ccc00(L, -1) != 1) {
+        LuaPushVal_5cc2f0(L, 2);
+        LuaRawGet_5cc2f0(L, -2);
+        if (LuaType_5ccc00(L, -1) != 1) {
+            return 1;
+        }
+        LuaSetTop_5ccc00(L, -2);
+        LuaPushStr_5cc2f0(L, "Parent");
+        LuaRawGet_5cc2f0(L, -2);
+        LuaRemove_5cc2f0(L, -2);
+    }
+    LuaPushNil_5ccc00(L);
+    return 1;
+}
+
+// 6. 0x0052d060 (200 B)
+struct EDomRef_52d060 {
+    void *GetPtr();
+};
+struct EDomMgr_52d060 {
+    EDomRef_52d060 *Find(const char *name, int flag);
+};
+struct EAppLoad_52d060 {
+    char pad0[0x1cc];
+    EDomMgr_52d060 *m_1cc;
+    const char *Localize(const char *id);
+};
+extern EAppLoad_52d060 *g_appLoad_52d060;
+struct EArrA_52d060 {
+    char pad0[0xc];
+    EArrA_52d060(int a, int b);
+};
+struct EArrB_52d060 {
+    char pad0[0xc];
+    EArrB_52d060(int a, int b);
+};
+struct ELoadScr_52d060 : public EArrA_52d060 {
+    EArrB_52d060 m_c;
+    char pad18[8];
+    int m_20;
+    int pad24;
+    int m_28;
+    char pad2c[0x54 - 0x2c];
+    int m_54;
+    void *m_58;
+    char m_5c[0x31];
+    unsigned char m_8d;
+    unsigned char pad8e;
+    unsigned char m_8f;
+    int m_90;
+    char pad94[0xd4 - 0x94];
+    float m_d4;
+    void *m_d8;
+    ELoadScr_52d060(); // 0x0052d060
+};
+
+ELoadScr_52d060::ELoadScr_52d060() // 0x0052d060
+    : EArrA_52d060(0, 0), m_c(0, 0)
+{
+    m_20 = -1;
+    m_28 = -1;
+    m_54 = 0;
+    m_8f = 0;
+    m_58 = g_appLoad_52d060->m_1cc->Find("LoadingScreenDomain", 0)->GetPtr();
+    strncpy(m_5c, g_appLoad_52d060->Localize("/GLZJ005TO/"), 0x32);
+    m_8d = 0;
+    m_90 = 0;
+    m_d4 = 0.0f;
+    m_d8 = 0;
+}
+
+// 7. 0x00617920 (200 B) -- Issue #112
+struct EMenuSlot34_617920 {
+    int m_0;
+    unsigned char m_4;
+    char pad5[3];
+    float m_8;
+    int padc;
+    int m_10;
+    int m_14;
+    char pad18[0x34 - 0x18];
+};
+struct EMenuAnim_617920 {
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    char pad14[6];
+    unsigned char m_1a;
+    unsigned char pad1b;
+    float m_1c;
+    unsigned char pad20;
+    unsigned char m_21;
+    char pad22[2];
+    float m_24;
+    float m_28;
+    float m_2c;
+    float m_30;
+    char pad34[0x74 - 0x34];
+    float m_74;
+    int pad78;
+    float m_7c;
+    char pad80[0x100 - 0x80];
+    EMenuSlot34_617920 m_slots[4];
+    void StartSlot(int idx); // 0x00617920
+};
+
+void EMenuAnim_617920::StartSlot(int idx) // 0x00617920
+{
+    m_30 = 0.0f;
+    m_21 = 1;
+    m_24 = 0.0f;
+    m_28 = 0.0f;
+    m_2c = 0.0f;
+    m_slots[idx].m_8 = 0.0f;
+    m_c += m_slots[idx].m_14;
+    m_10 = 0;
+    m_1c = 1.0f;
+    m_74 = 3000.0f;
+    m_slots[idx].m_0 = 2;
+    m_slots[idx].m_4 = 0;
+    m_1a = 0;
+    m_7c = 0.0f;
+    m_slots[idx].m_10 = 0;
+}
+
+// 8. 0x00627380 (200 B) -- Issue #112
+struct EMenuListDn_627380 {
+    char pad0[0xe4];
+    int m_e4;
+    char pade8[8];
+    int m_f0;
+    char padf4[0x134 - 0xf4];
+    int m_134;
+    int m_138;
+    void MoveDown(); // 0x00627380
+};
+
+void EMenuListDn_627380::MoveDown() // 0x00627380
+{
+    int rel = m_134 - m_138;
+    if (m_134 < m_e4) {
+        m_134 += 1;
+        m_f0 = 0;
+        if (m_134 - m_138 >= 5 && m_138 + 5 < 4) {
+            m_138 += 1;
+        }
+        g_appSnd2_642520->m_198->V2C(g_appSnd2_642520->m_8444, 0, 0);
+    }
+}
+
+// 9. 0x004fecd0 (203 B) -- Issue #114
+struct ERenderPass_4fecd0 {
+    void BeginA();
+    void BeginB();
+    void EndA();
+    void EndB();
+    void Present(int flag);
+};
+struct EAppSubA4_4fecd0 {
+    void Clear(int a, int b);
+};
+struct EAppSubA8_4fecd0 {
+    void Update();
+};
+struct EAppSub88CC_4fecd0 {
+    void Draw();
+};
+struct EAppRendGlob_4fecd0 {
+    char pad0[0x194];
+    ERenderPass_4fecd0 *m_194;
+};
+extern EAppRendGlob_4fecd0 *g_appRend_4fecd0;
+struct EGameAppRend_4fecd0 {
+    char pad0[0x194];
+    ERenderPass_4fecd0 *m_194;
+    char pad198[0xc];
+    EAppSubA4_4fecd0 *m_1a4;
+    EAppSubA8_4fecd0 *m_1a8;
+    char pad1ac[0x88cc - 0x1ac];
+    EAppSub88CC_4fecd0 *m_88cc;
+    int GetMode();
+    void ApplyMode(int m);
+    void *MakeCtx(int a, int b, int c, int d, int e, float f, int g, int h);
+    void DrawScene(void *ctx);
+    void PostDraw();
+    bool RenderPass(); // 0x004fecd0
+};
+
+bool EGameAppRend_4fecd0::RenderPass() // 0x004fecd0
+{
+    int m = GetMode();
+    ApplyMode(m);
+    m_194->BeginA();
+    m_194->BeginB();
+    DrawScene(MakeCtx(-1, 2, 0, 0, 0, 0.0f, 0, 0));
+    m_1a8->Update();
+    m_1a4->Clear(0, 0);
+    m_88cc->Draw();
+    g_appRend_4fecd0->m_194->EndA();
+    m_194->EndB();
+    m_194->Present(1);
+    PostDraw();
+    return true;
+}
+
+// 10. 0x00666940 (204 B) -- Issue #112
+struct EMenuBtn4A_666940 {
+    char pad4[0x88];
+    int m_8c;
+    int m_90;
+    int m_94;
+    int m_98;
+    int m_9c;
+    int m_a0;
+    int m_a4;
+    int m_a8;
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38(); virtual void V3C();
+    virtual void V40(); virtual void V44(); virtual void V48(); virtual void V4C();
+    virtual void V50(int a);
+    void BaseClick(int btn);
+    void OnClick(int btn); // 0x00666940
+};
+
+void EMenuBtn4A_666940::OnClick(int btn) // 0x00666940
+{
+    BaseClick(btn);
+    if (btn == m_90) {
+        V50(1);
+    } else if (btn == m_94) {
+        m_8c = m_a0;
+        V50(0);
+    } else if (btn == m_98) {
+        m_8c = m_a4;
+        V50(0);
+    } else if (btn == m_9c) {
+        m_8c = m_a8;
+        V50(0);
+    }
+}
+
+// 11. 0x0066b7c0 (204 B) -- Issue #112
+struct EMenuBtn4B_66b7c0 {
+    char pad4[0x88];
+    int m_8c;
+    int pad90;
+    int m_94;
+    int m_98;
+    int m_9c;
+    int m_a0;
+    int m_a4;
+    int m_a8;
+    int m_ac;
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38(); virtual void V3C();
+    virtual void V40(); virtual void V44(); virtual void V48(); virtual void V4C();
+    virtual void V50(int a);
+    void BaseClick(int btn);
+    void OnClick(int btn); // 0x0066b7c0
+};
+
+void EMenuBtn4B_66b7c0::OnClick(int btn) // 0x0066b7c0
+{
+    BaseClick(btn);
+    if (btn == m_94) {
+        V50(0);
+    } else if (btn == m_9c) {
+        m_8c = m_a8;
+        V50(0);
+    } else if (btn == m_a0) {
+        V50(0);
+        m_8c = m_ac;
+    } else if (btn == m_98) {
+        m_8c = m_a4;
+        V50(0);
+    }
+}
+
+// 12. 0x00413c30 (207 B)
+struct EBBox_413c30 {
+    float minX, minY, minZ;
+    float maxX, maxY, maxZ;
+    void Union(const EBBox_413c30& other); // 0x00413c30
+};
+
+void EBBox_413c30::Union(const EBBox_413c30& other) // 0x00413c30
+{
+    if (other.minX < minX) minX = other.minX;
+    if (other.minY < minY) minY = other.minY;
+    if (other.minZ < minZ) minZ = other.minZ;
+    if (other.maxX > maxX) maxX = other.maxX;
+    if (other.maxY > maxY) maxY = other.maxY;
+    if (other.maxZ > maxZ) maxZ = other.maxZ;
+}
+
+// 13. 0x00403f00 (208 B)
+extern bool g_keyMode_403f00;
+extern const char* g_keyA0_403f00;
+extern const char* g_keyA1_403f00;
+extern const char* g_keyA2_403f00;
+extern const char* g_keyA3_403f00;
+extern const char* g_keyA4_403f00;
+extern const char* g_keyA5_403f00;
+extern const char* g_keyA6_403f00;
+extern const char* g_keyA7_403f00;
+extern const char* g_keyB0_403f00;
+extern const char* g_keyB1_403f00;
+extern const char* g_keyB2_403f00;
+extern const char* g_keyB3_403f00;
+extern const char* g_keyB4_403f00;
+extern const char* g_keyB5_403f00;
+extern const char* g_keyB6_403f00;
+extern const char* g_keyB7_403f00;
+extern const char* g_keyB8_403f00;
+extern const char* g_keyB9_403f00;
+extern const char* g_keyB10_403f00;
+
+void InitKeyLayout_403f00() // 0x00403f00
+{
+    if (g_keyMode_403f00) {
+        g_keyA0_403f00 = "k0";
+        g_keyA1_403f00 = "/'/";
+        g_keyA2_403f00 = "k2";
+        g_keyA3_403f00 = "k3";
+        g_keyA4_403f00 = "/^/";
+        g_keyA5_403f00 = "/#/";
+        g_keyA6_403f00 = "k6";
+        g_keyA7_403f00 = "/+/";
+    } else {
+        g_keyB0_403f00 = "k0";
+        g_keyB1_403f00 = "/'/";
+        g_keyB2_403f00 = "k2";
+        g_keyB3_403f00 = "k3";
+        g_keyB4_403f00 = "/^/";
+        g_keyB5_403f00 = "/#/";
+        g_keyB6_403f00 = "k6";
+        g_keyB7_403f00 = "/+/";
+        g_keyB8_403f00 = "/-/";
+        g_keyB9_403f00 = "/Y/";
+        g_keyB10_403f00 = "/Z/";
+    }
+}
+
+// 14. 0x005d5a50 (208 B)
+struct ERefDeadA_5d5a50 {
+    char pad[0x1e];
+    unsigned char m_1e;
+    inline bool IsDead() const { return m_1e != 0; }
+};
+
+struct ERefEntA_5d5a50 {
+    char pad[0x64];
+    unsigned int m_64;
+    inline bool IsDestroyed() const { return (m_64 & 3) != 0; }
+};
+
+struct EEntRefs_5d5a50 {
+    char pad0[0x23c];
+    ERefEntA_5d5a50* m_23c;
+    ERefEntA_5d5a50* m_240[3];
+    char pad24c[0x18];
+    ERefDeadA_5d5a50* m_264;
+    void ClearDeadRefs(); // 0x005d5a50
+};
+
+void EEntRefs_5d5a50::ClearDeadRefs() // 0x005d5a50
+{
+    if (m_264 && m_264->IsDead()) {
+        m_264 = 0;
+    }
+    if (m_23c && m_23c->IsDestroyed()) {
+        m_23c = 0;
+    }
+    for (unsigned int i = 0; i < 3; i++) {
+        if (m_240[i] && m_240[i]->IsDestroyed()) {
+            m_240[i] = 0;
+        }
+    }
+}
+
+// 15. 0x00405470 (210 B)
+typedef bool (*KeyCbFn_405470)(int key, bool down, void* ctx);
+extern unsigned char g_keyState_405470[256];
+extern KeyCbFn_405470 g_keyCb_405470;
+extern void* g_keyCbCtx_405470;
+extern void ClearMouseInput_405470(int a);
+
+void SetKeyState_405470(int key, bool down) // 0x00405470
+{
+    if (down && !(g_keyState_405470[key] & 1)) {
+        g_keyState_405470[key] |= 3;
+        if (g_keyCb_405470) {
+            if (!g_keyCb_405470(key, true, g_keyCbCtx_405470)) {
+                g_keyCb_405470 = 0;
+                g_keyCbCtx_405470 = 0;
+            }
+            ClearMouseInput_405470(0);
+        }
+    } else if (!down && (g_keyState_405470[key] & 1)) {
+        g_keyState_405470[key] = 4;
+        if (g_keyCb_405470) {
+            if (!g_keyCb_405470(key, false, g_keyCbCtx_405470)) {
+                g_keyCb_405470 = 0;
+                g_keyCbCtx_405470 = 0;
+            }
+        }
+    }
+}
+
+// 16. 0x00634e50 (211 B)
+struct EMenuBase_634e50 {
+    inline EMenuBase_634e50() {}
+    virtual void V0();
+};
+
+struct EMenuSub_634e50 : EMenuBase_634e50 {
+    int m_04;
+    char pad08[8];
+    int m_10;
+    unsigned char m_14;
+    char pad15[0xff];
+    int m_114;
+    int m_118;
+    int m_11c;
+    char pad120[0x54];
+    int m_174;
+    float m_178;
+    float m_17c;
+    int m_180;
+    int m_184;
+    int m_188;
+    int m_18c;
+    char pad190[8];
+    int m_198;
+    EMenuSub_634e50(); // 0x00634e50
+};
+
+EMenuSub_634e50::EMenuSub_634e50() // 0x00634e50
+{
+    m_11c = 0;
+    m_118 = 0;
+    m_10 = 0;
+    m_114 = 0;
+    m_198 = 0;
+    m_04 = 0;
+    m_14 = 0;
+    m_178 = 0.0f;
+    m_180 = 0;
+    m_17c = 0.0f;
+    m_118 = 0;
+    m_184 = 0;
+    m_188 = 0xb;
+    m_174 = 0;
+    m_18c = 0;
+}
+
+// 17. 0x005330e0 (213 B)
+struct ERend_5330e0 {
+    void RestoreTarget();
+    void BeginScene();
+    void EndScene();
+    void EndFrame(int a);
+};
+struct ESprMgr_5330e0 {
+    void Clear();
+    void FillVertices();
+    void DrawAll(int a, int b);
+};
+struct EApp_5330e0 {
+    char pad0[0x194];
+    ERend_5330e0* m_rend;
+    char pad198[0xc];
+    ESprMgr_5330e0* m_spr;
+    void* GetScreenCopy();
+    void BlitTexture(void* tex, int a, int b, int c, int d, int e, float f, int g, int h);
+};
+struct ELoadScrDraw_5330e0 {
+    void Draw(float dt);
+};
+extern bool g_skipLoadDraw_5330e0;
+extern ELoadScrDraw_5330e0* g_pLoadScr_5330e0;
+extern EApp_5330e0* g_pApp_5330e0;
+
+void DrawLoadingScreen_5330e0() // 0x005330e0
+{
+    if (g_skipLoadDraw_5330e0 || !g_pLoadScr_5330e0) {
+        return;
+    }
+    g_pApp_5330e0->m_rend->RestoreTarget();
+    g_pApp_5330e0->m_rend->BeginScene();
+    g_pApp_5330e0->m_spr->Clear();
+    g_pApp_5330e0->BlitTexture(g_pApp_5330e0->GetScreenCopy(), -1, 2, 0, 0, 0, 0.0f, 0, 0);
+    g_pLoadScr_5330e0->Draw(0.0f);
+    g_pApp_5330e0->m_spr->FillVertices();
+    g_pApp_5330e0->m_spr->DrawAll(0, 0);
+    g_pApp_5330e0->m_rend->EndScene();
+    g_pApp_5330e0->m_rend->EndFrame(1);
+}
+
+// 18. 0x00403d20 (215 B)
+extern const char* g_actionNames_403d20[21];
+
+void InitActionNames_403d20() // 0x00403d20
+{
+    g_actionNames_403d20[0] = "MoveForward";
+    g_actionNames_403d20[1] = "MoveBackward";
+    g_actionNames_403d20[2] = "MoveLeft";
+    g_actionNames_403d20[3] = "MoveRight";
+    g_actionNames_403d20[4] = "Jump";
+    g_actionNames_403d20[5] = "Attack";
+    g_actionNames_403d20[6] = "Use";
+    g_actionNames_403d20[7] = "Cancel";
+    g_actionNames_403d20[8] = "LockOn/Float";
+    g_actionNames_403d20[9] = "PsiPower1";
+    g_actionNames_403d20[10] = "PsiPower2";
+    g_actionNames_403d20[11] = "PsiPower3";
+    g_actionNames_403d20[12] = "InventoryMenu";
+    g_actionNames_403d20[13] = "PsiPowersMenu";
+    g_actionNames_403d20[14] = "FirstPerson";
+    g_actionNames_403d20[15] = "Journal";
+    g_actionNames_403d20[16] = "Stats";
+    g_actionNames_403d20[17] = "LookUp";
+    g_actionNames_403d20[18] = "LookDown";
+    g_actionNames_403d20[19] = "LookLeft";
+    g_actionNames_403d20[20] = "LookRight";
+}
+
+// 19. 0x005ca790 (217 B)
+struct EScrSlot_5ca790 {
+    int f0, f1, f2, f3, f4;
+    char pad14[0xc];
+    int m_20;
+    int m_24;
+};
+
+struct EScrState_5ca790 {
+    char pad0[0x40];
+    EScrSlot_5ca790* m_40;
+    EScrSlot_5ca790* m_44;
+    EScrSlot_5ca790* m_48;
+    char pad4c[0x14];
+    int m_60;
+    int m_64;
+    void SwapSlots(); // 0x005ca790
+};
+
+void EScrState_5ca790::SwapSlots() // 0x005ca790
+{
+    m_40->f0 = m_48->f0;
+    m_40->f1 = m_48->f1;
+    m_40->f2 = m_48->f2;
+    m_40->f3 = m_48->f3;
+    m_40->f4 = m_48->f4;
+    m_48->f0 = m_44->f0;
+    m_48->f1 = m_44->f1;
+    m_48->f2 = m_44->f2;
+    m_48->f3 = m_44->f3;
+    m_48->f4 = m_44->f4;
+    m_48->m_24 = m_64;
+    m_48->m_20 = m_60;
+}
+
+// 21. 0x005c9920 (218 B)
+struct EActionRefs_5c9920 {
+    char pad0[0x28];
+    char m_28[4];
+    ERefDeadA_5d5a50* m_2c;
+    ERefDeadA_5d5a50* m_30;
+    ERefEntA_5d5a50* m_34[4];
+    bool UpdateRefs(); // 0x005c9920
+};
+
+bool EActionRefs_5c9920::UpdateRefs() // 0x005c9920
+{
+    if (m_2c && m_2c->IsDead()) {
+        m_2c = 0;
+    }
+    if (m_30 && m_30->IsDead()) {
+        m_30 = 0;
+    }
+    for (unsigned int i = 0; i < 4; i++) {
+        if (!m_28[i]) {
+            break;
+        }
+        if (m_28[i] == 'E' && m_34[i] && m_34[i]->IsDestroyed()) {
+            m_28[i] = '-';
+        }
+    }
+    return m_2c == 0;
+}
+
+// 22. 0x004d18f0 (223 B)
+struct ECamRefs_4d18f0 {
+    char pad0[0x210];
+    ERefEntA_5d5a50* m_210;
+    char pad214[0x268];
+    ERefEntA_5d5a50* m_47c;
+    ERefEntA_5d5a50* m_480;
+    ERefEntA_5d5a50* m_484;
+    void ClearDeadRefs(); // 0x004d18f0
+};
+
+void ECamRefs_4d18f0::ClearDeadRefs() // 0x004d18f0
+{
+    if (m_210 && m_210->IsDestroyed()) {
+        m_210 = 0;
+    }
+    if (m_47c && m_47c->IsDestroyed()) {
+        m_47c = 0;
+    }
+    if (m_480 && m_480->IsDestroyed()) {
+        m_480 = 0;
+    }
+    if (m_484 && m_484->IsDestroyed()) {
+        m_484 = 0;
+    }
+}
+
+// 23. 0x00664240 (227 B) -- Issue #112
+struct ESlider_664240 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38(); virtual void V3C();
+    virtual void V40(); virtual void V44(); virtual void V48(); virtual void V4C();
+    virtual float GetValue();
+};
+
+extern void SetMouseSensitivity_664240(float v);
+extern void SetJoystickDeadzone_664240(float v);
+
+struct EControlsMenu_664240 {
+    char pad4[0x8c];
+    void* m_90;
+    void* m_94;
+    void* m_98;
+    ESlider_664240* m_9c;
+    ESlider_664240* m_a0;
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38(); virtual void V3C();
+    virtual void V40(); virtual void V44(); virtual void V48(); virtual void V4C();
+    virtual void V50(int a);
+    void OnA();
+    void OnB();
+    void OnC();
+    void OnControlChanged(void* ctrl); // 0x00664240
+};
+
+void EControlsMenu_664240::OnControlChanged(void* ctrl) // 0x00664240
+{
+    if (ctrl == m_90) {
+        OnA();
+        V50(1);
+    } else if (ctrl == m_94) {
+        OnB();
+        V50(1);
+    } else if (ctrl == m_98) {
+        OnC();
+    } else if (ctrl == m_9c) {
+        SetMouseSensitivity_664240(m_9c->GetValue());
+    } else if (ctrl == m_a0) {
+        SetJoystickDeadzone_664240(m_a0->GetValue());
+    }
+}
 #endif
+
 
 
 
