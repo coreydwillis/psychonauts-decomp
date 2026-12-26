@@ -1,6 +1,6 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,605 / 10,930 matching functions (60.43%)** and **819,565 / 2,935,679 mapped bytes (27.92%)**.
+Current function map (`engine/functions.csv`): **6,611 / 10,930 matching functions (60.48%)** and **821,631 / 2,935,679 mapped bytes (27.99%)**.
 Latest matched batches: Core 3 (`#112`) `EDebugMenu` (8 methods), `ESavedGamePage` (3 methods), and `EMenuCursor` (3 methods) in `src/game/menu_page.cpp` (+14 new functions, +830 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.

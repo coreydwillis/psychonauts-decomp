@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,605 / 10,930 | 819,565 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,611 / 10,930 | 821,631 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,117 | 2,003,356 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 135 | 95,907 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 129 | 93,841 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -19,7 +19,7 @@
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
 | #13 | Rendering | 751 | 438,461 |
-| #23 | UI | 818 | 434,429 |
+| #23 | UI | 812 | 432,363 |
 | #11 | Entities | 498 | 322,817 |
 | #15 | Input and saves | 449 | 193,930 |
 | #8 | Scripts | 348 | 168,177 |
@@ -32,7 +32,7 @@
 | #10 | Meshes | 40 | 17,987 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (210 entries)
+## Named Unresolved Symbols (204 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -111,7 +111,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005a4e90` | `DisplayText_impl` | 2,346 | 1 (DisplayText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a5ae0` | `AdjustTextLine_impl` | 1,575 | 1 (AdjustTextLine) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a6350` | `CollectiblePickedUp_impl` | 514 | 1 (CollectiblePickedUp) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a6af0` | `UI_AddFigment_impl` | 373 | 1 (UI_AddFigment) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a6dc0` | `RecordControllerInput_impl` | 358 | 1 (RecordControllerInput) | stub (LUA_FUNCTION_TODO) | #15 (Input and saves) |
 | `0x005a7cb0` | `AddSprite_impl` | 415 | 1 (AddSprite) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a7eb0` | `AddSpriteHandle_impl` | 1,124 | 1 (AddSpriteHandle) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
@@ -119,14 +118,9 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005a8e20` | `RegisterCollectible_impl` | 484 | 1 (RegisterCollectible) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a9070` | `DialogChoiceAddOatmealTextures_impl` | 402 | 1 (DialogChoiceAddOatmealTextures) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a9210` | `DialogChoiceBubble` | 1,069 | 0 (Lua reg in `src/game/dialog_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #23 (UI) |
-| `0x005a96a0` | `DialogChoiceSetLineColor_impl` | 327 | 1 (DialogChoiceSetLineColor) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005a9a70` | `SetDialogBubbleFontColors_impl` | 457 | 1 (SetDialogBubbleFontColors) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005a9dd0` | `JournalAddGoal_impl` | 388 | 1 (JournalAddGoal) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005aa3d0` | `JournalAddMovie_impl` | 451 | 1 (JournalAddMovie) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005ab660` | `SetQuickMenuTextColor_impl` | 248 | 1 (SetQuickMenuTextColor) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005ab8b0` | `AddTutorialBox_impl` | 408 | 1 (AddTutorialBox) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005abc20` | `AddMapLabel_impl` | 572 | 1 (AddMapLabel) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005abec0` | `CollectibleToJournalDisplay_impl` | 322 | 1 (CollectibleToJournalDisplay) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005adf50` | `AddCreditsTextToMesh_impl` | 586 | 1 (AddCreditsTextToMesh) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005ae200` | `SetCreditsText_impl` | 561 | 1 (SetCreditsText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x005ae630` | `GetStringDims_impl` | 731 | 1 (GetStringDims) | stub (LUA_FUNCTION_TODO) | #23 (UI) |

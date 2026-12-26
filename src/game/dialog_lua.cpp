@@ -8,18 +8,27 @@
 #include "luafunc.h"
 #include "classes.h"
 
+struct EDialogChoice {
+    char pad0[0x0c];
+    Color m_color;                  // 0x0c
+    bool m_hasColor;                // 0x1c
+    char pad1d[3];
+};
+
 struct EDialogBubble {
     void SetSelection(int index);
     void Exit(int choice);
 
     char pad0[0x230];
-    TArray<const char *> m_choices; // 0x230
+    TArray<EDialogChoice> m_choices;// 0x230
     char pad23c[0x268 - 0x23c];
     int m_selection;                // 0x268, zero based
     char pad26c[0x2cc - 0x26c];
     int m_font;                     // 0x2cc
     Vector2 m_textScale;            // 0x2d0
     Vector2 m_choiceScale;          // 0x2d8
+    Color m_textColor;              // 0x2e0
+    Color m_choiceColor;            // 0x2f0
 };
 
 // the scripts count choices from 1
@@ -40,7 +49,15 @@ inline void SetDialogFontScale(Vector2 text, Vector2 choices)
     bubble->m_choiceScale = choices;
 }
 
+inline void SetDialogFontColors(Color text, Color choices)
+{
+    EDialogBubble *bubble = g_game->m_dialogBubble;
+    bubble->m_textColor = text;
+    bubble->m_choiceColor = choices;
+}
+
 struct EJournal {
+    const char *AddGoal(const char *name, const char *desc, const char *icon, int flags); // 0x00636ff0
     void CompletedGoal(const char *name);
     void RemoveAllGoals();
 };
@@ -69,19 +86,44 @@ struct EGameMenuPage {
     void Clear();
     void ShowAll();                 // provisional name
     void ShowAvailable();           // 0x00641670, provisional name
+    void SetTextColor(Color color) { m_textColor = color; }
 
     char pad0[0xe4];
     int m_selected;                 // 0xe4, provisional
     char pade8[0x130 - 0xe8];
     struct EGameMenuItems *m_items; // 0x130
     char *m_text;                   // 0x134, 100 bytes
-    char pad138[0x154 - 0x138];
+    char pad138[0x144 - 0x138];
+    Color m_textColor;              // 0x144
     int m_font;                     // 0x154
     int m_showAll;                  // 0x158
     char pad15c[0x184 - 0x15c];
     EJournal *m_journal;            // 0x184
     EScrapbook *m_scrapbook;        // 0x188
     EGameMenuList *m_gameMenu;      // 0x18c
+};
+
+struct EFigmentHUD {
+    void AddFigment(Vector2 pos, void *tex, Color color, int count); // 0x0061a750
+};
+
+struct EJournalCollectibleHUD {
+    void Add(const char *name, void *tex, Vector2 from, Vector2 to, float time); // 0x00622700
+};
+
+struct EHUDElementsExt : EHUDElements {
+    void AddFigment(Vector2 pos, void *tex, Color color, int count)
+    {
+        ((EFigmentHUD *)m_rank)->AddFigment(pos, tex, color, count);
+    }
+    void AddJournalCollectible(const char *name, void *tex, Vector2 from, Vector2 to)
+    {
+        ((EJournalCollectibleHUD *)*(void **)&pad18[0])->Add(name, tex, from, to, 4300.0f);
+    }
+};
+
+struct ETutorialBoxMgr {
+    int AddTutorialBox(const char *text, void *tex, const char *a3, const char *a4, EScriptObject *obj); // 0x0066d940
 };
 
 struct EBunkhouseUI {
@@ -242,7 +284,9 @@ struct EText3D {
     char pad4[0x104 - 4];
     Vector3 m_offset;               // 0x104
     Vector3 m_scale;                // 0x110
-    char pad11c[0x14c - 0x11c];
+    char pad11c[0x120 - 0x11c];
+    Color m_color;                  // 0x120
+    char pad130[0x14c - 0x130];
     EMeshEntity *m_entity;         // 0x14c, the text follows a bone of it
     char pad150[0x151 - 0x150];
     char m_bone[0x80];              // 0x151
@@ -766,7 +810,25 @@ LUA_FUNCTION(UI_AdjustCollectible)
     return 0;
 }
 
-LUA_FUNCTION_TODO(UI_AddFigment)
+LUA_FUNCTION(UI_AddFigment)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 7, 7))
+        return 0;
+    EResource *u = (EResource *)GetResourceArg(L, 1);
+    float n = GetNumberArg(L, 2, false);
+    float g = GetNumberArg(L, 3, false);
+    float f = GetNumberArg(L, 4, false);
+    float q = GetNumberArg(L, 5, false);
+    float i = GetNumberArg(L, 6, false);
+    int v = (int)GetNumberArg(L, 7, false);
+    if (u) {
+        Color b(f / 255.0, q / 255.0, i / 255.0, 1.0f);
+        Vector2 z(n, g);
+        ((EHUDElementsExt *)&g_game->m_hudElements)->AddFigment(z, *u->m_data, b, v);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(ShowRecPlayInfo)
 {
@@ -1024,7 +1086,28 @@ LUA_FUNCTION_TODO(DialogChoiceAddOatmealTextures)
 
 LUA_FUNCTION_NOSTACK_TODO(DialogChoiceBubble)
 
-LUA_FUNCTION_TODO(DialogChoiceSetLineColor)
+LUA_FUNCTION(DialogChoiceSetLineColor)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 4, 4))
+        return 0;
+    int n = (int)GetNumberArg(L, 1, false);
+    float i = GetNumberArg(L, 2, false);
+    float v = GetNumberArg(L, 3, false);
+    float u = GetNumberArg(L, 4, false);
+    if (n > 0)
+        n--;
+    if (n < 0)
+        n = 0;
+    i /= 255.0;
+    v /= 255.0;
+    u /= 255.0;
+    if (n < (int)g_game->m_dialogBubble->m_choices.m_count) {
+        g_game->m_dialogBubble->m_choices[n].m_hasColor = true;
+        g_game->m_dialogBubble->m_choices[n].m_color.Set(i, v, u, 1.0f);
+    }
+    return 0;
+}
 
 LUA_FUNCTION(SetDialogBubbleCurSelection)
 {
@@ -1065,7 +1148,29 @@ LUA_FUNCTION(SetDialogBubbleFontScale)
     return 0;
 }
 
-LUA_FUNCTION_TODO(JournalAddGoal)
+LUA_FUNCTION(JournalAddGoal)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 5))
+        return 0;
+    const char *b = GetStringArg(L, 1, false);
+    const char *n = v >= 2 ? GetStringArg(L, 2, true) : 0;
+    const char *u = v >= 3 ? GetStringArg(L, 3, true) : "No Summary";
+    int f = v >= 4 ? (int)GetNumberArg(L, 4, true) : 0;
+    int w = v >= 5 ? (int)GetNumberArg(L, 5, true) : 1;
+    if (!w)
+        return 0;
+    int q = (f == 1);
+    q |= (w == 1) ? 2 : 0;
+    EGameMenuPage *i = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    if (i) {
+        const char *g = i->GetJournal()->AddGoal(n, b, u, q);
+        lua_pushstring(L, g);
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 LUA_FUNCTION(JournalCompletedGoal)
 {
@@ -1390,7 +1495,21 @@ LUA_FUNCTION(ClearAllQuickMenuItems)
     return 0;
 }
 
-LUA_FUNCTION_TODO(SetQuickMenuTextColor)
+LUA_FUNCTION(SetQuickMenuTextColor)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    EGameMenuPage *v = (EGameMenuPage *)g_game->m_menus->GetPage("QuickMenu");
+    if (!v)
+        return 0;
+    float u = GetNumberArg(L, 1, false);
+    float n = GetNumberArg(L, 2, false);
+    float i = GetNumberArg(L, 3, false);
+    Color f(u / 255.0, n / 255.0, i / 255.0, 1.0f);
+    v->SetTextColor(f);
+    return 0;
+}
 
 LUA_FUNCTION(SetQuickMenuFont)
 {
@@ -1407,7 +1526,27 @@ LUA_FUNCTION(SetQuickMenuFont)
     return 0;
 }
 
-LUA_FUNCTION_TODO(AddTutorialBox)
+LUA_FUNCTION(AddTutorialBox)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 5))
+        return 0;
+    const char *b = GetStringArg(L, 1, false);
+    EResource *q = n >= 2 ? (EResource *)GetResourceArg(L, 2) : 0;
+    const char *i = n >= 3 ? GetStringArg(L, 3, true) : 0;
+    const char *v = n >= 4 ? GetStringArg(L, 4, true) : 0;
+    EScriptObject *g = n >= 5 ? GetScriptObjectArg(L, 5, false, false) : 0;
+    if (g_game->m_recorder->IsPlaying() || g_game->m_recorder->IsRecording())
+        return 0;
+    if (!b) {
+        lua_pushrawnumber(L, -1);
+        return 1;
+    }
+    void *u = q ? *q->m_data : 0;
+    int w = ((ETutorialBoxMgr *)g_game->m_88dc)->AddTutorialBox(b, u, i, v, g);
+    lua_pushrawnumber(L, w);
+    return 1;
+}
 
 LUA_FUNCTION(InitMap)
 {
@@ -1430,7 +1569,23 @@ LUA_FUNCTION(ShowMap)
 
 LUA_FUNCTION_TODO(AddMapLabel)
 
-LUA_FUNCTION_TODO(CollectibleToJournalDisplay)
+LUA_FUNCTION(CollectibleToJournalDisplay)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 6, 6))
+        return 0;
+    EResource *v = (EResource *)GetResourceArg(L, 1);
+    const char *q = GetStringArg(L, 2, false);
+    float f = GetNumberArg(L, 3, false);
+    float b = GetNumberArg(L, 4, false);
+    float i = GetNumberArg(L, 5, false);
+    float u = GetNumberArg(L, 6, false);
+    Vector2 k(i, u);
+    Vector2 l(f, b);
+    ((EHUDElementsExt *)&g_game->m_hudElements)->AddJournalCollectible(q, *v->m_data, l, k);
+    g_game->m_hudElements.m_cheering->Set(500.0f, 1, 0.0f);
+    return 0;
+}
 
 LUA_FUNCTION(HUDRankup)
 {
