@@ -1853,6 +1853,12 @@ public:
     bool IsDead() { return m_dead; }
     bool IsPendingKill() { return m_pendingKill != 0; }
     void ReleaseTable();            // provisional name
+#ifdef _M_IX86
+    const char *GetDebugName();             // 0x005caf00
+    void *GetEntityClass();                 // 0x005cb0a0
+    bool AttachEntity(EEntity *entity);     // 0x005cb140
+    bool DetachEntity();                    // 0x005cb190
+#endif
 
     EEntity *m_entity;      // 0x00
     char pad4[0x1c - 4];
