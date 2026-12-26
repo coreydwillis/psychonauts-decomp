@@ -50,7 +50,7 @@ address,size,origin,name,status,object
 0x004023a0,95,pointer,ShutdownDiagnosticSink,matching,game/diagnostic.cpp
 0x00402400,10,pointer,GetDiagnosticSink,matching,game/diagnostic.cpp
 0x00402410,57,pointer,,,
-0x00402450,72,pointer,,,
+0x00402450,72,pointer,EDiagSink_402450::~EDiagSink_402450,matching,game/menu_page.cpp
 0x004024a0,44,pointer,DiagnosticSink::Init,matching,game/diagnostic.cpp
 0x004024d0,81,pointer,DiagnosticSink::Write,matching,game/diagnostic.cpp
 0x00402530,37,pointer,DiagnosticSink::Printf,matching,game/diagnostic.cpp
@@ -717,7 +717,7 @@ address,size,origin,name,status,object
 0x0042e6f0,158,pointer,,,
 0x0042e790,137,pointer,EBoxSphere::EBoxSphere,matching,game/entity_mesh.cpp
 0x0042e820,103,gap,,,
-0x0042e890,129,pointer,,,
+0x0042e890,129,pointer,EChunkPool_42e890::FreeAll,matching,game/physics.cpp
 0x0042e920,105,pointer,,,
 0x0042e990,120,pointer,,,
 0x0042ea10,1465,gap,,,
@@ -1243,7 +1243,7 @@ address,size,origin,name,status,object
 0x00461cf0,2223,gap,,,
 0x004625a0,1125,gap,,,
 0x00462a10,15,gap,,,
-0x00462a20,219,gap,,,
+0x00462a20,219,gap,ENavNode_462a20::FindLink,matching,game/physics.cpp
 0x00462b00,71,gap,ENavInfo_462b50::ConnectLinks,matching,game/physics.cpp
 0x00462b50,38,gap,ENavInfo_462b50::DisconnectLink,matching,game/physics.cpp
 0x00462b80,97,pointer,,,
@@ -1560,7 +1560,7 @@ address,size,origin,name,status,object
 0x00481c70,120,pointer,EResourceManager::UpdateAnimations,matching,game/texture_loader.cpp
 0x00481cf0,109,pointer,EResourceManager::GetRealTimeTexture,matching,game/texture_loader.cpp
 0x00481d60,1682,pointer,EResourceManager::AdvanceAnimation,matching,game/texture_loader.cpp
-0x00482410,114,pointer,,,
+0x00482410,114,pointer,EResourceManager_482410::FindByName,matching,game/physics.cpp
 0x00482490,116,pointer,EResourceManager::GetById,matching,game/idpool.cpp
 0x00482510,156,pointer,EResourceManager::CreateDirectionPalette,matching,game/normal_maps.cpp
 0x004825b0,1022,gap,EResourceManager::ReduceNormalMap,matching,game/normal_maps.cpp
@@ -2748,7 +2748,7 @@ address,size,origin,name,status,object
 0x005036b0,439,pointer,,,
 0x00503870,164,pointer,EGameCamCtrl_503870::UpdateCameraControlState,matching,game/menu_page.cpp
 0x00503920,40,pointer,,,
-0x00503950,186,pointer,,,
+0x00503950,186,pointer,ShouldSkipVideo_503950,matching,game/menu_page.cpp
 0x00503a10,914,gap,,,
 0x00503db0,90,gap,EGameAppCloud_503db0::ExitClairvoyanceCloud,matching,game/menu_page.cpp
 0x00503e10,386,pointer,,,
@@ -3420,7 +3420,7 @@ address,size,origin,name,status,object
 0x0054fee0,656,gap,,,
 0x00550170,522,gap,,,
 0x00550380,277,gap,,,
-0x005504a0,134,gap,,,
+0x005504a0,134,gap,ESaveMgr_5504a0::LoadSave,matching,game/menu_page.cpp
 0x00550530,357,pointer,,,
 0x005506a0,331,pointer,,,
 0x005507f0,53,pointer,,,
@@ -3524,7 +3524,7 @@ address,size,origin,name,status,object
 0x00558b10,19,pointer,,,
 0x00558b30,67,pointer,,,
 0x00558b80,1274,pointer,,,
-0x00559080,85,gap,,,
+0x00559080,85,gap,ESpriteList_559080::FindById,matching,game/menu_page.cpp
 0x005590e0,186,gap,,,
 0x005591a0,90,gap,EOverlay::FadeSprite,matching,game/overlay.cpp
 0x00559200,103,gap,EOverlay::SetSpriteColor,matching,game/overlay.cpp
@@ -6713,7 +6713,7 @@ address,size,origin,name,status,object
 0x0061bca0,1132,gap,,,
 0x0061c110,71,pointer,,,
 0x0061c160,11,gap,,,
-0x0061c170,223,pointer,,,
+0x0061c170,223,pointer,EDemoEndScreen_61c170::Show,matching,game/menu_page.cpp
 0x0061c250,1448,pointer,,,
 0x0061c800,351,pointer,,,
 0x0061c960,154,pointer,,,
@@ -6915,7 +6915,7 @@ address,size,origin,name,status,object
 0x006309b0,2745,pointer,,,
 0x00631470,3149,pointer,,,
 0x006320c0,7114,pointer,,,
-0x00633c90,197,gap,,,
+0x00633c90,197,gap,EJournalScav_633c90::ShowScavengerHuntSheet,matching,game/menu_page.cpp
 0x00633d60,2915,pointer,,,
 0x006348d0,38,pointer,,,
 0x00634900,177,pointer,,,
@@ -6950,14 +6950,14 @@ address,size,origin,name,status,object
 0x00636b00,65,pointer,,,
 0x00636b50,96,pointer,,,
 0x00636bb0,503,gap,,,
-0x00636db0,159,pointer,,,
+0x00636db0,159,pointer,EJournalGoals_636db0::RemoveAllGoals,matching,game/menu_page.cpp
 0x00636e50,196,pointer,,,
 0x00636f20,137,gap,,,
 0x00636fb0,55,gap,,,
 0x00636ff0,1337,gap,,,
 0x00637530,1903,pointer,,,
 0x00637ca0,162,gap,,,
-0x00637d50,110,pointer,,,
+0x00637d50,110,pointer,EGoalPoolOwner_637d50::Clear,matching,game/menu_page.cpp
 0x00637dc0,62,pointer,,,
 0x00637e00,106,pointer,EOwner_637e00::EOwner_637e00,matching,game/array_owners.cpp
 0x00637e70,381,pointer,,,
@@ -7035,7 +7035,7 @@ address,size,origin,name,status,object
 0x00641590,172,pointer,,,
 0x00641640,11,pointer,,,
 0x00641650,24,gap,EGameMenuPage::ShowAll,matching,game/dialog_lua.cpp
-0x00641670,154,gap,,,
+0x00641670,154,gap,EQuickPickMenu_641670::Show,matching,game/menu_page.cpp
 0x00641710,2244,pointer,,,
 0x00641fe0,24,pointer,,,
 0x00642000,165,pointer,,,
@@ -7489,11 +7489,11 @@ address,size,origin,name,status,object
 0x0066dca0,104,pointer,,,
 0x0066dd10,850,pointer,,,
 0x0066e070,129,pointer,,,
-0x0066e100,65,pointer,,,
+0x0066e100,65,pointer,EPoolElem520_66e100::EPoolElem520_66e100,matching,game/physics.cpp
 0x0066e150,568,pointer,,,
 0x0066e390,4115,pointer,,,
 0x0066f3b0,191,pointer,,,
-0x0066f470,64,pointer,,,
+0x0066f470,64,pointer,EPoolElem154_66f470::EPoolElem154_66f470,matching,game/physics.cpp
 0x0066f4b0,44,gap,,,
 0x0066f4e0,224,pointer,,,
 0x0066f5c0,11,gap,,,
@@ -8665,7 +8665,7 @@ address,size,origin,name,status,object
 0x006ae700,75,code,,,
 0x006ae750,74,code,,,
 0x006ae7a0,30,gap,,,
-0x006ae7c0,94,pointer,,,
+0x006ae7c0,94,pointer,ETimers_6ae7c0::FindTimer,matching,game/menu_page.cpp
 0x006ae820,119,pointer,,,
 0x006ae8a0,112,gap,,,
 0x006ae910,50,gap,,,

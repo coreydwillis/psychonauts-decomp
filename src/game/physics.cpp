@@ -1171,5 +1171,138 @@ void ETKClawOpen_6007a0::OpenClaw() // 0x006007a0
         m_2b0 = m_target->GetPos();
     }
 }
+
+struct EResPool_482410 {
+    void *ElementGet(unsigned int id); // 0x00484fe0
+};
+
+struct EResourceManager_482410 {
+    char pad0[0x20];
+    EResPool_482410 *m_20; // 0x20
+    void GetCacheName(char *outBuf, const char *name); // 0x00484220
+    unsigned int Lookup(const char *key, int flags); // 0x006a6510
+    void *FindByName(const char *name); // 0x00482410
+};
+
+void *EResourceManager_482410::FindByName(const char *name) // 0x00482410
+{
+    char cacheName[260];
+    GetCacheName(cacheName, name);
+    unsigned int id = Lookup(cacheName, 0);
+    return id ? m_20->ElementGet(id) : 0;
+}
+
+struct ENavLink_462a20 {
+    int m_0;
+    const char *m_name; // 0x4
+    char pad8[0x2c - 8];
+};
+
+struct ENavNode_462a20 {
+    char pad0[0x4c];
+    unsigned int m_childBits; // 0x4c
+    int m_childCap; // 0x50
+    ENavNode_462a20 *m_children; // 0x54
+    unsigned int m_linkBits; // 0x58
+    int m_linkCap; // 0x5c
+    ENavLink_462a20 *m_links; // 0x60
+    char pad64[0x80 - 0x64];
+    unsigned int GetChildCount() { return (m_childBits >> 5) & 0x7ffffff; }
+    unsigned int GetLinkCount() { return (m_linkBits >> 5) & 0x7ffffff; }
+    ENavLink_462a20 *FindLink(const char *name); // 0x00462a20
+};
+
+ENavLink_462a20 *ENavNode_462a20::FindLink(const char *name) // 0x00462a20
+{
+    if (GetChildCount()) {
+        for (unsigned int i = 0; i < GetChildCount(); i++) {
+            ENavLink_462a20 *a_found;
+            ENavNode_462a20 *z_child = &m_children[i];
+            a_found = 0;
+            a_found = z_child->FindLink(name);
+            if (a_found)
+                return a_found;
+        }
+        return 0;
+    } else {
+        int unused = 0;
+        for (unsigned int i = 0; i < GetLinkCount(); i++) {
+            ENavLink_462a20 *link = &m_links[i];
+            if (!_stricmp(name, link->m_name))
+                return link;
+        }
+        return 0;
+    }
+}
+
+struct EChunk_42e890 {
+    void operator delete[](void *p) { _aligned_free(p); }
+};
+
+static inline void FreeChunkArr_42e890(EChunk_42e890 **p)
+{
+    _aligned_free(p);
+}
+
+struct EChunkPool_42e890 {
+    int m_0;
+    EChunk_42e890 **m_chunks; // 0x4
+    int m_count; // 0x8
+    void FreeAll(); // 0x0042e890
+};
+
+void EChunkPool_42e890::FreeAll() // 0x0042e890
+{
+    if (m_chunks) {
+        for (int i = 0; i < m_count; i++) {
+            delete [] m_chunks[i];
+            m_chunks[i] = 0;
+        }
+    }
+    FreeChunkArr_42e890(m_chunks);
+    m_chunks = 0;
+}
+
+struct EPoolArr_66f470 {
+    char pad[0xc];
+    EPoolArr_66f470(int cap, bool flag); // 0x00484550
+};
+
+struct EPoolElem154_66f470 {
+    int m_0;
+    int m_4; // 0x4
+    char pad8[0x120 - 8];
+    EPoolArr_66f470 m_120; // 0x120
+    char pad12c[0x138 - 0x12c];
+    float m_138; // 0x138
+    float m_13c; // 0x13c
+    EPoolElem154_66f470(); // 0x0066f470
+};
+
+EPoolElem154_66f470::EPoolElem154_66f470() : m_120(0, false) // 0x0066f470
+{
+    m_138 = 0.0f;
+    m_13c = 0.0f;
+    m_4 = 0;
+}
+
+struct EPoolElem520_66e100 {
+    int m_0;
+    bool m_4; // 0x4
+    char pad5[0x104 - 5];
+    int m_104; // 0x104
+    char pad108[0x310 - 0x108];
+    EPoolArr_66f470 m_310; // 0x310
+    char pad31c[0x51c - 0x31c];
+    int m_51c; // 0x51c
+    EPoolElem520_66e100(); // 0x0066e100
+};
+
+EPoolElem520_66e100::EPoolElem520_66e100() : m_310(0, false) // 0x0066e100
+{
+    m_51c = 0;
+    m_4 = false;
+    m_104 = 0;
+}
 #endif
 
