@@ -1728,7 +1728,7 @@ address,size,origin,name,status,object
 0x0048b070,86,pointer,EMatTex_48b070::GetTexA,matching,game_extra/physics.cpp
 0x0048b0d0,86,pointer,EMatTex_48b070::GetTexB,matching,game_extra/physics.cpp
 0x0048b130,86,pointer,EMatTex_48b070::GetTexC,matching,game_extra/physics.cpp
-0x0048b190,964,pointer,EWaterManager::MoveWater,,
+0x0048b190,964,pointer,EWaterManager::MoveWater,matching,game_extra/decomp_batch1.cpp
 0x0048b560,1498,pointer,EWaterManager::CreateWaterMesh,,
 0x0048bb40,109,pointer,,matching,firstpass/VisibilityTree.cpp
 0x0048bbb0,90,pointer,EAnimData_48bbb0::EAnimData_48bbb0,matching,game_extra/physics.cpp
@@ -1874,7 +1874,7 @@ address,size,origin,name,status,object
 0x00494510,336,pointer,EQuat::Normalize,matching,game_extra/quat.cpp
 0x00494660,71,pointer,EQuat::LengthSq,matching,game_extra/quat.cpp
 0x004946b0,495,pointer,,,
-0x004948a0,680,pointer,ESkelAnim::ESkelAnim,,
+0x004948a0,680,pointer,ESkelAnim::ESkelAnim,matching,game_extra/decomp_batch1.cpp
 0x00494b50,177,pointer,ESkelAnim::~ESkelAnim,matching,firstpass/SkelAnim2.cpp
 0x00494c10,11,pointer,ESkelAnimInstance::Changed,matching,game_extra/entity_anims.cpp
 0x00494c20,73,pointer,ERange_494c20::Contains,matching,game_extra/physics.cpp
@@ -2155,9 +2155,9 @@ address,size,origin,name,status,object
 0x004af270,636,pointer,EParticleManager::DrawQuadSprites,matching,firstpass/ParticleEmitterEntity.cpp
 0x004af4f0,1378,pointer,EParticleManager::DrawNormalQuadSprites,,
 0x004afa60,1400,pointer,EParticleManager::DrawAnimatedQuadSprites,,
-0x004affe0,1719,pointer,EParticleManager::DrawRotatedQuadSprites,,
+0x004affe0,1719,pointer,EParticleManager::DrawRotatedQuadSprites,matching,game_extra/decomp_batch3.cpp
 0x004b06a0,2967,pointer,EParticleManager::DrawOrientedQuadSprites,,
-0x004b1240,1872,pointer,EParticleManager::DrawAnimatedRotatedQuadSprites,,
+0x004b1240,1872,pointer,EParticleManager::DrawAnimatedRotatedQuadSprites,matching,game_extra/decomp_batch3.cpp
 0x004b1990,3069,pointer,EParticleManager::DrawAnimatedOrientedQuadSprites,,
 0x004b2590,3123,pointer,EParticleManager::DrawRotatedOrientedQuadSprites,,
 0x004b31d0,3180,pointer,EParticleManager::DrawAnimatedRotatedOrientedQuadSprites,,
@@ -2477,7 +2477,7 @@ address,size,origin,name,status,object
 0x004d78a0,20,pointer,,matching,firstpass/CantileverControlHandler.cpp
 0x004d78c0,1386,pointer,ECantileverControlHandler::UpdateCantileverInfo,,
 0x004d7e30,6057,pointer,ECantileverControlHandler::HandleControls_Internal,,
-0x004d95e0,1210,pointer,ECantileverControlHandler::HC_Integrate,,
+0x004d95e0,1210,pointer,ECantileverControlHandler::HC_Integrate,matching,game_extra/decomp_batch2.cpp
 0x004d9aa0,94,pointer,,matching,firstpass/CantileverControlHandler.cpp
 0x004d9b00,832,pointer,ECantileverControlHandler::HC_ApplyInput,,
 0x004d9e40,223,pointer,ECantileverControlHandler::AddEnergy,matching,firstpass/CantileverControlHandler.cpp
@@ -2637,7 +2637,7 @@ address,size,origin,name,status,object
 0x004efea0,1478,pointer,,,
 0x004f0470,343,pointer,GameApp::ShowDebugPathInfo,matching,firstpass/DebugScreen.cpp
 0x004f05d0,261,pointer,GameApp::ShowDebugPathAIInfo,matching,firstpass/DebugScreen.cpp
-0x004f06e0,1220,pointer,GameApp::ShowDebugPhysics,,
+0x004f06e0,1220,pointer,GameApp::ShowDebugPhysics,matching,game_extra/decomp_batch1.cpp
 0x004f0bb0,726,pointer,EGameApp_4f0bb0::DrawParticleInfo,matching,game_extra/debug_draw.cpp
 0x004f0e90,2531,pointer,EGameApp_4f0e90::DrawSoundInfo,matching,game_extra/debug_draw.cpp
 0x004f1880,49,pointer,EAnimInfo_4f1880::Dump,matching,game_extra/physics.cpp
@@ -2904,7 +2904,7 @@ address,size,origin,name,status,object
 0x0050fef0,2220,pointer,GameApp::renderReflection,,
 0x005107a0,155,pointer,GameApp::requestRenderMonitors,matching,firstpass/GameRender.cpp
 0x00510840,1539,pointer,GameApp::renderMonitorsToTexture,,
-0x00510e50,1105,pointer,GameApp::renderClairvoyanceCloud,,
+0x00510e50,1105,pointer,GameApp::renderClairvoyanceCloud,matching,game_extra/decomp_batch2.cpp
 0x005112b0,665,pointer,GameApp::renderClairvoyanceTint,matching,firstpass/GameRender.cpp
 0x00511550,583,pointer,GameApp::renderNightvisionFilter,,
 0x005117a0,11,pointer,GameApp::renderVolumeFogToTexture,matching,firstpass/GameRender.cpp
@@ -2998,7 +2998,7 @@ address,size,origin,name,status,object
 0x00522780,334,pointer,GameApp::SetShaderConstantColor,matching,firstpass/GameShader.cpp
 0x005228d0,102,pointer,EGameApp_5228d0::SetupPass,matching,game_extra/physics.cpp
 0x00522940,347,pointer,GameApp::SetShaderLayeredFog,matching,firstpass/GameShader.cpp
-0x00522aa0,975,gap,GameApp::SetShaderVolumeFog,,
+0x00522aa0,975,gap,GameApp::SetShaderVolumeFog,matching,game_extra/decomp_batch2.cpp
 0x00522e70,173,pointer,GameApp::SetShaderLightmap,matching,firstpass/GameShader.cpp
 0x00522f20,435,pointer,GameApp::SetShaderLightmapBump,matching,firstpass/GameShader.cpp
 0x005230e0,385,pointer,GameApp::SetShaderLightmapInterp,matching,firstpass/GameShader.cpp
@@ -6544,7 +6544,7 @@ address,size,origin,name,status,object
 0x0060eea0,466,pointer,EThoughtBubbleEntity::ProcessFrame_MoveLight,matching,firstpass/ThoughtBubbleEntity.cpp
 0x0060f080,186,pointer,EThoughtBubbleEntity::ProcessFrame_DimLight,matching,firstpass/ThoughtBubbleEntity.cpp
 0x0060f140,506,pointer,EThoughtBubbleEntity::SetThinking,,
-0x0060f340,516,pointer,EThoughtBubbleEntity::GetMeshTrans,,
+0x0060f340,516,pointer,EThoughtBubbleEntity::GetMeshTrans,matching,game_extra/decomp_batch2.cpp
 0x0060f550,50,gap,,matching,firstpass/ThoughtBubbleEntity.cpp
 0x0060f590,178,pointer,EMat4_60f590::EMat4_60f590,matching,game_extra/physics.cpp
 0x0060f650,66,gap,EThoughtBubbleEntity::Create,matching,game/bubble_lua.cpp
