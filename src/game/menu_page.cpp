@@ -1521,6 +1521,271 @@ void EGameAppCloud_503db0::ExitClairvoyanceCloud() // 0x00503db0
         m_9d20->Vfa4();
     }
 }
+
+struct EConfusedSub_621520 {
+    void *Sub4c5610(int idx); // 0x004c5610
+};
+
+struct EConfusedGame_621520 {
+    char pad0[0x823c];
+    EConfusedSub_621520 *m_823c;
+};
+
+extern EConfusedGame_621520 *g_confusedGame_78bc20; // 0x0078bc20
+
+struct EConfusedUI_621520 {
+    char pad0[0x20];
+    void *m_20;
+    char pad24[0x10];
+    void *m_34;
+    char pad38[0x10];
+    void *m_48;
+    void Init(); // 0x00621520
+};
+
+void EConfusedUI_621520::Init() // 0x00621520
+{
+    m_20 = g_confusedGame_78bc20->m_823c->Sub4c5610(1);
+    m_34 = g_confusedGame_78bc20->m_823c->Sub4c5610(0);
+    m_48 = g_confusedGame_78bc20->m_823c->Sub4c5610(2);
+}
+
+struct ESteamVtbl_536920 {
+    virtual void Vf00(); virtual void Vf04(); virtual void Vf08(); virtual void Vf0c();
+    virtual void Vf10(); virtual void Vf14(); virtual void Vf18(); virtual void Vf1c();
+    virtual void Vf20(); virtual void Vf24(); virtual void Vf28(); virtual void Vf2c();
+    virtual void Vf30(); virtual void Vf34(); virtual void Vf38(); virtual void Vf3c();
+    virtual void Vf40(); virtual void Vf44(); virtual void Vf48(); virtual void Vf4c();
+    virtual void Vf50(); virtual void Vf54(); virtual void Vf58(); virtual void Vf5c();
+    virtual void Vf60(); virtual void Vf64(); virtual void Vf68(); virtual void Vf6c();
+    virtual void Vf70(); virtual void Vf74(); virtual void Vf78(); virtual void Vf7c();
+    virtual void Vf80(); virtual void Vf84();
+    virtual void SetRichPresence(const char *k, const char *v); // +0x88
+};
+
+struct EGameSteam_536920 {
+    char pad0[0x9e70];
+    ESteamVtbl_536920 *m_steam;
+    void SetSteamRichPresenceStatus(const char *k, const char *v); // 0x00536920
+};
+
+void EGameSteam_536920::SetSteamRichPresenceStatus(const char *k, const char *v) // 0x00536920
+{
+    (void)(v ? v : "<null>");
+    if (m_steam && k)
+        m_steam->SetRichPresence(k, v);
+}
+
+extern void SetPlayerControlsPaused_4e6960(int a, int b); // 0x004e6960
+
+struct ECamResetGame_4cd9d0 {
+    char pad0[0x8238];
+    void *m_8238;
+};
+
+extern ECamResetGame_4cd9d0 *g_camResetGame_78bc20; // 0x0078bc20
+
+struct ECamReset_4cd9d0 {
+    char pad0[0x458];
+    float m_458;
+    char pad45c[0x908 - 0x45c];
+    int m_mode; // 0x908
+    char pad90c[0x964 - 0x90c];
+    unsigned char m_964_0 : 1;
+    unsigned char m_964_1 : 1;
+    void Sub4cd6d0(); // 0x004cd6d0
+    void ResetMode(); // 0x004cd9d0
+};
+
+void ECamReset_4cd9d0::ResetMode() // 0x004cd9d0
+{
+    if (m_mode == 2) {
+        m_964_1 = 0;
+        void *p = g_camResetGame_78bc20->m_8238;
+        if (p)
+            SetPlayerControlsPaused_4e6960(0, 0);
+    }
+    m_mode = 0;
+    Sub4cd6d0();
+    m_458 = 0.0f;
+}
+
+struct ECheerPair_671c50 {
+    int a;
+    int b;
+};
+
+struct ECheerNode_671c50 {
+    char pad0[8];
+    int m_8;
+};
+
+struct ECheerList_671c50 {
+    ECheerNode_671c50 *GetFromBack(int idx); // 0x006a5620
+};
+
+struct ECheerGame_671c50 {
+    char pad0[0x20c];
+    ECheerList_671c50 m_list; // 0x20c
+    char pad20d[0x83ac - 0x20d];
+    int m_83ac;
+};
+
+extern ECheerGame_671c50 *g_cheerGame_78bc20; // 0x0078bc20
+
+struct ECheerStart_671c50 {
+    char pad0[4];
+    int m_4;
+    float m_8;
+    ECheerPair_671c50 m_c;
+    char pad14[0x11c - 0x14];
+    int m_11c;
+    char pad120[0x144 - 0x120];
+    float m_144;
+    float m_148;
+    float m_14c;
+    void StartPower(ECheerPair_671c50 pair); // 0x00671c50
+};
+
+void ECheerStart_671c50::StartPower(ECheerPair_671c50 pair) // 0x00671c50
+{
+    m_8 = 0.0f;
+    m_c = pair;
+    m_4 = 1;
+    m_144 = 0.0f;
+    m_148 = 0.0f;
+    ECheerNode_671c50 *node = g_cheerGame_78bc20->m_list.GetFromBack(g_cheerGame_78bc20->m_83ac - 1);
+    m_11c = node->m_8;
+    m_14c = 0.0f;
+}
+
+struct EDebugItemTag_629270 {
+    char pad0[0x14];
+    int m_tag;
+    void Update(); // 0x00629690
+};
+
+struct EDebugPageTag_629270 {
+    char pad0[0x14];
+    TArray<int> m_items;
+    EDebugItemTag_629270 *GetItem(int i); // 0x00628ec0
+    void UpdateByTag(int a, int tag); // 0x00629270
+};
+
+void EDebugPageTag_629270::UpdateByTag(int unused, int tag) // 0x00629270
+{
+    if (m_items.GetCount() <= 0)
+        return;
+    for (unsigned int i = 0; i < m_items.GetCount(); i++) {
+        EDebugItemTag_629270 *a = GetItem(i);
+        int z = a->m_tag;
+        if (z == tag)
+            a->Update();
+    }
+}
+
+struct ESoundDbgFile_54d820 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Write(const void *data, unsigned int size); // +0x0c
+    void Write(const void *data, unsigned int size, unsigned int count) { Write(data, size * count); }
+};
+
+struct ESoundDbg_54d820 {
+    char pad0[0x120];
+    ESoundDbgFile_54d820 *m_file;
+    void WriteFlag(bool b); // 0x0054d820
+};
+
+void ESoundDbg_54d820::WriteFlag(bool b) // 0x0054d820
+{
+    return;
+    int v = 0;
+    if (b) {
+        v = 1;
+        m_file->Write(&v, 4, 1);
+    } else {
+        m_file->Write(&v, 4, 1);
+    }
+}
+
+struct ECamType_503870 {
+    int m_type;
+    int GetType() { return m_type; }
+};
+
+struct EGameCamCtrl_503870 {
+    char pad0[0x8238];
+    void *m_8238;
+    void *GetPlayer() { return m_8238; }
+    int GetCurrentControlHandlerId(); // 0x005022c0
+    void SetControlHandler(int id, int b); // 0x00502170
+    ECamType_503870 *GetCamera(); // 0x004fa5a0
+    void UpdateCameraControlState(); // 0x00503870
+};
+
+extern EGameCamCtrl_503870 *g_gameCamCtrl_78bc20; // 0x0078bc20
+
+void EGameCamCtrl_503870::UpdateCameraControlState() // 0x00503870
+{
+    if (g_gameCamCtrl_78bc20->GetCurrentControlHandlerId() == 0xe)
+        return;
+    ECamType_503870 *cam = GetCamera();
+    if (cam->GetType() == 2 || cam->GetType() == 3 || cam->GetType() == 5) {
+        if (g_gameCamCtrl_78bc20->GetCurrentControlHandlerId() == -1)
+            g_gameCamCtrl_78bc20->SetControlHandler(0, 0);
+        SetPlayerControlsPaused_4e6960(0, 0);
+    } else {
+        if (g_gameCamCtrl_78bc20->GetPlayer())
+            SetPlayerControlsPaused_4e6960(1, 0);
+    }
+}
+
+struct ESaveMgr_54bec0 {
+    void LoadSave(const char *path); // 0x005504a0
+};
+
+struct ESaveGame_54bec0 {
+    char pad0[0x8c80];
+    ESaveMgr_54bec0 *m_save;
+};
+
+extern ESaveGame_54bec0 *g_saveGame_78bc20; // 0x0078bc20
+
+void EInputRecorder::RecordUseSaveGame(const char *path) // 0x0054bec0
+{
+    const char *a = strrchr(path, '/');
+    if (a)
+        a++;
+    else
+        a = path;
+    char buf[256];
+    strncpy(buf, a, 255);
+    buf[254] = 0;
+    char *z = strchr(buf, '.');
+    if (z)
+        *z = 0;
+    StartRecording(buf);
+    g_saveGame_78bc20->m_save->LoadSave(path);
+}
+
+void EInputRecorder::PlaybackUseSaveGame(const char *path) // 0x0054c850
+{
+    const char *a = strrchr(path, '/');
+    if (a)
+        a++;
+    else
+        a = path;
+    char buf[256];
+    strncpy(buf, a, 255);
+    buf[254] = 0;
+    char *z = strchr(buf, '.');
+    if (z)
+        *z = 0;
+    StartPlayback(buf);
+    g_saveGame_78bc20->m_save->LoadSave(path);
+}
 #endif
 
 
