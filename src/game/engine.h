@@ -2244,6 +2244,15 @@ public:
     ESoundSettings(const char *section);    // 0x00519820
 };
 
+struct EProfileSettings {
+    char pad0[2];
+    bool m_invertCamX;              // 0x02
+    bool m_invertCamY;              // 0x03
+    bool m_camAssist;               // 0x04
+    char pad5[0x14 - 5];
+    bool m_vibration;               // 0x14
+};
+
 struct EProfile {
     const char *GetName() { return m_name; }
     template <class T> bool SetOption(const char *name, T *value, bool flag)
@@ -2258,7 +2267,9 @@ struct EProfile {
     }
     void Save();
 
-    char pad0[0x16f4];
+    char pad0[0xc];
+    EProfileSettings m_settings;    // 0x0c
+    char pad21[0x16f4 - 0x0c - sizeof(EProfileSettings)];
     const char *m_name;             // 0x16f4
     char pad16f8[0x16fc - 0x16f8];
     EGlobalSettings m_options;          // 0x16fc
@@ -2270,6 +2281,7 @@ public:
     void GetSaveString(TArray<char> &out);
     void ClearRazTable();
     EProfile *GetCurrentProfile() { return &m_profiles[m_current]; }
+    EProfileSettings *GetCurrentProfileSettings() { return &m_profiles[m_current].m_settings; }
     const char *GetCurrentProfileName() { return GetCurrentProfile()->GetName(); }
 
     char pad0[0xc];
@@ -2613,9 +2625,9 @@ public:
     char m_title[50];               // 0xaf, provisional name
     char pade1[0xe4 - 0xe1];
     int m_numItems;                 // 0xe4
-    char pade8[0xf0 - 0xe8];
+    Vector2 m_pos;                  // 0xe8
     int m_selected;                 // 0xf0
-    char padf4[0xf8 - 0xf4];
+    void *m_bgTexture;              // 0xf4
     bool m_f8;                      // 0xf8
     char padf9[0xfb - 0xf9];
     bool m_started;                 // 0xfb
@@ -2625,7 +2637,7 @@ public:
     char pad108[0x10c - 0x108];
     bool m_10c, m_10d, m_10e;       // 0x10c
     float m_shown;                  // 0x110, 1 when the page is fully on the screen
-    char pad114[0x118 - 0x114];
+    int m_114;                      // 0x114
     float m_fadeTime;               // 0x118, milliseconds
     float m_11c;                    // 0x11c
     float m_turnTime;               // 0x120, milliseconds
@@ -3243,9 +3255,11 @@ public:
     bool m_clipScreen;                  // 0xa8, provisional name
     char pada9[0xad - 0xa9];
     bool m_ad;                          // 0xad
-    char padae[0xb2 - 0xae];
+    bool m_ae;                          // 0xae
+    char padaf[0xb2 - 0xaf];
     bool m_camerasEnabled;          // 0xb2
-    char padb3[0xba - 0xb3];
+    char padb3[0xb9 - 0xb3];
+    bool m_b9;                          // 0xb9
     bool m_subtitles;                   // 0xba
     char padbb[0xbc - 0xbb];
     bool m_compressNormalMaps;          // 0xbc, provisional name

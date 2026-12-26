@@ -269,3 +269,306 @@ int EPCOptionsPage::Vf34() // 0x0066ba80
     return (int)this;
 }
 
+class EVideoPage : public EMenuPage {
+public:
+    EVideoPage();                                       // 0x0065f8c0
+    virtual void Vf00();                                // 0x0065fa40
+    virtual void SetOwner(EMenuPage *owner);            // 0x0065fd90
+    virtual void Vf08();                                // 0x0065f920
+    virtual void Vf0c();                                // 0x0065f930
+    virtual void Vf10();                                // 0x0065f9b0
+    virtual void Vf24();                                // 0x0065fe70
+    virtual void Vf28();                                // 0x0065fe40
+    virtual void Vf30();                                // 0x0065fa20
+    virtual int Vf34();                                 // 0x0065fe80
+};
+
+EVideoPage::EVideoPage() // 0x0065f8c0
+{
+    EMenuPage();
+    m_bgTexture = 0;
+    m_selected = 0;
+}
+
+void EVideoPage::Vf08() // 0x0065f920
+{
+}
+
+void EVideoPage::Vf0c() // 0x0065f930
+{
+    if (m_subPage == this && m_selected < m_numItems) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected++;
+    }
+}
+
+void EVideoPage::Vf10() // 0x0065f9b0
+{
+    if (m_subPage == this && m_selected > 1) {
+        m_selected--;
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    }
+}
+
+void EVideoPage::Vf30() // 0x0065fa20
+{
+    Vf00();
+}
+
+inline int MenuCount(int n) { return n; }
+
+void EVideoPage::SetOwner(EMenuPage *owner) // 0x0065fd90
+{
+    m_numItems = MenuCount(2) - 1;
+    m_bgTexture = g_game->m_resources->Load("Workresource\\Textures\\MenuUi\\SoundBackground.tga", 0, 0);
+    void *tex = g_game->m_resources->GetTexture(m_bgTexture, 0);
+    m_pos.Set(0.0f, 0.0f);
+    SetTitle("OptionsMenu");
+    SetName("GraphicsMenu");
+    EMenuPage::SetOwner(owner);
+}
+
+void EVideoPage::Vf28() // 0x0065fe40
+{
+    m_bgTexture = g_game->m_resources->Load("Workresource\\Textures\\MenuUi\\SoundBackground.tga", 0, 0);
+}
+
+void EVideoPage::Vf24() // 0x0065fe70
+{
+}
+
+int EVideoPage::Vf34() // 0x0065fe80
+{
+    m_pos.Set(640.0f, 0.0f);
+    ClearSelection();
+    return (int)m_owner;
+}
+
+class ECameraPage : public EMenuPage {
+public:
+    ECameraPage();                                      // 0x0065fed0
+    virtual void Vf00();                                // 0x00660090
+    virtual void SetOwner(EMenuPage *owner);            // 0x00661620
+    virtual void Vf08();                                // 0x0065ff70
+    virtual void Vf0c();                                // 0x0065ff80
+    virtual void Vf10();                                // 0x00660000
+    virtual void Vf14();                                // 0x006617d0
+    virtual void Vf18();                                // 0x00661820
+    virtual void Vf24();                                // 0x00661870
+    virtual void Vf28();                                // 0x006617c0
+    virtual void Vf30();                                // 0x00660070
+    virtual int Vf34();                                 // 0x006619d0
+    virtual void Start();                               // 0x006616b0
+    virtual void Leave();                               // 0x00661730
+
+    bool m_130;                     // 0x130
+    bool m_131;                     // 0x131
+    bool m_invertCamX;              // 0x132
+    bool m_invertCamY;              // 0x133
+    bool m_camAssist;               // 0x134
+};
+
+ECameraPage::ECameraPage() // 0x0065fed0
+{
+    EMenuPage();
+    m_bgTexture = 0;
+    m_selected = 0;
+    m_130 = false;
+    m_131 = false;
+    m_10e = true;
+    m_114 = -1;
+    m_f8 = true;
+}
+
+void ECameraPage::Vf08() // 0x0065ff70
+{
+}
+
+void ECameraPage::Vf0c() // 0x0065ff80
+{
+    if (m_subPage == this && m_selected < m_numItems) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected++;
+    }
+}
+
+void ECameraPage::Vf10() // 0x00660000
+{
+    if (m_subPage == this && m_selected > 0) {
+        m_selected--;
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    }
+}
+
+void ECameraPage::Vf30() // 0x00660070
+{
+    Vf00();
+}
+
+void ECameraPage::SetOwner(EMenuPage *owner) // 0x00661620
+{
+    m_numItems = MenuCount(3) - 1;
+    m_pos.Set(0.0f, 0.0f);
+    SetTitle("OptionsMenu");
+    SetName("ControllerMenu");
+    m_invertCamX = g_game->m_ad;
+    m_invertCamY = g_game->m_ae;
+    EMenuPage::SetOwner(owner);
+}
+
+void ECameraPage::Start() // 0x006616b0
+{
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    m_invertCamX = settings->m_invertCamX;
+    m_invertCamY = settings->m_invertCamY;
+    m_camAssist = settings->m_camAssist;
+    m_turnTime = 0.0f;
+    EMenuPage::Start();
+}
+
+void ECameraPage::Leave() // 0x00661730
+{
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    settings->m_invertCamX = m_invertCamX;
+    settings->m_invertCamY = m_invertCamY;
+    settings->m_camAssist = m_camAssist;
+    g_game->m_save->GetCurrentProfile()->Save();
+}
+
+void ECameraPage::Vf28() // 0x006617c0
+{
+}
+
+void ECameraPage::Vf14() // 0x006617d0
+{
+    switch (m_selected) {
+    case 0:
+        m_invertCamX = false;
+        break;
+    case 1:
+        m_invertCamY = false;
+        break;
+    case 2:
+        m_camAssist = false;
+        break;
+    }
+}
+
+void ECameraPage::Vf18() // 0x00661820
+{
+    switch (m_selected) {
+    case 0:
+        m_invertCamX = true;
+        break;
+    case 1:
+        m_invertCamY = true;
+        break;
+    case 2:
+        m_camAssist = true;
+        break;
+    }
+}
+
+class EControllerPage : public EMenuPage {
+public:
+    EControllerPage();                                  // 0x00661aa0
+    virtual void Vf00();                                // 0x00661cb0
+    virtual void SetOwner(EMenuPage *owner);            // 0x006629a0
+    virtual void Vf08();                                // 0x00661b30
+    virtual void Vf0c();                                // 0x00661b40
+    virtual void Vf10();                                // 0x00661bc0
+    virtual void Vf14();                                // 0x00661c50
+    virtual void Vf18();                                // 0x00661c80
+    virtual void Vf24();                                // 0x00662b20
+    virtual void Vf28();                                // 0x00662af0
+    virtual void Vf30();                                // 0x00661c30
+    virtual int Vf34();                                 // 0x00662bb0
+    virtual void Start();                               // 0x00662a20
+    virtual void Leave();                               // 0x00662a80
+
+    bool m_vibration;               // 0x130
+};
+
+EControllerPage::EControllerPage() // 0x00661aa0
+{
+    EMenuPage();
+    m_bgTexture = 0;
+    m_selected = 0;
+    m_10e = true;
+    m_114 = -1;
+    m_f8 = true;
+}
+
+void EControllerPage::Vf08() // 0x00661b30
+{
+}
+
+void EControllerPage::Vf0c() // 0x00661b40
+{
+    if (m_subPage == this && m_selected < m_numItems - 1) {
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        m_selected++;
+    }
+}
+
+void EControllerPage::Vf10() // 0x00661bc0
+{
+    if (m_subPage == this && m_selected > 0) {
+        m_selected--;
+        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    }
+}
+
+void EControllerPage::Vf30() // 0x00661c30
+{
+    Vf00();
+}
+
+void EControllerPage::Vf14() // 0x00661c50
+{
+    switch (m_selected) {
+    case 0:
+        m_vibration = false;
+        break;
+    }
+}
+
+void EControllerPage::Vf18() // 0x00661c80
+{
+    switch (m_selected) {
+    case 0:
+        m_vibration = true;
+        break;
+    }
+}
+
+void EControllerPage::SetOwner(EMenuPage *owner) // 0x006629a0
+{
+    m_numItems = MenuCount(2) - 1;
+    m_pos.Set(0.0f, 0.0f);
+    SetTitle("OptionsMenu");
+    SetName("ControllerMenu");
+    m_vibration = g_game->m_b9;
+    EMenuPage::SetOwner(owner);
+}
+
+void EControllerPage::Start() // 0x00662a20
+{
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    m_vibration = settings->m_vibration;
+    m_turnTime = 0.0f;
+    EMenuPage::Start();
+}
+
+void EControllerPage::Leave() // 0x00662a80
+{
+    EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
+    settings->m_vibration = m_vibration;
+    g_game->m_save->GetCurrentProfile()->Save();
+}
+
+void EControllerPage::Vf28() // 0x00662af0
+{
+    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\SaylineCloud.tga", 0, 0);
+}
+
