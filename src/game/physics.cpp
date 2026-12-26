@@ -1776,5 +1776,432 @@ EVec3_43a360 GetPositionArg_568a90(lua_State *L, int idx) // 0x00568a90
         return g_zeroVec3_7952b8;
     return pos;
 }
+
+struct ECameraBase_4cada0 {
+    int m_0; // 0x0
+    int m_4; // 0x4
+    char pad8[0x34 - 8];
+    EVec3Zero_5e21a0 m_34; // 0x34
+    char pad40[0x458 - 0x40];
+    float m_458; // 0x458
+    float m_45c; // 0x45c
+    char pad460[0x4a8 - 0x460];
+    unsigned char m_4a8_b0 : 1;
+    unsigned char m_4a8_b1 : 1;
+    unsigned char m_4a8_b2 : 2;
+    unsigned char m_4a8_b4 : 1;
+    char pad4a9[0x534 - 0x4a9];
+    int m_534; // 0x534
+    char pad538[0x590 - 0x538];
+    EVec3Zero_5e21a0 m_590; // 0x590
+    char pad59c[0x908 - 0x59c];
+    int m_908; // 0x908
+    char pad90c[0x974 - 0x90c];
+    EVec3Zero_5e21a0 m_974; // 0x974
+    char pad980[0x9f8 - 0x980];
+    float m_9f8; // 0x9f8
+    void Mode0_557970(); // 0x00557970
+    void Mode1_4f6b50(); // 0x004f6b50
+    void Mode2_4db460(); // 0x004db460
+    void Mode3_5487a0(); // 0x005487a0
+    void Mode4_533450(); // 0x00533450
+    void Mode5_55e160(); // 0x0055e160
+    void SetMode(int mode); // 0x004cada0
+};
+
+void ECameraBase_4cada0::SetMode(int mode) // 0x004cada0
+{
+    m_4 = m_0;
+    m_458 = 0.0f;
+    m_45c = 0.0f;
+    switch (mode) {
+    case 0: Mode0_557970(); break;
+    case 1: Mode1_4f6b50(); break;
+    case 2: Mode2_4db460(); break;
+    case 3: Mode3_5487a0(); break;
+    case 4: Mode4_533450(); break;
+    case 5: Mode5_55e160(); break;
+    }
+    m_908 = 0;
+    m_34.Zero();
+    m_590.Zero();
+    m_974.Zero();
+    m_9f8 = 0.0f;
+    m_534 = 0;
+    m_4a8_b1 = 0;
+    m_4a8_b4 = 0;
+}
+
+static inline void AlignedFree_4b6340(void *p)
+{
+    _aligned_free(p);
+}
+
+static inline void *AlignedAlloc16_4b6340(unsigned int sz)
+{
+    void *p = _aligned_malloc(sz, 16);
+    return p;
+}
+
+struct ETextLabel_4b6340 {
+    char pad0[0x10];
+    unsigned int m_10; // 0x10
+    char *m_14; // 0x14
+    int m_18; // 0x18
+    char pad1c[4];
+    EVec3Zero_5e21a0 m_20; // 0x20
+    void SetText(const char *str); // 0x004b6340
+};
+
+void ETextLabel_4b6340::SetText(const char *str) // 0x004b6340
+{
+    if (m_14 && m_10 < strlen(str) + 1) {
+        AlignedFree_4b6340(m_14);
+        m_10 = 0;
+        m_14 = 0;
+    }
+    if (!m_14) {
+        m_10 = strlen(str) + 1;
+        m_14 = (char *)AlignedAlloc16_4b6340(m_10);
+    }
+    strncpy(m_14, str, m_10);
+    m_14[m_10 - 1] = 0;
+    m_18 = 0;
+    m_20.Zero();
+}
+
+struct ESubObj_43a230 {
+    virtual void v00() = 0;
+    virtual void v04() = 0;
+    virtual void v08() = 0;
+    virtual void v0c() = 0;
+    virtual void v10() = 0;
+    virtual void v14() = 0;
+    virtual void v18() = 0;
+    virtual void v1c() = 0;
+    virtual void v20() = 0;
+    virtual void v24() = 0;
+    virtual void v28() = 0;
+    virtual void v2c() = 0;
+    virtual const char *GetName() = 0; // 0x30
+    char pad4[0x90 - 4];
+};
+
+struct ESubMeta_43a230 {
+    char pad0[0xa0];
+    unsigned int m_a0; // 0xa0
+};
+
+struct ESceneNode_43a230 {
+    char pad0[0x18];
+    ESubMeta_43a230 *m_18; // 0x18
+    char pad1c[0x48 - 0x1c];
+    TArray<ESceneNode_43a230 *> m_children; // 0x48
+    char pad54[0x98 - 0x54];
+    ESubObj_43a230 *m_98; // 0x98
+    ESubObj_43a230 *FindByName(const char *name); // 0x0043a230
+};
+
+ESubObj_43a230 *ESceneNode_43a230::FindByName(const char *name) // 0x0043a230
+{
+    for (unsigned int i = 0; i < m_18->m_a0; ++i) {
+        if (strcmp(name, m_98[i].GetName()) == 0)
+            return &m_98[i];
+    }
+    for (unsigned int i = 0; i < m_children.GetCount(); ++i) {
+        ESubObj_43a230 *found = m_children[i]->FindByName(name);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+
+extern const float g_k3000_71442c; // 0x0071442c (3000.0f)
+
+struct EIconSlot_61a750 {
+    int m_0;
+    int m_4;
+    unsigned char m_8;
+    char pad9[3];
+};
+
+struct EIconPos_61a750 {
+    int x, y;
+};
+
+struct EIconRect_61a750 {
+    int a, b, c, d;
+};
+
+struct EIconElem_61a750 {
+    int m_0; // 0x0
+    int m_4; // 0x4
+    EIconRect_61a750 m_8; // 0x8
+    EIconPos_61a750 m_18; // 0x18
+    EIconSlot_61a750 *m_20; // 0x20
+    char pad24[8];
+    int m_2c; // 0x2c
+    int m_30; // 0x30
+};
+
+struct EIconPool_61a750 {
+    int ElementNew(); // 0x00626ab0
+    EIconElem_61a750 *ElementTryToGet(int id); // 0x00626ce0
+};
+
+struct EIconArray_61a750 : TArray<EIconSlot_61a750> {
+    bool HasIndex(unsigned int i) { return i < GetCount(); }
+};
+
+struct EIconMgr_61a750 {
+    char pad0[0x1a];
+    unsigned char m_1a; // 0x1a
+    char pad1b[0x68 - 0x1b];
+    float m_68; // 0x68
+    char pad6c[8];
+    float m_74; // 0x74
+    char pad78[0x220 - 0x78];
+    EIconPool_61a750 *m_220; // 0x220
+    EIconArray_61a750 m_224; // 0x224
+    void AddIcon(EIconPos_61a750 pos, int c, EIconRect_61a750 rect, int d); // 0x0061a750
+};
+
+void EIconMgr_61a750::AddIcon(EIconPos_61a750 pos, int c, EIconRect_61a750 rect, int d) // 0x0061a750
+{
+    int id = m_220->ElementNew();
+    EIconElem_61a750 *elem = m_220->ElementTryToGet(id);
+    elem->m_2c = d;
+    elem->m_4 = c;
+    elem->m_18 = pos;
+    elem->m_8 = rect;
+    m_74 = g_k3000_71442c;
+    m_1a = 0;
+    m_68 = 1.0f;
+    unsigned int i;
+    EIconArray_61a750 *slots = &m_224;
+    for (i = 0; slots->HasIndex(i); ++i) {
+        EIconSlot_61a750 *slot = &(*slots)[i];
+        if (!slot->m_8) {
+            elem->m_20 = slot;
+            elem->m_20->m_8 = 1;
+            return;
+        }
+    }
+    if (!elem->m_20)
+        elem->m_20 = &m_224[0];
+}
+
+extern const float g_k2000_704fb0; // 0x00704fb0 (2000.0f)
+extern const float g_k800_708a14; // 0x00708a14 (800.0f)
+extern const float g_k350_708304; // 0x00708304 (350.0f)
+
+struct EProfileMgr_61f880 {
+    char pad0[0xc];
+    int m_curSlot; // 0xc
+    char pad10[0x244 - 0x10];
+    unsigned char m_slotFlags[0x1724]; // base at 0x244
+    bool StartSave(int mode, const char *name, bool flag); // 0x00553c40
+};
+
+struct EHudMsg_61f880 {
+    int ShowMessage(const char *text, int a, int b, int c); // 0x00670bc0
+};
+
+struct ESaveSub_4c5500 {
+    void OnSlotCleared(unsigned int idx); // 0x0061f360
+};
+
+struct EGameApp_61f880 {
+    char pad0[0x88d8];
+    EHudMsg_61f880 *m_hud; // 0x88d8
+    char pad88dc[0x8930 - 0x88dc];
+    ESaveSub_4c5500 m_saveSub; // 0x8930
+    char pad8931[0x8c80 - 0x8931];
+    EProfileMgr_61f880 *m_profileMgr; // 0x8c80
+    const char *GetText(const char *key); // 0x00504bf0
+};
+
+extern EGameApp_61f880 *g_gameApp_61f880; // 0x0078bc20
+
+struct ESaveMenu_61f880 {
+    char pad0[0xc0];
+    int m_c0; // 0xc0
+    char padc4[1];
+    unsigned char m_c5; // 0xc5
+    unsigned char m_c6; // 0xc6
+    char padc7[1];
+    float m_c8; // 0xc8
+    int m_cc; // 0xcc
+    float m_d0; // 0xd0
+    char m_d4[0x100]; // 0xd4..0x1d3 (0x1d2 is m_d4[0xfe])
+    void SaveSlot(const char *key); // 0x0061f880
+    void SaveSlotDirect(const char *name); // 0x0061f990
+};
+
+void ESaveMenu_61f880::SaveSlot(const char *key) // 0x0061f880
+{
+    EProfileMgr_61f880 *mgr = g_gameApp_61f880->m_profileMgr;
+    if (*((unsigned char *)mgr + mgr->m_curSlot * 0x1724 + 0x244))
+        return;
+    strncpy(m_d4, g_gameApp_61f880->GetText(key), 0xff);
+    m_d4[0xfe] = 0;
+    m_c0 = 6;
+    if (!g_gameApp_61f880->m_profileMgr->StartSave(m_c0, m_d4, true))
+        return;
+    m_c6 = 1;
+    m_c5 = 1;
+    m_cc = g_gameApp_61f880->m_hud->ShowMessage(g_gameApp_61f880->GetText("/GLZD435TO/"), 8, 0, 0);
+    m_d0 = g_k2000_704fb0;
+    m_c8 = g_k350_708304;
+}
+
+void ESaveMenu_61f880::SaveSlotDirect(const char *name) // 0x0061f990
+{
+    EProfileMgr_61f880 *mgr = g_gameApp_61f880->m_profileMgr;
+    if (*((unsigned char *)mgr + mgr->m_curSlot * 0x1724 + 0x244))
+        return;
+    strncpy(m_d4, name, 0xff);
+    m_d4[0xfe] = 0;
+    m_c0 = 0;
+    if (!g_gameApp_61f880->m_profileMgr->StartSave(m_c0, m_d4, true))
+        return;
+    m_c6 = 1;
+    m_c5 = 1;
+    m_cc = g_gameApp_61f880->m_hud->ShowMessage(g_gameApp_61f880->GetText("/GLZD507TO/"), 8, 0, 0);
+    m_d0 = g_k800_708a14;
+    m_c8 = g_k350_708304;
+}
+
+struct __declspec(align(16)) EMat16_467090 {
+    float m[16];
+    void SetAxes(const Vector3 &x, const Vector3 &y, const Vector3 &z); // 0x0046dd20
+};
+
+extern EMat16_467090 g_identMat_7933e0; // 0x007933e0
+
+struct EMeshEnt_467090 {
+    char pad0[0x10c];
+    unsigned char m_10c_b0 : 1; // 0x10c
+};
+
+struct EPhysics_467090 {
+    EMeshEnt_467090 *GetOwnerME(); // 0x00466d10
+    EMat16_467090 BuildAxesMatrix(const Vector3 &a, const Vector3 &b, const Vector3 &c); // 0x00467090
+};
+
+EMat16_467090 EPhysics_467090::BuildAxesMatrix(const Vector3 &a, const Vector3 &b, const Vector3 &c) // 0x00467090
+{
+    EMeshEnt_467090 *me = GetOwnerME();
+    EMat16_467090 mat = g_identMat_7933e0;
+    if (me && me->m_10c_b0) {
+        Vector3 nb(-b.x, -b.y, -b.z);
+        mat.SetAxes(nb, c, a);
+    } else {
+        Vector3 na(-a.x, -a.y, -a.z);
+        mat.SetAxes(b, c, na);
+    }
+    return mat;
+}
+
+struct ESlotEntry_4c5500 {
+    unsigned char m_0; // 0x2e0
+    char pad1[3];
+    int m_4; // 0x2e4
+    char m_name[0x74 - 8]; // 0x2e8
+};
+
+struct ESlotMgr_4c5500 {
+    char pad0[0x2e0];
+    ESlotEntry_4c5500 m_slots[3]; // 0x2e0
+    void ClearSlotByName(const char *name); // 0x004c5500
+};
+
+void ESlotMgr_4c5500::ClearSlotByName(const char *name) // 0x004c5500
+{
+    for (unsigned int i = 0; i < 3; ++i) {
+        if (m_slots[i].m_4 != -1 && m_slots[i].m_0 == 1 && strcmp(name, m_slots[i].m_name) == 0) {
+            m_slots[i].m_4 = -1;
+            m_slots[i].m_0 = 0;
+            g_gameApp_61f880->m_saveSub.OnSlotCleared(i);
+        }
+    }
+}
+
+struct EJournalSub_638690 {
+    int m_0; // 0x0
+    char m_str1[0xff]; // 0x4
+    char m_str2[0xff]; // 0x103
+    char pad202[2];
+    float m_204; // 0x204
+    EJournalSub_638690()
+    {
+        m_str2[0] = 0;
+        m_str1[0] = 0;
+        m_204 = 0.0f;
+    }
+};
+
+struct EJournalCat_638690 {
+    char pad0[0x208];
+    TArray<EJournalSub_638690> m_items; // 0x208
+};
+
+struct EJournal_638690 {
+    EJournalCat_638690 *FindCat(int id); // 0x00637ff0
+    void AddEntry(const char *a, const char *b, int id); // 0x00638690
+};
+
+void EJournal_638690::AddEntry(const char *a, const char *b, int id) // 0x00638690
+{
+    if (!a || !b)
+        return;
+    EJournalCat_638690 *cat = FindCat(id);
+    if (cat) {
+        EJournalSub_638690 entry;
+        strncpy(entry.m_str1, a, 0xff);
+        entry.m_str1[0xfe] = 0;
+        strncpy(entry.m_str2, b, 0xff);
+        entry.m_str2[0xfe] = 0;
+        cat->m_items.Add(entry);
+    }
+}
+
+struct EPoolRec_42d8f0 {
+    void *m_0; // 0x0
+    int m_4; // 0x4
+    char pad8[8];
+    const char *m_10; // 0x10
+    char pad14[0x170 - 0x14];
+    bool IsValid() const { return m_0 != 0; }
+};
+
+struct EPoolTable_42d8f0 {
+    char pad0[0x14];
+    int m_maxIdx; // 0x14
+    EPoolRec_42d8f0 *m_data; // 0x18
+};
+
+struct EEntityMgr_42d8f0 {
+    char pad0[0x48];
+    EPoolTable_42d8f0 *m_48; // 0x48
+    void *FindByName(const char *name, int filter); // 0x0042d8f0
+};
+
+void *EEntityMgr_42d8f0::FindByName(const char *name, int filter) // 0x0042d8f0
+{
+    if (!name)
+        return 0;
+    int idx = 0;
+    EPoolRec_42d8f0 *rec = &m_48->m_data[idx];
+    for (; idx <= m_48->m_maxIdx; ++idx, ++rec) {
+        if (!rec->IsValid())
+            continue;
+        if (rec->m_10 && strcmp(rec->m_10, name) == 0) {
+            if (!filter || filter == rec->m_4)
+                return rec->m_0;
+        }
+    }
+    return 0;
+}
 #endif
 
