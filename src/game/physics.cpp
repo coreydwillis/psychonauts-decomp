@@ -7047,6 +7047,571 @@ void ESavePoll_546870::Poll2() // 0x00546870
         }
     }
 }
+
+// =========================================================================
+// Batch 17 core engine helper functions (64.00% milestone push)
+// =========================================================================
+
+// 1. 0x006196b0 (88 B)
+struct ECardsHUD_6196b0 {
+    char pad0[0xc];
+    int m_c;
+    void UpdateBase();
+    void Update(); // 0x006196b0
+};
+
+void ECardsHUD_6196b0::Update() // 0x006196b0
+{
+    EScriptObj_6188f0 *scr;
+    int val = 0;
+    EPlayerWrap_6188f0 *pw = g_appHud_6188f0->m_818c;
+    scr = pw->m_c;
+    scr->GetIntField("stats.cardsInInv", &val);
+    if (val < m_c) {
+        m_c = val;
+    }
+    UpdateBase();
+}
+
+// 2. 0x00483e60 (87 B)
+struct EStreamInner_483e60 {
+    virtual void V00();
+    virtual void V04();
+    virtual void V08();
+    virtual int ReadBytes(void *dst, int sz);
+    virtual void SeekRel(int sz, int mode);
+};
+struct EStreamRd_483e60 {
+    char pad0[0xc];
+    unsigned char m_c;
+    char padd[3];
+    EStreamInner_483e60 *m_10;
+    void ReadOrSkip(void *dst, int sz); // 0x00483e60
+};
+
+void EStreamRd_483e60::ReadOrSkip(void *dst, int sz) // 0x00483e60
+{
+    if (dst) {
+        if (m_10->ReadBytes(dst, sz) != sz) {
+            m_c = 1;
+        }
+    } else {
+        m_10->SeekRel(sz, 1);
+    }
+}
+
+// 3. 0x00542480 (87 B) - Issue #111
+struct ECtrlSub_542480 {
+    char pad0[0x230];
+    int m_230;
+    char pad234[0x244 - 0x234];
+    unsigned char m_244_b0 : 1;
+    void BaseDeactivate();
+    void ControlsNeedBothHands(int flag);
+    void SetSlot(int idx);
+    void SetAlpha(float a);
+    bool Deactivate(); // 0x00542480
+};
+
+bool ECtrlSub_542480::Deactivate() // 0x00542480
+{
+    BaseDeactivate();
+    ControlsNeedBothHands(0);
+    SetSlot(-1);
+    if (!m_244_b0) {
+        SetAlpha(1.0f);
+    }
+    m_230 = 0;
+    return true;
+}
+
+// 4. 0x005d0010 (87 B)
+struct EMsgNode_5d0010 {
+    int m_0;
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+struct EMsgList_5d0010 {
+    void *m_head;
+    inline void *GetHead() { return m_head; }
+    EMsgNode_5d0010 *PopBack();
+};
+struct EMsgQueue_5d0010 {
+    char pad0[0x240];
+    EMsgList_5d0010 m_240;
+    void Process(EMsgNode_5d0010 *node, int a, int b, int c);
+    void Drain(); // 0x005d0010
+};
+
+void EMsgQueue_5d0010::Drain() // 0x005d0010
+{
+    while (m_240.GetHead()) {
+        EMsgNode_5d0010 *node = m_240.PopBack();
+        Process(node, 0, 0, 0);
+        delete node;
+    }
+}
+
+// 5. 0x005d0880 (87 B) & 6. 0x005d08e0 (87 B)
+extern "C" void __cdecl lua_setlinehook_5d0880(void *L, void *fn);
+extern "C" void __cdecl lua_setcallhook_5d08e0(void *L, void *fn);
+extern void __cdecl LineHookCb_5d0880();
+extern void __cdecl CallHookCb_5d08e0();
+struct EScrDbg_5d0880 {
+    unsigned char pad0[2];
+    bool m_lineHook;
+    bool m_callHook;
+    int pad4;
+    void *m_L;
+    char padc[0x110 - 0xc];
+    int m_110;
+    void SetLineHook(bool en); // 0x005d0880
+    void SetCallHook(bool en); // 0x005d08e0
+};
+
+void EScrDbg_5d0880::SetLineHook(bool en) // 0x005d0880
+{
+    if (m_110 || !en) {
+        if (m_lineHook != en) {
+            lua_setlinehook_5d0880(m_L, en ? (void *)&LineHookCb_5d0880 : 0);
+            m_lineHook = en;
+        }
+    }
+}
+
+void EScrDbg_5d0880::SetCallHook(bool en) // 0x005d08e0
+{
+    if (m_110 || !en) {
+        if (m_callHook != en) {
+            lua_setcallhook_5d08e0(m_L, en ? (void *)&CallHookCb_5d08e0 : 0);
+            m_callHook = en;
+        }
+    }
+}
+
+// 7. 0x0043b030 (86 B)
+struct EMeshSubInfo_43b030 {
+    char pad0[0x28];
+    void *m_28;
+};
+struct EMeshSub_43b030 {
+    char pad0[0x10];
+    EMeshSubInfo_43b030 *m_10;
+    char pad14[0x6c - 0x14];
+    void *m_6c;
+};
+struct EMeshTex_43b030 {
+    char pad0[0x3c];
+    unsigned int m_bits;
+    int pad40;
+    EMeshSub_43b030 **m_44;
+    inline EMeshSub_43b030 *GetSub(int i) { return m_44[i]; }
+    void *GetFirstTexture(); // 0x0043b030
+};
+
+void *EMeshTex_43b030::GetFirstTexture() // 0x0043b030
+{
+    if (((m_bits >> 5) & 0x7ffffffu) != 0) {
+        EMeshSub_43b030 *sub = GetSub(0);
+        return sub->m_6c ? sub->m_6c : sub->m_10->m_28;
+    }
+    return 0;
+}
+
+// 8. 0x0048b070, 9. 0x0048b0d0, 10. 0x0048b130 (86 B x 3)
+struct EResMgr_48b070 {
+    void *LoadTexture(const char *path, int a, int b);
+    void *GetTexture(void *id, int flags);
+};
+struct EAppRes_48b070 {
+    char pad0[0x19c];
+    EResMgr_48b070 *m_resMgr;
+    char pad1a0[0x8144 - 0x1a0];
+    void *m_defaultTex;
+};
+extern EAppRes_48b070 *g_appRes_48b070;
+struct EMatTex_48b070 {
+    char pad0[0x114];
+    void *m_114;
+    char pad118[0x1a4 - 0x118];
+    void *m_1a4;
+    char pad1a8[0x1b0 - 0x1a8];
+    void *m_1b0;
+    void *GetTexA(); // 0x0048b070
+    void *GetTexB(); // 0x0048b0d0
+    void *GetTexC(); // 0x0048b130
+};
+
+void *EMatTex_48b070::GetTexA() // 0x0048b070
+{
+    if (m_114) {
+        return g_appRes_48b070->m_resMgr->GetTexture(m_114, 0);
+    } else {
+        return g_appRes_48b070->m_resMgr->GetTexture(g_appRes_48b070->m_defaultTex, 0);
+    }
+}
+
+void *EMatTex_48b070::GetTexB() // 0x0048b0d0
+{
+    if (m_1a4) {
+        return g_appRes_48b070->m_resMgr->GetTexture(m_1a4, 0);
+    } else {
+        return g_appRes_48b070->m_resMgr->GetTexture(g_appRes_48b070->m_defaultTex, 0);
+    }
+}
+
+void *EMatTex_48b070::GetTexC() // 0x0048b130
+{
+    if (m_1b0) {
+        return g_appRes_48b070->m_resMgr->GetTexture(m_1b0, 0);
+    } else {
+        return g_appRes_48b070->m_resMgr->GetTexture(g_appRes_48b070->m_defaultTex, 0);
+    }
+}
+
+// 11. 0x004cf930 (86 B)
+extern "C" __declspec(dllimport) char * __cdecl strncpy(char *dst, const char *src, unsigned int n);
+struct ECamName_4cf930 {
+    char pad0[0x488];
+    char m_488[0x20];
+    unsigned char m_4a8_b0 : 1;
+    void SetName(const char *s); // 0x004cf930
+};
+
+void ECamName_4cf930::SetName(const char *s) // 0x004cf930
+{
+    if (s) {
+        strncpy(m_488, s, 0x20);
+        m_4a8_b0 = 1;
+    } else {
+        m_4a8_b0 = 0;
+    }
+}
+
+// 13. 0x00621830 (86 B)
+struct EChanFade_621830 {
+    char pad0[0x24];
+    float m_24;
+    char pad28[0x38 - 0x28];
+    float m_38;
+    char pad3c[0x4c - 0x3c];
+    float m_4c;
+    char pad50[0x75 - 0x50];
+    unsigned char m_75;
+    char pad76[2];
+    float m_78;
+    int pad7c;
+    int m_80;
+    void Start(int ch); // 0x00621830
+};
+
+void EChanFade_621830::Start(int ch) // 0x00621830
+{
+    m_75 = 1;
+    m_78 = 0.0f;
+    m_80 = ch;
+    if (ch == 1) {
+        m_24 = 0.0f;
+    } else if (ch == 0) {
+        m_38 = 0.0f;
+    } else if (ch == 2) {
+        m_4c = 0.0f;
+    }
+}
+
+// 14. 0x00494460 (85 B)
+struct EQuat_494460 {
+    float x, y, z, w;
+    EQuat_494460 &operator+=(const EQuat_494460 &o); // 0x00494460
+};
+
+EQuat_494460 &EQuat_494460::operator+=(const EQuat_494460 &o) // 0x00494460
+{
+    w += o.w;
+    x += o.x;
+    y += o.y;
+    z += o.z;
+    return *this;
+}
+
+// 15. 0x004b5340 (85 B)
+struct EBaseParent_4b5340 {
+    EBaseParent_4b5340();
+    virtual void V0();
+};
+struct EBaseChild_4b5340 : public EBaseParent_4b5340 {
+    char pad4[0x14 - 4];
+    int m_14;
+    char pad18[0x2c - 0x18];
+    float m_2c;
+    float m_30;
+    float m_34;
+    int pad38;
+    int m_3c;
+    int m_40;
+    EBaseChild_4b5340(); // 0x004b5340
+};
+
+EBaseChild_4b5340::EBaseChild_4b5340() // 0x004b5340
+{
+    m_2c = 0.0f;
+    m_30 = 1.0f;
+    m_34 = 0.0f;
+    m_14 = 0;
+    m_3c = 0;
+    m_40 = 0;
+}
+
+// 16. 0x005155b0 (85 B)
+struct EVec4_5155b0 {
+    float x, y, z, w;
+    EVec4_5155b0 &operator+=(const EVec4_5155b0 &o); // 0x005155b0
+};
+
+EVec4_5155b0 &EVec4_5155b0::operator+=(const EVec4_5155b0 &o) // 0x005155b0
+{
+    x += o.x;
+    y += o.y;
+    z += o.z;
+    w += o.w;
+    return *this;
+}
+
+// 17. 0x005e6660 (85 B)
+struct ECharArr_5e6660 {
+    static void *operator new[](unsigned int sz) { return _aligned_malloc(sz, 0x10); }
+};
+struct EMemFile_5e6660 {
+    void Read(void *dst, int elemSz, int count);
+    void ReadString(char **out); // 0x005e6660
+};
+
+void EMemFile_5e6660::ReadString(char **out) // 0x005e6660
+{
+    unsigned short len;
+    Read(&len, 2, 1);
+    *out = (char *)new ECharArr_5e6660[len];
+    Read(*out, 1, len);
+}
+
+// 18. 0x005f8230 (85 B)
+struct EVec3_5f8230 {
+    float x, y, z;
+};
+struct ETri_5f8230 {
+    EVec3_5f8230 m_0;
+    EVec3_5f8230 m_c;
+    EVec3_5f8230 m_18;
+    void Set(const EVec3_5f8230 &a, const EVec3_5f8230 &b, const EVec3_5f8230 &c); // 0x005f8230
+};
+
+void ETri_5f8230::Set(const EVec3_5f8230 &a, const EVec3_5f8230 &b, const EVec3_5f8230 &c) // 0x005f8230
+{
+    m_0 = a;
+    m_c = b;
+    m_18 = c;
+}
+
+// 19. 0x0064cd00 (85 B)
+void __cdecl TickTimerDown_64cd00(float *t) // 0x0064cd00
+{
+    if (*t > 0.0) {
+        *t -= g_appDt_4fbd30->GetDtMs();
+    }
+    if (*t < 0.0) {
+        *t = 0.0f;
+    }
+}
+
+// 20. 0x00670a60 (85 B)
+struct EMsgDataArr_670a60 {
+    char pad0[0x30];
+    EMsgDataArr_670a60(const char *name, int a, int b, int c);
+    static void *operator new(unsigned int sz) { return _aligned_malloc(sz, 0x10); }
+};
+struct EMsgBoxMgr_670a60 {
+    int pad0;
+    EMsgDataArr_670a60 *m_4;
+    int pad8;
+    unsigned char m_c;
+    EMsgBoxMgr_670a60(); // 0x00670a60
+};
+
+EMsgBoxMgr_670a60::EMsgBoxMgr_670a60() // 0x00670a60
+{
+    m_4 = new EMsgDataArr_670a60("Message box's", 5, 0, 15);
+    m_c = 0;
+}
+
+// 21. 0x00543e90 (84 B) - Issue #113
+struct EUIArrow_543e90 {
+    char pad0[0x608];
+    void *m_608;
+    float m_60c;
+    void LoadArrow(); // 0x00543e90
+};
+
+void EUIArrow_543e90::LoadArrow() // 0x00543e90
+{
+    void *id = g_appRes_48b070->m_resMgr->LoadTexture("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
+    m_608 = g_appRes_48b070->m_resMgr->GetTexture(id, 0);
+    m_60c = 0.0f;
+}
+
+// 22. 0x005bb240 (84 B)
+struct ESortItem_5bb240 {
+    int m_0;
+    float m_4;
+};
+
+int __cdecl CompareRec_5bb240(const void *a, const void *b) // 0x005bb240
+{
+    const ESortItem_5bb240 *pa = (const ESortItem_5bb240 *)a;
+    const ESortItem_5bb240 *pb = (const ESortItem_5bb240 *)b;
+    if (pa->m_4 < pb->m_4) {
+        return -1;
+    } else if (pa->m_4 > pb->m_4) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+// 26. 0x004c2380 (83 B) - Issue #111
+struct EScriptSend_4c2380 {
+    void SendMessage(const char *msg, int a, int b, int c);
+};
+struct EPlayerWrap_4c2380 {
+    char pad0[0xc];
+    EScriptSend_4c2380 *m_c;
+};
+struct EAppPly_4c2380 {
+    char pad0[0x818c];
+    EPlayerWrap_4c2380 *m_818c;
+};
+extern EAppPly_4c2380 *g_appPly_4c2380;
+struct EShieldCtrl_4c2380 {
+    char pad0[0x238];
+    int m_238;
+    char pad23c[0x268 - 0x23c];
+    const char *m_268;
+    bool Deactivate(); // 0x004c2380
+};
+
+bool EShieldCtrl_4c2380::Deactivate() // 0x004c2380
+{
+    EPlayerWrap_4c2380 *pw = g_appPly_4c2380->m_818c;
+    {
+        EScriptSend_4c2380 *scr = pw->m_c;
+        scr->SendMessage("ShieldDeactivate", 0, 0, 0);
+    }
+    m_268 = "Stand";
+    m_238 = 0;
+    return true;
+}
+
+// 27. 0x0045a0a0 (82 B)
+struct EInit7_45a0a0 {
+    int m_0;
+    int m_4;
+    int m_8;
+    unsigned short m_c;
+    unsigned short pade;
+    int m_10;
+    int m_14;
+    int m_18;
+    EInit7_45a0a0(); // 0x0045a0a0
+};
+
+EInit7_45a0a0::EInit7_45a0a0() // 0x0045a0a0
+{
+    m_0 = 0;
+    m_4 = 0;
+    m_8 = 0;
+    m_c = 0;
+    m_10 = 0;
+    m_14 = 0;
+    m_18 = 0;
+}
+
+// 29. 0x0050c8b0 (82 B)
+struct EDevCaps_50c8b0 {
+    char pad0[0x3b0 - 0x2d8];
+    ~EDevCaps_50c8b0();
+};
+struct EItem44_50c8b0 {
+    char pad0[0x44];
+    inline ~EItem44_50c8b0() {}
+};
+struct ERendDtor_50c8b0 {
+    char pad0[0x2d8];
+    EDevCaps_50c8b0 m_2d8;
+    EItem44_50c8b0 m_3b0[4];
+    ~ERendDtor_50c8b0(); // 0x0050c8b0
+};
+
+ERendDtor_50c8b0::~ERendDtor_50c8b0() // 0x0050c8b0
+{
+}
+
+// 30. 0x00509a10 (81 B)
+struct ESingle1_509a10 {
+    ESingle1_509a10();
+    static void *operator new(unsigned int sz) { return _aligned_malloc(sz, 0x10); }
+};
+extern ESingle1_509a10 *g_single1_509a10;
+
+ESingle1_509a10 *GetSingle1_509a10() // 0x00509a10
+{
+    if (g_single1_509a10) {
+        return g_single1_509a10;
+    }
+    g_single1_509a10 = new ESingle1_509a10();
+    return g_single1_509a10;
+}
+
+// 31. 0x0050af00 (81 B)
+struct ESingle60_50af00 {
+    char pad0[0x60];
+    ESingle60_50af00();
+    static void *operator new(unsigned int sz) { return _aligned_malloc(sz, 0x10); }
+};
+extern ESingle60_50af00 *g_single60_50af00;
+
+ESingle60_50af00 *GetSingle60_50af00() // 0x0050af00
+{
+    if (g_single60_50af00) {
+        return g_single60_50af00;
+    }
+    g_single60_50af00 = new ESingle60_50af00();
+    return g_single60_50af00;
+}
+
+// 34. 0x0064adc0 (81 B)
+struct EPageInit_64adc0 {
+    char pad0[0x12f];
+    unsigned char m_12f;
+    char pad130[0x240 - 0x130];
+    int m_240;
+    char pad244[0x24c - 0x244];
+    unsigned char m_24c;
+    char pad24d[0x260 - 0x24d];
+    float m_260;
+    int pad264;
+    unsigned char m_268;
+    char pad269[3];
+    int m_26c;
+    EPageInit_64adc0(); // 0x0064adc0
+};
+
+EPageInit_64adc0::EPageInit_64adc0() // 0x0064adc0
+{
+    m_240 = 0;
+    m_24c = 0;
+    m_12f = 0;
+    m_260 = 0.0f;
+    m_268 = 1;
+    m_26c = 0;
+}
 #endif
 
 
