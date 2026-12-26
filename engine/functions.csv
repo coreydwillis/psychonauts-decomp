@@ -1498,7 +1498,7 @@ address,size,origin,name,status,object
 0x0047c3d0,31,gap,,,
 0x0047c3f0,191,pointer,ELevel::GetNavigation,matching,game/scene.cpp
 0x0047c4b0,117,pointer,,,
-0x0047c530,138,pointer,,,
+0x0047c530,138,pointer,EResList_47c530::~EResList_47c530,matching,game/physics.cpp
 0x0047c5c0,42,pointer,ELevelManager::GetDomainManager,matching,game/smallmethods.cpp
 0x0047c5f0,23,gap,,,
 0x0047c610,39,gap,,,
@@ -1703,7 +1703,7 @@ address,size,origin,name,status,object
 0x004896e0,145,pointer,,,
 0x00489780,674,pointer,,,
 0x00489a30,35,pointer,,,
-0x00489a60,135,pointer,,,
+0x00489a60,135,pointer,EColQuery_489a60::TestBox,matching,game/physics.cpp
 0x00489af0,152,gap,,,
 0x00489b90,32,pointer,,,
 0x00489bb0,78,pointer,,,
@@ -1713,7 +1713,7 @@ address,size,origin,name,status,object
 0x00489ca0,83,gap,,,
 0x00489d00,133,gap,,,
 0x00489d90,139,pointer,,,
-0x00489e20,135,gap,,,
+0x00489e20,135,gap,EBitArray_489e20::Alloc,matching,game/physics.cpp
 0x00489eb0,90,gap,,,
 0x00489f10,79,pointer,,,
 0x00489f60,464,pointer,,,
@@ -2336,7 +2336,7 @@ address,size,origin,name,status,object
 0x004c58d0,302,pointer,,,
 0x004c5a00,286,pointer,,,
 0x004c5b20,128,pointer,,,
-0x004c5ba0,136,pointer,,,
+0x004c5ba0,136,pointer,EControl_4c5ba0::OnExit,matching,game/physics.cpp
 0x004c5c30,253,pointer,,,
 0x004c5d30,117,gap,EPlayer::EnablePower,matching,game/powers.cpp
 0x004c5db0,589,gap,,,
@@ -5913,7 +5913,7 @@ address,size,origin,name,status,object
 0x005cb9c0,122,pointer,,,
 0x005cba40,54,pointer,EParticleHandle_5cba40::GetActive,matching,game/menu_page.cpp
 0x005cba80,89,pointer,EScriptObject::GetId,matching,game/script_state.cpp
-0x005cbae0,138,gap,,,
+0x005cbae0,138,gap,EScriptThreadMgr_5cbae0::ForEachOther,matching,game/physics.cpp
 0x005cbb70,282,code,,,
 0x005cbc90,146,gap,,,
 0x005cbd30,1084,pointer,,,
@@ -6260,7 +6260,7 @@ address,size,origin,name,status,object
 0x005ea8b0,15,pointer,GetKnapsackConstant,matching,game/game_constants.cpp
 0x005ea8c0,18,gap,SetKnapsackConstant,matching,game/game_constants.cpp
 0x005ea8e0,488,pointer,,,
-0x005eaad0,135,pointer,,,
+0x005eaad0,135,pointer,EQuadVec_5eaad0::EQuadVec_5eaad0,matching,game/physics.cpp
 0x005eab60,95,pointer,,,
 0x005eabc0,731,pointer,,,
 0x005eaea0,160,gap,EKnapsackEntity::EKnapsackEntity,matching,game/entity_types.cpp
@@ -6519,7 +6519,7 @@ address,size,origin,name,status,object
 0x00609000,894,pointer,,,
 0x00609380,135,pointer,EThoughtBubbleEntity::OnDelete,matching,game/entity_types.cpp
 0x00609410,324,pointer,EThoughtBubbleEntity::Update,matching,game/entity_types.cpp
-0x00609560,138,pointer,,,
+0x00609560,138,pointer,EProp_609560::ResetVisual,matching,game/physics.cpp
 0x006095f0,55,gap,EThoughtBubbleEntity::SetTrail,matching,game/bubble_lua.cpp
 0x00609630,44,pointer,,,
 0x00609660,2761,pointer,,,
@@ -6683,7 +6683,7 @@ address,size,origin,name,status,object
 0x00617600,357,gap,,,
 0x00617770,151,pointer,,,
 0x00617810,126,pointer,,,
-0x00617890,137,pointer,,,
+0x00617890,137,pointer,EWidgetSlots_617890::PruneDead,matching,game/physics.cpp
 0x00617920,200,pointer,,,
 0x006179f0,2363,pointer,,,
 0x00618330,11,pointer,,,
@@ -6858,7 +6858,7 @@ address,size,origin,name,status,object
 0x00628210,2432,pointer,,,
 0x00628b90,106,pointer,EMenuListSet::UpdateItem,matching,game/pool_users.cpp
 0x00628c00,108,pointer,EMenuListSet::GetItemCount,matching,game/pool_users.cpp
-0x00628c70,140,pointer,,,
+0x00628c70,140,pointer,EDebugObj_628c70::Cleanup,matching,game/physics.cpp
 0x00628d00,95,pointer,EMenuList::EMenuList,matching,game/idpool.cpp
 0x00628d60,248,pointer,,,
 0x00628e60,88,pointer,,,
@@ -7049,7 +7049,7 @@ address,size,origin,name,status,object
 0x00642210,162,gap,EQuickMenu_642210::AddItem,matching,game/menu_page.cpp
 0x006422c0,165,pointer,,,
 0x00642370,27,pointer,EOwner_642370::ClearItems,matching,game/array_owners.cpp
-0x00642390,140,pointer,,,
+0x00642390,140,pointer,EPage_642390::NextPage,matching,game/physics.cpp
 0x00642420,116,pointer,,,
 0x006424a0,128,pointer,,,
 0x00642520,123,pointer,,,
@@ -7175,7 +7175,7 @@ address,size,origin,name,status,object
 0x00653060,86,gap,EOwner_653060::~EOwner_653060,matching,game/array_owners.cpp
 0x006530c0,275,pointer,,,
 0x006531e0,195,pointer,,,
-0x006532b0,139,gap,,,
+0x006532b0,139,gap,EMenuMgr_6532b0::OpenSaveMenu,matching,game/physics.cpp
 0x00653340,693,pointer,,,
 0x00653600,701,pointer,,,
 0x006538c0,147,gap,,,
