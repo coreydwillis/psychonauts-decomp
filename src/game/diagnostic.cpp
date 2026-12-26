@@ -67,3 +67,62 @@ void DiagnosticSink::Printf(const char *format, ...)
     VPrintf(format, args);
     va_end(args);
 }
+
+#ifdef _M_IX86
+void StartDiagnosticLog() // 0x004022a0
+{
+    if (g_diagnosticSink)
+        g_diagnosticSink->StartLog();
+}
+
+void StopDiagnosticLog() // 0x004022c0
+{
+    if (g_diagnosticSink)
+        g_diagnosticSink->StopLog();
+}
+
+void InitDiagnosticSink(int a, int b) // 0x00402340
+{
+    if (!g_diagnosticSink) {
+        g_diagnosticSink = new DiagnosticSink();
+        g_diagnosticSink->Init(a, b);
+    }
+}
+
+void ShutdownDiagnosticSink() // 0x004023a0
+{
+    if (g_diagnosticSink) {
+        delete g_diagnosticSink;
+        g_diagnosticSink = 0;
+    }
+}
+
+void DiagnosticSink::Init(int a, int b) // 0x004024a0
+{
+    m_34 = a;
+    m_18 = b;
+    Write("Console Initialized");
+}
+
+void DiagnosticSink::StartLog() // 0x00402660
+{
+    unsigned char enabled = m_stream.m_enabled;
+    if (enabled) {
+        Write("Log already open");
+    } else {
+        m_stream.Open("log.txt");
+        Write("Log started");
+    }
+}
+
+void DiagnosticSink::StopLog() // 0x004026b0
+{
+    unsigned char enabled = m_stream.m_enabled;
+    if (!enabled) {
+        Write("Log not open");
+    } else {
+        Write("Log stopped");
+        m_stream.Close();
+    }
+}
+#endif
