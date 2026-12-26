@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,644 / 10,930 | 834,602 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 4,117 | 2,003,356 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 96 | 80,870 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 6,656 / 10,930 | 839,449 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 4,116 | 2,003,113 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 85 | 76,266 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,13 +18,13 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 743 | 435,079 |
-| #23 | UI | 812 | 432,363 |
-| #11 | Entities | 484 | 317,649 |
-| #15 | Input and saves | 449 | 193,930 |
+| #13 | Rendering | 738 | 432,314 |
+| #23 | UI | 809 | 431,545 |
+| #11 | Entities | 483 | 317,372 |
+| #15 | Input and saves | 448 | 193,394 |
 | #8 | Scripts | 347 | 167,748 |
 | #20 | Boundary review | 7 | 135,921 |
-| #7 | Animation | 185 | 124,206 |
+| #7 | Animation | 183 | 123,755 |
 | #12 | Physics | 204 | 91,543 |
 | #9 | Resources | 259 | 75,302 |
 | #22 | Unclassified | 283 | 70,736 |
@@ -32,7 +32,7 @@
 | #10 | Meshes | 39 | 17,550 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (171 entries)
+## Named Unresolved Symbols (160 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -45,19 +45,8 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x0056e710` | `CreateCameraPath_impl` | 1,961 | 1 (CreateCameraPath) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0056ef20` | `LoadCameraPath_impl` | 1,751 | 1 (LoadCameraPath) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0056f700` | `RunCameraPath` | 651 | 0 (Lua reg in `src/game/camera_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #13 (Rendering) |
-| `0x00570510` | `DrawLine_impl` | 365 | 1 (DrawLine) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005706e0` | `DrawSphere_impl` | 295 | 1 (DrawSphere) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00570870` | `DrawText_impl` | 265 | 1 (DrawText) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x005709e0` | `DrawCircle_impl` | 790 | 1 (DrawCircle) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00570d60` | `DrawCylinder_impl` | 859 | 1 (DrawCylinder) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00571bf0` | `DebugResetRaz_impl` | 277 | 1 (DebugResetRaz) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x00571f70` | `DumpSkeletonInfo_impl` | 208 | 1 (DumpSkeletonInfo) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
 | `0x00572220` | `DebugHookVars_impl` | 5,724 | 1 (DebugHookVars) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005739b0` | `TestBitfields_impl` | 536 | 1 (TestBitfields) | stub (LUA_FUNCTION_TODO) | #15 (Input and saves) |
-| `0x00573d40` | `SetTriCache_impl` | 247 | 1 (SetTriCache) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
 | `0x00574280` | `DebugDumpMemory_impl` | 114 | 1 (DebugDumpMemory) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x00575410` | `FragDebug_CanSee_impl` | 306 | 1 (FragDebug_CanSee) | stub (LUA_FUNCTION_TODO) | #23 (UI) |
-| `0x00575720` | `SetPCDisplayOptions_impl` | 456 | 1 (SetPCDisplayOptions) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057b6e0` | `LPEDrawWaveyHelix_impl` | 803 | 1 (LPEDrawWaveyHelix) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057c2d0` | `LPEDrawWaveyCurve_impl` | 738 | 1 (LPEDrawWaveyCurve) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0057ca40` | `PESetDistribution_impl` | 4,277 | 1 (PESetDistribution) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
