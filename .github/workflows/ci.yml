@@ -74,6 +74,7 @@ jobs:
             libxfixes-dev \
             libxcursor-dev \
             libxss-dev \
+            libxtst-dev \
             libxrender-dev \
             libxkbcommon-dev
 
