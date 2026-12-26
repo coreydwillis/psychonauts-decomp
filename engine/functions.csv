@@ -340,7 +340,7 @@ address,size,origin,name,status,object
 0x00413570,71,pointer,Vector3::GetLength,matching,game/lines2d.cpp
 0x004135c0,74,pointer,YA?AUVector3::?D,matching,game/curve.cpp
 0x00413610,187,pointer,,,
-0x004136d0,284,pointer,EMatrix::TransformPoint,matching,game/freeze_lua.cpp
+0x004136d0,284,pointer,EMatrix::TransformPoint,matching,game/collision_lua.cpp
 0x004137f0,169,pointer,EMatrix::TransformVector,matching,game/camera_target.cpp
 0x004138a0,207,pointer,,,
 0x00413970,126,code,EBox::EBox,matching,game/entity_types.cpp
@@ -4291,7 +4291,7 @@ address,size,origin,name,status,object
 0x005838f0,94,gap,FindPathToPosition,matching,game/navigation_lua.cpp
 0x00583950,1794,gap,FindPathToPosition_impl,,
 0x00584060,94,gap,IsPositionOnPath,matching,game/navigation_lua.cpp
-0x005840c0,331,gap,IsPositionOnPath_impl,,
+0x005840c0,331,gap,IsPositionOnPath_impl,matching,game/navigation_lua.cpp
 0x00584210,679,gap,,,
 0x005844c0,94,gap,IsEntityOnPath,matching,game/navigation_lua.cpp
 0x00584520,361,gap,IsEntityOnPath_impl,,
@@ -4306,9 +4306,9 @@ address,size,origin,name,status,object
 0x00585690,94,gap,RegisterNavLink,matching,game/navigation_lua.cpp
 0x005856f0,1065,gap,RegisterNavLink_impl,,
 0x00585b20,94,gap,ConnectNavLinks,matching,game/navigation_lua.cpp
-0x00585b80,392,gap,ConnectNavLinks_impl,,
+0x00585b80,392,gap,ConnectNavLinks_impl,matching,game/navigation_lua.cpp
 0x00585d10,94,gap,DisconnectNavLink,matching,game/navigation_lua.cpp
-0x00585d70,346,gap,DisconnectNavLink_impl,,
+0x00585d70,346,gap,DisconnectNavLink_impl,matching,game/navigation_lua.cpp
 0x00585ed0,94,gap,SetNavGroup,matching,game/navigation_lua.cpp
 0x00585f30,165,gap,SetNavGroup_impl,matching,game/navigation_lua.cpp
 0x00585fe0,94,gap,SelectNavMesh,matching,game/navigation_lua.cpp
@@ -4320,9 +4320,9 @@ address,size,origin,name,status,object
 0x00586570,94,gap,DeregisterNavObstacle,matching,game/navigation_lua.cpp
 0x005865d0,462,gap,DeregisterNavObstacle_impl,,
 0x005867a0,94,gap,ListNavObstacles,matching,game/navigation_lua.cpp
-0x00586800,267,gap,ListNavObstacles_impl,,
+0x00586800,267,gap,ListNavObstacles_impl,matching,game/navigation_lua.cpp
 0x00586910,94,gap,RenderReachable,matching,game/navigation_lua.cpp
-0x00586970,286,gap,RenderReachable_impl,,
+0x00586970,286,gap,RenderReachable_impl,matching,game/navigation_lua.cpp
 0x00586a90,94,gap,DumpNavMeshInfo,matching,game/navigation_lua.cpp
 0x00586af0,59,gap,DumpNavMeshInfo_impl,matching,game/navigation_lua.cpp
 0x00586b30,94,gap,StraightNav,matching,game/navigation_lua.cpp
@@ -4388,7 +4388,7 @@ address,size,origin,name,status,object
 0x00589730,94,gap,MM_DisableOOWKludge,matching,game/collision_lua.cpp
 0x00589790,137,gap,MM_DisableOOWKludge_impl,matching,game/collision_lua.cpp
 0x00589820,94,gap,CubeGravityForAll,matching,game/collision_lua.cpp
-0x00589880,376,gap,CubeGravityForAll_impl,,
+0x00589880,376,gap,CubeGravityForAll_impl,matching,game/collision_lua.cpp
 0x00589a00,94,gap,GetPhysicsConstant,matching,game/collision_lua.cpp
 0x00589a60,162,gap,GetPhysicsConstant_impl,matching,game/collision_lua.cpp
 0x00589b10,94,gap,SetMass,matching,game/collision_lua.cpp
@@ -4398,7 +4398,7 @@ address,size,origin,name,status,object
 0x00589d60,94,gap,GetPushParams,matching,game/collision_lua.cpp
 0x00589dc0,170,gap,GetPushParams_impl,matching,game/collision_lua.cpp
 0x00589e70,94,gap,Rail_ShowClosestPoints,matching,game/collision_lua.cpp
-0x00589ed0,352,gap,Rail_ShowClosestPoints_impl,,
+0x00589ed0,352,gap,Rail_ShowClosestPoints_impl,matching,game/collision_lua.cpp
 0x0058a030,94,gap,PrecomputeTrajectory,matching,game/collision_lua.cpp
 0x0058a090,1079,gap,PrecomputeTrajectory_impl,,
 0x0058a4d0,5,gap,,,
@@ -4947,7 +4947,7 @@ address,size,origin,name,status,object
 0x0059fe70,94,gap,Trigger_UnregisterListener,matching,game/trigger_lua.cpp
 0x0059fed0,243,gap,Trigger_UnregisterListener_impl,matching,game/trigger_lua.cpp
 0x0059ffd0,94,gap,Trigger_GetListeners,matching,game/trigger_lua.cpp
-0x005a0030,185,gap,Trigger_GetListeners_impl,,
+0x005a0030,185,gap,Trigger_GetListeners_impl,matching,game/trigger_lua.cpp
 0x005a00f0,94,gap,TriggerSphere_New,matching,game/trigger_lua.cpp
 0x005a0150,255,gap,TriggerSphere_New_impl,matching,game/trigger_lua.cpp
 0x005a0250,21,gap,PushTriggerSphere,matching,game/trigger_lua.cpp
@@ -6337,7 +6337,7 @@ address,size,origin,name,status,object
 0x005ee670,94,gap,MoverAddWaterSpring,matching,game/mover_lua.cpp
 0x005ee6d0,423,gap,MoverAddWaterSpring_impl,,
 0x005ee880,94,gap,RelativeRazPos,matching,game/mover_lua.cpp
-0x005ee8e0,144,gap,RelativeRazPos_impl,,
+0x005ee8e0,144,gap,RelativeRazPos_impl,matching,game/mover_lua.cpp
 0x005ee970,94,gap,MoverSetDebug,matching,game/mover_lua.cpp
 0x005ee9d0,150,gap,MoverSetDebug_impl,matching,game/mover_lua.cpp
 0x005eea70,520,gap,EPlayerEntity::EPlayerEntity,matching,game/entity_types.cpp
@@ -6383,7 +6383,7 @@ address,size,origin,name,status,object
 0x005f27e0,94,gap,PlayerSetLookTargetSearchDist,matching,game/ladder_lua.cpp
 0x005f2840,119,gap,PlayerSetLookTargetSearchDist_impl,matching,game/ladder_lua.cpp
 0x005f28c0,94,gap,PlayerGetSuckStatus_LLLL,matching,game/ladder_lua.cpp
-0x005f2920,283,gap,PlayerGetSuckStatus_LLLL_impl,,
+0x005f2920,283,gap,PlayerGetSuckStatus_LLLL_impl,matching,game/ladder_lua.cpp
 0x005f2a40,94,gap,Cutscene_DisableBackpackBounce,matching,game/ladder_lua.cpp
 0x005f2aa0,141,gap,Cutscene_DisableBackpackBounce_impl,matching,game/ladder_lua.cpp
 0x005f2b30,380,pointer,,,

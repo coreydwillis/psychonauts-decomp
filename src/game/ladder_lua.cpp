@@ -55,7 +55,38 @@ LUA_FUNCTION(PlayerSetLookTargetSearchDist)
     return 0;
 }
 
-LUA_FUNCTION_TODO(PlayerGetSuckStatus_LLLL)
+struct ESuckAnimState {
+    char pad0[0xf];
+    unsigned char m_0f_0 : 2;
+    unsigned char m_suck : 2;
+};
+
+struct ESuckAnimHolder {
+    char pad0[0x8];
+    ESuckAnimState *m_state;
+};
+
+struct ESuckJoint {
+    char pad0[0x38];
+    ESuckAnimHolder *m_holder;
+};
+
+LUA_FUNCTION(PlayerGetSuckStatus_LLLL)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EPlayerEntity *i = (EPlayerEntity *)GetEntityArg(L, 1, false, &EPlayerEntity::s_class);
+    EPhysics *u = i->GetPhysics();
+    ETriggerA8 *f = i->GetMesh();
+    EJoint **q = &f->m_joints[0];
+    ESuckAnimHolder *g = ((ESuckJoint *)*q)->m_holder;
+    ESuckAnimState *w = g->m_state;
+    lua_pushint(L, u->GetStateFlag(0) != 0);
+    lua_pushint(L, w->m_suck == 1);
+    lua_pushint(L, w->m_suck == 2);
+    return 3;
+}
 
 LUA_FUNCTION(Cutscene_DisableBackpackBounce)
 {

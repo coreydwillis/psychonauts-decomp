@@ -161,7 +161,23 @@ LUA_FUNCTION(MoverAddForceAffector)
 
 LUA_FUNCTION_TODO(MoverAddWaterSpring)
 
-LUA_FUNCTION_TODO(RelativeRazPos)
+static inline Vector3 TransformByMatrix(const EMatrix &m, const Vector3 &v)
+{
+    return m.TransformPoint(v);
+}
+
+LUA_FUNCTION(RelativeRazPos)
+{
+    EPlayerEntity *raz = g_game->m_playerControl;
+    EPhysics *phys = raz->GetPhysics();
+    EPhysics *ground = phys->m_ground;
+    if (!ground)
+        return 0;
+    Vector3 pos = phys->GetPosition();
+    Vector3 rel = TransformByMatrix(ground->m_matrix.RigidInverse(), pos);
+    EEntity *ent = ground->m_entity;
+    return 0;
+}
 
 LUA_FUNCTION(MoverSetDebug)
 {

@@ -4,6 +4,10 @@
 #include "luafunc.h"
 
 #include "classes.h"
+#include "geometry.h"
+
+void CubeGravityInBox(const EBox &box, float gravity); // 0x0046cf20, provisional name
+float FindNearestToPoint(const Vector3 &pos, ESplineCollision *spline, int *seg, float *t, int flags); // 0x00433620, provisional name
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -404,7 +408,18 @@ LUA_FUNCTION(MM_DisableOOWKludge)
     return 0;
 }
 
-LUA_FUNCTION_TODO(CubeGravityForAll)
+LUA_FUNCTION(CubeGravityForAll)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 5, 5))
+        return 0;
+    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    float u = GetNumberArg(L, 4, false);
+    float w = GetNumberArg(L, 5, false);
+    EBox f(i - Vector3(u, u, u), i + Vector3(u, u, u));
+    CubeGravityInBox(f, w);
+    return 0;
+}
 
 LUA_FUNCTION(GetPhysicsConstant)
 {
@@ -463,6 +478,27 @@ LUA_FUNCTION(GetPushParams)
     return 2;
 }
 
-LUA_FUNCTION_TODO(Rail_ShowClosestPoints)
+LUA_FUNCTION(Rail_ShowClosestPoints)
+{
+    int n = lua_gettop(L);
+    if (n < 3)
+        return 0;
+    Vector3 pos(lua_tonumber(L, 1), lua_tonumber(L, 2), lua_tonumber(L, 3));
+    for (int i = 4; i <= n; i++) {
+        EEntity *ent = GetEntityArg(L, i, false, 0);
+        EPhysics *phys = ent->GetPhysics();
+        if (!ent)
+            continue;
+        if (!ent->m_splineCollision)
+            continue;
+        EMatrix inv = phys->m_matrix.RigidInverse();
+        Vector3 localPos = inv.TransformPoint(pos);
+        int seg;
+        float t;
+        float dist = FindNearestToPoint(localPos, ent->m_splineCollision, &seg, &t, 0);
+        float len = ent->m_splineCollision->GetLengthAt(seg, t);
+    }
+    return 0;
+}
 
 LUA_FUNCTION_TODO(PrecomputeTrajectory)
