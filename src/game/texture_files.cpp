@@ -75,6 +75,48 @@ inline EStream &Transfer(EStream &stream, const unsigned short &value) // 0x0048
     return stream;
 }
 
+inline EStream &Transfer(EStream &stream, const unsigned int &value) // 0x00484970
+{
+    if (stream.IsReading())
+        stream.Read(0, sizeof(value));
+    else
+        stream.Read((void *)&value, sizeof(value));
+    return stream;
+}
+
+template <class T> class EBackpatch {
+public:
+    void Begin(EFileStream *stream)
+    {
+        m_stream = stream;
+        m_position = m_stream->GetFile()->Seek(0, 1);
+        T placeholder = (T)-1;
+        Transfer(*m_stream, placeholder);
+    }
+    unsigned int GetSize()
+    {
+        return m_stream->GetFile()->Seek(0, 1) - m_position - sizeof(T);
+    }
+    void End(const T &value)
+    {
+        unsigned int current = m_stream->GetFile()->Seek(0, 1);
+        m_stream->GetFile()->Seek(m_position, 0);
+        Transfer(*m_stream, value);
+        m_stream->GetFile()->Seek(current, 0);
+        m_stream = 0;
+        m_position = 0;
+    }
+
+    EFileStream *m_stream;          // 0x00
+    unsigned int m_position;        // 0x04
+};
+
+template void EBackpatch<unsigned short>::Begin(EFileStream *stream); // 0x004847b0
+template void EBackpatch<unsigned short>::End(const unsigned short &value); // 0x00484860
+template void EBackpatch<unsigned int>::Begin(EFileStream *stream); // 0x00484910
+template unsigned int EBackpatch<unsigned int>::GetSize(); // 0x004849c0
+template void EBackpatch<unsigned int>::End(const unsigned int &value); // 0x00484a00
+
 // Makes a texture of 256 colors from one of 32 bits per point. False if it would not be smaller.
 bool ERenderer::ReduceColors(void *texture, void **reduced, unsigned int *palette) // 0x00685e20
 {
