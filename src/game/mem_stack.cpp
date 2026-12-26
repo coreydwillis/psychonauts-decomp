@@ -133,3 +133,100 @@ EMemStack *GetThreadMemStackOutOfLine() // 0x004014e0
     else
         return &g_mainMemStack;
 }
+
+#include <stdarg.h>
+#include <stdio.h>
+
+extern "C" __declspec(dllimport) void __stdcall OutputDebugStringA(const char *lpOutputString);
+
+extern int g_debugOutputFlag;           // 0x00795760
+extern EString g_debugOutputStr;        // 0x0079585c
+extern const char *g_assertFile;        // 0x00795764
+extern int g_assertLine;                // 0x00781d40
+extern bool g_assertFlag;               // 0x00795774
+
+class EConsoleEx {
+public:
+    ~EConsoleEx();                                      // 0x006a4310
+    void Printf0(const char *fmt, ...);                 // 0x006a4370
+    void VPrintfMode(int mode, const char *fmt, va_list args); // 0x006a43a0
+    void SetAssertContext(const char *file, int line, bool flag); // 0x006a4660
+    void AssertPrintf(const char *fmt, ...);            // 0x006a46a0
+    void AssertVPrintf(const char *fmt, va_list args);  // 0x006a46d0
+    void HandleAssert(const char *file, int line, const char *msg, bool flag); // 0x006a4750
+    void SetCallback(void *cb);                         // 0x006a4950
+    void AddListener1(void *p);                         // 0x006a4970
+    void AddListener2(void *p);                         // 0x006a4990
+    void SetUserData(void *p);                          // 0x006a49b0
+
+    void *m_callback;                   // 0x00
+    void *m_userData;                   // 0x04
+    ContextListBase m_list1;            // 0x08
+    ContextListBase m_list2;            // 0x20
+    bool m_locked;                      // 0x38
+};
+
+extern EConsoleEx g_consoleEx;          // 0x00795778
+
+EConsoleEx::~EConsoleEx() // 0x006a4310
+{
+}
+
+void EConsoleEx::Printf0(const char *fmt, ...) // 0x006a4370
+{
+    va_list args;
+    va_start(args, fmt);
+    VPrintfMode(0, fmt, args);
+    va_end(args);
+}
+
+void EConsoleEx::SetAssertContext(const char *file, int line, bool flag) // 0x006a4660
+{
+    if (m_locked)
+        return;
+    g_assertFile = file;
+    g_assertLine = line;
+    g_assertFlag = flag;
+}
+
+void EConsoleEx::AssertPrintf(const char *fmt, ...) // 0x006a46a0
+{
+    va_list args;
+    va_start(args, fmt);
+    AssertVPrintf(fmt, args);
+    va_end(args);
+}
+
+void EConsoleEx::AssertVPrintf(const char *fmt, va_list args) // 0x006a46d0
+{
+    char buf[1024];
+    _vsnprintf(buf, 1023, fmt, args);
+    buf[1023] = 0;
+    HandleAssert(g_assertFile, g_assertLine, buf, g_assertFlag);
+}
+
+void ConsoleWarning(const char *msg) // 0x006a4730
+{
+    g_consoleEx.HandleAssert("C code", -1, msg, false);
+}
+
+void EConsoleEx::SetCallback(void *cb) // 0x006a4950
+{
+    m_callback = cb;
+}
+
+void EConsoleEx::AddListener1(void *p) // 0x006a4970
+{
+    ((ResourceList *)&m_list1)->PushBack(p);
+}
+
+void EConsoleEx::AddListener2(void *p) // 0x006a4990
+{
+    ((ResourceList *)&m_list2)->PushBack(p);
+}
+
+void EConsoleEx::SetUserData(void *p) // 0x006a49b0
+{
+    m_userData = p;
+}
+

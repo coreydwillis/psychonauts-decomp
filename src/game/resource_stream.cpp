@@ -302,3 +302,63 @@ ResourceListNode *ResourceList::FindFromBack(void *data, ResourceListNode *start
     }
     return 0;
 }
+
+#ifdef _M_IX86
+int ResourceList::FindNodeIndex(ResourceListNode *node) // 0x006a56d0
+{
+    ResourceListNode *m = node;
+    ResourceListNode *z = m_last;
+    int a = 0;
+    while (z) {
+        if (m == z)
+            return a;
+        a++;
+        z = z->m_prev;
+    }
+    return -1;
+}
+
+void ResourceList::BubbleSort(int (*cmp)(void *, void *)) // 0x006a5720
+{
+    bool a = true;
+    while (a) {
+        a = false;
+        ResourceListNode *m = m_last;
+        int f = 0;
+        while (m && m->m_prev) {
+            if (cmp(m->m_data, m->m_prev->m_data) == 1) {
+                a = true;
+                void *z = m->m_data;
+                m->m_data = m->m_prev->m_data;
+                m->m_prev->m_data = z;
+            }
+            m = m->m_prev;
+        }
+    }
+}
+
+EStream *StreamTransferRecurse(EStream *s, void *p) // 0x006a59e0
+{
+    if (s->IsReading())
+        return s;
+    return StreamTransferRecurse(s, p);
+}
+
+void EStream::ReadString1b(char *data, int capacity) // 0x006a5b60
+{
+    unsigned char length;
+    if (IsWriting()) {
+        int size = strlen(data);
+        length = (unsigned char)(size + 1);
+    }
+    Read(&length, 1);
+    if (length && length < capacity) {
+        Transfer(data, length);
+    } else {
+        Transfer((char *)0, length);
+        if (IsReading())
+            *data = 0;
+    }
+}
+#endif
+
