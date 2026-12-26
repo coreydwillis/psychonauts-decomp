@@ -10552,7 +10552,502 @@ EVec4Zero_42c600::EVec4Zero_42c600() // 0x0042c600
     z = 0.0f;
     w = 0.0f;
 }
+
+// ============================================================================
+// Core Engine Functions Batch 24 (38-44 B, toward 66.00%!)
+// ============================================================================
+
+extern "C" {
+    __declspec(dllimport) int __cdecl _vsnprintf(char *buf, unsigned int count, const char *fmt, char *ap);
+}
+
+// 1. 0x0047ae50 (44 B)
+char *CopyFileName_47ae50(const char *s, int tag);
+struct EFileEnt_47ae50 {
+    int m_0;
+    char *m_4;
+    EFileEnt_47ae50(int a, const char *name); // 0x0047ae50
+};
+
+EFileEnt_47ae50::EFileEnt_47ae50(int a, const char *name) // 0x0047ae50
+{
+    m_0 = a;
+    m_4 = CopyFileName_47ae50(name, 0x1a);
+}
+
+// 2. 0x0050e690 (44 B)
+struct EAppRef_50e690 {
+    char pad0[0x8168];
+    int m_8168;
+    void DecRef(); // 0x0050e690
+    int IncRef(); // 0x0050e660
+};
+
+void EAppRef_50e690::DecRef() // 0x0050e690
+{
+    if (m_8168 != 0) {
+        m_8168 -= 1;
+    }
+}
+
+// 3. 0x0050e660 (41 B)
+int EAppRef_50e690::IncRef() // 0x0050e660
+{
+    m_8168 += 1;
+    return m_8168;
+}
+
+// 4. 0x00609630 (44 B)
+struct ESub128_609630 {
+    void SetFlag(bool v);
+};
+struct EWrap128_609630 {
+    char pad0[0x128];
+    ESub128_609630 *m_128;
+    void SetFlag(bool v); // 0x00609630
+};
+
+void EWrap128_609630::SetFlag(bool v) // 0x00609630
+{
+    if (m_128) {
+        m_128->SetFlag(v);
+    }
+}
+
+// 5. 0x006242d0 (44 B) -- Issue #112
+struct EFontMgr_6242d0 {
+    void SetMode(int m);
+};
+struct EAppFont_6242d0 {
+    char pad0[0x19c];
+    EFontMgr_6242d0 *m_19c;
+};
+extern EAppFont_6242d0 *g_app_6242d0;
+struct EMenuMode_6242d0 {
+    char pad0[0x32];
+    unsigned char m_32;
+    char pad33[0x54 - 0x33];
+    unsigned char m_54;
+    void Clear(); // 0x006242d0
+};
+
+void EMenuMode_6242d0::Clear() // 0x006242d0
+{
+    m_32 = 0;
+    g_app_6242d0->m_19c->SetMode(1);
+    m_54 = 0;
+}
+
+// 6. 0x0048d330 (43 B)
+struct EZero3B_48d330 {
+    int m_0;
+    int m_4;
+    int m_8;
+    EZero3B_48d330(); // 0x0048d330
+};
+
+EZero3B_48d330::EZero3B_48d330() // 0x0048d330
+{
+    m_4 = 0;
+    m_8 = 0;
+    m_0 = 0;
+}
+
+// 7. 0x005d6640 (43 B)
+struct ECond279_5d6640 {
+    char pad0[0x279];
+    unsigned char m_279;
+    void Step1();
+    void Step2();
+    void Run(); // 0x005d6640
+};
+
+void ECond279_5d6640::Run() // 0x005d6640
+{
+    if (!m_279) {
+        return;
+    }
+    Step1();
+    Step2();
+}
+
+// 8. 0x0041ee10 (42 B)
+struct EResList_41ee10 {
+    void PushFront(void *p);
+};
+struct EItem_41ee10 {
+    void Attach(int a, void *owner);
+};
+struct EResAdd_41ee10 {
+    char pad0[0x1c];
+    EResList_41ee10 m_1c;
+    void Add(EItem_41ee10 *item); // 0x0041ee10
+};
+
+void EResAdd_41ee10::Add(EItem_41ee10 *item) // 0x0041ee10
+{
+    m_1c.PushFront(item);
+    item->Attach(0, this);
+}
+
+// 9. 0x0053d9f0 (42 B)
+struct ESub68_53d9f0 {
+    char pad0[0x68];
+    EVec3Copy_5f5a50 m_68;
+};
+struct EWrap10_53d9f0 {
+    char pad0[0x10];
+    ESub68_53d9f0 *m_10;
+};
+
+void SetSub68_53d9f0(EWrap10_53d9f0 *w, const EVec3Copy_5f5a50 *v) // 0x0053d9f0
+{
+    ESub68_53d9f0 *s = w->m_10;
+    s->m_68 = *v;
+}
+
+// 10. 0x00543ef0 (42 B) -- Issue #111 (EControlHandler derived dtor)
+struct ECtrlBase_543ef0 {
+    char pad4[0x244 - 4];
+    virtual ~ECtrlBase_543ef0();
+};
+struct EOwner244_543ef0 {
+    ~EOwner244_543ef0();
+};
+struct ECtrlDtor_543ef0 : public ECtrlBase_543ef0 {
+    EOwner244_543ef0 m_244;
+    virtual ~ECtrlDtor_543ef0(); // 0x00543ef0
+};
+
+ECtrlDtor_543ef0::~ECtrlDtor_543ef0() // 0x00543ef0
+{
+}
+
+// 11. 0x0061e420 (42 B) -- Issue #112
+struct EScrollHost_61e420 {
+    char pad0[0x18];
+    EScrollSet_6226a0 *m_18;
+    void ResetScroll(); // 0x0061e420
+};
+
+void EScrollHost_61e420::ResetScroll() // 0x0061e420
+{
+    m_18->Set(300.0f, 1600.0f);
+}
+
+// 12. 0x0063dc30 (42 B) -- Issue #112
+struct EBaseV_63dc30 {
+    virtual void V00();
+    inline EBaseV_63dc30() {}
+};
+struct EDeriv1c_63dc30 : public EBaseV_63dc30 {
+    char pad4[0x1c - 4];
+    int m_1c;
+    virtual void V00();
+    EDeriv1c_63dc30(); // 0x0063dc30
+};
+
+EDeriv1c_63dc30::EDeriv1c_63dc30() // 0x0063dc30
+{
+    m_1c = 0;
+}
+
+// 13. 0x0047f320 (41 B)
+struct EPool4c_47f320 {
+    void ElementDeleteAll();
+};
+struct EPoolClr_47f320 {
+    EPool4c_47f320 *m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    void Clear(); // 0x0047f320
+};
+
+void EPoolClr_47f320::Clear() // 0x0047f320
+{
+    m_0->ElementDeleteAll();
+    m_8 = 0;
+    m_c = 0;
+}
+
+// 14. 0x0049acf0 (41 B)
+struct EFwd3F_49acf0 {
+    void Call3(float a, float b, float c);
+    void Call2(float a, float c); // 0x0049acf0
+};
+
+void EFwd3F_49acf0::Call2(float a, float c) // 0x0049acf0
+{
+    Call3(a, 0.0f, c);
+}
+
+// 15. 0x004a4820 (41 B)
+struct ESeq3_4a4820 {
+    void Pre();
+    void Mid(int a);
+    void Post();
+    void Run(int a); // 0x004a4820
+};
+
+void ESeq3_4a4820::Run(int a) // 0x004a4820
+{
+    Pre();
+    Mid(a);
+    Post();
+}
+
+// 16. 0x004ad2f0 (41 B)
+extern int g_cntA_4ad2f0;
+extern int g_cntB_4ad2f0;
+extern int g_cntC_4ad2f0;
+struct EMemCalc_4ad2f0 {
+    int GetTotal(); // 0x004ad2f0
+};
+
+int EMemCalc_4ad2f0::GetTotal() // 0x004ad2f0
+{
+    return g_cntA_4ad2f0 * 20 + g_cntB_4ad2f0 * 32 + g_cntC_4ad2f0 * 64;
+}
+
+// 17. 0x004eb350 (41 B)
+struct EMod5_4eb350 {
+    char pad0[0xd0];
+    unsigned char m_d0;
+    void Next(); // 0x004eb350
+};
+
+void EMod5_4eb350::Next() // 0x004eb350
+{
+    m_d0 = (unsigned char)((m_d0 + 1) % 5);
+}
+
+// 18 & 19. 0x0050dbc0 (41 B), 0x0050dbf0 (41 B) -- Issue #114 (ERenderer::Draw)
+struct ERenderDraw_50dbc0 {
+    void Draw(void *buf, int prim, int count, int start);
+};
+struct EAppDraw_50dbc0 {
+    char pad0[0x194];
+    ERenderDraw_50dbc0 *m_194;
+    char pad198[0x815c - 0x198];
+    void *m_815c;
+    void *m_8160;
+    void DrawQuad(); // 0x0050dbc0
+    void DrawBox(); // 0x0050dbf0
+};
+
+void EAppDraw_50dbc0::DrawQuad() // 0x0050dbc0
+{
+    m_194->Draw(m_815c, 3, 6, 0);
+}
+
+void EAppDraw_50dbc0::DrawBox() // 0x0050dbf0
+{
+    m_194->Draw(m_8160, 3, 0x24, 0);
+}
+
+// 20. 0x00623f90 (41 B) -- Issue #112
+struct ESwapPtr_623f90 {
+    void *m_0;
+    void Swap(ESwapPtr_623f90 &o); // 0x00623f90
+};
+
+void ESwapPtr_623f90::Swap(ESwapPtr_623f90 &o) // 0x00623f90
+{
+    void *tmp = m_0;
+    m_0 = o.m_0;
+    o.m_0 = tmp;
+}
+
+// 21. 0x0063dd20 (41 B) -- Issue #112
+struct ESub1c_63dd20 {
+    void Update();
+};
+struct ESub8fa0_63dd20 {
+    void SetMode(int m);
+};
+struct EApp8fa0_63dd20 {
+    char pad0[0x8fa0];
+    ESub8fa0_63dd20 *m_8fa0;
+};
+extern EApp8fa0_63dd20 *g_app_63dd20;
+struct EPageClose_63dd20 {
+    char pad0[0x1c];
+    ESub1c_63dd20 *m_1c;
+    void Close(); // 0x0063dd20
+};
+
+void EPageClose_63dd20::Close() // 0x0063dd20
+{
+    m_1c->Update();
+    g_app_63dd20->m_8fa0->SetMode(2);
+}
+
+// 22. 0x005544b0 (40 B) -- Issue #112
+struct ESlotArg_5544b0 {
+    char pad0[8];
+    int m_8;
+};
+struct EGoalReload_5544b0 {
+    void Clear();
+    void Load(int a, int b, int c);
+    void Reload(ESlotArg_5544b0 *arg); // 0x005544b0
+};
+
+void EGoalReload_5544b0::Reload(ESlotArg_5544b0 *arg) // 0x005544b0
+{
+    Clear();
+    Load(arg->m_8, -1, 1);
+}
+
+// 23. 0x0069b910 (40 B)
+void InitGlobal_69b910(int a);
+struct EObjCtor_69b910 {
+    void Step1();
+    void Step2();
+    EObjCtor_69b910(); // 0x0069b910
+};
+
+EObjCtor_69b910::EObjCtor_69b910() // 0x0069b910
+{
+    InitGlobal_69b910(0);
+    Step1();
+    Step2();
+}
+
+// 24. 0x0047c610 (39 B)
+struct ESub0_47c610 {
+    void *Find(int a);
+};
+struct EWrap0_47c610 {
+    ESub0_47c610 *m_0;
+    void *Find(int a); // 0x0047c610
+};
+
+void *EWrap0_47c610::Find(int a) // 0x0047c610
+{
+    if (m_0) {
+        return m_0->Find(a);
+    }
+    return 0;
+}
+
+// 25. 0x0048d3b0 (39 B)
+struct EStrBuf32_48d3b0 {
+    char *m_0;
+    void Set(const char *s); // 0x0048d3b0
+};
+
+void EStrBuf32_48d3b0::Set(const char *s) // 0x0048d3b0
+{
+    _snprintf(m_0, 0x20, "%s", s);
+}
+
+// 26. 0x0048d700 (39 B)
+struct EByteScale_48d700 {
+    char pad0[8];
+    unsigned char *m_8;
+    void SetNorm(int idx, float v); // 0x0048d700
+};
+
+void EByteScale_48d700::SetNorm(int idx, float v) // 0x0048d700
+{
+    m_8[idx] = (unsigned char)(int)(v * 255.0);
+}
+
+// 27. 0x004a32d0 (39 B)
+struct EVecRet100_4a32d0 {
+    EVec3Out_43bec0 GetAxisX(); // 0x004a32d0
+};
+
+EVec3Out_43bec0 EVecRet100_4a32d0::GetAxisX() // 0x004a32d0
+{
+    return EVec3Out_43bec0(1.0f, 0.0f, 0.0f);
+}
+
+// 28. 0x004c3ef0 (39 B)
+struct EVecRet0_4c3ef0 {
+    EVec3Out_43bec0 GetZero(int unused); // 0x004c3ef0
+};
+
+EVec3Out_43bec0 EVecRet0_4c3ef0::GetZero(int unused) // 0x004c3ef0
+{
+    return EVec3Out_43bec0(0.0f, 0.0f, 0.0f);
+}
+
+// 33. 0x005ed180 (39 B)
+struct EInit22c_5ed180 {
+    char pad0[0x22c];
+    int m_22c;
+    void SetIfNeg(int v); // 0x005ed180
+};
+
+void EInit22c_5ed180::SetIfNeg(int v) // 0x005ed180
+{
+    if (m_22c >= 0) {
+        return;
+    }
+    m_22c = v;
+}
+
+// 34. 0x00614b90 (39 B)
+struct ERadSet_614b90 {
+    char pad0[0x110];
+    float m_110;
+    float m_114;
+    void SetSym(float v); // 0x00614b90
+};
+
+void ERadSet_614b90::SetSym(float v) // 0x00614b90
+{
+    m_110 = -v;
+    m_114 = v;
+}
+
+// 35. 0x00653da0 (39 B) -- Issue #112
+struct EMenuGrp_653da0 {
+    void RefreshAll();
+};
+struct EDbgMenu_653da0 {
+    void RefreshSubMenus();
+};
+struct EMenuRefr_653da0 {
+    char pad0[0x1cc];
+    EDbgMenu_653da0 *m_1cc;
+    EMenuGrp_653da0 *m_1d0;
+    void Refresh(); // 0x00653da0
+};
+
+void EMenuRefr_653da0::Refresh() // 0x00653da0
+{
+    m_1d0->RefreshAll();
+    m_1cc->RefreshSubMenus();
+}
+
+// 36. 0x00654180 (39 B) -- Issue #112
+struct EPageFwd_654180 {
+    int m_0;
+    char pad4[0x1d0 - 4];
+    EPageSub_62c000 *m_1d0;
+    void Forward(int msg); // 0x00654180
+};
+
+void EPageFwd_654180::Forward(int msg) // 0x00654180
+{
+    if (m_0 == 1) {
+        m_1d0->ForwardMsg(msg);
+    }
+}
+
+// 37. 0x0047f370 (38 B)
+int CmpU32Gt_47f370(const void *a, const void *b) // 0x0047f370
+{
+    const ECmpU32Rec_6135b0 *pa = (const ECmpU32Rec_6135b0 *)a;
+    const ECmpU32Rec_6135b0 *pb = (const ECmpU32Rec_6135b0 *)b;
+    return pa->m_4 > pb->m_4;
+}
 #endif
+
 
 
 
