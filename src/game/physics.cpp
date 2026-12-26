@@ -12593,6 +12593,530 @@ void EMenuSel_627de0::ApplySelection() // 0x00627de0
 {
     m_130->Select(m_134, m_f0);
 }
+
+// ============================================================================
+// Core Engine Functions Batch 28 (47-71 B, guaranteed-unique)
+// ============================================================================
+
+// 1. 0x004da060 (47 B)
+struct EFlagReset_4da060 {
+    char pad0[0x2d0];
+    unsigned char m_2d0;
+    void ResetA(int a);
+    void ResetB(int a);
+    void OnEvent(int unused); // 0x004da060
+};
+
+void EFlagReset_4da060::OnEvent(int unused) // 0x004da060
+{
+    if (m_2d0) {
+        ResetA(0);
+        ResetB(0);
+    }
+}
+
+// 2. 0x004ad2c0 (48 B)
+struct EEntDead_4ad2c0 {
+    char pad0[0x64];
+    unsigned int m_64;
+    inline bool IsDead() { return (m_64 & 3) != 0; }
+};
+extern EEntDead_4ad2c0 *g_ent_4ad2c0;
+
+void ClearDeadEnt_4ad2c0() // 0x004ad2c0
+{
+    if (g_ent_4ad2c0 && g_ent_4ad2c0->IsDead()) {
+        g_ent_4ad2c0 = 0;
+    }
+}
+
+// 3. 0x005cda30 (48 B)
+void LowercaseBeforeDot_5cda30(char *s);
+void CopyAndNorm_5cda30(const char *src, char *dst, int n) // 0x005cda30
+{
+    strncpy(dst, src, n);
+    dst[n - 1] = 0;
+    LowercaseBeforeDot_5cda30(dst);
+}
+
+// 4. 0x0061f320 (50 B) -- Issue #112
+struct EMenuFlags_61f320 {
+    char pad0[0x28];
+    unsigned char m_28;
+    char pad29[0x3c - 0x29];
+    unsigned char m_3c;
+    char pad3d[0x50 - 0x3d];
+    unsigned char m_50;
+};
+struct EMenuClr_61f320 {
+    EMenuFlags_61f320 *m_0;
+    void ClearFlags(); // 0x0061f320
+};
+
+void EMenuClr_61f320::ClearFlags() // 0x0061f320
+{
+    if (m_0) {
+        EMenuFlags_61f320 *p = m_0;
+        p->m_28 = 0;
+        p->m_3c = 0;
+        p->m_50 = 0;
+    }
+}
+
+// 5. 0x005d9700 (51 B)
+struct EVec3Copy30_5d9700 {
+    char pad0[0x30];
+    float x, y, z;
+    EVec3Copy30_5d9700(const EVec3_5f8230 *v); // 0x005d9700
+};
+
+EVec3Copy30_5d9700::EVec3Copy30_5d9700(const EVec3_5f8230 *v) // 0x005d9700
+{
+    x = v->x;
+    y = v->y;
+    z = v->z;
+}
+
+// 6. 0x00629330 (51 B) -- Issue #112
+struct EMenuInit_629330 {
+    int pad0;
+    int m_4;
+    int m_8;
+    int padc[2];
+    int m_14;
+    unsigned char m_18;
+    EMenuInit_629330(); // 0x00629330
+};
+
+EMenuInit_629330::EMenuInit_629330() // 0x00629330
+{
+    m_4 = -1;
+    m_8 = 0;
+    m_14 = 0;
+    m_18 = 0;
+}
+
+// 7. 0x005291b0 (52 B)
+float ClampF_5291b0(float v, float lo, float hi) // 0x005291b0
+{
+    if (v > hi) {
+        return hi;
+    } else if (v < lo) {
+        return lo;
+    } else {
+        return v;
+    }
+}
+
+// 8. 0x0054dee0 (52 B)
+struct EListClr_54dee0 {
+    void Clear();
+};
+struct EProfClr_54dee0 {
+    char pad0[0xc];
+    int m_c;
+    char pad10[0x4680 - 0x10];
+    EListClr_54dee0 m_4680;
+    void Register(EListClr_54dee0 *l);
+    void Reset(); // 0x0054dee0
+};
+
+void EProfClr_54dee0::Reset() // 0x0054dee0
+{
+    m_4680.Clear();
+    Register(&m_4680);
+    m_c = 0;
+}
+
+// 9. 0x005c9ee0 (54 B)
+struct EArgSet_5c9ee0 {
+    char pad0[0x28];
+    char m_28[4];
+    char pad2c[8];
+    float m_34[3];
+    bool SetFloat(int idx, float v); // 0x005c9ee0
+};
+
+bool EArgSet_5c9ee0::SetFloat(int idx, float v) // 0x005c9ee0
+{
+    if (idx < 0 || idx >= 3) {
+        return false;
+    }
+    m_28[idx] = 'f';
+    m_34[idx] = v;
+    return true;
+}
+
+// 10. 0x005e5d30 (57 B)
+struct ESub40_5e5d30 {
+    int pad0[2];
+    void *m_8;
+};
+struct EAnimUpd_5e5d30 {
+    char pad0[0x40];
+    ESub40_5e5d30 *m_40;
+    void UpdateInner(float dt);
+    void Update(float dt); // 0x005e5d30
+};
+
+void EAnimUpd_5e5d30::Update(float dt) // 0x005e5d30
+{
+    if (m_40) {
+        void *p = m_40->m_8;
+        if (p) {
+            UpdateInner(dt);
+        }
+    }
+}
+
+// 11. 0x005e7b00 (57 B)
+struct ESub18_5e7b00 {
+    void Setup(int a, int b, float c, float d);
+};
+struct EOwner18_5e7b00 {
+    char pad0[0x18];
+    ESub18_5e7b00 *m_18;
+    int Init(int a, int b); // 0x005e7b00
+};
+
+int EOwner18_5e7b00::Init(int a, int b) // 0x005e7b00
+{
+    m_18->Setup(a, b, 100.0f, 200.0f);
+    return 0xc000;
+}
+
+// 12. 0x004121d0 (58 B)
+struct ETreeNode_4121d0 {
+    char pad0[0x10];
+    ETreeNode_4121d0 *m_10;
+};
+struct ETreeOwner_4121d0 {
+    char pad0[0x8c];
+    ETreeNode_4121d0 *m_8c;
+    ETreeNode_4121d0 *GetRoot(); // 0x004121d0
+};
+
+ETreeNode_4121d0 *ETreeOwner_4121d0::GetRoot() // 0x004121d0
+{
+    ETreeNode_4121d0 *n = m_8c;
+    if (!n) {
+        return 0;
+    }
+    while (n->m_10) {
+        n = n->m_10;
+    }
+    return n;
+}
+
+// 13. 0x00610220 (59 B)
+struct EPos2D_610220 {
+    char pad0[0x124];
+    float m_124;
+    float pad128;
+    float m_12c;
+    EVec2Out_45ab00 GetXZ(); // 0x00610220
+};
+
+EVec2Out_45ab00 EPos2D_610220::GetXZ() // 0x00610220
+{
+    return EVec2Out_45ab00(m_124, m_12c);
+}
+
+// 14. 0x0065b7d0 (59 B) -- Issue #112
+struct EMenuResetV_65b7d0 {
+    char pad4[0xec];
+    int m_f0;
+    char padf4[0x10];
+    int m_104;
+    char pad108[0x134 - 0x108];
+    int m_134;
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38();
+    virtual void V3C();
+    int ResetAndCount(); // 0x0065b7d0
+};
+
+int EMenuResetV_65b7d0::ResetAndCount() // 0x0065b7d0
+{
+    m_f0 = 0;
+    m_134 = 0;
+    V3C();
+    return m_104;
+}
+
+// 15. 0x00534ab0 (60 B)
+struct EArrLast_534ab0 {
+    unsigned int m_pad : 5;
+    unsigned int m_count : 27;
+    unsigned int GetLast(); // 0x00534ab0
+};
+
+unsigned int EArrLast_534ab0::GetLast() // 0x00534ab0
+{
+    return m_count ? (m_count - 1) : 0;
+}
+
+// 16. 0x0055c850 (60 B)
+struct EPrevIdx_55c850 {
+    char pad0[0x23c];
+    int m_23c;
+    int pad240;
+    int m_244;
+    int GetPrev(); // 0x0055c850
+};
+
+int EPrevIdx_55c850::GetPrev() // 0x0055c850
+{
+    int idx = m_23c - 1;
+    if (m_23c - 1 < 0) {
+        idx = m_244 - 1;
+    }
+    return idx;
+}
+
+// 17. 0x005016a0 (62 B)
+void ToUpper_5016a0(char *s) // 0x005016a0
+{
+    while (*s) {
+        if (*s >= 'a' && *s <= 'z') {
+            *s = (char)(*s - 0x20);
+        }
+        ++s;
+    }
+}
+
+// 18. 0x005f25c0 (63 B)
+struct ECooldownSet_5f25c0 {
+    char pad0[0x130];
+    int m_130;
+    float m_134;
+    void Start(int id, float dur); // 0x005f25c0
+};
+
+void ECooldownSet_5f25c0::Start(int id, float dur) // 0x005f25c0
+{
+    m_130 = id;
+    m_134 = (float)g_appTime_5f2600->GetTime() + dur;
+}
+
+// 19. 0x006540a0 (63 B) -- Issue #112
+struct EMenuV28_6540a0 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24();
+    virtual void V28();
+};
+struct EMenuPairV28_6540a0 {
+    char pad0[0x1cc];
+    EMenuV28_6540a0 *m_1cc;
+    EMenuV28_6540a0 *m_1d0;
+    void RefreshBoth(); // 0x006540a0
+};
+
+void EMenuPairV28_6540a0::RefreshBoth() // 0x006540a0
+{
+    m_1cc->V28();
+    m_1d0->V28();
+}
+
+// 20. 0x0065cf80 (63 B) -- Issue #112
+struct EArrA_65cf80 {
+    char pad0[0xc];
+    EArrA_65cf80(int a, int b);
+};
+struct EArrB_65cf80 {
+    char pad0[0xc];
+    EArrB_65cf80(int a, int b);
+};
+struct EMenuArrs_65cf80 : public EArrA_65cf80 {
+    EArrB_65cf80 m_c;
+    EArrB_65cf80 m_18;
+    unsigned char m_24;
+    EMenuArrs_65cf80(); // 0x0065cf80
+};
+
+EMenuArrs_65cf80::EMenuArrs_65cf80() // 0x0065cf80
+    : EArrA_65cf80(0x1a, 0), m_c(0, 0), m_18(0, 0)
+{
+    m_24 = 0;
+}
+
+// 22. 0x004f2470 (64 B)
+struct ETextCursor2_4f2470 {
+    int pad0;
+    ETextOut_4f2420 *m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+    void __cdecl PrintfAt(int dx, const char *fmt, ...); // 0x004f2470
+};
+
+void __cdecl ETextCursor2_4f2470::PrintfAt(int dx, const char *fmt, ...) // 0x004f2470
+{
+    char *ap = (char *)(&fmt + 1);
+    m_4->DrawV(m_8, m_c + dx, m_10, fmt, ap);
+    ap = 0;
+}
+
+// 23. 0x004f23d0 (66 B)
+extern const char *g_flagNames_4f23d0[32];
+
+const char *GetFlagName_4f23d0(unsigned int flags) // 0x004f23d0
+{
+    for (unsigned int i = 0; i < 32; ++i) {
+        if (flags & (1u << i)) {
+            return g_flagNames_4f23d0[i];
+        }
+    }
+    return "Unknown flag";
+}
+
+// 24. 0x005f58e0 (67 B)
+extern float g_scale_5f58e0;
+struct EScaleSet_5f58e0 {
+    char pad0[0x44];
+    float m_44;
+    void Refresh();
+    void SetScale(float s); // 0x005f58e0
+};
+
+void EScaleSet_5f58e0::SetScale(float s) // 0x005f58e0
+{
+    m_44 = s * g_scale_5f58e0;
+    if (m_44 <= 0.0) {
+        m_44 = 10.0f;
+    }
+    Refresh();
+}
+
+// 27. 0x005e5c10 (71 B)
+struct EStreamRead_5e5c10 {
+    void Read(void *dst, int sz, int cnt);
+};
+struct EFrameRead_5e5c10 {
+    float m_0;
+    unsigned int m_4;
+    void Read(EStreamRead_5e5c10 *s); // 0x005e5c10
+};
+
+void EFrameRead_5e5c10::Read(EStreamRead_5e5c10 *s) // 0x005e5c10
+{
+    unsigned int v;
+    s->Read(&v, 4, 1);
+    s->Read(&m_4, 4, 1);
+    m_0 = (float)v;
+}
+
+// 29. 0x00627f80 (72 B) -- Issue #112
+struct EMenuCtor_627f80 {
+    int pad0;
+    int m_4;
+    int pad8;
+    int m_c;
+    int pad10;
+    int m_14;
+    int m_18;
+    int m_1c;
+    int pad20;
+    float m_24;
+    EMenuCtor_627f80(); // 0x00627f80
+};
+
+EMenuCtor_627f80::EMenuCtor_627f80() // 0x00627f80
+{
+    m_4 = 0;
+    m_c = 0;
+    m_14 = 0;
+    m_18 = 0;
+    m_1c = 0;
+    m_24 = 0.0f;
+}
+
+// 32. 0x006a6d70 (83 B)
+void CopyReplaceChar_6a6d70(char *dst, const char *src, char from, char to) // 0x006a6d70
+{
+    if (!src) {
+        return;
+    }
+    while (*src) {
+        if (*src == from) {
+            *dst = to;
+        } else {
+            *dst = *src;
+        }
+        ++src;
+        ++dst;
+    }
+    *dst = 0;
+}
+
+// 39. 0x005d4d50 (121 B)
+unsigned int CountTrailingZeros_5d4d50(unsigned int x) // 0x005d4d50
+{
+    x = (x & (x - 1)) ^ x;
+    x -= 1;
+    x -= (x >> 1) & 0x55555555;
+    x = ((x >> 2) & 0x33333333) + (x & 0x33333333);
+    x = ((x >> 4) + x) & 0x0f0f0f0f;
+    x += x >> 8;
+    x += x >> 16;
+    return x & 0x3f;
+}
+
+// 42. 0x00642520 (123 B) -- Issue #112
+struct ESndV2C_642520 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28();
+    virtual void V2C(int id, int a, int b);
+};
+struct EAppSnd2_642520 {
+    char pad0[0x198];
+    ESndV2C_642520 *m_198;
+    char pad19c[0x8444 - 0x19c];
+    int m_8444;
+};
+extern EAppSnd2_642520 *g_appSnd2_642520;
+struct EMenuPrev_642520 {
+    char pad0[0xf0];
+    int m_f0;
+    char padf4[0x144 - 0xf4];
+    unsigned int m_pad : 5;
+    unsigned int m_count : 27;
+    void PrevItem(); // 0x00642520
+};
+
+void EMenuPrev_642520::PrevItem() // 0x00642520
+{
+    m_f0 -= 1;
+    if (m_f0 < 0) {
+        m_f0 = m_count - 1;
+    }
+    g_appSnd2_642520->m_198->V2C(g_appSnd2_642520->m_8444, 0, 0);
+}
+
+// 43. 0x004e54e0 (125 B)
+struct EEntry12_4e54e0 {
+    int m_0;
+    float m_4;
+    float m_8;
+};
+struct EArr5Reset_4e54e0 {
+    EEntry12_4e54e0 m_0[5];
+    void Reset(); // 0x004e54e0
+};
+
+void EArr5Reset_4e54e0::Reset() // 0x004e54e0
+{
+    for (unsigned int i = 0; i < 5; ++i) {
+        m_0[i].m_4 = 0.0f;
+        m_0[i].m_8 = 0.0f;
+        m_0[i].m_0 = 0;
+    }
+    m_0[0].m_8 = m_0[1].m_8 = m_0[2].m_8 = m_0[3].m_8 = m_0[4].m_8 = 0.0f;
+}
 #endif
 
 
