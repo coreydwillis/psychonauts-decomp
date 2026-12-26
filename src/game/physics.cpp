@@ -1304,5 +1304,477 @@ EPoolElem520_66e100::EPoolElem520_66e100() : m_310(0, false) // 0x0066e100
     m_4 = false;
     m_104 = 0;
 }
+
+struct ESphereDeflector_531cc0 {
+    char pad0[0x6c];
+    int m_6c; // 0x6c
+    char pad70[0x88 - 0x70];
+    float m_88; // 0x88
+    float m_8c; // 0x8c
+    float m_90; // 0x90
+    float m_94; // 0x94
+    float m_98; // 0x98
+    float m_9c; // 0x9c
+    float m_a0; // 0xa0
+    float m_a4; // 0xa4
+    float m_a8; // 0xa8
+    void Init(int a, float r1, float r2, float b, float c, float d); // 0x00531cc0
+};
+
+void ESphereDeflector_531cc0::Init(int a, float r1, float r2, float b, float c, float d) // 0x00531cc0
+{
+    m_6c = a;
+    m_94 = r1;
+    m_98 = r2;
+    m_9c = r1 * r1;
+    m_a0 = r2 * r2;
+    if (m_a0 > 0.0)
+        m_a8 = 1.0f / m_a0;
+    else
+        m_a8 = 1.0f;
+    if (m_9c > 0.0)
+        m_a4 = 1.0f / m_9c;
+    else
+        m_a4 = 1.0f;
+    m_88 = b;
+    m_90 = c;
+    m_8c = d;
+}
+
+struct EQuat_4cf800 {
+    float x, y, z, w;
+    void CopyFrom(const EQuat_4cf800 &o) { x = o.x; y = o.y; z = o.z; w = o.w; }
+};
+
+extern EQuat_4cf800 g_quatIdentity_795318; // 0x00795318
+
+struct ECamera_4cf800 {
+    char pad0[0x4a8];
+    unsigned char m_4a8_b0 : 1;
+    unsigned char m_4a8_b1 : 1; // 0x4a8 bit 1
+    char pad4a9[0x4e8 - 0x4a9];
+    Vector3 m_4e8; // 0x4e8
+    EQuat_4cf800 m_4f4; // 0x4f4
+    char pad504[0x98c - 0x504];
+    Vector3 m_98c; // 0x98c
+    Vector3 GetTargetPoint(bool flag); // 0x004cf990
+    void ClearPrimary(int a, int b); // 0x004cf510
+    void SetSecondaryTarget(void *target, int mode, bool flag); // 0x004cf720
+    Vector3 AdjustTargetOffset(const Vector3 &delta); // 0x004d1460
+    void ResetTarget(); // 0x004cd6d0
+    void SetTargetPoint(const Vector3 &pt, bool keepOffset); // 0x004cf800
+};
+
+void ECamera_4cf800::SetTargetPoint(const Vector3 &pt, bool keepOffset) // 0x004cf800
+{
+    Vector3 old = GetTargetPoint(true);
+    ClearPrimary(0, 0);
+    SetSecondaryTarget(0, 1, false);
+    m_4a8_b1 = 1;
+    m_4e8 = pt;
+    m_4f4.CopyFrom(g_quatIdentity_795318);
+    if (keepOffset)
+        m_98c += AdjustTargetOffset(old - GetTargetPoint(true));
+    else
+        ResetTarget();
+}
+
+struct ETKPunchPlayer_600580 {
+    char pad0[0xa8];
+    ETKBoneSub_6007a0 *m_a8;
+    char padac[0x17d - 0xac];
+    bool m_17d; // 0x17d
+    ETKBoneSub_6007a0 *GetSub() { return m_a8; }
+    void SetFlag(int flag, bool val); // 0x00421eb0
+};
+
+struct ETKPunchGame_600580 {
+    char pad0[0x8190];
+    ETKPunchPlayer_600580 *m_8190;
+    ETKPunchPlayer_600580 *GetPlayer() { return m_8190; }
+    int GetCurrentControlHandlerId(); // 0x005022c0
+    ECamera_4cf800 *GetCamera(); // 0x004fa5a0
+};
+
+extern ETKPunchGame_600580 *g_tkPunchGame_78bc20; // 0x0078bc20
+
+struct ETKClawPunch_600580 {
+    char pad0[0x120];
+    void *m_120; // 0x120
+    char pad124[0x2b0 - 0x124];
+    Vector3 m_2b0; // 0x2b0
+    void SetState(int st); // 0x005fb620
+    void SetVel(const Vector3 &v, float s); // 0x005ff090
+    void PunchBalloon(); // 0x00600580
+};
+
+void ETKClawPunch_600580::PunchBalloon() // 0x00600580
+{
+    SetState(2);
+    Vector3 zero(0.0f, 0.0f, 0.0f);
+    SetVel(zero, 0.0f);
+    if (g_tkPunchGame_78bc20->GetCurrentControlHandlerId() == 8)
+        g_tkPunchGame_78bc20->GetCamera()->SetSecondaryTarget(m_120, 2, true);
+    m_2b0 = g_tkPunchGame_78bc20->GetPlayer()->GetSub()->GetBonePosition("bubbleJA_1");
+    g_tkPunchGame_78bc20->GetPlayer()->SetFlag(1, false);
+    g_tkPunchGame_78bc20->GetPlayer()->m_17d = true;
+}
+
+struct EBitFlags_614180 {
+    unsigned int m_words[4];
+    void ClearBit(int bit) {
+        int z = bit >> 5;
+        int a = 1 << (bit & 0x1f);
+        m_words[z] &= ~a;
+    }
+    void SetBit(int bit) {
+        int z = bit >> 5;
+        int a = 1 << (bit & 0x1f);
+        m_words[z] |= a;
+    }
+};
+
+struct ETrampPhys_614180 {
+    char pad0[0x94];
+    EBitFlags_614180 m_flags; // 0x94
+};
+
+struct ETrampTarget_614180 {
+    char pad0[0x10];
+    ETrampPhys_614180 *m_phys; // 0x10
+    ETrampPhys_614180 *GetPhys() { return m_phys; }
+};
+
+struct ETrampoline_614180 {
+    char pad0[0x110];
+    ETrampTarget_614180 *m_110; // 0x110
+    void SetTarget(ETrampTarget_614180 *ent); // 0x00614180
+};
+
+void ETrampoline_614180::SetTarget(ETrampTarget_614180 *ent) // 0x00614180
+{
+    if (m_110)
+        m_110->GetPhys()->m_flags.ClearBit(0x20);
+    m_110 = ent;
+    if (m_110)
+        m_110->GetPhys()->m_flags.SetBit(0x20);
+}
+
+struct EMat_43a360 {
+    float m[4][4];
+};
+
+struct EVec3_43a360 {
+    float x, y, z;
+    EVec3_43a360() { z = 0.0f; y = 0.0f; x = 0.0f; }
+    EVec3_43a360(float a, float b, float c) : x(a), y(b), z(c) {}
+};
+
+struct EAABB_43a360 {
+    EVec3_43a360 m_min;
+    EVec3_43a360 m_max;
+    EAABB_43a360(const EVec3_43a360 &lo, const EVec3_43a360 &hi) {
+        m_min = lo;
+        m_max = hi;
+    }
+    EAABB_43a360 Transform(const EMat_43a360 &mat) const; // 0x0069a980
+};
+
+struct EMeshCol_43a360 {
+    char pad0[0x20];
+    EAABB_43a360 m_box; // 0x20
+    const EAABB_43a360 &GetBox() const { return m_box; }
+};
+
+struct EMeshData_43a360 {
+    char pad0[0x80];
+    EMeshCol_43a360 *m_80; // 0x80
+};
+
+struct ETriggerA8_43a360 {
+    char pad0[0x18];
+    EMeshData_43a360 *m_18; // 0x18
+    bool WorldMatrixIsIdentity(); // 0x004387f0
+    const EMat_43a360 &GetWorldMatrix(); // 0x00438390
+    EAABB_43a360 GetWorldAABB(); // 0x0043a360
+};
+
+EAABB_43a360 ETriggerA8_43a360::GetWorldAABB() // 0x0043a360
+{
+    if (!m_18->m_80)
+        return EAABB_43a360(EVec3_43a360(0.0f, 0.0f, 0.0f), EVec3_43a360(0.0f, 0.0f, 0.0f));
+    if (WorldMatrixIsIdentity())
+        return m_18->m_80->m_box;
+    else
+        return m_18->m_80->GetBox().Transform(GetWorldMatrix());
+}
+
+struct ESplineEval_5e5020 {
+    int Eval(void *state, float t, float dt, EVec3_43a360 *p, EVec3_43a360 *v, EVec3_43a360 *a); // 0x006a2360
+};
+
+struct ESplineMover_5e5020 {
+    char pad0[0xc];
+    int m_c; // 0xc
+    char m_10[8]; // 0x10
+    float m_18; // 0x18
+    char pad1c[4];
+    float m_20; // 0x20
+    char pad24[4];
+    float m_28; // 0x28
+    char pad2c[0x78 - 0x2c];
+    EVec3_43a360 m_78; // 0x78
+    char pad84[0x90 - 0x84];
+    float m_90; // 0x90
+    float m_94; // 0x94
+    ESplineEval_5e5020 *m_98; // 0x98
+    void SetParametric(float t); // 0x005e5020
+};
+
+void ESplineMover_5e5020::SetParametric(float t) // 0x005e5020
+{
+    EVec3_43a360 pos;
+    EVec3_43a360 side;
+    EVec3_43a360 up;
+    EVec3_43a360 tan;
+    m_18 = t;
+    m_90 = m_18;
+    m_94 = m_18;
+    if (m_28 != 0.0)
+        m_c = m_98->Eval(m_10, m_18, m_28, &pos, &side, &up);
+    else
+        m_c = m_98->Eval(m_10, m_18, m_20, &pos, &side, &up);
+    m_78 = pos;
+}
+
+extern const float g_kMaxPitch_708708; // 0x00708708 (45.0f)
+extern const float g_kMinPitch_70870c; // 0x0070870c (-45.0f)
+extern const float g_kMinDist_708710; // 0x00708710 (150.0f)
+extern const float g_kMaxDist_708714; // 0x00708714 (1000.0f)
+extern const float g_kOverrideDist_708738; // 0x00708738 (220.0f)
+
+struct EChaseCam_4e3b60 {
+    char pad0[0x968];
+    float m_968; // 0x968
+    char pad96c[0x974 - 0x96c];
+    float m_974; // 0x974
+    char pad978[0x9f0 - 0x978];
+    float m_9f0; // 0x9f0
+    char pad9f4[0xa08 - 0x9f4];
+    unsigned char m_a08_b0 : 1; // 0xa08
+    float GetIdealDistance(); // 0x004e3b60
+};
+
+float EChaseCam_4e3b60::GetIdealDistance() // 0x004e3b60
+{
+    float dist = m_968 + m_974;
+    if (m_9f0 < 0.0 && dist > g_kMinDist_708710) {
+        float t = (0.0f - m_9f0) / (0.0f - g_kMinPitch_70870c);
+        dist = g_kMinDist_708710 * t + dist * (1.0 - t);
+    }
+    if (m_9f0 > 0.0 && dist < g_kMaxDist_708714) {
+        float t = (0.0f - m_9f0) / (0.0f - g_kMaxPitch_708708);
+        dist = g_kMaxDist_708714 * t + dist * (1.0 - t);
+    }
+    if (m_a08_b0)
+        dist = g_kOverrideDist_708738;
+    return dist;
+}
+
+extern "C" {
+    double exp(double);
+}
+
+extern double g_zeroVec_78d338[3]; // 0x0078d338
+
+struct EDecay_67a5c0 {
+    double m_lastT; // 0x0
+    double m_tau[3]; // 0x8
+    double m_out[3]; // 0x20
+    double *Eval(double t); // 0x0067a5c0
+};
+
+double *EDecay_67a5c0::Eval(double t) // 0x0067a5c0
+{
+    if (t == 0.0) {
+        return g_zeroVec_78d338;
+    } else if (t != m_lastT) {
+        m_lastT = t;
+        double k = -2.3025850929940455 * t;
+        for (unsigned int i = 0; i < 3; ++i) {
+            if (m_tau[i] == 0.0)
+                m_out[i] = 0.0;
+            else
+                m_out[i] = exp(k / m_tau[i]);
+        }
+    }
+    return m_out;
+}
+
+struct EVec3Zero_5e21a0 {
+    float x, y, z;
+    void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; }
+};
+
+struct ESplineMover_5e21a0 {
+    int m_0; // 0x0
+    unsigned char m_4_b0 : 1;
+    unsigned char m_4_pad : 6;
+    unsigned char m_4_b7 : 1;
+    unsigned char m_5;
+    unsigned char m_6_b0 : 1;
+    unsigned char m_6_pad : 7;
+    unsigned char m_7;
+    int m_8; // 0x8
+    int m_c; // 0xc
+    int m_10; // 0x10
+    float m_14; // 0x14
+    float m_18; // 0x18
+    float m_1c; // 0x1c
+    float m_20; // 0x20
+    char pad24[8];
+    float m_2c; // 0x2c
+    float m_30; // 0x30
+    char pad34[0x78 - 0x34];
+    EVec3Zero_5e21a0 m_78; // 0x78
+    EVec3Zero_5e21a0 m_84; // 0x84
+    float m_90; // 0x90
+    float m_94; // 0x94
+    void Reset(int a, float duration); // 0x005e21a0
+};
+
+void ESplineMover_5e21a0::Reset(int a, float duration) // 0x005e21a0
+{
+    m_8 = a;
+    m_18 = 0.0f;
+    m_14 = 1.0f / duration;
+    m_20 = 1.0f;
+    m_1c = 1.0f;
+    m_c = 0;
+    m_4_b0 = 1;
+    m_4_b7 = 0;
+    m_6_b0 = 1;
+    m_0 = 0;
+    m_2c = 0.0f;
+    m_30 = 0.0f;
+    m_90 = 0.0f;
+    m_94 = 0.0f;
+    m_78.Zero();
+    m_84.Zero();
+    m_10 = -1;
+}
+
+struct ESceneNode_438f90;
+
+struct ENodeListener_438f90 {
+    virtual void vfunc_00() = 0;
+    virtual void vfunc_04() = 0;
+    virtual void vfunc_08() = 0;
+    virtual void vfunc_0c() = 0;
+    virtual void vfunc_10() = 0;
+    virtual void OnUpdate(ESceneNode_438f90 *node, float dt) = 0; // 0x14
+};
+
+struct ENodeLink_438f90 {
+    ENodeLink_438f90 *m_next; // 0x0
+    ENodeLink_438f90 *m_prev; // 0x4
+    ENodeListener_438f90 *m_val; // 0x8
+};
+
+struct ENodeIter_438f90 {
+    ENodeLink_438f90 *m_cur;
+    ENodeIter_438f90(ENodeLink_438f90 *p) : m_cur(p) {}
+    ENodeLink_438f90 *Advance()
+    {
+        ENodeLink_438f90 *old = m_cur;
+        m_cur = m_cur->m_next;
+        return old;
+    }
+};
+
+struct ESceneNode_438f90 {
+    char pad0[0x48];
+    TArray<ESceneNode_438f90 *> m_children; // 0x48
+    char pad54[0x78 - 0x54];
+    void *m_78; // 0x78
+    char pad7c[0x88 - 0x7c];
+    ENodeLink_438f90 *m_88; // 0x88
+    char pad8c[0x94 - 0x8c];
+    unsigned char m_94_b0 : 1;
+    unsigned char m_94_b1 : 1;
+    unsigned char m_94_b2 : 2;
+    unsigned char m_94_b4 : 1;
+    ENodeLink_438f90 *GetHead() { return m_88; }
+    void *Get78() { return m_78; }
+    void UpdateSub_43a1c0(); // 0x0043a1c0
+    bool Update(float dt); // 0x00438f90
+};
+
+bool ESceneNode_438f90::Update(float dt) // 0x00438f90
+{
+    bool changed = false;
+    for (ENodeIter_438f90 it(GetHead()); it.m_cur; ) {
+        ENodeListener_438f90 *listener = it.Advance()->m_val;
+        listener->OnUpdate(this, dt);
+    }
+    if (m_94_b4) {
+        m_94_b1 = 0;
+        m_94_b4 = 0;
+    }
+    if (m_94_b1)
+        UpdateSub_43a1c0();
+    if (m_94_b1 && Get78() != 0)
+        changed = true;
+    for (unsigned int i = 0; i < m_children.GetCount(); ++i) {
+        ESceneNode_438f90 *child = m_children[i];
+        changed = child->Update(dt) || changed;
+    }
+    return changed;
+}
+
+struct EPhysPos_568a90 {
+    char pad0[0x40];
+    EVec3_43a360 m_pos; // 0x40
+};
+
+struct EEntPos_568a90 {
+    char pad0[0x10];
+    EPhysPos_568a90 *m_phys; // 0x10
+    EPhysPos_568a90 *GetPhys() { return m_phys; }
+    EVec3_43a360 GetPosition() { return GetPhys()->m_pos; }
+};
+
+struct EScriptObj_568a90 {
+    EEntPos_568a90 *m_ent; // 0x0
+};
+
+struct EScriptMgr_568a90 {
+    bool GetNumber(EScriptObj_568a90 *obj, const char *name, float *out); // 0x005d2390
+};
+
+struct EGameApp_568a90 {
+    char pad0[0x9a34];
+    EScriptMgr_568a90 m_scriptMgr; // 0x9a34
+    EScriptMgr_568a90 *GetScriptMgr() { return &m_scriptMgr; }
+};
+
+extern EGameApp_568a90 *g_gameApp_78bc20; // 0x0078bc20
+extern EVec3_43a360 g_zeroVec3_7952b8; // 0x007952b8
+extern EScriptObj_568a90 *GetScriptObjectArg_5af950(lua_State *L, int idx, int a, int b); // 0x005af950
+
+EVec3_43a360 GetPositionArg_568a90(lua_State *L, int idx) // 0x00568a90
+{
+    EScriptObj_568a90 *obj = GetScriptObjectArg_5af950(L, idx, 0, 0);
+    if (!obj)
+        return g_zeroVec3_7952b8;
+    if (obj->m_ent)
+        return obj->m_ent->GetPosition();
+    EVec3_43a360 pos;
+    if (!g_gameApp_78bc20->GetScriptMgr()->GetNumber(obj, "PosX", &pos.x) ||
+        !g_gameApp_78bc20->GetScriptMgr()->GetNumber(obj, "PosY", &pos.y) ||
+        !g_gameApp_78bc20->GetScriptMgr()->GetNumber(obj, "PosZ", &pos.z))
+        return g_zeroVec3_7952b8;
+    return pos;
+}
 #endif
 
