@@ -1786,6 +1786,234 @@ void EInputRecorder::PlaybackUseSaveGame(const char *path) // 0x0054c850
     StartPlayback(buf);
     g_saveGame_78bc20->m_save->LoadSave(path);
 }
+
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(__int64 *lpPerformanceCount);
+
+struct ETimerStart_6aec00 {
+    __int64 m_start;
+    char pad8[0xc];
+    int m_depth; // 0x14
+    void Start(); // 0x006aec00
+};
+
+void ETimerStart_6aec00::Start() // 0x006aec00
+{
+    if (m_depth == 0) {
+        __int64 t;
+        QueryPerformanceCounter(&t);
+        m_start = t;
+    }
+    m_depth++;
+}
+
+struct EDebugItemInit_629440 {
+    char pad0[0x28];
+    void *m_28;
+    void SetStrings(const char *a, const char *b, int kind); // 0x00629370
+    void Refresh(); // 0x00629490
+    void Init(const char *a, const char *b, void *c); // 0x00629440
+};
+
+void EDebugItemInit_629440::Init(const char *a, const char *b, void *c) // 0x00629440
+{
+    if (b)
+        SetStrings(a, b, 4);
+    else
+        SetStrings(a, a, 4);
+    m_28 = c;
+    Refresh();
+}
+
+struct ESoundDbgReadFile_54d8a0 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Read(void *data, unsigned int size); // +0x08
+    void Read(void *data, unsigned int size, unsigned int count) { Read(data, size * count); }
+};
+
+struct ESoundDbgRead_54d8a0 {
+    char pad0[0x120];
+    ESoundDbgReadFile_54d8a0 *m_file;
+    bool ReadFlag(); // 0x0054d8a0
+};
+
+bool ESoundDbgRead_54d8a0::ReadFlag() // 0x0054d8a0
+{
+    return false;
+    bool z = false;
+    int a = 0;
+    m_file->Read(&a, 4, 1);
+    if (a != 1 && a != 0)
+        a = 0;
+    z = (bool)a;
+    return z;
+}
+
+struct ECollectiblePair_622700 {
+    int a;
+    int b;
+};
+
+struct ECollectibleGame_622700 {
+    const char *GetText(const char *key); // 0x00504bf0
+};
+
+extern ECollectibleGame_622700 *g_collectibleGame_78bc20; // 0x0078bc20
+
+struct ECollectibleDisp_622700 {
+    char pad0[0x10];
+    int m_10;
+    ECollectiblePair_622700 m_14;
+    ECollectiblePair_622700 m_1c;
+    float m_24;
+    bool m_28;
+    char pad29[3];
+    float m_2c;
+    char m_30[0x100];
+    char *m_130;
+    char pad134[0xc];
+    float m_140;
+    void Show(const char *key, int a, ECollectiblePair_622700 p1, ECollectiblePair_622700 p2, float dur); // 0x00622700
+};
+
+void ECollectibleDisp_622700::Show(const char *key, int a, ECollectiblePair_622700 p1, ECollectiblePair_622700 p2, float dur) // 0x00622700
+{
+    m_10 = a;
+    m_14 = p1;
+    m_1c = p2;
+    m_24 = dur;
+    m_28 = true;
+    m_2c = 0.0f;
+    strncpy(m_30, g_collectibleGame_78bc20->GetText(key), 255);
+    m_130 = m_30;
+    m_140 = 0.0f;
+}
+
+struct EGoalFont_623680 {
+    float WrapText(const char *text, float width, void *outLines, float scale); // 0x00426580
+};
+
+struct EGoalFontNode_623680 {
+    char pad0[8];
+    EGoalFont_623680 *m_font;
+};
+
+struct EGoalFontList_623680 {
+    EGoalFontNode_623680 *GetFromBack(int idx); // 0x006a5620
+};
+
+struct EGoalGame_623680 {
+    char pad0[0x20c];
+    EGoalFontList_623680 m_fonts;
+    char pad20d[0x83ac - 0x20d];
+    int m_83ac;
+    const char *GetText(const char *key); // 0x00504bf0
+};
+
+extern EGoalGame_623680 *g_goalGame_78bc20; // 0x0078bc20
+
+struct EGoalDisp_623680 {
+    char pad0[0x20];
+    bool m_20;
+    char pad21[0x38 - 0x21];
+    float m_38;
+    float m_3c;
+    char m_40[0xc];
+    float m_4c;
+    char pad50[0x66 - 0x50];
+    bool m_66;
+    void Reset(); // 0x006233a0
+    void Add(const char *key); // 0x00623680
+};
+
+void EGoalDisp_623680::Add(const char *key) // 0x00623680
+{
+    Reset();
+    EGoalFontNode_623680 *z = g_goalGame_78bc20->m_fonts.GetFromBack(g_goalGame_78bc20->m_83ac - 1);
+    EGoalFont_623680 *a = z->m_font;
+    m_3c = a->WrapText(g_goalGame_78bc20->GetText(key), 320.0f, m_40, m_4c);
+    m_20 = false;
+    m_38 = 1.0f;
+    m_66 = true;
+}
+
+struct EQuickPoolElem_642210 {
+    unsigned int m_id;
+    char m_name[0xff];
+    char m_desc[0x101];
+};
+
+struct EQuickPool_642210 {
+    char pad0[0x14];
+    int m_lastIndex;
+    unsigned int ElementNew(); // 0x0064aa40
+    EQuickPoolElem_642210 *ElementGet(unsigned int id); // 0x0064ad10
+};
+
+struct EQuickMenu_642210 {
+    char pad0[0xe4];
+    int m_count; // 0xe4
+    char pade8[0x130 - 0xe8];
+    EQuickPool_642210 *m_pool; // 0x130
+    unsigned int *m_ids; // 0x134
+    void AddItem(const char *name, const char *desc); // 0x00642210
+};
+
+void EQuickMenu_642210::AddItem(const char *name, const char *desc) // 0x00642210
+{
+    unsigned int a = m_pool->ElementNew();
+    if (!a)
+        return;
+    EQuickPoolElem_642210 *z = m_pool->ElementGet(a);
+    strncpy(z->m_desc, desc, 255);
+    strncpy(z->m_name, name, 255);
+    m_ids[m_pool->m_lastIndex] = a;
+    m_count++;
+}
+
+struct EPrintMsg_5dbd00 {
+    ~EPrintMsg_5dbd00(); // 0x005d9770
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct EPrintList_5dbd00 {
+    int m_count;
+    bool IsEmpty() { return m_count == 0; }
+    int GetCount() { return m_count; }
+    EPrintMsg_5dbd00 *PopBack(); // 0x006a5400
+    void Clear(); // 0x006a5090
+};
+
+struct ESaylineMgr_5dbd00 {
+    bool Remove(int idx); // 0x005dbff0
+};
+
+struct EPrintGame_5dbd00 {
+    char pad0[0x8c70];
+    ESaylineMgr_5dbd00 *m_saylines;
+};
+
+extern EPrintGame_5dbd00 *g_printGame_78bc20; // 0x0078bc20
+
+struct EPrintMgr_5dbd00 {
+    char pad0[0x294];
+    EPrintList_5dbd00 m_list;
+    bool DeletePrintMessages(); // 0x005dbd00
+};
+
+bool EPrintMgr_5dbd00::DeletePrintMessages() // 0x005dbd00
+{
+    bool a = g_printGame_78bc20->m_saylines ? g_printGame_78bc20->m_saylines->Remove(0) : false;
+    if (!m_list.IsEmpty()) {
+        a = true;
+        while (m_list.GetCount()) {
+            EPrintMsg_5dbd00 *z = m_list.PopBack();
+            delete z;
+        }
+        m_list.Clear();
+    }
+    return a;
+}
 #endif
 
 

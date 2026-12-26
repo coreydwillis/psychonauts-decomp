@@ -1020,5 +1020,156 @@ void EParticleAlpha_4a8050::SetEmitting(bool on) // 0x0049c0e0
     }
     SetFlag(0x80000, false);
 }
+
+#include <ctype.h>
+
+extern unsigned int g_surfMasks_77f478[16]; // 0x0077f478
+
+unsigned int NextSurfMask_4f2380(unsigned int mask) // 0x004f2380
+{
+    for (unsigned int i = 0; i < 16; i++) {
+        if (mask & g_surfMasks_77f478[i])
+            return g_surfMasks_77f478[(i + 1) % 16];
+    }
+    return g_surfMasks_77f478[0];
+}
+
+struct ENavDump_4634b0 {
+    char pad0[0x4c];
+    TArray<ENavDump_4634b0> m_children;
+    char pad58[0x80 - 0x58];
+    void DumpRecursive(); // 0x004634b0
+};
+
+void ENavDump_4634b0::DumpRecursive() // 0x004634b0
+{
+    if (m_children.GetCount() != 0) {
+        for (unsigned int i = 0; i < m_children.GetCount(); i++) {
+            ENavDump_4634b0 *c = &m_children[i];
+            c->DumpRecursive();
+        }
+    }
+}
+
+struct EFireBlastPhys_5e9770 {
+    void SetPosition(const Vector3 &pos, bool teleport); // 0x0046f520
+};
+
+struct EFireBlast_5e9770 {
+    char pad0[0x10];
+    EFireBlastPhys_5e9770 *m_physics; // 0x10
+    char pad14[0x6c - 0x14];
+    int m_6c; // 0x6c
+    float m_70; // 0x70
+    bool m_74; // 0x74
+    bool Start(const Vector3 &pos, bool flag); // 0x005e9770
+};
+
+bool EFireBlast_5e9770::Start(const Vector3 &pos, bool flag) // 0x005e9770
+{
+    if (m_6c != 0)
+        return false;
+    m_74 = flag;
+    m_70 = -10.0f;
+    EFireBlastPhys_5e9770 *p = m_physics;
+    p->SetPosition(pos, true);
+    m_6c = 1;
+    return true;
+}
+
+void ReplaceChar_6a6d20(char *s, char from, char to) // 0x006a6d20
+{
+    if (!s)
+        return;
+    char *p = s;
+    while (*p) {
+        if (*p == from)
+            *p = to;
+        p++;
+    }
+}
+
+void CopyLower_6a6ed0(char *dst, const char *src) // 0x006a6ed0
+{
+    int unused = 0;
+    while (*src) {
+        *dst = (char)tolower(*src);
+        dst++;
+        src++;
+    }
+    *dst = 0;
+}
+
+struct ETriggerVis_42ae90 {
+    char pad0[0xc];
+    unsigned int m_flags;
+    void SetFlag10000(bool on); // 0x0042ae90
+};
+
+void ETriggerVis_42ae90::SetFlag10000(bool on) // 0x0042ae90
+{
+    if (on)
+        m_flags |= 0x10000;
+    else
+        m_flags &= ~0x10000;
+}
+
+extern bool g_tkFlag_78c990; // 0x0078c990
+
+struct ETKBoneSub_6007a0 {
+    Vector3 GetBonePosition(const char *name); // 0x00438e00
+};
+
+struct ETKPlayer_6007a0 {
+    char pad0[0xa8];
+    ETKBoneSub_6007a0 *m_a8;
+    ETKBoneSub_6007a0 *GetSub() { return m_a8; }
+};
+
+struct ETKGame_6007a0 {
+    char pad0[0x8190];
+    ETKPlayer_6007a0 *m_8190;
+    ETKPlayer_6007a0 *GetPlayer() { return m_8190; }
+};
+
+extern ETKGame_6007a0 *g_tkGame_78bc20; // 0x0078bc20
+
+struct ETKTargetPhys_6007a0 {
+    char pad0[0x40];
+    Vector3 m_pos;
+    Vector3 GetPos() { return m_pos; }
+};
+
+struct ETKTarget_6007a0 {
+    char pad0[0x10];
+    ETKTargetPhys_6007a0 *m_phys;
+    Vector3 GetPos() { return m_phys->GetPos(); }
+};
+
+struct ETKClawOpen_6007a0 {
+    char pad0[0x11c];
+    ETKTarget_6007a0 *m_target; // 0x11c
+    char pad120[0x18];
+    float m_138; // 0x138
+    char pad13c[0x15d - 0x13c];
+    bool m_15d; // 0x15d
+    char pad15e[0x2b0 - 0x15e];
+    Vector3 m_2b0; // 0x2b0
+    void SetState(int st); // 0x005fb620
+    void OpenClaw(); // 0x006007a0
+};
+
+void ETKClawOpen_6007a0::OpenClaw() // 0x006007a0
+{
+    if (g_tkFlag_78c990) {
+        m_2b0 = g_tkGame_78bc20->GetPlayer()->GetSub()->GetBonePosition("bubbleJA_1");
+        if (m_target)
+            m_15d = true;
+        m_138 = 1e-7f;
+        SetState(2);
+    } else if (m_target) {
+        m_2b0 = m_target->GetPos();
+    }
+}
 #endif
 
