@@ -4240,6 +4240,718 @@ void EInput_4c6220::UpdateButtonState(int btn, int val) // 0x004c6220
             g_btn2_4c6220 = 1;
     }
 }
+
+// =========================================================================
+// Batch 12 core functions (63.00% milestone mega-batch)
+// =========================================================================
+
+extern void FreeFileName_41ec80(char *p, int tag, int flag); // 0x006a6e30
+
+struct EFileNames_41ec80 {
+    char *m_0;
+    char *m_4;
+    char *m_8;
+    void FreeAll(); // 0x0041ec80
+};
+
+void EFileNames_41ec80::FreeAll() // 0x0041ec80
+{
+    if (m_0) {
+        FreeFileName_41ec80(m_0, 0x1a, 1);
+        m_0 = 0;
+    }
+    if (m_4) {
+        FreeFileName_41ec80(m_4, 0x1a, 1);
+        m_4 = 0;
+    }
+    if (m_8) {
+        FreeFileName_41ec80(m_8, 0x1a, 1);
+        m_8 = 0;
+    }
+}
+
+struct ESavePage_675010 {
+    char pad0[0xf0];
+    int m_f0; // 0xf0
+    char padf4[0x100 - 0xf4];
+    ESavePage_675010 *m_100; // 0x100
+    char pad104[0x125 - 0x104];
+    unsigned char m_125; // 0x125
+    void PrevSlot(); // 0x00675010
+};
+
+void ESavePage_675010::PrevSlot() // 0x00675010
+{
+    if (m_125)
+        return;
+    if (m_100 == this && m_f0 > 0) {
+        g_gameApp_642390->m_198->PlaySound2C(g_gameApp_642390->m_8444, 0, 0);
+        m_f0 -= 1;
+    }
+}
+
+struct EHandlePool_5e7b40 {
+    unsigned int m_0;  // 0x00
+    int m_4;           // 0x04
+    int m_8;           // 0x08
+    void **m_c;        // 0x0c
+    char pad10[0x20 - 0x10];
+    unsigned int m_20; // 0x20
+    unsigned int AllocLow(int unused, void *ptr); // 0x005e7b40
+};
+
+unsigned int EHandlePool_5e7b40::AllocLow(int unused, void *ptr) // 0x005e7b40
+{
+    (void)unused;
+    if (m_0 < 32) {
+        for (unsigned int i = 0; i < 32; ++i) {
+            if (!m_c[i]) {
+                m_c[i] = ptr;
+                m_0 += 1;
+                unsigned int cnt = m_0;
+                m_20 = cnt;
+                return i + 0x8000;
+            }
+        }
+    }
+    return 0;
+}
+
+struct ETabList_4c47d0 {
+    char pad0[0x1c];
+    int m_1c; // 0x1c
+    int m_20; // 0x20
+    char pad24[0x8c - 0x24];
+    unsigned char m_8c; // 0x8c
+    char pad8d[3];
+    int m_90; // 0x90
+    int m_94; // 0x94
+    int m_98; // 0x98
+    int m_9c[16]; // 0x9c
+    void Select(int idx); // 0x004c47d0
+};
+
+void ETabList_4c47d0::Select(int idx) // 0x004c47d0
+{
+    m_20 = idx;
+    if (m_20 >= m_1c)
+        m_20 = m_1c - 1;
+    m_90 = 0;
+    while (idx > m_9c[m_90])
+        m_90 += 1;
+    m_8c = 1;
+}
+
+struct EGoalBase_63ba80 {
+    virtual void V0() {}
+};
+
+struct EGoalArr_63ba80 {
+    char pad0[0x0c];
+    EGoalArr_63ba80(int a, int b); // 0x00484550
+};
+
+struct EGoalList_63ba80 : public EGoalBase_63ba80 {
+    int m_4;            // 0x04
+    int m_8;            // 0x08
+    int m_c;            // 0x0c
+    EGoalArr_63ba80 m_10; // 0x10
+    char pad1c[4];
+    unsigned char m_20; // 0x20
+    char pad21[0x11f - 0x21];
+    unsigned char m_11f; // 0x11f
+    unsigned char m_120; // 0x120
+    unsigned char m_121; // 0x121
+    char pad122[2];
+    int m_124;          // 0x124
+    char pad128[0x134 - 0x128];
+    int m_134;          // 0x134
+    EGoalList_63ba80(); // 0x0063ba80
+};
+
+EGoalList_63ba80::EGoalList_63ba80() : m_10(0, 0) // 0x0063ba80
+{
+    m_4 = 0;
+    m_11f = 0;
+    m_20 = 0;
+    m_124 = 0;
+    m_120 = 0;
+    m_134 = 0;
+    m_121 = 0;
+}
+
+extern "C" {
+    __declspec(dllimport) void *__stdcall CreateWindowExA(unsigned long exStyle, const char *cls, const char *title, unsigned long style, int x, int y, int w, int h, void *parent, void *menu, void *inst, void *param);
+    __declspec(dllimport) void *__stdcall LoadBitmapA(void *inst, const char *name);
+    __declspec(dllimport) int __stdcall SendMessageA(void *hwnd, unsigned int msg, unsigned int wparam, long lparam);
+}
+
+struct ESplashWnd_615ad0 {
+    int m_0;    // 0x00
+    int m_4;    // 0x04
+    int m_8;    // 0x08
+    void *m_c;  // 0x0c
+    void *m_10; // 0x10
+    void Create(void *hInst, void *parent, unsigned short iconId); // 0x00615ad0
+};
+
+void ESplashWnd_615ad0::Create(void *hInst, void *parent, unsigned short iconId) // 0x00615ad0
+{
+    m_c = parent;
+    m_10 = CreateWindowExA(8, "STATIC", "Psychonauts", 0x8000000e, 0, 0, 0, 0, m_c, 0, hInst, 0);
+    SendMessageA(m_10, 0x172, 0, (long)LoadBitmapA(hInst, (const char *)(unsigned int)iconId));
+    m_4 = 0;
+}
+
+struct ETrailList_600c30 {
+    void *m_head;
+    void *PopFront(); // 0x006a5460
+    void *GetHead() { return m_head; }
+    void *Pop() { return PopFront(); }
+};
+
+struct ETrailHost_600c30 {
+    char pad0[0x60];
+    ETrailList_600c30 m_60; // 0x60
+};
+
+struct ETrailSys_600c30 {
+    void Detach(void *p); // 0x0042ca60
+    void Destroy(void *p); // 0x0042c8c0
+};
+
+struct EGameApp_600c30 {
+    char pad0[0x1b8];
+    ETrailSys_600c30 *m_1b8; // 0x1b8
+};
+
+extern EGameApp_600c30 *g_gameApp_600c30; // 0x0078bc20
+
+struct ETKClaw_600c30 {
+    char pad0[0xa8];
+    ETrailHost_600c30 *m_a8; // 0xa8
+    char padac[0x15e - 0xac];
+    unsigned char m_15e; // 0x15e
+    void ClearTrails(); // 0x00600c30
+};
+
+void ETKClaw_600c30::ClearTrails() // 0x00600c30
+{
+    if (!m_15e)
+        return;
+    while (m_a8->m_60.GetHead()) {
+        void *p = m_a8->m_60.Pop();
+        g_gameApp_600c30->m_1b8->Detach(p);
+        g_gameApp_600c30->m_1b8->Destroy(p);
+    }
+}
+
+struct ELoader_52d290 {
+    char pad0[0x4c];
+    void *m_4c;          // 0x4c
+    unsigned char m_50;  // 0x50
+    char pad51[0xd4 - 0x51];
+    float m_d4;          // 0xd4
+    int m_d8;            // 0xd8
+    static void *operator new(size_t sz) { return _aligned_malloc(sz, 16); }
+    ELoader_52d290(); // 0x0052d060
+    void Shutdown(); // 0x0052e300
+};
+
+extern ELoader_52d290 *g_loader_52d290; // 0x0078c7f0
+
+bool InitLoader_52d150() // 0x0052d150
+{
+    if (!g_loader_52d290)
+        g_loader_52d290 = new ELoader_52d290();
+    if (g_loader_52d290) {
+        g_loader_52d290->m_d4 = 0.0f;
+        g_loader_52d290->m_d8 = 0;
+    }
+    return true;
+}
+
+struct ELightArr_42c800 {
+    ~ELightArr_42c800(); // 0x0042dcd0
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct EListNode_42c800 {
+    char pad0[0x18];
+    ~EListNode_42c800(); // 0x006a50e0
+};
+
+struct ELightMgr_42c800 {
+    EListNode_42c800 m_0;  // 0x00
+    EListNode_42c800 m_18; // 0x18
+    EListNode_42c800 m_30; // 0x30
+    ELightArr_42c800 *m_48; // 0x48
+    ~ELightMgr_42c800(); // 0x0042c800
+};
+
+ELightMgr_42c800::~ELightMgr_42c800() // 0x0042c800
+{
+    delete m_48;
+    m_48 = 0;
+}
+
+extern int g_profGlare_511e40; // 0x0078be70
+extern int g_clearCol_511e40;  // 0x0079155c
+
+struct ERendererClr_511e40 {
+    void Clear(void *col, int a, int b, int c, float z); // 0x0067f980
+};
+
+struct EGameApp_511e40 {
+    char pad0[0x7a];
+    unsigned char m_7a; // 0x7a
+    char pad7b[0x194 - 0x7b];
+    ERendererClr_511e40 *m_194; // 0x194
+    char pad198[0x8128 - 0x198];
+    void *m_8128; // 0x8128
+    void BlitTextureFiltered(void *tex, int a, int b, int c, int d, int e, int f, int g); // 0x00516700
+    void GlareToScreen(int a, int b); // 0x00511e40
+};
+
+void EGameApp_511e40::GlareToScreen(int a, int b) // 0x00511e40
+{
+    EProfScope_42f9c0 prof("Glare To Screen", &g_profGlare_511e40);
+    if (m_7a)
+        m_194->Clear(&g_clearCol_511e40, 1, 0, 0, 1.0f);
+    BlitTextureFiltered(m_8128, -1, 5, 1, a, b, 0, 0);
+}
+
+struct EPropState_43d520 {
+    char pad0[0x34];
+    unsigned char m_34_b0 : 1; // 0x34
+    ~EPropState_43d520() {}
+    static void operator delete(void *p) { _aligned_free(p); }
+    bool DecRef(); // 0x0043d5a0
+    EPropState_43d520 *Release(); // 0x0043d520
+};
+
+extern EPropState_43d520 g_defaultPropState_43d520; // 0x0078347c
+
+EPropState_43d520 *EPropState_43d520::Release() // 0x0043d520
+{
+    if (this != &g_defaultPropState_43d520 && m_34_b0 && DecRef()) {
+        delete this;
+        return &g_defaultPropState_43d520;
+    }
+    return this;
+}
+
+struct EInvTabPrev_4bf100 {
+    char pad0[0x8d];
+    unsigned char m_8d; // 0x8d
+    unsigned char m_8e; // 0x8e
+    char pad8f;
+    int m_90;           // 0x90
+    int m_94;           // 0x94
+    int m_98;           // 0x98
+    const char *GetPrevTabName(); // 0x004bf100
+};
+
+const char *EInvTabPrev_4bf100::GetPrevTabName() // 0x004bf100
+{
+    if (m_90 > 0) {
+        if (m_8d && m_90 == 1)
+            return "Poppers";
+        if (m_8e && m_90 == m_98 - 1)
+            return "Items";
+        return "Default";
+    } else {
+        return 0;
+    }
+}
+
+struct EListSet_627520 {
+    int GetItemCount(int col); // 0x00628c00
+    void Select(int col, int row, int idx); // 0x00628210
+};
+
+struct EDebugListPage_627520 {
+    char pad0[0xf0];
+    int m_f0; // 0xf0
+    char padf4[0x130 - 0xf4];
+    EListSet_627520 *m_130; // 0x130
+    int m_134; // 0x134
+    int m_138; // 0x138
+    void RefreshList(); // 0x00627520
+};
+
+void EDebugListPage_627520::RefreshList() // 0x00627520
+{
+    int count = m_130->GetItemCount(m_134);
+    if (m_f0 >= count)
+        m_f0 = count;
+    m_130->Select(m_134, m_138, m_f0);
+}
+
+struct EWidgetData_615fe0 {
+    int m_0;           // 0x00
+    int m_4;           // 0x04
+    float m_8;         // 0x08
+    float m_c;         // 0x0c
+    EVec2_533450 m_10; // 0x10
+    float m_18;        // 0x18
+    float m_1c;        // 0x1c
+    int m_20;          // 0x20
+    int m_24;          // 0x24
+    int m_28;          // 0x28
+    float m_2c;        // 0x2c
+    EWidgetData_615fe0(); // 0x00615fe0
+};
+
+EWidgetData_615fe0::EWidgetData_615fe0() // 0x00615fe0
+{
+    m_4 = 0;
+    m_c = 1.0f;
+    m_18 = 0.0f;
+    m_1c = 1.0f;
+    m_28 = 0;
+    m_10.Zero();
+    m_2c = 0.0f;
+    m_24 = 1;
+    m_8 = 0.0f;
+}
+
+struct EColorAnimBase_5f66e0 {
+    virtual void V0() {}
+};
+
+struct EColorAnim_5f66e0 : public EColorAnimBase_5f66e0 {
+    int m_4;
+    int m_8;
+    EColor4Set_6413b0 m_c; // 0x0c
+    void SetParamA(float f); // 0x005f6750
+    void SetParamB(float f); // 0x005f6790
+    EColorAnim_5f66e0(float r, float g, float b, float a, float f1, float f2); // 0x005f66e0
+};
+
+EColorAnim_5f66e0::EColorAnim_5f66e0(float r, float g, float b, float a, float f1, float f2) // 0x005f66e0
+{
+    m_c.Set(r, g, b, a);
+    SetParamA(f1);
+    SetParamB(f2);
+}
+
+struct EWidgetAnim_622450 {
+    char pad0[0x10];
+    int m_10;           // 0x10
+    EVec2_533450 m_14;  // 0x14
+    EVec2_533450 m_1c;  // 0x1c
+    float m_24;         // 0x24
+    unsigned char m_28; // 0x28
+    char pad29[3];
+    float m_2c;         // 0x2c
+    char pad30[0x130 - 0x30];
+    int m_130;          // 0x130
+    char pad134[0x140 - 0x134];
+    float m_140;        // 0x140
+    void Reset(); // 0x00622450
+};
+
+void EWidgetAnim_622450::Reset() // 0x00622450
+{
+    m_10 = 0;
+    m_14.Zero();
+    m_1c.Zero();
+    m_24 = 0.0f;
+    m_28 = 0;
+    m_2c = 0.0f;
+    m_130 = 0;
+    m_140 = 0.0f;
+}
+
+struct EPkgFile_40b3b0 {
+    char pad0[0x14];
+    int m_14;
+    int m_18;
+    int m_1c;
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+    int m_30;
+    int m_34;
+    int m_38;
+    int m_3c;
+    unsigned char m_40;
+    void Reset(); // 0x0040b3b0
+};
+
+void EPkgFile_40b3b0::Reset() // 0x0040b3b0
+{
+    m_14 = 0;
+    m_18 = 0;
+    m_1c = 0;
+    m_20 = 0;
+    m_28 = 0;
+    m_2c = 0;
+    m_30 = 0;
+    m_34 = 0;
+    m_38 = 0;
+    m_3c = 0;
+    m_40 = 1;
+}
+
+struct EProfileSlot_551570 {
+    char pad0[0x230];
+    unsigned char m_230; // 0x230 (+0x14 = 0x244)
+    char pad231[0x1724 - 0x231];
+    void Save(); // 0x005536f0
+};
+
+struct EProfileMgr_551570 {
+    char pad0[0x0c];
+    int m_c; // 0x0c
+    int m_10;
+    EProfileSlot_551570 m_slots[3]; // 0x14
+    EProfileSlot_551570 *GetCurrent() { return &m_slots[m_c]; }
+};
+
+struct ESubFlag_551570 {
+    char pad0[0x238];
+    unsigned char m_238; // 0x238
+};
+
+struct EGameApp_551570 {
+    char pad0[0x88c4];
+    ESubFlag_551570 *m_88c4; // 0x88c4
+    char pad88c8[0x8c80 - 0x88c8];
+    EProfileMgr_551570 *m_8c80; // 0x8c80
+};
+
+extern EGameApp_551570 *g_gameApp_551570; // 0x0078bc20
+
+struct EProfileUI_551570 {
+    char pad0[0x0c];
+    int m_c; // 0x0c
+    void SaveFlag(int val); // 0x00551570
+};
+
+void EProfileUI_551570::SaveFlag(int val) // 0x00551570
+{
+    m_c = val;
+    g_gameApp_551570->m_8c80->GetCurrent()->m_230 = g_gameApp_551570->m_88c4->m_238;
+    g_gameApp_551570->m_8c80->GetCurrent()->Save();
+}
+
+struct EPlayerCtrl_4c48a0 {
+    char pad0[0x80];
+    void *m_80; // 0x80
+    void *Get80() { return m_80; }
+};
+
+extern unsigned char g_actionFlags_4c48a0[64]; // 0x0077f248
+
+struct EAction_4c48a0 {
+    char pad0[0x276];
+    unsigned char m_276; // 0x276
+    char pad277;
+    int m_278; // 0x278
+    int FindSlot(int id); // 0x004c5870
+    EPlayerCtrl_4c48a0 *GetPlayerControl(); // 0x004e5d90
+    bool TryStart(int id); // 0x004c48a0
+};
+
+bool EAction_4c48a0::TryStart(int id) // 0x004c48a0
+{
+    m_278 = FindSlot(id);
+    m_276 = 0;
+    if (g_actionFlags_4c48a0[id] && !GetPlayerControl()->Get80())
+        m_278 = -1;
+    return m_278 != -1;
+}
+
+struct ESlot34_428320 {
+    unsigned short m_flags;
+    char pad2[0x34 - 0x02];
+};
+
+struct ESlotArr_428320 {
+    unsigned int m_countFlags; // 0x00
+    int m_4;                   // 0x04
+    ESlot34_428320 *m_data;    // 0x08
+};
+
+struct ESlotIter_428320 {
+    ESlotArr_428320 *m_arr; // 0x00
+    unsigned int m_idx;     // 0x04
+    ESlotIter_428320 &Next(); // 0x00428320
+};
+
+ESlotIter_428320 &ESlotIter_428320::Next() // 0x00428320
+{
+    while (1) {
+        m_idx += 1;
+        if (m_idx >= ((m_arr->m_countFlags >> 5) & 0x7ffffff)) {
+            m_idx = (m_arr->m_countFlags >> 5) & 0x7ffffff;
+            break;
+        }
+        if ((m_arr->m_data[m_idx].m_flags & 1) == 0)
+            break;
+    }
+    return *this;
+}
+
+struct ESlot8_488a30 {
+    int m_0;
+    unsigned short m_flags;
+    unsigned short m_6;
+};
+
+struct ESlotArr8_488a30 {
+    unsigned int m_countFlags; // 0x00
+    int m_4;                   // 0x04
+    ESlot8_488a30 *m_data;     // 0x08
+};
+
+struct ESlotIter8_488a30 {
+    ESlotArr8_488a30 *m_arr; // 0x00
+    unsigned int m_idx;      // 0x04
+    ESlotIter8_488a30 &Next(); // 0x00488a30
+};
+
+ESlotIter8_488a30 &ESlotIter8_488a30::Next() // 0x00488a30
+{
+    while (1) {
+        m_idx += 1;
+        if (m_idx >= ((m_arr->m_countFlags >> 5) & 0x7ffffff)) {
+            m_idx = (m_arr->m_countFlags >> 5) & 0x7ffffff;
+            break;
+        }
+        if ((m_arr->m_data[m_idx].m_flags & 1) == 0)
+            break;
+    }
+    return *this;
+}
+
+struct EConfirmDlg_6709e0 {
+    char pad0[0x0c];
+    int m_c;            // 0x0c
+    unsigned int m_10;  // 0x10
+    char pad14[0x118 - 0x14];
+    int m_118;          // 0x118
+    void HandleInput(); // 0x006709e0
+};
+
+void EConfirmDlg_6709e0::HandleInput() // 0x006709e0
+{
+    if (m_10 & 1) {
+        if (m_118 == 0)
+            m_c = 0;
+        else if (m_118 == 1)
+            m_c = 1;
+    } else if (m_10 & 2) {
+        m_c = 2;
+    } else if (m_10 & 4) {
+        m_c = 2;
+    }
+}
+
+struct EOptSub_66b930 {
+    char pad0[0xb0];
+    static void *operator new(size_t sz) { return _aligned_malloc(sz, 16); }
+    EOptSub_66b930(void *parent); // 0x0066adc0
+};
+
+struct EOptionsMenu_66b930 {
+    char pad0[0x130];
+    EOptSub_66b930 *m_130; // 0x130
+    void SetTitle(const char *s); // 0x00656ce0
+    void SetName(const char *s);  // 0x00656c50
+    void SetOwner(void *owner);   // 0x00656400
+    void Init(void *owner); // 0x0066b930
+};
+
+void EOptionsMenu_66b930::Init(void *owner) // 0x0066b930
+{
+    SetTitle("MainMenu");
+    SetName("OptionsMenu");
+    SetOwner(owner);
+    m_130 = new EOptSub_66b930(this);
+}
+
+struct EResUnload_4ffca0 {
+    void Unload(int id, bool flag); // 0x00483320
+};
+
+struct EMeshMgr_4ffca0 {
+    void Unload(int id); // 0x00455320
+};
+
+struct EScriptUnload_4ffca0 {
+    void Unload(int id, int flag); // 0x005cd2c0
+};
+
+extern EMeshMgr_4ffca0 *g_meshMgr_4ffca0; // 0x00783a30
+extern void CreateMeshManager_4ffca0();   // 0x00454b10
+
+struct EGameApp_4ffca0 {
+    char pad0[0xe5];
+    unsigned char m_e5; // 0xe5
+    char pade6[0x19c - 0xe6];
+    EResUnload_4ffca0 *m_19c; // 0x19c
+    char pad1a0[0x9583 - 0x1a0];
+    unsigned char m_9583; // 0x9583
+    char pad9584[0x9a34 - 0x9584];
+    EScriptUnload_4ffca0 m_9a34; // 0x9a34
+    void UnloadLevel(int id, bool flag); // 0x004ffca0
+};
+
+void EGameApp_4ffca0::UnloadLevel(int id, bool flag) // 0x004ffca0
+{
+    if (!m_e5 && m_9583) {
+        m_19c->Unload(id, flag);
+        if (!g_meshMgr_4ffca0)
+            CreateMeshManager_4ffca0();
+        g_meshMgr_4ffca0->Unload(id);
+        m_9a34.Unload(id, 0);
+    }
+}
+
+extern "C" __declspec(dllimport) void qsort(void *base, size_t num, size_t width, int (__cdecl *cmp)(const void *, const void *));
+extern int __cdecl SortCmp_6a7320(const void *a, const void *b); // 0x006a7390
+
+struct ESortItem_6a7320 {
+    float m_min[6]; // 0x00
+    float m_max[6]; // 0x18
+    char pad30[0x4c - 0x30];
+    float m_key;    // 0x4c
+};
+
+void SortByAxis_6a7320(ESortItem_6a7320 **items, unsigned int count, int axis, bool useMax) // 0x006a7320
+{
+    int off = useMax ? 0x18 : 0;
+    for (unsigned int i = 0; i < count; ++i) {
+        float key = ((float *)((char *)items[i] + off))[axis];
+        items[i]->m_key = key;
+    }
+    qsort(items, count, 4, SortCmp_6a7320);
+}
+
+extern const float g_kEps_494d40; // 0x00705690
+
+struct EAnimFade_494d40 {
+    char pad0[0x48];
+    unsigned char m_48_lo : 3;
+    unsigned char m_48_b3 : 1;
+    unsigned char m_48_b4 : 1;
+    char pad49[0x54 - 0x49];
+    float m_54; // 0x54
+    void StartFade(float dur); // 0x00494d40
+};
+
+void EAnimFade_494d40::StartFade(float dur) // 0x00494d40
+{
+    m_48_b4 = 0;
+    if (!m_48_b3) {
+        m_48_b3 = 1;
+        m_54 = 1.0f / (g_kEps_494d40 > dur ? g_kEps_494d40 : dur);
+    }
+}
 #endif
 
 
