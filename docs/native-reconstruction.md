@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,431 / 10,930 matching functions (58.84%)** and **802,236 / 2,935,679 mapped bytes (27.33%)**.
-Latest matched batches: Core 4 (`#113`) / Trigger volumes batch — `EBackpatch<unsigned short/int>`, `Transfer(unsigned int)`, `ETriggerBase`, `ETriggerVolume`, `ETriggerOBBData`, and `ETriggerOBB` (+18 new functions, +1,510 bytes).
+Current function map (`engine/functions.csv`): **6,442 / 10,930 matching functions (58.94%)** and **803,201 / 2,935,679 mapped bytes (27.36%)**.
+Latest matched batches: Core 4 (`#113`) memory/stream utilities batch — `DebugOutputBuffer`, `EMemStack` ctor/dtor, `ELogStream`, `EMemReader` constructors, `ResourceCache::GetMemoryUsage`, and `AsciiToWide` (+11 new functions, +965 bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

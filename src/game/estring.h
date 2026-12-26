@@ -11,7 +11,9 @@ public:
     EString(const char *text) : TArray<char>(0x1a, false) { Set(text, -1); }
     EString(int unused, const char *format, ...);
     void Set(const char *text, int length);
+    void Append(const char *text, int length);      // 0x004ea8a0
     void FormatV(const char *format, va_list args);
+    int GetLength() { return m_count ? m_count - 1 : 0; }
     const char *GetText() { return (const char *)m_data; }
 };
 

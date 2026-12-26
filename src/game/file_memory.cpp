@@ -32,3 +32,27 @@ void FreeFileName(char *block, int category, int flags)
 {
     MemFree(block);
 }
+
+#ifdef _MSC_VER
+extern "C" __declspec(dllimport) int __stdcall MultiByteToWideChar(
+    unsigned int CodePage, unsigned long dwFlags,
+    const char *lpMultiByteStr, int cbMultiByte,
+    unsigned short *lpWideCharStr, int cchWideChar);
+
+void AsciiToWide(unsigned short *dst, const char *src) // 0x006a6cc0
+{
+    int len = strlen(src);
+    MultiByteToWideChar(0, 0, src, -1, dst, len);
+    dst[len] = 0;
+}
+#endif
+
+void ReplaceChar(char *str, char from, char to) // 0x006a6d20
+{
+    if (!str)
+        return;
+    for (char *p = str; *p; p++) {
+        if (*p == from)
+            *p = to;
+    }
+}
