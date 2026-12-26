@@ -1289,7 +1289,7 @@ address,size,origin,name,status,object
 0x004654e0,370,gap,,,
 0x00465660,13,gap,,,
 0x00465670,13,gap,,,
-0x00465680,350,code,,,
+0x00465680,350,code,LoadLocalizedStrings_465680,matching,game/physics.cpp
 0x004657e0,480,gap,,,
 0x004659c0,1051,code,,,
 0x00465de0,18,gap,,,
@@ -2129,7 +2129,7 @@ address,size,origin,name,status,object
 0x004aab40,7114,pointer,,,
 0x004ac710,943,pointer,,,
 0x004acac0,280,pointer,,,
-0x004acbe0,449,pointer,,,
+0x004acbe0,449,pointer,EPartBuf_4acbe0::PopParticle,matching,game/physics.cpp
 0x004acdb0,346,pointer,EBoxGrow_4acdb0::ExpandPoint,matching,game/physics.cpp
 0x004acf10,15,gap,,,
 0x004acf20,279,pointer,,,
@@ -6111,7 +6111,7 @@ address,size,origin,name,status,object
 0x005db8d0,524,gap,,,
 0x005dbae0,544,gap,,,
 0x005dbd00,205,gap,EPrintMgr_5dbd00::DeletePrintMessages,matching,game/menu_page.cpp
-0x005dbdd0,235,pointer,,,
+0x005dbdd0,235,pointer,EPathFollower_5dbdd0::EPathFollower_5dbdd0,matching,game/physics.cpp
 0x005dbec0,21,pointer,,,
 0x005dbee0,174,pointer,,,
 0x005dbf90,84,gap,,,
@@ -6889,8 +6889,8 @@ address,size,origin,name,status,object
 0x0062b3e0,196,pointer,,,
 0x0062b4c0,196,pointer,,,
 0x0062b5a0,53,pointer,EJournal_62b5a0::ClearAll,matching,game/physics.cpp
-0x0062b5e0,423,pointer,,,
-0x0062b790,420,pointer,,,
+0x0062b5e0,423,pointer,EJournal_62b5e0::MoveRight,matching,game/physics.cpp
+0x0062b790,420,pointer,EJournal_62b5e0::MoveLeft,matching,game/physics.cpp
 0x0062b940,304,pointer,,,
 0x0062ba70,279,pointer,,,
 0x0062bb90,71,pointer,EJournal_62bb90::SetVisible,matching,game/menu_page.cpp
@@ -7075,7 +7075,7 @@ address,size,origin,name,status,object
 0x00647ad0,11,pointer,,,
 0x00647ae0,65,pointer,,,
 0x00647b30,5821,pointer,,,
-0x006491f0,930,pointer,,,
+0x006491f0,930,pointer,EKidBrainMenu_6491f0::Init,matching,game/physics.cpp
 0x006495a0,11,pointer,,,
 0x006495b0,36,pointer,,,
 0x006495e0,127,pointer,,,
