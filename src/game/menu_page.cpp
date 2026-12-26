@@ -966,4 +966,244 @@ int ESoundPage::Vf34() // 0x0065f830
     return (int)this;
 }
 
+struct EDebugMenuPageBase {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30();
+    virtual EDebugMenuPageBase *Vf34();
+    virtual void Vf38();
+    virtual void Vf3c();
+
+    const char *GetTitle();             // 0x00655f80
+    void RefreshLevels();               // 0x00659bb0
+};
+
+struct EDebugMenuGameView {
+    void LoadLevelByPath(const char *path, int flags); // 0x004ffa40
+
+    char pad0[0x88c4];
+    struct EDebugMenuSaveSlot {
+        char pad0[0x240];
+        int m_levelId;                  // 0x240
+    } *m_88c4;                          // 0x88c4
+    char pad88c8[0x8c80 - 0x88c8];
+    struct EDebugMenuHud {
+        void SetFlag(int flag);         // 0x00552aa0
+    } *m_8c80;                          // 0x8c80
+};
+
+class EDebugMenu {
+public:
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();                // 0x00657b20
+    virtual void Vf10();                // 0x00657b70
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();                // 0x00657a70
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30();
+    virtual EDebugMenuPageBase *Vf34(); // 0x00657120
+
+    void RefreshSubMenus();             // 0x00656e20
+    void RefreshLevels();               // 0x00657160
+    void ResetActivePage();             // 0x00657190
+    void LoadCabuLevel(int id);         // 0x00657a10
+    void SelectPageByName(const char *name); // 0x00657ab0
+
+    char pad4[0xf0 - 0x04];
+    int m_f0;                           // 0xf0
+    char padf4[0x100 - 0xf4];
+    EDebugMenuPageBase *m_activePage;   // 0x100
+    char pad104[0x130 - 0x104];
+    bool m_130;                         // 0x130
+    char pad131[0x144 - 0x131];
+    ResourceListNode *m_pageListHead;   // 0x144
+    char pad148[0x14c - 0x148];
+    EDebugMenuPageBase *m_14c;          // 0x14c
+    EDebugMenuPageBase *m_150;          // 0x150
+    EDebugMenuPageBase *m_154;          // 0x154
+    EDebugMenuPageBase *m_158;          // 0x158
+};
+
+void EDebugMenu::RefreshSubMenus() // 0x00656e20
+{
+    m_f0 = 0;
+    m_14c->Vf3c();
+    m_150->Vf3c();
+    m_154->Vf3c();
+    m_158->Vf3c();
+}
+
+EDebugMenuPageBase *EDebugMenu::Vf34() // 0x00657120
+{
+    if (m_activePage != (EDebugMenuPageBase *)this)
+        m_activePage = m_activePage->Vf34();
+    return 0;
+}
+
+void EDebugMenu::RefreshLevels() // 0x00657160
+{
+    if (m_14c)
+        m_14c->RefreshLevels();
+}
+
+void EDebugMenu::ResetActivePage() // 0x00657190
+{
+    m_activePage = (EDebugMenuPageBase *)this;
+}
+
+void EDebugMenu::LoadCabuLevel(int id) // 0x00657a10
+{
+    ((EDebugMenuGameView *)g_game)->LoadLevelByPath("workresource\\Levels\\cabu.plb", 0);
+    EDebugMenuGameView::EDebugMenuSaveSlot *a = ((EDebugMenuGameView *)g_game)->m_88c4;
+    a->m_levelId = id;
+    EDebugMenuGameView::EDebugMenuHud *z = ((EDebugMenuGameView *)g_game)->m_8c80;
+    z->SetFlag(0);
+}
+
+void EDebugMenu::Vf24() // 0x00657a70
+{
+    if (m_activePage == (EDebugMenuPageBase *)this)
+        return;
+    m_activePage->Vf24();
+}
+
+void EDebugMenu::SelectPageByName(const char *name) // 0x00657ab0
+{
+    ResourceListNode *f = m_pageListHead;
+    ResourceListNode *a = f;
+    while (a) {
+        ResourceListNode *z = a;
+        a = a->m_prev;
+        EDebugMenuPageBase *m = (EDebugMenuPageBase *)z->m_data;
+        if (m && _stricmp(name, m->GetTitle()) == 0) {
+            m_activePage = m;
+            break;
+        }
+    }
+}
+
+void EDebugMenu::Vf0c() // 0x00657b20
+{
+    if (!m_130)
+        return;
+    if (m_activePage == (EDebugMenuPageBase *)this)
+        return;
+    m_activePage->Vf0c();
+}
+
+void EDebugMenu::Vf10() // 0x00657b70
+{
+    if (!m_130)
+        return;
+    if (m_activePage == (EDebugMenuPageBase *)this)
+        return;
+    m_activePage->Vf10();
+}
+
+struct EMenuNameEntry {
+    char pad0[8];
+    const char *m_name;                 // 0x08
+};
+
+int CompareMenuEntryName(void *p1, void *p2) // 0x00659d00
+{
+    EMenuNameEntry *b = (EMenuNameEntry *)p1;
+    EMenuNameEntry *a = (EMenuNameEntry *)p2;
+    const char *c = a->m_name;
+    const char *d = b->m_name;
+    return _stricmp(d, c);
+}
+
+struct ESaveEntry256 {
+    char pad0[0x100];
+};
+
+class ESavedGamePage : public EDebugMenuPageBase {
+public:
+    void RefreshWrapper();              // 0x0065a220
+    void Reset();                       // 0x0065a240
+    void Refresh();                     // 0x0065a270
+    void ScanSaves();                   // 0x00659fa0
+
+    char pad4[0xf0 - 0x04];
+    int m_f0;                           // 0xf0
+    char padf4[0x134 - 0xf4];
+    int m_134;                          // 0x134
+    char pad138[0x144 - 0x138];
+    TArray<ESaveEntry256> m_saves;      // 0x144
+};
+
+void ESavedGamePage::RefreshWrapper() // 0x0065a220
+{
+    Refresh();
+}
+
+void ESavedGamePage::Reset() // 0x0065a240
+{
+    m_f0 = 0;
+    m_134 = 0;
+}
+
+void ESavedGamePage::Refresh() // 0x0065a270
+{
+    m_saves.Clear();
+    ScanSaves();
+    Vf3c();
+}
+
+struct EMenuCursorVec2 {
+    __forceinline void Zero() { x = 0.0f; y = 0.0f; }
+    float x, y;
+};
+
+struct EMenuCursor {
+    EMenuCursor();                      // 0x00662c80
+    void SetPos(float x, float y);      // 0x00662cc0
+    void SetWidth(float w);             // 0x00662d10
+
+    float m_00;                         // 0x00
+    float m_04;                         // 0x04
+    EMenuCursorVec2 m_08;               // 0x08
+    float m_10;                         // 0x10
+};
+
+EMenuCursor::EMenuCursor() // 0x00662c80
+{
+    m_00 = 0.0f;
+    m_04 = 0.0f;
+    m_08.Zero();
+}
+
+void EMenuCursor::SetPos(float x, float y) // 0x00662cc0
+{
+    int z = 0;
+    int a = 0;
+    m_00 = x;
+    m_04 = y;
+    m_08.x = m_00 + m_10;
+    m_08.y = y;
+}
+
+void EMenuCursor::SetWidth(float w) // 0x00662d10
+{
+    m_10 = w;
+}
+
+
 
