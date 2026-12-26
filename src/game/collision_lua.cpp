@@ -1,6 +1,7 @@
 // Script functions, file name made up.
 
 #include "engine.h"
+#include "geometry.h"
 #include "luafunc.h"
 
 #include "classes.h"
@@ -176,9 +177,65 @@ LUA_FUNCTION(SetEntityStepHeight)
     return 0;
 }
 
-LUA_FUNCTION_TODO(SetEntityCollideCylinder)
+static inline EPlayerEntity *GetPlayerEnt()
+{
+    return g_game->m_playerControl;
+}
 
-LUA_FUNCTION_TODO(SetEntityCollideSphere)
+LUA_FUNCTION(SetEntityCollideCylinder)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    EEntity *u = GetEntityArg(L, 1, false, 0);
+    if (!u)
+        return 0;
+    float q = (float)GetNumberArg(L, 2, false);
+    float w = (float)GetNumberArg(L, 3, false);
+    if (u == (EEntity *)GetPlayerEnt())
+        return 0;
+    int f = 1;
+    ESphere i[2] = {
+        ESphere(Vector3(0.0f, q, 0.0f), q),
+        ESphere(Vector3(0.0f, 0.0f, 0.0f), q)
+    };
+    if (w > q * 2.5) {
+        i[1].center.y = w - q;
+        f = 2;
+    }
+    u->GetPhysics()->SetCollideSpheres((const ECollideSphere *)i, f);
+    return 0;
+}
+
+LUA_FUNCTION(SetEntityCollideSphere)
+{
+    int i = lua_gettop(L);
+    if (!CheckArgs(L, 2, 6))
+        return 0;
+    EEntity *g = GetEntityArg(L, 1, false, 0);
+    if (!g)
+        return 0;
+    float w = (float)GetNumberArg(L, 2, false);
+    Vector3 f = i >= 3 ? Vector3((float)GetNumberArg(L, 3, true), (float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true)) : Vector3(0.0f, 0.0f, 0.0f);
+    int v = i >= 6 ? (int)GetNumberArg(L, 6, true) : 0;
+    if (v >= 3) {
+        LuaCallSite(L);
+        return 0;
+    }
+    ESphere q[5];
+    EPhysics *k = g->GetPhysics();
+    int u = 0;
+    for (u = 0; u < k->GetNumCollideSpheres(); u++)
+        q[u] = *(const ESphere *)&k->m_spheres[u];
+    for (; (unsigned int)u < 5; u++)
+        q[u] = ESphere(Vector3(0.0f, (float)(u * 40.0), 0.0f), 300.0f);
+    q[v].radius = w;
+    q[v].center = f;
+    if (k->GetNumCollideSpheres() < v + 1)
+        k->m_numSpheres = v + 1;
+    g->GetPhysics()->SetCollideSpheres((const ECollideSphere *)q, k->GetNumCollideSpheres());
+    return 0;
+}
 
 LUA_FUNCTION(GetEntityCollideSpheres)
 {

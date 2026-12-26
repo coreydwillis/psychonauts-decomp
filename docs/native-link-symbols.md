@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,677 / 10,930 | 848,911 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,683 / 10,930 | 851,722 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,115 | 2,002,879 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 65 | 67,038 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 59 | 64,227 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -20,26 +20,25 @@
 | :--- | :--- | ---: | ---: |
 | #13 | Rendering | 736 | 431,655 |
 | #23 | UI | 801 | 427,758 |
-| #11 | Entities | 478 | 315,304 |
+| #11 | Entities | 474 | 313,653 |
 | #15 | Input and saves | 447 | 193,036 |
 | #8 | Scripts | 347 | 167,748 |
 | #20 | Boundary review | 7 | 135,921 |
 | #7 | Animation | 179 | 121,687 |
-| #12 | Physics | 204 | 91,543 |
+| #12 | Physics | 202 | 90,383 |
 | #9 | Resources | 259 | 75,302 |
 | #22 | Unclassified | 283 | 70,736 |
 | #14 | Audio | 55 | 25,230 |
 | #10 | Meshes | 39 | 17,550 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (140 entries)
+## Named Unresolved Symbols (134 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
 | Address | Symbol | Bytes | Callers | Current Substitute | Owning Issue |
 | :--- | :--- | ---: | :--- | :--- | :--- |
 | `0x00434710` | `CreateTightropeCollision_impl` | 1,024 | 1 (CreateTightropeCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x00435070` | `Spline_FindClosestTo_impl` | 385 | 1 (Spline_FindClosestTo) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00435260` | `Spline_FindClosest_impl` | 529 | 1 (Spline_FindClosest) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x0056d660` | `SetChaseCameraAzimuth_impl` | 300 | 1 (SetChaseCameraAzimuth) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x0056e710` | `CreateCameraPath_impl` | 1,961 | 1 (CreateCameraPath) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
@@ -52,19 +51,14 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x0057ca40` | `PESetDistribution_impl` | 4,277 | 1 (PESetDistribution) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x00582b70` | `FindPathToEntity_impl` | 1,610 | 1 (FindPathToEntity) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00583950` | `FindPathToPosition_impl` | 1,794 | 1 (FindPathToPosition) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x00584520` | `IsEntityOnPath_impl` | 361 | 1 (IsEntityOnPath) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005846f0` | `IsPathToEntitySolid_impl` | 1,042 | 1 (IsPathToEntitySolid) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00584b70` | `IsPathToPositionSolid_impl` | 1,087 | 1 (IsPathToPositionSolid) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00585010` | `GetPathInfo_impl` | 1,113 | 1 (GetPathInfo) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005854d0` | `SlerpVectors_impl` | 443 | 1 (SlerpVectors) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005856f0` | `RegisterNavLink_impl` | 1,065 | 1 (RegisterNavLink) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005861e0` | `RegisterNavObstacle_impl` | 898 | 1 (RegisterNavObstacle) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005865d0` | `DeregisterNavObstacle_impl` | 462 | 1 (DeregisterNavObstacle) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x00586c70` | `CheckForCollision_impl` | 822 | 1 (CheckForCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00587010` | `MultiCheckCollision_impl` | 1,118 | 1 (MultiCheckCollision) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00587640` | `SnapEntityToGround_impl` | 694 | 1 (SnapEntityToGround) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x00588310` | `SetEntityCollideCylinder_impl` | 306 | 1 (SetEntityCollideCylinder) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
-| `0x005884b0` | `SetEntityCollideSphere_impl` | 854 | 1 (SetEntityCollideSphere) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x0058a090` | `PrecomputeTrajectory_impl` | 1,079 | 1 (PrecomputeTrajectory) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x00592320` | `RenderSpline_impl` | 640 | 1 (RenderSpline) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005927d0` | `RenderLightTrail_impl` | 1,054 | 1 (RenderLightTrail) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
