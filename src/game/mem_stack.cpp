@@ -121,3 +121,15 @@ void ELogStream::Close() // 0x006a4e80
     m_name.Clear();
     m_enabled = false;
 }
+
+EMemStack *GetThreadMemStackOutOfLine() // 0x004014e0
+{
+    EMemStack *stack = (EMemStack *)TlsGetValue(g_memStackTls);
+    if (stack != &g_mainMemStack) {
+        int unused = 0;
+    }
+    if (stack)
+        return stack;
+    else
+        return &g_mainMemStack;
+}

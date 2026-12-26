@@ -3,6 +3,7 @@
 #include <math.h>
 #include "engine.h"
 #include "geometry.h"
+#include "matrix3.h"
 #include "angles.h"
 
 extern double g_matrixDegToRad;             // 0x00793448
@@ -55,6 +56,108 @@ EMatrix ScaleMatrix(const Vector3 &scale) // 0x00691f40
                    0.0f, scale.y, 0.0f, 0.0f,
                    0.0f, 0.0f, scale.z, 0.0f,
                    0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+extern EMatrix3 g_identityMatrix3;          // 0x00793420
+EMatrix3 OuterProduct3(const Vector3 &a, const Vector3 &b); // 0x0069c750
+
+EMatrix ScaleAlongAxisMatrix(const Vector3 &axis, float along, float perp) // 0x00691ff0
+{
+    EMatrix3 m = g_identityMatrix3 * perp;
+    m += OuterProduct3(axis, axis) * (along - perp);
+    return EMatrix(m);
+}
+
+void AbsFloatInPlace(float *x) // 0x00401520
+{
+    *(unsigned int *)x &= 0x7fffffff;
+}
+
+int AbsIntBit(int x) // 0x00401540
+{
+    return (x & 0x80000000) ? -x : x;
+}
+
+float AbsFloatVal(float x) // 0x00401570
+{
+    *(unsigned int *)&x &= 0x7fffffff;
+    return x;
+}
+
+#ifdef _MSC_VER
+int RoundFloatToInt(float x) // 0x004015a0
+{
+    int r;
+    __asm {
+        fld x
+        fistp r
+    }
+    return r;
+}
+
+float SqrtFloatAsm(float x) // 0x004015e0
+{
+    __asm {
+        fld x
+        fsqrt
+        fstp x
+    }
+    return x;
+}
+#endif
+
+float SquareFloat(float x) // 0x004015c0
+{
+    float r = x * x;
+    return r;
+}
+
+bool FloatNearEqual(float a, float b, float eps) // 0x004015f0
+{
+    float d = a - b;
+    float d2 = d * d;
+    float e2 = eps * eps;
+    return d2 <= e2;
+}
+
+float LerpFloatVal(float a, float b, float t) // 0x004016c0
+{
+    float r = (1.0f - t) * a + t * b;
+    return r;
+}
+
+unsigned int AlignUp8(unsigned int x) // 0x004016e0
+{
+    return (x & 7) ? ((x >> 3) * 8 + 8) : x;
+}
+
+unsigned int AlignUp16(unsigned int x) // 0x00401710
+{
+    return (x & 0xf) ? (((x >> 4) << 4) + 16) : x;
+}
+
+unsigned int AlignUp32(unsigned int x) // 0x00401740
+{
+    return (x & 0x1f) ? (((x >> 5) << 5) + 32) : x;
+}
+
+int ReadPackedSigned24(const unsigned char *buf, int index) // 0x00401770
+{
+    const unsigned char *p = buf + (index >> 1) * 6;
+    if (index & 1)
+        return (*(const int *)(p + 2) << 0) >> 8;
+    else
+        return (*(const int *)p << 8) >> 8;
+}
+
+void WritePackedSigned24(unsigned char *buf, int index, int value) // 0x004017c0
+{
+    unsigned char *p = buf + (index >> 1) * 6;
+    if (index & 1) {
+        *(unsigned int *)(p + 2) = (*(unsigned int *)(p + 2) & 0xff) | ((value & 0xffffff) << 8);
+    } else {
+        *(unsigned int *)p = (*(unsigned int *)p & 0xff000000) | (value & 0xffffff);
+    }
 }
 
 // Angles are in degrees.

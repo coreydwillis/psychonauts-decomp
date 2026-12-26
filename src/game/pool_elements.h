@@ -184,6 +184,7 @@ struct EPoolElement0x1c {
     EPoolElement0x24_68fcd0 *GetInstance() { return m_instance; }
     void *GetEntity() { return m_entity; }
     void CreateVoice();
+    void DestroyVoice();
     bool Start(EPoolElement0x28_68f600 *sound);
     void SetInstance(EPoolElement0x24_68fcd0 *instance);
     void Stop(bool now);
