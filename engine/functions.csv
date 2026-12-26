@@ -8534,12 +8534,12 @@ address,size,origin,name,status,object
 0x006a8840,60,pointer,EWin32File::Vf1c,matching,game/native_file.cpp
 0x006a8880,36,gap,SearchPathEntry::~SearchPathEntry,matching,game/file_manager.cpp
 0x006a88b0,501,pointer,,,
-0x006a8ab0,78,gap,,,
+0x006a8ab0,78,gap,EFileManagerDtorLayout::~EFileManagerDtorLayout,matching,game/file_manager.cpp
 0x006a8b00,111,code,,,
 0x006a8b70,113,code,,,
 0x006a8bf0,59,code,,,
 0x006a8c30,106,code,EFileManager::StripPrefix,matching,game/file_manager.cpp
-0x006a8ca0,1134,code,,,
+0x006a8ca0,1134,code,EFileManager::ResolvePath,matching,game/file_manager.cpp
 0x006a9140,197,gap,EFileManager::Open,matching,game/file_manager.cpp
 0x006a9210,110,gap,EFileManager::FileExists,matching,game/file_manager.cpp
 0x006a9280,50,pointer,EFileManager::DeleteFile,matching,game/file_manager.cpp
@@ -8560,7 +8560,7 @@ address,size,origin,name,status,object
 0x006a9a00,13,gap,,,
 0x006a9a10,11,pointer,,,
 0x006a9a20,132,code,,,
-0x006a9ab0,115,gap,,,
+0x006a9ab0,115,gap,USearchPathEntry::?$TArray::Clear,matching,game/file_manager.cpp
 0x006a9b30,139,gap,EWriteBufferedFile::EWriteBufferedFile,matching,game/buffered_file.cpp
 0x006a9bc0,50,pointer,EWriteBufferedFile::Read,matching,game/buffered_file.cpp
 0x006a9c00,50,pointer,EWriteBufferedFile::Seek,matching,game/buffered_file.cpp
