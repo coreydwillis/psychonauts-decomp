@@ -17255,6 +17255,449 @@ void EAnimBar_6733a0::Update() // 0x006733a0
         break;
     }
 }
+
+// =========================================================================
+// Batch 37: Core Engine Helpers (16 functions, 138-172 B)
+// =========================================================================
+#include <math.h>
+
+// 0x0041b430 (138 B): EDecalMgr_41b430::PruneFlagged
+struct EEntFlag_41b430 {
+    unsigned char m_pad0[0x64];
+    unsigned int m_flags;
+    bool IsFlagged() { return (m_flags & 3) != 0; }
+};
+struct EDecal_41b430 {
+    int m_id;
+    unsigned char m_pad4[0x3c];
+    EEntFlag_41b430 *m_ent;
+    unsigned char m_pad44[0x28];
+    bool IsValid() { return m_id != 0; }
+};
+struct EDecalArr_41b430 {
+    unsigned char m_pad0[0x14];
+    int m_maxIdx;
+    EDecal_41b430 *m_items;
+    void ElementDelete(EDecal_41b430 *d);
+};
+struct EDecalMgr_41b430 {
+    EDecalArr_41b430 *m_arr;
+    void PruneFlagged();
+};
+void EDecalMgr_41b430::PruneFlagged() // 0x0041b430
+{
+    int i;
+    EDecal_41b430 *cur;
+    for (i = 0, cur = &m_arr->m_items[i]; i <= m_arr->m_maxIdx; i++, cur++) {
+        if (cur->IsValid() && cur->m_ent && cur->m_ent->IsFlagged()) {
+            m_arr->ElementDelete(cur);
+        }
+    }
+}
+
+// 0x0065b590 (182 B): ELevelMenu_65b590::Init
+struct EVec2Z_65b590 {
+    float x, y;
+    void Zero() { x = 0.0f; y = 0.0f; }
+};
+struct EResMgr_65b590 {
+    int LoadTex(const char *path, int a, int b);
+    void *GetTexture(int id, int a);
+};
+struct EApp_65b590 {
+    unsigned char m_pad0[0x19c];
+    EResMgr_65b590 *m_19c;
+};
+extern EApp_65b590 *g_pApp_65b590;
+struct ELevelMenu_65b590 {
+    unsigned char m_pad0[0xe8];
+    EVec2Z_65b590 m_e8;
+    int m_f0;
+    int m_f4;
+    unsigned char m_padf8[0x158 - 0xf8];
+    void *m_158;
+    void BaseInit();
+    void SetTitle(const char *s);
+    void SetName(const char *s);
+    void SetOwner(void *o);
+    void Init(void *owner);
+};
+void ELevelMenu_65b590::Init(void *owner) // 0x0065b590
+{
+    BaseInit();
+    m_f4 = g_pApp_65b590->m_19c->LoadTex("Workresource\\Textures\\MenuUi\\LoadScreen_right.tga", 0, 0);
+    int id = g_pApp_65b590->m_19c->LoadTex("Workresource\\Textures\\UI\\arrow.tga", 1, 0);
+    m_158 = g_pApp_65b590->m_19c->GetTexture(id, 0);
+    m_e8.Zero();
+    SetTitle("MainMenu");
+    SetName("LevelMenu");
+    SetOwner(owner);
+}
+
+// 0x005f3b40 (186 B): EPsiBlast_5f3b40::EndCharge
+struct ESndSys_5f3b40 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void V11();
+    virtual void StopSound(int snd, int a, int b);
+};
+struct EScrObj_5f3b40 {
+    void SendMessage(const char *msg, int a, int b, int c);
+};
+struct EPlr_5f3b40 {
+    unsigned char m_pad0[0xc];
+    EScrObj_5f3b40 *m_c;
+    EScrObj_5f3b40 *GetScriptObj() { return m_c; }
+};
+struct EApp_5f3b40 {
+    unsigned char m_pad0[0x198];
+    ESndSys_5f3b40 *m_198;
+    unsigned char m_pad19c[0x818c - 0x19c];
+    EPlr_5f3b40 *m_818c;
+    unsigned char m_pad8190[0x83c8 - 0x8190];
+    int m_83c8;
+};
+extern EApp_5f3b40 *g_pApp_5f3b40;
+struct ESlot_5f3b40 {
+    unsigned char m_pad0[0x110];
+    int m_110;
+    float m_114;
+};
+struct EPsiBlast_5f3b40 {
+    ESlot_5f3b40 **m_slots;
+    int m_4;
+    int m_8;
+    int m_cur;
+    void EndCharge();
+};
+void EPsiBlast_5f3b40::EndCharge() // 0x005f3b40
+{
+    if (m_cur != -1) {
+        if (g_pApp_5f3b40->m_198) {
+            g_pApp_5f3b40->m_198->StopSound(g_pApp_5f3b40->m_83c8, 0, 0);
+        }
+        m_slots[m_cur]->m_110 = 0;
+        m_slots[m_cur]->m_114 = 0.0f;
+        m_cur = -1;
+        EPlr_5f3b40 *p = g_pApp_5f3b40->m_818c;
+        EScrObj_5f3b40 *so = p->m_c;
+        so->SendMessage("EndPsiBlastCharge", 0, 0, 1);
+    }
+}
+
+// 0x005f5fc0 (188 B): EPartCopy_5f5fc0::EPartCopy_5f5fc0
+struct EVec3C_5f5fc0 { float x, y, z; };
+struct ECol4C_5f5fc0 {
+    float r, g, b, a;
+    ECol4C_5f5fc0(const ECol4C_5f5fc0 &o) { r = o.r; g = o.g; b = o.b; a = o.a; }
+};
+struct EPartCopy_5f5fc0 {
+    EVec3C_5f5fc0 m_0;
+    EVec3C_5f5fc0 m_c;
+    ECol4C_5f5fc0 m_18;
+    EVec3C_5f5fc0 m_28;
+    EVec3C_5f5fc0 m_34;
+    EPartCopy_5f5fc0(const EPartCopy_5f5fc0 &o);
+};
+EPartCopy_5f5fc0::EPartCopy_5f5fc0(const EPartCopy_5f5fc0 &o) // 0x005f5fc0
+    : m_0(o.m_0), m_c(o.m_c), m_18(o.m_18), m_28(o.m_28), m_34(o.m_34)
+{
+}
+
+// 0x006736c0 (140 B) & 0x00674e70 (143 B): ESaveMenu_6736c0
+struct ESaveEnt_6736c0 {
+    unsigned char m_valid;
+    unsigned char m_pad[0x2f3];
+};
+struct EProfSlot_6736c0 {
+    unsigned char m_pad0[0x231];
+    ESaveEnt_6736c0 m_saves[1];
+    unsigned char m_pad_end[0x1724 - 0x231 - 0x2f4];
+};
+struct ESaveMgr_6736c0 {
+    unsigned char m_pad0[0xc];
+    int m_cur;
+    unsigned char m_pad10[4];
+    EProfSlot_6736c0 m_slots[3];
+    ESaveEnt_6736c0 *GetSave(int idx) { return &m_slots[m_cur].m_saves[idx]; }
+};
+struct EDlgSys_6736c0 {
+    int ShowConfirm(const char *txt, int a, int b, int c);
+};
+struct EApp_6736c0 {
+    unsigned char m_pad0[0x88d8];
+    EDlgSys_6736c0 *m_88d8;
+    unsigned char m_pad88dc[0x8c80 - 0x88dc];
+    ESaveMgr_6736c0 *m_8c80;
+    const char *GetText(const char *key);
+};
+extern EApp_6736c0 *g_pApp_6736c0;
+struct ESaveMenu_6736c0 {
+    unsigned char m_pad0[0xf0];
+    int m_f0;
+    unsigned char m_padf4[0x131 - 0xf4];
+    bool m_131;
+    unsigned char m_pad132[2];
+    bool m_134;
+    unsigned char m_pad135[0x244 - 0x135];
+    int m_244;
+    unsigned char m_pad248[0x1078 - 0x248];
+    int m_1078;
+    void ConfirmDelete();
+    void ConfirmDeleteNext();
+};
+void ESaveMenu_6736c0::ConfirmDelete() // 0x006736c0
+{
+    ESaveEnt_6736c0 *s = g_pApp_6736c0->m_8c80->GetSave(m_f0);
+    if (s->m_valid) {
+        m_131 = true;
+        m_1078 = g_pApp_6736c0->m_88d8->ShowConfirm(g_pApp_6736c0->GetText("/GLZD343TO/"), 1, 0, 0);
+    }
+}
+void ESaveMenu_6736c0::ConfirmDeleteNext() // 0x00674e70
+{
+    ESaveEnt_6736c0 *s = g_pApp_6736c0->m_8c80->GetSave(m_f0 + 1);
+    if (s->m_valid) {
+        m_134 = true;
+        m_244 = g_pApp_6736c0->m_88d8->ShowConfirm(g_pApp_6736c0->GetText("/GLZD343TO/"), 1, 0, 0);
+    }
+}
+
+// 0x006ae5c0 (140 B): UpdateDecayTable_6ae5c0
+extern double g_lastVal_6ae5c0;
+extern double g_divisors_6ae5c0[3];
+extern double g_results_6ae5c0[3];
+void UpdateDecayTable_6ae5c0(double val) // 0x006ae5c0
+{
+    if (g_lastVal_6ae5c0 != val) {
+        g_lastVal_6ae5c0 = val;
+        for (unsigned int i = 0; i < 3; i++) {
+            if (g_divisors_6ae5c0[i] <= 0.0) {
+                g_results_6ae5c0[i] = 0.0;
+            } else {
+                float e = (float)(val / g_divisors_6ae5c0[i]);
+                g_results_6ae5c0[i] = (float)pow(0.1f, e);
+            }
+        }
+    }
+}
+
+// 0x005e5d70 (145 B): EAnimNode_5e5d70::Update
+struct EFlagObj_5e5d70 {
+    int m_0;
+    unsigned int m_4;
+    bool HasFlag() { return (m_4 & 0x4000000) != 0; }
+};
+struct EAnimTgt_5e5d70 {
+    void Step(void *node, bool flag);
+};
+struct EAnimNode_5e5d70 {
+    unsigned char m_pad0[0x40];
+    EAnimTgt_5e5d70 *m_40;
+    float m_44;
+    float m_48;
+    unsigned char m_pad4c[8];
+    EFlagObj_5e5d70 *m_54;
+    void Update(float dt);
+};
+void EAnimNode_5e5d70::Update(float dt) // 0x005e5d70
+{
+    if (m_40) {
+        m_44 += dt;
+        m_40->Step(this, (m_54 && m_54->HasFlag()) ? (m_48 > 0.5) : true);
+    }
+}
+
+// 0x00617770 (151 B): EHudFade_617770::Update
+struct EApp_617770 {
+    unsigned char m_pad0[0x148];
+    float m_148;
+};
+extern EApp_617770 *g_pApp_617770;
+extern float g_fadeDur_617770;
+static inline float GetDtMs_617770() { return (float)(g_pApp_617770->m_148 * 1000.0); }
+struct EHudFade_617770 {
+    unsigned char m_pad0[0x1a];
+    bool m_1a;
+    unsigned char m_pad1b;
+    float m_1c;
+    unsigned char m_pad20[0x54];
+    float m_74;
+    void Update();
+};
+void EHudFade_617770::Update() // 0x00617770
+{
+    m_74 -= GetDtMs_617770();
+    if (m_74 <= 0.0) {
+        m_74 = 0.0f;
+        m_1a = true;
+    }
+    m_1c = GetDtMs_617770() / g_fadeDur_617770 + m_1c;
+    if (m_1c >= 1.0) {
+        m_1c = 1.0f;
+    }
+}
+
+// 0x00629370 (151 B): EDebugTab_629370::Init
+struct ETexMgr_629370 {
+    void *LoadTex(const char *path, int a, int b);
+};
+struct EApp_629370 {
+    unsigned char m_pad0[0x19c];
+    ETexMgr_629370 *m_19c;
+};
+extern EApp_629370 *g_pApp_629370;
+struct EDebugTab_629370 {
+    int m_0;
+    int m_4;
+    int m_8;
+    unsigned char m_padc[0x10];
+    void *m_1c;
+    void *m_20;
+    int m_24;
+    int m_28;
+    char m_2c[0x100];
+    void Refresh();
+    void Init(int a, const char *name, int b);
+};
+void EDebugTab_629370::Init(int a, const char *name, int b) // 0x00629370
+{
+    const char *texOff = "Workresource\\Textures\\MenuUi\\Debug\\TabItemOff.tga";
+    const char *texOn = "Workresource\\Textures\\MenuUi\\Debug\\TabItemOn.tga";
+    m_24 = a;
+    m_8 = b;
+    m_20 = g_pApp_629370->m_19c->LoadTex(texOn, 1, 0);
+    m_1c = g_pApp_629370->m_19c->LoadTex(texOff, 1, 0);
+    strncpy(m_2c, name, 0xff);
+    m_4 = -1;
+    Refresh();
+}
+
+// 0x006ae190 (160 B): EHashSlot_6ae190::Compact
+struct EPair_6ae190 {
+    int key;
+    int val;
+};
+struct EHashSlot_6ae190 {
+    unsigned char m_pad0[0xc];
+    unsigned int m_count;
+    unsigned char m_pad10[4];
+    unsigned int m_cap;
+    unsigned char m_pad18[8];
+    EPair_6ae190 *m_arr;
+    void Compact();
+};
+void EHashSlot_6ae190::Compact() // 0x006ae190
+{
+    unsigned int dst = 0;
+    for (unsigned int i = 0; i < m_cap; i++) {
+        if (m_arr[i].val != 0) {
+            if (dst != i) {
+                m_arr[dst] = m_arr[i];
+                m_arr[i].key = 0;
+                m_arr[i].val = 0;
+            }
+            dst++;
+        }
+    }
+    m_count = dst;
+}
+
+// 0x004a4770 (168 B): EMeshList_4a4770::DestroyAll
+struct EMeshMgr_4a4770 {
+    void Destroy(void *m);
+};
+extern EMeshMgr_4a4770 *g_pMeshMgr_4a4770;
+extern void CreateMeshManager_4a4770();
+struct EMeshPtrArr_4a4770 {
+    static void operator delete[](void *p) { _aligned_free(p); }
+};
+struct EMeshList_4a4770 {
+    unsigned char m_pad0[0xa4];
+    int m_count;
+    unsigned char m_pada8[0x1a4 - 0xa8];
+    void **m_meshes;
+    void DestroyAll();
+};
+void EMeshList_4a4770::DestroyAll() // 0x004a4770
+{
+    if (m_meshes) {
+        for (int i = 0; i < m_count; i++) {
+            if (!m_meshes[i]) {
+                continue;
+            }
+            if (!g_pMeshMgr_4a4770) {
+                CreateMeshManager_4a4770();
+            }
+            g_pMeshMgr_4a4770->Destroy(m_meshes[i]);
+            m_meshes[i] = 0;
+        }
+        EMeshPtrArr_4a4770::operator delete[](m_meshes);
+    }
+}
+
+// 0x00410d00 (169 B): EBoxState_410d00::EBoxState_410d00
+struct EVec3Z_410d00 {
+    float x, y, z;
+    EVec3Z_410d00() { z = 0.0f; y = 0.0f; x = 0.0f; }
+};
+struct EBoxState_410d00 {
+    EVec3Z_410d00 m_0;
+    EVec3Z_410d00 m_c;
+    EVec3Z_410d00 m_18;
+    float m_24;
+    float m_28;
+    float m_2c;
+    unsigned char m_pad30[8];
+    unsigned char m_b0 : 1;
+    unsigned char m_b1 : 1;
+    unsigned char m_b2 : 1;
+    EBoxState_410d00();
+};
+EBoxState_410d00::EBoxState_410d00() // 0x00410d00
+{
+    m_24 = 0.0f;
+    m_28 = 0.0f;
+    m_2c = 0.0f;
+    m_b0 = 0;
+    m_b1 = 0;
+    m_b2 = 0;
+}
+
+// 0x0064ce90 (172 B): IsValidProfileChar_64ce90
+extern char g_validChars1_64ce90[0x3f];
+extern unsigned char g_validChars2_64ce90[0x37];
+bool IsValidProfileChar_64ce90(unsigned char ch) // 0x0064ce90
+{
+    if (!ch) {
+        return false;
+    }
+    int len = 0x3f;
+    for (int i = 0; i < len; i++) {
+        if ((int)ch == (int)g_validChars1_64ce90[i]) {
+            return true;
+        }
+    }
+    len = 0x37;
+    for (int i = 0; i < len; i++) {
+        if ((int)ch == (int)g_validChars2_64ce90[i]) {
+            return true;
+        }
+    }
+    if (ch == 0x0d || ch == 0x1b || ch == 0x08) {
+        return true;
+    }
+    return false;
+}
 #endif
 
 
