@@ -13,6 +13,13 @@ void DiagnosticFile::Close()
     delete this;
 }
 
+extern "C" __declspec(dllimport) int __stdcall DeleteFileA(const char *lpFileName);
+
+int NativeDeleteFile(const char *path) // 0x006a8160
+{
+    return DeleteFileA(path) != 0;
+}
+
 class EWin32File : public DiagnosticFile {
 public:
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }

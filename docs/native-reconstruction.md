@@ -1,7 +1,7 @@
 # Native reconstruction status
 
-Current function map (`engine/functions.csv`): **6,517 / 10,930 matching functions (59.62%)** and **808,635 / 2,935,679 mapped bytes (27.55%)**.
-Latest matched batches: Core 4 (`#113`) `ETriggerSphere` (`ctor`, `ParentMoved`, `FormatName`) & `ETriggerMesh` (overloaded ctors, `Init`, `dtor`, `SetPosition`, `SetRotation`, `ParentMoved`, `GetAABB`, `CheckEntity`, `FormatName`, `RequestRender`) batch (+15 new functions, +1,575 bytes).
+Current function map (`engine/functions.csv`): **6,536 / 10,930 matching functions (59.80%)** and **810,045 / 2,935,679 mapped bytes (27.59%)**.
+Latest matched batches: Core 4 (`#113`) `EFileManager` (`StripPrefix`, `FileExists`, `DeleteFile`, `CopyFile`), `NativeDeleteFile`, and `ZPKG` package file helpers (`MakeFourCC`, `SafeStrNCpy`, `PackageSnprintf`, `FormatPackagePath`, `ValidatePackageHeader`, `ClosePackageFile`, `FindFirstPackageEntry`, `GetNextPackageEntry`, `GetPackageEntryName`/`Ext`, `FormatPackageEntryName`, `GetActivePackage*`) (+19 new functions, +1,410 bytes; crossed 810,000+ code bytes).
 See the [fork handoff](fork-development.md) and [baseline audit](engine-backlog.md).
 This update contains native reconstruction, evidence, tests and diagnostics only.
 

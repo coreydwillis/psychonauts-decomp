@@ -47,6 +47,11 @@ public:
     const char *ResolvePath(const char *name, int mode, void **first, void **second);
     void ReportError(int code); // 0x006a9730
     bool FileExists(const char *name, int mode); // 0x006a9210
+#ifdef _M_IX86
+    const char *StripPrefix(const char *path); // 0x006a8c30
+    bool DeleteFile(const char *name, int mode); // 0x006a9280
+    bool CopyFile(const char *src, int srcMode, const char *dst, int dstMode); // 0x006a92c0
+#endif
 
     char pad4[0x20 - 4];
     unsigned int m_category : 5;
