@@ -56,7 +56,26 @@ LUA_FUNCTION(EndLineCollision)
 
 LUA_FUNCTION_TODO(CreateTightropeCollision)
 
-LUA_FUNCTION_TODO(Spline_AddSkip)
+LUA_FUNCTION(Spline_AddSkip)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EEntity *v = GetEntityArg(L, 1, false, 0);
+    if (!v)
+        return 0;
+    float g = GetNumberArg(L, 2, false);
+    float n = w >= 3 ? GetNumberArg(L, 3, true) : g;
+    ESplineCollision *i = v->m_splineCollision;
+    if (!i)
+        return 0;
+    float u;
+    unsigned int q = i->FindSegment(g < n ? g : n, &u, 0);
+    unsigned int f = i->FindSegment(g > n ? g : n, &u, 0);
+    for (unsigned int b = q; b <= f; b++)
+        i->AddSkip(b);
+    return 0;
+}
 
 LUA_FUNCTION(Spline_ClearSkips)
 {
@@ -90,7 +109,29 @@ LUA_FUNCTION(Spline_ParametricToPoint)
     return 3;
 }
 
-LUA_FUNCTION_TODO(Spline_GetRight)
+LUA_FUNCTION(Spline_GetRight)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 2, 2))
+        return 0;
+    EEntity *n = GetEntityArg(L, 1, false, 0);
+    if (!n)
+        return 0;
+    float b = GetNumberArg(L, 2, false);
+    ESplineCollision *u = n->m_splineCollision;
+    if (!u)
+        return 0;
+    Vector3 g, i, q;
+    g.z = 0.0f; g.y = 0.0f; g.x = 0.0f;
+    i.z = 0.0f; i.y = 0.0f; i.x = 0.0f;
+    q.z = 0.0f; q.y = 0.0f; q.x = 0.0f;
+    u->Eval(b, &g, &i, &q, 0);
+    Vector3 w = u->GetUp(b, 0);
+    Vector3 k = i.Cross(w);
+    Vector3 f = k.Normalized();
+    PushVector(L, f);
+    return 3;
+}
 
 LUA_FUNCTION_TODO(Spline_FindClosestTo)
 

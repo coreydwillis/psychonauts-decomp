@@ -1674,6 +1674,10 @@ public:
     void setLengths(int type, TArray<float> *lengths);  // 0x00430330, provisional name
     void rebuild(bool full);        // 0x00430860, provisional name
     float GetLength(float from, float to);      // 0x00433180, provisional name
+    unsigned int FindSegment(float t, float *frac, int flags); // 0x00431ab0
+    void AddSkip(unsigned int index);           // 0x00430540
+    void Eval(float t, Vector3 *pos, Vector3 *tangent, Vector3 *accel, int flags); // 0x004323d0
+    Vector3 GetUp(float t, int flags);          // 0x00432d30
     bool &IsSkipped(int i) { return (bool &)m_b0[i]; }
     const EBox &GetSegment(int i) { return (const EBox &)m_bc[i]; }     // two points in a row
 
