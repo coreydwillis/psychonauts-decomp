@@ -785,5 +785,240 @@ void ENavNode_4637a0::ClearRecursive() // 0x004637a0
         c->ClearRecursive();
     }
 }
+
+struct EColSurf_4eb410 {
+    char pad0[0xc4];
+    unsigned int m_c4;
+    unsigned int m_c8;
+    unsigned int m_cc;
+    void CycleSurface2(); // 0x004eb410
+    void CycleSurface(int dir); // 0x004eb380
+};
+
+extern unsigned int NextSurfMask_4f2380(unsigned int mask); // 0x004f2380
+
+void EColSurf_4eb410::CycleSurface2() // 0x004eb410
+{
+    if (m_c4 & 0xf0000000)
+        m_cc = (m_cc + 1) & 0xf;
+    else if (m_c4 & 0x0f000000)
+        m_c8 = (m_c8 + 1) & 0xf;
+}
+
+void EColSurf_4eb410::CycleSurface(int dir) // 0x004eb380
+{
+    if (dir >= 0) {
+        m_c4 = NextSurfMask_4f2380(m_c4);
+    } else {
+        unsigned int a = m_c4;
+        for (int i = 0; i < 32; i++) {
+            unsigned int z = NextSurfMask_4f2380(m_c4);
+            if (z == a)
+                break;
+            m_c4 = z;
+        }
+    }
+}
+
+struct ENavList_462bf0 {
+    void *FindFromBack(void *item, int idx); // 0x006a5670
+    void RemoveNode(void *node); // 0x006a55b0
+};
+
+struct ENavCell_462bf0 {
+    char pad0[0x68];
+    ENavList_462bf0 m_list;
+    char pad69[0x80 - 0x69];
+};
+
+struct ENavMesh_462bf0 {
+    char pad0[0x4c];
+    TArray<ENavCell_462bf0> m_cells;
+    bool DeregisterObstacle(void *obs, int idx, int unused); // 0x00462bf0
+};
+
+bool ENavMesh_462bf0::DeregisterObstacle(void *obs, int idx, int unused) // 0x00462bf0
+{
+    if (idx >= (int)m_cells.GetCount())
+        return false;
+    ENavCell_462bf0 *a = &m_cells[idx];
+    void *z = a->m_list.FindFromBack(obs, 0);
+    if (z)
+        a->m_list.RemoveNode(z);
+    else
+        return false;
+    return true;
+}
+
+struct EMatRot_46ddb0 {
+    float m[4][4];
+    void CopyRotation(const EMatRot_46ddb0 &src); // 0x0046ddb0
+};
+
+void EMatRot_46ddb0::CopyRotation(const EMatRot_46ddb0 &src) // 0x0046ddb0
+{
+    m[0][0] = src.m[0][0];
+    m[0][1] = src.m[0][1];
+    m[0][2] = src.m[0][2];
+    m[1][0] = src.m[1][0];
+    m[1][1] = src.m[1][1];
+    m[1][2] = src.m[1][2];
+    m[2][0] = src.m[2][0];
+    m[2][1] = src.m[2][1];
+    m[2][2] = src.m[2][2];
+}
+
+struct ESplineSeg_6a2970 {
+    char pad0[8];
+    float m_8;
+    char padc[0x58 - 0xc];
+};
+
+struct ESplineSub_6a2970 {
+    char pad0[0x18];
+    float m_18;
+    unsigned int m_1c;
+};
+
+struct ESplineWaypoint_6a2970 {
+    unsigned int m_0;
+    ESplineSeg_6a2970 *m_4;
+    int m_8;
+    unsigned int m_c;
+    ESplineSub_6a2970 *m_10;
+    float PositionAtWaypoint(unsigned int wp); // 0x006a2970
+};
+
+float ESplineWaypoint_6a2970::PositionAtWaypoint(unsigned int wp) // 0x006a2970
+{
+    if (m_c <= 0) {
+        if (wp > 0 && wp < m_0)
+            return m_4[wp - 1].m_8;
+        else
+            return 0.0f;
+    }
+    for (unsigned int i = 0; i < m_c; i++) {
+        if (m_10[i].m_1c == wp)
+            return m_10[i].m_18;
+    }
+    return 1.0f;
+}
+
+struct EParticleStage_4a6450 {
+    char pad0[0x14];
+};
+
+struct ETexAnimInfo_4a6530 {
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    float m_10;
+};
+
+struct EParticleAlpha_4a8050 {
+    virtual void Vf00();
+    virtual void Vf04();
+    virtual void Vf08();
+    virtual void Vf0c();
+    virtual void Vf10();
+    virtual void Vf14();
+    virtual void Vf18();
+    virtual void Vf1c();
+    virtual void Vf20();
+    virtual void Vf24();
+    virtual void Vf28();
+    virtual void Vf2c();
+    virtual void Vf30();
+    virtual void Vf34();
+    virtual void Vf38();
+    virtual void Vf3c();
+    virtual void Vf40();
+    virtual void Vf44();
+    virtual void Vf48();
+    virtual void Vf4c();
+    virtual void Vf50();
+    virtual void Vf54();
+    virtual void Vf58();
+    virtual void Vf5c();
+    virtual void Vf60();
+    virtual void Vf64();
+    virtual void Vf68(int a);
+    void SetFlag(unsigned int flag, bool on); // 0x00421eb0
+
+    char pad4[0x88 - 4];
+    TArray<EParticleStage_4a6450> m_stages; // 0x88
+    unsigned int m_curStage; // 0x94
+    char pad98[0xc0 - 0x98];
+    ETexAnimInfo_4a6530 *m_texAnim; // 0xc0
+    char padc4[0xef - 0xc4];
+    unsigned char m_startAlpha; // 0xef
+    char padf0[3];
+    unsigned char m_endAlpha; // 0xf3
+    char padf4[3];
+    unsigned char m_deltaAlpha; // 0xf7
+    char padf8[0x120 - 0xf8];
+    unsigned int m_flags; // 0x120
+    unsigned char m_emitting : 1; // 0x124
+    unsigned char m_pending : 1;
+    char pad125[0x19c - 0x125];
+    int m_19c; // 0x19c
+
+    void SetStartAlpha(float a); // 0x004a8050
+    void SetEndAlpha(float a); // 0x004a80b0
+    void GetTexAnimInfo(int *a, int *b, int *c, float *d); // 0x004a6530
+    void SetEmitting(bool on); // 0x0049c0e0
+    void SetNumStages(unsigned int n); // 0x004a6450
+};
+
+void EParticleAlpha_4a8050::SetNumStages(unsigned int n) // 0x004a6450
+{
+    unsigned int oldCount = m_stages.GetCount();
+    m_stages.SetCount(n, true);
+    if (oldCount < m_stages.GetCount()) {
+        memset(&m_stages[oldCount], 0, (m_stages.GetCount() - oldCount) * sizeof(EParticleStage_4a6450));
+    }
+    if (n >= m_curStage)
+        m_curStage = n - 1;
+}
+
+void EParticleAlpha_4a8050::SetStartAlpha(float a) // 0x004a8050
+{
+    m_startAlpha = (unsigned char)RoundToInt((float)(a * 255.0));
+    if (m_flags & 0x10)
+        m_deltaAlpha = m_endAlpha - m_startAlpha;
+}
+
+void EParticleAlpha_4a8050::SetEndAlpha(float a) // 0x004a80b0
+{
+    m_endAlpha = (unsigned char)RoundToInt((float)(a * 255.0));
+    m_deltaAlpha = m_endAlpha - m_startAlpha;
+    m_flags |= 0x10;
+}
+
+void EParticleAlpha_4a8050::GetTexAnimInfo(int *a, int *b, int *c, float *d) // 0x004a6530
+{
+    if (m_texAnim) {
+        *a = m_texAnim->m_0;
+        *b = m_texAnim->m_8;
+        *c = m_texAnim->m_c;
+        *d = m_texAnim->m_10;
+    } else {
+        *a = 1;
+        *b = 0;
+        *c = 0;
+        *d = 0.0f;
+    }
+}
+
+void EParticleAlpha_4a8050::SetEmitting(bool on) // 0x0049c0e0
+{
+    m_emitting = on;
+    if (m_pending) {
+        m_pending = 0;
+        Vf68(m_19c);
+    }
+    SetFlag(0x80000, false);
+}
 #endif
 
