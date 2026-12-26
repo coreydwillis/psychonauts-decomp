@@ -392,6 +392,8 @@ struct ESkelAnimInstance {
 struct EJoint {
     void Update();
     EBone *GetBone(unsigned short number);  // 0x0049a9b0, provisional name
+    void AttachToBone(EBone *bone);         // 0x0049a480, provisional name
+    void UpdateScale();                     // 0x0049a380, provisional name
     bool HasNoSkelAnim() { return m_skelAnims.m_count == 0; }
     // the animation started last
     ESkelAnimInstance *GetNewestSkelAnim() { return (ESkelAnimInstance *)m_skelAnims.GetFirst()->m_data; }
@@ -404,6 +406,7 @@ struct EJoint {
     Vector3 m_scale;                // 0x14
     char pad20[0x24 - 0x20];
     TList<ESkelAnimInstance> m_skelAnims;   // 0x24, the newest one first
+    unsigned char m_scaleDirty : 1;         // 0x3c, provisional name
 };
 
 inline const char *GetBoneName(ESkelBone *bone) { return bone->GetInfo()->GetName(); }
@@ -1096,10 +1099,12 @@ public:
     void RemoveBlendShape(void *shape);                 // 0x0043a0e0, provisional name
     void OnDomainChange(EDomain *from, EDomain *to);    // 0x004370f0, provisional name; from is not used
     EAABB GetBox();                                     // 0x00438900, provisional name
+    void UpdateBounds();                                // 0x004389b0, provisional name
     Vector3 &GetScale() { return m_scale; }
     Vector3 GetScaleCopy() { return m_scale; }
 
     struct EBone *FindBone(const char *name);
+    struct EJoint *FindJoint(const char *name);         // 0x00438be0
     Vector3 GetBonePosition(const char *name);          // 0x00438e00
     Vector3 GetBonePosition(struct EBone *bone);        // 0x00438d80, provisional name
     void SetBaseTexture(void *texture, void *alt, bool flag);

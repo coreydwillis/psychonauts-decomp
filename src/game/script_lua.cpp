@@ -9,6 +9,18 @@
 #include "player_actions.h"
 #include "anim_manager.h"
 #include "mesh_manager.h"
+#include "script_stack.h"
+#include "entity_types.h"
+
+EAxisAngle RotationAboutAxis(const Vector3 &from, const Vector3 &to, const Vector3 &axis); // 0x0069bf40
+
+extern bool g_useGLSO;
+struct EDiagChannel8 {
+    bool m_enabled;
+    char pad[7];
+};
+extern EDiagChannel8 g_diagChannels[];
+static inline bool IsDiagChannelOn(int ch) { return g_diagChannels[ch].m_enabled; }
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -152,7 +164,29 @@ LUA_FUNCTION(DetachEntityFromParent)
     return 0;
 }
 
-LUA_FUNCTION_TODO(AttachKnapsackToPlayer)
+static inline ESkelAnimInstance *PlayAnimDefault(EMeshEntity *e, const char *name, float blend, bool looping)
+{
+    EAnimPlayParams p;
+    return e->PlayAnim(name, blend, looping, &p);
+}
+
+LUA_FUNCTION(AttachKnapsackToPlayer)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 0, 1))
+        return 0;
+    EMeshEntity *u = w >= 1 ? (EMeshEntity *)GetTriggerArg(L, 1, true) : (EMeshEntity *)g_game->GetPlayerControl();
+    EJoint *q = u->m_mesh->FindJoint("hatRoot_1");
+    EBone *f = u->GetMesh()->FindBone("headJEnd_1");
+    q->AttachToBone(f);
+    PlayAnimDefault(u, "anims/dartNew/Helmet/DartHelmetDefPose.jan", 0.0f, false);
+    EJoint *i = u ? u->m_mesh->FindJoint("PackRootJ_1") : 0;
+    EBone *v = (u && u->GetMesh()) ? u->GetMesh()->FindBone("spineJC_1") : 0;
+    if (!i || !v)
+        return 0;
+    i->AttachToBone(v);
+    return 0;
+}
 
 LUA_FUNCTION(DetachChildEntity)
 {
@@ -386,9 +420,40 @@ LUA_FUNCTION(DotProduct)
     return 1;
 }
 
-LUA_FUNCTION_TODO(GetAngleBetween)
+LUA_FUNCTION(GetAngleBetween)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 6, 9))
+        return 0;
+    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    Vector3 w = v >= 7 ? Vector3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    i.Normalize();
+    u.Normalize();
+    w.Normalize();
+    EAxisAngle f = RotationAboutAxis(i, u, w);
+    lua_pushnumber(L, f.angle);
+    return 1;
+}
 
-LUA_FUNCTION_TODO(GetAxisAngleBetween)
+LUA_FUNCTION(GetAxisAngleBetween)
+{
+    int v = lua_gettop(L);
+    if (!CheckArgs(L, 6, 9))
+        return 0;
+    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    Vector3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    Vector3 w = v >= 7 ? Vector3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    i.Normalize();
+    u.Normalize();
+    w.Normalize();
+    EAxisAngle f = RotationAboutAxis(i, u, w);
+    lua_pushnumber(L, f.axis.x);
+    lua_pushnumber(L, f.axis.y);
+    lua_pushnumber(L, f.axis.z);
+    lua_pushnumber(L, f.angle);
+    return 4;
+}
 
 LUA_FUNCTION_TODO(RotateLike)
 
@@ -396,7 +461,18 @@ LUA_FUNCTION_TODO(MathRotateY)
 
 LUA_FUNCTION_TODO(ApplyOrientation)
 
-LUA_FUNCTION_TODO(InvertOrientation)
+LUA_FUNCTION(InvertOrientation)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 3, 3))
+        return 0;
+    Vector3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EEulerAngles res(EulerToMatrix(EEulerAngles(v)).RigidInverse().ToEuler());
+    lua_pushnumber(L, res.x);
+    lua_pushnumber(L, res.y);
+    lua_pushnumber(L, res.z);
+    return 3;
+}
 
 LUA_FUNCTION(RotateVector)
 {
@@ -782,7 +858,30 @@ LUA_FUNCTION(SetHeadConstraint)
     return 0;
 }
 
-LUA_FUNCTION_TODO(GetHeadForwardVector)
+static inline EMatrix MulMat(const EMatrix &a, const EMatrix &b)
+{
+    return a * b;
+}
+
+LUA_FUNCTION(GetHeadForwardVector)
+{
+    int n = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!ent)
+        return 0;
+    ETriggerA8 *mesh = ent->GetMesh();
+    float z = (float)(ent->m_meshBackwards ? 1 : -1);
+    Vector3 fwd(0.0f, 0.0f, z);
+    Vector3 headRot = *(Vector3 *)((char *)ent + 0x88);
+    EMatrix m = MulMat(mesh->GetWorldMatrix(), EulerToMatrix(EEulerAngles(headRot)));
+    Vector3 res = m.TransformVector(fwd);
+    lua_pushnumber(L, res.x);
+    lua_pushnumber(L, res.y);
+    lua_pushnumber(L, res.z);
+    return 3;
+}
 
 LUA_FUNCTION(SetPlayerLookBox)
 {
@@ -970,7 +1069,38 @@ LUA_FUNCTION(CanHandleMessage)
     return 1;
 }
 
-LUA_FUNCTION_TODO(FindScriptObject)
+LUA_FUNCTION(FindScriptObject)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 2))
+        return 0;
+    const char *i = GetStringArg(L, 1, false);
+    bool v = w >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
+    if (!i || !i[0])
+        return 0;
+    if (g_useGLSO) {
+        lua_getglobal(L, "gLSO");
+        lua_pushstring(L, i);
+        lua_rawget(L, -2);
+        lua_remove(L, -2);
+        if (!v && lua_type(L, -1) == LUA_TNIL) {
+            LuaOwnerName(L);
+            if (IsDiagChannelOn(10))
+                PrintScriptStack(L, 0, 0);
+        }
+        return 1;
+    } else {
+        EScriptObject *u = g_game->GetScriptManager()->FindByName(i);
+        if (!u) {
+            if (!v)
+                LuaOwnerName(L);
+            lua_pushnil(L);
+        } else {
+            lua_getref(L, u->m_ref);
+        }
+        return 1;
+    }
+}
 
 LUA_FUNCTION(PreloadLuaClass)
 {
@@ -1430,7 +1560,28 @@ LUA_FUNCTION(GetLocalTime)
     return 2;
 }
 
-LUA_FUNCTION_TODO(XSayLine)
+LUA_FUNCTION(XSayLine)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    const char *v = GetStringArg(L, 1, false);
+    if (!v)
+        return 0;
+    char i[256];
+    char u[] = "English";
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.txt", u, v);
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.jan", u, v);
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.pba", u, v);
+    _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.wav", u, v);
+    if (g_game->m_sound->IsAvailable()) {
+        void *f = g_game->m_sound->FindSound(i);
+        lua_pushrawnumber(L, (int)f);
+    } else {
+        lua_pushrawnumber(L, 0);
+    }
+    return 1;
+}
 
 LUA_FUNCTION(ResetMeshSkelPos)
 {
@@ -1449,7 +1600,32 @@ LUA_FUNCTION(ResetMeshSkelPos)
     return 0;
 }
 
-LUA_FUNCTION_TODO(SetSkeletonScale)
+static inline void DebugLogName(const char *) {}
+
+LUA_FUNCTION(SetSkeletonScale)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 4, 5))
+        return 0;
+    ETriggerA8 *i = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    if (!i)
+        return 0;
+    Vector3 f(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    unsigned int v = w >= 5 ? (unsigned int)GetNumberArg(L, 5, true) : 0;
+    if (v < 0 || v >= i->m_joints.m_count) {
+        DebugLogName(i->GetModel()->GetName());
+        PrintScriptStack(L, 0, 0);
+        return 0;
+    }
+    EJoint *u = i->m_joints[v];
+    if (f.x == u->m_scale.x || f.y == u->m_scale.y || f.z == u->m_scale.z)
+        return 0;
+    u->m_scale = f;
+    u->m_scaleDirty = 1;
+    u->UpdateScale();
+    i->UpdateBounds();
+    return 0;
+}
 
 LUA_FUNCTION(GetSkeletonScale)
 {
@@ -2516,7 +2692,39 @@ LUA_FUNCTION(PreloadMesh)
     return 0;
 }
 
-LUA_FUNCTION_TODO(LoadMesh)
+static inline bool IsMeshInvalid(ETriggerA8 *mesh)
+{
+    return *(int *)((char *)mesh + 8) == -1;
+}
+
+LUA_FUNCTION(LoadMesh)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 2, 3))
+        return 0;
+    EMeshEntity *f = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!f)
+        return 0;
+    const char *i = GetStringArg(L, 2, false);
+    bool q = w >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
+    int u = (!q && g_game->m_startupComplete) ? 3 : 1;
+    EMeshEntity *v = f;
+    if (IsMeshInvalid(v->GetMesh())) {
+        lua_pushnil(L);
+        return 1;
+    }
+    if (!v->LoadMesh(i, u) && i) {
+        LuaCallSite(L);
+        lua_pushnil(L);
+        return 1;
+    }
+    if (v == (EMeshEntity *)g_game->GetPlayerControl()) {
+        EKnapsackEntity *g = g_game->GetPlayerControl()->GetBackpack();
+        g->OnPlayerMeshChanged();
+    }
+    lua_pushnumber(L, 1.0f);
+    return 1;
+}
 
 LUA_FUNCTION_TODO(LoadWorldMesh)
 
@@ -2621,7 +2829,33 @@ LUA_FUNCTION_TODO(GetAnimCompletion)
 
 LUA_FUNCTION_TODO(SetAnimCompletion)
 
-LUA_FUNCTION_TODO(GetCurrentAnimName)
+LUA_FUNCTION(GetCurrentAnimName)
+{
+    int w = lua_gettop(L);
+    if (!CheckArgs(L, 1, 1))
+        return 0;
+    EMeshEntity *u = (EMeshEntity *)GetTriggerArg(L, 1, false);
+    if (!u)
+        return 0;
+    float f = -1.0f;
+    const char *i = 0;
+    TList<ESkelAnimInstance> *v = &u->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnimInstance> &g = *v;
+    ResourceListNode *q;
+    for (q = g.Begin(true); g.IsValid(q); g.StepForward(q)) {
+        float k = *(float *)((char *)g.Get(q) + 0x58);
+        if (k > f) {
+            f = k;
+            i = g.Get(q)->GetName();
+        }
+    }
+    if (i) {
+        lua_pushstring(L, i);
+        return 1;
+    }
+    lua_pushstring(L, "");
+    return 1;
+}
 
 LUA_FUNCTION(SetMeshIsBackwards)
 {
