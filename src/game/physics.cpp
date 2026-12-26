@@ -6106,6 +6106,531 @@ void ELineQuery_4123d0::GetHitSurface(int *outMat, int *outFlags) // 0x004123d0
     *outMat = poly->m_10 & 0xff;
     *outFlags = (poly->m_10 >> 8) & 0x7fffff;
 }
+
+// =========================================================================
+// Batch 15 core engine helper functions
+// =========================================================================
+
+// 1. 0x0045c370 (98 B) & 4. 0x00462b80 (97 B)
+struct ESubRec_45c370 {
+    void *m_0;
+    char pad4[0x20 - 4];
+};
+struct EResList_462b80 {
+    void *FindFromBack(void *item, int a);
+    void PushFront(void *item);
+};
+struct ECell_45c370 {
+    char pad0[0x1c];
+    unsigned int m_subBits;
+    int pad20;
+    ESubRec_45c370 *m_subs;
+    char pad28[0x68 - 0x28];
+    EResList_462b80 m_list;
+    char pad69[0x80 - 0x69];
+};
+struct EGrid2_45c370 {
+    char pad0[0x4c];
+    unsigned int m_bits;
+    int pad50;
+    ECell_45c370 *m_cells;
+    void *GetItem(int idxA, int idxB); // 0x0045c370
+    bool AddRef(void *item, int idx, int unused); // 0x00462b80
+};
+
+void *EGrid2_45c370::GetItem(int idxA, int idxB) // 0x0045c370
+{
+    if (idxA >= (int)((m_bits >> 5) & 0x7ffffff)) {
+        return 0;
+    }
+    ECell_45c370 *cell = &m_cells[idxA];
+    if (idxB >= (int)((cell->m_subBits >> 5) & 0x7ffffff)) {
+        return 0;
+    }
+    ESubRec_45c370 *sub = &cell->m_subs[idxB];
+    return sub->m_0;
+}
+
+bool EGrid2_45c370::AddRef(void *item, int idx, int unused) // 0x00462b80
+{
+    if (idx >= (int)((m_bits >> 5) & 0x7ffffff)) {
+        return false;
+    }
+    ECell_45c370 *cell = &m_cells[idx];
+    {
+        void *found = cell->m_list.FindFromBack(item, 0);
+        if (!found) {
+            cell->m_list.PushFront(item);
+        }
+    }
+    return true;
+}
+
+// 2. 0x006a2a00 (98 B)
+struct ECurveA_6a2a00 {
+    int pad0;
+    int pad4;
+    float m_8;
+    char padc[0x58 - 0xc];
+};
+struct ECurveB_6a2a00 {
+    char pad0[0x18];
+    float m_18;
+    int pad1c;
+};
+struct EAnimCurve_6a2a00 {
+    unsigned int m_countA;
+    ECurveA_6a2a00 *m_arrA;
+    int pad8;
+    unsigned int m_countB;
+    ECurveB_6a2a00 *m_arrB;
+    float GetValue(unsigned int idx); // 0x006a2a00
+};
+
+float EAnimCurve_6a2a00::GetValue(unsigned int idx) // 0x006a2a00
+{
+    if (m_countB <= 0) {
+        if (idx > 0 && idx < m_countA) {
+            return m_arrA[idx - 1].m_8;
+        } else {
+            return 0.0f;
+        }
+    }
+    if (idx < m_countB) {
+        return m_arrB[idx].m_18;
+    } else {
+        return 0.0f;
+    }
+}
+
+// 6. 0x004d0340 (97 B)
+struct EVec3_4d0340 {
+    float x, y, z;
+};
+extern float __cdecl SafeDivide_4d0340(float a, float b);
+struct ECamProj_4d0340 {
+    char pad0[0x15c];
+    float m_15c;
+    char pad160[0x16c - 0x160];
+    float m_16c;
+    char pad170[0x17c - 0x170];
+    float m_17c;
+    char pad180[0x18c - 0x180];
+    float m_18c;
+    float ProjectScale(const EVec3_4d0340 *p, float val); // 0x004d0340
+};
+
+float ECamProj_4d0340::ProjectScale(const EVec3_4d0340 *p, float val) // 0x004d0340
+{
+    float d = ((m_15c * p->x) + (m_16c * p->y) + (m_17c * p->z)) + m_18c;
+    return SafeDivide_4d0340(val, d);
+}
+
+// 7. 0x004fbd30 (97 B)
+struct EAppDt_4fbd30 {
+    char pad0[0x14c];
+    float m_dt;
+    inline float GetDtMs() { return (float)(m_dt * 1000.0); }
+};
+extern EAppDt_4fbd30 *g_appDt_4fbd30;
+struct EGameTimer_4fbd30 {
+    char pad0[0x140];
+    float m_140;
+    float m_144;
+    void Advance(); // 0x004fbd30
+};
+
+void EGameTimer_4fbd30::Advance() // 0x004fbd30
+{
+    m_140 += g_appDt_4fbd30->GetDtMs();
+    m_144 += g_appDt_4fbd30->GetDtMs();
+}
+
+// 8. 0x0052d1d0 (97 B)
+struct ESubSys_52d1d0 {
+    ~ESubSys_52d1d0();
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+extern ESubSys_52d1d0 *g_subSys_52d1d0;
+
+bool ShutdownSub_52d1d0() // 0x0052d1d0
+{
+    if (g_subSys_52d1d0) {
+        delete g_subSys_52d1d0;
+        g_subSys_52d1d0 = 0;
+    }
+    return true;
+}
+
+// 9. 0x00533800 (97 B)
+struct EPair2_533800 {
+    int a, b;
+};
+struct ESetRect8_533800 {
+    char pad0[0xa78];
+    EPair2_533800 m_a78;
+    EPair2_533800 m_a80;
+    EPair2_533800 m_a88;
+    EPair2_533800 m_a90;
+    void Set(EPair2_533800 p0, EPair2_533800 p1, EPair2_533800 p2, EPair2_533800 p3); // 0x00533800
+};
+
+void ESetRect8_533800::Set(EPair2_533800 p0, EPair2_533800 p1, EPair2_533800 p2, EPair2_533800 p3) // 0x00533800
+{
+    m_a78 = p0;
+    m_a80 = p1;
+    m_a88 = p2;
+    m_a90 = p3;
+}
+
+// 10. 0x0054d3c0 (97 B)
+struct ERelObj_54d3c0 {
+    virtual void V00();
+    virtual void Release();
+};
+struct ERelease2_54d3c0 {
+    ERelObj_54d3c0 *m_0;
+    char pad4[0x120 - 4];
+    ERelObj_54d3c0 *m_120;
+    void Release(); // 0x0054d3c0
+};
+
+void ERelease2_54d3c0::Release() // 0x0054d3c0
+{
+    if (m_120) {
+        m_120->Release();
+        m_120 = 0;
+    }
+    if (m_0) {
+        m_0->Release();
+        m_0 = 0;
+    }
+}
+
+// 11. 0x005f2cb0 (97 B)
+struct EAppDel_5f2cb0 {
+    void DeleteLater(void *ent);
+};
+extern EAppDel_5f2cb0 *g_appDel_5f2cb0;
+struct EEntPtrArr_5f2cb0 {
+    void *m_0;
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+struct EEntArr_5f2cb0 {
+    EEntPtrArr_5f2cb0 *m_0;
+    int m_4;
+    void DestroyAll(); // 0x005f2cb0
+};
+
+void EEntArr_5f2cb0::DestroyAll() // 0x005f2cb0
+{
+    for (int i = 0; i < m_4; ++i) {
+        g_appDel_5f2cb0->DeleteLater(m_0[i].m_0);
+    }
+    delete m_0;
+    m_0 = (EEntPtrArr_5f2cb0 *)0xdeadbeef;
+}
+
+// 12. 0x006188f0 (97 B)
+struct EScriptObj_6188f0 {
+    void GetIntField(const char *name, int *out);
+};
+struct EPlayerWrap_6188f0 {
+    char pad0[0xc];
+    EScriptObj_6188f0 *m_c;
+};
+struct EAppHud_6188f0 {
+    char pad0[0x818c];
+    EPlayerWrap_6188f0 *m_818c;
+};
+extern EAppHud_6188f0 *g_appHud_6188f0;
+struct EArrowheadHUD_6188f0 {
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    void UpdateBase();
+    void Update(); // 0x006188f0
+};
+
+void EArrowheadHUD_6188f0::Update() // 0x006188f0
+{
+    EScriptObj_6188f0 *scr;
+    int val = 0;
+    EPlayerWrap_6188f0 *pw = g_appHud_6188f0->m_818c;
+    scr = pw->m_c;
+    scr->GetIntField("stats.arrowheads", &val);
+    if (val < m_c && m_10 == 0) {
+        m_c = val;
+    }
+    UpdateBase();
+}
+
+// 13. 0x0069d3a0 (97 B)
+struct EPairItem_69d3a0 {
+    int m_0;
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+struct EPairDel_69d3a0 {
+    char pad0[0x2c];
+    EPairItem_69d3a0 *m_2c;
+    EPairItem_69d3a0 *m_30;
+    void Clear(); // 0x0069d3a0
+};
+
+void EPairDel_69d3a0::Clear() // 0x0069d3a0
+{
+    delete m_2c;
+    m_2c = 0;
+    delete m_30;
+    m_30 = 0;
+    m_2c = 0;
+    m_30 = 0;
+}
+
+// 14. 0x0061f360 (96 B)
+struct EChanData_61f360 {
+    char pad0[0x20];
+    int m_20;
+    int pad24;
+    unsigned char m_28;
+    char pad29[0x34 - 0x29];
+    int m_34;
+    int pad38;
+    unsigned char m_3c;
+    char pad3d[0x48 - 0x3d];
+    int m_48;
+    int pad4c;
+    unsigned char m_50;
+};
+struct EChanClr_61f360 {
+    EChanData_61f360 *m_0;
+    void Clear(int ch); // 0x0061f360
+};
+
+void EChanClr_61f360::Clear(int ch) // 0x0061f360
+{
+    EChanData_61f360 *d = m_0;
+    if (ch == 0) {
+        d->m_3c = 0;
+        d->m_34 = 0;
+    } else if (ch == 1) {
+        d->m_28 = 0;
+        d->m_20 = 0;
+    } else if (ch == 2) {
+        d->m_50 = 0;
+        d->m_48 = 0;
+    }
+}
+
+// 15. 0x00622f00 (96 B)
+struct ESndLoad_622f00 {
+    virtual void V00();
+    virtual void V04();
+    virtual void V08();
+    virtual void V0C();
+    virtual void V10();
+    virtual void V14();
+    virtual void V18();
+    virtual void V1C();
+    virtual int LoadSound(const char *name);
+};
+struct EAppSndLoad_622f00 {
+    char pad0[0x198];
+    ESndLoad_622f00 *m_sound;
+};
+extern EAppSndLoad_622f00 *g_appSndLoad_622f00;
+struct EGoalSnd_622f00 {
+    char pad0[0x5c];
+    int m_5c;
+    int m_60;
+    void Load(); // 0x00622f00
+};
+
+void EGoalSnd_622f00::Load() // 0x00622f00
+{
+    m_5c = g_appSndLoad_622f00->m_sound->LoadSound("GoalAppear");
+    m_60 = g_appSndLoad_622f00->m_sound->LoadSound("GoalSlide");
+}
+
+// 16. 0x00636b50 (96 B)
+struct EScroll11_636b50 {
+    char pad0[0x174];
+    int m_174;
+    char pad178[0x184 - 0x178];
+    int m_184;
+    int m_188;
+    void ScrollDown(); // 0x00636b50
+};
+
+void EScroll11_636b50::ScrollDown() // 0x00636b50
+{
+    if (m_174 > 11) {
+        int maxOff = m_174 - 11;
+        if (m_184 < maxOff) {
+            m_184 += 1;
+            m_188 = m_184 + 11;
+        }
+    }
+}
+
+// 17. 0x005e66c0 (95 B)
+struct EStrRing_5e66c0 {
+    char *m_0;
+    char *m_4;
+    char *m_8;
+    char *Next(); // 0x005e66c0
+};
+
+char *EStrRing_5e66c0::Next() // 0x005e66c0
+{
+    char *p;
+    char *res = m_8;
+    p = res;
+    while (*p) {
+        p += 1;
+    }
+    p += 1;
+    m_8 = p;
+    if (m_8 >= m_4) {
+        m_8 = m_0;
+    }
+    return res;
+}
+
+// 18. 0x005eab60 (95 B)
+struct EMeshSubItem_5eab60 {
+    int m_0;
+    static void operator delete(void *p) { _aligned_free(p); }
+};
+struct EMeshSub_5eab60 {
+    EMeshSubItem_5eab60 *m_0;
+    int m_4;
+    EMeshSubItem_5eab60 *m_8;
+    int m_c;
+    ~EMeshSub_5eab60(); // 0x005eab60
+};
+
+EMeshSub_5eab60::~EMeshSub_5eab60() // 0x005eab60
+{
+    delete m_8;
+    m_8 = 0;
+    m_c = 0;
+    delete m_0;
+    m_0 = 0;
+    m_4 = 0;
+}
+
+// 19. 0x0060ff90 (95 B)
+struct EVec4_60ff90 {
+    float x, y, z, w;
+    inline EVec4_60ff90(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
+};
+
+EVec4_60ff90 operator*(float s, const EVec4_60ff90 &v) // 0x0060ff90
+{
+    return EVec4_60ff90(s * v.x, s * v.y, s * v.z, s * v.w);
+}
+
+// 20. 0x004f8f00 (94 B)
+extern bool __cdecl CheckOverrideLang_4f8f00();
+extern "C" __declspec(dllimport) unsigned short __stdcall GetUserDefaultLangID();
+
+int GetSystemLang_4f8f00() // 0x004f8f00
+{
+    if (CheckOverrideLang_4f8f00()) {
+        return 0;
+    } else {
+        unsigned short lang = GetUserDefaultLangID() & 0x3ff;
+        switch (lang) {
+        case 9:
+            return 0;
+        case 7:
+            return 2;
+        case 12:
+            return 1;
+        }
+        return 0;
+    }
+}
+
+// 21. 0x00564a20 (94 B)
+struct ESndParam_564a20 {
+    virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
+    virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
+    virtual void V20(); virtual void V24(); virtual void V28(); virtual void V2C();
+    virtual void V30(); virtual void V34(); virtual void V38(); virtual void V3C();
+    virtual void V40(); virtual void V44(); virtual void V48(); virtual void V4C();
+    virtual void V50(); virtual void V54(); virtual void V58(); virtual void V5C();
+    virtual void V60(); virtual void V64(); virtual void V68(); virtual void V6C();
+    virtual void V70(); virtual void V74(); virtual void V78(); virtual void V7C();
+    virtual void V80(); virtual void V84(); virtual void V88(); virtual void V8C();
+    virtual void V90(); virtual void V94(); virtual void V98(); virtual void V9C();
+    virtual void VA0(); virtual void VA4(); virtual void VA8(); virtual void VAC();
+    virtual void VB0(); virtual void VB4(); virtual void VB8(); virtual void VBC();
+    virtual void VC0(); virtual void VC4();
+    virtual void SetParam(const char *name, float val, int handle, int bus);
+};
+struct EAppTK_564a20 {
+    char pad0[0x198];
+    ESndParam_564a20 *m_sound;
+    char pad19c[0x841c - 0x19c];
+    int m_841c;
+};
+extern EAppTK_564a20 *g_appTK_564a20;
+struct ETKSnd_564a20 {
+    char pad0[0x274];
+    int m_274;
+    void SetDist(float d); // 0x00564a20
+};
+
+void ETKSnd_564a20::SetDist(float d) // 0x00564a20
+{
+    if (m_274) {
+        g_appTK_564a20->m_sound->SetParam("TK Distance", d, m_274, g_appTK_564a20->m_841c);
+    }
+}
+
+// 22. 0x0063a150 (93 B)
+struct ELevelChk_63a150 {
+    bool IsMental(const char *code); // 0x0063a150
+};
+
+bool ELevelChk_63a150::IsMental(const char *code) // 0x0063a150
+{
+    if (_stricmp(code, "CA") == 0) {
+        return false;
+    }
+    if (_stricmp(code, "AS") == 0) {
+        return false;
+    }
+    if (_stricmp(code, "LL") == 0) {
+        return false;
+    }
+    return true;
+}
+
+// 24. 0x005065b0 (92 B)
+extern bool g_pausedFlag_5065b0;
+extern int g_savedVal_5065b0;
+struct EGameApp_5065b0 {
+    char pad0[0x9a30];
+    int m_9a30;
+    void SetPaused(bool p); // 0x005065b0
+};
+
+void EGameApp_5065b0::SetPaused(bool p) // 0x005065b0
+{
+    if (p == g_pausedFlag_5065b0) {
+        return;
+    }
+    if (p) {
+        g_savedVal_5065b0 = m_9a30;
+        m_9a30 = 0;
+    } else {
+        m_9a30 = g_savedVal_5065b0;
+    }
+    g_pausedFlag_5065b0 = p;
+}
 #endif
 
 
