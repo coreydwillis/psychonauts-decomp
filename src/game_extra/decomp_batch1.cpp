@@ -451,20 +451,27 @@ struct EGSVec3 {
     }
 };
 
-struct EGSColor {
+struct Color {
     float r, g, b, a;
-    EGSColor(float ar, float ag, float ab, float aa) {
+    Color(float ar, float ag, float ab, float aa) {
         r = ar;
         g = ag;
         b = ab;
         a = aa;
     }
-    EGSColor &operator/=(float s); // 0x005061a0
+    Color &operator/=(float s) { // 0x005061a0
+        float inv = 1.0f / s;
+        r *= inv;
+        g *= inv;
+        b *= inv;
+        a *= inv;
+        return *this;
+    }
 };
 
 struct EGS2DLines {
-    void DrawCurve(EGSVec3 *pts, int count, int segs, float width, const EGSColor &color, unsigned int flags, const int *a, const float *b); // 0x005555d0
-    void DrawLine(EGSVec2 a, EGSVec2 b, float width, const EGSColor &color, unsigned int flags); // 0x00555fa0
+    void DrawCurve(EGSVec3 *pts, int count, int segs, float width, const Color &color, unsigned int flags, const int *a, const float *b); // 0x005555d0
+    void DrawLine(EGSVec2 a, EGSVec2 b, float width, const Color &color, unsigned int flags); // 0x00555fa0
 };
 
 struct EGSGameApp {
@@ -496,7 +503,7 @@ void EGoalSheet::DrawLineToSummary(EGSVec3 pos)
     float v18 = m_page->GetScale();
     int v13 = 5;
     EGSVec3 v15[5];
-    EGSColor v14(254.0f, 85.0f, 1.0f, 255.0f);
+    Color v14(254.0f, 85.0f, 1.0f, 255.0f);
     v14 /= 255.0f;
 
     pos.x -= v18 * 15.0;

@@ -2768,7 +2768,7 @@ address,size,origin,name,status,object
 0x00505b50,259,gap,GameApp::AddProceduralTextOnMeshEntity,matching,firstpass/GameApp.cpp
 0x00505c60,137,pointer,GameApp::UnloadTextMeshTextures,matching,firstpass/GameApp.cpp
 0x00505cf0,1198,pointer,GameApp::offscreenDrawAllTextToTextures,,
-0x005061a0,86,pointer,?_0Color,matching,game_extra/dialog_lua.cpp
+0x005061a0,86,pointer,?_0Color,matching,game_extra/decomp_batch1.cpp
 0x00506200,664,gap,GameApp::DumpEntityInfo,,
 0x005064a0,157,pointer,GameApp::PushControlHandler,matching,game_extra/gameapp.cpp
 0x00506540,107,pointer,EGameApp_506540::HasActiveType,matching,game_extra/physics.cpp
@@ -6939,7 +6939,7 @@ address,size,origin,name,status,object
 0x00635090,116,pointer,EGoalSheet::Shutdown,matching,firstpass/UIIngameMenu.cpp
 0x00635110,57,pointer,EPageStep_635110::Step,matching,game_extra/physics.cpp
 0x00635150,257,gap,EGoalSheet::expandItemRecurse,matching,firstpass/UIIngameMenu.cpp
-0x00635260,1008,gap,EGoalSheet::DrawLineToSummary,,
+0x00635260,1008,gap,EGoalSheet::DrawLineToSummary,matching,game_extra/decomp_batch1.cpp
 0x00635650,1805,pointer,EGoalSheet::DrawArrowLine,,
 0x00635d60,654,gap,FormatStringToScriptStats,,
 0x00635ff0,141,gap,,matching,firstpass/UIIngameMenu.cpp
