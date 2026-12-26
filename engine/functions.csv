@@ -4559,7 +4559,7 @@ address,size,origin,name,status,object
 0x0058fdc0,94,gap,SetHeightFogRange,matching,game/render_lua.cpp
 0x0058fe20,151,gap,SetHeightFogRange_impl,matching,game/render_lua.cpp
 0x0058fec0,94,gap,SetVolumeFogColor,matching,game/render_lua.cpp
-0x0058ff20,426,gap,SetVolumeFogColor_impl,,
+0x0058ff20,426,gap,SetVolumeFogColor_impl,matching,game/render_lua.cpp
 0x005900d0,94,gap,SetDetailCullingRange,matching,game/render_lua.cpp
 0x00590130,262,gap,SetDetailCullingRange_impl,matching,game/render_lua.cpp
 0x00590240,94,gap,SetDistortionScale,matching,game/render_lua.cpp
@@ -4573,7 +4573,7 @@ address,size,origin,name,status,object
 0x005906c0,94,gap,SetDistortionFullScreen,matching,game/render_lua.cpp
 0x00590720,135,gap,SetDistortionFullScreen_impl,matching,game/render_lua.cpp
 0x005907b0,94,gap,SetShadowColor,matching,game/render_lua.cpp
-0x00590810,400,gap,SetShadowColor_impl,,
+0x00590810,400,gap,SetShadowColor_impl,matching,game/render_lua.cpp
 0x005909a0,94,gap,SetShadowBlendMode,matching,game/render_lua.cpp
 0x00590a00,137,gap,SetShadowBlendMode_impl,matching,game/render_lua.cpp
 0x00590a90,94,gap,SetShadowFixedDirection,matching,game/render_lua.cpp
@@ -4589,7 +4589,7 @@ address,size,origin,name,status,object
 0x00590ee0,94,gap,SetLightRigIntensity,matching,game/render_lua.cpp
 0x00590f40,119,gap,SetLightRigIntensity_impl,matching,game/render_lua.cpp
 0x00590fc0,94,gap,SetLightRigBoost,matching,game/render_lua.cpp
-0x00591020,365,gap,SetLightRigBoost_impl,,
+0x00591020,365,gap,SetLightRigBoost_impl,matching,game/render_lua.cpp
 0x00591190,94,gap,SetPsiLightColor,matching,game/render_lua.cpp
 0x005911f0,309,gap,SetPsiLightColor_impl,matching,game/render_lua.cpp
 0x00591330,94,gap,SetNumWaterBlurs,matching,game/render_lua.cpp
@@ -4597,11 +4597,11 @@ address,size,origin,name,status,object
 0x00591430,94,gap,SetNumGlowBlurs,matching,game/render_lua.cpp
 0x00591490,145,gap,SetNumGlowBlurs_impl,matching,game/render_lua.cpp
 0x00591530,94,gap,SetGlareColor,matching,game/render_lua.cpp
-0x00591590,411,gap,SetGlareColor_impl,,
+0x00591590,411,gap,SetGlareColor_impl,matching,game/render_lua.cpp
 0x00591730,94,gap,SetMotionBlurEnable,matching,game/render_lua.cpp
 0x00591790,231,gap,SetMotionBlurEnable_impl,matching,game/render_lua.cpp
 0x00591880,94,gap,SetMotionBlurInput,matching,game/render_lua.cpp
-0x005918e0,382,gap,SetMotionBlurInput_impl,,
+0x005918e0,382,gap,SetMotionBlurInput_impl,matching,game/render_lua.cpp
 0x00591a60,94,gap,SetMotionBlurOutput,matching,game/render_lua.cpp
 0x00591ac0,358,gap,SetMotionBlurOutput_impl,matching,game/render_lua.cpp
 0x00591c30,94,gap,SetMotionBlurScale,matching,game/render_lua.cpp
@@ -4635,7 +4635,7 @@ address,size,origin,name,status,object
 0x00593050,94,gap,SetBinaryAlphaThreshhold,matching,game/render_lua.cpp
 0x005930b0,156,gap,SetBinaryAlphaThreshhold_impl,matching,game/render_lua.cpp
 0x00593150,94,gap,PlayVideo,matching,game/render_lua.cpp
-0x005931b0,550,gap,PlayVideo_impl,,
+0x005931b0,550,gap,PlayVideo_impl,matching,game/render_lua.cpp
 0x005933e0,94,gap,SetVideoVolume,matching,game/render_lua.cpp
 0x00593440,115,gap,SetVideoVolume_impl,matching,game/render_lua.cpp
 0x005934c0,94,gap,CaptureScreenShot,matching,game/render_lua.cpp
@@ -4653,7 +4653,7 @@ address,size,origin,name,status,object
 0x00593aa0,94,gap,SetEntityVisible,matching,game/render_lua.cpp
 0x00593b00,130,gap,SetEntityVisible_impl,matching,game/render_lua.cpp
 0x00593b90,94,gap,SetEntityColor,matching,game/render_lua.cpp
-0x00593bf0,422,gap,SetEntityColor_impl,,
+0x00593bf0,422,gap,SetEntityColor_impl,matching,game/render_lua.cpp
 0x00593da0,94,gap,SetEntityAlpha,matching,game/render_lua.cpp
 0x00593e00,265,gap,SetEntityAlpha_impl,matching,game/render_lua.cpp
 0x00593f10,94,gap,GetEntityAlpha,matching,game/render_lua.cpp
@@ -4663,13 +4663,13 @@ address,size,origin,name,status,object
 0x005941a0,94,gap,SetEntityGlow,matching,game/render_lua.cpp
 0x00594200,358,gap,SetEntityGlow_impl,matching,game/render_lua.cpp
 0x00594370,94,gap,SetEntityAura,matching,game/render_lua.cpp
-0x005943d0,392,gap,SetEntityAura_impl,,
+0x005943d0,392,gap,SetEntityAura_impl,matching,game/render_lua.cpp
 0x00594560,94,gap,SetEntityAuraColor,matching,game/render_lua.cpp
 0x005945c0,115,gap,SetEntityAuraColor_impl,matching,game/render_lua.cpp
 0x00594640,94,gap,EnableAuras,matching,game/render_lua.cpp
 0x005946a0,140,gap,EnableAuras_impl,matching,game/render_lua.cpp
 0x00594730,94,gap,SetEntitySolidColor,matching,game/render_lua.cpp
-0x00594790,409,gap,SetEntitySolidColor_impl,,
+0x00594790,409,gap,SetEntitySolidColor_impl,matching,game/render_lua.cpp
 0x00594930,94,gap,SetEntitySolidColorIntensity,matching,game/render_lua.cpp
 0x00594990,198,gap,SetEntitySolidColorIntensity_impl,matching,game/render_lua.cpp
 0x00594a60,94,gap,SetEntityTexCoordVel,matching,game/render_lua.cpp
@@ -4693,7 +4693,7 @@ address,size,origin,name,status,object
 0x00595380,94,gap,GetLightPosition,matching,game/render_lua.cpp
 0x005953e0,179,gap,GetLightPosition_impl,matching,game/render_lua.cpp
 0x005954a0,94,gap,SetLightColor,matching,game/render_lua.cpp
-0x00595500,537,gap,SetLightColor_impl,,
+0x00595500,537,gap,SetLightColor_impl,matching,game/render_lua.cpp
 0x00595720,94,gap,GetLightColor,matching,game/render_lua.cpp
 0x00595780,312,gap,GetLightColor_impl,matching,game/render_lua.cpp
 0x005958c0,94,gap,SetLightBrightness,matching,game/render_lua.cpp

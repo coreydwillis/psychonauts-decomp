@@ -692,7 +692,9 @@ public:
     Vector3 m_direction;            // 0x3c, provisional name
     Vector3 m_up;                   // 0x48, provisional name
     float m_radius;                 // 0x54
-    char pad58[0x6c - 0x58];
+    char pad58[0x5c - 0x58];
+    Vector3 m_targetColor;          // 0x5c
+    float m_colorFadeTime;          // 0x68
     float m_targetBrightness;       // 0x6c
     float m_fadeTime;               // 0x70
     struct ELightCone { char pad0[8]; const float &GetFar() { return m_8; } float m_8, m_c; } *m_cone;    // 0x74, provisional name

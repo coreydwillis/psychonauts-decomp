@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,587 / 10,930 | 813,404 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| **Reconstructed (`matching`)** | 6,597 / 10,930 | 817,698 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
 | original code | 4,117 | 2,003,356 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 153 | 102,068 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 143 | 97,774 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -18,7 +18,7 @@
 
 | Owning Issue | Subsystem Queue | Unresolved Entries | Mapped Bytes |
 | :--- | :--- | ---: | ---: |
-| #13 | Rendering | 761 | 442,755 |
+| #13 | Rendering | 751 | 438,461 |
 | #23 | UI | 818 | 434,429 |
 | #11 | Entities | 500 | 323,407 |
 | #15 | Input and saves | 449 | 193,930 |
@@ -32,7 +32,7 @@
 | #10 | Meshes | 40 | 17,987 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (228 entries)
+## Named Unresolved Symbols (218 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -100,18 +100,8 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x00589ed0` | `Rail_ShowClosestPoints_impl` | 352 | 1 (Rail_ShowClosestPoints) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x0058a090` | `PrecomputeTrajectory_impl` | 1,079 | 1 (PrecomputeTrajectory) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
 | `0x0058d680` | `CreateTKClaw_impl` | 533 | 1 (CreateTKClaw) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x0058ff20` | `SetVolumeFogColor_impl` | 426 | 1 (SetVolumeFogColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00590810` | `SetShadowColor_impl` | 400 | 1 (SetShadowColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00591020` | `SetLightRigBoost_impl` | 365 | 1 (SetLightRigBoost) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00591590` | `SetGlareColor_impl` | 411 | 1 (SetGlareColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005918e0` | `SetMotionBlurInput_impl` | 382 | 1 (SetMotionBlurInput) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x00592320` | `RenderSpline_impl` | 640 | 1 (RenderSpline) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005927d0` | `RenderLightTrail_impl` | 1,054 | 1 (RenderLightTrail) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005931b0` | `PlayVideo_impl` | 550 | 1 (PlayVideo) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00593bf0` | `SetEntityColor_impl` | 422 | 1 (SetEntityColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x005943d0` | `SetEntityAura_impl` | 392 | 1 (SetEntityAura) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00594790` | `SetEntitySolidColor_impl` | 409 | 1 (SetEntitySolidColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
-| `0x00595500` | `SetLightColor_impl` | 537 | 1 (SetLightColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005980d0` | `PlaySoundWithBabble` | 2,099 | 0 (Lua reg in `src/game/sound_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #14 (Audio) |
 | `0x0059f110` | `SplineSetValues_impl` | 438 | 1 (SplineSetValues) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005a0030` | `Trigger_GetListeners_impl` | 185 | 1 (Trigger_GetListeners) | stub (LUA_FUNCTION_TODO) | #12 (Physics) |
