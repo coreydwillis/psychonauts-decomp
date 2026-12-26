@@ -13,6 +13,8 @@ class EMemStackMark;
 
 class EMemStack {
 public:
+    EMemStack(unsigned int size);   // 0x006a4ac0
+    ~EMemStack();                   // 0x006a4b70
     void *Alloc(unsigned int size, unsigned int align);
     bool Commit(unsigned int size);
     void PopTo(unsigned int size)

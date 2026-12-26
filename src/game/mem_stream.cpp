@@ -3,6 +3,21 @@
 #include "engine.h"
 #include "stream.h"
 
+EMemReader::EMemReader(char *data, int size, int mode) // 0x006a5e70
+    : m_data(data), m_size(size), m_position(0), m_ownsData(mode == 1)
+{
+}
+
+EMemReader::EMemReader(EMemBuf4 *buf) // 0x006a5f00
+    : m_data(buf->m_data), m_size(buf->m_size), m_position(0), m_ownsData(false)
+{
+}
+
+EMemReader::EMemReader(EMemBuf8 *buf) // 0x006a5f60
+    : m_data(buf->m_data), m_size(buf->m_size), m_position(0), m_ownsData(false)
+{
+}
+
 EMemReader::EMemReader(TArray<char> *data) // 0x006a5fc0
     : m_data(&(*data)[0]), m_size(data->GetCount()), m_position(0), m_ownsData(false)
 {

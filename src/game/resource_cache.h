@@ -123,6 +123,7 @@ public:
     void *Remove(const char *name, void *fallback);
     void Unlink(unsigned int handle, unsigned int bucket);
     void RemoveAll();
+    unsigned int GetMemoryUsage();                  // 0x006a6180
 
     ResourceCacheHandle *m_buckets; // 0x18
     unsigned int m_bucketCount;     // 0x1c
