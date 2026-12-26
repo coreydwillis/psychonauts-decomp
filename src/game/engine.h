@@ -1940,6 +1940,7 @@ public:
     void ClearBitfield(EScriptObject *so, const char *name);                // 0x005d12b0
     bool SetBitfieldBit(EScriptObject *so, const char *name, int bit, bool value);  // 0x005d1cb0
     bool GetBitfieldBit(EScriptObject *so, const char *name, int bit);      // 0x005d1e30
+    int LoadClass(const char *name, const char *parent, bool flag);         // 0x005cd3a0
 
     char pad0[8];
     lua_State *m_L;         // 0x08

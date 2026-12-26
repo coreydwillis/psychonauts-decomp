@@ -7,9 +7,9 @@
 
 | Path / Substitute | Entries | Mapped Bytes | Status |
 | :--- | ---: | ---: | :--- |
-| **Reconstructed (`matching`)** | 6,668 / 10,930 | 844,775 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
-| original code | 4,116 | 2,003,113 | Unresolved: requires substitute or native match |
-| stub (LUA_FUNCTION_TODO) | 73 | 70,940 | Unresolved: requires substitute or native match |
+| **Reconstructed (`matching`)** | 6,677 / 10,930 | 848,911 / 2,935,679 | Runs reconstructed C/C++ (includes 510 Lua 4.0 runtime functions) |
+| original code | 4,115 | 2,002,879 | Unresolved: requires substitute or native match |
+| stub (LUA_FUNCTION_TODO) | 65 | 67,038 | Unresolved: requires substitute or native match |
 | stub (LUA_FUNCTION_NOSTACK_TODO) | 12 | 14,886 | Unresolved: requires substitute or native match |
 | static CRT | 16 | 1,695 | Unresolved: requires substitute or native match |
 | DLL import | 45 | 270 | Unresolved: requires substitute or native match |
@@ -20,11 +20,11 @@
 | :--- | :--- | ---: | ---: |
 | #13 | Rendering | 736 | 431,655 |
 | #23 | UI | 801 | 427,758 |
-| #11 | Entities | 483 | 317,372 |
+| #11 | Entities | 478 | 315,304 |
 | #15 | Input and saves | 447 | 193,036 |
 | #8 | Scripts | 347 | 167,748 |
 | #20 | Boundary review | 7 | 135,921 |
-| #7 | Animation | 183 | 123,755 |
+| #7 | Animation | 179 | 121,687 |
 | #12 | Physics | 204 | 91,543 |
 | #9 | Resources | 259 | 75,302 |
 | #22 | Unclassified | 283 | 70,736 |
@@ -32,7 +32,7 @@
 | #10 | Meshes | 39 | 17,550 |
 | #21 | Imports and runtime | 418 | 13,298 |
 
-## Named Unresolved Symbols (148 entries)
+## Named Unresolved Symbols (140 entries)
 
 Every named unmatched symbol currently referenced in `engine/functions.csv` or stubbed in `src/game/*.cpp`:
 
@@ -90,7 +90,6 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005b2bb0` | `RotateEntityY_impl` | 1,029 | 1 (RotateEntityY) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005b3400` | `VectorToEuler_impl` | 689 | 1 (VectorToEuler) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005b4070` | `RotateLike_impl` | 476 | 1 (RotateLike) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005b42b0` | `MathRotateY_impl` | 382 | 1 (MathRotateY) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005b4490` | `ApplyOrientation_impl` | 576 | 1 (ApplyOrientation) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005b50b0` | `ShootEntityAtTarget_impl` | 920 | 1 (ShootEntityAtTarget) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005b54b0` | `LaunchEntity_impl` | 636 | 1 (LaunchEntity) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
@@ -106,16 +105,9 @@ Every named unmatched symbol currently referenced in `engine/functions.csv` or s
 | `0x005bf2a0` | `FadeToColor_impl` | 889 | 1 (FadeToColor) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
 | `0x005bf680` | `MakeDialogFile_impl` | 961 | 1 (MakeDialogFile) | stub (LUA_FUNCTION_TODO) | #9 (Resources) |
 | `0x005bfbb0` | `LoadBlendAnim_impl` | 581 | 1 (LoadBlendAnim) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
-| `0x005c17c0` | `GetOrientation_impl` | 509 | 1 (GetOrientation) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005c2c60` | `LoadWorldMesh_impl` | 657 | 1 (LoadWorldMesh) | stub (LUA_FUNCTION_TODO) | #10 (Meshes) |
 | `0x005c2f60` | `SetWorldMeshActive_impl` | 543 | 1 (SetWorldMeshActive) | stub (LUA_FUNCTION_TODO) | #10 (Meshes) |
-| `0x005c31e0` | `DebugDumpDomainEntities_impl` | 480 | 1 (DebugDumpDomainEntities) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
-| `0x005c3520` | `LoadAnim_impl` | 521 | 1 (LoadAnim) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
-| `0x005c3a20` | `LoadPriorityAnim_impl` | 455 | 1 (LoadPriorityAnim) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
-| `0x005c3f20` | `IsPlayingAnim_impl` | 541 | 1 (IsPlayingAnim) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
 | `0x005c41a0` | `GetAnimCompletion_impl` | 633 | 1 (GetAnimCompletion) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
-| `0x005c4480` | `SetAnimCompletion_impl` | 551 | 1 (SetAnimCompletion) | stub (LUA_FUNCTION_TODO) | #7 (Animation) |
-| `0x005c4c70` | `CreateObject_impl` | 463 | 1 (CreateObject) | stub (LUA_FUNCTION_TODO) | #11 (Entities) |
 | `0x005c4fa0` | `GetDirectoryListing_impl` | 330 | 1 (GetDirectoryListing) | stub (LUA_FUNCTION_TODO) | #9 (Resources) |
 | `0x005c50f0` | `DoFileDirectory` | 438 | 0 (Lua reg in `src/game/script_lua.cpp`) | stub (LUA_FUNCTION_NOSTACK_TODO) | #9 (Resources) |
 | `0x005c5850` | `AttachDecal_impl` | 1,697 | 1 (AttachDecal) | stub (LUA_FUNCTION_TODO) | #13 (Rendering) |
