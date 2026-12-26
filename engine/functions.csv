@@ -664,7 +664,7 @@ address,size,origin,name,status,object
 0x00429fc0,317,pointer,,,
 0x0042a100,271,pointer,,,
 0x0042a210,3191,pointer,,,
-0x0042ae90,59,pointer,,,
+0x0042ae90,59,pointer,ETriggerVis_42ae90::SetFlag10000,matching,game/physics.cpp
 0x0042aed0,99,pointer,,,
 0x0042af40,29,pointer,ELight::Update,matching,game/particles.cpp
 0x0042af60,820,pointer,ELight::UpdateWorld,matching,game/light.cpp
@@ -1249,7 +1249,7 @@ address,size,origin,name,status,object
 0x00462b80,97,pointer,,,
 0x00462bf0,103,pointer,ENavMesh_462bf0::DeregisterObstacle,matching,game/physics.cpp
 0x00462c60,2125,gap,,,
-0x004634b0,93,gap,,,
+0x004634b0,93,gap,ENavDump_4634b0::DumpRecursive,matching,game/physics.cpp
 0x00463510,299,gap,,,
 0x00463640,337,pointer,,,
 0x004637a0,87,gap,ENavNode_4637a0::ClearRecursive,matching,game/physics.cpp
@@ -2646,7 +2646,7 @@ address,size,origin,name,status,object
 0x004f21e0,78,gap,,,
 0x004f2230,310,gap,,,
 0x004f2370,13,pointer,,,
-0x004f2380,78,pointer,,,
+0x004f2380,78,pointer,NextSurfMask_4f2380,matching,game/physics.cpp
 0x004f23d0,66,gap,,,
 0x004f2420,79,pointer,,,
 0x004f2470,64,pointer,,,
@@ -3392,7 +3392,7 @@ address,size,origin,name,status,object
 0x0054d620,65,pointer,,,
 0x0054d670,423,pointer,,,
 0x0054d820,117,gap,ESoundDbg_54d820::WriteFlag,matching,game/menu_page.cpp
-0x0054d8a0,98,gap,,,
+0x0054d8a0,98,gap,ESoundDbgRead_54d8a0::ReadFlag,matching,game/menu_page.cpp
 0x0054d910,18,pointer,EInputRecorder::StopRecording,matching,game/game_constants.cpp
 0x0054d930,18,pointer,EInputRecorder::StopPlayback,matching,game/game_constants.cpp
 0x0054d950,68,gap,,,
@@ -6110,7 +6110,7 @@ address,size,origin,name,status,object
 0x005db8a0,43,gap,EHUD::IsPrintMessageDone,matching,game/smallmethods.cpp
 0x005db8d0,524,gap,,,
 0x005dbae0,544,gap,,,
-0x005dbd00,205,gap,,,
+0x005dbd00,205,gap,EPrintMgr_5dbd00::DeletePrintMessages,matching,game/menu_page.cpp
 0x005dbdd0,235,pointer,,,
 0x005dbec0,21,pointer,,,
 0x005dbee0,174,pointer,,,
@@ -6233,7 +6233,7 @@ address,size,origin,name,status,object
 0x005e9720,23,pointer,,,
 0x005e9740,28,pointer,,,
 0x005e9760,11,pointer,,,
-0x005e9770,84,pointer,,,
+0x005e9770,84,pointer,EFireBlast_5e9770::Start,matching,game/physics.cpp
 0x005e97d0,21,gap,EFirestarting::PunchBalloon,matching,game/powers.cpp
 0x005e97f0,11,pointer,EFirestarting::SlamGround,matching,game/powers.cpp
 0x005e9800,33,pointer,EFirestartingEntity::Reset,matching,game/entity_types.cpp
@@ -6483,7 +6483,7 @@ address,size,origin,name,status,object
 0x005ff890,3306,pointer,,,
 0x00600580,223,pointer,,,
 0x00600660,309,gap,,,
-0x006007a0,224,gap,,,
+0x006007a0,224,gap,ETKClawOpen_6007a0::OpenClaw,matching,game/physics.cpp
 0x00600880,183,gap,,,
 0x00600940,11,pointer,,,
 0x00600950,297,pointer,,,
@@ -6761,7 +6761,7 @@ address,size,origin,name,status,object
 0x006224e0,434,pointer,,,
 0x006226a0,56,pointer,,,
 0x006226e0,20,gap,,,
-0x00622700,139,gap,,,
+0x00622700,139,gap,ECollectibleDisp_622700::Show,matching,game/menu_page.cpp
 0x00622790,1595,pointer,,,
 0x00622dd0,239,gap,,,
 0x00622ec0,53,pointer,,,
@@ -6773,7 +6773,7 @@ address,size,origin,name,status,object
 0x00623320,118,pointer,,,
 0x006233a0,94,pointer,,,
 0x00623400,605,pointer,,,
-0x00623680,146,gap,,,
+0x00623680,146,gap,EGoalDisp_623680::Add,matching,game/menu_page.cpp
 0x00623720,201,gap,,,
 0x006237f0,53,pointer,,,
 0x00623830,54,gap,,,
@@ -6870,7 +6870,7 @@ address,size,origin,name,status,object
 0x00629330,51,pointer,,,
 0x00629370,151,pointer,,,
 0x00629410,48,pointer,,,
-0x00629440,74,gap,,,
+0x00629440,74,gap,EDebugItemInit_629440::Init,matching,game/menu_page.cpp
 0x00629490,507,pointer,,,
 0x00629690,4369,pointer,,,
 0x0062a7b0,77,pointer,,,
@@ -7046,7 +7046,7 @@ address,size,origin,name,status,object
 0x006421e0,13,pointer,,,
 0x006421f0,11,gap,,,
 0x00642200,11,gap,,,
-0x00642210,162,gap,,,
+0x00642210,162,gap,EQuickMenu_642210::AddItem,matching,game/menu_page.cpp
 0x006422c0,165,pointer,,,
 0x00642370,27,pointer,EOwner_642370::ClearItems,matching,game/array_owners.cpp
 0x00642390,140,pointer,,,
@@ -8477,14 +8477,14 @@ address,size,origin,name,status,object
 0x006a6b90,239,gap,ESplitText::ESplitText,matching,game/split_text.cpp
 0x006a6c80,51,gap,ESplitText::Get,matching,game/split_text.cpp
 0x006a6cc0,94,gap,AsciiToWide,matching,game/file_memory.cpp
-0x006a6d20,65,gap,,,
+0x006a6d20,65,gap,ReplaceChar_6a6d20,matching,game/physics.cpp
 0x006a6d70,83,gap,,,
 0x006a6dd0,19,gap,CopyResourceName,matching,game/file_memory.cpp
 0x006a6df0,27,gap,FreeResourceName,matching,game/file_memory.cpp
 0x006a6e10,21,code,CopyFileName,matching,game/file_memory.cpp
 0x006a6e30,27,gap,FreeFileName,matching,game/file_memory.cpp
 0x006a6e50,121,code,StrDup,matching,game/file_memory.cpp
-0x006a6ed0,72,gap,,,
+0x006a6ed0,72,gap,CopyLower_6a6ed0,matching,game/physics.cpp
 0x006a6f20,113,code,StrToLower,matching,game/smallmethods.cpp
 0x006a6fa0,239,gap,,,
 0x006a7090,45,pointer,,,
@@ -8677,7 +8677,7 @@ address,size,origin,name,status,object
 0x006aeb30,151,pointer,,,
 0x006aebd0,11,gap,,,
 0x006aebe0,20,pointer,ETimer_6aebe0::GetTotal,matching,game/small_objects.cpp
-0x006aec00,61,pointer,,,
+0x006aec00,61,pointer,ETimerStart_6aec00::Start,matching,game/menu_page.cpp
 0x006aec40,156,gap,,,
 0x006aece0,147,pointer,,,
 0x006aed80,36,pointer,ETimer_6aed80::Update,matching,game/menu_page.cpp
