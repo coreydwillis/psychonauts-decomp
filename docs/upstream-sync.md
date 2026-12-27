@@ -65,13 +65,17 @@ DrDecki's files stay untouched, so updates always fit. Ours are in files and fol
 | A function name | Add it to `fork/names.csv` |
 | The README | Change `fork/readme.md` and run `python3 fork/build.py` |
 | The Mac and Linux builds | `recomp/`, `src/platform/`, `tests/` and `CMakeLists.txt` are ours |
-| Something in DrDecki's code | Tell DrDecki, who can fix it for everybody. Until then `CMakeLists.txt` can patch a copy, as it does for `src/lua/lcode.c` |
+| Something in DrDecki's code | Tell DrDecki, who can fix it for everybody. If we need it before that, add whole lines to the file and list them in `ADDED` in `fork/sync.py` |
 
 `python3 fork/build.py` combines DrDecki's lists with ours. DrDecki's readable code counts first, then `src/game_extra`, then DrDecki's
 first pass. It writes `.github/README.md`, which GitHub shows instead of the `README.md` in the main folder, and
 `fork/progress.svg`. `--list FILE` writes the combined function list.
 
-`.gitignore` is the only file with lines from both sides. Git can't read ignore rules for the main folder from anywhere
+Two files have lines from both sides. `src/lua/lcode.c` has four more rows at the end of its opcode table, for the opcodes that
+Double Fine added to Lua. The game's table has them, and Brain Tumbler's tests build the files in `src/lua` as they are. The "Fork files"
+check fails when those rows are missing or anything else in the file is different from DrDecki's version.
+
+The other one is `.gitignore`. Git can't read ignore rules for the main folder from anywhere
 else, and ours keep the game's files out of commits. `.gitattributes` tells Git to keep the lines of both sides.
 
 ## What happens to each file
