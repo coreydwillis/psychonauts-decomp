@@ -14,7 +14,15 @@ HEADER = "address,size,origin,name,status,object\n"
 README = """# Game
 
 ![Engine](https://img.shields.io/badge/Engine-50.00%25%20(1%2F2)-green)
+![Code](https://img.shields.io/badge/Engine%20code-50.00%25-green)
 ![Map](engine/progress.svg)
+
+| Engine | 1 / 2 functions (50.00 %), 50.00 % of the code | |
+| of these: first pass | 1 functions, 50.00 % of the code | `src/firstpass`, 0 of them with their real name, guesses |
+| Known by name | 1 functions, 50.00 % of the code | `engine/names.csv`, 0 of these don't match yet |
+
+The rest is macros, and 1 are first pass code. Without the first pass 0.00 % of the code matches.
+0 of the 1134 real functions match so far, but 0 of those have a first pass version.
 
 First line of the page.
 
@@ -24,6 +32,51 @@ First line of the page.
 
 def functions(*rows):
     return HEADER + "".join("0x%08x,%d,gap,%s,%s,%s\n" % r for r in rows)
+
+
+# answers like GitHub does
+GITHUB = """
+import json, subprocess, sys
+from pathlib import Path
+tmp, args = Path(TMP), sys.argv[2:]
+state = json.loads((tmp / "github.json").read_text())
+method = args[args.index("-X") + 1] if "-X" in args else "GET"
+path = next(a for a in args if a.startswith("repos/")).split("?")[0]
+if method != "GET":
+    with open(tmp / "calls", "a") as f:
+        f.write("%s %s\\n" % (method, path))
+    (tmp / ("sent-%s.json" % method)).write_text(sys.stdin.read())
+if path.endswith("/dispatches"):
+    (tmp / "started").write_text("")
+elif path.endswith("/runs"):
+    sha = subprocess.check_output(["git", "-C", state["remote"], "rev-parse", "refs/heads/sync/drdecki"], text=True).strip()
+    print(json.dumps({"workflow_runs": [{"status": "completed", "conclusion": state["checks"], "head_sha": sha, "html_url": "RUN"}]
+                      if (tmp / "started").exists() else []}))
+elif path.endswith("/check-runs"):
+    print(json.dumps({"check_runs": [{"name": n, "conclusion": state["checks"]} for n in state["names"]]}))
+elif "/rules/" in path:
+    print(json.dumps(state["rules"]))
+elif path.endswith("/comments"):
+    if method == "GET":
+        print(json.dumps(state["comments"]))
+    else:
+        with open(tmp / "comments", "a") as f:
+            f.write((tmp / "sent-POST.json").read_text() + "\\n")
+elif "/issues/comments/" in path:
+    pass
+elif path.endswith("/issues"):
+    if state["no_issues"]:
+        sys.exit("Issues are disabled")
+    print(json.dumps(state["issues"] if method == "GET" else {"html_url": "ISSUE"}))
+elif method == "GET":
+    print(json.dumps(state["pulls"]))
+elif state["refuse"]:
+    sys.exit("not permitted")
+else:
+    if path.endswith("/pulls"):
+        (tmp / "pull.json").write_text((tmp / "sent-POST.json").read_text())
+    print(json.dumps({"html_url": "PULL", "number": 7}))
+"""
 
 
 class SyncTest(unittest.TestCase):
@@ -156,9 +209,9 @@ class SyncTest(unittest.TestCase):
         self.commit(self.his, "add a build", {"CMakeLists.txt": "his\n", ".github/workflows/x.yml": "his\n", "src/game_extra/new.cpp": "his\n"})
         c = self.merge()
         self.assertEqual(self.file(c, "CMakeLists.txt"), "ours")
-        self.assertEqual(self.file(c, "src/game_extra/new.cpp"), "his")
-        self.assertNotIn(".github/workflows/x.yml", self.git(self.ours, "ls-tree", "-r", "--name-only", c))
-        self.assertEqual(self.result["clashes"], [".github/workflows/x.yml", "CMakeLists.txt"])
+        for path in (".github/workflows/x.yml", "src/game_extra/new.cpp"):
+            self.assertNotIn(path, self.git(self.ours, "ls-tree", "-r", "--name-only", c))
+        self.assertEqual(self.result["clashes"], [".github/workflows/x.yml", "CMakeLists.txt", "src/game_extra/new.cpp"])
         self.assertTrue(self.result["workflows"])
         self.git(self.ours, "merge", "-q", "--ff-only", c)
         self.run_py("fork/sync.py", "check")
@@ -207,19 +260,31 @@ class SyncTest(unittest.TestCase):
 
     # publish, with a stand-in for GitHub
 
-    def publish(self, pulls=(), fails=False, refuse=False, **env):
-        """returns what was printed and the calls that would change something on GitHub"""
+    def github(self, **state):
+        """a stand-in for the gh command"""
         (self.tmp / "bin").mkdir(exist_ok=True)
+        for name in ("calls", "comments"):
+            (self.tmp / name).write_text("")
+        (self.tmp / "github.json").write_text(json.dumps({"comments": [], "issues": [], "no_issues": False, "pulls": [], "refuse": False,
+                                                          "remote": str(self.remote), **state}))
         gh = self.tmp / "bin/gh"
-        (self.tmp / "pulls.json").write_text(json.dumps(list(pulls)))
-        log = self.tmp / "calls"
-        log.write_text("")
-        gh.write_text("#!/bin/sh\ncase \"$*\" in *-X*) echo \"$*\" >> '%s'; cat > '%s/sent.json'; %s echo '{\"html_url\": \"PULL\"}';; *) cat '%s/pulls.json';; esac\n"
-                      % (log, self.tmp, "echo 'not permitted to create' >&2; exit 1;" if refuse else "", self.tmp))
+        gh.write_text("#!%s\n" % sys.executable + GITHUB.replace("TMP", repr(str(self.tmp))))
         gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
-        out = self.run_py("fork/sync.py", "publish", "--out", str(self.tmp / "out"), fails=fails,
-                          PATH="%s:%s" % (gh.parent, os.environ["PATH"]), **env)
-        return out, log.read_text()
+        for old in self.tmp.glob("started"):
+            old.unlink()
+        return {"PATH": "%s:%s" % (gh.parent, os.environ["PATH"])}
+
+    def comments(self):
+        return [json.loads(l)["body"] for l in (self.tmp / "comments").read_text().split("\n") if l]
+
+    def publish(self, pulls=(), fails=False, refuse=False, checks="success", missing=(), needed=("One", "Two"), auto="", comments=(), **env):
+        """returns what was printed and the calls that would change something on GitHub"""
+        path = self.github(pulls=list(pulls), refuse=refuse, checks=checks, comments=list(comments),
+                           names=[n for n in ("One", "Two", "Three") if n not in missing],
+                           rules=[{"type": "deletion"}] + ([{"type": "required_status_checks", "parameters": {
+                               "required_status_checks": [{"context": n} for n in needed]}}] if needed else []))
+        out = self.run_py("fork/sync.py", "publish", "--out", str(self.tmp / "out"), fails=fails, SYNC_WAIT="0", AUTO_MERGE=auto, **path, **env)
+        return out, "\n".join(l for l in (self.tmp / "calls").read_text().split("\n") if "/issues/" not in l)
 
     def tip(self):
         return self.git(self.remote, "rev-parse", "-q", "--verify", "refs/heads/sync/drdecki", check=False)
@@ -229,48 +294,73 @@ class SyncTest(unittest.TestCase):
 
     def test_publish(self):
         self.merge()
-        out, calls = self.publish()
+        out, calls = self.publish(auto="off")
         self.assertIn("already has everything", out)
         self.assertEqual((calls, self.tip()), ("", ""))
         self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})
         first = self.merge()
-        out, calls = self.publish()
-        self.assertIn("-X POST repos/me/fork/pulls ", calls)
-        sent = json.loads((self.tmp / "sent.json").read_text())
+        out, calls = self.publish(auto="off")
+        self.assertIn("POST repos/me/fork/pulls\n", calls)
+        sent = json.loads((self.tmp / "pull.json").read_text())
         self.assertEqual((sent["head"], sent["base"]), ("sync/drdecki", "main"))
         self.assertEqual(self.tip(), first)
         self.assertEqual(self.git(self.remote, "rev-parse", "main"), self.head)
         # the next day, nothing happened since
         self.merge()
-        out, calls = self.publish([self.pull(first)])
+        out, calls = self.publish([self.pull(first)], auto="off")
         self.assertIn("waiting in PULL7", out)
         self.assertEqual((calls, self.tip()), ("", first))
         # something newer goes to the same pull request
         self.commit(self.his, "even more", {"src/game/a.cpp": "y\n"})
         second = self.merge()
-        out, calls = self.publish([self.pull(first)])
-        self.assertIn("-X PATCH repos/me/fork/pulls/7", calls)
+        out, calls = self.publish([self.pull(first)], auto="off")
+        self.assertIn("PATCH repos/me/fork/pulls/7", calls)
         self.assertEqual(self.tip(), second)
+        self.assertEqual(json.loads((self.tmp / "sent-PATCH.json").read_text())["title"], self.result["title"])
         # closed on purpose: only opened again by hand
-        out, calls = self.publish([self.pull(second, "closed")])
+        out, calls = self.publish([self.pull(second, "closed")], auto="off")
         self.assertIn("You closed", out)
         self.assertEqual(calls, "")
-        out, calls = self.publish([self.pull(second, "closed")], GITHUB_EVENT_NAME="workflow_dispatch")
-        self.assertIn("-X POST", calls)
+        out, calls = self.publish([self.pull(second, "closed")], GITHUB_EVENT_NAME="workflow_dispatch", auto="off")
+        self.assertIn("POST repos/me/fork/pulls\n", calls)
 
     def test_publish_leaves_commits_of_people_alone(self):
         self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})
         first = self.merge()
-        self.publish()
+        self.publish(auto="off")
         self.git(self.ours, "switch", "-q", "-c", "fix", first)
         mine = self.commit(self.ours, "a fix", {"src/game/a.cpp": "fixed\n"})
         self.git(self.ours, "push", "-q", "origin", "fix:sync/drdecki")
         self.git(self.ours, "switch", "-q", "main")
         self.commit(self.his, "even more", {"src/game/a.cpp": "y\n"})
         self.merge()
-        out, calls = self.publish([self.pull(mine)])
+        out, calls = self.publish([self.pull(mine)], auto="off")
         self.assertIn("left as it is", out)
         self.assertEqual((calls, self.tip()), ("", mine))
+
+    def test_publish_after_a_closed_pull_request_with_commits_of_people(self):
+        self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})
+        first = self.merge()
+        self.publish(auto="off")
+        self.git(self.ours, "switch", "-q", "-c", "fix", first)
+        mine = self.commit(self.ours, "a fix", {"src/game_extra/m.cpp": "fixed\n"})
+        self.git(self.ours, "push", "-q", "origin", "fix:sync/drdecki")
+        self.git(self.ours, "switch", "-q", "main")
+        self.commit(self.his, "even more", {"src/game/a.cpp": "y\n"})
+        self.merge()
+        out, calls = self.publish([self.pull(mine, "closed")], fails=True, auto="off")
+        self.assertIn("delete the branch", out)
+        self.assertEqual((calls, self.tip()), ("", mine))
+        # after a squash those commits aren't in main, but what they changed is
+        out, calls = self.publish([self.pull(mine, "closed", "2026-12-27T00:00:00Z")], auto="off")
+        self.assertIn("POST repos/me/fork/pulls\n", calls)
+
+    def test_function_list_changes(self):
+        self.commit(self.his, "new list", {"engine/functions.csv": functions(
+            (0x401008, 8, "", "matching", "firstpass/x.cpp"), (0x401010, 10, "", "", ""), (0x401020, 10, "", "", ""))})
+        self.merge()
+        self.assertIn("1 functions no longer match", self.body)
+        self.assertIn("0x00401000 First", self.body)
 
     def test_publish_without_permission(self):
         self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})
@@ -285,6 +375,98 @@ class SyncTest(unittest.TestCase):
         out, calls = self.publish(fails=True)
         self.assertIn("pushed by a person", out)
         self.assertEqual((calls, self.tip()), ("", ""))
+
+    # merging by itself
+
+    def test_clean_update_is_merged(self):
+        self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})
+        c = self.merge()
+        self.assertIn("merges by itself", self.body)
+        out, calls = self.publish()
+        self.assertIn("Merged by itself", out)
+        self.assertEqual(calls.split("\n")[1:3], ["POST repos/me/fork/actions/workflows/ci.yml/dispatches", "PUT repos/me/fork/pulls/7/merge"])
+        sent = json.loads((self.tmp / "sent-PUT.json").read_text())
+        self.assertEqual((sent["merge_method"], sent["sha"]), ("merge", c))
+
+    def test_what_is_not_merged(self):
+        self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})
+        self.merge()
+        for text, options in (("turned off", {"auto": "off"}), ("didn't all pass", {"checks": "failure"}), ("didn't all pass", {"missing": ["Two"]}),
+                              ("don't ask for any checks", {"needed": []})):
+            out, calls = self.publish(**options)
+            self.assertIn(text, out)
+            self.assertNotIn("PUT", calls)
+            self.assertIn("@me this update", self.comments()[0])
+        # main moved while the checks ran
+        self.commit(self.ours, "ours", {"src/game_extra/m.cpp": "newer\n"})
+        self.git(self.ours, "push", "-q", "origin", "main")
+        out, calls = self.publish()
+        self.assertIn("changed while the checks ran", out)
+        self.assertNotIn("PUT", calls)
+
+    def test_updates_that_need_a_look_are_not_merged(self):
+        for files, reason in (({"CMakeLists.txt": "his\n"}, "`CMakeLists.txt`: he changed something that is ours"), ({"README.md": "# New\n"}, "no longer fit"),
+                              ({"tools/progressmap.py": "print()\n"}, "which this workflow runs"),
+                              ({"fork/json.py": "print()\n"}, "`fork/json.py`: he changed something that is ours")):
+            start = self.git(self.his, "rev-parse", "HEAD")
+            self.commit(self.his, "change", files)
+            self.merge()
+            out, calls = self.publish()
+            self.assertIn(reason, out)
+            self.assertIn("**This waits for you:**", self.body)
+            self.assertNotIn("dispatches", calls)
+            self.assertNotIn("PUT", calls)
+            self.git(self.his, "reset", "-q", "--hard", start)
+
+    def test_a_clash_is_flagged_once(self):
+        text = "one\ntwo\nthree\nfour\nfive\n"
+        self.head = self.commit(self.ours, "edit his file", {"src/game/a.cpp": text.replace("three", "OURS")})
+        self.git(self.ours, "push", "-q", "origin", "main")
+        self.commit(self.his, "edit too", {"src/game/a.cpp": text.replace("three", "HIS")})
+        self.merge()
+        self.publish()
+        (flag,) = self.comments()
+        self.assertIn("@me this update from DrDecki waits for you.\n\n- `src/game/a.cpp`: you both changed the same lines", flag)
+        self.assertIn("POST repos/me/fork/issues/7/assignees", (self.tmp / "calls").read_text())
+        # the next day it is still there, so nothing new is written
+        there = {"id": 5, "user": {"login": "github-actions[bot]"}, "body": flag}
+        self.publish([self.pull(self.tip())], comments=[there])
+        self.assertEqual((self.comments(), "/issues/" in (self.tmp / "calls").read_text()), ([], False))
+        # solved here, so the update has nothing to look at any more and the flag is cleared
+        self.commit(self.ours, "his version again", {"src/game/a.cpp": text})
+        self.git(self.ours, "push", "-q", "origin", "main")
+        self.merge()
+        out, _ = self.publish([self.pull(self.tip())], comments=[there])
+        self.assertIn("Merged by itself", out)
+        self.assertIn("PATCH repos/me/fork/issues/comments/5", (self.tmp / "calls").read_text())
+        self.assertNotIn("@me", json.loads((self.tmp / "sent-PATCH.json").read_text())["body"])
+
+    def test_functions_in_both_are_mentioned(self):
+        self.commit(self.his, "more", {"engine/functions.csv": functions(
+            (0x401000, 10, "First", "matching", "game/a.cpp"), (0x401010, 10, "", "", ""), (0x401020, 10, "", "", ""))})
+        self.merge()
+        out, calls = self.publish()
+        self.assertIn("Merged by itself", out)
+        self.assertIn("1 functions of `src/game_extra` are in DrDecki's own code", self.comments()[0])
+
+    def test_problem_is_flagged_in_an_issue(self):
+        what = self.tmp / "problem.txt"
+        self.git(self.his, "commit", "-q", "--amend", "-m", "another start")
+        self.git(self.ours, "fetch", "-q", str(self.his), "+main:refs/remotes/his/main")
+        self.run_py("fork/sync.py", "merge", "his/main", "--out", str(self.tmp / "out"), fails=True, SYNC_PROBLEM=str(what))
+        out = self.run_py("fork/sync.py", "problem", SYNC_PROBLEM=str(what), **self.github())
+        self.assertIn("Flagged in ISSUE", out)
+        sent = json.loads((self.tmp / "sent-POST.json").read_text())
+        self.assertIn("rewrote his history", sent["body"])
+        self.assertIn("@me", sent["body"])
+        self.assertEqual(sent["assignees"], ["me"])
+        there = {"number": 3, "title": sent["title"], "body": sent["body"], "html_url": "ISSUE"}
+        self.run_py("fork/sync.py", "problem", SYNC_PROBLEM=str(what), **self.github(issues=[there]))
+        self.assertEqual((self.tmp / "calls").read_text(), "")
+        self.run_py("fork/sync.py", "solved", **self.github(issues=[there]))
+        self.assertEqual((self.tmp / "calls").read_text(), "PATCH repos/me/fork/issues/3\n")
+        self.assertIn("Turn on Issues", self.run_py("fork/sync.py", "problem", **self.github(no_issues=True)))
+        self.run_py("fork/sync.py", "solved", **self.github(no_issues=True))
 
     def test_after_a_squash(self):
         new = self.commit(self.his, "more", {"src/game/a.cpp": "x\n"})

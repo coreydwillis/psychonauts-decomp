@@ -1,10 +1,14 @@
-# The files and folders that are ours. When DrDecki adds or changes a file
-# with one of these names, ours stays and the pull request with his update says so.
-# Everything else is his and stays the way he wrote it.
+# The files and folders that are ours. What DrDecki adds or changes in them is left out,
+# and the pull request with his update says so. Everything else is his and stays the way
+# he wrote it.
 .gitattributes
 .github/
 CMakeLists.txt
-docs/
+docs/binary-versions.md
+docs/lua-api-map.md
+docs/model-format-findings.md
+docs/original-bugs.md
+docs/upstream-sync.md
 fork/
 recomp/
 requirements.txt
