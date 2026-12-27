@@ -14,9 +14,9 @@ reference before attempting version comparison.
 | macOS GOG (`Psychonauts.app/Contents/MacOS/Psychonauts`) | SHA-256 `04310188e3d922b8826928b90b90052f81e2ef5195c9a52d8be8080190d87fe5`; 9,076,192 bytes; Mach-O x86_64 v1.1 build 120 (unstripped) | Verified 2026-12-26 from GOG macOS install (2020 Double Fine 64-bit Metal/SDL2 port); 64-bit portability and symbol reference |
 | 2005 retail PC | Unknown | Unacquired; no coverage claims |
 
-## Store and Platform Matrix (#41)
+## Store and Platform Matrix
 
-Tracking all six store and platform builds for cross-platform hooks (`docs/multiplayer-hooks.md`), script archives, and save compatibility:
+Tracking all six store and platform builds for cross-platform hooks, script archives, and save compatibility:
 
 | Platform | Store | Format / Arch | Size & SHA-256 | Symbols | Store Integration | Script Archives (`.ppf` / `.pkg` / `.lub`) | Save Compatibility |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -29,7 +29,7 @@ Tracking all six store and platform builds for cross-platform hooks (`docs/multi
 
 The Windows location is recorded in ignored `.local/reference.json`. It remains
 in the owned Steam installation, read-only to this workflow. No binary is copied
-into tracked files. `tools/native_index.py` verifies both Windows hashes before
+into tracked files. `tools/native_index.py`, which isn't in this repository, verifies both Windows hashes before
 address analysis and generates `build/native-index/binary.json` with sections,
 all imports, exports and binary identity. `build/reference-peinfo.txt` retains
 the earlier independent header/Rich-header inspection.

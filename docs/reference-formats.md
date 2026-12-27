@@ -1,12 +1,14 @@
 # Original-format reference research
 
-These source tools are preserved from the original Psychonauts asset investigation
-because they help inspect resource, mesh, hierarchy, animation and collision evidence.
-They are separate from matching native C++ and are not a replacement engine. No
+This page describes the source tools of the original Psychonauts asset investigation,
+which inspect resource, mesh, hierarchy, animation and collision evidence. The tools,
+their tests and their requirements files aren't in this repository, so the commands
+below are a record of how they were used. They are separate from matching native C++
+and are not a replacement engine. No
 original models, textures, archives, animations or generated exports are distributed.
-The included tests construct synthetic bytes/numbers; they never open installed games.
+Their tests construct synthetic bytes/numbers; they never open installed games.
 
-## Included utilities
+## Utilities
 
 | Utility | Use and boundary |
 | --- | --- |
@@ -44,5 +46,5 @@ animation tails, descending-time keys, shader/lightmap behavior and dynamic tran
 rules have known gaps. A structurally valid glTF or parsed record is not faithful
 runtime behavior. Consult [model findings](model-format-findings.md) for where native
 CYSP/version/dependency evidence is stronger than permissive file-format guesses.
-[Attribution](../third_party/README.md) records the included licenses. Destination
+Destination
 costume fitting, Blender packaging, Studio automation and mod installation are excluded.
