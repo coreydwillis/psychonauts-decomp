@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command local builder for the native Apple Silicon (macOS) and Linux static recompilation.
+# One-command local builder for the static recompilation on macOS (Apple Silicon or Intel) and Linux.
 # Accepts either an installed Windows Steam/GOG Psychonauts folder (with Psychonauts.exe)
 # or GOG offline backup installer files (setup_psychonauts_*.exe + -1.bin + -2.bin via innoextract).
 #
