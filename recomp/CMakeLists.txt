@@ -30,13 +30,14 @@ FetchContent_Declare(SDL3
     URL_HASH SHA256=e9fff7467fb60f037e6708da18b25560649e4c63edc2a69bb871b960d9cbfbba)
 FetchContent_MakeAvailable(SDL3)
 
-# SDL builds without a sound driver, and doesn't say so, when it finds none of these.
+# SDL builds without a sound driver, and doesn't say so, when it can't find one.
 if(NOT APPLE)
-    find_package(PkgConfig QUIET)
-    if(PKG_CONFIG_FOUND)
-        pkg_search_module(SOUND_DRIVER QUIET libpulse libpipewire-0.3 alsa)
-    endif()
-    if(NOT SOUND_DRIVER_FOUND)
+    set(SOUND_DRIVERS "")
+    foreach(name PULSEAUDIO PIPEWIRE ALSA)
+        get_directory_property(found DIRECTORY "${sdl3_SOURCE_DIR}" DEFINITION SDL_AUDIO_DRIVER_${name})
+        string(APPEND SOUND_DRIVERS "${found}")
+    endforeach()
+    if(NOT SOUND_DRIVERS)
         message(WARNING "The game will be silent. For sound, install pkg-config and the PulseAudio headers "
             "(libpulse-dev on Debian and Ubuntu), then build again.")
     endif()

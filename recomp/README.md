@@ -34,7 +34,8 @@ python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/gue
 
 Then build it. You need CMake and Clang. On Linux you also need the shaderc and X11 development
 packages listed in [the CI workflow](../.github/workflows/ci.yml). CMake downloads SDL and the Ogg Vorbis decoder.
-Sound on Linux needs `pkg-config` and the PulseAudio headers when you build; CMake warns if they are missing.
+Sound on Linux needs `pkg-config` and the headers for PulseAudio, PipeWire or ALSA when you build; CMake warns if it
+finds none.
 
 ```sh
 cmake -S recomp -B build/recomp/out -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
