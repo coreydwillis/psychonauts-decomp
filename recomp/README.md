@@ -4,9 +4,8 @@ Translates your own `Psychonauts.exe` into C, so the game's program can be compi
 processors it was never built for. The first goal is Apple Silicon
 ([plan](../docs/apple-silicon-plan.md)).
 
-On Linux the translated game starts, shows its menus, makes a profile and begins a new game with
-keyboard and mouse. It has no sound or gamepad yet, and videos are skipped. The same code is built and its drawing
-is tested on Apple Silicon by CI, but **the game itself has not been run on a Mac**.
+The game runs on Linux and on an M1 Mac, with keyboard, mouse and gamepad. Its sound has only been tried on
+Linux so far. Videos are skipped. CI builds the runtime on Apple Silicon and tests drawing and the sound mixer there.
 Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
 
 The C it writes is the game's program in another form. Keep it private. Inside this repository
@@ -34,7 +33,7 @@ python3 recomp/translate.py /path/to/Psychonauts.exe   # writes build/recomp/gue
 ```
 
 Then build it. You need CMake and Clang. On Linux you also need the shaderc and X11 development
-packages listed in [the CI workflow](../.github/workflows/public-tooling.yml). CMake downloads SDL.
+packages listed in [the CI workflow](../.github/workflows/ci.yml). CMake downloads SDL and the Ogg Vorbis decoder.
 
 ```sh
 cmake -S recomp -B build/recomp/out -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
@@ -45,22 +44,27 @@ build/recomp/out/psychonauts /path/to/game/folder /path/to/save/folder
 The game folder is only read. Saves, settings and logs go to the save folder. Alt+Enter switches
 to full screen.
 
+Sound needs `isactwin.dll` and `AudioDrv.dll` next to the executable, where Steam and GOG put them. They are
+translated with it. Without them the game still builds and runs, silently.
+
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `image.py` | Reads the executable and finds its functions, starting from `engine/functions.csv` |
+| `image.py` | Reads the executable and the sound DLLs and finds its functions, starting from `engine/functions.csv` |
 | `emit.py` | Turns each instruction into C |
 | `translate.py` | Command line tool; writes the C files and the function and import tables |
 | `runtime/cpu.h` | Registers, memory access, x87 and other helpers the C uses |
 | `runtime/runtime.c` | The game's 4 GiB address space, heap, calls through pointers, threads, `setjmp` |
-| `runtime/main.c` | Loads your executable's data and starts the program |
+| `runtime/main.c`, `modules.c` | Load the data of your executable and sound DLLs and start the program |
 | `runtime/crt.c`, `kernel.c`, `user.c`, `paths.c` | The C library, Windows functions and file names |
 | `runtime/d3d9.c` | Direct3D 9 objects and state |
 | `runtime/gpu_sdl.c` | Draws with SDL_GPU: Metal on macOS, Vulkan on Linux |
 | `runtime/shader.c` | Turns the game's shader bytecode into Metal or GLSL source |
 | `runtime/window_sdl.c`, `input.c` | Window, keyboard and mouse |
-| `runtime/misc.c` | Stand-ins for gamepad, sound, video and Steam. A video is one black frame |
+| `runtime/misc.c` | Gamepad, and stand-ins for video and Steam. A video is one black frame |
+| `runtime/sound.c`, `sound_sdl.c` | The OpenAL functions the game's sound driver calls, a mixer, and SDL audio |
+| `runtime/music.c` | Ogg Vorbis music through libvorbis |
 | `runtime/gpu_none.c`, `window_none.c` | Replacements that show nothing, for debugging |
 | `harness.py` | Runs a function as translated C and in the Unicorn emulator |
 | `compare_original.py` | Compares the game's own functions both ways |
@@ -91,8 +95,13 @@ to full screen.
   it starts. The save folder's `effects.cache` lists every combination of shaders and drawing state used so far, so
   those are ready early the next time. An effect that is new to the list can still cause a short stutter.
   The file holds hashes and state, no shaders, and can be deleted.
+- The game's own sound engine (`isactwin.dll`) and driver (`AudioDrv.dll`) are moved to addresses after the
+  executable and translated like the rest. They have Microsoft's C library built in. Its math and `memcpy` pass
+  flags between functions or jump through odd tables, so C's functions replace them.
+- The driver plays through OpenAL. The runtime has the functions it uses, with distance, panning, cones and Doppler.
+  Sound card effects (EAX) are reported as missing, so there is no reverb.
 - Only one of the game's threads runs at a time. That avoids depending on x86 memory ordering,
-  which ARM doesn't have.
+  which ARM doesn't have. The mixer runs beside them and has a lock of its own.
 - `--override ADDRESS` leaves a function out so a decompiled one can take its place.
 
 The runtime uses POSIX calls and a little-endian 64-bit host: macOS and Linux for now.
@@ -111,7 +120,7 @@ The first runs 1,500 random programs four times each and compares registers, mem
 is left on the x87 stack with the emulator. The programs store and branch on flags as they go, so a wrong flag
 shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
-The second switches between script stacks, opens a video, then draws small scenes through the game's Direct3D
+The second switches between script stacks, opens a video, plays sounds into memory, then draws small scenes through the game's Direct3D
 calls and checks the pixels. It covers each arithmetic shader instruction. The third does the
 same as the first with the game's functions that need nothing from Windows. On x86-64
 Linux on 2026-12-22, 4,159 qualified. 3,580 of them ran to the end on random input and none
