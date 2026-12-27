@@ -1,12 +1,14 @@
 # Original-format reference research
 
-These source tools are preserved from the original Psychonauts asset investigation
-because they help inspect resource, mesh, hierarchy, animation and collision evidence.
-They are separate from matching native C++ and are not a replacement engine. No
+This page describes the source tools of the original Psychonauts asset investigation,
+which inspect resource, mesh, hierarchy, animation and collision evidence. The tools,
+their tests and their requirements files aren't in this repository, so the commands
+below are a record of how they were used. They are separate from matching native C++
+and are not a replacement engine. No
 original models, textures, archives, animations or generated exports are distributed.
-The included tests construct synthetic bytes/numbers; they never open installed games.
+Their tests construct synthetic bytes/numbers; they never open installed games.
 
-## Included utilities
+## Utilities
 
 | Utility | Use and boundary |
 | --- | --- |
@@ -19,13 +21,10 @@ The included tests construct synthetic bytes/numbers; they never open installed 
 | glb_skin.py / glb_preview.py | CPU skin inspection and simple textured preview; not the game's renderer |
 | third_party/psypkg.py | Attributed index reader; supported integration uses read_index only, not mount/unpack |
 
-Install `requirements-reference.txt` for these tools. `contribute/requirements-dev.txt` includes
-it so public synthetic tests cannot silently skip this coverage. NumPy 2.2.6 is pinned
-for Python 3.10/3.11; 2.5.4 for Python 3.12+, with Pillow 12.3.0. Both matrix Python
-versions must be tested after changing numerical dependencies.
+The tools needed NumPy (2.2.6 on Python 3.10 and 3.11, 2.5.4 on 3.12 and newer) and
+Pillow 12.3.0, listed in their `requirements-reference.txt`. They were run like this:
 
 ```sh
-python -m pip install -r requirements-reference.txt
 python -B tools/psyinventory.py "$OWNED_GAME" --output .local/assets/inventory.json
 python -B tools/psyexport.py "$OWNED_PACK" --common "$OWNED_COMMON_PACK" \
   --model "$MODEL_NAME" --output .local/assets/inspection.glb
@@ -44,5 +43,5 @@ animation tails, descending-time keys, shader/lightmap behavior and dynamic tran
 rules have known gaps. A structurally valid glTF or parsed record is not faithful
 runtime behavior. Consult [model findings](model-format-findings.md) for where native
 CYSP/version/dependency evidence is stronger than permissive file-format guesses.
-[Attribution](../third_party/README.md) records the included licenses. Destination
+Destination
 costume fitting, Blender packaging, Studio automation and mod installation are excluded.

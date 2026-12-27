@@ -4,7 +4,7 @@ Reference identity: binary-versions.md, Steam Windows only. The existing upstrea
 macros already model registration and stack wrappers. This session adds a
 reproducible independent binary extraction rather than a second naming scheme.
 
-`tools/native_index.py` scans the canonical mapped functions for the exact
+`tools/native_index.py`, which isn't in this repository, scans the canonical mapped functions for the exact
 25-byte initializer shape: frame setup, push name pointer, push registered code
 pointer, ECX registration object, signed REL32 call to `0x005af520`, frame exit.
 It requires 1,134 unique registrations, `.dflua` object placement, readable ASCII

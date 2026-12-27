@@ -1,7 +1,7 @@
 # Model-format questions from native loading
 
 These observations use the same Steam Windows executable hash as
-[native mesh lookup](native-mesh-lookup.md). Runtime structure recovery and
+[binary versions](binary-versions.md). Runtime structure recovery and
 serialized format parsing are separate evidence sources.
 
 The matched native lookup functions establish 0xb0-byte runtime bones,
@@ -82,13 +82,13 @@ in stream+0x08 at 0x0047ba57. Unsigned checks use 0x13d and 0x13f; values outsid
 that interval enter diagnostic construction. Complete parse acceptance and the
 subsequent error paths remain unreconstructed. These observations come from the
 hash-pinned native code, independently of existing package/asset decoders.
-See [resource-context lifetimes](native-resource-context.md). The matched
+The matched
 context destructor and 16-byte array-element cleanup boundary do not establish
 serialized mesh or skeleton layouts. No exporter or original asset changed.
 
 ## Native dependency and owner paths
 
-The [CYSP continuation](native-resource-parser.md) confirms that the second word
+The CYSP continuation confirms that the second word
 is a version (native diagnostic: PLB version, accepted 317 through 319). The next
 words are container flags and a dependency count. Each dependency consists of a
 four-byte name length, byte payload and two separately interpreted flag bytes.
