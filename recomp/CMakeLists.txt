@@ -30,13 +30,39 @@ FetchContent_Declare(SDL3
     URL_HASH SHA256=e9fff7467fb60f037e6708da18b25560649e4c63edc2a69bb871b960d9cbfbba)
 FetchContent_MakeAvailable(SDL3)
 
+# The decoder for the game's music. Only the decoding half is built, so its own build files aren't used.
+FetchContent_Declare(ogg SOURCE_SUBDIR none
+    URL https://github.com/xiph/ogg/releases/download/v1.3.6/libogg-1.3.6.tar.gz
+    URL_HASH SHA256=83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638)
+FetchContent_Declare(vorbis SOURCE_SUBDIR none
+    URL https://github.com/xiph/vorbis/releases/download/v1.3.7/libvorbis-1.3.7.tar.gz
+    URL_HASH SHA256=0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab)
+FetchContent_MakeAvailable(ogg vorbis)
+set(OGG_TYPES "${CMAKE_CURRENT_BINARY_DIR}/ogg_types")
+file(WRITE "${OGG_TYPES}/ogg/config_types.h" "#include <stdint.h>
+typedef int16_t ogg_int16_t;
+typedef uint16_t ogg_uint16_t;
+typedef int32_t ogg_int32_t;
+typedef uint32_t ogg_uint32_t;
+typedef int64_t ogg_int64_t;
+typedef uint64_t ogg_uint64_t;
+")
+set(VORBIS_SOURCES "${ogg_SOURCE_DIR}/src/bitwise.c" "${ogg_SOURCE_DIR}/src/framing.c")
+foreach(name analysis bitrate block codebook envelope floor0 floor1 info lookup lpc lsp mapping0 mdct psy registry res0
+        sharedbook smallft synthesis vorbisfile window)
+    list(APPEND VORBIS_SOURCES "${vorbis_SOURCE_DIR}/lib/${name}.c")
+endforeach()
+add_library(vorbis_decoder STATIC ${VORBIS_SOURCES})
+target_include_directories(vorbis_decoder SYSTEM PUBLIC "${ogg_SOURCE_DIR}/include" "${vorbis_SOURCE_DIR}/include" "${OGG_TYPES}")
+target_compile_options(vorbis_decoder PRIVATE -w)
+
 find_package(Threads REQUIRED)
 set(R "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
 
 # Everything but the translated program and what only makes sense with it.
 add_library(runtime STATIC
     "${R}/crt.c" "${R}/d3d9.c" "${R}/d3dx_math.cpp" "${R}/gpu_sdl.c" "${R}/input.c" "${R}/kernel.c" "${R}/misc.c"
-    "${R}/paths.c" "${R}/runtime.c" "${R}/shader.c" "${R}/user.c" "${R}/window_sdl.c"
+    "${R}/modules.c" "${R}/music.c" "${R}/paths.c" "${R}/runtime.c" "${R}/shader.c" "${R}/sound.c" "${R}/sound_sdl.c" "${R}/user.c" "${R}/window_sdl.c"
     ../src/platform/d3dx9_math_compat.cpp)
 target_include_directories(runtime PUBLIC "${R}")
 target_compile_options(runtime PUBLIC -fno-strict-aliasing PRIVATE $<$<COMPILE_LANGUAGE:C>:-Wall -Wextra -Wno-unused-parameter>)
@@ -48,14 +74,14 @@ endif()
 if(RECOMP_CHECK)
     target_compile_definitions(runtime PUBLIC RC_CHECK)
 endif()
-target_link_libraries(runtime PUBLIC SDL3::SDL3-static Threads::Threads m)
+target_link_libraries(runtime PUBLIC SDL3::SDL3-static vorbis_decoder Threads::Threads m)
 if(NOT APPLE)
     find_library(SHADERC NAMES shaderc shaderc_shared REQUIRED)
     target_link_libraries(runtime PUBLIC ${SHADERC})
 endif()
 
 enable_testing()
-foreach(test stacks video drawing)
+foreach(test stacks video sound drawing)
     add_executable(test_${test} tests/test_${test}.c)
     target_link_libraries(test_${test} runtime)
     add_test(NAME ${test} COMMAND test_${test})

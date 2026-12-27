@@ -5,7 +5,16 @@
 #include <stdbool.h>
 #include "runtime.h"
 
-extern const RcShim crt_shims[], kernel_shims[], user_shims[], misc_shims[], input_shims[], d3d_shims[];
+extern const RcShim crt_shims[], kernel_shims[], user_shims[], misc_shims[], input_shims[], d3d_shims[], sound_shims[],
+    music_shims[];
+
+/* The game's own files. The sound DLLs are all loaded or none. */
+bool module_load_game(void);
+bool module_load_sound(void);
+void module_start(Cpu *c);                  /* run the DLLs' startup code */
+bool module_present(u32 va);                /* false inside a DLL that isn't loaded */
+const RcModule *module_find(const char *name);
+u32 module_export(const char *dll, const char *name);   /* 0 if there is none */
 
 /* Set an import that is a variable, not a function. */
 void rc_bind_data(const char *dll, const char *name, u32 va);
@@ -23,6 +32,7 @@ void path_folders(const char *guest, char *user, char *game, size_t size);
 int guest_format(char *out, size_t size, const char *format, u32 args);
 
 void crt_init(const char *command_line);
+u32 crt_command_line(void);
 void crt_run_exit_functions(Cpu *c);
 u32 clock_ms(void);
 

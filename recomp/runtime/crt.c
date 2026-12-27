@@ -623,6 +623,8 @@ void crt_init(const char *line) {
     rc_bind_data("MSVCR90", "_adjust_fdiv", zero);
 }
 
+u32 crt_command_line(void) { return *GPTR(u32, command_line); }
+
 #define S(name, fn) {"MSVCR90", name, fn}
 const RcShim crt_shims[] = {
     S("sprintf", crt_sprintf), S("vsprintf", crt_vsprintf), S("_snprintf", crt_snprintf),

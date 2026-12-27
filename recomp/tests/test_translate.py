@@ -267,11 +267,23 @@ def handwritten():
     asm[0x100] = b'\xb9' + struct.pack('<I', CODE + 0x80) + bytes.fromhex('ffe1')
     # return 1 / 3 on the x87 stack
     asm[0x110] = bytes.fromhex('d9e8d9e8d9e8dec1d9e8dec1def9c3')
+    # rotate a constant, and wait, which does nothing
+    asm[0x130] = bytes.fromhex('b878563412 9b c1c007 d1c0 c3'.replace(' ', ''))
     size = max(k + len(v) for k, v in asm.items())
     code = bytearray(b'\xcc' * size)
     for at, data in asm.items():
         code[at:at + len(data)] = data
-    return bytes(code), [CODE + k for k in (0x00, 0x40, 0x80, 0xE0, 0x100, 0x110)]
+    return bytes(code), [CODE + k for k in (0x00, 0x40, 0x80, 0xE0, 0x100, 0x110, 0x130)]
+
+
+def math_function(name, takes_registers):
+    """The start of one of Microsoft's math functions, which picks SSE2 code and later names itself."""
+    code = bytearray(bytes.fromhex('833d00004500007478 83ec08 0fae5c2404 8b442404 25801f0000 3d801f0000 750f d93c24'
+                                   '668b0424 6683e07f 6683f87f 8d642408 7548 e9'.replace(' ', '')))
+    code += struct.pack('<i', 0x100 - len(code) - 4)        # the SSE2 code
+    code += b'\x90' * 0x20 + b'\xba' + struct.pack('<I', CODE + 0x140) + b'\xc3'
+    code += b'\xcc' * (0x100 - len(code)) + (b'\x55' if takes_registers else b'\x66') + b'\xc3'
+    return bytes(code + b'\xcc' * (0x140 - len(code)) + bytes([len(name)]) + name + b'\0' * 8)
 
 
 class TranslateTests(unittest.TestCase):
@@ -327,6 +339,14 @@ class TranslateTests(unittest.TestCase):
                 self.assertEqual(pair.run(starts[2], {'eax': i}), [])
             for start in starts[3:]:
                 self.assertEqual(pair.run(start, {}), [])
+
+    def test_math_functions_are_replaced(self):
+        for name, registers, expected in ((b'log10', True, 'ST(0) = log10(ST(0));'),
+                                          (b'pow', True, '{ double y = fpop(c); ST(0) = pow(ST(0), y); }'),
+                                          (b'exp', False, 'fpush(c, exp(rdf64(c, c->sp.e + 4u)));')):
+            program = Program(image_of(math_function(name, registers)), [CODE])
+            program.discover()
+            self.assertEqual(program.library.get(CODE), expected)
 
     def test_override_is_left_out(self):
         code, starts = handwritten()

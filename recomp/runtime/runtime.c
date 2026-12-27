@@ -10,7 +10,8 @@
 #include <time.h>
 #include <unistd.h>
 
-#define CODE_LIMIT 0x00800000u
+#define CODE_LIMIT 0x00900000u  /* the game ends at 0x80C000 and its sound DLLs follow */
+#define IMPORTS 2048
 #define HOST_SLOTS 4096
 #define HOST_STRIDE 16
 
@@ -18,8 +19,8 @@ u8 *rc_mem;
 static GuestFn code_table[CODE_LIMIT];
 static struct { const char *name; GuestFn fn; } host_functions[HOST_SLOTS];
 static u32 host_count;
-static const char *import_names[1024];
-static GuestFn import_table[1024];
+static const char *import_names[IMPORTS];
+static GuestFn import_table[IMPORTS];
 static pthread_mutex_t guest_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_key_t cpu_key;
 
@@ -104,7 +105,10 @@ void rc_init(void) {
     rc_mem = p;
     rc_map(RC_HEAP_BASE, RC_HEAP_END - RC_HEAP_BASE);
     pthread_key_create(&cpu_key, NULL);
-    for (const RcFunction *f = rc_functions; f->fn; f++) code_table[f->va] = f->fn;
+    for (const RcFunction *f = rc_functions; f->fn; f++) {
+        if (f->va >= CODE_LIMIT) rc_fatal(NULL, "translated code at %08x is past the limit", f->va);
+        code_table[f->va] = f->fn;
+    }
 
     static u8 signal_stack[65536];
     stack_t alternate = {.ss_sp = signal_stack, .ss_size = sizeof signal_stack};
@@ -221,17 +225,26 @@ void rc_bind_imports(const RcShim *const *lists) {
     int missing = 0;
     for (u32 i = 0; rc_imports[i].name; i++) {
         const RcImport *imp = &rc_imports[i];
+        if (i == IMPORTS) rc_fatal(NULL, "too many imports");
+        if (!module_present(imp->slot)) continue;
+        import_names[i] = imp->name;
+        u32 exported = module_export(imp->dll, imp->name);
+        if (exported) {
+            import_table[i] = code_table[exported];
+            *GPTR(u32, imp->slot) = exported;
+            continue;
+        }
         GuestFn fn = strcmp(imp->name, "_setjmp3") ? NULL : unused_setjmp;
         for (int l = 0; lists[l] && !fn; l++)
             for (const RcShim *s = lists[l]; s->name && !fn; s++)
                 if (!strcmp(s->name, imp->name) && !strcmp(s->dll, imp->dll)) fn = s->fn;
         import_table[i] = fn;
-        import_names[i] = imp->name;
         if (!fn) {
             missing++;
             if (getenv("RECOMP_LIST_MISSING")) rc_log("missing %s!%s", imp->dll, imp->name);
         }
         u32 va = RC_HOST_BASE + host_count * HOST_STRIDE;
+        if (host_count == HOST_SLOTS) rc_fatal(NULL, "too many native functions");
         host_functions[host_count].name = imp->name;
         host_functions[host_count++].fn = fn;
         *GPTR(u32, imp->slot) = va;

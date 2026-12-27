@@ -1,6 +1,7 @@
 /* KERNEL32 and WINMM functions the game imports. */
 #include "shims.h"
 
+#include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -409,13 +410,38 @@ SHIM(k_SetUnhandledExceptionFilter) { RET_STD(1, 0); }
 SHIM(k_UnhandledExceptionFilter) { rc_fatal(c, "unhandled exception"); }
 SHIM(k_SetErrorMode) { RET_STD(1, 0); }
 SHIM(k_GetStartupInfoA) { memset(ARGP(u8, 0), 0, 68); wr32(c, ARG(0), 68); RET_STD(1, 0); }
+/* Pretend addresses of DLLs that are not the game's code. */
+enum { KERNEL32 = 0x7C800000, VORBISFILE = 0x7D000000, OPENAL32 = 0x7D100000 };
 SHIM(k_GetModuleHandleA) {
     const char *name = ARGS(0);
-    RET_STD(1, name ? 0 : 0x00400000);
+    const RcModule *m = name ? module_find(name) : NULL;
+    RET_STD(1, m ? m->base : name ? 0 : 0x00400000);
 }
-SHIM(k_LoadLibraryA) { rc_log("LoadLibrary %s: not available", ARGS(0)); set_error(c, 126); RET_STD(1, 0); }
+SHIM(k_GetModuleHandleW) {
+    /* The sound DLLs ask for KERNEL32 and give up without it, then do without the functions they look for. */
+    u32 name = ARG(0);
+    RET_STD(1, !name ? 0x00400000 : (rd16(c, name) | 32) == 'k' ? KERNEL32 : 0);
+}
+SHIM(k_LoadLibraryA) {
+    if (!strcasecmp(ARGS(0), "vorbisfile.dll")) RET_STD(1, VORBISFILE);
+    if (!strcasecmp(ARGS(0), "OpenAL32.dll")) RET_STD(1, OPENAL32);
+    rc_log("LoadLibrary %s: not available", ARGS(0));
+    set_error(c, 126);
+    RET_STD(1, 0);
+}
 SHIM(k_FreeLibrary) { RET_STD(1, 1); }
-SHIM(k_GetProcAddress) { set_error(c, 127); RET_STD(2, 0); }
+SHIM(k_GetProcAddress) {
+    const RcShim *s = ARG(0) == VORBISFILE ? music_shims : ARG(0) == OPENAL32 ? sound_shims : NULL;
+    for (; s && s->name; s++)
+        if (!strcmp(s->name, ARGS(1))) RET_STD(2, rc_host_function(s->name, s->fn));
+    set_error(c, 127);
+    RET_STD(2, 0);
+}
+SHIM(k_GetModuleFileNameA) {
+    const char *file = "Psychonauts.exe";
+    for (const RcModule *m = rc_modules; m->file; m++) if (m->base == ARG(0)) file = m->file;
+    RET_STD(3, snprintf(ARGP(char, 1), ARG(2), GUEST_ROOT "\\%s", file));
+}
 SHIM(k_GetVersionExA) {
     u32 v = ARG(0);
     wr32(c, v + 4, 5);       /* Windows XP */
@@ -462,6 +488,140 @@ SHIM(k_WideCharToMultiByte) {
     RET_STD(8, room && n > room ? 0 : n);
 }
 
+/* What the sound DLLs need for the C library inside them -------------------------------------- */
+/* The engine goes to the game folder to load its decoder, and back. The game never leaves it. */
+SHIM(k_GetCurrentDirectoryA) {
+    u32 n = sizeof GUEST_ROOT;
+    if (ARG(0) >= n) memcpy(ARGP(char, 1), GUEST_ROOT, n);
+    RET_STD(2, ARG(0) >= n ? n - 1 : n);
+}
+SHIM(k_SetCurrentDirectoryA) { RET_STD(1, 1); }
+SHIM(k_SetEnvironmentVariableA) { RET_STD(2, 1); }
+SHIM(k_GetFullPathNameA) {
+    const char *name = ARGS(0);
+    bool whole = name[0] == '\\' || (name[0] && name[1] == ':');
+    char full[1024];
+    int n = snprintf(full, sizeof full, "%s%s%s", whole ? "" : GUEST_ROOT, whole ? "" : "\\", name);
+    if (n >= (int)sizeof full) RET_STD(4, 0);
+    if (ARG(1) <= (u32)n) RET_STD(4, n + 1);
+    memcpy(ARGP(char, 2), full, (size_t)n + 1);
+    if (ARG(3)) wr32(c, ARG(3), full[n - 1] == '\\' ? 0 : ARG(2) + (u32)(strrchr(full, '\\') + 1 - full));
+    RET_STD(4, n);
+}
+SHIM(k_HeapAlloc) {
+    u32 at = gmalloc(ARG(2));
+    if (at && ARG(1) & 8) memset(GPTR(u8, at), 0, ARG(2));
+    RET_STD(3, at);
+}
+SHIM(k_HeapReAlloc) {
+    u32 old = gsize(ARG(2)), size = ARG(3), at = ARG(1) & 16 && size > old ? 0 : grealloc(ARG(2), size);
+    if (at && ARG(1) & 8 && size > old) memset(GPTR(u8, at + old), 0, size - old);
+    RET_STD(4, at);
+}
+SHIM(k_HeapFree) { gfree(ARG(2)); RET_STD(3, 1); }
+SHIM(k_HeapSize) { RET_STD(3, gsize(ARG(2))); }
+SHIM(k_HeapCreate) { RET_STD(3, 0x10000); }
+SHIM(k_HeapDestroy) { RET_STD(1, 1); }
+SHIM(k_GetProcessHeap) { RET_STD(0, 0x10000); }
+SHIM(k_TlsFree) { RET_STD(1, 1); }
+SHIM(k_InterlockedIncrement) { u32 v = rd32(c, ARG(0)) + 1; wr32(c, ARG(0), v); RET_STD(1, v); }
+SHIM(k_InterlockedDecrement) { u32 v = rd32(c, ARG(0)) - 1; wr32(c, ARG(0), v); RET_STD(1, v); }
+SHIM(k_InitializeCriticalSectionAndSpinCount) { memset(ARGP(u8, 0), 0, 24); RET_STD(2, 1); }
+SHIM(k_SetLastError) { set_error(c, ARG(0)); RET_STD(1, 0); }
+SHIM(k_GetCommandLineA) { RET_STD(0, crt_command_line()); }
+SHIM(k_GetStdHandle) { RET_STD(1, 0); }          /* a program with windows has none */
+SHIM(k_GetFileType) { RET_STD(1, handle(ARG(0), H_FILE) ? 1 : 0); }
+SHIM(k_SetHandleCount) { RET_STD(1, ARG(0)); }
+SHIM(k_FlushFileBuffers) { RET_STD(1, 1); }
+static u32 no_variables(void) {
+    static u32 at;
+    if (!at) { at = gmalloc(4); *GPTR(u32, at) = 0; }
+    return at;
+}
+SHIM(k_GetEnvironmentStrings) { RET_STD(0, no_variables()); }
+SHIM(k_FreeEnvironmentStringsA) { RET_STD(1, 1); }
+SHIM(k_GetACP) { RET_STD(0, 1252); }
+SHIM(k_IsValidCodePage) { RET_STD(1, 1); }
+SHIM(k_GetCPInfo) {
+    memset(ARGP(u8, 1), 0, 20);
+    wr32(c, ARG(1), 1);
+    wr8(c, ARG(1) + 4, '?');
+    RET_STD(2, 1);
+}
+SHIM(k_GetStringTypeW) {
+    for (u32 i = 0, n = ARG(2) == 0xFFFFFFFFu ? 0 : ARG(2); i < n; i++) {
+        int k = rd16(c, ARG(1) + 2 * i);
+        u32 type = 0;
+        if (k < 128)
+            type = (isupper(k) ? 1 : 0) | (islower(k) ? 2 : 0) | (isdigit(k) ? 4 : 0) | (isspace(k) ? 8 : 0) | (ispunct(k) ? 16 : 0)
+                | (iscntrl(k) ? 32 : 0) | (isblank(k) ? 64 : 0) | (isxdigit(k) ? 128 : 0) | (isalpha(k) ? 256 : 0);
+        wr16(c, ARG(3) + 2 * i, (u16)type);
+    }
+    RET_STD(4, 1);
+}
+SHIM(k_LCMapStringW) {
+    u32 n = ARG(3), room = ARG(5);
+    for (u32 i = 0; i < n && i < room; i++) {
+        u16 k = rd16(c, ARG(2) + 2 * i);
+        if (k < 128) k = (u16)(ARG(1) & 0x100 ? tolower(k) : ARG(1) & 0x200 ? toupper(k) : k);
+        wr16(c, ARG(4) + 2 * i, k);
+    }
+    RET_STD(6, n);
+}
+SHIM(k_GetLocaleInfoA) { RET_STD(4, 0); }
+
+/* Timers ------------------------------------------------------------------------------------------ */
+typedef struct { u32 id, delay, callback, user; bool repeat; } Timer;
+static u32 timers[16], next_timer;       /* ids of the ones that run */
+static bool timer_runs(u32 id) {
+    for (int i = 0; i < 16; i++) if (timers[i] == id) return true;
+    return false;
+}
+static void stop_timer(u32 id) { for (int i = 0; i < 16; i++) if (timers[i] == id) timers[i] = 0; }
+static void *timer_main(void *p) {
+    Timer t = *(Timer *)p;
+    free(p);
+    rc_lock();
+    Cpu *c = rc_new_cpu(RC_STACK_SIZE);
+    wr32(c, c->fs + 0x24, ++next_thread);
+    for (u64 due = now_ns() + t.delay * 1000000ull;; due += t.delay * 1000000ull) {
+        rc_unlock();
+        u64 now = now_ns();
+        if (now > due + 100000000u) due = now;  /* after a long stop, don't catch up */
+        else if (now < due) nanosleep(&(struct timespec){(time_t)((due - now) / 1000000000u), (long)((due - now) % 1000000000u)}, NULL);
+        rc_lock();
+        if (!timer_runs(t.id)) break;
+        rc_invoke(c, t.callback, 5, (u32[]){t.id, 0, t.user, 0, 0});
+        if (!t.repeat) { stop_timer(t.id); break; }
+    }
+    rc_free_cpu(c);
+    rc_unlock();
+    return NULL;
+}
+SHIM(k_timeSetEvent) {
+    int slot = 0;
+    while (slot < 16 && timers[slot]) slot++;
+    if (slot == 16) RET_STD(5, 0);
+    if (ARG(4) & 0x30) rc_fatal(c, "a timer that sets an event");
+    Timer *t = malloc(sizeof *t);
+    *t = (Timer){++next_timer, ARG(0) ? ARG(0) : 1, ARG(2), ARG(3), ARG(4) & 1};
+    u32 id = timers[slot] = t->id;
+    pthread_attr_t a;
+    pthread_t thread;
+    pthread_attr_init(&a);
+    pthread_attr_setstacksize(&a, 64u << 20);
+    pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+    if (pthread_create(&thread, &a, timer_main, t)) rc_fatal(c, "could not start a timer");
+    pthread_attr_destroy(&a);
+    RET_STD(5, id);
+}
+SHIM(k_timeKillEvent) { bool runs = ARG(0) && timer_runs(ARG(0)); if (runs) stop_timer(ARG(0)); RET_STD(1, runs ? 0 : 97); }
+SHIM(k_timeGetDevCaps) { wr32(c, ARG(0), 1); wr32(c, ARG(0) + 4, 1000000); RET_STD(2, 0); }
+SHIM(k_midiOutOpen) { RET_STD(5, 2); }          /* MMSYSERR_BADDEVICEID: no MIDI device */
+SHIM(k_midiOut1) { RET_STD(1, 5); }
+SHIM(k_midiOutShortMsg) { RET_STD(2, 5); }
+SHIM(k_midiOutLongMsg) { RET_STD(3, 5); }
+
 #define K(name) {"KERNEL32", #name, k_##name}
 const RcShim kernel_shims[] = {
     K(GetTickCount), K(QueryPerformanceCounter), K(QueryPerformanceFrequency), K(GetSystemTimeAsFileTime),
@@ -479,5 +639,17 @@ const RcShim kernel_shims[] = {
     K(GetModuleHandleA), K(LoadLibraryA), K(FreeLibrary), K(GetProcAddress), K(GetVersionExA),
     K(GlobalMemoryStatus), K(GetUserDefaultUILanguage), K(FormatMessageA), K(LocalFree), K(VirtualAlloc),
     K(VirtualFree), K(MultiByteToWideChar), K(WideCharToMultiByte),
-    {"WINMM", "timeGetTime", k_GetTickCount},
+    K(GetModuleHandleW), K(GetModuleFileNameA), K(GetCurrentDirectoryA), K(SetCurrentDirectoryA),
+    K(SetEnvironmentVariableA), K(GetFullPathNameA), K(HeapAlloc), K(HeapReAlloc), K(HeapFree), K(HeapSize), K(HeapCreate),
+    K(HeapDestroy), K(GetProcessHeap), K(TlsFree), K(InterlockedIncrement), K(InterlockedDecrement),
+    K(InitializeCriticalSectionAndSpinCount), K(SetLastError), K(GetCommandLineA), K(GetStdHandle), K(GetFileType),
+    K(SetHandleCount), K(FlushFileBuffers), K(GetEnvironmentStrings),
+    {"KERNEL32", "GetEnvironmentStringsW", k_GetEnvironmentStrings}, K(FreeEnvironmentStringsA),
+    {"KERNEL32", "FreeEnvironmentStringsW", k_FreeEnvironmentStringsA}, K(GetACP), {"KERNEL32", "GetOEMCP", k_GetACP},
+    K(IsValidCodePage), K(GetCPInfo), K(GetStringTypeW), K(LCMapStringW), K(GetLocaleInfoA),
+    {"WINMM", "timeGetTime", k_GetTickCount}, {"WINMM", "timeSetEvent", k_timeSetEvent},
+    {"WINMM", "timeKillEvent", k_timeKillEvent}, {"WINMM", "timeGetDevCaps", k_timeGetDevCaps},
+    {"WINMM", "midiOutOpen", k_midiOutOpen}, {"WINMM", "midiOutClose", k_midiOut1},
+    {"WINMM", "midiOutReset", k_midiOut1}, {"WINMM", "midiOutShortMsg", k_midiOutShortMsg},
+    {"WINMM", "midiOutLongMsg", k_midiOutLongMsg},
     {0, 0, 0}};
