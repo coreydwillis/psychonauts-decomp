@@ -2381,7 +2381,7 @@ address,size,origin,name,status,object
 0x004ce3d0,188,pointer,ECamera::AttachTo,matching,game_extra/camera.cpp
 0x004ce490,102,pointer,EAnimMat_4ce500::SetMat50,matching,game_extra/sayline.cpp
 0x004ce500,105,pointer,EAnimMat_4ce500::SetMatD0,matching,game_extra/sayline.cpp
-0x004ce570,3735,pointer,ECamera::SetReflectionMatrices,,
+0x004ce570,3735,pointer,ECamera::SetReflectionMatrices,matching,game_extra/decomp_batch6.cpp
 0x004cf410,246,pointer,ECamera::RequestRenderPaths,matching,firstpass/Camera.cpp
 0x004cf510,526,pointer,ECamera::SetPrimaryTarget,matching,firstpass/Camera.cpp
 0x004cf720,170,pointer,ECamera::SetSecondaryTarget,matching,game_extra/camera.cpp
@@ -6534,7 +6534,7 @@ address,size,origin,name,status,object
 0x0060bc50,19,pointer,EThoughtBubbleEntity::RequestRender,matching,firstpass/ThoughtBubbleEntity.cpp
 0x0060bc70,3621,gap,EThoughtBubbleEntity::RenderRollRings,,
 0x0060caa0,2413,gap,EThoughtBubbleEntity::RenderThoughtCloud,,
-0x0060d410,2814,pointer,EThoughtBubbleEntity::RenderScreenThoughtCloud,,
+0x0060d410,2814,pointer,EThoughtBubbleEntity::RenderScreenThoughtCloud,matching,game_extra/decomp_batch5.cpp
 0x0060df10,680,gap,EThoughtBubbleEntity::RenderDoubleJump,matching,firstpass/ThoughtBubbleEntity.cpp
 0x0060e1c0,1319,gap,EThoughtBubbleEntity::RenderPsiFloat,,
 0x0060e6f0,697,gap,EThoughtBubbleEntity::RenderAlignedRings,matching,firstpass/ThoughtBubbleEntity.cpp
@@ -6940,7 +6940,7 @@ address,size,origin,name,status,object
 0x00635110,57,pointer,EPageStep_635110::Step,matching,game_extra/physics.cpp
 0x00635150,257,gap,EGoalSheet::expandItemRecurse,matching,firstpass/UIIngameMenu.cpp
 0x00635260,1008,gap,EGoalSheet::DrawLineToSummary,matching,game_extra/decomp_batch1.cpp
-0x00635650,1805,pointer,EGoalSheet::DrawArrowLine,,
+0x00635650,1805,pointer,EGoalSheet::DrawArrowLine,matching,game_extra/decomp_batch1.cpp
 0x00635d60,654,gap,FormatStringToScriptStats,,
 0x00635ff0,141,gap,,matching,firstpass/UIIngameMenu.cpp
 0x00636080,53,gap,EGoalWalk_636080::Walk,matching,game_extra/physics.cpp

@@ -493,7 +493,8 @@ struct EGSInGamePage {
 struct EGoalSheet {
     char pad0[0xc];
     EGSInGamePage *m_page; // +0x0c
-    void DrawLineToSummary(EGSVec3 pos); // 0x00635260
+    void DrawLineToSummary(EGSVec3 pos);                // 0x00635260
+    void DrawArrowLine(EGSVec3 start, EGSVec3 end);     // 0x00635650
 };
 
 void EGoalSheet::DrawLineToSummary(EGSVec3 pos)
@@ -534,4 +535,75 @@ void EGoalSheet::DrawLineToSummary(EGSVec3 pos)
         EGSVec2(v15[4].x - v18 * 10.0, v15[4].y - v18 * 4.0),
         EGSVec2(v15[4].x + v18 * 4.0, v15[3].y + v18 * 10.0),
         (float)(v16 * v18), v14, 0x33);
+}
+
+void EGoalSheet::DrawArrowLine(EGSVec3 start, EGSVec3 end)
+{
+    float v2;
+    float v4 = 140.0f;
+    float v3 = 400.0f;
+    (void)v3;
+    if (start.y < v4) {
+        start.y = v4;
+    }
+
+    v2 = m_page->GetScale();
+    int v5 = 7;
+    (void)v5;
+    EGSVec3 v10[7];
+    Color v14(13.0f, 220.0f, 57.0f, 255.0f);
+    v14 /= 255.0f;
+
+    start.x -= v2 * 18.0;
+    start.y -= v2 * 13.0;
+    end.x = (float)(end.x - 15.0);
+    end.y = (float)(end.y - 9.0);
+
+    float v18 = end.y - start.y;
+    if (v18 < 25.0) {
+        v18 = 25.0f;
+        end.y = start.y + v18;
+    }
+
+    float v15 = (float)(v18 / 100.0);
+    float v13 = v18 * v2 + start.y;
+    float v6 = (float)((v13 - start.y) / 198.0);
+    (void)v6;
+    float v11 = (float)((v13 - start.y) / 2.0);
+    (void)v11;
+    float v9 = end.x - start.x;
+    v9 *= v2;
+    float v1 = (float)(v15 * 30.0);
+
+    v10[0].Set(start.x + v2 * 10.0, start.y - v2 * 5.0, 0.0f);
+    v10[1] = start;
+    v10[2] = EGSVec3(start.x - v1 * (double)0.55f, start.y + v18 * 0.25, 0.0f);
+    v10[3] = EGSVec3(start.x - v1 * (double)0.7f, start.y + v18 * 0.5, 0.0f);
+    v10[4] = EGSVec3(start.x - v1 * (double)0.4f, start.y + v18 * 0.75, 0.0f);
+    v10[5] = EGSVec3(end.x, v13, 0.0f);
+    v10[6] = EGSVec3(end.x + v2 * 10.0, v13, 0.0f);
+
+    float v17 = 0.3f;
+    g_gsApp->m_lines2d->DrawCurve(v10, 7, 20, (float)(v17 * v2), v14, 0x38, 0, 0);
+
+    if (v15 < 0.5) {
+        v17 = 0.28f;
+        g_gsApp->m_lines2d->DrawLine(
+            EGSVec2(v10[6].x - 2.0 * v2, v10[6].y - v2 * 3.0),
+            EGSVec2(v10[6].x + 2.0 * v2, v10[6].y + v2 * 12.0),
+            (float)(v17 * v2), v14, 0x38);
+        g_gsApp->m_lines2d->DrawLine(
+            EGSVec2(v10[6].x - v2 * 12.0, v10[6].y + v2 * 18.0),
+            EGSVec2(v10[6].x + v2 * 4.0, v10[6].y + v2 * 12.0),
+            (float)(v17 * v2), v14, 0x38);
+    } else {
+        g_gsApp->m_lines2d->DrawLine(
+            EGSVec2(v10[6].x - v2 * 4.0, v10[6].y - v2 * 10.0),
+            EGSVec2(v10[6].x + 2.0 * v2, v10[6].y + v2 * 12.0),
+            (float)(v17 * v2), v14, 0x38);
+        g_gsApp->m_lines2d->DrawLine(
+            EGSVec2(v10[6].x - v2 * 15.0, v10[6].y + v2 * 9.0),
+            EGSVec2(v10[6].x + v2 * 4.0, v10[6].y + v2 * 12.0),
+            (float)(v17 * v2), v14, 0x38);
+    }
 }
