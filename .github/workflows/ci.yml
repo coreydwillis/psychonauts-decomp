@@ -63,6 +63,7 @@ jobs:
             clang \
             cmake \
             pkg-config \
+            libpulse-dev \
             libshaderc-dev \
             libvulkan-dev \
             mesa-vulkan-drivers \
