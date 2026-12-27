@@ -3,6 +3,7 @@
 #define PSY_RECOMP_SHIMS_H
 
 #include <stdbool.h>
+#include <stdio.h>
 #include "runtime.h"
 
 extern const RcShim crt_shims[], kernel_shims[], user_shims[], misc_shims[], input_shims[], d3d_shims[], sound_shims[],
@@ -25,6 +26,8 @@ void rc_bind_data(const char *dll, const char *name, u32 va);
 void path_init(const char *game, const char *user);
 /* Host path for a guest path. For reading, false if it does not exist. */
 bool path_resolve(const char *guest, char *host, size_t size, bool write);
+/* A file that is gone when it's closed, for what the game writes to one that a plugin keeps. */
+FILE *path_scratch(const char *guest, bool contents);
 /* The two host folders that a guest folder covers. Either may come back empty. */
 void path_folders(const char *guest, char *user, char *game, size_t size);
 

@@ -112,6 +112,14 @@ static void test(void) {
     file = IMPORT(crt_shims, "fopen", name, guest("wb", 3));
     EXPECT(file && IMPORT(crt_shims, "fwrite", text, 1, 3, file) == 3, "a kept file can't be written with fwrite");
     if (file) IMPORT(crt_shims, "fclose", file);
+    /* Opened for reading too, it has what it had. */
+    file = IMPORT(kernel_shims, "CreateFileA", name, 0xC0000000u, 0, 0, 3, 0, 0);
+    EXPECT(file != ~0u && IMPORT(kernel_shims, "ReadFile", file, scratch, 3, scratch + 8, 0) && !strncmp(gstr(scratch), "old", 3), "a kept file was empty");
+    EXPECT(IMPORT(kernel_shims, "WriteFile", file, text, 3, scratch, 0), "a kept file can't be changed");
+    IMPORT(kernel_shims, "CloseHandle", file);
+    file = IMPORT(crt_shims, "fopen", name, guest("r+b", 4));
+    EXPECT(file && IMPORT(crt_shims, "fread", scratch, 1, 3, file) == 3 && !strncmp(gstr(scratch), "old", 3), "a kept file was empty with fopen");
+    if (file) IMPORT(crt_shims, "fclose", file);
     EXPECT(IMPORT(kernel_shims, "DeleteFileA", name) == 1, "deleting a kept file failed");
     EXPECT(IMPORT(crt_shims, "remove", name) == ~0u, "a kept file was removed");
     EXPECT(IMPORT(crt_shims, "rename", guest(shown, sizeof shown), name) == ~0u, "a kept file was replaced");

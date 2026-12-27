@@ -93,6 +93,17 @@ bool path_resolve(const char *guest, char *host, size_t size, bool write) {
     return follow(game_root, rel, host, size);
 }
 
+FILE *path_scratch(const char *guest, bool contents) {
+    char host[4096], block[65536];
+    FILE *to = tmpfile(), *from = to && contents && path_resolve(guest, host, sizeof host, false) ? fopen(host, "rb") : NULL;
+    if (from) {
+        for (size_t n; (n = fread(block, 1, sizeof block, from)) > 0;) fwrite(block, 1, n, to);
+        fclose(from);
+        rewind(to);
+    }
+    return to;
+}
+
 void path_folders(const char *guest, char *user, char *game, size_t size) {
     char rel[2048];
     relative(guest, rel, sizeof rel);

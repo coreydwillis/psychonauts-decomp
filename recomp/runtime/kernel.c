@@ -93,9 +93,8 @@ SHIM(k_GetLocalTime) { write_time(c, ARG(0), system_time(), true); RET_STD(1, 0)
 SHIM(k_FileTimeToSystemTime) { write_time(c, ARG(1), rd64(c, ARG(0)), false); RET_STD(2, 1); }
 
 /* Files ------------------------------------------------------------------------- */
-/* Takes what the game writes to a file that the plugin keeps, and is gone when it's closed. */
-static int scratch_file(void) {
-    FILE *f = tmpfile();
+static int scratch_file(const char *name, bool contents) {
+    FILE *f = path_scratch(name, contents);
     int fd = f ? dup(fileno(f)) : -1;
     if (f) fclose(f);
     return fd;
@@ -126,7 +125,7 @@ SHIM(k_CreateFileA) {
     int flags = write ? (read ? O_RDWR : O_WRONLY) : O_RDONLY;
     if (how == 1 || how == 2 || how == 4) flags |= write ? O_CREAT : 0;
     if (how == 2 || how == 5) flags |= write ? O_TRUNC : 0;
-    int fd = kept ? scratch_file() : open(host, flags | O_CLOEXEC, 0644);
+    int fd = kept ? scratch_file(name, how == 3 || how == 4) : open(host, flags | O_CLOEXEC, 0644);
     if (fd < 0) { set_error(c, errno == EACCES ? 5 : ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     u32 h = new_handle(c, H_FILE);
     handle(h, H_FILE)->fd = fd;
