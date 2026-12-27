@@ -21,13 +21,10 @@ Their tests construct synthetic bytes/numbers; they never open installed games.
 | glb_skin.py / glb_preview.py | CPU skin inspection and simple textured preview; not the game's renderer |
 | third_party/psypkg.py | Attributed index reader; supported integration uses read_index only, not mount/unpack |
 
-Install `requirements-reference.txt` for these tools. `contribute/requirements-dev.txt` includes
-it so public synthetic tests cannot silently skip this coverage. NumPy 2.2.6 is pinned
-for Python 3.10/3.11; 2.5.4 for Python 3.12+, with Pillow 12.3.0. Both matrix Python
-versions must be tested after changing numerical dependencies.
+The tools needed NumPy (2.2.6 on Python 3.10 and 3.11, 2.5.4 on 3.12 and newer) and
+Pillow 12.3.0, listed in their `requirements-reference.txt`. They were run like this:
 
 ```sh
-python -m pip install -r requirements-reference.txt
 python -B tools/psyinventory.py "$OWNED_GAME" --output .local/assets/inventory.json
 python -B tools/psyexport.py "$OWNED_PACK" --common "$OWNED_COMMON_PACK" \
   --model "$MODEL_NAME" --output .local/assets/inspection.glb
