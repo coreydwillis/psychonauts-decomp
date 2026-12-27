@@ -50,10 +50,10 @@ if path.endswith("/dispatches"):
     (tmp / "started").write_text("")
 elif path.endswith("/runs"):
     sha = subprocess.check_output(["git", "-C", state["remote"], "rev-parse", "refs/heads/sync/drdecki"], text=True).strip()
-    print(json.dumps({"workflow_runs": [{"status": "completed", "conclusion": state["checks"], "head_sha": sha, "html_url": "RUN"}]
+    print(json.dumps({"workflow_runs": [{"status": "completed", "conclusion": state["checks"], "head_sha": sha, "html_url": "RUN", "id": 1}]
                       if (tmp / "started").exists() else []}))
-elif path.endswith("/check-runs"):
-    print(json.dumps({"check_runs": [{"name": n, "conclusion": state["checks"]} for n in state["names"]]}))
+elif path.endswith("/jobs"):
+    print(json.dumps({"jobs": [{"name": n, "conclusion": state["checks"], "html_url": "JOB"} for n in state["names"]]}))
 elif "/rules/" in path:
     print(json.dumps(state["rules"]))
 elif path.endswith("/comments"):
@@ -384,7 +384,9 @@ class SyncTest(unittest.TestCase):
         self.assertIn("merges by itself", self.body)
         out, calls = self.publish()
         self.assertIn("Merged by itself", out)
-        self.assertEqual(calls.split("\n")[1:3], ["POST repos/me/fork/actions/workflows/ci.yml/dispatches", "PUT repos/me/fork/pulls/7/merge"])
+        self.assertEqual(calls.split("\n")[1:5], [
+            "POST repos/me/fork/actions/workflows/ci.yml/dispatches", "POST repos/me/fork/statuses/" + c,
+            "POST repos/me/fork/statuses/" + c, "PUT repos/me/fork/pulls/7/merge"])
         sent = json.loads((self.tmp / "sent-PUT.json").read_text())
         self.assertEqual((sent["merge_method"], sent["sha"]), ("merge", c))
 
@@ -396,6 +398,7 @@ class SyncTest(unittest.TestCase):
             out, calls = self.publish(**options)
             self.assertIn(text, out)
             self.assertNotIn("PUT", calls)
+            self.assertNotIn("statuses", calls)
             self.assertIn("@me this update", self.comments()[0])
         # main moved while the checks ran
         self.commit(self.ours, "ours", {"src/game_extra/m.cpp": "newer\n"})
