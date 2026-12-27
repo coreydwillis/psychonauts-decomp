@@ -1,4 +1,4 @@
-// Native PsyCoopDX DecompEngineHooks bridge bound to reconstructed Lua 4.0 + GameApp.
+// DecompEngineHooks for Brain Tumbler, bound to reconstructed Lua 4.0 + GameApp.
 #include "psycoop_hooks.h"
 #include "../game_extra/engine.h"   // relative, so the per-folder VC++ 2008 build finds it
 

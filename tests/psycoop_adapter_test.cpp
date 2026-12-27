@@ -1,4 +1,4 @@
-// Exercise the public PsyCoopDX adapter with a real Lua VM and synthetic game services.
+// Exercise the public Brain Tumbler adapter with a real Lua VM and synthetic game services.
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

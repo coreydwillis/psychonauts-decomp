@@ -1,8 +1,8 @@
 // Portable C++ replacements for the 9 pure-CPU D3DX9 math imports in Psychonauts.exe
-// (0x006eccfa..0x006ecd2a, see docs/rendering-platform-abstraction.md #26).
+// (0x006eccfa..0x006ecd2a).
 //
 // Zero external dependencies; follows D3DX9 row-vector (v * M) conventions so both
-// the static recompilation (#43) and native 64-bit engine (#17, #42) share one math layer.
+// the static recompilation and the native 64-bit build share one math layer.
 
 #ifndef PSY_D3DX9_MATH_COMPAT_H
 #define PSY_D3DX9_MATH_COMPAT_H

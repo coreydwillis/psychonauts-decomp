@@ -738,7 +738,7 @@ LUA_FUNCTION(FreezePVS)
         g_game->AssignCameraToChannel(view, 0);
     } else {
         SetPVSCamera(0);
-        g_game->AssignCameraToChannel(0, 0);
+        g_game->AssignCameraToChannel(0u, 0u);
     }
     return 0;
 }

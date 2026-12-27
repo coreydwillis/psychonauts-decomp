@@ -119,7 +119,7 @@ void ETriggerWithContents::AddEntity(EEntity *ent, EVec3 *position) // 0x0048620
 
 void ETriggerWithContents::CleanupReferences() // 0x00486170
 {
-    CleanupReferences();
+    ETriggerBase::CleanupReferences();
     for (TArrayIterator<EEntity *> it(m_entities); it.IsValid(); it.Next()) {
         if (it.Get()->IsDeleted()) {
             it.Remove();

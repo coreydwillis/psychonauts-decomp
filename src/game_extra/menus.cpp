@@ -70,7 +70,7 @@ bool EInGameDebugPage::SelectItem(const char *name) // 0x00627ec0
 // Batch 42: 10 large engine functions (+3,698 B -> >33.10% engine code bytes)
 // =========================================================================
 
-// --- 0x0066f900 (494 B): EMessageBox_66f900::Handle_controls (#112) ---
+// --- 0x0066f900 (494 B): EMessageBox_66f900::Handle_controls ---
 struct EScrollTimer_66f900 {
     int m_0;
     int m_4;
@@ -448,7 +448,7 @@ long __stdcall MainWndProc_465e00(void *hWnd, unsigned int msg, unsigned int wPa
     return res;
 }
 
-// --- 0x00667e90 (353 B) & 0x00667d60 (304 B): EDisplayOptionsWidget_667e90::Open / HasChanges (#112) ---
+// --- 0x00667e90 (353 B) & 0x00667d60 (304 B): EDisplayOptionsWidget_667e90::Open / HasChanges ---
 struct EDispMode_667e90 {
     int width;
     int height;
@@ -583,7 +583,7 @@ bool EDisplayOptionsWidget_667e90::MustResetDevice() {
     return false;
 }
 
-// --- 0x006559a0 (304 B): EUIMenu_6559a0::DrawMenus (#112) ---
+// --- 0x006559a0 (304 B): EUIMenu_6559a0::DrawMenus ---
 struct EApp_6559a0 {
     unsigned char m_pad0[0x148];
     float m_148;
