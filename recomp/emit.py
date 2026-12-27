@@ -626,6 +626,11 @@ class Emitter:
                 if any(flag_use(i) & f or live[v] & f for v, i in fn.insns.items())}
         text = '\n'.join(lines)
         used |= {n for _, n in FLAG_NAMES if ' %s = ' % n in text or '= %s,' % n in text}
+        if fn.start in self.p.questions:
+            pops = {i.operands[0].imm & 0xFFFF if i.operands else 0 for i in fn.insns.values() if mnemonic(i) == 'ret'}
+            if len(pops) != 1:
+                raise ValueError('sub_%08x returns in more than one way, so nothing can answer for it' % fn.start)
+            text = '    if (rc_answer && rc_answer(c, 0x%08xu)) RC_RET(%du);\n%s' % (fn.start, pops.pop(), text)
         declared = '    u32 %s;\n' % ', '.join(n + ' = 0' for _, n in FLAG_NAMES if n in used) if used else ''
         return 'void sub_%08x(Cpu *restrict c) {\n%s    RC_ENTER(0x%08xu);\n%s\n}\n' % (
             fn.start, declared, fn.start, text)

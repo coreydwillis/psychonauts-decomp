@@ -187,7 +187,7 @@ static FILE *open_guest(const char *name, const char *mode) {
     bool write = strpbrk(m, "wa+") != NULL;
     if (*m == 'r' && plugin_hides_file(name)) return NULL;
     if (write && plugin_keeps_file(name)) {
-        if (*m == 'r' && !path_resolve(name, host, sizeof host, false)) return NULL;
+        if (!path_resolve(name, host, sizeof host, false)) return NULL;
         FILE *f = path_scratch(name, *m != 'w');
         if (f && *m == 'a') fseek(f, 0, SEEK_END);
         return f;

@@ -360,6 +360,34 @@ class TranslateTests(unittest.TestCase):
                 lib.rc_call(ctypes.byref(cpu), CODE)
                 self.assertEqual(cpu.regs[0], expected, (choices, ecx))
 
+    def test_questions(self):
+        """A plugin can answer in place of a function, which then leaves the stack as usual."""
+        program = Program(image_of(bytes.fromhex('8b442404 c20c00')), [CODE], questions=[CODE])   # mov eax,[esp+4]; ret 12
+        program.discover()
+        with tempfile.TemporaryDirectory() as d:
+            translate(program, Path(d), files=1)
+            lib = ctypes.CDLL(str(harness.build(d)))
+            lib.rc_init()
+            lib.rc_map(ctypes.c_uint32(DATA), ctypes.c_uint32(DATA_SIZE))
+            lib.rc_call.argtypes = [ctypes.POINTER(harness.Cpu), ctypes.c_uint32]
+            memory = ctypes.c_void_p.in_dll(lib, 'rc_mem').value
+            ctypes.c_uint32.from_address(memory + DATA + 0x104).value = 5
+            asked = []
+
+            @ctypes.CFUNCTYPE(ctypes.c_bool, ctypes.POINTER(harness.Cpu), ctypes.c_uint32)
+            def answer(cpu, address):
+                asked.append(address)
+                cpu.contents.regs[0] = 9
+                return len(asked) == 1
+
+            for hook, expected in ((None, 5), (answer, 9), (answer, 5)):
+                ctypes.c_void_p.in_dll(lib, 'rc_answer').value = hook and ctypes.cast(hook, ctypes.c_void_p).value
+                cpu = harness.Cpu(mem=memory, fcw=harness.FCW)
+                cpu.regs[4] = DATA + 0x100
+                lib.rc_call(ctypes.byref(cpu), CODE)
+                self.assertEqual((cpu.regs[0], cpu.regs[4]), (expected, DATA + 0x100 + 16))
+            self.assertEqual(asked, [CODE, CODE])
+
     def test_math_functions_are_replaced(self):
         for name, registers, expected in ((b'log10', True, 'ST(0) = log10(ST(0));'),
                                           (b'pow', True, '{ double y = fpop(c); ST(0) = pow(ST(0), y); }'),

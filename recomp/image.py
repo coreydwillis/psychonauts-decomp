@@ -127,12 +127,13 @@ class Function:
 
 
 class Program:
-    def __init__(self, image, starts, switches=(), choices=()):
+    def __init__(self, image, starts, switches=(), choices=(), questions=()):
         """switches: instructions that move esp to another stack for good. What follows each one
         becomes a function of its own as well, because it needs a new C stack to run on."""
         self.image = image
         self.switches = set(switches)
         self.choices = dict(choices)
+        self.questions = set(questions)
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
         self.starts = sorted({s for s in [*starts, *image.starts] if image.is_code(s)} | {image.entry})

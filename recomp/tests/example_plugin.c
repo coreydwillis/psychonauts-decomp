@@ -48,6 +48,7 @@ static void frame(int can_call_game) {
 static void stop(void) { NOTE(STOPPED)++; }
 static int hides_file(const char *name) { return strstr(name, "hidden") != NULL; }
 static int keeps_file(const char *name) { return strstr(name, "kept") != NULL; }
+static int can_save(int slot) { return slot > 3; }
 static void keyboard(uint8_t down[256]) { down[0x1E] = 0; }
 /* Leaves the buttons and takes the movement. */
 static uint32_t mouse(void *events, uint32_t size, uint32_t count) {
@@ -63,7 +64,7 @@ static uint32_t mouse(void *events, uint32_t size, uint32_t count) {
 
 const RecompPlugin *recomp_plugin(const RecompHost *h) {
     static const RecompPlugin plugin = {.version = RECOMP_PLUGIN_VERSION, .frame = frame, .stop = stop,
-                                        .hides_file = hides_file, .keeps_file = keeps_file,
+                                        .hides_file = hides_file, .keeps_file = keeps_file, .can_save = can_save,
                                         .keyboard = keyboard, .mouse = mouse};
     host = h;
     return h->version == RECOMP_PLUGIN_VERSION ? &plugin : NULL;

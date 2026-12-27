@@ -122,9 +122,10 @@ starting the game. [`runtime/plugin.h`](runtime/plugin.h) is all it needs to inc
 - The game calls the plugin before it shows each picture, when it quits, and before it reads the keyboard, mouse and gamepads.
 - The plugin can call any of the game's functions by its address in `Psychonauts.exe`, read and change the game's
   memory, and draw triangles over the picture.
-- The plugin can hide files from the game, and keep the game from changing a file, such as a save.
+- The plugin can hide files from the game, and keep the game from changing a file, such as a save. It can also
+  turn saving off.
 - A few branches of the game can be switched while it runs, such as pausing the world behind the pause menu. They are
-  listed as `CHOICES` in `translate.py`.
+  listed as `CHOICES` in `translate.py`, and the functions that a plugin can answer for as `QUESTIONS`.
 - `runtime/plugin.h` starts with a version number. A plugin and a game with different versions don't run together.
 - A program built before plugins were added ignores `RECOMP_PLUGIN`. Translate and build it again.
 
