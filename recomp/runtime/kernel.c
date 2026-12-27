@@ -93,6 +93,13 @@ SHIM(k_GetLocalTime) { write_time(c, ARG(0), system_time(), true); RET_STD(1, 0)
 SHIM(k_FileTimeToSystemTime) { write_time(c, ARG(1), rd64(c, ARG(0)), false); RET_STD(2, 1); }
 
 /* Files ------------------------------------------------------------------------- */
+/* Takes what the game writes to a file that the plugin keeps, and is gone when it's closed. */
+static int scratch_file(void) {
+    FILE *f = tmpfile();
+    int fd = f ? dup(fileno(f)) : -1;
+    if (f) fclose(f);
+    return fd;
+}
 SHIM(k_CreateFileA) {
     const char *name = ARGS(0);
     u32 access = ARG(1), how = ARG(4);
@@ -102,7 +109,8 @@ SHIM(k_CreateFileA) {
     if (getenv("RECOMP_LOG_FILES")) rc_log("open %s%s%s", name, write ? " (write)" : "", found ? "" : ": not found");
     if (!found && (how == 3 || how == 5 || !write)) { set_error(c, ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     if (found && how == 1) { set_error(c, 80); RET_STD(7, INVALID_HANDLE); }
-    if (write) {
+    bool kept = write && plugin_keeps_file(name);
+    if (write && !kept) {
         char source[4096];
         snprintf(source, sizeof source, "%s", host);
         path_resolve(name, host, sizeof host, true);
@@ -118,7 +126,7 @@ SHIM(k_CreateFileA) {
     int flags = write ? (read ? O_RDWR : O_WRONLY) : O_RDONLY;
     if (how == 1 || how == 2 || how == 4) flags |= write ? O_CREAT : 0;
     if (how == 2 || how == 5) flags |= write ? O_TRUNC : 0;
-    int fd = open(host, flags | O_CLOEXEC, 0644);
+    int fd = kept ? scratch_file() : open(host, flags | O_CLOEXEC, 0644);
     if (fd < 0) { set_error(c, errno == EACCES ? 5 : ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     u32 h = new_handle(c, H_FILE);
     handle(h, H_FILE)->fd = fd;
@@ -218,6 +226,8 @@ SHIM(k_CreateDirectoryA) {
 }
 SHIM(k_DeleteFileA) {
     char host[4096];
+    /* The game deletes a save before it writes it, so it's told that this worked. */
+    if (plugin_keeps_file(ARGS(0)) && path_resolve(ARGS(0), host, sizeof host, false)) RET_STD(1, 1);
     path_resolve(ARGS(0), host, sizeof host, true);
     RET_STD(1, !unlink(host));
 }

@@ -87,6 +87,7 @@ void plugin_stop(void) {
     if (p && p->stop) p->stop();
 }
 bool plugin_hides_file(const char *name) { return plugin && plugin->hides_file && name && plugin->hides_file(name); }
+bool plugin_keeps_file(const char *name) { return plugin && plugin->keeps_file && name && plugin->keeps_file(name); }
 void plugin_keyboard(u8 *keys) { if (plugin && plugin->keyboard) plugin->keyboard(keys); }
 u32 plugin_mouse(void *events, u32 size, u32 count) {
     return plugin && plugin->mouse && count ? plugin->mouse(events, size, count) : count;

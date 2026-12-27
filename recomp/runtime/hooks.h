@@ -12,6 +12,7 @@ void plugin_main_thread(Cpu *c);
 void plugin_frame(Cpu *c, u32 width, u32 height);
 void plugin_stop(void);
 bool plugin_hides_file(const char *name);
+bool plugin_keeps_file(const char *name);
 void plugin_keyboard(u8 *keys);
 u32 plugin_mouse(void *events, u32 size, u32 count);
 void plugin_gamepad(u32 index, bool connected, WindowGamepad *pad);

@@ -99,6 +99,27 @@ static void test(void) {
     EXPECT(find != ~0u && !strcmp(gstr(found + 44), "plugin_shown.txt"), "the wrong file was listed");
     EXPECT(!IMPORT(kernel_shims, "FindNextFileA", find, found), "a hidden file was listed");
     IMPORT(kernel_shims, "FindClose", find);
+
+    /* The game can write to a kept file, but nothing of it stays. */
+    static const char kept[] = "C:\\Psychonauts\\plugin_kept.txt";
+    u32 name = guest(kept, sizeof kept), text = guest("new", 4);
+    FILE *f = fopen("plugin_kept.txt", "w");
+    if (f) { fputs("old", f); fclose(f); }
+    file = IMPORT(kernel_shims, "CreateFileA", name, 0x40000000u, 0, 0, 2, 0, 0);
+    EXPECT(file != ~0u && IMPORT(kernel_shims, "WriteFile", file, text, 3, scratch, 0) && rd32(c, scratch) == 3, "a kept file can't be written");
+    EXPECT(IMPORT(kernel_shims, "SetEndOfFile", file), "a kept file can't be cut");
+    IMPORT(kernel_shims, "CloseHandle", file);
+    file = IMPORT(crt_shims, "fopen", name, guest("wb", 3));
+    EXPECT(file && IMPORT(crt_shims, "fwrite", text, 1, 3, file) == 3, "a kept file can't be written with fwrite");
+    if (file) IMPORT(crt_shims, "fclose", file);
+    EXPECT(IMPORT(kernel_shims, "DeleteFileA", name) == 1, "deleting a kept file failed");
+    EXPECT(IMPORT(crt_shims, "remove", name) == ~0u, "a kept file was removed");
+    EXPECT(IMPORT(crt_shims, "rename", guest(shown, sizeof shown), name) == ~0u, "a kept file was replaced");
+    char left[8] = "";
+    f = fopen("plugin_kept.txt", "r");
+    EXPECT(f && fgets(left, sizeof left, f) && !strcmp(left, "old"), "a kept file holds \"%s\"", left);
+    if (f) fclose(f);
+    remove("plugin_kept.txt");
     remove("plugin_shown.txt");
     remove("plugin_hidden.txt");
 
