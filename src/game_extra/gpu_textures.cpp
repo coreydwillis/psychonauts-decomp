@@ -49,10 +49,10 @@ EDirect3DSurface *ERenderer::GetDepthSurface() // 0x0067c890
 }
 
 // Draws on a texture from now on. "face" is only for cube maps.
-void ERenderer::SetTarget(void *texture, void *depth, int face) // 0x0067f490
+void ERenderer::SetRenderTarget(void *texture, void *depth, int face) // 0x0067f490
 {
     if (texture == SCREEN_TEXTURE && depth == SCREEN_TEXTURE_3) {
-        RestoreTarget();
+        RestoreRenderTarget();
         return;
     }
     if (m_target == SCREEN_TEXTURE) {
@@ -106,7 +106,7 @@ void ERenderer::SetTarget(void *texture, void *depth, int face) // 0x0067f490
 }
 
 // Draws on the screen again.
-void ERenderer::RestoreTarget() // 0x0067f770
+void ERenderer::RestoreRenderTarget() // 0x0067f770
 {
     if (m_target != SCREEN_TEXTURE) {
         if (m_owner->m_screenSurface)
@@ -149,7 +149,7 @@ void ERenderer::EndScene() // 0x0067e630
     m_inScene = false;
 }
 
-void ERenderer::Clear(const Color &color, bool target, bool depth, bool stencil, float depthValue) // 0x0067f980
+void ERenderer::ClearRenderTarget(const Color &color, bool target, bool depth, bool stencil, float depthValue) // 0x0067f980
 {
     unsigned long flags = 0;
     if (target)
@@ -168,16 +168,16 @@ void ERenderer::Unused67fa20(EPixelRect, int) // 0x0067fa20
 {
 }
 
-bool ERenderer::Unused67fa30() // 0x0067fa30
+bool ERenderer::SetScissorsRegion() // 0x0067fa30
 {
     return false;
 }
 
-void ERenderer::Unused67fa40() // 0x0067fa40
+void ERenderer::PersistDisplay() // 0x0067fa40
 {
 }
 
-int ERenderer::Unused67fb30() // 0x0067fb30
+int ERenderer::GetVBlankCount() // 0x0067fb30
 {
     return 0;
 }
@@ -346,7 +346,7 @@ void *ERenderer::CreateSimilarTexture(void *texture, int type, unsigned int widt
     entry->m_width = width;
     entry->m_height = height;
     entry->m_levels = source->m_levels;
-    entry->m_texture = source->CreateData(type, width, height);
+    entry->m_texture = source->CreateSurfaceAlias(type, width, height);
     entry->m_locked = 0;
     if (entry->m_flags & ETexture::IN_SYSTEM_MEMORY)
         m_systemTextureBytes += GetTextureSize((void *)id, -1);
@@ -417,7 +417,7 @@ void *ERenderer::LockTexture(void *texture, unsigned int level, int *pitch, bool
     return bits;
 }
 
-void ERenderer::UnlockTexture(void *texture, unsigned int level, bool convert, int face) // 0x006850a0
+void ERenderer::CreateSurfaceAliasTexture(void *texture, unsigned int level, bool convert, int face) // 0x006850a0
 {
     ERendererLock lock;
     long hr;
@@ -455,7 +455,7 @@ void ERenderer::UnlockTexture(void *texture, unsigned int level, bool convert, i
         ReportDirect3DError(hr);
 }
 
-void ERenderer::ReleaseTexture(unsigned int id, bool destroy) // 0x00685200
+void ERenderer::DeleteTexture(unsigned int id, bool destroy) // 0x00685200
 {
     ERendererLock curLock;
     ETexture *pEntry = m_textures->ElementTryToGet(id);
@@ -467,7 +467,7 @@ void ERenderer::ReleaseTexture(unsigned int id, bool destroy) // 0x00685200
         unsigned int category = (pEntry->m_flags & ETexture::CATEGORY) >> 16;
         m_textureBytes[category] -= GetTextureSize((void *)id, -1);
     }
-    SetTextureStates(0, 0);
+    SetTextureStages(0, 0);
     switch (pEntry->m_type) {
     case ETexture::FLAT: {
         EDirect3DTexture *pTexture = (EDirect3DTexture *)pEntry->m_texture;
@@ -541,7 +541,7 @@ int ERenderer::GetTextureSize(void *texture, int level) // 0x00685a20
     if (entry->m_flags & ETexture::OWN_DATA)
         return 0;
     if (level == -1) {
-        int levels = GetTextureLevels(texture);
+        int levels = GetTextureLevelCount(texture);
         unsigned int size = 0;
         for (int uI = 0; uI < levels; uI++)
             size += GetTextureSize(texture, uI);
@@ -573,7 +573,7 @@ int ERenderer::GetTextureSize(void *texture, int level) // 0x00685a20
     return 0;
 }
 
-unsigned int ERenderer::GetTextureLevels(void *texture) // 0x00685bf0
+unsigned int ERenderer::GetTextureLevelCount(void *texture) // 0x00685bf0
 {
     if (IsRenderTargetTexture(texture))
         return 0;
@@ -599,7 +599,7 @@ unsigned int ERenderer::GetTextureLevels(void *texture) // 0x00685bf0
     return 0;
 }
 
-void ERenderer::SetBumpMatrix(unsigned int stage, float m00, float m01, float m10, float m11) // 0x00685cb0
+void ERenderer::BumpEnvMatSet(unsigned int stage, float m00, float m01, float m10, float m11) // 0x00685cb0
 {
     m_owner->m_device->SetTextureStageState(stage, 7, *(unsigned long *)&m00);  // D3DTSS_BUMPENVMAT00
     m_owner->m_device->SetTextureStageState(stage, 8, *(unsigned long *)&m01);
@@ -638,13 +638,13 @@ void ERenderer::FilterTexture(void *texture, bool smooth) // 0x00685d60
 }
 
 // Removes the largest levels of a texture. Its id stays the same.
-bool ERenderer::DropTextureLevels(void *texture, unsigned int count) // 0x006861d0
+bool ERenderer::ReduceTexture(void *texture, unsigned int count) // 0x006861d0
 {
     if (IsRenderTargetTexture(texture) || GetTextureType(texture) != ETexture::FLAT)
         return false;
     unsigned int dwWidth, uHeight;
     GetTextureSize(texture, (int *)&dwWidth, (int *)&uHeight);
-    unsigned int levels = GetTextureLevels(texture);
+    unsigned int levels = GetTextureLevelCount(texture);
     count = Min(count, levels - 1);
     if (count == 0)
         return false;
@@ -653,29 +653,29 @@ bool ERenderer::DropTextureLevels(void *texture, unsigned int count) // 0x006861
         void *pFrom = LockTexture(texture, uI + count, 0, false, 0);
         void *to = LockTexture(smaller, uI, 0, false, 0);
         memcpy(to, pFrom, GetTextureSize(smaller, uI));
-        UnlockTexture(texture, uI + count, false, 0);
-        UnlockTexture(smaller, uI, false, 0);
+        CreateSurfaceAliasTexture(texture, uI + count, false, 0);
+        CreateSurfaceAliasTexture(smaller, uI, false, 0);
     }
     unsigned int iIndex = (unsigned int)texture & 0xffff;
     unsigned int smallerIndex = (unsigned int)smaller & 0xffff;
     Swap(m_textures->m_data[iIndex], m_textures->m_data[smallerIndex]);
     m_textures->m_data[iIndex].m_dataId = (unsigned int)texture;
     m_textures->m_data[smallerIndex].m_dataId = (unsigned int)smaller;
-    ReleaseTexture((unsigned int)smaller, true);
+    DeleteTexture((unsigned int)smaller, true);
     return true;
 }
 
-bool ERenderer::MayBeTransparent(void *texture) // 0x006863f0
+bool ERenderer::ContainsAlpha(void *texture) // 0x006863f0
 {
     switch (GetTextureFormat(texture)) {
     case 0: case 11:
         return true;
     }
-    return HasTransparentPoints(texture);
+    return ContainsBinaryAlpha(texture);
 }
 
 // The answer is kept in the flags of the texture.
-bool ERenderer::HasTransparentPoints(void *texture) // 0x00686430
+bool ERenderer::ContainsBinaryAlpha(void *texture) // 0x00686430
 {
     ETexture *entry = m_textures->ElementGet((unsigned int)texture);
     if (entry->m_flags & ETexture::POINTS_CHECKED)
@@ -697,7 +697,7 @@ bool ERenderer::HasTransparentPoints(void *texture) // 0x00686430
                 unsigned int points = (theBlock->m_points0 << 16) + theBlock->m_points1;
                 for (unsigned int j = 0; j < 32; j += 2) {
                     if ((points & (3 << j)) == (3 << j)) {
-                        UnlockTexture(texture, 0, true, 0);
+                        CreateSurfaceAliasTexture(texture, 0, true, 0);
                         entry->m_flags |= ETexture::TRANSPARENT_POINTS;
                         return true;
                     }
@@ -705,12 +705,12 @@ bool ERenderer::HasTransparentPoints(void *texture) // 0x00686430
             }
             theBlock++;
         }
-        UnlockTexture(texture, 0, true, 0);
+        CreateSurfaceAliasTexture(texture, 0, true, 0);
     }
     return false;
 }
 
-void *ETexture::CreateData(int type, unsigned int width, unsigned int height) // 0x00686c60
+void *ETexture::CreateSurfaceAlias(int type, unsigned int width, unsigned int height) // 0x00686c60
 {
     void *data = 0;
     return data;
@@ -718,7 +718,7 @@ void *ETexture::CreateData(int type, unsigned int width, unsigned int height) //
 
 // Textures that Direct3D does not keep are released before the device is reset, and made
 // again after it.
-void ETexture::OnDeviceLost() // 0x00686ca0
+void ETexture::GetDepthBufferAlias() // 0x00686ca0
 {
     if ((m_flags & (DYNAMIC | TARGET)) || m_type == DEPTH) {
         if (m_texture) {
@@ -728,7 +728,7 @@ void ETexture::OnDeviceLost() // 0x00686ca0
     }
 }
 
-void ETexture::OnDeviceReset() // 0x00686cf0
+void ETexture::PreReset() // 0x00686cf0
 {
     long hr;
     if (m_flags & (DYNAMIC | TARGET)) {
@@ -739,15 +739,15 @@ void ETexture::OnDeviceReset() // 0x00686cf0
             dwUsage |= 1;           // D3DUSAGE_RENDERTARGET
         hr = g_renderer->m_owner->m_device->CreateTexture(m_width, m_height, m_levels, dwUsage, TranslateFormat(m_format), 0, (EDirect3DTexture **)&m_texture, 0);
         if (m_flags & TARGET) {
-            g_renderer->SetTarget((void *)m_dataId, 0, 0);
-            g_renderer->Clear(g_black, true, false, false, 1.0f);
-            g_renderer->RestoreTarget();
+            g_renderer->SetRenderTarget((void *)m_dataId, 0, 0);
+            g_renderer->ClearRenderTarget(g_black, true, false, false, 1.0f);
+            g_renderer->RestoreRenderTarget();
         }
     } else if (m_type == DEPTH)
         hr = g_renderer->m_owner->m_device->CreateDepthStencilSurface(m_width, m_height, 75, 0, 0, 0, (EDirect3DSurface **)&m_texture, 0);
 }
 
-int GetBytesPerPoint(int format) // 0x00686e30
+int TextureFormatBytesPerPixel(int format) // 0x00686e30
 {
     switch (format) {
     case 0: case 1: case 13:
@@ -768,11 +768,11 @@ bool IsCompressedFormat(int format) // 0x00686e90
 }
 
 // The direction of a point of a cube map. "u" and "v" are from 0 to 1.
-Vector3 GetCubeDirection(int face, float u, float v) // 0x00686ef0
+EVec3 GetCubemapNormal(int face, float u, float v) // 0x00686ef0
 {
     u = u * 2.0f - 1.0;
     v = v * 2.0f - 1.0;
-    Vector3 direction = g_zeroVector;
+    EVec3 direction = g_zeroVector;
     switch (face) {
     case 0:
         direction.x = 1.0f;

@@ -34,7 +34,7 @@ FORCE_INLINE float SquareRoot(float x)
 }
 
 // a vector that starts at zero, also when it is in an array
-struct EZeroVectorItem : public Vector3 {
+struct EZeroVectorItem : public EVec3 {
     FORCE_INLINE EZeroVectorItem() { z = 0.0f; y = 0.0f; x = 0.0f; }
 };
 
@@ -93,11 +93,11 @@ class EBallTrailEntity : public EMeshEntity {
 public:
     EBallTrailEntity(class EDomain *domain, const char *name); // 0x005e85a0
     virtual ~EBallTrailEntity();                            // 0x005e8630
-    virtual void Init(class EDomain *domain);
-    virtual void UpdateCollision();
+    virtual void InitEntity(class EDomain *domain);
+    virtual void SetupDefaultCollision();
     void SetTexture(void *tex);
-    void SetOwner(class EThoughtBubbleEntity *owner);       // 0x005e8920, provisional name
-    void SetCount(int count);       // 0x005e8980, provisional name
+    void SetOwner(class EThoughtBubbleEntity *owner);       // 0x005e8920
+    void SetNumMeshes(int count);       // 0x005e8980
     static EBallTrailEntity *Cast(EEntity *e) { return (EBallTrailEntity *)e; }
 
     EThoughtBubbleEntity *m_owner;  // 0x110
@@ -130,8 +130,8 @@ public:
 class EMoverEntity : public EMeshEntity {
 public:
     EMoverEntity(class EDomain *domain, const char *name);  // 0x005ec680
-    virtual void OnSupporting(EEntity *other);
-    virtual void CreatePhysics();
+    virtual void onSupporting(EEntity *other);
+    virtual void ResetPhysics();
     ENTITY_CREATE(EMoverEntity)
     class EMoverPhysics *GetPhysics() { return (class EMoverPhysics *)m_physics; }
 
@@ -144,7 +144,7 @@ class EPsiBlastEntity : public EMeshEntity {
 public:
     EPsiBlastEntity(class EDomain *domain, const char *name); // 0x005f3e50
     virtual ~EPsiBlastEntity();                             // 0x005f3f90
-    virtual void Init(class EDomain *domain);
+    virtual void InitEntity(class EDomain *domain);
     virtual void Update();
 
     int m_110;                      // 0x110
@@ -162,8 +162,8 @@ class ERopeEntity : public EMeshEntity {
 public:
     ERopeEntity(class EDomain *domain, const char *name);   // 0x005f70a0
     ENTITY_CREATE(ERopeEntity)
-    void SetPoint(Vector3 *dst, Vector3 *src);
-    void SetEnds(const Vector3 &end, const Vector3 &start); // 0x005f71f0, provisional name
+    void SetPoint(EVec3 *dst, EVec3 *src);
+    void SetEndpoints(const EVec3 &end, const EVec3 &start); // 0x005f71f0
 
     int m_110;                      // 0x110
     EZeroVector3 m_side;                // 0x114, across the rope
@@ -185,7 +185,7 @@ class ETelekinesisEntity : public EMeshEntity {
 public:
     ETelekinesisEntity(class EDomain *domain, const char *name); // 0x005f87c0
     virtual ~ETelekinesisEntity();                          // 0x005f9980
-    virtual void OnDelete();
+    virtual void InternalDelayedDelete();
 
     char pad110[0x114 - 0x110];
     int m_114;                      // 0x114
@@ -201,7 +201,7 @@ public:
     float m_140;                    // 0x140
     char pad144[0x148 - 0x144];
     float m_148;                    // 0x148
-    Vector3 m_14c;                  // 0x14c
+    EVec3 m_14c;                  // 0x14c
     char pad158[0x159 - 0x158];
     bool m_159;                     // 0x159
     bool m_15a;                     // 0x15a
@@ -218,7 +218,7 @@ public:
     EZeroVector3 m_1f4;                 // 0x1f4
     EZeroVector3 m_200;                 // 0x200
     char pad20c[0x210 - 0x20c];
-    EMatrix m_210;                  // 0x210
+    EMat4 m_210;                  // 0x210
     EZeroVector3 m_250;                 // 0x250
     EZeroVector3 m_25c;                 // 0x25c
     EZeroVector3 m_268;                 // 0x268
@@ -237,10 +237,10 @@ public:
 class EThoughtBubbleEntity : public EMeshEntity {
 public:
     EThoughtBubbleEntity(class EDomain *domain, const char *name); // 0x00608e10
-    virtual void UpdateCollision();
+    virtual void SetupDefaultCollision();
     virtual void Update();
-    virtual void OnDelete();
-    virtual void Vf48();
+    virtual void InternalDelayedDelete();
+    virtual void RequestRender();
     ENTITY_CREATE(EThoughtBubbleEntity)
     void SetTrail(EBallTrailEntity *trail);
     float GetAverageSpeed() { return m_averageSpeed; }
@@ -261,7 +261,7 @@ public:
     EZeroVector3 m_160;                 // 0x160
     EZeroVector3 m_16c;                 // 0x16c
     char pad178[0x190 - 0x178];
-    EMatrix m_190;                  // 0x190
+    EMat4 m_190;                  // 0x190
 
     static EClassInfo s_class;
 };
@@ -269,15 +269,15 @@ public:
 class ETightropeEntity : public EMeshEntity {
 public:
     ETightropeEntity(class EDomain *domain, const char *name); // 0x006100c0
-    virtual void LoadChunk(unsigned int *chunk);
-    virtual void CreatePhysics();
+    virtual void ReadInitData(unsigned int *chunk);
+    virtual void ResetPhysics();
     ENTITY_CREATE(ETightropeEntity)
 
     bool m_bouncy;                  // 0x110
     TSpring<ESpringState2> m_spring; // 0x114
     bool m_130;                     // 0x130
     float m_134;                    // 0x134
-    Vector3 m_138;                  // 0x138
+    EVec3 m_138;                  // 0x138
 
     static EClassInfo s_class;
 };
@@ -290,22 +290,22 @@ class ETrampolineEntity : public EMeshEntity {
 public:
     ETrampolineEntity(class EDomain *domain, const char *name); // 0x006122e0
     virtual ~ETrampolineEntity();                           // 0x00612480
-    virtual void Simulate(float ms);
+    virtual void ProcessFrame(float ms);
     ENTITY_CREATE(ETrampolineEntity)
     void OnBeginLevel();
     void OnEntered(EMeshEntity *trigger);
     void SetBouncer(EEntity *bouncer);
-    void UpdateSurface();           // 0x006136d0, provisional name
-    void UpdateBouncer();           // 0x00613880, provisional name
+    void CalculateCenter();           // 0x006136d0
+    void DoBounce();           // 0x00613880
 
     EEntity *m_bouncer;             // 0x110
     struct ETrampolineVertex *m_vertices; // 0x114, owned; provisional name
     char pad118[0x120 - 0x118];
-    Vector3 m_normal;               // 0x120, provisional name
+    EVec3 m_normal;               // 0x120, provisional name
     EZeroVector3 m_12c;                 // 0x12c
     EZeroVector3 m_138;                 // 0x138
-    Vector3 m_144;                  // 0x144
-    TArray<Vector3> m_150;     // 0x150
+    EVec3 m_144;                  // 0x144
+    TArray<EVec3> m_150;     // 0x150
     TSpring<ESpringState1> m_spring; // 0x15c
 
     static EClassInfo s_class;
@@ -314,8 +314,8 @@ public:
 class ETrapezeEntity : public EMeshEntity {
 public:
     ETrapezeEntity(class EDomain *domain, const char *name); // 0x00614720
-    virtual void Init(class EDomain *domain);
-    virtual void CreatePhysics();
+    virtual void InitEntity(class EDomain *domain);
+    virtual void ResetPhysics();
     ENTITY_CREATE(ETrapezeEntity)
     class ETrapezePhysics *GetPhysics() { return (class ETrapezePhysics *)m_physics; }
     void Reset();
@@ -332,11 +332,11 @@ class EFirestartingEntity : public EEntity {
 public:
     EFirestartingEntity(class EDomain *domain, const char *name); // 0x005e9640
     virtual ~EFirestartingEntity();                         // 0x005e9700
-    virtual void Init(class EDomain *domain);
-    virtual void Simulate(float ms);
-    virtual void Vf48();
-    virtual void Vf4c();
-    void Stop();                    // 0x005e9720, provisional name
+    virtual void InitEntity(class EDomain *domain);
+    virtual void ProcessFrame(float ms);
+    virtual void RequestRender();
+    virtual void RunAffectors();
+    void Init();                    // 0x005e9720
     void Reset();                   // 0x005e9800, provisional name
 
     int m_6c;                       // 0x6c
@@ -347,17 +347,17 @@ class EKnapsackEntity : public EEntity {
 public:
     EKnapsackEntity(class EDomain *domain, const char *name); // 0x005eaea0
     virtual ~EKnapsackEntity();                             // 0x005eb300
-    virtual bool HasMesh();
-    virtual void Vf48();
-    virtual void Vf4c();
-    virtual bool Vf64(int unknown);
-    void OnPlayerMeshChanged();                             // 0x005eb370, provisional name
+    virtual bool IsMeshEntity();
+    virtual void RequestRender();
+    virtual void RunAffectors();
+    virtual bool CheckForCollision(int unknown);
+    void InitAnims();                             // 0x005eb370
 
     bool m_6c;                      // 0x6c
     bool m_bounceDisabled;          // 0x6d
     int m_70;                       // 0x70
-    Vector3 m_74;                   // 0x74
-    Vector3 m_80;                   // 0x80
+    EVec3 m_74;                   // 0x74
+    EVec3 m_80;                   // 0x80
     int m_8c;                       // 0x8c
     char pad90[0x94 - 0x90];
     int m_94;                       // 0x94
@@ -377,13 +377,13 @@ public:
 
 class ERBAffector;
 
-class ERBSystem {
+class ERigidBody {
 public:
-    ERBSystem(EEntity *entity);             // 0x005f5500
-    void AddImpulse(const Vector3 &impulse, const Vector3 &pos);   // 0x005f5a50, provisional name
-    ~ERBSystem();
-    void Reset();
-    int Add(ERBAffector *affector);
+    ERigidBody(EEntity *entity);             // 0x005f5500
+    void ApplyImpulse(const EVec3 &impulse, const EVec3 &pos);   // 0x005f5a50
+    ~ERigidBody();
+    void ClearAffectors();
+    int AddAffector(ERBAffector *affector);
 
     char pad0[0x90];
     TArray<ERBAffector *> m_affectors;      // 0x90, owned
@@ -392,19 +392,19 @@ public:
 class EMoverPhysics : public EPhysics {
 public:
     EMoverPhysics(EEntity *entity);         // 0x005ec7d0
-    void Reset();
+    void ResetBody();
     void CalculateMassDistribution(int mode);
     void AddRider(EPhysics *rider);         // 0x005ed550, provisional name
 
     EZeroVector3 m_180;             // 0x180
-    ERBSystem m_rb;                 // 0x18c
+    ERigidBody m_rb;                 // 0x18c
     bool m_debug;                   // 0x228, right after m_rb
     char pad229[0x22c - 0x229];
     int m_contactIndex;             // 0x22c, provisional: -1 when none
     bool m_230;                     // 0x230
     char pad231[0x240 - 0x231];
-    EMatrix m_240;                  // 0x240
-    EMatrix m_280;                  // 0x280
+    EMat4 m_240;                  // 0x240
+    EMat4 m_280;                  // 0x280
 };
 
 class ETrapezePhysics : public EPhysics {
@@ -413,7 +413,7 @@ public:
     float GetSwingSpeed();
     void SetSwingSpeed(float speed);
 
-    EMatrix m_180;                  // 0x180
+    EMat4 m_180;                  // 0x180
     char pad1c0[0x1c4 - 0x1c0];
     float m_maxEnergyPct;           // 0x1c4
     float m_1c8;                    // 0x1c8

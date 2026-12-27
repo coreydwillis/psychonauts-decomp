@@ -95,13 +95,13 @@ bool ERenderer::StartDevice(HANDLE window, int flags) // 0x0067bc90
     m_usedQueries = 0;
     PlaceWindow(false);
     m_owner->m_device->CreateTexture(SCREEN_WIDTH, SCREEN_HEIGHT, 1, 1, 21, 0, &g_screenCopy, 0);
-    Vector3 gamma(m_gamma, m_gamma, m_gamma);
+    EVec3 gamma(m_gamma, m_gamma, m_gamma);
     SetGamma(gamma, true);
     return true;
 }
 
 // Gives back everything that does not survive a reset, resets the device and makes it again.
-void ERenderer::ResetDevice(int flags) // 0x0067bed0
+void ERenderer::EndPush(int flags) // 0x0067bed0
 {
     int i;
     ETexture *drawTexture;
@@ -110,7 +110,7 @@ void ERenderer::ResetDevice(int flags) // 0x0067bed0
     for (i = 0; i <= m_textures->m_lastIndex; i++) {
         drawTexture = &m_textures->m_data[i];
         if (m_textures->ElementIsUsed(drawTexture))
-            drawTexture->OnDeviceLost();
+            drawTexture->GetDepthBufferAlias();
     }
     if (g_screenCopy) {
         hr = g_screenCopy->Release();
@@ -134,7 +134,7 @@ void ERenderer::ResetDevice(int flags) // 0x0067bed0
     for (i = 0; i <= m_textures->m_lastIndex; i++) {
         drawTexture = &m_textures->m_data[i];
         if (m_textures->ElementIsUsed(drawTexture))
-            drawTexture->OnDeviceReset();
+            drawTexture->PreReset();
     }
     m_owner->m_device->CreateTexture(SCREEN_WIDTH, SCREEN_HEIGHT, 1, 1, 21, 0, &g_screenCopy, 0);
     for (i = 0; i <= m_vertexBuffers->m_lastIndex; i++) {
@@ -145,8 +145,8 @@ void ERenderer::ResetDevice(int flags) // 0x0067bed0
     PlaceWindow(true);
     if (true) {
         // Another value first, so that the card gets the old one again.
-        Vector3 gamma = m_gammaColor;
-        SetGamma(Vector3(1.0f, 0.0f, 0.0f), true);
+        EVec3 gamma = m_gammaColor;
+        SetGamma(EVec3(1.0f, 0.0f, 0.0f), true);
         SetGamma(gamma, true);
     }
 }
@@ -373,7 +373,7 @@ struct EGammaRamp {
 };
 
 // Without "force", the card only gets a new value.
-void ERenderer::SetGamma(Vector3 gamma, bool force) // 0x0067cd70
+void ERenderer::SetGamma(EVec3 gamma, bool force) // 0x0067cd70
 {
     gamma.x = ClampGamma(gamma.x);
     gamma.y = ClampGamma(gamma.y);
@@ -409,7 +409,7 @@ unsigned int HashShaderKey(unsigned int key) // 0x0067af10
 void ERenderer::CheckDeviceLost() // 0x0067cbc0
 {
     if (m_owner->m_device->TestCooperativeLevel() == (long)0x88760869)
-        SetDisplayMode(m_59c);
+        Reset(m_59c);
 }
 
 unsigned int ERenderer::GetAvailableTextureMem() // 0x0067d0e0
@@ -428,13 +428,13 @@ EDeviceCaps::~EDeviceCaps() // 0x0067d330
     StrFree(m_driver);
 }
 
-void ERenderer::SetDisplayMode(int flags) // 0x0067e140
+void ERenderer::Reset(int flags) // 0x0067e140
 {
-    ResetDevice(flags);
+    EndPush(flags);
     m_59c = flags;
 }
 
-void ERenderer::ClearPools() // 0x0067e170
+void ERenderer::RestoreSize() // 0x0067e170
 {
     m_textures->ResetCapacity(false);
     m_palettes->ResetCapacity(false);
@@ -443,13 +443,13 @@ void ERenderer::ClearPools() // 0x0067e170
     m_vertexBuffers->ResetCapacity(false);
 }
 
-void ERenderer::EndFrame(bool b) // 0x0067e680
+void ERenderer::Present(bool b) // 0x0067e680
 {
-    PreEndFrame();
-    PresentFrame(b);
+    BeginSwap();
+    EndSwap(b);
 }
 
-void ERenderer::PreEndFrame() // 0x0067e6b0
+void ERenderer::BeginSwap() // 0x0067e6b0
 {
 }
 
@@ -526,7 +526,7 @@ unsigned int *ERenderer::AllocConstantBuffer(int id, unsigned int count) // 0x00
     return m_2b8;
 }
 
-void ERenderer::InvalidateState() // 0x006800e0
+void ERenderer::invalidateRenderStates() // 0x006800e0
 {
     m_drawState.m_isSet = false;
     for (int i = 0; i < NUM_TEXTURES; i++)
@@ -538,9 +538,9 @@ void ERenderer::InvalidateState() // 0x006800e0
     m_pixelConstantsSet->ClearAll();
 }
 
-struct EDisplaySettings {
-    EDisplaySettings();             // 0x00680fa0
-    void SetPreset(int preset);     // 0x00680fd0
+struct EDisplayOptions {
+    EDisplayOptions();             // 0x00680fa0
+    void LoadPreset(int preset);     // 0x00680fd0
 
     int m_width;                    // 0x00
     int m_height;                   // 0x04
@@ -549,13 +549,13 @@ struct EDisplaySettings {
     int m_10;                       // 0x10
 };
 
-EDisplaySettings::EDisplaySettings() // 0x00680fa0
+EDisplayOptions::EDisplayOptions() // 0x00680fa0
 {
     memset(this, 0, sizeof(*this));
-    SetPreset(1);
+    LoadPreset(1);
 }
 
-void EDisplaySettings::SetPreset(int preset) // 0x00680fd0
+void EDisplayOptions::LoadPreset(int preset) // 0x00680fd0
 {
     switch (preset) {
     case 0:

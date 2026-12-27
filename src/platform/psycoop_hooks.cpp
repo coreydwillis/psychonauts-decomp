@@ -2,9 +2,9 @@
 #include "psycoop_hooks.h"
 #include "../game_extra/engine.h"   // relative, so the per-folder VC++ 2008 build finds it
 
-static EScriptManager *g_script_manager_override = 0;
+static EScriptVM *g_script_manager_override = 0;
 
-void PsyCoopBindScriptManager(EScriptManager *scripts)
+void PsyCoopBindScriptManager(EScriptVM *scripts)
 {
     g_script_manager_override = scripts;
 }
@@ -12,7 +12,7 @@ void PsyCoopBindScriptManager(EScriptManager *scripts)
 static void *hook_get_global_lua_state(void *user_data)
 {
     (void)user_data;
-    EScriptManager *scripts = g_script_manager_override ? g_script_manager_override
+    EScriptVM *scripts = g_script_manager_override ? g_script_manager_override
                                                         : (g_game ? &g_game->m_scripts : 0);
     return scripts ? scripts->m_L : 0;
 }

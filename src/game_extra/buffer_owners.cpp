@@ -24,9 +24,9 @@ EItem_48d360::~EItem_48d360() // 0x0048d360
         delete[] (EMemStorage *)m_0;
 }
 
-EOwner_48bc10::~EOwner_48bc10() // 0x0048bc10
+EBlendAnimShared_48bc10::~EBlendAnimShared_48bc10() // 0x0048bc10
 {
-    g_game->m_blendShapes->Remove(this);
+    g_game->m_blendShapes->AbortAsyncRequest(this);
     if (m_buffer && m_items) {
         for (unsigned int i = 0; i < m_count; i++) {
             m_items[i].m_8 = 0;
@@ -73,9 +73,9 @@ public:
     POOL_ELEMENT_DELETE
 };
 
-class EOwner_4905d0 : public EBase_409340 {
+class EBlendShape_4905d0 : public EBase_409340 {
 public:
-    ~EOwner_4905d0();
+    ~EBlendShape_4905d0();
     char pad4[4];
     int m_8;                        // 0x08, nothing is owned unless 0
     char padc[0x18 - 0xc];
@@ -84,7 +84,7 @@ public:
     EItem_490460 *m_20;             // 0x20, owned array
 };
 
-EOwner_4905d0::~EOwner_4905d0() // 0x004905d0
+EBlendShape_4905d0::~EBlendShape_4905d0() // 0x004905d0
 {
     if (!m_8) {
         if (m_18)
@@ -96,15 +96,15 @@ EOwner_4905d0::~EOwner_4905d0() // 0x004905d0
     }
 }
 
-struct EItem_5e6590 {
-    ~EItem_5e6590();
+struct EEventAnimTable {
+    ~EEventAnimTable();
     POOL_ELEMENT_DELETE
     ARRAY_DELETE
     void *m_0;                      // 0x00, owned
     char pad4[0xc - 0x4];
 };
 
-EItem_5e6590::~EItem_5e6590() // 0x005e6590
+EEventAnimTable::~EEventAnimTable() // 0x005e6590
 {
     if (m_0)
         delete[] (EMemStorage *)m_0;
@@ -129,7 +129,7 @@ struct EItem_5e53c0 {
     EItem_5e54b0 *m_10;             // 0x10, owned array
 };
 
-EOwner_5e5340::~EOwner_5e5340() // 0x005e5340
+EEventAnim::~EEventAnim() // 0x005e5340
 {
     if (m_c)
         delete[] m_c;

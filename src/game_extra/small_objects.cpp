@@ -47,16 +47,16 @@ public:
 };
 
 // passes each input to one of three pages, depending on the mode
-class EPages_655ba0 {
+class EUIMenu {
 public:
     bool IsOpen() { return (bool)m_mode; }
-    void ResetIdle();
-    void Forward0c();
-    void Forward10();
-    void Forward14();
-    void Forward1c();
-    void Forward18();
-    void Forward20();
+    void ResetAttractModeTimer();
+    void IncrementMenuSelectionRow();
+    void DecrementMenuSelectionRow();
+    void IncrementTabSelectionColumn();
+    void IncrementMenuSelectionColumn();
+    void DecrementTabSelectionColumn();
+    void DecrementMenuSelectionColumn();
 
     int m_mode;                     // 0x00
     char pad4[0x1ac - 0x4];
@@ -67,12 +67,12 @@ public:
     EPage_655ba0 *m_1d0;            // 0x1d0, mode 1
 };
 
-void EPages_655ba0::ResetIdle() // 0x00653c80
+void EUIMenu::ResetAttractModeTimer() // 0x00653c80
 {
     m_idleMs = 0.0f;
 }
 
-void EPages_655ba0::Forward0c() // 0x00655ba0
+void EUIMenu::IncrementMenuSelectionRow() // 0x00655ba0
 {
     if (IsOpen() == true) {
         if (m_mode == 1)
@@ -82,10 +82,10 @@ void EPages_655ba0::Forward0c() // 0x00655ba0
     } else {
         m_1cc->Vf0c();
     }
-    ResetIdle();
+    ResetAttractModeTimer();
 }
 
-void EPages_655ba0::Forward10() // 0x00655c20
+void EUIMenu::DecrementMenuSelectionRow() // 0x00655c20
 {
     if (IsOpen() == true) {
         if (m_mode == 1)
@@ -95,10 +95,10 @@ void EPages_655ba0::Forward10() // 0x00655c20
     } else {
         m_1cc->Vf10();
     }
-    ResetIdle();
+    ResetAttractModeTimer();
 }
 
-void EPages_655ba0::Forward14() // 0x00655ca0
+void EUIMenu::IncrementTabSelectionColumn() // 0x00655ca0
 {
     if (IsOpen() == true) {
         if (m_mode == 1)
@@ -108,10 +108,10 @@ void EPages_655ba0::Forward14() // 0x00655ca0
     } else {
         m_1cc->Vf14();
     }
-    ResetIdle();
+    ResetAttractModeTimer();
 }
 
-void EPages_655ba0::Forward1c() // 0x00655d20
+void EUIMenu::IncrementMenuSelectionColumn() // 0x00655d20
 {
     if (IsOpen() == true) {
         if (m_mode == 1)
@@ -121,10 +121,10 @@ void EPages_655ba0::Forward1c() // 0x00655d20
     } else {
         m_1cc->Vf1c();
     }
-    ResetIdle();
+    ResetAttractModeTimer();
 }
 
-void EPages_655ba0::Forward18() // 0x00655da0
+void EUIMenu::DecrementTabSelectionColumn() // 0x00655da0
 {
     if (IsOpen() == true) {
         if (m_mode == 1)
@@ -134,10 +134,10 @@ void EPages_655ba0::Forward18() // 0x00655da0
     } else {
         m_1cc->Vf18();
     }
-    ResetIdle();
+    ResetAttractModeTimer();
 }
 
-void EPages_655ba0::Forward20() // 0x00655e20
+void EUIMenu::DecrementMenuSelectionColumn() // 0x00655e20
 {
     if (IsOpen() == true) {
         if (m_mode == 1)
@@ -147,7 +147,7 @@ void EPages_655ba0::Forward20() // 0x00655e20
     } else {
         m_1cc->Vf20();
     }
-    ResetIdle();
+    ResetAttractModeTimer();
 }
 
 class ETimer_6aebe0 {
@@ -163,26 +163,26 @@ __int64 ETimer_6aebe0::GetTotal() // 0x006aebe0
     return m_total;
 }
 
-class ETimers_6aea90 {
+class ETiming {
 public:
-    ETimer_6aebe0 *Find(const char *name);  // 0x006ae7c0, provisional name
-    float GetCurrentTime(const char *name);
-    float GetTotalTime(const char *name);
+    ETimer_6aebe0 *FindTimer(const char *name);  // 0x006ae7c0
+    float LatchSubTimer(const char *name);
+    float GetMSTime(const char *name);
     char pad0[8];
     double m_scale;                 // 0x08, ticks to time
 };
 
-float ETimers_6aea90::GetCurrentTime(const char *name) // 0x006aea90
+float ETiming::LatchSubTimer(const char *name) // 0x006aea90
 {
-    ETimer_6aebe0 *timer = Find(name);
+    ETimer_6aebe0 *timer = FindTimer(name);
     if (timer)
         return timer->GetCurrent() * m_scale;
     return 0.0f;
 }
 
-float ETimers_6aea90::GetTotalTime(const char *name) // 0x006aeae0
+float ETiming::GetMSTime(const char *name) // 0x006aeae0
 {
-    ETimer_6aebe0 *timer = Find(name);
+    ETimer_6aebe0 *timer = FindTimer(name);
     if (timer)
         return timer->GetTotal() * m_scale;
     return 0.0f;

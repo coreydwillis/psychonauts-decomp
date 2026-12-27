@@ -118,7 +118,7 @@ template unsigned int EBackpatch<unsigned int>::GetSize(); // 0x004849c0
 template void EBackpatch<unsigned int>::End(const unsigned int &value); // 0x00484a00
 
 // Makes a texture of 256 colors from one of 32 bits per point. False if it would not be smaller.
-bool ERenderer::ReduceColors(void *texture, void **reduced, unsigned int *palette) // 0x00685e20
+bool ERenderer::PalettizeTexture(void *texture, void **reduced, unsigned int *palette) // 0x00685e20
 {
     unsigned int myWidth, iHeight;
     GetTextureSize(texture, (int *)&myWidth, (int *)&iHeight);
@@ -139,14 +139,14 @@ bool ERenderer::ReduceColors(void *texture, void **reduced, unsigned int *palett
         *theTo++ = g;
         *theTo++ = uB;
     }
-    UnlockTexture(texture, 0, true, 0);
+    CreateSurfaceAliasTexture(texture, 0, true, 0);
     InitColorReduction(sPicture, newSize, 1);
     LearnColors();
     FinishColors();
     unsigned char *newColors = (unsigned char *)new EColorMemory[PALETTE_COLORS * 3];
     WritePalette(newColors);
     BuildColorIndex();
-    unsigned int hLevels = GetTextureLevels(texture);
+    unsigned int hLevels = GetTextureLevelCount(texture);
     *reduced = CreateTexture(14, myWidth, iHeight, hLevels, 0, 0);
     for (unsigned int nLevel = 0; nLevel < hLevels; nLevel++) {
         unsigned int count = (myWidth >> nLevel) * (iHeight >> nLevel);
@@ -160,8 +160,8 @@ bool ERenderer::ReduceColors(void *texture, void **reduced, unsigned int *palett
             unsigned char index = FindColor(iR, g, myB);
             *theTo++ = index;
         }
-        UnlockTexture(texture, nLevel, true, 0);
-        UnlockTexture(*reduced, nLevel, true, 0);
+        CreateSurfaceAliasTexture(texture, nLevel, true, 0);
+        CreateSurfaceAliasTexture(*reduced, nLevel, true, 0);
     }
     *palette = CreatePalette();
     unsigned int *eEntry = LockPalette(*palette);
@@ -180,7 +180,7 @@ bool ERenderer::ReduceColors(void *texture, void **reduced, unsigned int *palett
 }
 
 // Reads a DDS file and closes it.
-void *ERenderer::ReadDDS(DiagnosticFile *file, const char *name, int flags, unsigned int *palette) // 0x006874d0
+void *ERenderer::LoadTextureFromDDSStream(DiagnosticFile *file, const char *name, int flags, unsigned int *palette) // 0x006874d0
 {
     unsigned int nMark;
     file->Read(&nMark, sizeof(nMark));
@@ -244,32 +244,32 @@ void *ERenderer::ReadDDS(DiagnosticFile *file, const char *name, int flags, unsi
             FreePalette(id);
     }
     if (!theIsCube) {
-        if (!ReadLevels(theTexture, -1, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, -1, file, true, 0)) {
             file->Close();
             return 0;
         }
     } else {
-        if (!ReadLevels(theTexture, 0, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, 0, file, true, 0)) {
             file->Close();
             return 0;
         }
-        if (!ReadLevels(theTexture, 1, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, 1, file, true, 0)) {
             file->Close();
             return 0;
         }
-        if (!ReadLevels(theTexture, 2, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, 2, file, true, 0)) {
             file->Close();
             return 0;
         }
-        if (!ReadLevels(theTexture, 3, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, 3, file, true, 0)) {
             file->Close();
             return 0;
         }
-        if (!ReadLevels(theTexture, 4, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, 4, file, true, 0)) {
             file->Close();
             return 0;
         }
-        if (!ReadLevels(theTexture, 5, file, true, 0)) {
+        if (!loadAllMipSurfaces(theTexture, 5, file, true, 0)) {
             file->Close();
             return 0;
         }
@@ -278,26 +278,26 @@ void *ERenderer::ReadDDS(DiagnosticFile *file, const char *name, int flags, unsi
     return theTexture;
 }
 
-void *ERenderer::LoadDDS(const char *name, int flags, unsigned int *palette) // 0x00687930
+void *ERenderer::LoadTextureFromDDS(const char *name, int flags, unsigned int *palette) // 0x00687930
 {
     DiagnosticFile *file = g_diagnosticFileFactory->Open(name, 0x400, 0);
     if (!file)
         return 0;
-    return ReadDDS(file, name, flags, palette);
+    return LoadTextureFromDDSStream(file, name, flags, palette);
 }
 
 // Writes a DDS file.
-bool ERenderer::SaveTexture(void *texture, unsigned int palette, const char *path) // 0x00687990
+bool ERenderer::SaveTextureAsDDS(void *texture, unsigned int palette, const char *path) // 0x00687990
 {
     unsigned int width, iHeight;
     GetTextureSize(texture, (int *)&width, (int *)&iHeight);
     int dwType = GetTextureType(texture);
     int iFormat = GetTextureFormat(texture);
     unsigned int uSize = GetTextureSize(texture, 0);
-    unsigned int myLevels = GetTextureLevels(texture);
+    unsigned int myLevels = GetTextureLevelCount(texture);
     int pitch;
     void *newData = LockTexture(texture, 0, &pitch, false, 0);
-    UnlockTexture(texture, 0, false, 0);
+    CreateSurfaceAliasTexture(texture, 0, false, 0);
     EFileWriter drawOut(g_diagnosticFileFactory->Open(path, 0xb00, 4), 1);
     if (!drawOut.GetFile())
         return false;
@@ -387,20 +387,20 @@ bool ERenderer::SaveTexture(void *texture, unsigned int palette, const char *pat
         UnlockPalette(palette);
     }
     if (dwType == ETexture::FLAT) {
-        if (!WriteLevels(texture, -1, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, -1, &drawOut, true))
             return false;
     } else {
-        if (!WriteLevels(texture, 0, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, 0, &drawOut, true))
             return false;
-        if (!WriteLevels(texture, 1, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, 1, &drawOut, true))
             return false;
-        if (!WriteLevels(texture, 2, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, 2, &drawOut, true))
             return false;
-        if (!WriteLevels(texture, 3, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, 3, &drawOut, true))
             return false;
-        if (!WriteLevels(texture, 4, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, 4, &drawOut, true))
             return false;
-        if (!WriteLevels(texture, 5, &drawOut, true))
+        if (!saveAllMipSurfaces(texture, 5, &drawOut, true))
             return false;
     }
     drawOut.Close();
@@ -409,13 +409,13 @@ bool ERenderer::SaveTexture(void *texture, unsigned int palette, const char *pat
 
 // Reads the points of a texture. If the file has more levels than the texture, "levels" is
 // their number and only the first one is kept.
-bool ERenderer::ReadLevels(void *texture, int face, DiagnosticFile *file, bool convert, unsigned int levels) // 0x00688090
+bool ERenderer::loadAllMipSurfaces(void *texture, int face, DiagnosticFile *file, bool convert, unsigned int levels) // 0x00688090
 {
     unsigned int width, iHeight, pitch;
     GetTextureSize(texture, (int *)&width, (int *)&iHeight);
     int nType = GetTextureType(texture);
     int nFormat = GetTextureFormat(texture);
-    unsigned int uCount = GetTextureLevels(texture);
+    unsigned int uCount = GetTextureLevelCount(texture);
     if (levels)
         uCount = levels;
     for (unsigned int nLevel = 0; nLevel < uCount; nLevel++) {
@@ -430,7 +430,7 @@ bool ERenderer::ReadLevels(void *texture, int face, DiagnosticFile *file, bool c
             else
                 file->Seek(size, 1);
         } else {
-            unsigned int rowSize = GetBytesPerPoint(nFormat) * width;
+            unsigned int rowSize = TextureFormatBytesPerPixel(nFormat) * width;
             for (unsigned int y = 0; y < iHeight; y++) {
                 if (isUsed) {
                     file->Read(pData, rowSize);
@@ -440,7 +440,7 @@ bool ERenderer::ReadLevels(void *texture, int face, DiagnosticFile *file, bool c
             }
         }
         if (isUsed)
-            UnlockTexture(texture, nLevel, convert, face);
+            CreateSurfaceAliasTexture(texture, nLevel, convert, face);
         width >>= 1;
         iHeight >>= 1;
         pitch >>= 1;
@@ -453,20 +453,20 @@ bool ERenderer::ReadLevels(void *texture, int face, DiagnosticFile *file, bool c
 }
 
 // The number of bytes that WriteTexture writes for the points.
-unsigned int ERenderer::GetPackedSize(void *texture) // 0x006882b0
+unsigned int ERenderer::GetTextureDataSize(void *texture) // 0x006882b0
 {
     ETexture *curEntry = m_textures->ElementGet((unsigned int)texture);
     int nType = GetTextureType(texture);
     unsigned int total = 0;
     switch (nType) {
     case ETexture::FLAT:
-        total += GetLevelsSize(texture, -1);
+        total += GetSurfaceDataSize(texture, -1);
         break;
     case ETexture::CUBE: {
         for (unsigned int face = 0; face <= 5; face++) {
             unsigned int padding = GetFacePadding(total);
             total += padding;
-            total += GetLevelsSize(texture, face);
+            total += GetSurfaceDataSize(texture, face);
         }
         break;
     }
@@ -485,7 +485,7 @@ int GetFacePadding(unsigned int size) // 0x00688380
     return 0;
 }
 
-unsigned int ERenderer::GetLevelsSize(void *texture, int face) // 0x00688390
+unsigned int ERenderer::GetSurfaceDataSize(void *texture, int face) // 0x00688390
 {
     bool curConvert = false;
     unsigned int total = 0;
@@ -494,18 +494,18 @@ unsigned int ERenderer::GetLevelsSize(void *texture, int face) // 0x00688390
     int dwType = GetTextureType(texture);
     int iFormat = GetTextureFormat(texture);
     unsigned int uSize = GetTextureSize(texture, 0);
-    unsigned int uLevels = GetTextureLevels(texture);
+    unsigned int uLevels = GetTextureLevelCount(texture);
     for (unsigned int nLevel = 0; nLevel < uLevels; nLevel++) {
         int pitch;
         char *data = (char *)LockTexture(texture, nLevel, &pitch, curConvert, face);
         if (IsCompressedFormat(iFormat)) {
             total += pitch * Max(iHeight >> 2, 1u);
         } else {
-            unsigned int rowSize = GetBytesPerPoint(iFormat) * myWidth;
+            unsigned int rowSize = TextureFormatBytesPerPixel(iFormat) * myWidth;
             for (unsigned int y = 0; y < iHeight; y++)
                 total += pitch;
         }
-        UnlockTexture(texture, nLevel, curConvert, face);
+        CreateSurfaceAliasTexture(texture, nLevel, curConvert, face);
         myWidth >>= 1;
         iHeight >>= 1;
         uSize >>= 2;
@@ -513,14 +513,14 @@ unsigned int ERenderer::GetLevelsSize(void *texture, int face) // 0x00688390
     return total;
 }
 
-bool ERenderer::WriteLevels(void *texture, int face, EStream *out, bool convert) // 0x006884f0
+bool ERenderer::saveAllMipSurfaces(void *texture, int face, EStream *out, bool convert) // 0x006884f0
 {
     unsigned int nWidth, iHeight;
     GetTextureSize(texture, (int *)&nWidth, (int *)&iHeight);
     int dwType = GetTextureType(texture);
     int iFormat = GetTextureFormat(texture);
     unsigned int uSize = GetTextureSize(texture, 0);
-    unsigned int uLevels = GetTextureLevels(texture);
+    unsigned int uLevels = GetTextureLevelCount(texture);
     for (unsigned int nLevel = 0; nLevel < uLevels; nLevel++) {
         int pitch;
         char *data = (char *)LockTexture(texture, nLevel, &pitch, convert, face);
@@ -528,13 +528,13 @@ bool ERenderer::WriteLevels(void *texture, int face, EStream *out, bool convert)
             unsigned int bytes = pitch * Max(iHeight >> 2, 1u);
             out->Read(data, bytes);
         } else {
-            unsigned int rowSize = GetBytesPerPoint(iFormat) * nWidth;
+            unsigned int rowSize = TextureFormatBytesPerPixel(iFormat) * nWidth;
             for (unsigned int y = 0; y < iHeight; y++) {
                 out->Read(data, rowSize);
                 data += pitch;
             }
         }
-        UnlockTexture(texture, nLevel, convert, face);
+        CreateSurfaceAliasTexture(texture, nLevel, convert, face);
         nWidth >>= 1;
         iHeight >>= 1;
         uSize >>= 2;
@@ -542,13 +542,13 @@ bool ERenderer::WriteLevels(void *texture, int face, EStream *out, bool convert)
     return true;
 }
 
-int ERenderer::Unused688670(int, int) // 0x00688670
+int ERenderer::WriteTextureDataToPackFile(int, int) // 0x00688670
 {
     return 0;
 }
 
 // Writes a texture as it is in the packs: its entry, its palette and its points.
-bool ERenderer::WriteTexture(void *texture, EStream *out, unsigned int *palette) // 0x00688680
+bool ERenderer::WriteTextureToPackFile(void *texture, EStream *out, unsigned int *palette) // 0x00688680
 {
     ETexture *entry = m_textures->ElementGet((unsigned int)texture);
     out->Transfer(entry, sizeof(*entry), 1);
@@ -566,15 +566,15 @@ bool ERenderer::WriteTexture(void *texture, EStream *out, unsigned int *palette)
     }
     switch (type) {
     case ETexture::FLAT:
-        WriteLevels(texture, -1, out, false);
+        saveAllMipSurfaces(texture, -1, out, false);
         break;
     case ETexture::CUBE:
-        WriteLevels(texture, 1, out, false);
-        WriteLevels(texture, 3, out, false);
-        WriteLevels(texture, 5, out, false);
-        WriteLevels(texture, 0, out, false);
-        WriteLevels(texture, 2, out, false);
-        WriteLevels(texture, 4, out, false);
+        saveAllMipSurfaces(texture, 1, out, false);
+        saveAllMipSurfaces(texture, 3, out, false);
+        saveAllMipSurfaces(texture, 5, out, false);
+        saveAllMipSurfaces(texture, 0, out, false);
+        saveAllMipSurfaces(texture, 2, out, false);
+        saveAllMipSurfaces(texture, 4, out, false);
         break;
     case ETexture::VOLUME:
         return false;
@@ -588,7 +588,7 @@ bool ERenderer::WriteTexture(void *texture, EStream *out, unsigned int *palette)
 
 // Reads what WriteTexture wrote. "existing" is 0 or the id of a texture that gets the data; the
 // result is not valid then.
-void *ERenderer::ReadTexture(EFileReader *in, unsigned int **palette, void **existing) // 0x00688820
+void *ERenderer::ReadTextureFromPackFile(EFileReader *in, unsigned int **palette, void **existing) // 0x00688820
 {
     void *texture;
     ETexture entry;
@@ -609,29 +609,29 @@ void *ERenderer::ReadTexture(EFileReader *in, unsigned int **palette, void **exi
     case ETexture::FLAT:
         if (existing) {
             CreateTexture(entry.m_format, entry.m_width, entry.m_height, entry.m_levels, entry.m_flags, (int)*existing);
-            ReadLevels(*existing, -1, in->GetFile(), false, 0);
+            loadAllMipSurfaces(*existing, -1, in->GetFile(), false, 0);
         } else {
             texture = CreateTexture(entry.m_format, entry.m_width, entry.m_height, entry.m_levels, entry.m_flags, 0);
-            ReadLevels(texture, -1, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, -1, in->GetFile(), false, 0);
         }
         break;
     case ETexture::CUBE:
         if (m_caps.m_cubeLevelsSupported) {
             texture = CreateCubeTexture(entry.m_format, entry.m_width, entry.m_levels, 0);
-            ReadLevels(texture, 1, in->GetFile(), false, 0);
-            ReadLevels(texture, 3, in->GetFile(), false, 0);
-            ReadLevels(texture, 5, in->GetFile(), false, 0);
-            ReadLevels(texture, 0, in->GetFile(), false, 0);
-            ReadLevels(texture, 2, in->GetFile(), false, 0);
-            ReadLevels(texture, 4, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, 1, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, 3, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, 5, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, 0, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, 2, in->GetFile(), false, 0);
+            loadAllMipSurfaces(texture, 4, in->GetFile(), false, 0);
         } else {
             texture = CreateCubeTexture(entry.m_format, entry.m_width, 1, 0);
-            ReadLevels(texture, 1, in->GetFile(), false, entry.m_levels);
-            ReadLevels(texture, 3, in->GetFile(), false, entry.m_levels);
-            ReadLevels(texture, 5, in->GetFile(), false, entry.m_levels);
-            ReadLevels(texture, 0, in->GetFile(), false, entry.m_levels);
-            ReadLevels(texture, 2, in->GetFile(), false, entry.m_levels);
-            ReadLevels(texture, 4, in->GetFile(), false, entry.m_levels);
+            loadAllMipSurfaces(texture, 1, in->GetFile(), false, entry.m_levels);
+            loadAllMipSurfaces(texture, 3, in->GetFile(), false, entry.m_levels);
+            loadAllMipSurfaces(texture, 5, in->GetFile(), false, entry.m_levels);
+            loadAllMipSurfaces(texture, 0, in->GetFile(), false, entry.m_levels);
+            loadAllMipSurfaces(texture, 2, in->GetFile(), false, entry.m_levels);
+            loadAllMipSurfaces(texture, 4, in->GetFile(), false, entry.m_levels);
         }
         break;
     case ETexture::VOLUME:

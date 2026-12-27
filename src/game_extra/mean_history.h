@@ -10,10 +10,10 @@
 enum { NUM_SPANS = 3 };
 
 // How much of the old mean is left after a step of time.
-class EDecayTable {
+class EHistoryManager {
 public:
-    EDecayTable();                          // 0x0067a580
-    double *GetWeights(double dt);          // 0x0067a5c0
+    EHistoryManager();                          // 0x0067a580
+    double *GetDecayConstants(double dt);          // 0x0067a5c0
 
     double m_dt;                    // 0x00, the step that the weights are for
     double m_spans[NUM_SPANS];      // 0x08, the time after which a tenth is left
@@ -21,10 +21,10 @@ public:
 };
 
 // for a number
-class EMeanHistory {
+class EHistoryVec1 {
 public:
-    EMeanHistory();                         // 0x00679f20
-    void Add(float value, float dt);        // 0x0067a0a0
+    EHistoryVec1();                         // 0x00679f20
+    void Set(float value, float dt);        // 0x0067a0a0
     float GetVariance(int span);            // 0x0067a480
 
     float m_mean[NUM_SPANS];        // 0x00
@@ -32,26 +32,26 @@ public:
 };
 
 // for a point in the plane
-class EMeanHistory2 {
+class EHistoryVec2 {
 public:
-    EMeanHistory2();                        // 0x00679f60
-    void Add(const Vector2 &value, float dt);   // 0x0067a160
-    EMatrix2 GetCovariance(int span);       // 0x0067a4c0
+    EHistoryVec2();                        // 0x00679f60
+    void Set(const EVec2 &value, float dt);   // 0x0067a160
+    EMat2 GetCovariance(int span);       // 0x0067a4c0
 
-    Vector2 m_mean[NUM_SPANS];      // 0x00
-    EMatrix2 m_square[NUM_SPANS];   // 0x18
+    EVec2 m_mean[NUM_SPANS];      // 0x00
+    EMat2 m_square[NUM_SPANS];   // 0x18
 };
 
 // for a point in space
-class EMeanHistory3 {
+class EHistoryVec3 {
 public:
-    EMeanHistory3();                        // 0x00679ff0
-    void Add(const Vector3 &value, float dt);   // 0x0067a310
-    Vector3 GetMean(int span) { return m_mean[span]; }
-    EMatrix3 GetCovariance(int span);       // 0x0067a530
+    EHistoryVec3();                        // 0x00679ff0
+    void Set(const EVec3 &value, float dt);   // 0x0067a310
+    EVec3 GetMean(int span) { return m_mean[span]; }
+    EMat3 GetCovariance(int span);       // 0x0067a530
 
     EZeroVector3 m_mean[NUM_SPANS]; // 0x00
-    EMatrix3 m_square[NUM_SPANS];   // 0x24
+    EMat3 m_square[NUM_SPANS];   // 0x24
 };
 
 #endif

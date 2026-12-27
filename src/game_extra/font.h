@@ -24,8 +24,8 @@ struct EPixelRect {
 };
 
 // A picture that text shows for /name/, such as a button of the controller.
-struct EFontIcon {
-    void Set(const char *name, const char *file);       // 0x00423040
+struct EUIIcon {
+    void Load(const char *name, const char *file);       // 0x00423040
 #ifdef _MSC_VER
     void *operator new[](size_t size, int category) { return _aligned_malloc(size, 16); }
     void operator delete[](void *block) { _aligned_free(block); }
@@ -57,8 +57,8 @@ struct EFontAscent {
 
 // The place of a text on the screen, for the mouse.
 struct ETextArea {
-    Vector2 m_topLeft;              // 0x00
-    Vector2 m_bottomRight;          // 0x08
+    EVec2 m_topLeft;              // 0x00
+    EVec2 m_bottomRight;          // 0x08
     int m_10;
     int m_14;
     bool m_always;                  // 0x18, also counts while a button is down
@@ -78,21 +78,21 @@ public:
 
     EFont();                        // 0x004230e0
     ~EFont();                       // 0x00423160
-    void LoadIcons();               // 0x00423320
-    float GetTextSize(const char *text, int *above, int *below);    // 0x004234f0
+    void loadSpecialIcons();               // 0x00423320
+    float GetStringHeight(const char *text, int *above, int *below);    // 0x004234f0
     bool Load(const char *name);    // 0x00423640
-    EPixelRect *GetGlyph(unsigned char c);      // 0x00423d80
-    unsigned int GetAscent(unsigned char c);    // 0x00423db0
-    bool IsIcon(const char *text);  // 0x00423df0
-    unsigned int GetTextWidth(const char *text);    // 0x00423f00
-    void DrawTextAt(const Vector3 &pos, const char *text, float size, float range, const Color &color, const Vector2 &offset, int layer);  // 0x004241c0
-    void GetIconSize(float *width, float *height);  // 0x00424340
-    int DrawIcon(const char *text, float x, float y, int layer, const Color *color, int *width, const Vector2 *scale, bool realTime, bool tint);   // 0x00424410
-    float DrawText(float x, float y, const char *text, int flags, const Color *color, const Color *shadowColor, const Vector2 *scale, int layer, float maxWidth, bool realTime, const Vector2 *pivot, float angle, ETextArea *area);  // 0x00424d20
-    void GetGlyphInfo(char c, float *u0, float *v0, float *u1, float *v1, int *ascent, int *width); // 0x00425ac0
-    bool HasIcon(const char *name); // 0x00426280
-    bool HasIconAt(const char *text, unsigned int index);   // 0x00426380
-    float WrapText(const char *text, float maxWidth, TArray<EString> *lines, float scale);  // 0x00426580
+    EPixelRect *GetCharRects(unsigned char c);      // 0x00423d80
+    unsigned int GetBaseline(unsigned char c);    // 0x00423db0
+    bool FindIconInString(const char *text);  // 0x00423df0
+    unsigned int TextLength(const char *text);    // 0x00423f00
+    void Display3dText(const EVec3 &pos, const char *text, float size, float range, const Color &color, const EVec2 &offset, int layer);  // 0x004241c0
+    void GetIconDimensions(float *width, float *height);  // 0x00424340
+    int drawIcon(const char *text, float x, float y, int layer, const Color *color, int *width, const EVec2 *scale, bool realTime, bool tint);   // 0x00424410
+    float DisplayText2(float x, float y, const char *text, int flags, const Color *color, const Color *shadowColor, const EVec2 *scale, int layer, float maxWidth, bool realTime, const EVec2 *pivot, float angle, ETextArea *area);  // 0x00424d20
+    void SetUV(char c, float *u0, float *v0, float *u1, float *v1, int *ascent, int *width); // 0x00425ac0
+    bool isStringInIconList(const char *name); // 0x00426280
+    bool slashIsIcon(const char *text, unsigned int index);   // 0x00426380
+    float WordWrap(const char *text, float maxWidth, TArray<EString> *lines, float scale);  // 0x00426580
 
     unsigned int m_glyphCount;      // 0x00
     unsigned char m_glyphOf[0x100]; // 0x04, the glyph of every character
@@ -104,7 +104,7 @@ public:
     int m_version;                  // 0x114
     int m_format;                   // 0x118
     unsigned int m_texture;         // 0x11c
-    EFontIcon *m_icons;             // 0x120
+    EUIIcon *m_icons;             // 0x120
     unsigned int m_iconCount;       // 0x124
     int m_iconWidth;                // 0x128, of the icon drawn last
     int m_12c;

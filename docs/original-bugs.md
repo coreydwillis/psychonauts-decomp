@@ -96,9 +96,9 @@ element->~T();
 | `EDecal` | `0x6c` | `0x0041bc00` |
 | Unknown | `0x44` | `0x00429bb0` |
 | `ELight` | `0x170` | `0x0042df60` |
-| Unknown | `0x74` | `0x004543f0` |
+| `EMeshFrag` | `0x74` | `0x004543f0` |
 | Unknown | `0xac` | `0x0045a970` |
-| `EResource` | `0x28` | `0x00484ef0` |
+| `EGameTexture` | `0x28` | `0x00484ef0` |
 | Unknown | `0x50` | `0x0048fd80` |
 | `ECameraPath` | `0x28` | `0x00507370` |
 | `ELine2D` | `0x38` | `0x005578a0` |
@@ -106,26 +106,26 @@ element->~T();
 | `EText3D` | `0x1d4` | `0x0055aef0` |
 | Unknown | `0xc` | `0x005d4dd0` |
 | `EInvisible` | `0xc` | `0x005ea760` |
-| Unknown | `0x10` | `0x00626d20` |
+| `EPulsingHalo` | `0x10` | `0x00626d20` |
 | Unknown | `0x34` | `0x00626db0` |
 | Unknown | `0x154` | `0x006715d0` |
 | Unknown | `0x18` | `0x006823e0` |
 | Unknown | `0x4c` | `0x00682490` |
 | Unknown | `0x14` | `0x00684040` |
-| Unknown | `0x24` | `0x006842f0` |
-| Unknown | `0x18` | `0x00684570` |
-| Unknown | `0x2c` | `0x00688dd0` |
+| `EIndexBuffer` | `0x24` | `0x006842f0` |
+| `EVertexBuffer` | `0x18` | `0x00684570` |
+| `ETexture` | `0x2c` | `0x00688dd0` |
 | Unknown | `0xc` | `0x00689a40` |
-| Unknown | `0x14` | `0x00690380` |
-| Unknown | `0x10` | `0x00690810` |
-| Unknown | `0x10` | `0x00690c60` |
-| Unknown | `0x28` | `0x006910f0` |
-| Unknown | `0x24` | `0x00691580` |
+| `ELoopingSound` | `0x14` | `0x00690380` |
+| `EWaveBank` | `0x10` | `0x00690810` |
+| `ESoundBank` | `0x10` | `0x00690c60` |
+| `ESoundCue` | `0x28` | `0x006910f0` |
+| `ESoundSource` | `0x24` | `0x00691580` |
 | Unknown | `0x1c` | `0x006919e0` |
 
 ## OB-002: Triangle Overlap Test Ignores the Second Triangle
 
-**Where:** `TrianglesTouch` at `0x00695be0`, in [`src/game_extra/triangle.cpp`](../src/game_extra/triangle.cpp). The name is provisional.
+**Where:** `DFMath::TestIntersection` (`TrianglesTouch` in the source) at `0x00695be0`, in [`src/game_extra/triangle.cpp`](../src/game_extra/triangle.cpp).
 
 **What happens:** the function looks for a direction in which the two triangles do not overlap. For each direction it should measure the first triangle, then the second. In two of its loops it measures the first triangle twice. A triangle always overlaps itself, so these directions never separate the triangles.
 
@@ -149,7 +149,7 @@ The first loop for parallel triangles, at `0x00695e8b` to `0x00695f25`, does the
 
 ## OB-003: Sphere Test Never Reports One Triangle Edge
 
-**Where:** `SphereTouchesTriangle` at `0x00695400`, in [`src/game_extra/triangle.cpp`](../src/game_extra/triangle.cpp). The name is provisional.
+**Where:** `DFMath::FindIntersection` (`SphereTouchesTriangle` in the source) at `0x00695400`, in [`src/game_extra/triangle.cpp`](../src/game_extra/triangle.cpp).
 
 **What happens:** the function returns which part of the triangle the sphere touched: a vertex, an edge or the face. A point on the edge between the second and third vertices has `u + v` equal to 1. The function subtracts its tolerance from `u + v` before comparing with 1, so the result is always below 1. The code for that edge never runs.
 
@@ -219,7 +219,7 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 
 ## OB-006: Category Check Falls Back to Every Instance
 
-**Where:** `EISACTSoundManager::IsCategoryPlaying` at `0x0068e590`, in [`src/game_extra/sound_manager.cpp`](../src/game_extra/sound_manager.cpp). The class name is original, and the method name is provisional.
+**Where:** `EISACTSoundManager::IsSourcePlayingCategory` at `0x0068e590`, in [`src/game_extra/sound_manager.cpp`](../src/game_extra/sound_manager.cpp).
 
 **What happens:** the function reports whether a sound of a category is playing on an instance. With 0 as the instance, it accepts any instance. It looks up the instance first, and then tests the result instead of the value it was given. An instance that no longer exists gives 0, so it is treated the same as asking for any instance.
 
@@ -239,9 +239,9 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 
 ## OB-007: Indexed Draw Ignores the First Index
 
-**Where:** `ERenderer::DrawBuffers` at `0x00683680`, in [`src/game_extra/gpu_buffers.cpp`](../src/game_extra/gpu_buffers.cpp). The name is provisional.
+**Where:** `ERenderer::DrawVertexPools` at `0x00683680`, in [`src/game_extra/gpu_buffers.cpp`](../src/game_extra/gpu_buffers.cpp).
 
-**What happens:** `DrawBuffers` accepts `firstIndex` as its last parameter (forwarded by both indexed draw wrappers), but passes a literal `0` as the `StartIndex` argument to `IDirect3DDevice9::DrawIndexedPrimitive`.
+**What happens:** `DrawVertexPools` accepts `firstIndex` as its last parameter (forwarded by both indexed draw wrappers), but passes a literal `0` as the `StartIndex` argument to `IDirect3DDevice9::DrawIndexedPrimitive`.
 
 **Effect:** any indexed draw call with a nonzero `firstIndex` reads indices starting at `0` instead of `firstIndex`. Whether any caller in the game passes a nonzero `firstIndex` has not been checked.
 
@@ -263,7 +263,7 @@ The same function for vertex buffers, at `0x00683b00`, is correct. After an erro
 
 ## OB-009: Unknown Sound Bank Names Read Past the Table
 
-**Where:** `EISACTSoundManager::FindBank` at `0x0068eb00`, in [`src/game_extra/sound_manager.cpp`](../src/game_extra/sound_manager.cpp). The class name is original, and the method name is provisional.
+**Where:** `EISACTSoundManager::isactFindSampleBank` at `0x0068eb00`, in [`src/game_extra/sound_manager.cpp`](../src/game_extra/sound_manager.cpp).
 
 **What happens:** the function looks up a sound bank file name in the table at `0x00781880`. The table has 102 entries of 8 bytes, but the loop runs 256 times.
 
@@ -284,12 +284,12 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 
 ## OB-010: New Sound Instance Does Not Expect to Find None to Replace
 
-**Where:** `EISACTSoundManager::NewInstance` at `0x0068e2e0`, in [`src/game_extra/sound_manager.cpp`](../src/game_extra/sound_manager.cpp). The class name is original, and the method name is provisional.
+**Where:** `EISACTSoundManager::RequestSoundSource` at `0x0068e2e0`, in [`src/game_extra/sound_manager.cpp`](../src/game_extra/sound_manager.cpp).
 
 **What happens:** there is room for 64 sound instances. When all are taken, the function replaces the one that is farthest from the listener. The search leaves out instances that move with the listener, and returns 0 if there are no others. The result is used without a check.
 
 ```text
-          call EISACTSoundManager::FindFarthestInstance
+          call EISACTSoundManager::getFurthestSoundSource
           mov dword ptr [ebp - 0xc], eax
           ...
           mov eax, dword ptr [ebp - 0xc]       ; may be 0
@@ -321,7 +321,7 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 0059a1ea  cmp dword ptr [ebp - 8], 0xb         ; SoundResumeCategory
 ```
 
-**Effect:** depends on the function. `EISACTSoundManager::SetCategoryVolume` at `0x0068db60` writes to `0x00781cd8 + category * 4` and `0x00793354 + category * 4`, so a larger number changes other data. `GetGroup` at `0x0068ecc0` returns whatever is behind the table as a sound group. Whether a script in the game passes such a number has not been checked.
+**Effect:** depends on the function. `EISACTSoundManager::SetDesiredCategoryVolume` at `0x0068db60` writes to `0x00781cd8 + category * 4` and `0x00793354 + category * 4`, so a larger number changes other data. `GetGroup` at `0x0068ecc0` returns whatever is behind the table as a sound group. Whether a script in the game passes such a number has not been checked.
 
 **Fix in source:** use the limit of `SoundResumeCategory` in the other five functions.
 
@@ -346,7 +346,7 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 
 ## OB-013: No Room for an Eleventh Invisible Entity
 
-**Where:** `EInvisibilityEntity::SetTime` at `0x005e99e0`, in [`src/game_extra/invisibility.cpp`](../src/game_extra/invisibility.cpp).
+**Where:** `EInvisibilityEntity::AddEntity` at `0x005e99e0`, in [`src/game_extra/invisibility.cpp`](../src/game_extra/invisibility.cpp).
 
 **What happens:** the list of invisible entities has room for 10 and is made without the flag that lets it grow. When it is full, `ElementNew` returns 0 and `ElementGet` returns null. The result is used without a check.
 
@@ -384,9 +384,9 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 
 ## OB-015: Replacing the Physics of an Attached Entity Leaves a Stale Pointer
 
-**Where:** `EPhysics::TakeOver` at `0x00466590`, in [`src/firstpass/Physics.cpp`](../src/firstpass/Physics.cpp). Its only direct caller is `EEntity::SetPhysics` at `0x00421f40`.
+**Where:** `EPhysics::InitFrom` at `0x00466590`, in [`src/firstpass/Physics.cpp`](../src/firstpass/Physics.cpp). Its only direct caller is `EEntity::SetPhysics` at `0x00421f40`.
 
-**What happens:** when an entity gets a new physics object, `TakeOver` moves the state of the old one to it. That includes what the old object is attached to (`0xb8`). It does not include the link to the next child of the same parent (`0xbc`), and the parent's list of children (`0xc0`) still holds the old object. The old object's attachment is cleared, so it no longer looks attached:
+**What happens:** when an entity gets a new physics object, `InitFrom` moves the state of the old one to it. That includes what the old object is attached to (`0xb8`). It does not include the link to the next child of the same parent (`0xbc`), and the parent's list of children (`0xc0`) still holds the old object. The old object's attachment is cleared, so it no longer looks attached:
 
 ```text
 0046663c  mov dword ptr [eax + 0xb8], 0    ; the old object's attachment
@@ -402,29 +402,29 @@ If the name is not in the table, the loop goes on into the data behind it. The n
 
 ## OB-016: Replacing the Physics of an Entity That Something Stands On Can Hang
 
-**Where:** `EPhysics::TakeOver` at `0x00466590`, in [`src/firstpass/Physics.cpp`](../src/firstpass/Physics.cpp).
+**Where:** `EPhysics::InitFrom` at `0x00466590`, in [`src/firstpass/Physics.cpp`](../src/firstpass/Physics.cpp).
 
-**What happens:** `TakeOver` moves everything that stands on the old physics object to the new one. It takes the first object in the list and calls `SetGround` on it until the list is empty:
+**What happens:** `InitFrom` moves everything that stands on the old physics object to the new one. It takes the first object in the list and calls `SetBase` on it until the list is empty:
 
 ```text
 004666d7  mov ecx, dword ptr [ebp + 8]
 004666da  cmp dword ptr [ecx + 0x64], 0    ; anything left on the old object?
           ...
-          call EPhysics::SetGround         ; can return without doing anything
+          call EPhysics::SetBase           ; can return without doing anything
 004666f1  jmp 0x4666d7
 ```
 
-`SetGround` at `0x00466850` returns early when the entity of the new ground has flag 4 set, or has flag 8 set while bit 4 of the moving object's `0xa4` field is set. The object then stays at the front of the list and the loop never ends.
+`SetBase` at `0x00466850` returns early when the entity of the new ground has flag 4 set, or has flag 8 set while bit 4 of the moving object's `0xa4` field is set. The object then stays at the front of the list and the loop never ends.
 
 **Effect:** the game would hang. This needs an entity that gets one of these flags while something stands on it, and then has its physics replaced. Whether the game ever does that has not been checked.
 
-**Fix in source:** in the loop, call `SetGround(0, false)` for an object that is still first in the list after `SetGround(this, false)`.
+**Fix in source:** in the loop, call `SetBase(0, false)` for an object that is still first in the list after `SetBase(this, false)`.
 
 **Fix for a mod or launcher:** clear both flags before the physics is replaced and set them again afterwards. This has not been tried in the game.
 
 ## OB-017: The Player Does Not Release the Lock on a Deleted Target
 
-**Where:** `EPlayerEntity::Update` at `0x005eef00`, in [`src/game_extra/entity_types.cpp`](../src/game_extra/entity_types.cpp).
+**Where:** `EPlayerEntity::CleanupReferences` (`EPlayerEntity::Update` in the source) at `0x005eef00`, in [`src/game_extra/entity_types.cpp`](../src/game_extra/entity_types.cpp).
 
 **What happens:** the function forgets every entity the player holds once that entity is deleted. The last check also clears the look-at target at `0x80` and ends the lock-on, but it tests the field at `0x118`, which an earlier check has just cleared:
 
@@ -474,7 +474,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-020: A Long Script Message Name in an Animation Event Overflows a Buffer
 
-**Where:** `EEntity::OnAnimEvent` at `0x00421c20`, in [`src/game_extra/entity_base.cpp`](../src/game_extra/entity_base.cpp).
+**Where:** `EEntity::EventHandler` at `0x00421c20`, in [`src/game_extra/entity_base.cpp`](../src/game_extra/entity_base.cpp).
 
 **What the code does:** an animation event can send a message to the script of an entity. The function reads the name of the message with `sscanf(text, "%s", name)` into a buffer of 256 bytes on the stack. The format has no width, so the length of the name is not limited. The result of `sscanf` is not checked either.
 
@@ -486,7 +486,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-021: The HUD Counter Swell Is Never Applied
 
-**Where:** `EUserItems::Update` at `0x00618520`, in [`src/game_extra/hud_items.cpp`](../src/game_extra/hud_items.cpp).
+**Where:** `EUserItems::frameMove` at `0x00618520`, in [`src/game_extra/hud_items.cpp`](../src/game_extra/hud_items.cpp).
 
 **What the code does:** when a counter goes down by one, the function works out how much the counter should swell: `sin(20 * time) * 0.3`. It stores that number in a local variable at `[ebp-4]` and compares it with zero. When it is below zero, the function sets the scale at `0x68` back to 1. It never adds the number to the scale.
 
@@ -498,7 +498,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-022: A Line Code of 256 Letters Writes Past Its Buffer
 
-**Where:** `GameApp::GetText` at `0x00504bf0`, in [`src/firstpass/GameApp.cpp`](../src/firstpass/GameApp.cpp).
+**Where:** `GameApp::LookupLocalizedString` at `0x00504bf0`, in [`src/firstpass/GameApp.cpp`](../src/firstpass/GameApp.cpp).
 
 **What the code does:** the function copies the code of a line into a buffer of 256 bytes, and then writes a zero after the last letter. Before the copy it compares the length with 256 and accepts it when it is below or equal (`jbe`).
 
@@ -510,7 +510,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-023: A Long Text Without Line Codes Writes Past Its Buffer
 
-**Where:** `GameApp::GetText` at `0x00504bf0`, in [`src/firstpass/GameApp.cpp`](../src/firstpass/GameApp.cpp).
+**Where:** `GameApp::LookupLocalizedString` at `0x00504bf0`, in [`src/firstpass/GameApp.cpp`](../src/firstpass/GameApp.cpp).
 
 **What the code does:** the function builds its result in a buffer of 1,024 bytes at `0x9154` in `GameApp`. It checks the space that is left before it copies the text of a line code. It does not check it when it copies a single letter that is not part of a code: the loop at `0x00504e3e` only stops at the end of the input.
 
@@ -522,7 +522,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-024: The Script Stack Trace Has an Open Quote
 
-**Where:** `PrintScriptStack` at `0x005caa10`, in [`src/firstpass/ScriptVM.cpp`](../src/firstpass/ScriptVM.cpp).
+**Where:** `Lua_DoCallStackDump` at `0x005caa10`, in [`src/firstpass/ScriptVM.cpp`](../src/firstpass/ScriptVM.cpp).
 
 **What the code does:** the format text at `0x00711d38` is `%d: %-25s (line %4d, file '%s) (%s)`. The quote before the file name has no partner after it.
 
@@ -534,7 +534,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-025: A Long Texture Name Has No End Mark
 
-**Where:** `EResourceManager::GetCacheName` at `0x00484220`, in [`src/game_extra/texture_loader.cpp`](../src/game_extra/texture_loader.cpp).
+**Where:** `EGameTextureManager::fixTextureFilename` at `0x00484220`, in [`src/game_extra/texture_loader.cpp`](../src/game_extra/texture_loader.cpp).
 
 **What the code does:** it copies the name with `strncpy` and a limit of `0x104` letters (the call at `0x004842fd`). `strncpy` adds no end mark when the name has that many letters or more. The code then replaces letters and counts them up to the next zero byte.
 
@@ -546,7 +546,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-026: A Line Query Never Skips Groups of Its Own Entity
 
-**Where:** `ELineQuery::ShouldSkip` at `0x00411ea0`, in [`src/game_extra/line_query.cpp`](../src/game_extra/line_query.cpp).
+**Where:** `ECollide::QuickCullEntity` (`ELineQuery::ShouldSkip` in the source) at `0x00411ea0`, in [`src/game_extra/line_query.cpp`](../src/game_extra/line_query.cpp).
 
 **What the code does:** an entity has the groups it belongs to in bits 24 to 27 of its physics flags. The groups that it skips seem to be in bits 28 to 31. The function moves those four bits to compare them: `and ecx, 0xf0000000` at `0x004121a9`, then `shl ecx, 4` at `0x004121af`. The shift goes left, so all four bits are lost and the result is always 0. The comparison at `0x004121b8` is never true.
 
@@ -558,7 +558,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-027: More Than 2730 Flat Images Overflow a Vertex Buffer
 
-**Where:** `ESpriteManager::FillVertices` at `0x0047d010`, in [`src/game_extra/sprites.cpp`](../src/game_extra/sprites.cpp).
+**Where:** `ESpriteManager::PreprocessAll` at `0x0047d010`, in [`src/game_extra/sprites.cpp`](../src/game_extra/sprites.cpp).
 
 **What the code does:** the constructor makes vertex buffers of `0x4000` vertices (the `push` at `0x0047c6da`). Each image takes six vertices, so 2730 images fit. The list of images starts with room for `0x80` and may grow (flag 1 at `0x0047c693`). The function writes the vertices of every image in the list and never compares their number with the size of the buffer.
 
@@ -586,7 +586,7 @@ The last check was probably meant for `0x80`.
 
 **What the code does:** the script function `CaptureScreenShot` (`0x00593520`) starts a screenshot. If its first argument is true, `0x00513cb0` asks `LockTexture` for the picture on the screen (texture `-2`). For that texture, `LockTexture` always returns 0. The code that would copy the screen comes after the `return` and is never reached. `0x00513cb0` does not check the result (stored by the `mov` at `0x00514243`) and copies the picture from address 0.
 
-**Also:** `UnlockTexture` at `0x006850a0` uses the copy of the screen as a surface, but `CopyScreen` returns a texture. The call at `0x006850d1` is then a different function of the texture, one that takes another argument.
+**Also:** `ERenderer::CreateSurfaceAliasTexture` at `0x006850a0` uses the copy of the screen as a surface, but `CopyScreen` returns a texture. The call at `0x006850d1` is then a different function of the texture, one that takes another argument.
 
 **Effect:** the game reads memory that is not valid, so a crash is expected. This has not been tried. It is not known if any script of the game uses the argument.
 
@@ -596,7 +596,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-030: Saved 16-Bit Textures Have the Wrong Red Mask
 
-**Where:** the table of point formats at `0x0071c8cc`, used by `ERenderer::SaveTexture` at `0x00687990` (the `mov` at `0x00687c6b`), in [`src/game_extra/texture_files.cpp`](../src/game_extra/texture_files.cpp).
+**Where:** the table of point formats at `0x0071c8cc`, used by `ERenderer::SaveTextureAsDDS` at `0x00687990` (the `mov` at `0x00687c6b`), in [`src/game_extra/texture_files.cpp`](../src/game_extra/texture_files.cpp).
 
 **What the code does:** a DDS file says which bits of a point hold each color. For textures with 4 bits per color, the table has `0xf000` for red and also for alpha. Red is in `0x0f00`.
 
@@ -608,7 +608,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-031: TGA Textures Are Copied Only in Part
 
-**Where:** `EResourceManager::LoadFromFile` at `0x00483b00`, in [`src/game_extra/resource.cpp`](../src/game_extra/resource.cpp). The code is readable but does not match yet.
+**Where:** `EGameTextureManager::registerBitmap` at `0x00483b00`, in [`src/game_extra/resource.cpp`](../src/game_extra/resource.cpp). The code is readable but does not match yet.
 
 **What the code does:** if there is no DDS file for a texture, the game looks for a TGA file and turns the picture into a texture.
 
@@ -624,7 +624,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-032: The Hundredth Screen Line Cannot Be Removed
 
-**Where:** `ELine2DManager::Add` at `0x005554d0`, in [`src/firstpass/ScreenLines.cpp`](../src/firstpass/ScreenLines.cpp). The script function `Add2DLine` (`0x005a77c0`) uses it.
+**Where:** `E2DLinesManager::AddLine` at `0x005554d0`, in [`src/firstpass/ScreenLines.cpp`](../src/firstpass/ScreenLines.cpp). The script function `Add2DLine` (`0x005a77c0`) uses it.
 
 **What the code does:** the function stores a line, adds 1 to the number of the next place, and returns that number minus 1. At 100 the number first goes back to 0 (`0x005555b3`). The function then returns `-1` (`0x005555be`), which is also its answer when there is no room.
 
@@ -636,7 +636,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-033: Removed Screen Lines Are Never Deleted
 
-**Where:** `ELine2DManager::DrawAll` at `0x00556200`, in [`src/firstpass/ScreenLines.cpp`](../src/firstpass/ScreenLines.cpp).
+**Where:** `E2DLinesManager::RequestRender` at `0x00556200`, in [`src/firstpass/ScreenLines.cpp`](../src/firstpass/ScreenLines.cpp).
 
 **What the code does:** `Remove2DLine` sets the age of a line to 0 and marks it (`0x005554b1`), so that it fades away. `DrawAll` deletes a marked line only if its fade time is 0 or less (`0x005564a9` to `0x005564b7`). The fade time comes from the script and `DrawAll` does not change it. The age is not checked.
 
@@ -660,7 +660,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-035: Long Text Can Write Past Buffers of the Font Code
 
-**Where:** [`src/game_extra/font.cpp`](../src/game_extra/font.cpp). The functions are `EFont::IsIcon` (`0x00423df0`), `EFont::DrawIcon` (`0x00424410`) and `EFont::WrapText` (`0x00426580`).
+**Where:** [`src/game_extra/font.cpp`](../src/game_extra/font.cpp). The functions are `EFont::FindIconInString` (`0x00423df0`), `EFont::drawIcon` (`0x00424410`) and `EFont::WordWrap` (`0x00426580`).
 
 **What the code does:** text can hold icons as `/name/`. The three functions copy everything between two slashes into a buffer of 100 bytes without a check of the length (`0x00423e84`, `0x0042450d` and `0x0042671a`). `WrapText` also copies each finished line into 256 bytes without a check (`0x00426c5e`).
 
@@ -672,9 +672,9 @@ The last check was probably meant for `0x80`.
 
 ## OB-036: Text With a Hard Space Is Measured Wrong
 
-**Where:** `EFont::GetTextWidth` at `0x00423f00` and `EFont::WrapText` at `0x00426580`, in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp).
+**Where:** `EFont::TextLength` at `0x00423f00` and `EFont::WordWrap` at `0x00426580`, in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp).
 
-**What the code does:** both have special widths for characters below 0, one of them for the hard space (`0xa0`). The character is read without its sign (`movzx` at `0x00423f45` and `0x004268ec`), so it is never below 0 and that code never runs. `EFont::DrawText` (`0x00424d20`) reads it with the sign and moves on by 6 for a hard space.
+**What the code does:** both have special widths for characters below 0, one of them for the hard space (`0xa0`). The character is read without its sign (`movzx` at `0x00423f45` and `0x004268ec`), so it is never below 0 and that code never runs. `EFont::DisplayText2` (`0x00424d20`) reads it with the sign and moves on by 6 for a hard space.
 
 **Effect:** the measured width uses the glyph of the hard space and not 6. Centered or wrapped text with hard spaces can be a little off. This has not been checked in the game.
 
@@ -684,7 +684,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-037: A Line Without a Comma in the Icon List Crashes
 
-**Where:** `EFont::LoadIcons` at `0x00423320`, in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp). The code is readable but does not match yet.
+**Where:** `EFont::loadSpecialIcons` at `0x00423320`, in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp). The code is readable but does not match yet.
 
 **What the code does:** each line of `WorkResource\Textures\icons\UI_Icons\IconPrefsPC.ini` has a name, a comma and a texture. The function skips spaces before the texture (`0x00423485`) and only then checks if there is one (`0x00423498`).
 
@@ -696,9 +696,9 @@ The last check was probably meant for `0x80`.
 
 ## OB-038: Wrapped Lines With Icons Can Be Too Wide
 
-**Where:** `EFont::WrapText` at `0x00426580`, in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp).
+**Where:** `EFont::WordWrap` at `0x00426580`, in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp).
 
-**What the code does:** for an icon it computes the width together with the space of the language layout (`0x004267a3` to `0x00426879`), but never uses that value. It adds only the width of the icon to the line (`0x004268ab`). `EFont::GetTextWidth` (`0x00423f00`) includes the space.
+**What the code does:** for an icon it computes the width together with the space of the language layout (`0x004267a3` to `0x00426879`), but never uses that value. It adds only the width of the icon to the line (`0x004268ab`). `EFont::TextLength` (`0x00423f00`) includes the space.
 
 **Effect:** a wrapped line with icons can be wider than the limit by that space. This has not been checked in the game.
 
@@ -708,9 +708,9 @@ The last check was probably meant for `0x80`.
 
 ## OB-039: Restoring a Texture Channel Uses the Wrong Size
 
-**Where:** `EMeshFragment::SetBaseTexture` at `0x00447b00`, in [`src/game_extra/mesh_fragments.cpp`](../src/game_extra/mesh_fragments.cpp).
+**Where:** `EMeshFrag::SetBaseTexture` at `0x00447b00`, in [`src/game_extra/mesh_fragments.cpp`](../src/game_extra/mesh_fragments.cpp).
 
-**What the code does:** without a texture, the function goes back to the texture of the geometry and finds its channel. To set the size of the channel it passes the missing texture to `EResourceManager::GetTexture` (`0x00447c55` to `0x00447c65`), not the texture it found. That returns 0, and `GameApp::SetChannelSize` (`0x0050e750`) then uses 128 by 128.
+**What the code does:** without a texture, the function goes back to the texture of the geometry and finds its channel. To set the size of the channel it passes the missing texture to `EGameTextureManager::GetTexture` (`0x00447c55` to `0x00447c65`), not the texture it found. That returns 0, and `GameApp::SetMonitorChannelDimensions` (`0x0050e750`) then uses 128 by 128.
 
 **Effect:** after the script function `RestoreBaseTexture`, a channel with a texture of another size has the wrong size. This has not been checked in the game.
 
@@ -732,7 +732,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-041: Freeing Unused Geometry Skips the Last Mesh Fragment
 
-**Where:** `EMeshFragmentList::Shrink` at `0x00446180`, in [`src/game_extra/mesh_fragments.cpp`](../src/game_extra/mesh_fragments.cpp).
+**Where:** `EMeshFragManager::Shrink` at `0x00446180`, in [`src/game_extra/mesh_fragments.cpp`](../src/game_extra/mesh_fragments.cpp).
 
 **What the code does:** it moves the geometry to a smaller block of memory, then gives each mesh fragment the new address of its geometry. The loop ends when the index reaches the last used one (`0x0044620d` to `0x00446210`), so it never handles that fragment.
 
@@ -744,19 +744,19 @@ The last check was probably meant for `0x80`.
 
 ## OB-042: A Mesh Fragment That Failed to Load Crashes When Deleted
 
-**Where:** `EMeshFragment::~EMeshFragment` at `0x004476e0`, in [`src/game_extra/mesh_fragments.cpp`](../src/game_extra/mesh_fragments.cpp).
+**Where:** `EMeshFrag::~EMeshFrag` at `0x004476e0`, in [`src/game_extra/mesh_fragments.cpp`](../src/game_extra/mesh_fragments.cpp).
 
 **What the code does:** if the fragment does not share its geometry (`0x004476f5`), it passes the geometry on to be deleted (`0x0044770e`) without testing it. The function that deletes it writes to that address at once (`0x0045a97c`).
 
-**Effect:** `EMeshFragment::Load` (`0x00447a90`) returns before it sets the geometry when loading fails. The caller then stops (`0x00436c50`) and leaves the fragment in its list, so deleting it later writes to address 0. This needs a damaged or missing mesh, and has not been tried.
+**Effect:** `EMeshFrag::Read` (`0x00447a90`) returns before it sets the geometry when loading fails. The caller then stops (`0x00436c50`) and leaves the fragment in its list, so deleting it later writes to address 0. This needs a damaged or missing mesh, and has not been tried.
 
 **Fix in source:** delete the geometry only if there is one.
 
-**Fix for a mod or launcher:** return from `ELightmaps::DeleteGeometry` (`0x004559d0`) when its argument is 0. Not tested.
+**Fix for a mod or launcher:** return from `EModelFragManager::ModelFragDelete` (`0x004559d0`) when its argument is 0. Not tested.
 
 ## OB-043: One Shader Setup Never Sends the Detail Texture
 
-**Where:** a shader setup function at `0x005217d0`, provisionally `GameApp::SetShader_5217d0`, in [`src/game_extra/shader_transform.cpp`](../src/game_extra/shader_transform.cpp).
+**Where:** `GameApp::SetShaderColor2TexVL` at `0x005217d0`, in [`src/game_extra/shader_transform.cpp`](../src/game_extra/shader_transform.cpp).
 
 **What the code does:** with a detail texture it picks shaders that use three textures, and puts the detail texture third in its list (`0x00521ab1`). It then always sends two textures (`push 2` at `0x00521ace`).
 
@@ -768,7 +768,7 @@ The last check was probably meant for `0x80`.
 
 ## OB-044: Lights After the First Group Can Be Missing
 
-**Where:** a function at `0x0051d6a0`, provisionally `GameApp::SetLights`, in [`src/game_extra/shader_transform.cpp`](../src/game_extra/shader_transform.cpp).
+**Where:** `GameApp::SetVertexLightingConstants` at `0x0051d6a0`, in [`src/game_extra/shader_transform.cpp`](../src/game_extra/shader_transform.cpp).
 
 **What the code does:** it sends up to 8 lights (or 5) of a list, starting at a given one. The loop starts there (`0x0051d84a`), but its end for existing lights is the smaller of the list's count and 8 or 5 (`0x0051d7f9`, compared at `0x0051d885`). It should be counted from the first light sent.
 

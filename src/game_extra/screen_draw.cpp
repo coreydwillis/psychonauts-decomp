@@ -13,184 +13,184 @@ extern EProfileGroup g_profileBlit;         // 0x0078be70
 static const float ALMOST_ONE = 0.999f;     // 0x0070d254
 static const float TWO_THIRDS = 2.0f / 3.0f;    // 0x0070a49c
 
-void ERenderer::GetTargetSize(unsigned int *width, unsigned int *height) // 0x0067ebc0
+void ERenderer::GetViewportDimensions(unsigned int *width, unsigned int *height) // 0x0067ebc0
 {
     *width = m_targetWidth;
     *height = m_targetHeight;
 }
 
-void *GameApp::GetScreenCopy() // 0x0050d000
+void *GameApp::GetScreenImageTexture() // 0x0050d000
 {
     return m_screenCopy;
 }
 
-void *GameApp::GetScreenCopyDepth() // 0x0050d020
+void *GameApp::GetScreenDepthTexture() // 0x0050d020
 {
     return m_screenCopyDepth;
 }
 
-void *GameApp::Get80f8() // 0x0050d040
+void *GameApp::GetSquareImageTexture() // 0x0050d040
 {
     return m_80f8;
 }
 
-void GameApp::DrawScreenQuad() // 0x0050db90
+void GameApp::RenderUnitScreenTri() // 0x0050db90
 {
-    m_renderer->Draw(m_screenVertices, 4, 3, 0);
+    m_renderer->DrawUnindexedVertexBuffer(m_screenVertices, 4, 3, 0);
 }
 
 // The target is drawn at half its size, so the image is twice as high.
-void GameApp::ClearTarget(const Color &color, const EPixelRect *clip) // 0x0050df50
+void GameApp::RenderColorClear(const Color &color, const EPixelRect *clip) // 0x0050df50
 {
     unsigned int width, h;
-    m_renderer->GetTargetSize(&width, &h);
-    EDrawState drawState;
+    m_renderer->GetViewportDimensions(&width, &h);
+    ERenderState drawState;
     drawState.SetDefaults();
-    drawState.m_blendMode = EDrawState::BLEND_NONE;
+    drawState.m_blendMode = ERenderState::BLEND_NONE;
     drawState.m_alphaTest = false;
     drawState.m_depthTest = false;
     drawState.m_depthWrite = false;
     drawState.m_halfSize = true;
-    m_renderer->SetDrawState(drawState);
-    Vector2 image((float)width, h * 2.0f);
-    Vector2 whole((float)width, (float)h);
-    SetColorQuad(image, g_origin, whole, color);
+    m_renderer->SetRenderState(drawState);
+    EVec2 image((float)width, h * 2.0f);
+    EVec2 whole((float)width, (float)h);
+    SetShaderColorBlit(image, g_origin, whole, color);
     if (clip && m_clipScreen)
         g_game->m_renderer->Unused67fa20(*clip, 0);
-    DrawScreenQuad();
+    RenderUnitScreenTri();
     if (clip && m_clipScreen)
-        m_renderer->Unused67fa40();
+        m_renderer->PersistDisplay();
 }
 
-void GameApp::ClearDepth(const EPixelRect *clip) // 0x0050e100
+void GameApp::RenderStencilClear(const EPixelRect *clip) // 0x0050e100
 {
     unsigned int width, h;
-    m_renderer->GetTargetSize(&width, &h);
-    EDrawState drawState;
+    m_renderer->GetViewportDimensions(&width, &h);
+    ERenderState drawState;
     drawState.SetDefaults();
-    drawState.m_blendMode = EDrawState::BLEND_DEPTH_ONLY;
+    drawState.m_blendMode = ERenderState::BLEND_DEPTH_ONLY;
     drawState.m_depthTest = false;
     drawState.m_depthWrite = false;
-    drawState.m_stencilMode = EDrawState::STENCIL_WRITE;
+    drawState.m_stencilMode = ERenderState::STENCIL_WRITE;
     drawState.m_stencilValue = 0;
     drawState.m_halfSize = true;
-    m_renderer->SetDrawState(drawState);
-    Vector2 image((float)width, h * 2.0f);
-    Vector2 whole((float)width, (float)h);
-    SetColorQuad(image, g_origin, whole, g_white);
+    m_renderer->SetRenderState(drawState);
+    EVec2 image((float)width, h * 2.0f);
+    EVec2 whole((float)width, (float)h);
+    SetShaderColorBlit(image, g_origin, whole, g_white);
     if (clip && m_clipScreen)
         g_game->m_renderer->Unused67fa20(*clip, 0);
-    DrawScreenQuad();
+    RenderUnitScreenTri();
     if (clip && m_clipScreen)
-        m_renderer->Unused67fa40();
+        m_renderer->PersistDisplay();
 }
 
 // Without a target of its own (-1) it draws to the screen.
-void GameApp::BlitTexture(void *texture, void *target, int blendMode, const Vector2 *pos, const Vector2 *scale, const Color *color, float brightness, const EPixelRect *clip, bool meshCoords) // 0x005163b0
+void GameApp::BlitTexture(void *texture, void *target, int blendMode, const EVec2 *pos, const EVec2 *scale, const Color *color, float brightness, const EPixelRect *clip, bool meshCoords) // 0x005163b0
 {
     EProfileScope section("Blit Texture", &g_profileBlit);
-    EDrawState theState;
+    ERenderState theState;
     theState.SetDefaults();
     theState.m_cullMode = 1;
     theState.m_blendMode = blendMode;
     theState.m_depthTest = false;
     theState.m_depthWrite = false;
-    theState.m_alphaTest = blendMode != EDrawState::BLEND_NONE;
-    g_game->m_renderer->SetDrawState(theState);
+    theState.m_alphaTest = blendMode != ERenderState::BLEND_NONE;
+    g_game->m_renderer->SetRenderState(theState);
     if (target == (void *)-1)
-        m_renderer->RestoreTarget();
+        m_renderer->RestoreRenderTarget();
     else
-        m_renderer->SetTarget(target, 0, 0);
+        m_renderer->SetRenderTarget(target, 0, 0);
     if (clip && m_clipScreen)
         g_game->m_renderer->Unused67fa20(*clip, 0);
     int srcWidth, inHeight;
     m_renderer->GetTextureSize(texture, &srcWidth, &inHeight);
     int outWidth, uHeight;
     m_renderer->GetTextureSize(target, &outWidth, &uHeight);
-    Vector2 texSize((float)(unsigned int)srcWidth, (float)(unsigned int)inHeight);
-    Vector2 area((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
-    Vector2 toSize((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
-    Vector2 topLeft = g_origin;
+    EVec2 texSize((float)(unsigned int)srcWidth, (float)(unsigned int)inHeight);
+    EVec2 area((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
+    EVec2 toSize((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
+    EVec2 topLeft = g_origin;
     if (pos)
         topLeft = *pos;
     if (scale)
         area *= *scale;
     Color tint = color ? *color : g_white;
-    SetTextureQuad(texture, texSize, area, topLeft, toSize, tint, brightness, false, meshCoords);
-    DrawScreenQuad();
+    SetShaderTextureBlit(texture, texSize, area, topLeft, toSize, tint, brightness, false, meshCoords);
+    RenderUnitScreenTri();
     if (clip && m_clipScreen)
-        m_renderer->Unused67fa40();
+        m_renderer->PersistDisplay();
 }
 
-void GameApp::BlitTextureFiltered(void *texture, void *target, int blendMode, int filter, const Vector2 *pos, const Vector2 *scale, const Color *color, const EPixelRect *clip) // 0x00516700
+void GameApp::BlitTextureFiltered(void *texture, void *target, int blendMode, int filter, const EVec2 *pos, const EVec2 *scale, const Color *color, const EPixelRect *clip) // 0x00516700
 {
     EProfileScope section("Blit Texture Filtered", &g_profileBlit);
-    EDrawState theState;
+    ERenderState theState;
     theState.SetDefaults();
     theState.m_cullMode = 1;
     theState.m_blendMode = blendMode;
     theState.m_depthTest = false;
     theState.m_depthWrite = false;
-    theState.m_alphaTest = blendMode != EDrawState::BLEND_NONE;
-    g_game->m_renderer->SetDrawState(theState);
+    theState.m_alphaTest = blendMode != ERenderState::BLEND_NONE;
+    g_game->m_renderer->SetRenderState(theState);
     if (target == (void *)-1)
-        m_renderer->RestoreTarget();
+        m_renderer->RestoreRenderTarget();
     else
-        m_renderer->SetTarget(target, 0, 0);
+        m_renderer->SetRenderTarget(target, 0, 0);
     if (clip && m_clipScreen)
         g_game->m_renderer->Unused67fa20(*clip, 0);
     int srcWidth, inHeight;
     m_renderer->GetTextureSize(texture, &srcWidth, &inHeight);
     int outWidth, uHeight;
     m_renderer->GetTextureSize(target, &outWidth, &uHeight);
-    Vector2 texSize((float)(unsigned int)srcWidth, (float)(unsigned int)inHeight);
-    Vector2 area((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
-    Vector2 toSize((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
-    Vector2 topLeft = g_origin;
+    EVec2 texSize((float)(unsigned int)srcWidth, (float)(unsigned int)inHeight);
+    EVec2 area((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
+    EVec2 toSize((float)(unsigned int)outWidth, (float)(unsigned int)uHeight);
+    EVec2 topLeft = g_origin;
     if (pos)
         topLeft = *pos;
     if (scale)
         area *= *scale;
     Color tint = color ? *color : g_white;
-    SetFilterQuad(texture, texSize, area, topLeft, toSize, filter, tint);
-    DrawScreenQuad();
+    SetShaderFilterBlit(texture, texSize, area, topLeft, toSize, filter, tint);
+    RenderUnitScreenTri();
     if (clip && m_clipScreen)
-        m_renderer->Unused67fa40();
+        m_renderer->PersistDisplay();
 }
 
-void GameApp::SetColorQuad(const Vector2 &size, const Vector2 &pos, const Vector2 &screen, const Color &color) // 0x00525f00
+void GameApp::SetShaderColorBlit(const EVec2 &size, const EVec2 &pos, const EVec2 &screen, const Color &color) // 0x00525f00
 {
     m_renderer->SetVertexShader(m_meshShaders[GEOMETRY_TRANSFORM][DIFFUSE_MATERIAL][FOG_NONE][TEXTURE_NONE]);
-    SetScreenColor(color);
+    SetMaterialVertexConstants(color);
     EShaderConstant scale(size.x * 2.0f / screen.x, -size.y * 2.0f / screen.y, 1.0f, 1.0f);
-    m_renderer->SetVertexConstants(0xa, &scale, 1);
+    m_renderer->SetVertexShaderConstant(0xa, &scale, 1);
     EShaderConstant offset(pos.x * 2.0f / screen.x + -1.0f, 1.0f - pos.y * 2.0f / screen.y, 0.0f, 0.0f);
-    m_renderer->SetVertexConstants(0xb, &offset, 1);
+    m_renderer->SetVertexShaderConstant(0xb, &offset, 1);
     m_renderer->SetPixelShader(m_diffuseColorShader);
-    m_renderer->SetTextureStates(0, 0);
+    m_renderer->SetTextureStages(0, 0);
 }
 
 // Mesh coordinates: the texture moves and scales like that of the mesh drawn last.
-void GameApp::SetTextureQuad(void *texture, const Vector2 &textureSize, const Vector2 &size, const Vector2 &pos, const Vector2 &screen, const Color &color, float brightness, bool smooth, bool meshCoords) // 0x00526010
+void GameApp::SetShaderTextureBlit(void *texture, const EVec2 &textureSize, const EVec2 &size, const EVec2 &pos, const EVec2 &screen, const Color &color, float brightness, bool smooth, bool meshCoords) // 0x00526010
 {
     m_renderer->SetVertexShader(m_meshShaders[GEOMETRY_TRANSFORM][DIFFUSE_MATERIAL][FOG_NONE][TEXTURE_TRANSFORM1]);
-    SetScreenColor(color);
+    SetMaterialVertexConstants(color);
     EShaderConstant scale(size.x * 2.0f / screen.x, -size.y * 2.0f / screen.y, 1.0f, 1.0f);
-    m_renderer->SetVertexConstants(0xa, &scale, 1);
+    m_renderer->SetVertexShaderConstant(0xa, &scale, 1);
     EShaderConstant offset(pos.x * 2.0f / screen.x + -1.0f, 1.0f - pos.y * 2.0f / screen.y, 0.0f, 0.0f);
-    m_renderer->SetVertexConstants(0xb, &offset, 1);
+    m_renderer->SetVertexShaderConstant(0xb, &offset, 1);
     EShaderConstant tiling(1.0f, 1.0f, 1.0f, 1.0f);
     if (meshCoords) {
         tiling.x *= GetTexCoordScale().x;
         tiling.y *= GetTexCoordScale().y;
     }
-    m_renderer->SetVertexConstants(0xc, &tiling, 1);
+    m_renderer->SetVertexShaderConstant(0xc, &tiling, 1);
     EShaderConstant shift(0.0f, 0.0f, 0.0f, 0.0f);
     if (meshCoords) {
         shift.x += GetTexCoordVel().x;
         shift.y += GetTexCoordVel().y;
     }
-    m_renderer->SetVertexConstants(0xd, &shift, 1);
+    m_renderer->SetVertexShaderConstant(0xd, &shift, 1);
     m_renderer->SetPixelShader(brightness != 0.0 ? m_constantAlphaBlitShader : m_meshPixelShaders[0][0][0]);
     if (brightness != 0.0) {
         EShaderConstant level(1.0f, 1.0f, 1.0f, brightness);
@@ -207,25 +207,25 @@ void GameApp::SetTextureQuad(void *texture, const Vector2 &textureSize, const Ve
     } else if (meshCoords) {
         useState.m_wrap = ETextureState::REPEAT;
     }
-    m_renderer->SetTextureStates(&useState, 1);
+    m_renderer->SetTextureStages(&useState, 1);
 }
 
 // The shader reads the texture at four places around each point.
-void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vector2 &size, const Vector2 &pos, const Vector2 &screen, int filter, const Color &color) // 0x00526350
+void GameApp::SetShaderFilterBlit(void *texture, const EVec2 &textureSize, const EVec2 &size, const EVec2 &pos, const EVec2 &screen, int filter, const Color &color) // 0x00526350
 {
     m_renderer->SetVertexShader(m_meshShaders[GEOMETRY_TRANSFORM][DIFFUSE_MATERIAL][FOG_NONE][TEXTURE_TRANSFORM4]);
-    SetScreenColor(color);
+    SetMaterialVertexConstants(color);
     EShaderConstant scale(size.x * 2.0f / screen.x, -size.y * 2.0f / screen.y, 1.0f, 1.0f);
-    m_renderer->SetVertexConstants(0xa, &scale, 1);
+    m_renderer->SetVertexShaderConstant(0xa, &scale, 1);
     EShaderConstant offset(pos.x * 2.0f / screen.x + -1.0f, 1.0f - pos.y * 2.0f / screen.y, 0.0f, 0.0f);
-    m_renderer->SetVertexConstants(0xb, &offset, 1);
+    m_renderer->SetVertexShaderConstant(0xb, &offset, 1);
     EShaderConstant plain(1.0f, 1.0f, 1.0f, 1.0f);
-    m_renderer->SetVertexConstants(0xc, &plain, 1);
-    m_renderer->SetVertexConstants(0xd, &plain, 1);
-    m_renderer->SetVertexConstants(0xe, &plain, 1);
-    m_renderer->SetVertexConstants(0xf, &plain, 1);
+    m_renderer->SetVertexShaderConstant(0xc, &plain, 1);
+    m_renderer->SetVertexShaderConstant(0xd, &plain, 1);
+    m_renderer->SetVertexShaderConstant(0xe, &plain, 1);
+    m_renderer->SetVertexShaderConstant(0xf, &plain, 1);
     EShaderConstant samples[4];
-    Vector2 unit(1.0f / textureSize.x, 1.0f / textureSize.y);
+    EVec2 unit(1.0f / textureSize.x, 1.0f / textureSize.y);
     if (g_game->m_renderer->GetTextureFlags(texture) & 4) {
         unit.x = 1.0f;
         unit.y = 1.0f;
@@ -243,8 +243,8 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
     case 1:
     case 2: {
         float distance = filter == 2 ? ALMOST_ONE : TWO_THIRDS;
-        Vector2 low = Vector2(middle - distance, middle - distance) * unit;
-        Vector2 fHigh = Vector2(middle + distance, middle + distance) * unit;
+        EVec2 low = EVec2(middle - distance, middle - distance) * unit;
+        EVec2 fHigh = EVec2(middle + distance, middle + distance) * unit;
         samples[0].Set(low.x, low.y, 0.0f, 0.0f);
         samples[1].Set(low.x, fHigh.y, 0.0f, 0.0f);
         samples[2].Set(fHigh.x, fHigh.y, 0.0f, 0.0f);
@@ -270,7 +270,7 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
     case 6:
     case 7: {
         float distance = TWO_THIRDS;
-        Vector2 low = Vector2(middle - distance, middle - distance) * unit;
+        EVec2 low = EVec2(middle - distance, middle - distance) * unit;
         samples[0].Set(low.x, low.y, 0.0f, 0.0f);
         samples[1] = (const EShaderConstant &)g_black;
         samples[2] = (const EShaderConstant &)g_black;
@@ -278,7 +278,7 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
         break;
     }
     }
-    m_renderer->SetVertexConstants(0x10, samples, 4);
+    m_renderer->SetVertexShaderConstant(0x10, samples, 4);
     if (filter == 3 || filter == 7) {
         m_renderer->SetPixelShader(m_luminanceTextureShader);
     } else if (filter == 0 || filter == 6) {
@@ -289,7 +289,7 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
         rows[0].Set(0.0f, 1.0f, 0.0f, 0.0f);
         rows[1].Set(0.0f, 0.0f, 1.0f, 0.0f);
         m_renderer->SetPixelShader(m_8098);
-        m_renderer->SetPixelConstants(0, rows, 3);
+        m_renderer->SetPixelShaderConstant(0, rows, 3);
     } else {
         m_renderer->SetPixelShader(m_filterBlitShader);
     }
@@ -297,13 +297,13 @@ void GameApp::SetFilterQuad(void *texture, const Vector2 &textureSize, const Vec
         ETextureState state;
         state.m_texture = texture;
         state.m_wrap = ETextureState::CLAMP;
-        m_renderer->SetTextureStates(&state, 1);
+        m_renderer->SetTextureStages(&state, 1);
     } else {
         ETextureState states[4];
         for (int i = 0; i < 4; i++) {
             states[i].m_texture = texture;
             states[i].m_wrap = ETextureState::CLAMP;
         }
-        m_renderer->SetTextureStates(states, 4);
+        m_renderer->SetTextureStages(states, 4);
     }
 }

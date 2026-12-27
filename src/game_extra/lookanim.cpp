@@ -5,12 +5,12 @@
 
 static const double kSkelAnimFramesPerSec = 30.0;
 
-bool EMeshEntity::IsSkelAnimDone() // 0x00440f90
+bool EMeshEntity::IsLastSkelAnimDone() // 0x00440f90
 {
     EJoint *bone = m_mesh->m_joints[0];
     if (bone->HasNoSkelAnim())
         return true;
-    ESkelAnimInstance *inst = bone->GetNewestSkelAnim();
+    ESkelAnim_4954c0 *inst = bone->GetNewestSkelAnim();
     if (inst->m_numFrames == inst->m_frame)
         return true;
     return false;
@@ -21,6 +21,6 @@ float EMeshEntity::GetLastSkelAnimLenSecs() // 0x00441000
     EJoint *bone = m_mesh->m_joints[0];
     if (bone->HasNoSkelAnim())
         return 0.0f;
-    ESkelAnimInstance *inst = bone->GetNewestSkelAnim();
+    ESkelAnim_4954c0 *inst = bone->GetNewestSkelAnim();
     return inst->m_numFrames / kSkelAnimFramesPerSec / m_mesh->GetAnimSpeedScale();
 }

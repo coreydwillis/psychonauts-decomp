@@ -7,11 +7,11 @@
 
 struct EItem_48d360;
 struct EItem_5e53c0;
-struct EItem_5e6590;
+struct EEventAnimTable;
 
 // registered with the blend shape manager
-struct EOwner_48bc10 {
-    ~EOwner_48bc10();
+struct EBlendAnimShared_48bc10 {
+    ~EBlendAnimShared_48bc10();
     POOL_ELEMENT_DELETE
     unsigned int m_count;           // 0x00
     EItem_48d360 *m_items;          // 0x04, owned
@@ -22,12 +22,12 @@ struct EOwner_48bc10 {
     int m_users;                    // 0x20
 };
 
-struct EOwner_5e5340 {
-    ~EOwner_5e5340();
+struct EEventAnim {
+    ~EEventAnim();
     POOL_ELEMENT_DELETE
     char pad0[0xc];
     EItem_5e53c0 *m_c;              // 0x0c, owned array
-    EItem_5e6590 *m_10;             // 0x10, owned array
+    EEventAnimTable *m_10;             // 0x10, owned array
 };
 
 #endif

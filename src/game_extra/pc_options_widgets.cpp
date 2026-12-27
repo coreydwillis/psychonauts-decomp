@@ -10,9 +10,9 @@ extern bool g_waitingForKeyBind;    // 0x0078d254
 extern const float g_minGamma;      // 0x0071b708 (0.25f)
 extern const float g_maxGamma;      // 0x0071b70c (2.5f)
 
-class ECameraOptionsWidget : public EWidgetMenu {
+class EPCControlsWidget : public EWidgetMenu {
 public:
-    virtual ~ECameraOptionsWidget();        // 0x00666740
+    virtual ~EPCControlsWidget();        // 0x00666740
 
     char pad90[0x10];
     EWidget *m_a0;                          // 0xa0
@@ -20,7 +20,7 @@ public:
     EWidget *m_a8;                          // 0xa8
 };
 
-ECameraOptionsWidget::~ECameraOptionsWidget() // 0x00666740
+EPCControlsWidget::~EPCControlsWidget() // 0x00666740
 {
     delete m_a0;
     delete m_a4;
@@ -35,7 +35,7 @@ struct EDisplayModeInfo {
 
 class EDisplayOptionsWidget : public EWidgetMenu {
 public:
-    virtual void OnCancel(EWidget *widget); // 0x00667870
+    virtual void OnDragged(EWidget *widget); // 0x00667870
     EDisplayModeInfo *FindDisplayMode(int width, int height); // 0x00668510
 
     char pad90[0x24];
@@ -43,11 +43,11 @@ public:
     TArray<EDisplayModeInfo> m_modes;       // 0xb8
 };
 
-void EDisplayOptionsWidget::OnCancel(EWidget *widget) // 0x00667870
+void EDisplayOptionsWidget::OnDragged(EWidget *widget) // 0x00667870
 {
     if (widget == m_gammaSlider) {
         float gamma = m_gammaSlider->GetValue() * (g_maxGamma - g_minGamma) + g_minGamma;
-        g_game->m_renderer->SetGamma(Vector3(gamma, gamma, gamma), false);
+        g_game->m_renderer->SetGamma(EVec3(gamma, gamma, gamma), false);
     }
 }
 
@@ -61,56 +61,56 @@ EDisplayModeInfo *EDisplayOptionsWidget::FindDisplayMode(int width, int height) 
     return 0;
 }
 
-class EKeyBindButton : public ETextButton {
+class EKBTextButton : public ETextButton {
 public:
-    EKeyBindButton(int action, int slot);   // 0x00668720
-    virtual ~EKeyBindButton();              // 0x006687c0
-    virtual void OnClick(EWidget *widget);  // 0x006689f0
-    void OnKeyBound(int key);               // 0x00668a40
+    EKBTextButton(int action, int slot);   // 0x00668720
+    virtual ~EKBTextButton();              // 0x006687c0
+    virtual void OnClicked(EWidget *widget);  // 0x006689f0
+    void BindAction(int key);               // 0x00668a40
 
     int m_slot;                             // 0x98
     int m_action;                           // 0x9c
     bool m_waiting;                         // 0xa0
 };
 
-bool KeyBindCallback(int key, bool pressed, void *userData) // 0x006686e0
+bool InputPressed(int key, bool pressed, void *userData) // 0x006686e0
 {
     if (pressed) {
         if (key != 1) {
-            ((EKeyBindButton *)userData)->OnKeyBound(key);
+            ((EKBTextButton *)userData)->BindAction(key);
         } else {
             g_waitingForKeyBind = false;
-            ((EKeyBindButton *)userData)->m_waiting = false;
+            ((EKBTextButton *)userData)->m_waiting = false;
         }
         return false;
     }
     return true;
 }
 
-EKeyBindButton::EKeyBindButton(int action, int slot) // 0x00668720
+EKBTextButton::EKBTextButton(int action, int slot) // 0x00668720
     : ETextButton(0)
 {
     m_waiting = false;
     m_slot = slot;
     m_action = action;
-    SetSize(Vector2(175.0f, 16.0f));
+    SetSize(EVec2(175.0f, 16.0f));
 }
 
-EKeyBindButton::~EKeyBindButton() // 0x006687c0
+EKBTextButton::~EKBTextButton() // 0x006687c0
 {
 }
 
-void EKeyBindButton::OnClick(EWidget *widget) // 0x006689f0
+void EKBTextButton::OnClicked(EWidget *widget) // 0x006689f0
 {
     if (g_waitingForKeyBind)
         return;
-    EWidget::OnClick(widget);
-    SetKeyBindCallback(KeyBindCallback, this);
+    EWidget::OnClicked(widget);
+    SetKeyBindCallback(InputPressed, this);
     g_waitingForKeyBind = true;
     m_waiting = true;
 }
 
-void EKeyBindButton::OnKeyBound(int key) // 0x00668a40
+void EKBTextButton::BindAction(int key) // 0x00668a40
 {
     SetBinding(m_action, key, m_slot);
     g_waitingForKeyBind = false;
@@ -123,9 +123,9 @@ struct EKBWidgetRow {
     int m_0;
 };
 
-class EKBWidgetGrid : public EWidget {
+class EKBGridBoundary : public EWidget {
 public:
-    virtual ~EKBWidgetGrid();               // 0x00669a60
+    virtual ~EKBGridBoundary();               // 0x00669a60
     void Scroll(int dir);                   // 0x0066a150
     void ResetDefaults();                   // 0x0066a300
     void Cancel();                          // 0x0066a3f0
@@ -135,7 +135,7 @@ public:
     TArray<EKBWidgetRow *> m_rows;          // 0x80
 };
 
-EKBWidgetGrid::~EKBWidgetGrid() // 0x00669a60
+EKBGridBoundary::~EKBGridBoundary() // 0x00669a60
 {
     for (unsigned int i = 0; i < m_rows.GetCount(); i++)
         delete m_rows[i];
@@ -144,9 +144,9 @@ EKBWidgetGrid::~EKBWidgetGrid() // 0x00669a60
 class EKeyboardBindingsWidget : public EWidgetMenu {
 public:
     virtual ~EKeyboardBindingsWidget();     // 0x00669330
-    virtual void OnClick(EWidget *widget);  // 0x00669350
+    virtual void OnClicked(EWidget *widget);  // 0x00669350
 
-    EKBWidgetGrid *m_grid;                  // 0x90
+    EKBGridBoundary *m_grid;                  // 0x90
     EWidget *m_94;                          // 0x94
     EWidget *m_acceptButton;                // 0x98
     EWidget *m_defaultButton;               // 0x9c
@@ -159,7 +159,7 @@ EKeyboardBindingsWidget::~EKeyboardBindingsWidget() // 0x00669330
 {
 }
 
-void EKeyboardBindingsWidget::OnClick(EWidget *widget) // 0x00669350
+void EKeyboardBindingsWidget::OnClicked(EWidget *widget) // 0x00669350
 {
     if (widget == m_cancelButton) {
         m_grid->Cancel();

@@ -9,8 +9,8 @@ public:
     void DumpInfo();
 };
 
-bool FindNavMeshPoint(const Vector3 &pos, int *zone, int *cell, const Vector3 &up); // 0x00584210, provisional name
-void FindEntityNavInfo(EMeshAnimManager *anims, EEntity *ent, Vector3 *pos, int a, void **b, EMeshNode80 **nav, int *zone, int *cell, int c); // 0x005831c0, provisional name
+bool FindNavMeshPoint(const EVec3 &pos, int *zone, int *cell, const EVec3 &up); // 0x00584210, provisional name
+void FindEntityNavInfo(EMeshAnimManager *anims, EEntity *ent, EVec3 *pos, int a, void **b, EMeshNode80 **nav, int *zone, int *cell, int c); // 0x005831c0, provisional name
 
 extern bool g_groundNav;
 extern bool g_straightNav;
@@ -39,8 +39,8 @@ LUA_FUNCTION(IsPositionOnPath)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 3, 6))
         return 0;
-    Vector3 u(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 w = v >= 4 ? Vector3(GetNumberArg(L, 4, true), GetNumberArg(L, 5, true), GetNumberArg(L, 6, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    EVec3 u(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 w = v >= 4 ? EVec3(GetNumberArg(L, 4, true), GetNumberArg(L, 5, true), GetNumberArg(L, 6, true)) : EVec3(0.0f, 1.0f, 0.0f);
     int i = 0xff;
     int q;
     bool f = FindNavMeshPoint(u, &i, &q, w);
@@ -61,7 +61,7 @@ LUA_FUNCTION(IsEntityOnPath)
     bool t = false;
     EMeshNode80 *m;
     int o = 0;
-    ELevel *q = g_game->GetLevelManager()->m_level;
+    EScene *q = g_game->GetLevelManager()->m_level;
     EMeshAnimManager *c = q->m_meshAnims;
     EMeshNode80 *r = q->GetNavigation();
     m = r;
@@ -69,7 +69,7 @@ LUA_FUNCTION(IsEntityOnPath)
     void *l = 0;
     int i = 0;
     int k = 0xff;
-    Vector3 f;
+    EVec3 f;
     f.z = 0.0f;
     f.y = 0.0f;
     f.x = 0.0f;
@@ -93,15 +93,15 @@ LUA_FUNCTION(SlerpVectors)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 7, 7))
         return 0;
-    Vector3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
-    Vector3 u((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EVec3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 u((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
     float l = (float)GetNumberArg(L, 7, false);
     EQuat k(i.ToEuler());
     EQuat f(u.ToEuler());
     EQuat v = k.Slerp(f, l, true);
-    Vector3 q;
+    EVec3 q;
     q.Set(v.ToEuler());
-    Vector3 g = q.EulerToVector();
+    EVec3 g = q.EulerToVector();
     PushVector(L, g);
     return 3;
 }
@@ -113,12 +113,12 @@ LUA_FUNCTION(ConnectNavLinks)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 4, 5))
         return 0;
-    ETriggerA8 *b = (ETriggerA8 *)GetTriggerA8Arg(L, 1, true);
+    EMesh *b = (EMesh *)GetTriggerA8Arg(L, 1, true);
     const char *l = GetStringArg(L, 2, false);
-    ETriggerA8 *v = (ETriggerA8 *)GetTriggerA8Arg(L, 3, true);
+    EMesh *v = (EMesh *)GetTriggerA8Arg(L, 3, true);
     const char *u = GetStringArg(L, 4, false);
     bool k = w >= 5 ? GetNumberArg(L, 5, true) != 0 : true;
-    ELevel *f = g_game->GetLevelManager()->m_level;
+    EScene *f = g_game->GetLevelManager()->m_level;
     EMeshAnimManager *g = f->m_meshAnims;
     EMeshNode80 *q = f->GetNavigation();
     EMeshNode80 *c = q;
@@ -147,11 +147,11 @@ LUA_FUNCTION(DisconnectNavLink)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 2, 4))
         return 0;
-    ETriggerA8 *g = (ETriggerA8 *)GetTriggerA8Arg(L, 1, true);
+    EMesh *g = (EMesh *)GetTriggerA8Arg(L, 1, true);
     const char *k = GetStringArg(L, 2, false);
-    ETriggerA8 *v = w >= 3 ? (ETriggerA8 *)GetTriggerA8Arg(L, 3, true) : 0;
+    EMesh *v = w >= 3 ? (EMesh *)GetTriggerA8Arg(L, 3, true) : 0;
     const char *i = w >= 4 ? GetStringArg(L, 4, true) : 0;
-    ELevel *u = g_game->GetLevelManager()->m_level;
+    EScene *u = g_game->GetLevelManager()->m_level;
     EMeshAnimManager *q = u->m_meshAnims;
     EMeshNode80 *f = u->GetNavigation();
     EMeshNode80 *r = f;
@@ -234,8 +234,8 @@ LUA_FUNCTION(DeregisterNavObstacle)
     unsigned int u, v;
     i->GetPhysics()->GetNavInfo(u, v);
     if (u != 0xff) {
-        ELevel *f = g_game->GetLevelManager()->m_level;
-        Vector3 g;
+        EScene *f = g_game->GetLevelManager()->m_level;
+        EVec3 g;
         g.z = 0.0f;
         g.y = 0.0f;
         g.x = 0.0f;
@@ -262,7 +262,7 @@ LUA_FUNCTION(ListNavObstacles)
     EEntity *f = GetEntityArg(L, 1, false, 0);
     if (!f)
         return 0;
-    ELevel *g = g_game->GetLevelManager()->m_level;
+    EScene *g = g_game->GetLevelManager()->m_level;
     EMeshAnimManager *c = g->m_meshAnims;
     EMeshNode80 *d = g->GetNavigation();
     EMeshNode80 *o = d;
@@ -281,7 +281,7 @@ LUA_FUNCTION(ListNavObstacles)
     return 0;
 }
 
-static inline ELevel *GetCurrentLevel(ELevelManager *lm)
+static inline EScene *GetCurrentLevel(ELevelManager *lm)
 {
     return lm->m_level;
 }
@@ -309,7 +309,7 @@ LUA_FUNCTION(RenderReachable)
     EZeroVector3 f;
     ReadNavInfo(u->GetPhysics(), q, w);
     if (q != 0xff && g_navDebugFlag) {
-        ELevel *c = g_game->GetLevelManager()->m_level;
+        EScene *c = g_game->GetLevelManager()->m_level;
         EMeshNode80 *t = c->GetNavigation();
         if (t)
             t->RenderReachable(q, w);
@@ -319,7 +319,7 @@ LUA_FUNCTION(RenderReachable)
 
 LUA_FUNCTION(DumpNavMeshInfo)
 {
-    ELevel *level = g_game->GetLevelManager()->m_level;
+    EScene *level = g_game->GetLevelManager()->m_level;
     ENavMesh *mesh = level->GetNavMesh();
     if (mesh)
         mesh->DumpInfo();

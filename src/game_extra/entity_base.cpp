@@ -30,21 +30,21 @@ EEntity::EEntity(EDomain *domain, const char *name) // 0x00420960
     m_name = CopyFileName(name, 6);
 }
 
-void EEntity::Init(EDomain *domain) // 0x00420b20
+void EEntity::InitEntity(EDomain *domain) // 0x00420b20
 {
-    SetDomain(domain);
-    g_entityTable.Add(this);
-    CreatePhysics();
+    SetOwnerDomain(domain);
+    g_entityTable.Register(this);
+    ResetPhysics();
 }
 
-void EEntity::OnDelete() // 0x00420d40
+void EEntity::InternalDelayedDelete() // 0x00420d40
 {
     if (m_scriptObject)
-        g_game->GetScriptManager()->DeleteObject(m_scriptObject, false);
+        g_game->GetScriptManager()->RemoveScript(m_scriptObject, false);
     GetPhysics()->OnDelete();
-    g_entityTable.Remove(this);
+    g_entityTable.Unregister(this);
     m_deleteState = 1;
-    SetDomain(0);
+    SetOwnerDomain(0);
 }
 
 // Lets go of entities that are being deleted.
@@ -54,12 +54,12 @@ void EEntity::Update() // 0x00420dc0
         Detach();
         m_parent = 0;
     }
-    GetPhysics()->Update();
+    GetPhysics()->CleanupReferences();
     if (m_splineController)
-        m_splineController->RemoveDeleted();
+        m_splineController->CleanupReferences();
 }
 
-void EEntity::SetDomain(EDomain *domain) // 0x00421070
+void EEntity::SetOwnerDomain(EDomain *domain) // 0x00421070
 {
     EPhysics *physics = m_physics;
     if (physics && domain && physics->TestPhysFlag(1) && !physics->TestPhysFlag(0x400) && physics->m_collideType == 4) {
@@ -72,18 +72,18 @@ void EEntity::SetDomain(EDomain *domain) // 0x00421070
     else
         m_sleeping = 1;
     m_domain = domain;
-    UpdateTableDomain();
+    UpdateEntityManager();
     if (old != domain)
-        OnDomainChange(old);
+        onDomainChange(old);
 }
 
-void EEntity::UpdateSleeping() // 0x004211d0
+void EEntity::onDomainSleep() // 0x004211d0
 {
-    GetPhysics()->SetSleeping(m_sleeping);
-    g_game->m_sound->MuteInstance(this, m_sleeping);
+    GetPhysics()->onDomainSleep(m_sleeping);
+    g_game->m_sound->SetSoundSourceSleeping(this, m_sleeping);
 }
 
-void EEntity::OnDomainChange(EDomain *from) // 0x00421240
+void EEntity::onDomainChange(EDomain *from) // 0x00421240
 {
     if (GetPhysics())
         GetPhysics()->OnDomainChange(from, m_domain);
@@ -94,20 +94,20 @@ void EEntity::OnDomainChange(EDomain *from) // 0x00421240
     }
 }
 
-bool EEntity::HasMesh() // 0x00422de0
+bool EEntity::IsMeshEntity() // 0x00422de0
 {
     return false;
 }
 
-void EEntity::Vf20() // 0x00422df0
+void EEntity::AttractModeReset() // 0x00422df0
 {
 }
 
-void EEntity::Vf24() // 0x00422e00
+void EEntity::onActionChanged() // 0x00422e00
 {
 }
 
-void EEntity::Vf40(int unknown) // 0x00422e10
+void EEntity::onSoundCallback(int unknown) // 0x00422e10
 {
 }
 
@@ -119,7 +119,7 @@ void EEntity::DetachScript() // 0x004215c0
     }
 }
 
-void EEntity::CreatePhysics() // 0x00421f20
+void EEntity::ResetPhysics() // 0x00421f20
 {
     SetPhysics(NewPhysics(this));
 }
@@ -129,7 +129,7 @@ bool EEntity::SetPhysics(EPhysics *physics) // 0x00421f40
 {
     EPhysics *old = m_physics;
     if (physics && m_physics)
-        physics->TakeOver(m_physics);
+        physics->InitFrom(m_physics);
     if (old) {
         old->OnDomainChange(m_domain, 0);
         delete old;
@@ -143,9 +143,9 @@ bool EEntity::SetPhysics(EPhysics *physics) // 0x00421f40
     return true;
 }
 
-void EEntity::UpdateCollision() // 0x00422070
+void EEntity::SetupDefaultCollision() // 0x00422070
 {
-    m_physics->UpdateCollision();
+    m_physics->SetupDefaultCollision();
 }
 
 void EEntity::CheckPhysics() // 0x004223f0
@@ -156,21 +156,21 @@ void EEntity::CheckPhysics() // 0x004223f0
 }
 
 // Tells the script about a collision, in the direction seen from this entity.
-void EEntity::OnCollide(EEntity *other, const Vector3 &direction, int unknown1, int unknown2, bool flip) // 0x00422430
+void EEntity::onCollide(EEntity *other, const EVec3 &direction, int unknown1, int unknown2, bool flip) // 0x00422430
 {
     EScriptObject *self = m_scriptObject;
     if (!self)
         return;
     if (!other)
         return;
-    Vector3 dir = direction * (flip ? -1.0f : 1.0f);
+    EVec3 dir = direction * (flip ? -1.0f : 1.0f);
     EScriptObject *otherSo = other->m_scriptObject;
     if (!otherSo)
         otherSo = g_game->GetGameScript()->GetScriptObject();
     SendScriptMessage(self, "Collide", otherSo, 1, "fff", dir.x, dir.y, dir.z);
 }
 
-void EEntity::OnSupporting(EEntity *other) // 0x004224f0
+void EEntity::onSupporting(EEntity *other) // 0x004224f0
 {
     EScriptObject *self = m_scriptObject;
     EScriptObject *otherSo = other->m_scriptObject;
@@ -178,7 +178,7 @@ void EEntity::OnSupporting(EEntity *other) // 0x004224f0
         SendScriptMessage(self, "Supporting", otherSo, 0, 0);
 }
 
-void EEntity::OnSupportingExit(EEntity *other) // 0x00422540
+void EEntity::onSupportingExit(EEntity *other) // 0x00422540
 {
     EScriptObject *self = m_scriptObject;
     EScriptObject *otherSo = other->m_scriptObject;
@@ -186,7 +186,7 @@ void EEntity::OnSupportingExit(EEntity *other) // 0x00422540
         SendScriptMessage(self, "SupportingExit", otherSo, 0, 0);
 }
 
-void EEntity::OnGroundChange(EEntity *from, EEntity *to, bool quiet) // 0x00422590
+void EEntity::onGroundChange(EEntity *from, EEntity *to, bool quiet) // 0x00422590
 {
     EScriptObject *mine = m_scriptObject;
     EScriptObject *oldGround = from ? from->GetScriptObject() : 0;
@@ -202,18 +202,18 @@ void EEntity::OnGroundChange(EEntity *from, EEntity *to, bool quiet) // 0x004225
 EEntity::~EEntity() // 0x00420b60
 {
     if (!m_deleteState)
-        EEntity::OnDelete();
+        EEntity::InternalDelayedDelete();
     m_deleteState = 2;
     m_scriptObject = (EScriptObject *)0xdeadbeef;
     m_domain = (EDomain *)0xdeadbeef;
     delete m_splineCollision;
-    m_splineCollision = (ESplineCollision *)0xdeadbeef;
+    m_splineCollision = (ELineCollision *)0xdeadbeef;
     delete m_physics;
     m_physics = (EPhysics *)0xdeadbeef;
     delete m_splineController;
     m_splineController = (ESplineController *)0xdeadbeef;
     if (m_soundInstance) {
-        g_game->m_sound->DeleteInstance(m_soundInstance, this);
+        g_game->m_sound->FreeSoundSource(m_soundInstance, this);
         m_soundInstance = 0;
     }
     FreeFileName((char *)m_name, 6, 1);
@@ -221,43 +221,43 @@ EEntity::~EEntity() // 0x00420b60
 }
 
 // Moves the sounds of the entity along with it.
-void EEntity::UpdateSoundInstance() // 0x00421ba0
+void EEntity::ProcessSoundSource() // 0x00421ba0
 {
     if (m_soundInstance) {
-        if (!g_game->m_sound->UpdateInstance(m_soundInstance, GetPosition()))
+        if (!g_game->m_sound->ProcessSoundSource(m_soundInstance, GetPosition()))
             m_soundInstance = 0;
     }
 }
 
-void EEntity::Vf50(const Vector3 &delta, int unknown) // 0x00422e20
+void EEntity::ApplyAnimTranslation(const EVec3 &delta, int unknown) // 0x00422e20
 {
 }
 
-bool EEntity::TestLine(class ELineQuery *query) // 0x00422e30
+bool EEntity::CheckForCollision(class ELineQuery *query) // 0x00422e30
 {
     return false;
 }
 
-Vector3 EEntity::GetLookOffsetPos() // 0x00421e50
+EVec3 EEntity::GetLookOffsetPos() // 0x00421e50
 {
     return m_lookOffset;
 }
 
-Vector3 EEntity::GetLookOffsetPosLocal() // 0x00421e80
+EVec3 EEntity::GetLookTargetOffset_Local() // 0x00421e80
 {
     return m_lookOffset;
 }
 
-bool EEntity::Load(const char *type, const char *name, int a, bool b, bool c, bool d) // 0x00421560
+bool EEntity::AttachScript(const char *type, const char *name, int a, bool b, bool c, bool d) // 0x00421560
 {
-    m_scriptObject = GetScriptManager()->CreateObject(type, name, this, (const char *)a, b, c, 0, d);
+    m_scriptObject = GetScriptManager()->CreateScriptObject(type, name, this, (const char *)a, b, c, 0, d);
     if (!m_scriptObject)
         return false;
     return true;
 }
 
 // Updates what this entity stands on and its parent first, once in each frame.
-void EEntity::Simulate(float ms) // 0x00421930
+void EEntity::ProcessFrame(float ms) // 0x00421930
 {
     unsigned int frameCount = g_game->m_frameCount;
     float seconds = ms * 0.001;
@@ -266,24 +266,24 @@ void EEntity::Simulate(float ms) // 0x00421930
     if (ent && ent->m_simFrame != frameCount) {
         float frameMs = g_game->GetFrameMs();
         float realMs = g_game->GetRealFrameMs();
-        ent->Simulate(ent->HasFlag(0x1000) ? realMs : frameMs);
+        ent->ProcessFrame(ent->HasFlag(0x1000) ? realMs : frameMs);
     }
     if (m_parent && m_parent->m_simFrame != frameCount) {
         float frameMs = g_game->GetFrameMs();
         float realMs = g_game->GetRealFrameMs();
-        m_parent->Simulate(m_parent->HasFlag(0x1000) ? realMs : frameMs);
+        m_parent->ProcessFrame(m_parent->HasFlag(0x1000) ? realMs : frameMs);
     }
     g_game->m_simulatedEntity = this;
     if (m_splineController && m_splineController->IsActive())
-        m_splineController->Update(this, seconds);
-    UpdateSoundInstance();
-    if (m_64_3 && !g_game->m_sound->IsPlaying(m_echoSound)) {
+        m_splineController->followSpline(this, seconds);
+    ProcessSoundSource();
+    if (m_64_3 && !g_game->m_sound->SoundCueIsPlaying(m_echoSound)) {
         m_64_3 = 0;
-        if (HasMesh()) {
+        if (IsMeshEntity()) {
             EMeshEntity *self = (EMeshEntity *)this;
-            ETriggerA8 *body = self->GetMesh();
+            EMesh *body = self->GetMesh();
             if (body && m_soundShape) {
-                body->RemoveBlendShape(m_soundShape);
+                body->unloadBlendAnimRef(m_soundShape);
                 m_soundShape = 0;
             }
         }
@@ -291,7 +291,7 @@ void EEntity::Simulate(float ms) // 0x00421930
 }
 
 // Plays a sound, or sends a script message: its name comes first and its data after a blank.
-bool EEntity::OnAnimEvent(const EAnimEvent *event) // 0x00421c20
+bool EEntity::EventHandler(const EAnimEvent *event) // 0x00421c20
 {
     const char *text = event->m_text;
     unsigned int what = event->m_type;
@@ -302,13 +302,13 @@ bool EEntity::OnAnimEvent(const EAnimEvent *event) // 0x00421c20
         case 0:
             if (g_game->m_sound) {
                 void *sound = g_game->m_sound->FindSound(text);
-                PlaySound(sound, true, false);
+                PlaySoundCue(sound, true, false);
             }
             break;
         case 1:
             if (g_game->m_sound) {
                 void *sound = g_game->m_sound->FindSound(text);
-                PlaySound(sound, false, false);
+                PlaySoundCue(sound, false, false);
             }
             break;
         }
@@ -327,65 +327,65 @@ bool EEntity::OnAnimEvent(const EAnimEvent *event) // 0x00421c20
     return false;
 }
 
-void *EEntity::PlaySound(void *sound, bool a, bool b) // 0x004212e0
+void *EEntity::PlaySoundCue(void *sound, bool a, bool b) // 0x004212e0
 {
     if (a) {
         m_64_4 = 0;
-        return g_game->m_sound->Play(sound, 0, b);
+        return g_game->m_sound->PlaySoundCue(sound, 0, b);
     }
     if (!m_soundInstance) {
-        Vector3 pos = GetPhysics()->GetPosition();
+        EVec3 pos = GetPhysics()->GetPosition();
         EEntity *replaced;
-        m_soundInstance = g_game->m_sound->NewInstance(this, pos, (void **)&replaced);
+        m_soundInstance = g_game->m_sound->RequestSoundSource(this, pos, (void **)&replaced);
         if (!m_soundInstance)
             return 0;
         else {
             if (replaced)
                 replaced->ClearSoundInstance();
-            g_game->m_sound->SetEcho(m_soundInstance, m_echo);
+            g_game->m_sound->SetSoundSourceEcho(m_soundInstance, m_echo);
             if (m_sleeping)
-                g_game->m_sound->MuteInstance(this, m_sleeping);
+                g_game->m_sound->SetSoundSourceSleeping(this, m_sleeping);
         }
     }
     if (m_64_4) {
         m_64_4 = 0;
-        return g_game->m_sound->Play(sound, 0, b);
+        return g_game->m_sound->PlaySoundCue(sound, 0, b);
     } else
-        return g_game->m_sound->Play(sound, m_soundInstance, b);
+        return g_game->m_sound->PlaySoundCue(sound, m_soundInstance, b);
 }
 
-void *EEntity::PlaySoundOnce(void *sound, bool a) // 0x004214c0
+void *EEntity::PlaySoundCueWithBabble(void *sound, bool a) // 0x004214c0
 {
     m_64_3 = 1;
     m_64_4 = a;
     m_echoSound = sound;
-    return PlaySound(sound, a, true);
+    return PlaySoundCue(sound, a, true);
 }
 
 // Creates the collision shape of a spline from the points in the chunk.
 // Not matched yet: it only reserves more stack space than the original.
-void EEntity::LoadChunk(unsigned int *chunk) // 0x004215f0
+void EEntity::ReadInitData(unsigned int *chunk) // 0x004215f0
 {
     if (chunk[0] == 'SPLN') {
-        m_splineCollision = new ESplineCollision(this);
+        m_splineCollision = new ELineCollision(this);
         m_splineCollision->m_radius = 70.0f;
         EMemReader reader((TArray<char> *)(chunk + 1));
         int version;
         reader.ReadBytes(&version, 4);
-        TArray<Vector3> pts(0, false);
+        TArray<EVec3> pts(0, false);
         Transfer(reader, pts);
         reader.ReadBytes(&version, 4);
-        TArray<Vector3> dirs(0, false);
+        TArray<EVec3> dirs(0, false);
         Transfer(reader, dirs);
-        for (TArrayIterator<Vector3> it(dirs); it.IsValid(); it.Next())
+        for (TArrayIterator<EVec3> it(dirs); it.IsValid(); it.Next())
             it.Get() *= -1.0f;
         if (GetScriptObject()->IsA("global.props.Railslide")) {
             int looping = 0;
             GetScriptInt("bLooping", &looping);
-            m_splineCollision->createFromPoints(&pts, &dirs, 3, 0, looping != 0);
+            m_splineCollision->Init(&pts, &dirs, 3, 0, looping != 0);
         } else
-            m_splineCollision->createFromPoints(&pts, &dirs, 2, 0, false);
-        UpdateCollision();
+            m_splineCollision->Init(&pts, &dirs, 2, 0, false);
+        SetupDefaultCollision();
     }
 }
 

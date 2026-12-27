@@ -32,7 +32,7 @@ struct ESkeleton {
     char pad8[4];
     struct ESkeletonGroup *m_group; // 0x0c
     struct EBone *m_runtimeBones;   // 0x10
-    unsigned short GetBoneId(EBone *bone);
+    unsigned short GetJointIDFromAddress(EBone *bone);
 };
 
 struct EBone {
@@ -103,7 +103,7 @@ struct EMeshMaterialSlot {
     void *m_texture;                // 0x6c; overrides the material texture
 };
 
-class ETriggerA8;
+class EMesh;
 
 // Something animating a mesh; type 1 is a mesh (vertex) animation.
 class EMeshAnimController {
@@ -113,7 +113,7 @@ public:
     virtual void Vf08();
     virtual int GetType();                          // 0x0c
     virtual void Vf10();
-    virtual void Stop(ETriggerA8 *mesh, float blend);   // 0x14
+    virtual void Stop(EMesh *mesh, float blend);   // 0x14
 };
 
 class EMeshVertexAnim : public EMeshAnimController {
@@ -122,24 +122,24 @@ public:
     float m_weight;                 // 0x14
 };
 
-class ETriggerA8 {
+class EMesh {
 public:
-    EBone *FindBone(const char *name);
-    EJoint *FindJoint(const char *name);
+    EBone *FindJoint(const char *name);
+    EJoint *FindSkeleton(const char *name);
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    ETriggerA8();
-    void EnsureAnimState();
+    EMesh();
+    void CreateBlendAnimController();
     bool HasSkeleton() { return m_model->m_hasSkeleton; }
-    EMeshAnimState *GetAnimState() { return m_animState; }
-    ETriggerA8 *GetActual()
+    EBlendAnimController *GetAnimState() { return m_animState; }
+    EMesh *GetActual()
     {
-        if (m_link == 0 || m_link == (ETriggerA8 *)-1)
+        if (m_link == 0 || m_link == (EMesh *)-1)
             return this;
         else
             return m_link;
     }
-    void OnDomainChange(class EDomain *from, class EDomain *to);    // 0x004370f0, from is not used
-    bool HasCollideGeometry();
+    void onDomainChange(class EDomain *from, class EDomain *to);    // 0x004370f0, from is not used
+    bool HasCollision();
     void SetTexturePlayMode(void *texture, int mode, float timeMs, int loops);
     int GetTexturePlayMode(void *texture);
     float GetTextureFrame(void *texture);
@@ -147,20 +147,20 @@ public:
     float GetTextureFramerate(void *texture);
     void SetTextureFramerate(void *texture, float rate);
     void SetMonitorChannel(int channel, int texture);
-    void LockLODLevel(unsigned char level);
-    void StartMeshAnim(int anim, bool loop);
-    void StopMeshAnim(bool now);
+    void ForceLODValue(unsigned char level);
+    void StartAnimation(int anim, bool loop);
+    void StopAnimation(bool now);
     EListNode *GetAnimControllers() { return m_animControllers; }
 
 
     char pad0[8];
-    ETriggerA8 *m_link;              // 0x08
+    EMesh *m_link;              // 0x08
     char padc[8];
     class EMeshEntity *m_entity;    // 0x14
     EModel *m_model;                // 0x18
     char pad1c[0x3c - 0x1c];
     TArray<EMeshMaterialSlot *> m_materials; // 0x3c
-    TArray<ETriggerA8 *> m_children; // 0x48
+    TArray<EMesh *> m_children; // 0x48
     TArray<EJoint *> m_joints;       // 0x54
     char pad60[0x88 - 0x60];
     EListNode *m_animControllers;    // 0x88, nodes hold EMeshAnimController
@@ -172,11 +172,11 @@ public:
     char pad95[0x1cc - 0x95];
     unsigned char m_lockedLOD;       // 0x1cc
     char pad1cd[0x1d4 - 0x1cd];
-    EMeshAnimState *m_animState;     // 0x1d4
+    EBlendAnimController *m_animState;     // 0x1d4
     char pad1d8[0x210 - 0x1d8];
 };
 
-EBone *ETriggerA8::FindBone(const char *name)
+EBone *EMesh::FindJoint(const char *name)
 {
     EBone *bone;
     for (unsigned int i = 0; i < m_joints.m_count; i++) {
@@ -187,7 +187,7 @@ EBone *ETriggerA8::FindBone(const char *name)
     return 0;
 }
 
-EJoint *ETriggerA8::FindJoint(const char *name)
+EJoint *EMesh::FindSkeleton(const char *name)
 {
     for (unsigned int i = 0; i < m_joints.m_count; i++) {
         EJoint *joint = m_joints[i];
@@ -217,44 +217,44 @@ EBone *EBone::Find(const char *name)
 }
 
 
-inline ETriggerA8 *EMeshEntity::GetActualMesh()
+inline EMesh *EMeshEntity::GetActualMesh()
 {
-    ETriggerA8 *mesh = m_mesh->GetActual();
+    EMesh *mesh = m_mesh->GetActual();
     return mesh;
 }
 
 bool EMeshEntity::LoadMesh(const char *name, int flags)
 {
     bool success = true;
-    ETriggerA8 *actual = 0;
+    EMesh *actual = 0;
     if (name) {
         actual = GetMeshManager()->LoadMesh(name, flags);
         if (actual) {
             if (!actual->HasSkeleton()) {
             } else {
-                actual->EnsureAnimState();
+                actual->CreateBlendAnimController();
                 actual->GetAnimState()->SetSkeleton(actual->m_model->GetSkeletonData());
             }
         } else {
             // SetMesh consumes 1 as its empty-mesh request, not an object pointer.
-            actual = (ETriggerA8 *)1;
+            actual = (EMesh *)1;
             success = false;
         }
     } else {
         // Same empty-mesh sentinel on the null-name path; never dereference it.
-        actual = (ETriggerA8 *)1;
+        actual = (EMesh *)1;
         success = false;
     }
     SetMesh(actual, false);
-    ETriggerA8 *newMesh = GetActualMesh();
+    EMesh *newMesh = GetActualMesh();
     if (newMesh->m_model->m_association)
-        LoadChunk((unsigned int *)newMesh->m_model->m_association);
+        ReadInitData((unsigned int *)newMesh->m_model->m_association);
     SetHeadBone("headJA_1");
-    m_mesh->OnDomainChange(0, GetDomain());
+    m_mesh->onDomainChange(0, GetDomain());
     return success;
 }
 
-unsigned short ESkeleton::GetBoneId(EBone *bone)
+unsigned short ESkeleton::GetJointIDFromAddress(EBone *bone)
 {
     unsigned short index = m_group->GetIndex(this);
     return (index << 12) | (unsigned short)(bone - m_runtimeBones);
@@ -262,30 +262,30 @@ unsigned short ESkeleton::GetBoneId(EBone *bone)
 
 unsigned short EBone::GetId()
 {
-    return m_skeleton->GetBoneId(this);
+    return m_skeleton->GetJointIDFromAddress(this);
 }
 
-ETriggerA8 *EMeshManager::Create(EMeshEntity *entity)
+EMesh *EMeshManager::GetEmptyMesh(EMeshEntity *entity)
 {
-    ETriggerA8 *mesh = new ETriggerA8;
+    EMesh *mesh = new EMesh;
     mesh->m_entity = entity;
     return mesh;
 }
 
-inline EBlendShapeManager *GetBlendShapes()
+inline EBlendAnimManager *GetBlendShapes()
 {
     return g_game->m_blendShapes;
 }
 
-void ETriggerA8::EnsureAnimState()
+void EMesh::CreateBlendAnimController()
 {
     if (!m_animState) {
-        m_animState = new EMeshAnimState;
-        m_animState->SetBlendShapes(GetBlendShapes());
+        m_animState = new EBlendAnimController;
+        m_animState->setBlendAnimManager(GetBlendShapes());
     }
 }
 
-EMeshAnimState::EMeshAnimState() : m_shapes(11, 8) // 0x0048d990
+EBlendAnimController::EBlendAnimController() : m_shapes(11, 8) // 0x0048d990
 {
     m_1c = 0;
     m_blendShapes = 0;
@@ -293,7 +293,7 @@ EMeshAnimState::EMeshAnimState() : m_shapes(11, 8) // 0x0048d990
         m_weights[i] = 0.0f;
 }
 
-void EMeshAnimState::SetBlendShapes(EBlendShapeManager *manager)
+void EBlendAnimController::setBlendAnimManager(EBlendAnimManager *manager)
 {
     m_blendShapes = manager;
 }
@@ -308,8 +308,8 @@ void EModel::SetName(const char *name)
         m_name = CopyFileName(name, 7);
 }
 
-void DetachMeshForUnload(ETriggerA8 *mesh);
-void EMeshManager::Destroy(ETriggerA8 *mesh)
+void DetachMeshForUnload(EMesh *mesh);
+void EMeshManager::UnloadMesh(EMesh *mesh)
 {
     if (!((MeshLifetimeView *)mesh)->IsSentinel() &&
         !((MeshLifetimeView *)mesh)->m_high3c &&
@@ -329,19 +329,19 @@ void EMeshManager::Destroy(ETriggerA8 *mesh)
 
 // Texture accessors: each applies to every material slot whose current
 // texture (override, else the material default) is the given texture.
-bool ETriggerA8::HasCollideGeometry()
+bool EMesh::HasCollision()
 {
     if (m_model->m_collision && m_model->m_collision->m_count)
         return true;
     for (unsigned int i = 0; i < m_children.m_count; i++) {
-        ETriggerA8 *child = ((ETriggerA8 **)m_children.m_data)[i];
-        if (child->HasCollideGeometry())
+        EMesh *child = ((EMesh **)m_children.m_data)[i];
+        if (child->HasCollision())
             return true;
     }
     return false;
 }
 
-void ETriggerA8::SetTexturePlayMode(void *texture, int mode, float timeMs, int loops)
+void EMesh::SetTexturePlayMode(void *texture, int mode, float timeMs, int loops)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -350,7 +350,7 @@ void ETriggerA8::SetTexturePlayMode(void *texture, int mode, float timeMs, int l
     }
 }
 
-int ETriggerA8::GetTexturePlayMode(void *texture)
+int EMesh::GetTexturePlayMode(void *texture)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -360,7 +360,7 @@ int ETriggerA8::GetTexturePlayMode(void *texture)
     return 8;
 }
 
-float ETriggerA8::GetTextureFrame(void *texture)
+float EMesh::GetTextureFrame(void *texture)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -370,7 +370,7 @@ float ETriggerA8::GetTextureFrame(void *texture)
     return 0.0f;
 }
 
-void ETriggerA8::SetTextureFrame(void *texture, float frame)
+void EMesh::SetTextureFrame(void *texture, float frame)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -379,7 +379,7 @@ void ETriggerA8::SetTextureFrame(void *texture, float frame)
     }
 }
 
-float ETriggerA8::GetTextureFramerate(void *texture)
+float EMesh::GetTextureFramerate(void *texture)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -389,7 +389,7 @@ float ETriggerA8::GetTextureFramerate(void *texture)
     return 0.0f;
 }
 
-void ETriggerA8::SetTextureFramerate(void *texture, float rate)
+void EMesh::SetTextureFramerate(void *texture, float rate)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -399,7 +399,7 @@ void ETriggerA8::SetTextureFramerate(void *texture, float rate)
 }
 
 // A zero texture sets the channel on every material.
-void ETriggerA8::SetMonitorChannel(int channel, int texture)
+void EMesh::SetMonitorChannel(int channel, int texture)
 {
     for (unsigned int i = 0; i < m_materials.m_count; i++) {
         EMeshMaterialSlot *slot = ((EMeshMaterialSlot **)m_materials.m_data)[i];
@@ -410,7 +410,7 @@ void ETriggerA8::SetMonitorChannel(int channel, int texture)
 
 // 0x004379b0. Level 0 unlocks; the level is capped by the model and passed on
 // to every child mesh.
-void ETriggerA8::LockLODLevel(unsigned char level)
+void EMesh::ForceLODValue(unsigned char level)
 {
     unsigned int i;
     if (level) {
@@ -421,12 +421,12 @@ void ETriggerA8::LockLODLevel(unsigned char level)
         m_lodLocked = false;
     }
     for (i = 0; i < m_children.m_count; i++)
-        m_children[i]->LockLODLevel(level);
+        m_children[i]->ForceLODValue(level);
 }
 
 // 0x00439770. With loop set, every vertex animation is put back at full
 // weight; children are started the same way.
-void ETriggerA8::StartMeshAnim(int anim, bool loop)
+void EMesh::StartAnimation(int anim, bool loop)
 {
     m_meshAnimPlaying = true;
     if (loop) {
@@ -440,13 +440,13 @@ void ETriggerA8::StartMeshAnim(int anim, bool loop)
         }
     }
     for (unsigned int i = 0; i < m_children.m_count; i++) {
-        ETriggerA8 *child = m_children[i];
-        child->StartMeshAnim(anim, loop);
+        EMesh *child = m_children[i];
+        child->StartAnimation(anim, loop);
     }
 }
 
 // 0x00439840. With now set, vertex animations are stopped at once.
-void ETriggerA8::StopMeshAnim(bool now)
+void EMesh::StopAnimation(bool now)
 {
     if (now) {
         EListNode *node = GetAnimControllers();
@@ -462,7 +462,7 @@ void ETriggerA8::StopMeshAnim(bool now)
     }
     m_meshAnimPlaying = false;
     for (unsigned int i = 0; i < m_children.m_count; i++) {
-        ETriggerA8 *child = m_children[i];
-        child->StopMeshAnim(now);
+        EMesh *child = m_children[i];
+        child->StopAnimation(now);
     }
 }

@@ -12,7 +12,7 @@ ESpriteManager::ESpriteManager() // 0x0047c640
 {
     m_sprites = new EDataArray<ESprite>("Sprites", 0x80, 1, 0x13);
     for (unsigned int i = 0; i < NUM_BUFFERS; i++)
-        m_vertices[i] = g_game->m_renderer->CreateVertices(5, MAX_VERTICES, 2, "renderSprite");
+        m_vertices[i] = g_game->m_renderer->CreateVertexBuffer(5, MAX_VERTICES, 2, "renderSprite");
 }
 
 ESpriteManager::~ESpriteManager() // 0x0047c710
@@ -22,10 +22,10 @@ ESpriteManager::~ESpriteManager() // 0x0047c710
     delete[] m_order;
     m_order = 0;
     for (unsigned int i = 0; i < NUM_BUFFERS; i++)
-        g_game->m_renderer->ReleaseVertices(m_vertices[i]);
+        g_game->m_renderer->DeleteVertexBuffer(m_vertices[i]);
 }
 
-void ESpriteManager::Draw(void *texture, float x, float y, int layer, const ERect &part, const Color *color, const Vector2 *pivot, const Vector2 *scale, float angle, const Vector2 *shown, int flags, int unknown, ERect *bounds) // 0x0047c7c0
+void ESpriteManager::AddSprite(void *texture, float x, float y, int layer, const ERect &part, const Color *color, const EVec2 *pivot, const EVec2 *scale, float angle, const EVec2 *shown, int flags, int unknown, ERect *bounds) // 0x0047c7c0
 {
     if (!texture || (color && color->a == 0.0))
         return;
@@ -47,10 +47,10 @@ void ESpriteManager::Draw(void *texture, float x, float y, int layer, const ERec
     sprite->m_8 = unknown;
     float w = fWidth * sprite->m_part.GetWidth();
     float h = fHeight * sprite->m_part.GetHeight();
-    sprite->m_corners[0] = Vector2(x, y + h);
-    sprite->m_corners[1] = Vector2(x + w, y + h);
-    sprite->m_corners[2] = Vector2(x, y);
-    sprite->m_corners[3] = Vector2(x + w, y);
+    sprite->m_corners[0] = EVec2(x, y + h);
+    sprite->m_corners[1] = EVec2(x + w, y + h);
+    sprite->m_corners[2] = EVec2(x, y);
+    sprite->m_corners[3] = EVec2(x + w, y);
     if (g_game->m_renderer->GetTextureFlags(texture) & 4) {
         // The part is given in points.
         sprite->m_part.x0 *= fWidth;
@@ -66,9 +66,9 @@ void ESpriteManager::Draw(void *texture, float x, float y, int layer, const ERec
         sprite->m_part.y1 += 1.0f - shown->y;
         sprite->m_part.x1 -= 1.0f - shown->x;
     }
-    EMatrix matrix = g_identityMatrix;
+    EMat4 matrix = g_identityMatrix;
     if (pivot) {
-        Vector2 origin = (flags & ESprite::FIXED_PIVOT) ? *pivot : Vector2(x + pivot->x, y + pivot->y);
+        EVec2 origin = (flags & ESprite::FIXED_PIVOT) ? *pivot : EVec2(x + pivot->x, y + pivot->y);
         matrix.Translate(origin.x, origin.y, 0.0f);
         if (scale)
             matrix.ScaleAxes(scale->x, scale->y, 1.0f);
@@ -76,7 +76,7 @@ void ESpriteManager::Draw(void *texture, float x, float y, int layer, const ERec
             matrix.RotateZ(angle);
         matrix.Translate(-origin.x, -origin.y, 0.0f);
         for (int i = 0; i < 4; i++) {
-            Vector3 corner = matrix.TransformPoint(Vector3(sprite->m_corners[i].x, sprite->m_corners[i].y, 0.0f));
+            EVec3 corner = matrix.TransformPoint(EVec3(sprite->m_corners[i].x, sprite->m_corners[i].y, 0.0f));
             sprite->m_corners[i].Set(corner.x, corner.y);
         }
     }
@@ -116,7 +116,7 @@ static bool IsDrawnLater(ESprite *a, ESprite *b) // 0x0047d990
 }
 
 // Sorts the images and makes two triangles of each. Does not check that they fit (OB-027).
-void ESpriteManager::FillVertices() // 0x0047d010
+void ESpriteManager::PreprocessAll() // 0x0047d010
 {
     if (m_sprites->m_count == 0)
         return;
@@ -137,7 +137,7 @@ void ESpriteManager::FillVertices() // 0x0047d010
     }
     m_sprites->SortIds((unsigned int *)m_order, m_count, IsDrawnLater);
     m_buffer = (m_buffer + 1) % NUM_BUFFERS;
-    ESpriteVertex *vertices = (ESpriteVertex *)g_game->m_renderer->LockVertices(m_vertices[m_buffer], MAX_VERTICES, 0, 0);
+    ESpriteVertex *vertices = (ESpriteVertex *)g_game->m_renderer->LockVertexBuffer(m_vertices[m_buffer], MAX_VERTICES, 0, 0);
     int vertexIndex = 0;
     int numVertices = m_count * VERTICES_PER_SPRITE;
     int spriteIndex = 0;
@@ -165,11 +165,11 @@ void ESpriteManager::FillVertices() // 0x0047d010
         ADD_VERTEX(2, x0, y1);
 #undef ADD_VERTEX
     }
-    g_game->m_renderer->UnlockVertices(m_vertices[m_buffer]);
+    g_game->m_renderer->UnlockVertexBuffer(m_vertices[m_buffer]);
 }
 
 // The places are given in points of a screen of 640 by 480.
-void ESpriteManager::DrawAll(const Vector2 *offset, const Vector2 *scale) // 0x0047d510
+void ESpriteManager::DrawAll(const EVec2 *offset, const EVec2 *scale) // 0x0047d510
 {
     EProfileScope curProfile("Draw Sprites", &s_profile);
     if (m_count == 0)
@@ -179,20 +179,20 @@ void ESpriteManager::DrawAll(const Vector2 *offset, const Vector2 *scale) // 0x0
     const int MAX_INDICES = SPRITES_PER_DRAW * 6;
     unsigned short minVertex = 0;
     int stride;                     // never used
-    EDrawState theState;
+    ERenderState theState;
     theState.SetDefaults();
     theState.m_cullMode = 1;
     theState.m_depthTest = false;
     theState.m_depthWrite = false;
-    g_game->m_renderer->SetDrawState(theState);
-    Vector2 zoom(1.0f, 1.0f);
-    Vector2 spritePosition = g_origin;
-    Vector2 resolution(640.0f, 480.0f);
+    g_game->m_renderer->SetRenderState(theState);
+    EVec2 zoom(1.0f, 1.0f);
+    EVec2 spritePosition = g_origin;
+    EVec2 resolution(640.0f, 480.0f);
     if (offset)
         spritePosition = *offset;
     if (scale)
         zoom *= *scale;
-    g_game->SetScreenTransform(zoom, spritePosition, resolution);
+    g_game->SetShaderSpriteBlit(zoom, spritePosition, resolution);
     ETextureState texState;
     texState.m_wrap = ETextureState::CLAMP;
     int pendingFirst = 0;
@@ -219,10 +219,10 @@ void ESpriteManager::DrawAll(const Vector2 *offset, const Vector2 *scale) // 0x0
             int numIndices = numVertices * indicesPerSpriteInfo;
             int numBatches = numIndices / MAX_INDICES + 1;
             texState.m_texture = sprite->m_texture;
-            g_game->m_renderer->SetTextureStates(&texState, 1);
+            g_game->m_renderer->SetTextureStages(&texState, 1);
             if (sprite->m_flags & ESprite::OTHER_SHADER)
                 g_game->m_renderer->SetPixelShader(g_game->m_luminanceTextureShader);
-            g_game->m_renderer->DrawStreams(3, 1, &m_vertices[m_buffer], amount * VERTICES_PER_SPRITE, pendingFirst * VERTICES_PER_SPRITE);
+            g_game->m_renderer->DrawUnindexedVertexBuffers(3, 1, &m_vertices[m_buffer], amount * VERTICES_PER_SPRITE, pendingFirst * VERTICES_PER_SPRITE);
             if (sprite->m_flags & ESprite::OTHER_SHADER)
                 g_game->m_renderer->SetPixelShader(g_game->m_meshPixelShaders[0][0][0]);
             pendingFirst = i + 1;
@@ -231,14 +231,14 @@ void ESpriteManager::DrawAll(const Vector2 *offset, const Vector2 *scale) // 0x0
     }
 }
 
-void ESpriteManager::Clear() // 0x0047d930
+void ESpriteManager::ResetFrame() // 0x0047d930
 {
     m_sprites->ElementDeleteAll();
     m_lastCount = m_count;
     m_count = 0;
 }
 
-void ESpriteManager::ResetCapacity() // 0x0047d960
+void ESpriteManager::RestoreSize() // 0x0047d960
 {
     m_sprites->ResetCapacity(false);
 }
@@ -247,7 +247,7 @@ void ESpriteManager::DrawSpecial(ESprite *sprite) // 0x0047d980
 {
 }
 
-void EMatrix::Translate(float x, float y, float z) // 0x0047e110
+void EMat4::Translate(float x, float y, float z) // 0x0047e110
 {
     m[3][0] = m[0][0] * x + m[1][0] * y + m[2][0] * z + m[3][0];
     m[3][1] = m[0][1] * x + m[1][1] * y + m[2][1] * z + m[3][1];
@@ -256,18 +256,18 @@ void EMatrix::Translate(float x, float y, float z) // 0x0047e110
 }
 
 // "size" is that of the screen in the units of the vertices.
-void GameApp::SetScreenTransform(const Vector2 &scale, const Vector2 &offset, const Vector2 &size) // 0x00528530
+void GameApp::SetShaderSpriteBlit(const EVec2 &scale, const EVec2 &offset, const EVec2 &size) // 0x00528530
 {
     m_renderer->SetVertexShader(m_spriteVertexShader);
-    SetScreenColor(g_white);
+    SetMaterialVertexConstants(g_white);
     EShaderConstant scale1(scale.x * 2.0f / size.x, -scale.y * 2.0f / size.y, 1.0f, 1.0f);
-    m_renderer->SetVertexConstants(10, &scale1, 1);
+    m_renderer->SetVertexShaderConstant(10, &scale1, 1);
     EShaderConstant offset1(offset.x * 2.0f / size.x + -1.0f, 1.0f - offset.y * 2.0f / size.y, 0.0f, 0.0f);
-    m_renderer->SetVertexConstants(11, &offset1, 1);
+    m_renderer->SetVertexShaderConstant(11, &offset1, 1);
     g_game->m_renderer->SetPixelShader(m_meshPixelShaders[0][0][0]);
 }
 
-void GameApp::SetScreenColor(const Color &color) // 0x0051d050
+void GameApp::SetMaterialVertexConstants(const Color &color) // 0x0051d050
 {
-    m_renderer->SetVertexConstants(2, (const EShaderConstant *)&color, 1);
+    m_renderer->SetVertexShaderConstant(2, (const EShaderConstant *)&color, 1);
 }

@@ -6,7 +6,7 @@
 #include "line_query.h"
 
 // The scenes are static objects, so what is not set here is 0.
-EScene::EScene(bool disabled) // 0x0040bcf0
+ECollisionManager::ECollisionManager(bool disabled) // 0x0040bcf0
     : m_items(13), m_links(13), m_numCells(disabled ? 0 : NUM_CELLS), m_stamp(0), m_disabled(disabled)
 {
     if (disabled)
@@ -22,7 +22,7 @@ EScene::EScene(bool disabled) // 0x0040bcf0
     }
 }
 
-void EScene::UpdateLights() // 0x0040be00
+void ECollisionManager::ResetAllTriggers() // 0x0040be00
 {
     for (int i = 0; i < (int)m_items.GetCount(); i++) {
         ESceneItem &item = m_items[i];
@@ -31,7 +31,7 @@ void EScene::UpdateLights() // 0x0040be00
     }
 }
 
-void EScene::LinkLights() // 0x0040be70
+void ECollisionManager::HACK_UpdateAllTriggers() // 0x0040be70
 {
     for (int i = 0; i < (int)m_items.GetCount(); i++) {
         ESceneItem &item = m_items[i];
@@ -40,15 +40,15 @@ void EScene::LinkLights() // 0x0040be70
     }
 }
 
-void EScene::SetDomain(EDomain *domain) // 0x0040bef0
+void ECollisionManager::SetDomain(EDomain *domain) // 0x0040bef0
 {
     m_domain = domain;
     UpdateLevelMesh(domain);
 }
 
-void EScene::UpdateLevelMesh(EDomain *domain) // 0x0040bf20
+void ECollisionManager::UpdateLevelMesh(EDomain *domain) // 0x0040bf20
 {
-    ETriggerA8 *mesh = m_domain->GetLevelMesh();
+    EMesh *mesh = m_domain->GetCollisionMesh();
     if (mesh != m_mesh) {
         if (m_mesh)
             EmptyTriCaches(m_mesh);
@@ -56,13 +56,13 @@ void EScene::UpdateLevelMesh(EDomain *domain) // 0x0040bf20
     }
 }
 
-void EScene::Close(int unknown) // 0x0040bf70
+void ECollisionManager::Close(int unknown) // 0x0040bf70
 {
     m_domain = 0;
     m_mesh = 0;
 }
 
-void EScene::Add(EEntity *entity) // 0x0040bf90
+void ECollisionManager::Register(EEntity *entity) // 0x0040bf90
 {
     if (m_disabled)
         return;
@@ -73,21 +73,21 @@ void EScene::Add(EEntity *entity) // 0x0040bf90
     ESceneItem *added = new (m_items, &place) ESceneItem(type, entity);
     added->m_stamp = m_stamp;
     entity->m_sceneIndex = place;
-    UpdateEntity(entity);
+    Update(entity);
 }
 
-void EScene::Remove(EEntity *entity) // 0x0040c060
+void ECollisionManager::Unregister(EEntity *entity) // 0x0040c060
 {
     if (m_disabled)
         return;
     if (entity->m_sceneIndex == NO_SCENE_INDEX)
         return;
-    Unlink(entity->m_sceneIndex);
+    RemoveFragments(entity->m_sceneIndex);
     m_items.Remove(entity->m_sceneIndex);
     entity->m_sceneIndex = NO_SCENE_INDEX;
 }
 
-void EScene::Add(EMeshLight *light) // 0x0040c0c0
+void ECollisionManager::Register(EMeshLight *light) // 0x0040c0c0
 {
     if (m_disabled)
         return;
@@ -97,22 +97,22 @@ void EScene::Add(EMeshLight *light) // 0x0040c0c0
     ESceneItem *added = new (m_items, &place) ESceneItem(ESceneItem::LIGHT, light);
     added->m_stamp = m_stamp;
     light->m_sceneIndex = place;
-    UpdateLight(light);
+    Update(light);
 }
 
-void EScene::Remove(EMeshLight *light, int unknown) // 0x0040c180
+void ECollisionManager::Unregister(EMeshLight *light, int unknown) // 0x0040c180
 {
     if (m_disabled)
         return;
     if (light->m_sceneIndex == NO_SCENE_INDEX)
         return;
-    Unlink(light->m_sceneIndex);
+    RemoveFragments(light->m_sceneIndex);
     m_items.Remove(light->m_sceneIndex);
     light->m_sceneIndex = NO_SCENE_INDEX;
 }
 
 // Takes an item out of all its cells and returns how many there were.
-int EScene::Unlink(unsigned short index) // 0x0040c1e0
+int ECollisionManager::RemoveFragments(unsigned short index) // 0x0040c1e0
 {
     ESceneItem &item = m_items[index];
     int num = 0;
@@ -129,11 +129,11 @@ int EScene::Unlink(unsigned short index) // 0x0040c1e0
 }
 
 // Puts an item into each cell that its box touches.
-void EScene::Link(unsigned short index, const EBox &box) // 0x0040c2b0
+void ECollisionManager::AddFragments(unsigned short index, const EBox &box) // 0x0040c2b0
 {
     ESceneItem &item = m_items[index];
     ECellArray cells(GetThreadMemStack());
-    GetCells(box, &cells);
+    GetBucketsForInsert(box, &cells);
     for (unsigned int i = 0; i < cells.GetCount(); i++) {
         int id;
         ESceneLink *created = new (m_links, &id) ESceneLink;
@@ -151,17 +151,17 @@ void EScene::Link(unsigned short index, const EBox &box) // 0x0040c2b0
 }
 
 // Call this after an entity moved.
-void EScene::UpdateEntity(EEntity *entity) // 0x0040c410
+void ECollisionManager::Update(EEntity *entity) // 0x0040c410
 {
     if (m_disabled || entity->m_sceneIndex == NO_SCENE_INDEX)
         return;
     if (!entity->GetPhysics())
         return;
     EPhysics *body = entity->m_physics;
-    int removed = Unlink(entity->m_sceneIndex);
+    int removed = RemoveFragments(entity->m_sceneIndex);
     const bool was = removed != 0;
     bool now = body->TestPhysFlag(1);
-    if (!now && was && body->GetMode() == 4)
+    if (!now && was && body->GetCollisionType() == 4)
         EmptyTriCaches((EMeshEntity *)entity);
     if (!now)
         return;
@@ -169,18 +169,18 @@ void EScene::UpdateEntity(EEntity *entity) // 0x0040c410
         return;
     EAABB box;
     body->GetBox(&box, 0);
-    Link(entity->m_sceneIndex, (const EBox &)box);
-    if (now && !was && body->GetMode() == 4)
+    AddFragments(entity->m_sceneIndex, (const EBox &)box);
+    if (now && !was && body->GetCollisionType() == 4)
         AddToTriCaches((EMeshEntity *)entity, &box);
 }
 
-void EScene::UpdateLight(EMeshLight *light) // 0x0040c530
+void ECollisionManager::Update(EMeshLight *light) // 0x0040c530
 {
     if (m_disabled || light->m_sceneIndex == NO_SCENE_INDEX)
         return;
-    Unlink(light->m_sceneIndex);
+    RemoveFragments(light->m_sceneIndex);
     EAABB box = light->GetBox();
-    Link(light->m_sceneIndex, (const EBox &)box);
+    AddFragments(light->m_sceneIndex, (const EBox &)box);
     light->OnMove(box);
 }
 
@@ -199,23 +199,23 @@ extern bool g_sortCells;                    // 0x00783010, provisional name
 
 static bool GetCellsOfBox(const EBox &box, ECellArray *cells, unsigned int limit);
 
-void EScene::GetCells(EEntity *entity, ECellArray *cells) // 0x0040c5e0
+void ECollisionManager::GetBucketsForInsert(EEntity *entity, ECellArray *cells) // 0x0040c5e0
 {
     if (!entity->GetPhysics() || !entity->GetPhysics()->TestPhysFlag(1))
         return;
     EAABB box;
-    GetCells(*(const EBox *)entity->GetPhysics()->GetBox(&box, 0), cells);
+    GetBucketsForInsert(*(const EBox *)entity->GetPhysics()->GetBox(&box, 0), cells);
 }
 
 // An item in too many cells goes into cell 0 instead, which each search looks at.
-void EScene::GetCells(const EBox &box, ECellArray *cells) // 0x0040c650
+void ECollisionManager::GetBucketsForInsert(const EBox &box, ECellArray *cells) // 0x0040c650
 {
     if (!GetCellsOfBox(box, cells, 50))
         cells->Add(0);
 }
 
-extern Vector3 g_cellOffset;                // 0x00782fe8, provisional names
-extern Vector3 g_cellScale;                 // 0x00783000
+extern EVec3 g_cellOffset;                // 0x00782fe8, provisional names
+extern EVec3 g_cellScale;                 // 0x00783000
 
 // The part of space that a box is in, in whole cells.
 struct ECellBox {
@@ -235,7 +235,7 @@ struct ECellBox {
 
 inline unsigned short HashCell(int x, int y, int z)
 {
-    unsigned int hash = (unsigned int)((z << 16) + x + y * 809) % (EScene::NUM_CELLS - 1);
+    unsigned int hash = (unsigned int)((z << 16) + x + y * 809) % (ECollisionManager::NUM_CELLS - 1);
     return (unsigned short)hash;
 }
 
@@ -274,13 +274,13 @@ static bool GetCellsOfBox(const EBox &box, ECellArray *cells, unsigned int limit
     return true;
 }
 
-void EScene::GetSearchCells(ELineQuery *query, ECellArray *cells) // 0x0040c980
+void ECollisionManager::GetBucketsForQuery(ELineQuery *query, ECellArray *cells) // 0x0040c980
 {
-    GetSearchCells(query->GetBox(), cells);
+    GetBucketsForQuery(query->GetBox(), cells);
 }
 
 // A box that is too large searches all cells.
-void EScene::GetSearchCells(const EBox &box, ECellArray *cells) // 0x0040c9b0
+void ECollisionManager::GetBucketsForQuery(const EBox &box, ECellArray *cells) // 0x0040c9b0
 {
     if (!GetCellsOfBox(box, cells, 1000)) {
         cells->AddMany(NUM_CELLS - 1);
@@ -290,15 +290,15 @@ void EScene::GetSearchCells(const EBox &box, ECellArray *cells) // 0x0040c9b0
     cells->Add(0);
 }
 
-void EScene::SetLight(EMeshLight *light) // 0x0040ca50
+void ECollisionManager::SetLight(EMeshLight *light) // 0x0040ca50
 {
     m_items[light->m_sceneIndex].m_light = light;
 }
 
-ESceneIterator::ESceneIterator(EScene *scene, const EBox &box, int type, EMemStack *stack, int stamp, bool keepStamps) // 0x0040ca80
+ESceneIterator::ESceneIterator(ECollisionManager *scene, const EBox &box, int type, EMemStack *stack, int stamp, bool keepStamps) // 0x0040ca80
     : m_scene(scene), m_cells(stack), m_type(type), m_keepStamps(keepStamps), m_item(NO_SCENE_INDEX)
 {
-    m_scene->GetSearchCells(box, &m_cells);
+    m_scene->GetBucketsForQuery(box, &m_cells);
     Start(stamp);
 }
 
@@ -354,7 +354,7 @@ void ESceneIterator::Next() // 0x0040cc40
 }
 
 // Tells the lights near an entity that it came or went.
-void EScene::UpdateTriggers(EPhysics *physics, bool inside) // 0x0040cd90
+void ECollisionManager::RefreshTriggersFor(EPhysics *physics, bool inside) // 0x0040cd90
 {
     if (m_disabled)
         return;
@@ -366,7 +366,7 @@ void EScene::UpdateTriggers(EPhysics *physics, bool inside) // 0x0040cd90
         ELightQuery query;
         query.m_entity = entity;
         query.m_center = extent.center;
-        query.m_18 = Vector3(0.0f, 0.0f, 0.0f);
+        query.m_18 = EVec3(0.0f, 0.0f, 0.0f);
         query.m_24 = 1.0f;
         query.m_radius = extent.radius;
         for (ESceneIterator it(this, (const EBox &)box, ESceneItem::LIGHT, GetThreadMemStack(), -1, false); it.IsValid(); it.Next())
@@ -381,7 +381,7 @@ void EScene::UpdateTriggers(EPhysics *physics, bool inside) // 0x0040cd90
 ESphere GetEntitySphere(EEntity *entity) // 0x004857d0
 {
     EPhysics *physics = entity->m_physics;
-    if (physics->GetMode() == 2 || physics->GetMode() == 3 || physics->GetMode() == 1) {
+    if (physics->GetCollisionType() == 2 || physics->GetCollisionType() == 3 || physics->GetCollisionType() == 1) {
         int i = physics->GetNumSpheres() == 3 && entity == g_game->GetPlayerControl() ? 2 : 0;
         return physics->GetWorldSphere(i);
     } else
@@ -395,9 +395,9 @@ ESphere EPhysics::GetWorldSphere(int i) // 0x0046a200
     case 2:
     case 3: {
         const ECollideSphere &shape = m_spheres[i];
-        Vector3 pos = shape.m_center;
+        EVec3 pos = shape.m_center;
         if (m_collideType == 3) {
-            Vector3 turned = m_matrix.TransformVector(pos);
+            EVec3 turned = m_matrix.TransformVector(pos);
             pos = turned;
         }
         return ESphere(m_matrix.GetPosition() + pos, shape.m_radius);
@@ -408,15 +408,15 @@ ESphere EPhysics::GetWorldSphere(int i) // 0x0046a200
 }
 
 // The navigation data of the first mesh that has triangles to hit, or the one of the level.
-EMeshNode80 *ELevel::GetNavigation() // 0x0047c3f0
+EMeshNode80 *EScene::GetNavigation() // 0x0047c3f0
 {
     if (GetMeshAnims()->HasNoChildren())
         return m_navigation;
     EMeshAnimManager *manager = (EMeshAnimManager *)ListData(GetMeshAnims()->GetChildren());
     EListNode *node = manager->GetMeshes();
-    ETriggerA8 *found = 0;
+    EMesh *found = 0;
     while (node) {
-        ETriggerA8 *mesh = (ETriggerA8 *)ListNext(node);
+        EMesh *mesh = (EMesh *)ListNext(node);
         if (mesh->m_94_0 && mesh->m_model->m_collide)
             return mesh->m_34;
     }

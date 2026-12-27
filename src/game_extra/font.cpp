@@ -40,11 +40,11 @@ extern Color g_widgetShadowColor;           // 0x0079155c
 
 static const float ICON_SIZE = 32.0f;
 
-void EFontIcon::Set(const char *name, const char *file) // 0x00423040
+void EUIIcon::Load(const char *name, const char *file) // 0x00423040
 {
     strncpy(m_name, name, 0xff);
     m_name[0xfe] = 0;
-    m_texture = (unsigned int)g_game->m_resources->Load(file, 1, 0);
+    m_texture = (unsigned int)g_game->m_resources->AddTexture(file, 1, 0);
     void *texture = g_game->m_resources->GetTexture((void *)m_texture, 0);
     g_game->m_renderer->GetTextureSize(texture, &m_width, &m_height);
 }
@@ -73,7 +73,7 @@ EFont::~EFont() // 0x00423160
         delete[] (EMemStorage *)m_pixels;
 }
 
-static int CountLines(char **text) // 0x004232b0
+static int get_line_count(char **text) // 0x004232b0
 {
     int count = 0;
     while (**text) {
@@ -111,7 +111,7 @@ inline char *NextLine(char **text) // 0x00426ee0
 
 // Reads the list of the icons: a name and a texture on each line. OB-037: a line without a
 // comma crashes.
-void EFont::LoadIcons() // 0x00423320
+void EFont::loadSpecialIcons() // 0x00423320
 {
     TArray<char> contents(0, false);
     DiagnosticFile *file = g_diagnosticFileFactory->Open("WorkResource\\Textures\\icons\\UI_Icons\\IconPrefsPC.ini", 0x400, 1);
@@ -124,8 +124,8 @@ void EFont::LoadIcons() // 0x00423320
     contents.Add(0);
     char *current = (char *)contents.m_data;
     char *line = 0;
-    m_iconCount = CountLines(&current);
-    m_icons = new (0) EFontIcon[m_iconCount];
+    m_iconCount = get_line_count(&current);
+    m_icons = new (0) EUIIcon[m_iconCount];
     current = (char *)contents.m_data;
     int number = 0;
     while ((line = NextLine(&current)) != 0) {
@@ -137,13 +137,13 @@ void EFont::LoadIcons() // 0x00423320
             path++;
         if (!path)
             break;
-        m_icons[number].Set(name, path);
+        m_icons[number].Load(name, path);
         number++;
     }
 }
 
 // How far the text goes above and below its line. Returns the sum.
-float EFont::GetTextSize(const char *text, int *above, int *below) // 0x004234f0
+float EFont::GetStringHeight(const char *text, int *above, int *below) // 0x004234f0
 {
     int chars = strlen(text);
     int most = 0;
@@ -152,10 +152,10 @@ float EFont::GetTextSize(const char *text, int *above, int *below) // 0x004234f0
         unsigned char c = text[i];
         if (c > 0x80)
             c = 'B';
-        if (c == '/' && IsIcon(text + i))
+        if (c == '/' && FindIconInString(text + i))
             continue;
         int index = m_glyphOf[c];
-        EPixelRect *rect = GetGlyph(c);
+        EPixelRect *rect = GetCharRects(c);
         int upper = m_ascents[index].m_value;
         if (upper > up)
             up = upper;
@@ -169,13 +169,13 @@ float EFont::GetTextSize(const char *text, int *above, int *below) // 0x004234f0
     return total;
 }
 
-EPixelRect *EFont::GetGlyph(unsigned char c) // 0x00423d80
+EPixelRect *EFont::GetCharRects(unsigned char c) // 0x00423d80
 {
     int index = m_glyphOf[c];
     return &m_glyphs[index];
 }
 
-unsigned int EFont::GetAscent(unsigned char c) // 0x00423db0
+unsigned int EFont::GetBaseline(unsigned char c) // 0x00423db0
 {
     int index = m_glyphOf[c];
     unsigned int ascent = m_ascents[index].m_value;
@@ -183,7 +183,7 @@ unsigned int EFont::GetAscent(unsigned char c) // 0x00423db0
 }
 
 // If the first /name/ of the text is an icon. OB-035: a long name writes past the buffer.
-bool EFont::IsIcon(const char *text) // 0x00423df0
+bool EFont::FindIconInString(const char *text) // 0x00423df0
 {
     if (!text)
         return false;
@@ -218,7 +218,7 @@ bool EFont::IsIcon(const char *text) // 0x00423df0
 }
 
 // The width of the longest line. OB-036: the test for characters below 0 never succeeds.
-unsigned int EFont::GetTextWidth(const char *text) // 0x00423f00
+unsigned int EFont::TextLength(const char *text) // 0x00423f00
 {
     if (!text)
         return 0;
@@ -230,7 +230,7 @@ unsigned int EFont::GetTextWidth(const char *text) // 0x00423f00
             if ((int)c == -0x60)
                 line += 6;
             else
-                line += GetGlyph(' ')->GetWidth() + g_game->m_languageLayout->GetCount_52cc30();
+                line += GetCharRects(' ')->GetWidth() + g_game->m_languageLayout->GetCount_52cc30();
             continue;
         }
         switch (c) {
@@ -249,20 +249,20 @@ unsigned int EFont::GetTextWidth(const char *text) // 0x00423f00
             line = 0;
             continue;
         case '/':
-            if (IsIcon(text)) {
+            if (FindIconInString(text)) {
                 text++;
                 while (text && *text != '/')
                     text++;
                 float w, iconHeight;
-                GetIconSize(&w, &iconHeight);
+                GetIconDimensions(&w, &iconHeight);
                 float scale = 1.0f - (1.0f - w / ICON_SIZE);
                 line += (unsigned int)(w * scale + g_game->m_languageLayout->GetValue_52cbe0(false));
             } else {
-                line += GetGlyph(c)->GetWidth() + 2;
+                line += GetCharRects(c)->GetWidth() + 2;
             }
             break;
         default:
-            line += GetGlyph(c)->GetWidth() + g_game->m_languageLayout->GetCount_52cc30();
+            line += GetCharRects(c)->GetWidth() + g_game->m_languageLayout->GetCount_52cc30();
             break;
         }
     }
@@ -272,35 +272,35 @@ unsigned int EFont::GetTextWidth(const char *text) // 0x00423f00
 }
 
 // Draws text at a place in the world. It fades with the distance.
-void EFont::DrawTextAt(const Vector3 &pos, const char *text, float size, float range, const Color &color, const Vector2 &offset, int layer) // 0x004241c0
+void EFont::Display3dText(const EVec3 &pos, const char *text, float size, float range, const Color &color, const EVec2 &offset, int layer) // 0x004241c0
 {
     if (!text)
         return;
-    Vector3 at = g_game->GetCamera()->WorldToScreen(pos, false);
+    EVec3 at = g_game->GetCamera()->WorldToScreen(pos, false);
     float dist = at.z;
     if (dist <= 0.0 || dist > range)
         return;
     float alpha = Clamp((float)((1.0f - dist / range) * 0.8f + 0.2f), 0.0f, 1.0f);
     float size2 = size > 0.0 ? size * 1000.0f / dist : 1.0;
-    Vector2 myScale(size2, size2);
+    EVec2 myScale(size2, size2);
     at.x += offset.x * size2;
     at.y += offset.y * size2;
     Color faded = color;
     faded.a = size > 0.0 ? alpha : 1.0f;
-    DrawText(at.x, at.y, text, CENTER, &faded, 0, &myScale, layer, 0.0f, false, 0, 0.0f, 0);
+    DisplayText2(at.x, at.y, text, CENTER, &faded, 0, &myScale, layer, 0.0f, false, 0, 0.0f, 0);
 }
 
-void EFont::GetIconSize(float *width, float *height) // 0x00424340
+void EFont::GetIconDimensions(float *width, float *height) // 0x00424340
 {
-    float width2 = GetGlyph('M')->GetWidth() * 1.1f;
-    float height2 = GetGlyph('M')->GetHeight() * 1.1f;
+    float width2 = GetCharRects('M')->GetWidth() * 1.1f;
+    float height2 = GetCharRects('M')->GetHeight() * 1.1f;
     float scaleX = width2 / ICON_SIZE;
     float scaleY = height2 / ICON_SIZE;
     *width = ICON_SIZE * scaleX;
     *height = ICON_SIZE * scaleY;
 }
 
-static bool IsWideIcon(const char *text) // 0x00424cb0
+static bool IsLongIcon(const char *text) // 0x00424cb0
 {
     bool wide = strstr(text, "MapHighlightMark") != 0;
     if (!wide)
@@ -310,7 +310,7 @@ static bool IsWideIcon(const char *text) // 0x00424cb0
     return wide;
 }
 
-void EFont::GetGlyphInfo(char c, float *u0, float *v0, float *u1, float *v1, int *ascent, int *width) // 0x00425ac0
+void EFont::SetUV(char c, float *u0, float *v0, float *u1, float *v1, int *ascent, int *width) // 0x00425ac0
 {
     int index = m_glyphOf[c];
     EPixelRect glyph = m_glyphs[index];
@@ -324,14 +324,14 @@ void EFont::GetGlyphInfo(char c, float *u0, float *v0, float *u1, float *v1, int
     *width = glyph.GetWidth() + g_game->m_languageLayout->GetCount_52cc30();
 }
 
-bool EFont::HasIcon(const char *name) // 0x00426280
+bool EFont::isStringInIconList(const char *name) // 0x00426280
 {
     bool known = false;
     float total = 0.0f;
     for (unsigned int i = 0; i < m_iconCount; i++) {
         if (!_stricmp(name, m_icons[i].m_name)) {
             float w, iconHeight;
-            GetIconSize(&w, &iconHeight);
+            GetIconDimensions(&w, &iconHeight);
             float scale = 1.0f - (1.0f - w / ICON_SIZE);
             total += (unsigned int)(w * scale) + (unsigned int)g_game->m_languageLayout->GetValue_52cbe0(false);
             known = true;
@@ -342,7 +342,7 @@ bool EFont::HasIcon(const char *name) // 0x00426280
 }
 
 // If an icon starts at a character of the text.
-bool EFont::HasIconAt(const char *text, unsigned int index) // 0x00426380
+bool EFont::slashIsIcon(const char *text, unsigned int index) // 0x00426380
 {
     unsigned int length = strlen(text);
     if (index > length || text[index] != '/')
@@ -356,7 +356,7 @@ bool EFont::HasIconAt(const char *text, unsigned int index) // 0x00426380
             int iconLength = end - first;
             memcpy(key, first, iconLength);
             key[iconLength] = 0;
-            result = HasIcon(key);
+            result = isStringInIconList(key);
         }
     }
     if (!result) {
@@ -374,7 +374,7 @@ bool EFont::HasIconAt(const char *text, unsigned int index) // 0x00426380
                 memcpy(part, start, chars);
                 char *other = _strrev(start);
                 other[chars] = 0;
-                result = HasIcon(other);
+                result = isStringInIconList(other);
             }
         }
     }
@@ -382,10 +382,10 @@ bool EFont::HasIconAt(const char *text, unsigned int index) // 0x00426380
 }
 
 // Draws the icon that a text starts with. Returns how many characters of the text it takes.
-int EFont::DrawIcon(const char *text, float x, float y, int layer, const Color *color, int *width, const Vector2 *scale, bool realTime, bool tint) // 0x00424410
+int EFont::drawIcon(const char *text, float x, float y, int layer, const Color *color, int *width, const EVec2 *scale, bool realTime, bool tint) // 0x00424410
 {
-    Vector2 drawn(64.0f, 64.0f);
-    g_game->m_resources->UpdateAnimations();
+    EVec2 drawn(64.0f, 64.0f);
+    g_game->m_resources->AnimateTextures();
     text++;
     const char *end = strchr(text, '/');
     Color theTone(1.0f, 1.0f, 1.0f, color ? color->a : 1.0f);
@@ -400,8 +400,8 @@ int EFont::DrawIcon(const char *text, float x, float y, int layer, const Color *
     memcpy(key, text, chars);
     key[chars] = 0;
     float sizeX, pIconHeight;
-    GetIconSize(&sizeX, &pIconHeight);
-    Vector2 half(1.0f - sizeX / ICON_SIZE, 1.0f - pIconHeight / ICON_SIZE);
+    GetIconDimensions(&sizeX, &pIconHeight);
+    EVec2 half(1.0f - sizeX / ICON_SIZE, 1.0f - pIconHeight / ICON_SIZE);
     half = *scale - half;
     for (unsigned int i = 0; i < m_iconCount; i++) {
         bool naked = false;
@@ -409,23 +409,23 @@ int EFont::DrawIcon(const char *text, float x, float y, int layer, const Color *
         if (!_stricmp(key, m_icons[i].m_name) || naked) {
             *width = m_icons[i].m_width;
             int iconHeight2 = m_icons[i].m_height;
-            Vector2 pivot(0.0f, 0.0f);
-            Vector2 offset(0.0f, 0.0f);
+            EVec2 pivot(0.0f, 0.0f);
+            EVec2 offset(0.0f, 0.0f);
             offset.x *= half.x;
             offset.y *= half.y;
             void *inTexture = 0;
             if (g_game->m_menus && g_game->m_menus->IsOpen() || realTime)
-                inTexture = g_game->m_resources->GetRealTimeTexture((void *)m_icons[i].m_texture);
+                inTexture = g_game->m_resources->AnimateTextureUnaffectedTime((void *)m_icons[i].m_texture);
             else
                 inTexture = g_game->m_resources->GetTexture((void *)m_icons[i].m_texture, 0);
             unsigned int across, textureHeight;
             g_game->m_renderer->GetTextureSize(inTexture, (int *)&across, (int *)&textureHeight);
-            Vector2 curTextureScale(drawn.x / across, drawn.y / textureHeight);
+            EVec2 curTextureScale(drawn.x / across, drawn.y / textureHeight);
             curTextureScale *= half;
-            g_game->m_sprites->Draw(inTexture, x, y - textureHeight * curTextureScale.y / 1.4f, layer, g_wholeTexture, &theTone, &pivot, &curTextureScale, 0.0f, 0, 0, 0, 0);
+            g_game->m_sprites->AddSprite(inTexture, x, y - textureHeight * curTextureScale.y / 1.4f, layer, g_wholeTexture, &theTone, &pivot, &curTextureScale, 0.0f, 0, 0, 0, 0);
             if (naked) {
                 float iLetter = 0.75f;
-                Vector2 letterScale = *scale * iLetter;
+                EVec2 letterScale = *scale * iLetter;
                 float u = 1.0f / m_textureWidth;
                 float pixelY = 1.0f / m_textureHeight;
                 unsigned char ch = key[0];
@@ -433,13 +433,13 @@ int EFont::DrawIcon(const char *text, float x, float y, int layer, const Color *
                 EPixelRect glyph = m_glyphs[index];
                 float top = m_ascents[index].m_value * letterScale.y;
                 top += 2.0f;
-                ERect oldArea(Vector2(glyph.x0 * u, glyph.y1 * pixelY), Vector2(glyph.x1 * u, glyph.y0 * pixelY));
-                Vector2 theCenter(0.0f, 0.0f);
+                ERect oldArea(EVec2(glyph.x0 * u, glyph.y1 * pixelY), EVec2(glyph.x1 * u, glyph.y0 * pixelY));
+                EVec2 theCenter(0.0f, 0.0f);
                 bool thePivoted = false;
-                EPixelRect *realBox = GetGlyph(ch);
+                EPixelRect *realBox = GetCharRects(ch);
                 Color drawDark(0.0f, 0.0f, 0.0f, theTone.a);
                 void *letters = g_game->m_resources->GetTexture((void *)m_texture, 0);
-                g_game->m_sprites->Draw(letters, x + (0x24 - glyph.GetWidth()) * letterScale.x, y - top, layer + 1, oldArea, &drawDark, &theCenter, &letterScale, 0.0f, 0, thePivoted ? 2 : 0, 0, 0);
+                g_game->m_sprites->AddSprite(letters, x + (0x24 - glyph.GetWidth()) * letterScale.x, y - top, layer + 1, oldArea, &drawDark, &theCenter, &letterScale, 0.0f, 0, thePivoted ? 2 : 0, 0, 0);
             }
             return chars + 1;
         }
@@ -449,7 +449,7 @@ int EFont::DrawIcon(const char *text, float x, float y, int layer, const Color *
 
 // Returns the width. Color, shadow, scale, pivot and area are optional. Text stops at the
 // width if there is one.
-float EFont::DrawText(float x, float y, const char *text, int flags, const Color *color, const Color *shadowColor, const Vector2 *scale, int layer, float maxWidth, bool realTime, const Vector2 *pivot, float angle, ETextArea *area) // 0x00424d20
+float EFont::DisplayText2(float x, float y, const char *text, int flags, const Color *color, const Color *shadowColor, const EVec2 *scale, int layer, float maxWidth, bool realTime, const EVec2 *pivot, float angle, ETextArea *area) // 0x00424d20
 {
     if (!text)
         return 0.0f;
@@ -459,13 +459,13 @@ float EFont::DrawText(float x, float y, const char *text, int flags, const Color
     bool curTintIcons = flags & TINT_ICONS ? true : false;
     bool newShowIcons = flags & HIDE_ICONS ? false : true;
     if (flags & CENTER)
-        x -= GetTextWidth(text) / 2 * (scale ? scale->x : 1.0f);
+        x -= TextLength(text) / 2 * (scale ? scale->x : 1.0f);
     float penX = x;
     float penY = y;
     float newRight = maxWidth != 0.0 ? maxWidth + x : 0.0;
     float scaleX = scale ? scale->x : 1.0f;
     float newScaleY = scale ? scale->y : 1.0f;
-    float w = GetGlyph('m')->GetWidth() * scaleX;
+    float w = GetCharRects('m')->GetWidth() * scaleX;
     float lineLineStep = newScaleY * 30.0f;
     float fontDu = 1.0f / m_textureWidth;
     float unitY = 1.0f / m_textureHeight;
@@ -500,18 +500,18 @@ float EFont::DrawText(float x, float y, const char *text, int flags, const Color
             continue;
         case '/':
             float width2, iconHeight;
-            GetIconSize(&width2, &iconHeight);
+            GetIconDimensions(&width2, &iconHeight);
             float iconScale = scaleX - (1.0f - width2 / ICON_SIZE);
             float inIconX = penX;
             inIconX -= ICON_SIZE * iconScale;
-            bool special = IsWideIcon(text);
+            bool special = IsLongIcon(text);
             inIconX += g_game->m_languageLayout->GetValue_52cbe0(special);
             Color myTone(0.0f, 0.0f, 0.0f, 1.0f);
             if (color)
                 myTone = *color;
             if (!newShowIcons)
                 myTone.a = 0.0f;
-            int myUsed = DrawIcon(text + pos, inIconX, penY, layer, &myTone, &m_iconWidth, &(const Vector2 &)Vector2(scaleX, newScaleY), realTime, curTintIcons);
+            int myUsed = drawIcon(text + pos, inIconX, penY, layer, &myTone, &m_iconWidth, &(const EVec2 &)EVec2(scaleX, newScaleY), realTime, curTintIcons);
             if (myUsed > 0) {
                 pos += myUsed;
                 inIconX += ICON_SIZE * iconScale;
@@ -536,23 +536,23 @@ float EFont::DrawText(float x, float y, const char *text, int flags, const Color
         int index = m_glyphOf[c];
         EPixelRect pixels = m_glyphs[index];
         float top = m_ascents[index].m_value * newScaleY;
-        ERect oldArea(Vector2(pixels.x0 * fontDu, pixels.y1 * unitY), Vector2(pixels.x1 * fontDu, pixels.y0 * unitY));
-        Vector2 anchor(0.0f, 0.0f);
+        ERect oldArea(EVec2(pixels.x0 * fontDu, pixels.y1 * unitY), EVec2(pixels.x1 * fontDu, pixels.y0 * unitY));
+        EVec2 anchor(0.0f, 0.0f);
         bool thePivoted = false;
         if (pivot) {
             anchor = *pivot;
             thePivoted = true;
         }
-        const Vector2 *pivotPtr = scale ? &anchor : 0;
+        const EVec2 *pivotPtr = scale ? &anchor : 0;
         float space = 0.0f;
         if (curMonospace)
             space = (w - pixels.GetWidth() * scaleX) / 2.0f;
         void *letters = g_game->m_resources->GetTexture((void *)m_texture, 0);
-        g_game->m_sprites->Draw(letters, penX + space, penY - top, layer + (newShadow ? 1 : 0), oldArea, color, pivotPtr, scale, angle, 0, thePivoted ? 2 : 0, 0, 0);
+        g_game->m_sprites->AddSprite(letters, penX + space, penY - top, layer + (newShadow ? 1 : 0), oldArea, color, pivotPtr, scale, angle, 0, thePivoted ? 2 : 0, 0, 0);
         if (newShadow) {
             Color shadowTone = shadowColor ? *shadowColor : g_widgetShadowColor;
             float distance = 0.5f;
-            g_game->m_sprites->Draw(letters, penX + scaleX + space + distance, penY - top - newScaleY, layer, oldArea, &shadowTone, pivotPtr, scale, angle, 0, thePivoted ? 2 : 0, 0, 0);
+            g_game->m_sprites->AddSprite(letters, penX + scaleX + space + distance, penY - top - newScaleY, layer, oldArea, &shadowTone, pivotPtr, scale, angle, 0, thePivoted ? 2 : 0, 0, 0);
         }
         if (curMonospace)
             penX += w;
@@ -562,7 +562,7 @@ float EFont::DrawText(float x, float y, const char *text, int flags, const Color
     }
     if (area) {
         int top, under;
-        GetTextSize(text, &top, &under);
+        GetStringHeight(text, &top, &under);
         float width = penX - x;
         float rise = top * newScaleY;
         area->m_topLeft.Set(x, y - rise);
@@ -575,7 +575,7 @@ float EFont::DrawText(float x, float y, const char *text, int flags, const Color
 
 // Breaks text into lines that are not wider than a width. Returns the width of the widest one.
 // OB-038: leaves out the space next to icons.
-float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, float scale) // 0x00426580
+float EFont::WordWrap(const char *text, float maxWidth, TArray<EString> *lines, float scale) // 0x00426580
 {
     char work[500];
     strncpy(work, text, sizeof(work) - 1);
@@ -608,7 +608,7 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
                     for (unsigned int k = 0; k < m_iconCount; k++) {
                         if (!_stricmp(tag, m_icons[k].m_name)) {
                             float w, iconHeight;
-                            GetIconSize(&w, &iconHeight);
+                            GetIconDimensions(&w, &iconHeight);
                             float iconScale = 1.0f - (1.0f - w / ICON_SIZE);
                             added += (unsigned int)(w * iconScale) + (unsigned int)g_game->m_languageLayout->GetValue_52cbe0(false);
                             known = true;
@@ -617,7 +617,7 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
                     }
                     if (known) {
                         float iconWidth, iconHeight;
-                        GetIconSize(&iconWidth, &iconHeight);
+                        GetIconDimensions(&iconWidth, &iconHeight);
                         width += iconWidth * scale;
                         int used = end - &work[curI] + 1;
                         curI += used;
@@ -626,9 +626,9 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
                 }
             }
             if ((int)c < 0)
-                width += (GetGlyph(' ')->GetWidth() + g_game->m_languageLayout->GetCount_52cc30()) * scale;
+                width += (GetCharRects(' ')->GetWidth() + g_game->m_languageLayout->GetCount_52cc30()) * scale;
             else if (c != ' ')
-                width += (GetGlyph(c)->GetWidth() + g_game->m_languageLayout->GetCount_52cc30()) * scale;
+                width += (GetCharRects(c)->GetWidth() + g_game->m_languageLayout->GetCount_52cc30()) * scale;
             else
                 width += scale * 9.0f;
             curI++;
@@ -639,7 +639,7 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
             int at = curI;
             bool actionItems = g_game->m_actionItems == (void *)g_game->m_mainMenu;
             bool atSlash = actionItems && work[at] == '/';
-            while (work[at] != ' ' && !atSlash && work[at] != '-' && at >= first || HasIconAt(work, at)) {
+            while (work[at] != ' ' && !atSlash && work[at] != '-' && at >= first || slashIsIcon(work, at)) {
                 at--;
                 atSlash = actionItems && work[at] == '/';
             }
@@ -664,7 +664,7 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
         width = 0.0f;
     }
     for (TArrayIterator<EString> it(*lines); it.IsValid(); it.Next()) {
-        float lineWidth = GetTextWidth(it.Get().GetText()) * scale;
+        float lineWidth = TextLength(it.Get().GetText()) * scale;
         if (lineWidth > best)
             best = lineWidth;
     }
@@ -674,7 +674,7 @@ float EFont::WrapText(const char *text, float maxWidth, TArray<EString> *lines, 
 // Loads the glyphs and the pixels of a font. The caller makes the texture.
 bool EFont::Load(const char *path) // 0x00423640
 {
-    EFile file;
+    ELogFile file;
     unsigned short edges[4];
     int magic;
     unsigned int above;
@@ -682,8 +682,8 @@ bool EFont::Load(const char *path) // 0x00423640
     int nameSize;
     ESplitText nameParts(path, '.');
     char theName[0x104];
-    SafeSnprintf(theName, sizeof(theName), "%s_lin.%s", nameParts.Get(0), nameParts.Get(1));
-    if (!file.Open(theName, 0))
+    sprintf_safe(theName, sizeof(theName), "%s_lin.%s", nameParts.Get(0), nameParts.Get(1));
+    if (!file.OpenLog(theName, 0))
         return false;
     file.Read(&magic, sizeof(magic), 1);
     if (magic != 'DFFF') {
@@ -732,6 +732,6 @@ bool EFont::Load(const char *path) // 0x00423640
     nameSize = strlen(theName) + 1;
     m_name = (char *)new (0) EMemStorage[nameSize];
     strncpy(m_name, theName, nameSize);
-    LoadIcons();
+    loadSpecialIcons();
     return true;
 }

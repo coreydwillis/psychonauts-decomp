@@ -14,18 +14,18 @@
 #include "split_text.h"
 #include "diagnostic.h"
 
-EAxisAngle RotationAboutAxis(const Vector3 &from, const Vector3 &to, const Vector3 &axis); // 0x0069bf40
-extern EMatrix RotationYMatrix(float angle);
+EAxisAngle RotationAboutAxis(const EVec3 &from, const EVec3 &to, const EVec3 &axis); // 0x0069bf40
+extern EMat4 RotationYMatrix(float angle);
 extern int g_scriptObjectTag;       // 0x0078cbc4
 
 struct EWorldMeshMgr {
     void SetActiveMesh(void *mesh); // 0x0041f920
 
     char pad0[0x1c];
-    ResourceList m_meshes;          // 0x1c
+    EListBase m_meshes;          // 0x1c
 };
 
-static inline void RotateMatrixY(EMatrix &m, float a)
+static inline void RotateMatrixY(EMat4 &m, float a)
 {
     if (a != 0.0f)
         m = m * RotationYMatrix(a);
@@ -36,10 +36,10 @@ struct EEntityTableEntry {
     EDomain *m_domain;              // 0x04
 };
 
-class EEntityIterator {
+class EEntityIter {
 public:
-    EEntityIterator(EDomain *domain, bool recurse, bool all);
-    ~EEntityIterator();
+    EEntityIter(EDomain *domain, bool recurse, bool all);
+    ~EEntityIter();
     void Next()
     {
         m_index++;
@@ -64,12 +64,12 @@ public:
     bool m_all;                     // 0x0d
 };
 
-static inline EScriptManager *GetScriptMgr()
+static inline EScriptVM *GetScriptMgr()
 {
     return &g_game->m_scripts;
 }
 
-static inline const char *GetCurrentScriptType(EScriptManager *m)
+static inline const char *GetCurrentScriptType(EScriptVM *m)
 {
     return (const char *)m + 0xc;
 }
@@ -79,7 +79,7 @@ static inline bool HasPhysFlag(EPhysics *p, unsigned int flag)
     return (flag & p->m_physFlags) != 0;
 }
 
-static inline int SetAnimFrame(ESkelAnimInstance *a, float f)
+static inline int SetAnimFrame(ESkelAnim_4954c0 *a, float f)
 {
     a->Changed();
     a->m_frame = f;
@@ -87,7 +87,7 @@ static inline int SetAnimFrame(ESkelAnimInstance *a, float f)
     return 0;
 }
 
-static inline int SetAnimFrac(ESkelAnimInstance *a, float f)
+static inline int SetAnimFrac(ESkelAnim_4954c0 *a, float f)
 {
     a->Changed();
     a->m_frame = (float)a->m_numFrames * f;
@@ -116,7 +116,7 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 
 // pushes the three components, PushVector in luafunc.cpp does the same out of line
-inline void PushVector3(lua_State *L, const Vector3 &v)
+inline void PushVector3(lua_State *L, const EVec3 &v)
 {
     lua_pushnumber(L, v.x);
     lua_pushnumber(L, v.y);
@@ -136,7 +136,7 @@ LUA_FUNCTION_NOSTACK(Yield)
     return 0;
 }
 
-static inline void PushVectorXYZ(lua_State *L, const Vector3 &v)
+static inline void PushVectorXYZ(lua_State *L, const EVec3 &v)
 {
     lua_pushnumber(L, v.x);
     lua_pushnumber(L, v.y);
@@ -163,7 +163,7 @@ LUA_FUNCTION(PassItemToPsack)
         return 0;
     const char *item = GetStringArg(L, 1, false);
     bool bFlag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    if (g_game->m_actionItems && g_game->m_actionItems->GetId() == 2)
+    if (g_game->m_actionItems && g_game->m_actionItems->Type() == 2)
         g_game->GetActionItems()->PassItem(item);
     if (1)
         g_game->GetPlayer()->AddItem(item, bFlag);
@@ -176,7 +176,7 @@ LUA_FUNCTION(NotifyItemRemovedFromInventory)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *name = GetStringArg(L, 1, false);
-    ((EPlayer *)g_game->m_player)->ItemRemoved(name);
+    ((EBubbleControlHandler_4c30c0 *)g_game->m_player)->ItemRemoved(name);
     return 0;
 }
 
@@ -244,10 +244,10 @@ LUA_FUNCTION(DetachEntityFromParent)
     return 0;
 }
 
-static inline ESkelAnimInstance *PlayAnimDefault(EMeshEntity *e, const char *name, float blend, bool looping)
+static inline ESkelAnim_4954c0 *PlayAnimDefault(EMeshEntity *e, const char *name, float blend, bool looping)
 {
     EAnimPlayParams p;
-    return e->PlayAnim(name, blend, looping, &p);
+    return e->LoadAnim(name, blend, looping, &p);
 }
 
 LUA_FUNCTION(AttachKnapsackToPlayer)
@@ -256,12 +256,12 @@ LUA_FUNCTION(AttachKnapsackToPlayer)
     if (!CheckArgs(L, 0, 1))
         return 0;
     EMeshEntity *u = w >= 1 ? (EMeshEntity *)GetTriggerArg(L, 1, true) : (EMeshEntity *)g_game->GetPlayerControl();
-    EJoint *q = u->m_mesh->FindJoint("hatRoot_1");
-    EBone *f = u->GetMesh()->FindBone("headJEnd_1");
+    EJoint *q = u->m_mesh->FindSkeleton("hatRoot_1");
+    EBone *f = u->GetMesh()->FindJoint("headJEnd_1");
     q->AttachToBone(f);
     PlayAnimDefault(u, "anims/dartNew/Helmet/DartHelmetDefPose.jan", 0.0f, false);
-    EJoint *i = u ? u->m_mesh->FindJoint("PackRootJ_1") : 0;
-    EBone *v = (u && u->GetMesh()) ? u->GetMesh()->FindBone("spineJC_1") : 0;
+    EJoint *i = u ? u->m_mesh->FindSkeleton("PackRootJ_1") : 0;
+    EBone *v = (u && u->GetMesh()) ? u->GetMesh()->FindJoint("spineJC_1") : 0;
     if (!i || !v)
         return 0;
     i->AttachToBone(v);
@@ -285,24 +285,24 @@ LUA_FUNCTION(DetachChildEntity)
     return 0;
 }
 
-static inline EMatrix MulMat(const EMatrix &a, const EMatrix &b);
+static inline EMat4 MulMat(const EMat4 &a, const EMat4 &b);
 
 LUA_FUNCTION(GetBoneWorldPosition)
 {
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *mesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *mesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!mesh)
         return 0;
     const char *name = GetStringArg(L, 2, false);
     unsigned int idx = n >= 3 ? (unsigned int)GetNumberArg(L, 3, true) : 0;
-    EBone *bone = idx ? mesh->GetBoneByNumber((unsigned short)idx) : mesh->FindBone(name);
+    EBone *bone = idx ? mesh->GetJointFromID((unsigned short)idx) : mesh->FindJoint(name);
     if (!bone)
         return 0;
-    EMatrix m = MulMat(mesh->GetWorldMatrix(), bone->GetMatrix());
+    EMat4 m = MulMat(mesh->GetInclusiveTrans(), bone->GetMatrix());
     PushVector3(L, m.GetTranslation());
-    Vector3 e;
+    EVec3 e;
     e.Set(m.ToEuler());
     lua_pushnumber(L, e.x);
     lua_pushnumber(L, e.y);
@@ -315,13 +315,13 @@ LUA_FUNCTION(GetBoneID)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerA8 *pAnim1 = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pAnim1 = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pAnim1)
         return 0;
     const char *name = GetStringArg(L, 2, false);
     if (!name)
         return 0;
-    EBone *bone = pAnim1->FindBone(name);
+    EBone *bone = pAnim1->FindJoint(name);
     if (bone) {
         unsigned short nId = bone->GetId();
         lua_pushnumber(L, nId);
@@ -348,10 +348,10 @@ LUA_FUNCTION(GetEntityOrientationVector)
     EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 dir(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    Vector3 newEuler;
+    EVec3 dir(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 newEuler;
     newEuler.Set(ent->GetMesh()->m_animMatrix.ToEuler());
-    Vector3 result = dir.Rotate(newEuler);
+    EVec3 result = dir.Rotate(newEuler);
     result.Normalize();
     lua_pushnumber(L, result.x);
     lua_pushnumber(L, result.y);
@@ -367,7 +367,7 @@ LUA_FUNCTION(GetEntityForwardVector)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 dir = ent->GetPhysics()->m_forward;
+    EVec3 dir = ent->GetPhysics()->m_forward;
     lua_pushnumber(L, dir.x);
     lua_pushnumber(L, dir.y);
     lua_pushnumber(L, dir.z);
@@ -382,7 +382,7 @@ LUA_FUNCTION(SetEntityGravityDir)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 dirObj(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 dirObj(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     dirObj.Normalize();
     ent->GetPhysics()->m_gravityDir = dirObj;
     return 0;
@@ -396,7 +396,7 @@ LUA_FUNCTION(GetEntityUp)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 dirObj = ent->GetPhysics()->m_up;
+    EVec3 dirObj = ent->GetPhysics()->m_up;
     lua_pushnumber(L, dirObj.x);
     lua_pushnumber(L, dirObj.y);
     lua_pushnumber(L, dirObj.z);
@@ -411,7 +411,7 @@ LUA_FUNCTION(GetEntityGravityDir)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 dirObj = ent->GetPhysics()->m_gravityDir;
+    EVec3 dirObj = ent->GetPhysics()->m_gravityDir;
     lua_pushnumber(L, dirObj.x);
     lua_pushnumber(L, dirObj.y);
     lua_pushnumber(L, dirObj.z);
@@ -440,7 +440,7 @@ LUA_FUNCTION(NormalizeVector)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     float len = v.Normalize();
     PushVectorXYZ(L, v);
     lua_pushnumber(L, len);
@@ -452,7 +452,7 @@ LUA_FUNCTION(EulerToAxisAngle)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     EAxisAngle out = euler.ToAxisAngle();
     lua_pushnumber(L, out.axis.x);
     lua_pushnumber(L, out.axis.y);
@@ -466,7 +466,7 @@ LUA_FUNCTION(AxisAngleToEuler)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    Vector3 axis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 axis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     float angle = GetNumberArg(L, 4, false);
     EAxisAngle myAa(axis, angle);
     EEulerAngles newEuler = myAa.ToEuler();
@@ -481,12 +481,12 @@ LUA_FUNCTION(VectorToEuler)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 6))
         return 0;
-    Vector3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
-    Vector3 up = n >= 4 ? Vector3((float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true), (float)GetNumberArg(L, 6, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    EVec3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 up = n >= 4 ? EVec3((float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true), (float)GetNumberArg(L, 6, true)) : EVec3(0.0f, 1.0f, 0.0f);
     if (v.x != 0.0 || v.y != 0.0 || v.z != 0.0) {
-        EMatrix m = g_identityMatrix;
+        EMat4 m = g_identityMatrix;
         m.SetOrientation(v, up);
-        Vector3 e;
+        EVec3 e;
         e.Set(m.ToEuler());
         lua_pushnumber(L, e.x);
         lua_pushnumber(L, e.y);
@@ -504,8 +504,8 @@ LUA_FUNCTION(EulerToVector)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 euler2(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 dir2 = euler2.EulerToVector();
+    EVec3 euler2(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 dir2 = euler2.EulerToVector();
     lua_pushnumber(L, dir2.x);
     lua_pushnumber(L, dir2.y);
     lua_pushnumber(L, dir2.z);
@@ -517,8 +517,8 @@ LUA_FUNCTION(CrossProduct)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 6, 7))
         return 0;
-    Vector3 pA(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 b(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 pA(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 b(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
     bool normalize = n >= 7 ? GetNumberArg(L, 7, true) != 0 : false;
     if (normalize) {
         pA.Normalize();
@@ -533,8 +533,8 @@ LUA_FUNCTION(DotProduct)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 6, 7))
         return 0;
-    Vector3 rot(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 b(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 rot(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 b(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
     bool normalize = n >= 7 ? GetNumberArg(L, 7, true) != 0 : false;
     if (normalize) {
         rot.Normalize();
@@ -549,9 +549,9 @@ LUA_FUNCTION(GetAngleBetween)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 6, 9))
         return 0;
-    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
-    Vector3 w = v >= 7 ? Vector3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    EVec3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 w = v >= 7 ? EVec3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : EVec3(0.0f, 1.0f, 0.0f);
     i.Normalize();
     u.Normalize();
     w.Normalize();
@@ -565,9 +565,9 @@ LUA_FUNCTION(GetAxisAngleBetween)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 6, 9))
         return 0;
-    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
-    Vector3 w = v >= 7 ? Vector3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : Vector3(0.0f, 1.0f, 0.0f);
+    EVec3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 u(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 w = v >= 7 ? EVec3(GetNumberArg(L, 7, true), GetNumberArg(L, 8, true), GetNumberArg(L, 9, true)) : EVec3(0.0f, 1.0f, 0.0f);
     i.Normalize();
     u.Normalize();
     w.Normalize();
@@ -589,8 +589,8 @@ LUA_FUNCTION(MathRotateY)
     float angle = (float)GetNumberArg(L, 1, false);
     float x = (float)GetNumberArg(L, 2, false);
     float z = (float)GetNumberArg(L, 3, false);
-    Vector3 v(x, 0.0f, z);
-    EMatrix m = g_identityMatrix;
+    EVec3 v(x, 0.0f, z);
+    EMat4 m = g_identityMatrix;
     RotateMatrixY(m, angle);
     v = m.TransformPoint(v);
     lua_pushnumber(L, v.x);
@@ -603,11 +603,11 @@ LUA_FUNCTION(ApplyOrientation)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 6, 6))
         return 0;
-    Vector3 v1((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
-    Vector3 v2((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
-    EMatrix m1 = EulerToMatrix(EEulerAngles(v1));
-    EMatrix m2 = EulerToMatrix(EEulerAngles(v2));
-    EMatrix m3 = m1 * m2;
+    EVec3 v1((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 v2((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EMat4 m1 = EulerToMatrix(EEulerAngles(v1));
+    EMat4 m2 = EulerToMatrix(EEulerAngles(v2));
+    EMat4 m3 = m1 * m2;
     m1 = m3;
     EEulerAngles e(m1.ToEuler());
     lua_pushnumber(L, e.x);
@@ -621,7 +621,7 @@ LUA_FUNCTION(InvertOrientation)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 v(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     EEulerAngles res(EulerToMatrix(EEulerAngles(v)).RigidInverse().ToEuler());
     lua_pushnumber(L, res.x);
     lua_pushnumber(L, res.y);
@@ -634,9 +634,9 @@ LUA_FUNCTION(RotateVector)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 6, 6))
         return 0;
-    Vector3 curVec(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 rot(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
-    Vector3 aResult = rot.Rotate(curVec);
+    EVec3 curVec(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 rot(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 aResult = rot.Rotate(curVec);
     lua_pushnumber(L, aResult.x);
     lua_pushnumber(L, aResult.y);
     lua_pushnumber(L, aResult.z);
@@ -706,8 +706,8 @@ LUA_FUNCTION(Reset)
         if (myPath[nIndex] == '/')
             myPath[nIndex] = '\\';
     }
-    EFile theFile;
-    if (!theFile.Open(myPath, 0)) {
+    ELogFile theFile;
+    if (!theFile.OpenLog(myPath, 0)) {
         LuaCallSite(L);
     } else {
         theFile.Close();
@@ -787,11 +787,11 @@ LUA_FUNCTION(SetEntityFlag)
         return 0;
     }
     ((EEntity *)ent)->SetFlag(type, on);
-    if (type == 0x200000 && ((EMeshEntity *)ent)->HasMesh()) {
+    if (type == 0x200000 && ((EMeshEntity *)ent)->IsMeshEntity()) {
         EMeshEntity *theMesh = (EMeshEntity *)ent;
-        theMesh->UpdateCollisionMesh();
+        theMesh->InvalidateCachedLights();
     }
-    if (type == 0x80000000 && ((EMeshEntity *)ent)->HasMesh() && on)
+    if (type == 0x80000000 && ((EMeshEntity *)ent)->IsMeshEntity() && on)
         ((EMeshEntity *)ent)->FadeIn(0.001f);
     return 0;
 }
@@ -853,7 +853,7 @@ LUA_FUNCTION(SetEntityLookOffsetPos)
     EEntity *ent = (EEntity *)GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     ent->m_lookOffset = pt;
     return 0;
 }
@@ -866,7 +866,7 @@ LUA_FUNCTION(GetEntityLookOffsetPos)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt = ent->GetLookOffsetPos();
+    EVec3 pt = ent->GetLookOffsetPos();
     lua_pushnumber(L, pt.x);
     lua_pushnumber(L, pt.y);
     lua_pushnumber(L, pt.z);
@@ -881,7 +881,7 @@ LUA_FUNCTION(GetEntityLookOffsetPos_Local)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt = ent->GetLookOffsetPosLocal();
+    EVec3 pt = ent->GetLookTargetOffset_Local();
     lua_pushnumber(L, pt.x);
     lua_pushnumber(L, pt.y);
     lua_pushnumber(L, pt.z);
@@ -944,7 +944,7 @@ LUA_FUNCTION(LookAtEntity)
     if (!ent)
         return 0;
     EMeshEntity *target = GetTriggerArg(L, 2, true);
-    ((EMeshEntity *)ent)->LookAt(target, 1, 1);
+    ((EMeshEntity *)ent)->SetLookTarget(target, 1, 1);
     return 0;
 }
 
@@ -969,14 +969,14 @@ LUA_FUNCTION(SetMeshLookAtParams)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 theAxis(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 theAxis(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     float lenSqArg = theAxis.LengthSq();
     if (lenSqArg > 1.0) {
         theAxis /= sqrt(lenSqArg);
         lenSqArg = 1.0f;
     }
     EQuat rot(0, 0, 0, 1);
-    *(Vector3 *)&rot = theAxis;
+    *(EVec3 *)&rot = theAxis;
     rot.w = sqrt(1.0f - lenSqArg);
     EQuat *myDst = &ent->m_lookRot;
     *myDst = rot;
@@ -1007,13 +1007,13 @@ LUA_FUNCTION(SetHeadConstraint)
     EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 curLimits(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 curLimits(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     for (int index = 0; index < 3; index++)
         ent->m_headConstraint[index] = (int)(&curLimits.x)[index] >> 1;
     return 0;
 }
 
-static inline EMatrix MulMat(const EMatrix &a, const EMatrix &b)
+static inline EMat4 MulMat(const EMat4 &a, const EMat4 &b)
 {
     return a * b;
 }
@@ -1026,12 +1026,12 @@ LUA_FUNCTION(GetHeadForwardVector)
     EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    ETriggerA8 *mesh = ent->GetMesh();
+    EMesh *mesh = ent->GetMesh();
     float z = (float)(ent->m_meshBackwards ? 1 : -1);
-    Vector3 fwd(0.0f, 0.0f, z);
-    Vector3 headRot = *(Vector3 *)((char *)ent + 0x88);
-    EMatrix m = MulMat(mesh->GetWorldMatrix(), EulerToMatrix(EEulerAngles(headRot)));
-    Vector3 res = m.TransformVector(fwd);
+    EVec3 fwd(0.0f, 0.0f, z);
+    EVec3 headRot = *(EVec3 *)((char *)ent + 0x88);
+    EMat4 m = MulMat(mesh->GetInclusiveTrans(), EulerToMatrix(EEulerAngles(headRot)));
+    EVec3 res = m.TransformVector(fwd);
     lua_pushnumber(L, res.x);
     lua_pushnumber(L, res.y);
     lua_pushnumber(L, res.z);
@@ -1241,11 +1241,11 @@ LUA_FUNCTION(FindScriptObject)
         if (!v && lua_type(L, -1) == LUA_TNIL) {
             LuaOwnerName(L);
             if (IsDiagChannelOn(10))
-                PrintScriptStack(L, 0, 0);
+                Lua_DoCallStackDump(L, 0, 0);
         }
         return 1;
     } else {
-        EScriptObject *u = g_game->GetScriptManager()->FindByName(i);
+        EScriptObject *u = g_game->GetScriptManager()->FindScriptByName(i);
         if (!u) {
             if (!v)
                 LuaOwnerName(L);
@@ -1283,14 +1283,14 @@ LUA_FUNCTION(GetBoundingBox)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
-    Vector3 myCenter = pMesh->m_box.GetCenter();
+    EVec3 myCenter = pMesh->m_box.GetCenter();
     lua_pushnumber(L, myCenter.x);
     lua_pushnumber(L, myCenter.y);
     lua_pushnumber(L, myCenter.z);
-    Vector3 newExtent = pMesh->m_box.GetExtent();
+    EVec3 newExtent = pMesh->m_box.GetExtent();
     lua_pushnumber(L, newExtent.x);
     lua_pushnumber(L, newExtent.y);
     lua_pushnumber(L, newExtent.z);
@@ -1302,12 +1302,12 @@ LUA_FUNCTION(SetMeshProperty)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 4))
         return 0;
-    ETriggerA8 *theMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *theMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!theMesh)
         return 0;
     unsigned int nProp = (unsigned int)GetNumberArg(L, 2, false);
     unsigned int fVal = (unsigned int)GetNumberArg(L, 3, false);
-    EResource *pTex = n >= 4 ? (EResource *)GetResourceArg(L, 4) : 0;
+    EGameTexture *pTex = n >= 4 ? (EGameTexture *)GetResourceArg(L, 4) : 0;
     if (!nProp)
         ScriptError("ScriptVM: 0 passed in as property constant. This probably isn't what you want.");
     theMesh->SetProperty(nProp, fVal != 0, pTex ? pTex->m_handle : 0);
@@ -1319,12 +1319,12 @@ LUA_FUNCTION(SetMeshMaterialProperty)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 4))
         return 0;
-    ETriggerA8 *theMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *theMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!theMesh)
         return 0;
     unsigned int nProp = (unsigned int)GetNumberArg(L, 2, false);
     unsigned int fVal = (unsigned int)GetNumberArg(L, 3, false);
-    EResource *pTex = n >= 4 ? (EResource *)GetResourceArg(L, 4) : 0;
+    EGameTexture *pTex = n >= 4 ? (EGameTexture *)GetResourceArg(L, 4) : 0;
     if (!nProp)
         ScriptError("ScriptVM: 0 passed in as property constant. This probably isn't what you want.");
     theMesh->SetMaterialProperty(nProp, fVal != 0, pTex ? pTex->m_handle : 0);
@@ -1336,7 +1336,7 @@ LUA_FUNCTION(SetAnimSpeedScale)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *anim = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!anim)
         return 0;
     float fScale = GetNumberArg(L, 2, false);
@@ -1349,8 +1349,8 @@ LUA_FUNCTION(PointIsContainedBy)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    Vector3 pt(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    ETriggerA8 *pAnimPtr = (ETriggerA8 *)GetTriggerA8Arg(L, 4, false);
+    EVec3 pt(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EMesh *pAnimPtr = (EMesh *)GetTriggerA8Arg(L, 4, false);
     if (!pAnimPtr)
         return 0;
     bool inside = pAnimPtr->Contains(&pt, 0);
@@ -1363,7 +1363,7 @@ LUA_FUNCTION(SetEntityAnimSpeedScale)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *anim = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!anim)
         return 0;
     float fScale = GetNumberArg(L, 2, false);
@@ -1376,7 +1376,7 @@ LUA_FUNCTION(GetEntityAnimSpeedScale)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *anim = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!anim)
         return 0;
     lua_pushnumber(L, anim->GetAnimSpeedScale());
@@ -1401,7 +1401,7 @@ LUA_FUNCTION(SetEntityDomain)
         LuaCallSite(L);
         return 0;
     }
-    e->SetDomain(pDomain2);
+    e->SetOwnerDomain(pDomain2);
     return 0;
 }
 
@@ -1449,9 +1449,9 @@ LUA_FUNCTION(APIDontRunPlayerControls)
         g_game->SetControlHandler(0, 0);
         EPlayerEntity *pPc = g_game->GetPlayerControl();
         if (bDontRun)
-            g_game->GetPlayerControl()->ChangeAction(g_actionDoNothing, 0, true, 0);
+            g_game->GetPlayerControl()->SetNewActionEx(g_actionDoNothing, 0, true, 0);
         else
-            g_game->GetPlayerControl()->ChangeAction(g_actionStand, 0, true, 0);
+            g_game->GetPlayerControl()->SetNewActionEx(g_actionStand, 0, true, 0);
     }
     if (!SetPlayerDontRun(bDontRun))
         LuaCallSite(L);
@@ -1561,8 +1561,8 @@ LUA_FUNCTION(LoadNewLevel)
     if (g_game->m_skipLevelCheck) {
         g_game->ResetLevel(path, 0);
     } else {
-        EFile file;
-        if (!file.Open(path, 0)) {
+        ELogFile file;
+        if (!file.OpenLog(path, 0)) {
             LuaCallSite(L);
         } else {
             file.Close();
@@ -1602,7 +1602,7 @@ LUA_FUNCTION(DomainSleep)
         if (!domain)
             return 0;
         domain->SetSleeping(nSleep != 0);
-        g_game->UpdateDomainSleep();
+        g_game->InvalidateCachedData();
     }
     return 0;
 }
@@ -1729,11 +1729,11 @@ LUA_FUNCTION(XSayLine)
     _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.jan", u, v);
     _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.pba", u, v);
     _snprintf(i, 255, "WorkResource\\SayLine\\%s\\%s.wav", u, v);
-    if (g_game->m_sound->IsAvailable()) {
+    if (g_game->m_sound->IsActive()) {
         void *f = g_game->m_sound->FindSound(i);
-        lua_pushrawnumber(L, (int)f);
+        lua_pushid(L, (int)f);
     } else {
-        lua_pushrawnumber(L, 0);
+        lua_pushid(L, 0);
     }
     return 1;
 }
@@ -1743,12 +1743,12 @@ LUA_FUNCTION(ResetMeshSkelPos)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     for (unsigned int idx = 0; idx < pMesh->m_joints.m_count; idx++) {
         EJoint *joint = ((EJoint **)pMesh->m_joints.m_data)[idx];
-        joint->m_bone->m_pos = Vector3(0, 0, 0);
+        joint->m_bone->m_pos = EVec3(0, 0, 0);
         joint->m_bone->GetInfo()->m_restPos = joint->m_bone->m_pos;
         joint->Update();
     }
@@ -1762,14 +1762,14 @@ LUA_FUNCTION(SetSkeletonScale)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 4, 5))
         return 0;
-    ETriggerA8 *i = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *i = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!i)
         return 0;
-    Vector3 f(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 f(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     unsigned int v = w >= 5 ? (unsigned int)GetNumberArg(L, 5, true) : 0;
     if (v < 0 || v >= i->m_joints.m_count) {
         DebugLogName(i->GetModel()->GetName());
-        PrintScriptStack(L, 0, 0);
+        Lua_DoCallStackDump(L, 0, 0);
         return 0;
     }
     EJoint *u = i->m_joints[v];
@@ -1778,7 +1778,7 @@ LUA_FUNCTION(SetSkeletonScale)
     u->m_scale = f;
     u->m_scaleDirty = 1;
     u->UpdateScale();
-    i->UpdateBounds();
+    i->UpdateDynamicBoundingBox();
     return 0;
 }
 
@@ -1787,7 +1787,7 @@ LUA_FUNCTION(GetSkeletonScale)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     unsigned int index = n >= 2 ? (unsigned int)GetNumberArg(L, 2, true) : 0;
@@ -1808,7 +1808,7 @@ LUA_FUNCTION(IsSkelAnimDone)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    lua_pushint(L, ent->IsSkelAnimDone() != 0);
+    lua_pushint(L, ent->IsLastSkelAnimDone() != 0);
     return 1;
 }
 
@@ -1845,10 +1845,10 @@ LUA_FUNCTION(StartMeshAnim)
     const char *name = GetStringArg(L, 1, false);
     int nAnim = (int)GetNumberArg(L, 2, false);
     bool loop = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
-    ETriggerA8 *aMesh = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(name);
+    EMesh *aMesh = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(name);
     if (!aMesh)
         return 0;
-    aMesh->StartMeshAnim(nAnim, loop);
+    aMesh->StartAnimation(nAnim, loop);
     return 0;
 }
 
@@ -1859,10 +1859,10 @@ LUA_FUNCTION(StopMeshAnim)
         return 0;
     const char *str = GetStringArg(L, 1, false);
     bool now = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    ETriggerA8 *pAnim1 = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(str);
+    EMesh *pAnim1 = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(str);
     if (!pAnim1)
         return 0;
-    pAnim1->StopMeshAnim(now);
+    pAnim1->StopAnimation(now);
     return 0;
 }
 
@@ -1872,7 +1872,7 @@ LUA_FUNCTION(IsMeshAnimDone)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *name = GetStringArg(L, 1, false);
-    ETriggerA8 *anim = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(name);
+    EMesh *anim = g_game->GetLevelManager()->GetLevel()->GetMeshAnims()->Find(name);
     if (!anim)
         return 0;
     lua_pushint(L, !anim->m_meshAnimPlaying);
@@ -1884,12 +1884,12 @@ LUA_FUNCTION(StartEntityMeshAnim)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *anim = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!anim)
         return 0;
     int i = (int)GetNumberArg(L, 2, false);
     bool bLoop = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
-    anim->StartMeshAnim(i, bLoop);
+    anim->StartAnimation(i, bLoop);
     return 0;
 }
 
@@ -1898,11 +1898,11 @@ LUA_FUNCTION(StopEntityMeshAnim)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    ETriggerA8 *pAnim1 = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pAnim1 = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pAnim1)
         return 0;
     bool now = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    pAnim1->StopMeshAnim(now);
+    pAnim1->StopAnimation(now);
     return 0;
 }
 
@@ -1911,7 +1911,7 @@ LUA_FUNCTION(IsEntityMeshAnimDone)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    ETriggerA8 *anim = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *anim = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!anim)
         return 0;
     lua_pushint(L, !anim->m_meshAnimPlaying);
@@ -1979,7 +1979,7 @@ LUA_FUNCTION(SetNewAction)
         return 0;
     }
     if (szState) {
-        if (!ent->SetNewActionState(action, 0, 0, szState))
+        if (!ent->SetNewActionEx(action, 0, 0, szState))
             LuaCallSite(L);
     } else {
         if (!ent->SetNewAction(action, 0))
@@ -1996,7 +1996,7 @@ LUA_FUNCTION(GetActionState)
     EMeshEntity *entity = GetTriggerArg(L, 1, false);
     if (!entity)
         return 0;
-    const char *szState = entity->GetActionState(-1);
+    const char *szState = entity->GetActionName(-1);
     lua_pushstring(L, szState);
     return 1;
 }
@@ -2036,7 +2036,7 @@ LUA_FUNCTION(ClearExtraRazIdles)
 
 LUA_FUNCTION(TEST_RazIdleBeat)
 {
-    g_game->GetPlayerControl()->Vf40(0);
+    g_game->GetPlayerControl()->onSoundCallback(0);
     return 0;
 }
 
@@ -2048,7 +2048,7 @@ LUA_FUNCTION(ApplyVelocity)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     ((EPhysicsVel *)ent->GetPhysics())->m_velocity += vel;
     return 0;
 }
@@ -2061,7 +2061,7 @@ LUA_FUNCTION(ApplyRelativeVelocity)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     ent->ApplyRelativeVelocity(&vel);
     return 0;
 }
@@ -2072,8 +2072,8 @@ LUA_FUNCTION(SetScriptControlHandler)
     if (!CheckArgs(L, 1, 1))
         return 0;
     EScriptObject *obj = GetScriptObjectArg(L, 1, true, false);
-    EScriptControlHandler *pHandler = (EScriptControlHandler *)g_game->GetControlHandler(11);
-    pHandler->SetScript(obj);
+    EScriptControlHandler *pHandler = (EScriptControlHandler *)g_game->GetControlHandlerByType(11);
+    pHandler->SetControllingScript(obj);
     g_game->SetControlHandler(11, 0);
     return 0;
 }
@@ -2091,13 +2091,13 @@ LUA_FUNCTION(SetUIControlHandler)
     switch (index) {
     case 11: {
         EScriptObject *obj = n >= 2 ? GetScriptObjectArg(L, 2, false, false) : 0;
-        EScriptControlHandler *pHandler = (EScriptControlHandler *)g_game->GetControlHandler(index);
-        pHandler->SetScript(obj);
-        g_game->PushControlHandler(index);
+        EScriptControlHandler *pHandler = (EScriptControlHandler *)g_game->GetControlHandlerByType(index);
+        pHandler->SetControllingScript(obj);
+        g_game->SetUIControlHandler(index);
         break;
     }
     case -1:
-        g_game->PushControlHandler(index);
+        g_game->SetUIControlHandler(index);
         break;
     default:
         LuaCallSite(L);
@@ -2115,7 +2115,7 @@ LUA_FUNCTION(SetControlHandler)
         LuaCallSite(L);
         return 0;
     }
-    int cur = g_game->GetCurrentControlHandlerId();
+    int cur = g_game->GetControlHandlerType();
     if (cur != index) {
         switch (index) {
         case 15: {
@@ -2145,7 +2145,7 @@ LUA_FUNCTION(GetControlHandler)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    int nId = g_game->GetCurrentControlHandlerId();
+    int nId = g_game->GetControlHandlerType();
     lua_pushint(L, nId);
     return 1;
 }
@@ -2261,8 +2261,8 @@ LUA_FUNCTION(CreateProceduralTexture)
     unsigned int height = (unsigned int)GetNumberArg(L, 2, false);
     const char *szName = n >= 3 ? GetStringArg(L, 3, true) : 0;
     void *tex = g_game->m_renderer->CreateTexture(0, width, height, 1, 0x50008, 0);
-    int idx = g_game->m_resources->AddTexture(tex, true, szName);
-    lua_pushrawnumber(L, idx);
+    int idx = g_game->m_resources->AddProceduralTexture(tex, true, szName);
+    lua_pushid(L, idx);
     return 1;
 }
 
@@ -2328,11 +2328,11 @@ LUA_FUNCTION(StopAllBlendAnims)
     EBlendStopFlags newFlags;
     newFlags.m_now = false;
     if (newBlend > kMinPeriod)
-        ent->GetMesh()->StopBlendAnim(0, newBlend);
+        ent->GetMesh()->stopBlendAnim(0, newBlend);
     else if (newBlend < -kMinPeriod)
-        ent->GetMesh()->StopBlendAnim(0, newBlend);
+        ent->GetMesh()->stopBlendAnim(0, newBlend);
     else
-        ent->GetMesh()->StopBlendAnimNow(0);
+        ent->GetMesh()->unloadBlendAnim(0);
     lua_pushnumber(L, 1);
     return 1;
 }
@@ -2349,11 +2349,11 @@ LUA_FUNCTION(StopBlendAnim)
     float blend = n >= 3 ? GetNumberArg(L, 3, true) : -1.0f;
     EMeshEntity *pMesh = (EMeshEntity *)entity;
     if (blend > kMinPeriod)
-        pMesh->GetMesh()->StopBlendAnim(aName, blend);
+        pMesh->GetMesh()->stopBlendAnim(aName, blend);
     else if (blend < -kMinPeriod)
-        pMesh->GetMesh()->StopBlendAnim(aName, blend);
+        pMesh->GetMesh()->stopBlendAnim(aName, blend);
     else
-        pMesh->GetMesh()->StopBlendAnimNow(aName);
+        pMesh->GetMesh()->unloadBlendAnim(aName);
     lua_pushnumber(L, 1);
     return 1;
 }
@@ -2466,7 +2466,7 @@ LUA_FUNCTION(KillScript)
     if (!so)
         return 0;
     if (!so->IsDead())
-        g_game->m_scripts.KillScript(so);
+        g_game->m_scripts.DelayedRemoveScript(so);
     return 0;
 }
 
@@ -2475,8 +2475,8 @@ LUA_FUNCTION(GetDistance)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 6, 6))
         return 0;
-    Vector3 v1(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 v2(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 v1(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 v2(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
     lua_pushnumber(L, (v2 - v1).Length());
     return 1;
 }
@@ -2492,9 +2492,9 @@ LUA_FUNCTION(GetPlayerDist)
         lua_pushnumber(L, 0);
         return 1;
     }
-    Vector3 playerPos = g_game->GetPlayerControl()->GetPhysics()->GetPosition();
-    Vector3 loc = ent->GetPhysics()->GetPosition();
-    Vector3 myDiff = loc - playerPos;
+    EVec3 playerPos = g_game->GetPlayerControl()->GetPhysics()->GetPosition();
+    EVec3 loc = ent->GetPhysics()->GetPosition();
+    EVec3 myDiff = loc - playerPos;
     lua_pushnumber(L, myDiff.Length());
     return 1;
 }
@@ -2508,9 +2508,9 @@ LUA_FUNCTION(LoadNewPlayerMesh)
     bool flag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
     if (name) {
         EPlayerEntity *pc = g_game->GetPlayerControl();
-        EMatrix saved = pc->GetPhysics()->m_matrix;
-        pc->LoadPlayerMesh(name, 3, flag);
-        pc->GetPhysics()->SetMatrix(saved, 0xb);
+        EMat4 saved = pc->GetPhysics()->m_matrix;
+        pc->SetupMesh(name, 3, flag);
+        pc->GetPhysics()->SetAbsTrans(saved, 0xb);
     }
     return 0;
 }
@@ -2530,7 +2530,7 @@ LUA_FUNCTION(GetAbsPosition)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pos = ent->GetPhysics()->GetPosition();
+    EVec3 pos = ent->GetPhysics()->GetPosition();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -2545,7 +2545,7 @@ LUA_FUNCTION(GetRelPosition)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pos = ent->GetPhysics()->GetLocalMatrix().GetTranslation();
+    EVec3 pos = ent->GetPhysics()->GetLocalMatrix().GetTranslation();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -2560,12 +2560,12 @@ LUA_FUNCTION(SetAbsPosition)
     EEntity *target = GetEntityArg(L, 1, false, 0);
     if (!target)
         return 0;
-    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     bool move = n >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
     bool noCollide = n >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
     EPhysics *phys = target->GetPhysics();
     if (move)
-        phys->MoveTo(pt, 3, 0);
+        phys->SafeSetAbsPosition(pt, 3, 0);
     else
         phys->SetAbsPosition(pt, !noCollide);
     phys->m_a0 = 0;
@@ -2581,9 +2581,9 @@ LUA_FUNCTION(SetRelPosition)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     EPhysics *phys = ent->GetPhysics();
-    phys->SetPosition(pt, true);
+    phys->SetRelPosition(pt, true);
     phys->m_a0 = 0;
     PhysicsChanged(phys, "Lua setpos");
     return 0;
@@ -2597,8 +2597,8 @@ LUA_FUNCTION(GetAbsOrientation)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    EMatrix rot = ent->GetPhysics()->m_matrix.GetRotation();
-    Vector3 euler;
+    EMat4 rot = ent->GetPhysics()->m_matrix.GetRotation();
+    EVec3 euler;
     euler.Set(rot.ToEuler());
     lua_pushnumber(L, euler.x);
     lua_pushnumber(L, euler.y);
@@ -2614,8 +2614,8 @@ LUA_FUNCTION(GetRelOrientation)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    EMatrix rot = ent->GetPhysics()->GetLocalMatrix().GetRotation();
-    Vector3 euler;
+    EMat4 rot = ent->GetPhysics()->GetLocalMatrix().GetRotation();
+    EVec3 euler;
     euler.Set(rot.ToEuler());
     lua_pushnumber(L, euler.x);
     lua_pushnumber(L, euler.y);
@@ -2631,8 +2631,8 @@ LUA_FUNCTION(SetAbsOrientation)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 euler(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    Vector3 angles;
+    EVec3 euler(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 angles;
     angles.Set(euler);
     ent->GetPhysics()->SetRotation(EulerToMatrix(angles), 0);
     PhysicsChanged(ent->GetPhysics(), "Lua setori");
@@ -2647,10 +2647,10 @@ LUA_FUNCTION(SetRelOrientation)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 euler(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    Vector3 angles;
+    EVec3 euler(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 angles;
     angles.Set(euler);
-    ent->GetPhysics()->SetLocalRotation(EulerToMatrix(angles), 0);
+    ent->GetPhysics()->SetRelRotation(EulerToMatrix(angles), 0);
     PhysicsChanged(ent->GetPhysics(), "Lua setori");
     return 0;
 }
@@ -2663,16 +2663,16 @@ LUA_FUNCTION(GetOrientation)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    if (HasPhysFlag(ent->GetPhysics(), 0x400000) || !ent->HasMesh()) {
-        EMatrix mat = ent->GetPhysics()->m_matrix.WithoutTranslation();
-        Vector3 e;
+    if (HasPhysFlag(ent->GetPhysics(), 0x400000) || !ent->IsMeshEntity()) {
+        EMat4 mat = ent->GetPhysics()->m_matrix.WithoutTranslation();
+        EVec3 e;
         e.Set(mat.ToEuler());
         lua_pushnumber(L, e.x);
         lua_pushnumber(L, e.y);
         lua_pushnumber(L, e.z);
-    } else if (ent->HasMesh()) {
+    } else if (ent->IsMeshEntity()) {
         EMeshEntity *m = (EMeshEntity *)ent;
-        Vector3 e;
+        EVec3 e;
         e.Set(m->GetMesh()->m_animMatrix.ToEuler());
         lua_pushnumber(L, e.x);
         lua_pushnumber(L, e.y);
@@ -2699,12 +2699,12 @@ LUA_FUNCTION(SetPosition)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 pt(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     bool move = n >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
     if (move)
-        ent->GetPhysics()->MoveTo(pt, 3, 0);
+        ent->GetPhysics()->SafeSetAbsPosition(pt, 3, 0);
     else
-        ent->GetPhysics()->SetPosition(pt, true);
+        ent->GetPhysics()->SetRelPosition(pt, true);
     ent->GetPhysics()->m_a0 = 0;
     PhysicsChanged(ent->GetPhysics(), "Lua setpos");
     return 0;
@@ -2712,7 +2712,7 @@ LUA_FUNCTION(SetPosition)
 
 LUA_FUNCTION(GetPlayerPosition)
 {
-    Vector3 pos = g_game->GetPlayerControl()->GetPhysics()->GetPosition();
+    EVec3 pos = g_game->GetPlayerControl()->GetPhysics()->GetPosition();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -2727,8 +2727,8 @@ LUA_FUNCTION(InitPosition)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    ent->GetPhysics()->SetPosition(pos, true);
+    EVec3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ent->GetPhysics()->SetRelPosition(pos, true);
     return 0;
 }
 
@@ -2740,7 +2740,7 @@ LUA_FUNCTION(MoveToPosition)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     bool teleport = aN >= 5 ? GetNumberArg(L, 5, true) != 0 : false;
     bool flag = aN >= 6 ? GetNumberArg(L, 6, true) != 0 : false;
     ent->GetPhysics()->MoveToPosition(pos, teleport);
@@ -2755,7 +2755,7 @@ LUA_FUNCTION(GetVelocity)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pos = ent->GetPhysics()->GetVelocity();
+    EVec3 pos = ent->GetPhysics()->GetVelocity();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -2770,7 +2770,7 @@ LUA_FUNCTION(GetTotalVelocity)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 vel = ent->GetPhysics()->GetTotalVelocity();
+    EVec3 vel = ent->GetPhysics()->GetTotalVelocity();
     lua_pushnumber(L, vel.x);
     lua_pushnumber(L, vel.y);
     lua_pushnumber(L, vel.z);
@@ -2785,7 +2785,7 @@ LUA_FUNCTION(SetVelocity)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 vel(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
     ent->GetPhysics()->GetVelocity() = vel;
     return 0;
 }
@@ -2798,7 +2798,7 @@ LUA_FUNCTION(GetAnimVelocity)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    Vector3 pos = ent->GetPhysics()->GetAnimVelocity();
+    EVec3 pos = ent->GetPhysics()->GetAnimVelocity();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -2813,7 +2813,7 @@ LUA_FUNCTION(GetScale)
     EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 size = ent->GetMesh()->GetScale();
+    EVec3 size = ent->GetMesh()->GetScale();
     lua_pushnumber(L, size.x);
     lua_pushnumber(L, size.y);
     lua_pushnumber(L, size.z);
@@ -2828,12 +2828,12 @@ LUA_FUNCTION(SetScale)
     EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 fScale(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    Vector3 one(1, 1, 1);
+    EVec3 fScale(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    EVec3 one(1, 1, 1);
     EPhysics *thePhys;
     if (fScale != one) {
         thePhys = ent->GetPhysics();
-        if (thePhys->GetMode() == 4 && thePhys->HasFlag(1)) {
+        if (thePhys->GetCollisionType() == 4 && thePhys->HasFlag(1)) {
             LuaCallSite(L);
             thePhys->SetMode(1, 0);
         }
@@ -2871,7 +2871,7 @@ LUA_FUNCTION(PreloadMesh)
     return 0;
 }
 
-static inline bool IsMeshInvalid(ETriggerA8 *mesh)
+static inline bool IsMeshInvalid(EMesh *mesh)
 {
     return *(int *)((char *)mesh + 8) == -1;
 }
@@ -2899,7 +2899,7 @@ LUA_FUNCTION(LoadMesh)
     }
     if (v == (EMeshEntity *)g_game->GetPlayerControl()) {
         EKnapsackEntity *g = g_game->GetPlayerControl()->GetBackpack();
-        g->OnPlayerMeshChanged();
+        g->InitAnims();
     }
     lua_pushnumber(L, 1.0f);
     return 1;
@@ -2912,15 +2912,15 @@ LUA_FUNCTION(SetWorldMeshActive)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    unsigned int q = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int q = (unsigned int)lua_toid(L, 1);
     bool i = GetNumberArg(L, 2, false) != 0;
     bool w = v >= 3 ? (GetNumberArg(L, 3, true) != 0) : 1;
     void *f;
     if (q < 100) {
-        ResourceList *list = &((EWorldMeshMgr *)g_game->m_mainDomain)->m_meshes;
-        ResourceListNode *node = list->GetFromBack(q);
+        EListBase *list = &((EWorldMeshMgr *)g_game->m_mainDomain)->m_meshes;
+        ResourceListNode *node = list->FindIndex(q);
         if (!node)
-            node = list->GetFromBack(0);
+            node = list->FindIndex(0);
         if (!node)
             f = 0;
         else
@@ -2932,9 +2932,9 @@ LUA_FUNCTION(SetWorldMeshActive)
     if (u && u->GetOwnerMesh() != f)
         u->ClearObstacles();
     ((EWorldMeshMgr *)g_game->m_mainDomain)->SetActiveMesh(f);
-    ELevel *g = g_game->GetLevelManager()->GetLevel();
+    EScene *g = g_game->GetLevelManager()->GetLevel();
     if (g && g->GetMeshAnims()) {
-        for (EEntityIterator it((EDomain *)g->GetMeshAnims(), true, false); it.IsValid(); it.Next()) {
+        for (EEntityIter it((EDomain *)g->GetMeshAnims(), true, false); it.IsValid(); it.Next()) {
             EPhysics *p = it.Get()->GetPhysics();
             if (p)
                 p->ResetNavInfo(false);
@@ -2959,7 +2959,7 @@ LUA_FUNCTION(DebugDumpDomainEntities)
     if (!u)
         return 0;
     ScriptError("Starting entity dump of domains");
-    for (EEntityIterator f(u, w, false); f.IsValid(); f.Next()) {
+    for (EEntityIter f(u, w, false); f.IsValid(); f.Next()) {
         if (w)
             NativeDiagnostic("(%s) - %s", f.Get()->GetDomain()->GetName(), f.Get()->GetName());
         else
@@ -2977,7 +2977,7 @@ LUA_FUNCTION(LockMeshEntityLODLevel)
     if (!ent)
         return 0;
     unsigned int nLevel = (unsigned int)GetNumberArg(L, 2, false);
-    ent->m_mesh->LockLODLevel(nLevel);
+    ent->m_mesh->ForceLODValue(nLevel);
     return 0;
 }
 
@@ -3003,7 +3003,7 @@ LUA_FUNCTION(LoadAnim)
         v.m_position = 0;
     if (g)
         v.m_d = true;
-    if (!u->PlayAnim(k, w, q, &v)) {
+    if (!u->LoadAnim(k, w, q, &v)) {
         LuaCallSite(L);
         return 0;
     }
@@ -3065,7 +3065,7 @@ LUA_FUNCTION(LoadPriorityAnim)
     EAnimPlayParams v;
     v.m_channel = q;
     v.m_d = g;
-    if (!u->PlayAnim(k, w, f, &v)) {
+    if (!u->LoadAnim(k, w, f, &v)) {
         LuaCallSite(L);
         return 0;
     }
@@ -3105,7 +3105,7 @@ LUA_FUNCTION(EntityHasSkeleton)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, true);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, true);
     if (pMesh && pMesh->m_joints.m_count > 0)
         lua_pushnumber(L, 1);
     else
@@ -3126,8 +3126,8 @@ LUA_FUNCTION(IsPlayingAnim)
         lua_pushnumber(L, 0.0f);
         return 1;
     }
-    TList<ESkelAnimInstance> *i = &u->GetMesh()->m_joints[0]->m_skelAnims;
-    TList<ESkelAnimInstance> &q = *i;
+    TList<ESkelAnim_4954c0> *i = &u->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnim_4954c0> &q = *i;
     ResourceListNode *f;
     for (f = q.Begin(true); q.IsValid(f); q.StepForward(f)) {
         if (w && _stricmp(q.Get(f)->GetName(), w) != 0)
@@ -3159,8 +3159,8 @@ LUA_FUNCTION(SetAnimCompletion)
         lua_pushnil(L);
         return 1;
     }
-    TList<ESkelAnimInstance> *v = &f->GetMesh()->m_joints[0]->m_skelAnims;
-    TList<ESkelAnimInstance> &k = *v;
+    TList<ESkelAnim_4954c0> *v = &f->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnim_4954c0> &k = *v;
     ResourceListNode *g;
     for (g = k.Begin(true); k.IsValid(g); k.StepForward(g)) {
         if (i && _stricmp(k.Get(g)->GetName(), i) != 0)
@@ -3181,8 +3181,8 @@ LUA_FUNCTION(GetCurrentAnimName)
         return 0;
     float f = -1.0f;
     const char *i = 0;
-    TList<ESkelAnimInstance> *v = &u->GetMesh()->m_joints[0]->m_skelAnims;
-    TList<ESkelAnimInstance> &g = *v;
+    TList<ESkelAnim_4954c0> *v = &u->GetMesh()->m_joints[0]->m_skelAnims;
+    TList<ESkelAnim_4954c0> &g = *v;
     ResourceListNode *q;
     for (q = g.Begin(true); g.IsValid(q); g.StepForward(q)) {
         float k = *(float *)((char *)g.Get(q) + 0x58);
@@ -3233,7 +3233,7 @@ LUA_FUNCTION(SetPhysics)
     if (!ent)
         return 0;
     int myMode = (int)GetNumberArg(L, 2, false);
-    Vector3 pt = ent->GetPhysics()->GetPosition();
+    EVec3 pt = ent->GetPhysics()->GetPosition();
     switch (myMode) {
     case 0:
         break;
@@ -3272,7 +3272,7 @@ LUA_FUNCTION(CreateObject)
         if (v) {
             ESplitText u(v, '.');
             const char *f = u.Get(SplitCount(u) - 1);
-            int i = GetScriptMgr()->LoadClass(v, lua_tostring(L, -1), false);
+            int i = GetScriptMgr()->GetBaseClass(v, lua_tostring(L, -1), false);
             if (!i)
                 return 0;
             lua_getref(L, i);
@@ -3309,7 +3309,7 @@ LUA_FUNCTION_NOSTACK_TODO(DoFileDirectory)
 
 LUA_FUNCTION(GetBillboard)
 {
-    EMatrix view = g_game->GetRenderCamera()->GetViewMatrix();
+    EMat4 view = g_game->GetRenderCamera()->GetViewMatrix();
     EZeroVector3 right;
     EZeroVector3 up;
     EZeroVector3 dir;
@@ -3388,12 +3388,12 @@ LUA_FUNCTION(RemoveDecal)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    void *index = lua_torawvalue(L, 1);
+    void *index = lua_toid(L, 1);
     bool now = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
     if (now)
-        g_game->m_decals->RemoveDecalNow(index);
-    else
         g_game->m_decals->RemoveDecal(index);
+    else
+        g_game->m_decals->ExpireDecal(index);
     return 0;
 }
 
@@ -3402,9 +3402,9 @@ LUA_FUNCTION(RemoveAllDecals)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 2))
         return 0;
-    ETriggerA8 *newMesh = n >= 1 ? (ETriggerA8 *)GetTriggerA8Arg(L, 1, true) : 0;
-    EResource *tex = n >= 2 ? (EResource *)GetResourceArg(L, 2) : 0;
-    g_game->m_decals->RemoveAll(newMesh, tex ? tex->m_handle : 0);
+    EMesh *newMesh = n >= 1 ? (EMesh *)GetTriggerA8Arg(L, 1, true) : 0;
+    EGameTexture *tex = n >= 2 ? (EGameTexture *)GetResourceArg(L, 2) : 0;
+    g_game->m_decals->RemoveReferences(newMesh, tex ? tex->m_handle : 0);
     return 0;
 }
 
@@ -3413,10 +3413,10 @@ LUA_FUNCTION(GetEntityFeelCenter)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
-    Vector3 center = pMesh->m_model->m_collide->m_box.GetCenter();
+    EVec3 center = pMesh->m_model->m_collide->m_box.GetCenter();
     lua_pushnumber(L, center.x);
     lua_pushnumber(L, center.y);
     lua_pushnumber(L, center.z);
@@ -3428,17 +3428,17 @@ LUA_FUNCTION(GetEntityFeelExtent)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     if (pMesh->m_model->m_collide) {
-        Vector3 extentVal = pMesh->m_model->m_collide->m_box.GetExtent();
+        EVec3 extentVal = pMesh->m_model->m_collide->m_box.GetExtent();
         lua_pushnumber(L, extentVal.x);
         lua_pushnumber(L, extentVal.y);
         lua_pushnumber(L, extentVal.z);
         return 3;
     } else {
-        Vector3 size = pMesh->GetBounds().GetExtent();
+        EVec3 size = pMesh->GetBounds().GetExtent();
         lua_pushnumber(L, size.x);
         lua_pushnumber(L, size.y);
         lua_pushnumber(L, size.z);
@@ -3454,7 +3454,7 @@ LUA_FUNCTION(GetEntityLookCenter)
     EMeshEntity *ent = (EMeshEntity *)GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector3 center = ent->GetLookBox().GetCenter();
+    EVec3 center = ent->GetLookBox().GetCenter();
     lua_pushnumber(L, center.x);
     lua_pushnumber(L, center.y);
     lua_pushnumber(L, center.z);
@@ -3489,7 +3489,7 @@ LUA_FUNCTION(Levitate)
         return 0;
     float height = GetNumberArg(L, 2, false);
     float timeArg = GetNumberArg(L, 3, false);
-    e->GetPhysics()->MoveBy(Vector3(0, height, 0));
+    e->GetPhysics()->MoveBy(EVec3(0, height, 0));
     return 0;
 }
 
@@ -3508,7 +3508,7 @@ LUA_FUNCTION(CalculateRightVector)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 dir(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 dir(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     PushVectorXYZ(L, dir.CrossNormalized(g_upVector));
     return 3;
 }
@@ -3524,10 +3524,10 @@ LUA_FUNCTION_TODO(NudgeTowardPosition)
 
 LUA_FUNCTION(SetScriptValueTest)
 {
-    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes1", g_game->Get8190()->GetScriptObject());
-    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes2", "Howdy");
-    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes3", 34.0f);
-    g_game->m_scripts.SetValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes4", 98.7f);
+    g_game->m_scripts.SetScriptTableValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes1", g_game->Get8190()->GetScriptObject());
+    g_game->m_scripts.SetScriptTableValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes2", "Howdy");
+    g_game->m_scripts.SetScriptTableValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes3", 34.0f);
+    g_game->m_scripts.SetScriptTableValue(g_game->GetPlayerControl()->GetScriptObject(), "stats.Yes4", 98.7f);
     return 0;
 }
 
@@ -3536,10 +3536,10 @@ LUA_FUNCTION(CopyStaticPose)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *newFrom = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *newFrom = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!newFrom)
         return 0;
-    ETriggerA8 *theTo = (ETriggerA8 *)GetTriggerA8Arg(L, 2, false);
+    EMesh *theTo = (EMesh *)GetTriggerA8Arg(L, 2, false);
     if (!theTo)
         return 0;
     bool flag = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
@@ -3598,10 +3598,10 @@ LUA_FUNCTION(ForceRazJump)
         return 0;
     const char *to = GetStringArg(L, 1, false);
     EPlayerEntity *pc = g_game->GetPlayerControl();
-    if (g_game->GetCurrentControlHandlerId())
+    if (g_game->GetControlHandlerType())
         g_game->SetControlHandler(0, 0);
-    ENormalControlHandler *myHandler = (ENormalControlHandler *)g_game->GetControlHandler(0);
-    pc->ChangeAction(g_actionStand, 0, true, 0);
+    ENormalControlHandler *myHandler = (ENormalControlHandler *)g_game->GetControlHandlerByType(0);
+    pc->SetNewActionEx(g_actionStand, 0, true, 0);
     pc->GetPhysics()->m_flags.Set(0x15);
     myHandler->ForceJump(true, to);
     return 0;
@@ -3644,7 +3644,7 @@ LUA_FUNCTION(NativeMulQuatVec)
     if (!CheckArgs(L, 7, 7))
         return 0;
     EQuat q((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false), (float)GetNumberArg(L, 4, false));
-    Vector3 v((float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false), (float)GetNumberArg(L, 7, false));
+    EVec3 v((float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false), (float)GetNumberArg(L, 7, false));
     PushVector3(L, q * v);
     return 3;
 }
@@ -3664,13 +3664,13 @@ LUA_FUNCTION(NativeEulerToQuat)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 theEuler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 theEuler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     EQuat q;
-    Vector3 newAngles;
+    EVec3 newAngles;
     newAngles.x = theEuler.x;
     newAngles.y = theEuler.y;
     newAngles.z = theEuler.z;
-    q.SetEuler(newAngles);
+    q.FromEuler(newAngles);
     PushColor(L, *(Color *)&q);
     return 4;
 }
@@ -3680,7 +3680,7 @@ LUA_FUNCTION(NativeQuatFromAxisAngle)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    Vector3 myAxis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 myAxis(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     float angle = GetNumberArg(L, 4, false);
     EQuat result;
     EAxisAngle myAa(myAxis, angle);
@@ -3694,8 +3694,8 @@ LUA_FUNCTION(NativeQuatFromVectorPair)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 6, 6))
         return 0;
-    Vector3 from(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
-    Vector3 newToVal(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
+    EVec3 from(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 newToVal(GetNumberArg(L, 4, false), GetNumberArg(L, 5, false), GetNumberArg(L, 6, false));
     from.Normalize();
     newToVal.Normalize();
     PushColor(L, *(Color *)&QuatFromVectors(from, newToVal));
@@ -3800,7 +3800,7 @@ LUA_FUNCTION(BitStore)
             value &= ~nMask;
         value |= iBits;
     }
-    lua_pushrawnumber(L, value);
+    lua_pushid(L, value);
     return 1;
 }
 
@@ -3819,7 +3819,7 @@ LUA_FUNCTION(BitFetch)
         unsigned int mask = (1 << bits) - 1;
         result = (value >> shift) & mask;
     }
-    lua_pushrawnumber(L, result);
+    lua_pushid(L, result);
     return 1;
 }
 
@@ -3860,7 +3860,7 @@ LUA_FUNCTION(GetRootJointName)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     if (pMesh->m_joints.m_count > 0) {
@@ -3897,8 +3897,8 @@ LUA_FUNCTION(Get2DCoordsFromPos)
     if (!who)
         return 0;
     float fScale = n >= 2 ? GetNumberArg(L, 2, true) : 1.0f;
-    Vector3 pos = who->GetPhysics()->GetPosition();
-    Vector3 screen = g_game->GetCamera()->WorldToScreen(pos, 0);
+    EVec3 pos = who->GetPhysics()->GetPosition();
+    EVec3 screen = g_game->GetCamera()->WorldToScreen(pos, 0);
     float z = screen.z != 0 ? screen.z : 1.0f;
     float size = 1000.0 / z * fScale;
     lua_pushnumber(L, screen.x);
@@ -3931,8 +3931,8 @@ LUA_FUNCTION(IDsAreEqual)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    void *lhs = lua_torawvalue(L, 1);
-    void *rhs = lua_torawvalue(L, 2);
+    void *lhs = lua_toid(L, 1);
+    void *rhs = lua_toid(L, 2);
     lua_pushnumber(L, lhs == rhs);
     return 1;
 }

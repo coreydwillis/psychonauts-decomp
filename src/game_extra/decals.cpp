@@ -2,7 +2,7 @@
 #include "engine.h"
 #include "classes.h"
 
-void EDecalManager::RemoveDecalNow(void *id) // 0x00419790
+void EDecalManager::RemoveDecal(void *id) // 0x00419790
 {
     if (id) {
         EDecal *decal = m_decals->ElementTryToGet((unsigned int)(size_t)id);
@@ -11,7 +11,7 @@ void EDecalManager::RemoveDecalNow(void *id) // 0x00419790
     }
 }
 
-void EDecalManager::RemoveDecal(void *id) // 0x004197d0
+void EDecalManager::ExpireDecal(void *id) // 0x004197d0
 {
     if (id) {
         EDecal *decal = m_decals->ElementTryToGet((unsigned int)(size_t)id);
@@ -24,7 +24,7 @@ template EDecal *EDataArray<EDecal>::ElementGet(unsigned int id);  // 0x0041bdd0
 
 // 0x0041b0c0. A null mesh or texture matches any; returns whether any
 // decal went.
-bool EDecalManager::RemoveAll(ETriggerA8 *mesh, void *texture)
+bool EDecalManager::RemoveReferences(EMesh *mesh, void *texture)
 {
     bool removed = false;
     int i;
@@ -50,6 +50,6 @@ void EDecal::ReleaseBuffers() // 0x0041b5f0
     for (int i = 0; i < m_partCount; i++) {
         EDecalPart *part = &m_parts[i];
         if (part->m_indexBuffer)
-            g_game->m_renderer->ReleaseIndexBuffer(part->m_indexBuffer);
+            g_game->m_renderer->DeleteIndexBuffer(part->m_indexBuffer);
     }
 }

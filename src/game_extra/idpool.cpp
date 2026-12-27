@@ -8,15 +8,15 @@
 #include "sprites.h"
 #include "texture_entry.h"
 
-EResource *EResourceManager::Get(void *handle) // 0x00481b40
+EGameTexture *EGameTextureManager::GetTexture(void *handle) // 0x00481b40
 {
     return m_resources->ElementGet((unsigned int)(size_t)handle);
 }
 
-EResource *EResourceManager::GetById(int id) // 0x00482490
+EGameTexture *EGameTextureManager::FindTextureByHandle(int id) // 0x00482490
 {
     int i = 0;
-    EResource *resource;
+    EGameTexture *resource;
     for (resource = &m_resources->m_data[i]; i <= m_resources->m_lastIndex; i++, resource++) {
         if (!m_resources->ElementIsUsed(resource))
             continue;
@@ -26,7 +26,7 @@ EResource *EResourceManager::GetById(int id) // 0x00482490
     return 0;
 }
 
-ELight *ELightManager::Get(unsigned int handle) // 0x0042cb10
+ELight *ELightManager::GetLight(unsigned int handle) // 0x0042cb10
 {
     if (!handle)
         return 0;
@@ -76,14 +76,14 @@ POOL_ELEMENT(0x194, 0x194);                     // 0x00637ca0, 0x00637d50
 POOL_ELEMENT(0x154, 0x154);                     // 0x0066f470, 0x0066f4b0
 POOL_ELEMENT_CTOR(0x520, 0x520);                // 0x0066e100
 
-struct EPoolElement0x10_615c60 {
-    EPoolElement0x10_615c60();
+struct EPulsingHalo {
+    EPulsingHalo();
     unsigned int m_dataId;          // 0x00
     float m_4;                      // 0x04
     char pad8[0x10 - 8];
 };
 
-EResource::EResource() // 0x00428940
+EGameTexture::EGameTexture() // 0x00428940
 {
     m_data = 0;
     m_palette = 0;
@@ -96,7 +96,7 @@ EResource::EResource() // 0x00428940
     m_flags = 0;
 }
 
-EResource::~EResource() // 0x004289b0
+EGameTexture::~EGameTexture() // 0x004289b0
 {
     delete[] (EMemStorage *)m_data;
     m_data = 0;
@@ -123,7 +123,7 @@ ECameraPath::~ECameraPath() // 0x004d37a0
     m_points = 0;
 }
 
-EMenuList::EMenuList() : m_items(15, false) // 0x00628d00
+ETab::ETab() : m_items(15, false) // 0x00628d00
 {
     m_index = 0;
     m_24 = 0;
@@ -132,30 +132,30 @@ EMenuList::EMenuList() : m_items(15, false) // 0x00628d00
     m_c.Set(0.0f, 0.0f);
 }
 
-EPoolElement0x10_615c60::EPoolElement0x10_615c60() // 0x00615c60
+EPulsingHalo::EPulsingHalo() // 0x00615c60
 {
     m_4 = 0.0f;
 }
 
-EPoolElement0x10_68f4e0::EPoolElement0x10_68f4e0() // 0x0068f4e0
+EWaveBank::EWaveBank() // 0x0068f4e0
 {
     m_8 = -1;
 }
 
-EPoolElement0x10_68f4e0::~EPoolElement0x10_68f4e0() // 0x0068f500
+EWaveBank::~EWaveBank() // 0x0068f500
 {
     delete[] (EMemStorage *)m_buffer;
     m_buffer = 0;
 }
 
-EPoolElement0x10_68f530::EPoolElement0x10_68f530() // 0x0068f530
+ESoundBank::ESoundBank() // 0x0068f530
 {
     m_handle = 0;
     m_buffer = 0;
     m_d = false;
 }
 
-EPoolElement0x10_68f530::~EPoolElement0x10_68f530() // 0x0068f560
+ESoundBank::~ESoundBank() // 0x0068f560
 {
     if (m_handle)
         g_soundResult = g_soundDevice->ReleaseSample(m_handle);
@@ -163,7 +163,7 @@ EPoolElement0x10_68f530::~EPoolElement0x10_68f530() // 0x0068f560
     m_buffer = 0;
 }
 
-EPoolElement0x28_68f600::EPoolElement0x28_68f600() // 0x0068f600
+ESoundCue::ESoundCue() // 0x0068f600
 {
     m_4 = 0;
     m_8 = 0;
@@ -176,7 +176,7 @@ EPoolElement0x28_68f600::EPoolElement0x28_68f600() // 0x0068f600
     m_buffer24 = 0;
 }
 
-EPoolElement0x28_68f600::~EPoolElement0x28_68f600() // 0x0068f670
+ESoundCue::~ESoundCue() // 0x0068f670
 {
     m_1c = 0;
     delete[] (EMemStorage *)m_buffer24;
@@ -276,12 +276,12 @@ template void EDataArray<ELight>::ElementDelete(ELight *element); // 0x0042df60
 template ELight *EDataArray<ELight>::ElementGet(unsigned int id); // 0x0042e010
 template ELight *EDataArray<ELight>::ElementTryToGet(unsigned int id); // 0x0042e040
 
-// EResource
-template void EDataArray<EResource>::Dispose(); // 0x00484c80
-template unsigned int EDataArray<EResource>::ElementNew(); // 0x00484d20
-template void EDataArray<EResource>::ElementDelete(EResource *element); // 0x00484ef0
-template bool EDataArray<EResource>::SetCapacity(int capacity, bool force); // 0x00507f80
-template void EDataArray<EResource>::ResetCapacity(bool force); // 0x00507b80
+// EGameTexture
+template void EDataArray<EGameTexture>::Dispose(); // 0x00484c80
+template unsigned int EDataArray<EGameTexture>::ElementNew(); // 0x00484d20
+template void EDataArray<EGameTexture>::ElementDelete(EGameTexture *element); // 0x00484ef0
+template bool EDataArray<EGameTexture>::SetCapacity(int capacity, bool force); // 0x00507f80
+template void EDataArray<EGameTexture>::ResetCapacity(bool force); // 0x00507b80
 
 // ECameraPath
 template void EDataArray<ECameraPath>::ElementDeleteByID(unsigned int id); // 0x005470c0
@@ -350,13 +350,13 @@ template unsigned int EDataArray<EPoolElement0x520>::ElementNew(); // 0x00671780
 template EPoolElement0x520 *EDataArray<EPoolElement0x520>::ElementGet(unsigned int id); // 0x00671a70
 template EPoolElement0x520 *EDataArray<EPoolElement0x520>::ElementTryToGet(unsigned int id); // 0x00671a20
 
-// EPoolElement0x1c
-template EDataArray<EPoolElement0x1c>::EDataArray(const char *name, int capacity, int flags, int category); // 0x006916a0
-template void EDataArray<EPoolElement0x1c>::Dispose(); // 0x00691770
-template unsigned int EDataArray<EPoolElement0x1c>::ElementNew(); // 0x00691810
-template void EDataArray<EPoolElement0x1c>::ElementDelete(EPoolElement0x1c *element); // 0x006919e0
-template EPoolElement0x1c *EDataArray<EPoolElement0x1c>::ElementGet(unsigned int id); // 0x00691ad0
-template EPoolElement0x1c *EDataArray<EPoolElement0x1c>::ElementTryToGet(unsigned int id); // 0x00691a90
+// EChannel
+template EDataArray<EChannel>::EDataArray(const char *name, int capacity, int flags, int category); // 0x006916a0
+template void EDataArray<EChannel>::Dispose(); // 0x00691770
+template unsigned int EDataArray<EChannel>::ElementNew(); // 0x00691810
+template void EDataArray<EChannel>::ElementDelete(EChannel *element); // 0x006919e0
+template EChannel *EDataArray<EChannel>::ElementGet(unsigned int id); // 0x00691ad0
+template EChannel *EDataArray<EChannel>::ElementTryToGet(unsigned int id); // 0x00691a90
 
 // ETexture
 template EDataArray<ETexture>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681060
@@ -368,8 +368,8 @@ template ETexture *EDataArray<ETexture>::ElementTryToGet(unsigned int id); // 0x
 template bool EDataArray<ETexture>::SetCapacity(int capacity, bool force); // 0x00681c70
 template void EDataArray<ETexture>::ResetCapacity(bool force); // 0x006811d0
 
-// EMenuList
-template unsigned int EDataArray<EMenuList>::ElementNew(); // 0x0062aad0
+// ETab
+template unsigned int EDataArray<ETab>::ElementNew(); // 0x0062aad0
 
 // EPalette
 template EDataArray<EPalette>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681200
@@ -397,19 +397,19 @@ template EPoolElement0x4c_67d1e0 *EDataArray<EPoolElement0x4c_67d1e0>::ElementTr
 template bool EDataArray<EPoolElement0x4c_67d1e0>::SetCapacity(int capacity, bool force); // 0x0047f960
 template void EDataArray<EPoolElement0x4c_67d1e0>::ResetCapacity(bool force); // 0x0047f8f0
 
-// EPoolElement0x24
-template EDataArray<EPoolElement0x24>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681760
-template void EDataArray<EPoolElement0x24>::Dispose(); // 0x00681830
-template unsigned int EDataArray<EPoolElement0x24>::ElementNew(); // 0x00684110
-template void EDataArray<EPoolElement0x24>::ElementDelete(EPoolElement0x24 *element); // 0x006842f0
-template bool EDataArray<EPoolElement0x24>::SetCapacity(int capacity, bool force); // 0x00682270
-template void EDataArray<EPoolElement0x24>::ResetCapacity(bool force); // 0x00681900
+// EIndexBuffer_683b00
+template EDataArray<EIndexBuffer_683b00>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681760
+template void EDataArray<EIndexBuffer_683b00>::Dispose(); // 0x00681830
+template unsigned int EDataArray<EIndexBuffer_683b00>::ElementNew(); // 0x00684110
+template void EDataArray<EIndexBuffer_683b00>::ElementDelete(EIndexBuffer_683b00 *element); // 0x006842f0
+template bool EDataArray<EIndexBuffer_683b00>::SetCapacity(int capacity, bool force); // 0x00682270
+template void EDataArray<EIndexBuffer_683b00>::ResetCapacity(bool force); // 0x00681900
 
-// EPoolElement0x18
-template EDataArray<EPoolElement0x18>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681420
-template void EDataArray<EPoolElement0x18>::Dispose(); // 0x006814f0
-template unsigned int EDataArray<EPoolElement0x18>::ElementNew(); // 0x00684390
-template void EDataArray<EPoolElement0x18>::ElementDelete(EPoolElement0x18 *element); // 0x00684570
+// EVertexBuffer_683950
+template EDataArray<EVertexBuffer_683950>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00681420
+template void EDataArray<EVertexBuffer_683950>::Dispose(); // 0x006814f0
+template unsigned int EDataArray<EVertexBuffer_683950>::ElementNew(); // 0x00684390
+template void EDataArray<EVertexBuffer_683950>::ElementDelete(EVertexBuffer_683950 *element); // 0x00684570
 
 // EPoolElement0x14
 template EDataArray<EPoolElement0x14>::EDataArray(const char *name, int capacity, int flags, int category); // 0x006815c0
@@ -423,52 +423,52 @@ template void EDataArray<EPoolElement0x14>::ResetCapacity(bool force); // 0x0068
 template bool EDataArray<EPalette>::SetCapacity(int capacity, bool force); // 0x00681de0
 template void EDataArray<EPalette>::ResetCapacity(bool force); // 0x00681370
 
-// EPoolElement0x10_615c60
-template void EDataArray<EPoolElement0x10_615c60>::Dispose(); // 0x00626630
-template unsigned int EDataArray<EPoolElement0x10_615c60>::ElementNew(); // 0x006266a0
-template void EDataArray<EPoolElement0x10_615c60>::ElementDelete(EPoolElement0x10_615c60 *element); // 0x00626d20
-template void EDataArray<EPoolElement0x10_615c60>::ElementDeleteByID(unsigned int id); // 0x00626870
-template EPoolElement0x10_615c60 *EDataArray<EPoolElement0x10_615c60>::ElementTryToGet(unsigned int id); // 0x00626930
-template void EDataArray<EPoolElement0x10_615c60>::ElementDeleteAll(); // 0x006268a0
+// EPulsingHalo
+template void EDataArray<EPulsingHalo>::Dispose(); // 0x00626630
+template unsigned int EDataArray<EPulsingHalo>::ElementNew(); // 0x006266a0
+template void EDataArray<EPulsingHalo>::ElementDelete(EPulsingHalo *element); // 0x00626d20
+template void EDataArray<EPulsingHalo>::ElementDeleteByID(unsigned int id); // 0x00626870
+template EPulsingHalo *EDataArray<EPulsingHalo>::ElementTryToGet(unsigned int id); // 0x00626930
+template void EDataArray<EPulsingHalo>::ElementDeleteAll(); // 0x006268a0
 
-// EPoolElement0x14_68fe60
-template EDataArray<EPoolElement0x14_68fe60>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00691b80
-template EPoolElement0x14_68fe60 *EDataArray<EPoolElement0x14_68fe60>::ElementGet(unsigned int id); // 0x006904a0
-template EPoolElement0x14_68fe60 *EDataArray<EPoolElement0x14_68fe60>::ElementTryToGet(unsigned int id); // 0x00691b00
-template void EDataArray<EPoolElement0x14_68fe60>::Dispose(); // 0x00691c50
-template unsigned int EDataArray<EPoolElement0x14_68fe60>::ElementNew(); // 0x006901b0
-template void EDataArray<EPoolElement0x14_68fe60>::ElementDelete(EPoolElement0x14_68fe60 *element); // 0x00690380
-template void EDataArray<EPoolElement0x14_68fe60>::ElementDeleteAll(); // 0x00690410
+// ELoopingSound
+template EDataArray<ELoopingSound>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00691b80
+template ELoopingSound *EDataArray<ELoopingSound>::ElementGet(unsigned int id); // 0x006904a0
+template ELoopingSound *EDataArray<ELoopingSound>::ElementTryToGet(unsigned int id); // 0x00691b00
+template void EDataArray<ELoopingSound>::Dispose(); // 0x00691c50
+template unsigned int EDataArray<ELoopingSound>::ElementNew(); // 0x006901b0
+template void EDataArray<ELoopingSound>::ElementDelete(ELoopingSound *element); // 0x00690380
+template void EDataArray<ELoopingSound>::ElementDeleteAll(); // 0x00690410
 
-// EPoolElement0x10_68f4e0
-template void EDataArray<EPoolElement0x10_68f4e0>::Dispose(); // 0x006905a0
-template unsigned int EDataArray<EPoolElement0x10_68f4e0>::ElementNew(); // 0x00690640
-template void EDataArray<EPoolElement0x10_68f4e0>::ElementDelete(EPoolElement0x10_68f4e0 *element); // 0x00690810
-template void EDataArray<EPoolElement0x10_68f4e0>::ElementDeleteByID(unsigned int id); // 0x006908c0
-template EPoolElement0x10_68f4e0 *EDataArray<EPoolElement0x10_68f4e0>::ElementGet(unsigned int id); // 0x006908f0
-template EPoolElement0x10_68f4e0 *EDataArray<EPoolElement0x10_68f4e0>::ElementTryToGet(unsigned int id); // 0x00691b40
+// EWaveBank
+template void EDataArray<EWaveBank>::Dispose(); // 0x006905a0
+template unsigned int EDataArray<EWaveBank>::ElementNew(); // 0x00690640
+template void EDataArray<EWaveBank>::ElementDelete(EWaveBank *element); // 0x00690810
+template void EDataArray<EWaveBank>::ElementDeleteByID(unsigned int id); // 0x006908c0
+template EWaveBank *EDataArray<EWaveBank>::ElementGet(unsigned int id); // 0x006908f0
+template EWaveBank *EDataArray<EWaveBank>::ElementTryToGet(unsigned int id); // 0x00691b40
 
-// EPoolElement0x10_68f530
-template void EDataArray<EPoolElement0x10_68f530>::Dispose(); // 0x006909f0
-template unsigned int EDataArray<EPoolElement0x10_68f530>::ElementNew(); // 0x00690a90
-template void EDataArray<EPoolElement0x10_68f530>::ElementDelete(EPoolElement0x10_68f530 *element); // 0x00690c60
-template void EDataArray<EPoolElement0x10_68f530>::ElementDeleteByID(unsigned int id); // 0x00690d10
-template EPoolElement0x10_68f530 *EDataArray<EPoolElement0x10_68f530>::ElementGet(unsigned int id); // 0x00690d80
-template EPoolElement0x10_68f530 *EDataArray<EPoolElement0x10_68f530>::ElementTryToGet(unsigned int id); // 0x00690d40
+// ESoundBank
+template void EDataArray<ESoundBank>::Dispose(); // 0x006909f0
+template unsigned int EDataArray<ESoundBank>::ElementNew(); // 0x00690a90
+template void EDataArray<ESoundBank>::ElementDelete(ESoundBank *element); // 0x00690c60
+template void EDataArray<ESoundBank>::ElementDeleteByID(unsigned int id); // 0x00690d10
+template ESoundBank *EDataArray<ESoundBank>::ElementGet(unsigned int id); // 0x00690d80
+template ESoundBank *EDataArray<ESoundBank>::ElementTryToGet(unsigned int id); // 0x00690d40
 
-// EPoolElement0x28_68f600
-template void EDataArray<EPoolElement0x28_68f600>::Dispose(); // 0x00690e80
-template unsigned int EDataArray<EPoolElement0x28_68f600>::ElementNew(); // 0x00690f20
-template void EDataArray<EPoolElement0x28_68f600>::ElementDelete(EPoolElement0x28_68f600 *element); // 0x006910f0
-template void EDataArray<EPoolElement0x28_68f600>::ElementDeleteByID(unsigned int id); // 0x006911a0
-template EPoolElement0x28_68f600 *EDataArray<EPoolElement0x28_68f600>::ElementGet(unsigned int id); // 0x00691210
-template EPoolElement0x28_68f600 *EDataArray<EPoolElement0x28_68f600>::ElementTryToGet(unsigned int id); // 0x006911d0
+// ESoundCue
+template void EDataArray<ESoundCue>::Dispose(); // 0x00690e80
+template unsigned int EDataArray<ESoundCue>::ElementNew(); // 0x00690f20
+template void EDataArray<ESoundCue>::ElementDelete(ESoundCue *element); // 0x006910f0
+template void EDataArray<ESoundCue>::ElementDeleteByID(unsigned int id); // 0x006911a0
+template ESoundCue *EDataArray<ESoundCue>::ElementGet(unsigned int id); // 0x00691210
+template ESoundCue *EDataArray<ESoundCue>::ElementTryToGet(unsigned int id); // 0x006911d0
 
-// EPoolElement0x24_68fcd0
-template void EDataArray<EPoolElement0x24_68fcd0>::Dispose(); // 0x00691310
-template unsigned int EDataArray<EPoolElement0x24_68fcd0>::ElementNew(); // 0x006913b0
-template void EDataArray<EPoolElement0x24_68fcd0>::ElementDelete(EPoolElement0x24_68fcd0 *element); // 0x00691580
-template EPoolElement0x24_68fcd0 *EDataArray<EPoolElement0x24_68fcd0>::ElementGet(unsigned int id); // 0x00691670
+// ESoundSource
+template void EDataArray<ESoundSource>::Dispose(); // 0x00691310
+template unsigned int EDataArray<ESoundSource>::ElementNew(); // 0x006913b0
+template void EDataArray<ESoundSource>::ElementDelete(ESoundSource *element); // 0x00691580
+template ESoundSource *EDataArray<ESoundSource>::ElementGet(unsigned int id); // 0x00691670
 
 // EPoolElement0x44
 template EDataArray<EPoolElement0x44>::EDataArray(const char *name, int capacity, int flags, int category); // 0x00429810
@@ -520,14 +520,14 @@ template void EDataArray<EPoolElement0x34_626ab0>::ElementDelete(EPoolElement0x3
 template void EDataArray<EPoolElement0x34_626ab0>::ElementDeleteByID(unsigned int id); // 0x00626cb0
 template EPoolElement0x34_626ab0 *EDataArray<EPoolElement0x34_626ab0>::ElementTryToGet(unsigned int id); // 0x00626ce0
 
-// EMeshFragment
-template EDataArray<EMeshFragment>::EDataArray(const char *name, int capacity, int flags, int category); // 0x004540c0
-template void EDataArray<EMeshFragment>::Dispose(); // 0x00454190
-template unsigned int EDataArray<EMeshFragment>::ElementNew(); // 0x00454220
-template void EDataArray<EMeshFragment>::ElementDelete(EMeshFragment *element); // 0x004543f0
-template EMeshFragment *EDataArray<EMeshFragment>::ElementGet(unsigned int id); // 0x00454490
-template EMeshFragment *EDataArray<EMeshFragment>::ElementTryToGet(unsigned int id); // 0x00454860
-template void EDataArray<EMeshFragment>::SortIds(unsigned int *ids, int count, bool (*inOrder)(EMeshFragment *, EMeshFragment *)); // 0x004544c0
+// EMeshFrag
+template EDataArray<EMeshFrag>::EDataArray(const char *name, int capacity, int flags, int category); // 0x004540c0
+template void EDataArray<EMeshFrag>::Dispose(); // 0x00454190
+template unsigned int EDataArray<EMeshFrag>::ElementNew(); // 0x00454220
+template void EDataArray<EMeshFrag>::ElementDelete(EMeshFrag *element); // 0x004543f0
+template EMeshFrag *EDataArray<EMeshFrag>::ElementGet(unsigned int id); // 0x00454490
+template EMeshFrag *EDataArray<EMeshFrag>::ElementTryToGet(unsigned int id); // 0x00454860
+template void EDataArray<EMeshFrag>::SortIds(unsigned int *ids, int count, bool (*inOrder)(EMeshFrag *, EMeshFrag *)); // 0x004544c0
 
 // EPoolElement0xc
 template EDataArray<EPoolElement0xc>::EDataArray(const char *name, int capacity, int flags, int category); // 0x005d4a00
@@ -538,7 +538,7 @@ template void EDataArray<EPoolElement0xc>::ElementDeleteByID(unsigned int id); /
 template EPoolElement0xc *EDataArray<EPoolElement0xc>::ElementGet(unsigned int id); // 0x005d4d20
 template EPoolElement0xc *EDataArray<EPoolElement0xc>::ElementTryToGet(unsigned int id); // 0x005d4e60
 
-void EResourceManager::SetTrapTextureString(const char *str) // 0x004829b0
+void EGameTextureManager::SetTrapTextureString(const char *str) // 0x004829b0
 {
     StrFree(m_trapTextureString);
     m_trapTextureString = 0;

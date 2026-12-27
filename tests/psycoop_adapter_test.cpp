@@ -51,7 +51,7 @@ int main()
     };
     psycoop::DecompEngineAdapter adapter(hooks);
     require(adapter.initialize() && !adapter.is_lua_ready(), "unbound state");
-    EScriptManager scripts{};
+    EScriptVM scripts{};
     lua_State *vm = lua_open(0);
     require(vm != nullptr, "VM creation");
     scripts.m_L = vm;

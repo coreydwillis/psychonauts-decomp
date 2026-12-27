@@ -6,7 +6,7 @@ static const float s_stepSeconds = 0.03f;   // 0x00714434, provisional name
 static const float s_pulseSpeed = 20.0f;    // 0x00714430, provisional name
 static const float s_pulseSize = 0.3f;      // 0x00714438, provisional name
 
-void EUserItems::Reset() // 0x00618340
+void EUserItems::UnloadLevel() // 0x00618340
 {
     m_1a = true;
     m_state = STATE_HIDDEN;
@@ -25,10 +25,10 @@ void EUserItems::Reset() // 0x00618340
 }
 
 // Counts down one step at a time, and makes the counter swell with each step.
-void EUserItems::Update() // 0x00618520
+void EUserItems::frameMove() // 0x00618520
 {
     if (m_state != STATE_HIDDEN)
-        UpdateFlyingItems();
+        showCollectible();
     if (m_forceVisible) {
         m_1a = true;
         m_visible = 1.0f;

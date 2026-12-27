@@ -15,7 +15,7 @@ ELineQuery::ELineQuery(EEntity *entity) // 0x004156d0
 }
 
 // Copies the shape of an entity. The matrix, if there is one, replaces the one of the entity.
-ELineQuery *ELineQuery::SetEntity(EEntity *entity, const EMatrix *matrix) // 0x004119a0
+ELineQuery *ELineQuery::SetEntity(EEntity *entity, const EMat4 *matrix) // 0x004119a0
 {
     m_entity = entity;
     if (!m_entity)
@@ -47,14 +47,14 @@ ELineQuery *ELineQuery::SetEntity(EEntity *entity, const EMatrix *matrix) // 0x0
         break;
     }
     case ROTATED_SPHERES: {
-        const EMatrix *source = matrix ? matrix : &entity->GetPhysics()->GetMatrix();
-        const EMatrix &world = *source;
+        const EMat4 *source = matrix ? matrix : &entity->GetPhysics()->GetMatrix();
+        const EMat4 &world = *source;
         m_shape = SPHERES;
         m_numSpheres = physics->GetNumSpheres();
         int n = 0;
         for (n = 0; n < m_numSpheres; n++) {
             m_spheres[n].Set(physics->m_spheres[n]);
-            Vector3 center = world.TransformVector(m_spheres[n].m_center);
+            EVec3 center = world.TransformVector(m_spheres[n].m_center);
             m_spheres[n].m_center = center;
         }
         if (n == 0) {
@@ -139,7 +139,7 @@ bool ELineQuery::ShouldSkip(EEntity *entity) // 0x00411ea0
 }
 
 // True if the line hits something. The query then says what and where.
-bool EScene::TestLine(ELineQuery *query) // 0x0040db70
+bool ECollisionManager::CheckCollision(ELineQuery *query) // 0x0040db70
 {
     if (m_disabled)
         return false;
@@ -156,12 +156,12 @@ bool EScene::TestLine(ELineQuery *query) // 0x0040db70
         unsigned int flags = query->m_flags;
         if (query->m_triCache) {
             bool touched;
-            cached = TestSpheresCached(query, query->m_triCache, &touched);
+            cached = Collide_Spheres_Cache(query, query->m_triCache, &touched);
             if (touched)
                 query->m_flags |= ELineQuery::TOUCHED_CACHED;
         }
         level = TestSpheresLevel(query);
-        entities = TestSpheresEntities(query);
+        entities = Collide_Spheres_Entities(query);
         query->m_flags = flags;
         return cached == ELineQuery::HIT || level == ELineQuery::HIT || entities == ELineQuery::HIT;
     }
@@ -169,7 +169,7 @@ bool EScene::TestLine(ELineQuery *query) // 0x0040db70
         unsigned int flags = query->m_flags;
         if (query->m_triCache) {
             bool touched;
-            cached = TestSphereCached(query, query->m_triCache, &touched);
+            cached = Collide_OneSphere_Cache(query, query->m_triCache, &touched);
             if (touched)
                 query->m_flags |= ELineQuery::TOUCHED_CACHED;
         }
@@ -192,24 +192,24 @@ bool EScene::TestLine(ELineQuery *query) // 0x0040db70
     return false;
 }
 
-bool EScene::TestSphere(const Vector3 &from, const Vector3 &to, ELineQuery *query, EEntity *entity, float radius) // 0x0040da10
+bool ECollisionManager::LineCheck(const EVec3 &from, const EVec3 &to, ELineQuery *query, EEntity *entity, float radius) // 0x0040da10
 {
     query->m_entity = entity;
     query->m_radius = radius;
     query->m_shape = ELineQuery::SPHERE;
     query->SetLine(from, to);
-    return TestLine(query);
+    return CheckCollision(query);
 }
 
-bool EDomain::TestLine(ELineQuery *query) // 0x0041fe50
+bool EDomain::CheckForCollision(ELineQuery *query) // 0x0041fe50
 {
-    return m_scene->TestLine(query);
+    return m_scene->CheckCollision(query);
 }
 
 static int g_numEntitiesSkipped;            // 0x00782f6c, provisional names
 static int g_numEntitiesTested;             // 0x00782f70
 
-int EScene::TestSphereEntities(ELineQuery *query) // 0x0040e5d0
+int ECollisionManager::TestSphereEntities(ELineQuery *query) // 0x0040e5d0
 {
     if (query->m_flags & ELineQuery::NO_ENTITIES)
         return ELineQuery::NOT_TESTED;
@@ -223,14 +223,14 @@ int EScene::TestSphereEntities(ELineQuery *query) // 0x0040e5d0
             g_numEntitiesSkipped++;
         else {
             g_numEntitiesTested++;
-            if (it.GetItem().m_entity->TestLine(query))
+            if (it.GetItem().m_entity->CheckForCollision(query))
                 result = ELineQuery::HIT;
         }
     }
     return result;
 }
 
-int EScene::TestSpheresEntities(ELineQuery *query) // 0x0040e160
+int ECollisionManager::Collide_Spheres_Entities(ELineQuery *query) // 0x0040e160
 {
     if (query->m_flags & ELineQuery::NO_ENTITIES)
         return ELineQuery::NOT_TESTED;
@@ -253,7 +253,7 @@ int EScene::TestSpheresEntities(ELineQuery *query) // 0x0040e160
         copy.UseSphere(i);
         int result = ELineQuery::MISSED;
         for (TStackArrayIterator<EEntity *> entity(entities); entity.IsValid(); entity.Next()) {
-            if (entity.Get()->TestLine(&copy))
+            if (entity.Get()->CheckForCollision(&copy))
                 result = ELineQuery::HIT;
         }
         if (result == ELineQuery::HIT)
@@ -270,7 +270,7 @@ int EScene::TestSpheresEntities(ELineQuery *query) // 0x0040e160
     }
 }
 
-int EScene::TestSpheresLevel(ELineQuery *query) // 0x0040e720
+int ECollisionManager::TestSpheresLevel(ELineQuery *query) // 0x0040e720
 {
     if (!(query->m_flags & 7))
         return ELineQuery::NOT_TESTED;
@@ -299,7 +299,7 @@ int EScene::TestSpheresLevel(ELineQuery *query) // 0x0040e720
 
 int g_numLevelTests;                        // 0x00782f74, provisional name
 
-int EScene::TestSphereLevel(ELineQuery *query) // 0x0040e840
+int ECollisionManager::TestSphereLevel(ELineQuery *query) // 0x0040e840
 {
     if (!(query->m_flags & 7))
         return ELineQuery::NOT_TESTED;
@@ -307,7 +307,7 @@ int EScene::TestSphereLevel(ELineQuery *query) // 0x0040e840
         return ELineQuery::NOT_TESTED;
     int result = ELineQuery::MISSED;
     g_numLevelTests++;
-    if (m_mesh && m_mesh->TestLine(query)) {
+    if (m_mesh && m_mesh->CheckForCollision(query)) {
         query->m_hit = g_game->GetGameScript();
         result = ELineQuery::HIT;
     }
@@ -315,14 +315,14 @@ int EScene::TestSphereLevel(ELineQuery *query) // 0x0040e840
 }
 
 // Adds what the line hits in the level to a list that is sorted by distance.
-ELineHit *EScene::AddLevelHit(ELineQuery *query, ELineHit *hits) // 0x0040ec80
+EHitResult *ECollisionManager::MultiCollide_Domain(ELineQuery *query, EHitResult *hits) // 0x0040ec80
 {
     if (m_mesh) {
-        ELineHit *hit = m_mesh->FindHit(query, 0);
+        EHitResult *hit = m_mesh->CheckForCollision_new(query, 0);
         if (hit) {
             if (!hit->m_hit)
                 hit->m_hit = g_game->GetGameScript();
-            ELineHit **link = &hits;
+            EHitResult **link = &hits;
             while (true) {
                 if (!*link || (*link)->m_distance > hit->m_distance) {
                     hit->m_next = *link;
@@ -338,7 +338,7 @@ ELineHit *EScene::AddLevelHit(ELineQuery *query, ELineHit *hits) // 0x0040ec80
 
 // The same as TestSpheresLevel, but with the triangles near the entity. "complete" says whether
 // these were enough.
-int EScene::TestSpheresCached(ELineQuery *query, ETriCache *cache, bool *complete) // 0x00410200
+int ECollisionManager::Collide_Spheres_Cache(ELineQuery *query, ETriCache *cache, bool *complete) // 0x00410200
 {
     *complete = false;
     if (!g_game->m_useTriCaches)
@@ -353,7 +353,7 @@ int EScene::TestSpheresCached(ELineQuery *query, ETriCache *cache, bool *complet
     for (int i = 0; i < query->m_numSpheres; i++) {
         copy.UseSphere(i);
         bool one;
-        int result = TestSphereCached(&copy, cache, &one);
+        int result = Collide_OneSphere_Cache(&copy, cache, &one);
         *complete = *complete && one;
         if (result == ELineQuery::HIT)
             hit = i;
@@ -371,58 +371,58 @@ int EScene::TestSpheresCached(ELineQuery *query, ETriCache *cache, bool *complet
     }
 }
 
-void ELineQuery::Transform(const EMatrix &matrix, bool withHit) // 0x00411d10
+void ELineQuery::Transform(const EMat4 &matrix, bool withHit) // 0x00411d10
 {
-    m_from = ((EMatrix &)matrix).TransformPoint(m_from);
-    m_to = ((EMatrix &)matrix).TransformPoint(m_to);
+    m_from = ((EMat4 &)matrix).TransformPoint(m_from);
+    m_to = ((EMat4 &)matrix).TransformPoint(m_to);
     m_direction = m_to - m_from;
     m_length = m_direction.Normalize();
     if (withHit) {
         m_90 = matrix.TransformVector(m_90).Normalized();
-        (Vector3 &)m_9c = matrix.TransformVector(m_9c).Normalized();
+        (EVec3 &)m_9c = matrix.TransformVector(m_9c).Normalized();
         *(EPlane *)&m_normal = matrix.TransformPlane(*(EPlane *)&m_normal);
     }
 }
 
-ETriggerA8 *ELineQuery::GetMesh() // 0x00412210
+EMesh *ELineQuery::GetMesh() // 0x00412210
 {
     return m_mesh;
 }
 
 // The triangle that was hit, in the world.
-ETriangle ELineQuery::GetTriangle() // 0x00412270
+ETri3 ELineQuery::GetTriangle() // 0x00412270
 {
-    ETriggerA8 *mesh = GetMesh();
-    if (mesh->WorldMatrixIsIdentity())
+    EMesh *mesh = GetMesh();
+    if (mesh->InclusiveTransIsIdentity())
         return mesh->m_model->m_collide->GetTriangle(m_triangle);
     else {
-        EMatrix &matrix = (EMatrix &)mesh->GetWorldMatrix();
-        ETriangle triangle = mesh->m_model->m_collide->GetTriangle(m_triangle);
-        return ETriangle(TransformPoint(matrix, triangle.v[0]), TransformPoint(matrix, triangle.v[1]), TransformPoint(matrix, triangle.v[2]));
+        EMat4 &matrix = (EMat4 &)mesh->GetInclusiveTrans();
+        ETri3 triangle = mesh->m_model->m_collide->GetTriangle(m_triangle);
+        return ETri3(TransformPoint(matrix, triangle.v[0]), TransformPoint(matrix, triangle.v[1]), TransformPoint(matrix, triangle.v[2]));
     }
 }
 
-void ELineHit::Transform(const EMatrix &matrix) // 0x00411960
+void EHitResult::TransformBy(const EMat4 &matrix) // 0x00411960
 {
-    (Vector3 &)m_18 = TransformVector(matrix, m_18);
+    (EVec3 &)m_18 = TransformVector(matrix, m_18);
 }
 
 inline void *operator new(size_t size, EMemStack *stack, unsigned int align) { return stack->Alloc(size, align); }
 
 // Moves the line into the space of the mesh and tests it. Makes a hit if there is none to fill in.
-ELineHit *ETriggerA8::FindHit(ELineQuery *query, ELineHit *hit) // 0x004391d0
+EHitResult *EMesh::CheckForCollision_new(ELineQuery *query, EHitResult *hit) // 0x004391d0
 {
     if (!m_model->m_collide)
         return 0;
-    Vector3 to = query->m_to;
+    EVec3 to = query->m_to;
     float fLength = query->m_length;
     ELineQuery local(0);
     ELineQuery *myTest = query;
     bool myIsMoved = false;
-    if (!WorldMatrixIsIdentity()) {
+    if (!InclusiveTransIsIdentity()) {
         local = *query;
         myTest = &local;
-        myTest->Transform(GetInverseWorldMatrix(), false);
+        myTest->Transform(GetInvInclusiveTrans(), false);
         myIsMoved = true;
     }
     if (myTest->m_from == myTest->m_to && !(myTest->m_flags & ELineQuery::EVEN_WITHOUT_LENGTH))
@@ -434,8 +434,8 @@ ELineHit *ETriggerA8::FindHit(ELineQuery *query, ELineHit *hit) // 0x004391d0
         else
             return 0;
     case ELineQuery::SPHERES: {
-        Vector3 oldFrom = query->m_from;
-        Vector3 oldTo = query->m_to;
+        EVec3 oldFrom = query->m_from;
+        EVec3 oldTo = query->m_to;
         for (int i = 0; i < query->m_numSpheres; i++) {
             query->UseSphere(i);        // the original does not give the sphere to "test" if that is the copy
             if (query->m_length == 0.0 && !(myTest->m_flags & ELineQuery::EVEN_WITHOUT_LENGTH))
@@ -456,10 +456,10 @@ ELineHit *ETriggerA8::FindHit(ELineQuery *query, ELineHit *hit) // 0x004391d0
     }
 found:
     if (!hit)
-        hit = new (GetThreadMemStack(), 0) ELineHit;
-    hit->Set(myTest, fLength);
+        hit = new (GetThreadMemStack(), 0) EHitResult;
+    hit->CopyResults(myTest, fLength);
     if (myIsMoved)
-        hit->Transform(GetWorldMatrix());
+        hit->TransformBy(GetInclusiveTrans());
     else {
         query->m_to = to;
         query->m_length = fLength;

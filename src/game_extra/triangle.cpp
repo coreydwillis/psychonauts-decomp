@@ -4,17 +4,17 @@
 #include "geometry.h"
 
 struct ETriangleEdges {
-    ETriangleEdges(const ETriangle &t) : origin(t.v[0]), edge0(t.v[1] - t.v[0]), edge1(t.v[2] - t.v[0]) {}
+    ETriangleEdges(const ETri3 &t) : origin(t.v[0]), edge0(t.v[1] - t.v[0]), edge1(t.v[2] - t.v[0]) {}
 
-    Vector3 origin;
-    Vector3 edge0;
-    Vector3 edge1;
+    EVec3 origin;
+    EVec3 edge0;
+    EVec3 edge1;
 };
 
-float SqrDistanceToTriangle(const Vector3 &point, const ETriangle &tri, float *s, float *t) // 0x00693960
+float SqrDistanceToTriangle(const EVec3 &point, const ETri3 &tri, float *s, float *t) // 0x00693960
 {
     ETriangleEdges rkTri(tri);
-    Vector3 kToPoint = rkTri.origin - point;
+    EVec3 kToPoint = rkTri.origin - point;
     float fA00 = rkTri.edge0.LengthSq();
     float fA01 = rkTri.edge0.Dot(rkTri.edge1);
     float fA11 = rkTri.edge1.LengthSq();
@@ -169,20 +169,20 @@ float SqrDistanceToTriangle(const Vector3 &point, const ETriangle &tri, float *s
 
 // Both sides of the triangle are hit. Returns 0 for a miss, otherwise TRIANGLE_FACE with
 // the lowest bit set when the back was hit. uv can be null.
-int IntersectTriangle(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv) // 0x00694980
+int IntersectTriangle(const EVec3 &origin, const EVec3 &dir, float length, const ETri3 &tri, float &dist, EVec2 *uv) // 0x00694980
 {
-    Vector3 vEdge1 = tri.v[1] - tri.v[0];
-    Vector3 kE2 = tri.v[2] - tri.v[0];
-    Vector3 vP = dir.Cross(vEdge1);
+    EVec3 vEdge1 = tri.v[1] - tri.v[0];
+    EVec3 kE2 = tri.v[2] - tri.v[0];
+    EVec3 vP = dir.Cross(vEdge1);
     float fDet = kE2.Dot(vP);
     if (Abs(fDet) < g_epsilon)
         return 0;
-    Vector3 vS = origin - tri.v[0];
+    EVec3 vS = origin - tri.v[0];
     float fInvDet = 1.0f / fDet;
     float fV = vS.Dot(vP) * fInvDet;
     if (fV < 0.0 || fV > 1.0)
         return 0;
-    Vector3 vQ = vS.Cross(kE2);
+    EVec3 vQ = vS.Cross(kE2);
     float fB0 = dir.Dot(vQ) * fInvDet;
     if (fB0 < 0.0 || fB0 + fV > 1.0)
         return 0;
@@ -199,19 +199,19 @@ int IntersectTriangle(const Vector3 &origin, const Vector3 &dir, float length, c
 }
 
 // Only the front of the triangle is hit.
-int IntersectTriangleFront(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv) // 0x00694b30
+int IntersectTriangleFront(const EVec3 &origin, const EVec3 &dir, float length, const ETri3 &tri, float &dist, EVec2 *uv) // 0x00694b30
 {
-    Vector3 vEdge1 = tri.v[1] - tri.v[0];
-    Vector3 kE2 = tri.v[2] - tri.v[0];
-    Vector3 vP = dir.Cross(vEdge1);
+    EVec3 vEdge1 = tri.v[1] - tri.v[0];
+    EVec3 kE2 = tri.v[2] - tri.v[0];
+    EVec3 vP = dir.Cross(vEdge1);
     float fDet = kE2.Dot(vP);
     if (fDet < g_epsilon)
         return 0;
-    Vector3 vS = origin - tri.v[0];
+    EVec3 vS = origin - tri.v[0];
     float fV = vS.Dot(vP);
     if (fV < 0.0 || fV > fDet)
         return 0;
-    Vector3 vQ = vS.Cross(kE2);
+    EVec3 vQ = vS.Cross(kE2);
     float fB0 = dir.Dot(vQ);
     if (fB0 < 0.0 || fB0 + fV > fDet)
         return 0;
@@ -233,7 +233,7 @@ int IntersectTriangleFront(const Vector3 &origin, const Vector3 &dir, float leng
 
 // Returns which part of the triangle is closest to the center, or 0 if it is out of reach.
 // The edge from v[1] to v[2] is never reported: see OB-003 in docs/original-bugs.md.
-int SphereTouchesTriangle(const ETriangle &tri, const ESphere &sphere, float *sqrDist, float *s, float *t) // 0x00695400
+int SphereTouchesTriangle(const ETri3 &tri, const ESphere &sphere, float *sqrDist, float *s, float *t) // 0x00695400
 {
     float u, fT;
     float fDistSq = SqrDistanceToTriangle(sphere.center, tri, &u, &fT);
@@ -266,7 +266,7 @@ int SphereTouchesTriangle(const ETriangle &tri, const ESphere &sphere, float *sq
     return iResult;
 }
 
-void ETriangle::Project(const Vector3 &axis, float &fMin, float &fMax) const // 0x00695b20
+void ETri3::CalculateProjection(const EVec3 &axis, float &fMin, float &fMax) const // 0x00695b20
 {
     float fD0 = axis.Dot(v[0]);
     float fB = axis.Dot(v[1]);
@@ -285,31 +285,31 @@ void ETriangle::Project(const Vector3 &axis, float &fMin, float &fMax) const // 
 
 // Separating axis test. The loops that try the cross products of the edges project the
 // first triangle twice: see OB-002 in docs/original-bugs.md.
-bool TrianglesTouch(const ETriangle &tri0, const ETriangle &tri1) // 0x00695be0
+bool TrianglesTouch(const ETri3 &tri0, const ETri3 &tri1) // 0x00695be0
 {
     float fSMin0, fTMax0, rfMinV1, fTri1Max;
     int i, iE0;
-    Vector3 vProj;
+    EVec3 vProj;
     vProj.Zero();
-    Vector3 kD0[3] = { tri0.v[1] - tri0.v[0], tri0.v[2] - tri0.v[1], tri0.v[0] - tri0.v[2] };
-    Vector3 aNorm0 = kD0[0].Cross(kD0[1]);
+    EVec3 kD0[3] = { tri0.v[1] - tri0.v[0], tri0.v[2] - tri0.v[1], tri0.v[0] - tri0.v[2] };
+    EVec3 aNorm0 = kD0[0].Cross(kD0[1]);
     float fConst0 = aNorm0.Dot(tri0.v[0]);
-    tri1.Project(aNorm0, rfMinV1, fTri1Max);
+    tri1.CalculateProjection(aNorm0, rfMinV1, fTri1Max);
     if (fConst0 < rfMinV1 || fConst0 > fTri1Max)
         return false;
-    Vector3 kD1[3] = { tri1.v[1] - tri1.v[0], tri1.v[2] - tri1.v[1], tri1.v[0] - tri1.v[2] };
-    Vector3 kVNorm1 = kD1[0].Cross(kD1[1]);
-    Vector3 vCrossN = aNorm0.Cross(kVNorm1);
+    EVec3 kD1[3] = { tri1.v[1] - tri1.v[0], tri1.v[2] - tri1.v[1], tri1.v[0] - tri1.v[2] };
+    EVec3 kVNorm1 = kD1[0].Cross(kD1[1]);
+    EVec3 vCrossN = aNorm0.Cross(kVNorm1);
     if (vCrossN.Dot(vCrossN) >= g_epsilon * (aNorm0.Dot(aNorm0) * kVNorm1.Dot(kVNorm1))) {
         float fConst1 = kVNorm1.Dot(tri1.v[0]);
-        tri0.Project(kVNorm1, fSMin0, fTMax0);
+        tri0.CalculateProjection(kVNorm1, fSMin0, fTMax0);
         if (fConst1 < fSMin0 || fConst1 > fTMax0)
             return false;
         for (i = 0; i < 3; i++) {
             for (iE0 = 0; iE0 < 3; iE0++) {
                 vProj = kD0[iE0].Cross(kD1[i]);
-                tri0.Project(vProj, fSMin0, fTMax0);
-                tri0.Project(vProj, rfMinV1, fTri1Max);
+                tri0.CalculateProjection(vProj, fSMin0, fTMax0);
+                tri0.CalculateProjection(vProj, rfMinV1, fTri1Max);
                 if (fTMax0 < rfMinV1 || fTri1Max < fSMin0)
                     return false;
             }
@@ -318,15 +318,15 @@ bool TrianglesTouch(const ETriangle &tri0, const ETriangle &tri1) // 0x00695be0
         // parallel
         for (iE0 = 0; iE0 < 3; iE0++) {
             vProj = aNorm0.Cross(kD0[iE0]);
-            tri0.Project(vProj, fSMin0, fTMax0);
-            tri0.Project(vProj, rfMinV1, fTri1Max);
+            tri0.CalculateProjection(vProj, fSMin0, fTMax0);
+            tri0.CalculateProjection(vProj, rfMinV1, fTri1Max);
             if (fTMax0 < rfMinV1 || fTri1Max < fSMin0)
                 return false;
         }
         for (i = 0; i < 3; i++) {
             vProj = kVNorm1.Cross(kD1[i]);
-            tri0.Project(vProj, fSMin0, fTMax0);
-            tri1.Project(vProj, rfMinV1, fTri1Max);
+            tri0.CalculateProjection(vProj, fSMin0, fTMax0);
+            tri1.CalculateProjection(vProj, rfMinV1, fTri1Max);
             if (fTMax0 < rfMinV1 || fTri1Max < fSMin0)
                 return false;
         }
@@ -374,7 +374,7 @@ bool IntersectBoxes(const EBox &a, const EBox &b, EBox &out) // 0x006963a0
 }
 
 struct ECylinder {
-    Vector3 base;
+    EVec3 base;
     float radius;       // 0x0c
     float height;       // 0x10
 };
@@ -409,7 +409,7 @@ bool BoxTouchesFrustum(const EBox &box, const EFrustum &frustum) // 0x00696690
         return false;
     for (int i = 0; i < 6; i++) {
         const EPlane &plane = frustum.m_planes[i];
-        Vector3 vCorner(plane.normal.x >= 0.0 ? box.min.x : box.max.x,
+        EVec3 vCorner(plane.normal.x >= 0.0 ? box.min.x : box.max.x,
                         plane.normal.y >= 0.0 ? box.min.y : box.max.y,
                         plane.normal.z >= 0.0 ? box.min.z : box.max.z);
         if (plane.normal.Dot(vCorner) + plane.d > 0.0)
@@ -418,108 +418,108 @@ bool BoxTouchesFrustum(const EBox &box, const EFrustum &frustum) // 0x00696690
     return true;
 }
 
-Vector3 ETriangle::GetPoint(const Vector2 &uv) const // 0x00697130
+EVec3 ETri3::GetPoint(const EVec2 &uv) const // 0x00697130
 {
-    return Vector3(v[0].x + (v[1].x - v[0].x) * uv.x + (v[2].x - v[0].x) * uv.y,
+    return EVec3(v[0].x + (v[1].x - v[0].x) * uv.x + (v[2].x - v[0].x) * uv.y,
                    v[0].y + (v[1].y - v[0].y) * uv.x + (v[2].y - v[0].y) * uv.y,
                    v[0].z + (v[1].z - v[0].z) * uv.x + (v[2].z - v[0].z) * uv.y);
 }
 
-int ETriangle::CountSharedVertices(const ETriangle &o, float eps) const // 0x006971f0
+int ETri3::CountSharedVertices(const ETri3 &o, float eps) const // 0x006971f0
 {
-    return (IsNear(v[0], o.v[0], eps) || IsNear(v[0], o.v[1], eps) || IsNear(v[0], o.v[2], eps))
-         + (IsNear(v[1], o.v[0], eps) || IsNear(v[1], o.v[1], eps) || IsNear(v[1], o.v[2], eps))
-         + (IsNear(v[2], o.v[0], eps) || IsNear(v[2], o.v[1], eps) || IsNear(v[2], o.v[2], eps));
+    return (SphereLineCollision(v[0], o.v[0], eps) || SphereLineCollision(v[0], o.v[1], eps) || SphereLineCollision(v[0], o.v[2], eps))
+         + (SphereLineCollision(v[1], o.v[0], eps) || SphereLineCollision(v[1], o.v[1], eps) || SphereLineCollision(v[1], o.v[2], eps))
+         + (SphereLineCollision(v[2], o.v[0], eps) || SphereLineCollision(v[2], o.v[1], eps) || SphereLineCollision(v[2], o.v[2], eps));
 }
 
 // Relative to the first vertex.
-Vector3 ETriangle::GetCircumcenter() const // 0x00697370
+EVec3 ETri3::GetCircumcenter() const // 0x00697370
 {
-    Vector3 kE1 = v[1] - v[0];
-    Vector3 vEdge2 = v[2] - v[0];
+    EVec3 kE1 = v[1] - v[0];
+    EVec3 vEdge2 = v[2] - v[0];
     float fLenA = kE1.SquaredLength();
     float fB2 = vEdge2.SquaredLength();
-    Vector3 kN = kE1.Cross(vEdge2);
+    EVec3 kN = kE1.Cross(vEdge2);
     float fScale = SafeDivide(0.5f, kN.SquaredLength());
-    return Vector3(((fLenA * vEdge2.y - fB2 * kE1.y) * kN.z - (fLenA * vEdge2.z - fB2 * kE1.z) * kN.y) * fScale,
+    return EVec3(((fLenA * vEdge2.y - fB2 * kE1.y) * kN.z - (fLenA * vEdge2.z - fB2 * kE1.z) * kN.y) * fScale,
                    ((fLenA * vEdge2.z - fB2 * kE1.z) * kN.x - (fLenA * vEdge2.x - fB2 * kE1.x) * kN.z) * fScale,
                    ((fLenA * vEdge2.x - fB2 * kE1.x) * kN.y - (fLenA * vEdge2.y - fB2 * kE1.y) * kN.x) * fScale);
 }
 
 // The middle of the smallest sphere around the triangle, relative to the first
 // vertex. An obtuse triangle uses the middle of its longest edge.
-Vector3 ETriangle::GetBoundingCenter() const // 0x006974a0
+EVec3 ETri3::GetBoundingCenter() const // 0x006974a0
 {
-    Vector3 kEdge3 = v[2] - v[1];
+    EVec3 kEdge3 = v[2] - v[1];
     float fA = kEdge3.SquaredLength();
-    Vector3 kE1 = v[1] - v[0];
-    Vector3 vEdge2 = v[2] - v[0];
+    EVec3 kE1 = v[1] - v[0];
+    EVec3 vEdge2 = v[2] - v[0];
     float fLenA = kE1.SquaredLength();
     float fB2 = vEdge2.SquaredLength();
     if (fLenA + fB2 < fA) {
-        Vector3 mid = v[1] + 0.5f * kEdge3;
+        EVec3 mid = v[1] + 0.5f * kEdge3;
         return mid - v[0];
     } else if (fB2 + fA < fLenA)
         return 0.5f * kE1;
     else if (fA + fLenA < fB2)
         return 0.5f * vEdge2;
-    Vector3 kN = kE1.Cross(vEdge2);
+    EVec3 kN = kE1.Cross(vEdge2);
     float fScale = 0.5 / kN.SquaredLength();
-    return Vector3(((fLenA * vEdge2.y - fB2 * kE1.y) * kN.z - (fLenA * vEdge2.z - fB2 * kE1.z) * kN.y) * fScale,
+    return EVec3(((fLenA * vEdge2.y - fB2 * kE1.y) * kN.z - (fLenA * vEdge2.z - fB2 * kE1.z) * kN.y) * fScale,
                    ((fLenA * vEdge2.z - fB2 * kE1.z) * kN.x - (fLenA * vEdge2.x - fB2 * kE1.x) * kN.z) * fScale,
                    ((fLenA * vEdge2.x - fB2 * kE1.x) * kN.y - (fLenA * vEdge2.y - fB2 * kE1.y) * kN.x) * fScale);
 }
 
-Vector2 ETriangle::GetBarycentric(const Vector3 &point) const // 0x006976d0
+EVec2 ETri3::GetBarycentric(const EVec3 &point) const // 0x006976d0
 {
-    Vector3 vAB = v[1] - v[0];
-    Vector3 vP = point - v[0];
-    Vector3 vSpan2 = v[2] - v[0];
-    Vector3 kN = vAB.Cross(vSpan2);
-    Vector3 vExP = vAB.Cross(vP);
-    Vector3 vPxE2 = vP.Cross(vSpan2);
+    EVec3 vAB = v[1] - v[0];
+    EVec3 vP = point - v[0];
+    EVec3 vSpan2 = v[2] - v[0];
+    EVec3 kN = vAB.Cross(vSpan2);
+    EVec3 vExP = vAB.Cross(vP);
+    EVec3 vPxE2 = vP.Cross(vSpan2);
     float fInv = 1.0f / kN.Dot(kN);
     float fU1 = vPxE2.Dot(kN) * fInv;
     float fBeta = vExP.Dot(kN) * fInv;
-    return Vector2(fU1, fBeta);
+    return EVec2(fU1, fBeta);
 }
 
-Vector2 ETriangle2::GetPoint(const Vector2 &uv) const // 0x00697d20
+EVec2 ETriangle2::GetPoint(const EVec2 &uv) const // 0x00697d20
 {
-    return Vector2(v[0].x + (v[1].x - v[0].x) * uv.x + (v[2].x - v[0].x) * uv.y,
+    return EVec2(v[0].x + (v[1].x - v[0].x) * uv.x + (v[2].x - v[0].x) * uv.y,
                    v[0].y + (v[1].y - v[0].y) * uv.x + (v[2].y - v[0].y) * uv.y);
 }
 
-Vector2 ETriangle2::GetBarycentric(const Vector2 &point) const // 0x00697c10
+EVec2 ETriangle2::GetBarycentric(const EVec2 &point) const // 0x00697c10
 {
-    Vector2 e1 = v[1] - v[0];
-    Vector2 vEdge2 = v[2] - v[0];
-    Vector2 p = point - v[0];
+    EVec2 e1 = v[1] - v[0];
+    EVec2 vEdge2 = v[2] - v[0];
+    EVec2 p = point - v[0];
     float det = e1.Cross(vEdge2);
     float fInv = SafeDivide(1.0f, det);
-    Vector2 vUV(p.Cross(vEdge2) * fInv, e1.Cross(p) * fInv);
+    EVec2 vUV(p.Cross(vEdge2) * fInv, e1.Cross(p) * fInv);
     return vUV.ClampBarycentric();
 }
 
 struct ELine2 {
-    Vector2 start;
-    Vector2 end;
+    EVec2 start;
+    EVec2 end;
 };
 
-float DistanceToLine2(const Vector2 &point, const ELine2 &line, float *t) // 0x00693430
+float DistanceToLine2(const EVec2 &point, const ELine2 &line, float *t) // 0x00693430
 {
-    Vector2 vDir = line.end - line.start;
+    EVec2 vDir = line.end - line.start;
     float fLen = vDir.Normalize();
-    Vector2 vDiff = point - line.start;
+    EVec2 vDiff = point - line.start;
     float u = SafeDivide(vDir.Dot(vDiff), fLen);
     if (t)
         *t = u;
     return Abs(vDiff.Cross(vDir));
 }
 
-float DistanceToSegment2(const Vector2 &point, const ESegment2 &segment, float *t) // 0x00693500
+float DistanceToSegment2(const EVec2 &point, const ESegment2 &segment, float *t) // 0x00693500
 {
-    Vector2 vDiff = point - segment.start;
+    EVec2 vDiff = point - segment.start;
     float fT = SafeDivide(segment.dir.Dot(vDiff), segment.length);
     if (fT < g_epsilon) {
         if (t)

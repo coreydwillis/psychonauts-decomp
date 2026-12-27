@@ -11,7 +11,7 @@
 
 void FreeActionString(const char *text);     // 0x00406bd0, provisional name
 
-EActionInstruction::~EActionInstruction() // 0x00407b00
+EActionListItem::~EActionListItem() // 0x00407b00
 {
     if (m_opcode == 3) {
         if (m_ref != -1)
@@ -21,26 +21,26 @@ EActionInstruction::~EActionInstruction() // 0x00407b00
     }
 }
 
-EActionRow::~EActionRow() // 0x00407c20
+EActionState::~EActionState() // 0x00407c20
 {
     FreeActionString(m_name);
 }
 
-EActionCursor::EActionCursor(EActionInstruction *instruction) // 0x00407b70, 41
+EActionPos::EActionPos(EActionListItem *instruction) // 0x00407b70, 41
 {
     m_instruction = instruction;
     m_anim = 0;
     m_done = false;
 }
 
-EActionRow *EActionTable::GetRow(unsigned short index) // 0x00407cf0, 52
+EActionState *EActionTable::GetState(unsigned short index) // 0x00407cf0, 52
 {
     if (index >= m_rows.m_count)
         return 0;
     return &m_rows[index];
 }
 
-const char *EActionTable::GetName(unsigned short index) // 0x00407d30, 52
+const char *EActionTable::GetStateName(unsigned short index) // 0x00407d30, 52
 {
     if (index >= m_rows.m_count)
         return 0;
@@ -48,7 +48,7 @@ const char *EActionTable::GetName(unsigned short index) // 0x00407d30, 52
 }
 
 // Case-sensitive, first match wins; a miss returns 0xffff.
-unsigned short EActionTable::FindAction(const char *name) // 0x00407d70, 170
+unsigned short EActionTable::GetStateIndex(const char *name) // 0x00407d70, 170
 {
     for (unsigned int i = 0; i < m_rows.m_count; i++) {
         if (strcmp(name, m_rows[i].m_name) == 0)
@@ -57,18 +57,18 @@ unsigned short EActionTable::FindAction(const char *name) // 0x00407d70, 170
     return 0xffff;
 }
 
-EActionInstruction *EActionTable::GetEntryTransition(unsigned short action) // 0x00407e20, 34
+EActionListItem *EActionTable::GetBeginStateEntry(unsigned short action) // 0x00407e20, 34
 {
-    return GetTransition(m_entryAction, action);
+    return GetEntry(m_entryAction, action);
 }
 
-EActionInstruction *EActionTable::GetExitTransition(unsigned short action) // 0x00407e50, 34
+EActionListItem *EActionTable::GetEndStateEntry(unsigned short action) // 0x00407e50, 34
 {
-    return GetTransition(m_exitAction, action);
+    return GetEntry(m_exitAction, action);
 }
 
 // Bounds-checked matrix lookup; 0xffff marks no transition.
-EActionInstruction *EActionTable::GetTransition(unsigned short from, unsigned short to) // 0x00407e80, 197
+EActionListItem *EActionTable::GetEntry(unsigned short from, unsigned short to) // 0x00407e80, 197
 {
     if (!IsValidPair(from, to))
         return 0;
@@ -82,55 +82,55 @@ EActionInstruction *EActionTable::GetTransition(unsigned short from, unsigned sh
 }
 
 // Actor-side switching. Offsets 0xac/0xb0 are observed; 0x00440c70 remains external.
-const char *EMeshEntity::GetActionState(int index) // 0x00440ac0, 79
+const char *EMeshEntity::GetActionName(int index) // 0x00440ac0, 79
 {
     if (index == -1)
         index = m_currentAction;
-    return m_actionTable ? m_actionTable->GetName((unsigned short)index) : 0;
+    return m_actionTable ? m_actionTable->GetStateName((unsigned short)index) : 0;
 }
 
-bool EMeshEntity::ChangeAction(int index, int debug, bool flag, const char *state) // 0x00440b30, 117
+bool EMeshEntity::SetNewActionEx(int index, int debug, bool flag, const char *state) // 0x00440b30, 117
 {
     if (index == m_currentAction)
         return true;
     if (debug && index != m_currentAction)
-        DebugPrintf("%s -> %s (%s)", GetActionState(-1), GetActionState(index), state ? state : "");
-    return SwitchAction(index, flag, state);
+        DebugPrintf("%s -> %s (%s)", GetActionName(-1), GetActionName(index), state ? state : "");
+    return SetNewAction_internal(index, flag, state);
 }
 
-bool EMeshEntity::SetNewActionState(const char *action, int debug, bool flag, const char *state) // 0x00440bb0, 80
+bool EMeshEntity::SetNewActionEx(const char *action, int debug, bool flag, const char *state) // 0x00440bb0, 80
 {
     if (!m_actionTable)
         return false;
-    int index = m_actionTable->FindAction(action);
-    return ChangeAction(index, debug, flag, state);
+    int index = m_actionTable->GetStateIndex(action);
+    return SetNewActionEx(index, debug, flag, state);
 }
 
 bool EMeshEntity::SetNewAction(const char *action, bool flag) // 0x00440c00, 108
 {
     if (!m_actionTable)
         return false;
-    unsigned short index = m_actionTable->FindAction(action);
+    unsigned short index = m_actionTable->GetStateIndex(action);
     if (m_currentAction == index)
         return true;
     if (index == 0xffff)
         return false;
-    return SwitchAction(index, flag, 0);
+    return SetNewAction_internal(index, flag, 0);
 }
 // Runs instructions until one waits; opcode 8 ends the sequence. 0x00441240 is external.
-bool EMeshEntity::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 234
+bool EMeshEntity::RunActions(EActionPos &step, bool flag) // 0x00441b00, 234
 {
     while (step.m_instruction) {
-        if (step.m_instruction->m_opcode == EActionInstruction::END) {
+        if (step.m_instruction->m_opcode == EActionListItem::END) {
             step.m_instruction = 0;
             step.m_anim = 0;
             return false;
         }
-        if (!ExecuteStep(step, flag)) {
+        if (!ExecuteAction(step, flag)) {
             if (!step.m_instruction)
                 return false;
-            EActionInstruction *instruction = step.m_instruction;
-            if (instruction->m_opcode == EActionInstruction::PLAY_ANIM && instruction->m_play.m_looping && instruction->m_play.m_1 && step.m_anim) {
+            EActionListItem *instruction = step.m_instruction;
+            if (instruction->m_opcode == EActionListItem::PLAY_ANIM && instruction->m_play.m_looping && instruction->m_play.m_1 && step.m_anim) {
                 return true;
             } else {
                 return false;
@@ -140,7 +140,7 @@ bool EMeshEntity::AdvanceStep(EActionCursor &step, bool flag) // 0x00441b00, 234
                 return false;
             step.m_instruction++;
             step.m_anim = 0;
-            if (step.m_instruction->m_opcode == EActionInstruction::END)
+            if (step.m_instruction->m_opcode == EActionListItem::END)
                 step.m_instruction = 0;
         }
     }
@@ -159,7 +159,7 @@ void EMeshEntity::ResetAction() // 0x00440b10, 24
     m_currentAction = -1;
 }
 
-bool EMeshEntity::IsCurrentAction(int index) // 0x00441bf0, 32 (name provisional)
+bool EMeshEntity::InAction(int index) // 0x00441bf0, 32 (name provisional)
 {
     return index == m_currentAction;
 }
@@ -172,7 +172,7 @@ extern EDebugChannel g_debugChannels[];
 inline bool IsDebugChannelEnabled(int channel) { return g_debugChannels[channel].m_enabled; }
 
 // Runs the exit transition, commits the new action, then runs the entry transition.
-bool EMeshEntity::SwitchAction(int index, bool flag, const char *state) // 0x00440c70, 734
+bool EMeshEntity::SetNewAction_internal(int index, bool flag, const char *state) // 0x00440c70, 734
 {
     if (!m_actionTable)
         return false;
@@ -182,10 +182,10 @@ bool EMeshEntity::SwitchAction(int index, bool flag, const char *state) // 0x004
         bool toBase = index == g_actionStand || index == g_actionJump || index == g_actionMovement ||
                       index == g_actionIdleGeneral;
         if (1)
-            DebugPrintf("%s -> %s", GetActionState(-1), GetActionState(index));
+            DebugPrintf("%s -> %s", GetActionName(-1), GetActionName(index));
     }
     if (m_currentAction == -1) {
-        unsigned short init = m_actionTable->FindAction("Init");
+        unsigned short init = m_actionTable->GetStateIndex("Init");
         if (init == 0xffff)
             init = 0;
         m_currentAction = init;
@@ -194,42 +194,42 @@ bool EMeshEntity::SwitchAction(int index, bool flag, const char *state) // 0x004
         return true;
     if (index == -1)
         return false;
-    EActionRow *row = m_actionTable->GetRow(m_currentAction);
+    EActionState *row = m_actionTable->GetState(m_currentAction);
     if (row->m_locked)
         return false;
-    EActionInstruction *transition = m_actionTable->GetTransition(m_currentAction, index);
+    EActionListItem *transition = m_actionTable->GetEntry(m_currentAction, index);
     if (!transition) {
-        const char *from = m_actionTable->GetName(m_currentAction);
+        const char *from = m_actionTable->GetStateName(m_currentAction);
         {
-            const char *to = m_actionTable->GetName(index);
+            const char *to = m_actionTable->GetStateName(index);
             DebugPrintf("no transition %s -> %s", from, to);
         }
         return false;
     }
     {
-        *m_actionCursor = EActionCursor(transition);
+        *m_actionCursor = EActionPos(transition);
         int previous = m_currentAction;
-        AdvanceStep(EActionCursor(m_actionTable->GetExitTransition(m_currentAction)), true);
+        RunActions(EActionPos(m_actionTable->GetEndStateEntry(m_currentAction)), true);
         if (m_currentAction != previous)
             return true;
         m_previousAction = m_currentAction;
         m_currentAction = index;
         m_actionState = state;
-        AdvanceStep(EActionCursor(m_actionTable->GetEntryTransition(m_currentAction)), true);
-        Vf24();
+        RunActions(EActionPos(m_actionTable->GetBeginStateEntry(m_currentAction)), true);
+        onActionChanged();
         if (flag && m_currentAction == index)
-            AdvanceStep(*m_actionCursor, false);
+            RunActions(*m_actionCursor, false);
         return true;
     }
 }
-void FixLedgeAnim(ESkelAnimInstance *anim);     // 0x004418f0, provisional name
+void _AdjustAnimRoot(ESkelAnim_4954c0 *anim);     // 0x004418f0
 
-int EMeshEntity::FindAction(const char *name) // 0x00440a70
+int EMeshEntity::GetActionNumber(const char *name) // 0x00440a70
 {
     if (!m_actionTable || !name)
         return m_currentAction;
     else
-        return m_actionTable->FindAction(name);
+        return m_actionTable->GetStateIndex(name);
 }
 
 static bool s_playerActionsFound = false;   // 0x00783464
@@ -239,15 +239,15 @@ static bool s_bubbleActionsFound = false;   // 0x00783465
 // action numbers, the first time only.
 bool EMeshEntity::SetActionTable(const char *name, bool preload, int unknown) // 0x00440050
 {
-    EFile tableFile;
-    if (!tableFile.Open(name, 1))
+    ELogFile tableFile;
+    if (!tableFile.OpenLog(name, 1))
         return false;
     if (m_actionTable) {
         delete m_actionTable;
         m_currentAction = -1;
         m_actionTable = 0;
     }
-    unsigned int size = tableFile.GetSize();
+    unsigned int size = tableFile.CloseLog();
     void *buffer = new (0) EMemStorage[size];
     unsigned int amount = tableFile.Read(buffer, 1, size);
     tableFile.Close();
@@ -257,144 +257,144 @@ bool EMeshEntity::SetActionTable(const char *name, bool preload, int unknown) //
     EMemFile memory;
     memory.Open(buffer, amount, false, true);
     m_actionTable = new EActionTable;
-    if (!m_actionTable->Load(memory))
+    if (!m_actionTable->ReadActionTable(memory))
         return false;
     tableFile.Close();
     if (preload)
         m_actionTable->PreloadAnims();
     if (!s_playerActionsFound && (strstr(name, "dart.asd") || strstr(name, "Dart.asd") || strstr(name, "RazNew.asd"))) {
-        g_actionPreload = FindAction("_Preload");
-        g_actionBubbleFall = FindAction("Bubble Fall");
-        g_actionBubbleHitHead = FindAction("Bubble Hit Head");
-        g_actionBubbleHover = FindAction("Bubble Hover");
-        g_actionBubbleIdle = FindAction("Bubble Idle");
-        g_actionBubbleJump = FindAction("Bubble Jump");
-        g_actionBubbleDoubleJump = FindAction("Bubble Double Jump");
-        g_actionBubbleMount = FindAction("Bubble Mount");
-        g_actionBubbleMountFast = FindAction("Bubble Mount Fast");
-        g_actionBubbleMountAir = FindAction("Bubble Mount Air");
-        g_actionBubbleSuperJump = FindAction("Bubble Super Jump");
-        g_actionBubbleWalk = FindAction("Bubble Walk");
-        g_actionCantileverGrab = FindAction("Cantilever Grab");
-        g_actionCantileverHang = FindAction("Cantilever Hang");
-        g_actionCantileverTurn = FindAction("Cantilever Turn");
-        g_actionCantileverDismountFwd = FindAction("Cantilever Dismount Fwd");
-        g_actionCantileverDismountBkwd = FindAction("Cantilever Dismount Bkwd");
-        g_actionZLockJump = FindAction("ZLock Jump");
-        g_actionClairvoyance = FindAction("Clairvoyance");
-        g_actionClimbLedge = FindAction("Climb Ledge");
-        g_actionCanoeIdle = FindAction("Canoe Idle");
-        g_actionCanoeMove = FindAction("Canoe Move");
-        g_actionCower = FindAction("Cower");
-        g_actionCreep = FindAction("Creep");
-        g_actionDeath = FindAction("Death");
-        g_actionDoNothing = FindAction("Do Nothing");
-        g_actionFall = FindAction("Fall");
-        g_actionFirestarting = FindAction("Firestarting");
-        g_actionFirestartingEnd = FindAction("Firestarting End");
-        g_actionHangLedge = FindAction("Hang Ledge");
-        g_actionHangShimmyL = FindAction("Hang Shimmy L");
-        g_actionHangShimmyR = FindAction("Hang Shimmy R");
-        g_actionHangStill = FindAction("Hang Still");
-        g_actionHangDismount = FindAction("Hang Dismount");
-        g_actionHit = FindAction("Hit");
-        g_actionHitHead = FindAction("Hit Head");
-        g_actionIdleGeneral = FindAction("Idle General");
-        g_actionInit = FindAction("Init");
-        g_actionIntoTheMind = FindAction("Into The Mind");
-        g_actionInvisibility = FindAction("Invisibility");
-        g_actionJump = FindAction("Jump");
-        g_actionDoubleJump = FindAction("Double Jump");
-        g_actionKnockBack = FindAction("Knock Back");
-        g_actionLadderDismountTop = FindAction("Ladder Dismount Top");
-        g_actionLadderDown = FindAction("Ladder Down");
-        g_actionLadderMountTop = FindAction("Ladder Mount Top");
-        g_actionLadderStill = FindAction("Ladder Still");
-        g_actionLadderUp = FindAction("Ladder Up");
-        g_actionLand = FindAction("Land");
-        g_actionLandHard = FindAction("Land Hard");
-        g_actionLandTumble = FindAction("Land Tumble");
-        g_actionLandHop = FindAction("Land Hop");
-        g_actionLedgeMount = FindAction("Ledge Mount");
-        g_actionMovement = FindAction("Movement");
-        g_actionMelee = FindAction("Melee");
-        g_actionAirMelee = FindAction("Air Melee");
-        g_actionMeleeFall = FindAction("Melee Fall");
-        g_actionBubbleAirMelee = FindAction("Bubble Air Melee");
-        g_actionBubbleMeleeFall = FindAction("Bubble Melee Fall");
-        g_actionPoleDismount = FindAction("Pole Dismount");
-        g_actionPoleDown = FindAction("Pole Down");
-        g_actionPoleStill = FindAction("Pole Still");
-        g_actionPoleUp = FindAction("Pole Up");
-        g_actionPopperFill = FindAction("Popper Fill");
-        g_actionPopperDrop = FindAction("Popper Drop");
-        g_actionPopperToss = FindAction("Popper Toss");
-        g_actionPsiActivate = FindAction("PsiActivate");
-        g_actionPsiBlast = FindAction("Psi Blast");
-        g_actionPsiBlastRecoil = FindAction("Psi Blast Recoil");
-        g_actionPsiFloat = FindAction("Psi Float");
-        g_actionRun = FindAction("Run");
-        g_actionShield = FindAction("Shield");
-        g_actionSlide = FindAction("Slide");
-        g_actionStand = FindAction("Stand");
-        g_actionStandReady = FindAction("Stand Ready");
-        g_actionTeeter = FindAction("Teeter");
-        g_actionTelekinesis = FindAction("Telekinesis");
-        g_actionTightropeFall = FindAction("Tightrope Fall");
-        g_actionTightropeIdle = FindAction("Tightrope Idle");
-        g_actionTightropeWalk = FindAction("Tightrope Walk");
-        g_actionTightropeTurn = FindAction("Tightrope Turn");
-        g_actionTrampolineLaunch = FindAction("Trampoline Launch");
-        g_actionTrapezeIdle = FindAction("Trapeze Idle");
-        g_actionTrapezeTurn = FindAction("Trapeze Turn");
-        g_actionWalk = FindAction("Walk");
-        g_actionWallDismountTop = FindAction("Wall Dismount Top");
-        g_actionWallStill = FindAction("Wall Still");
-        g_actionWallMove = FindAction("Wall Move");
-        g_actionWince = FindAction("Wince");
+        g_actionPreload = GetActionNumber("_Preload");
+        g_actionBubbleFall = GetActionNumber("Bubble Fall");
+        g_actionBubbleHitHead = GetActionNumber("Bubble Hit Head");
+        g_actionBubbleHover = GetActionNumber("Bubble Hover");
+        g_actionBubbleIdle = GetActionNumber("Bubble Idle");
+        g_actionBubbleJump = GetActionNumber("Bubble Jump");
+        g_actionBubbleDoubleJump = GetActionNumber("Bubble Double Jump");
+        g_actionBubbleMount = GetActionNumber("Bubble Mount");
+        g_actionBubbleMountFast = GetActionNumber("Bubble Mount Fast");
+        g_actionBubbleMountAir = GetActionNumber("Bubble Mount Air");
+        g_actionBubbleSuperJump = GetActionNumber("Bubble Super Jump");
+        g_actionBubbleWalk = GetActionNumber("Bubble Walk");
+        g_actionCantileverGrab = GetActionNumber("Cantilever Grab");
+        g_actionCantileverHang = GetActionNumber("Cantilever Hang");
+        g_actionCantileverTurn = GetActionNumber("Cantilever Turn");
+        g_actionCantileverDismountFwd = GetActionNumber("Cantilever Dismount Fwd");
+        g_actionCantileverDismountBkwd = GetActionNumber("Cantilever Dismount Bkwd");
+        g_actionZLockJump = GetActionNumber("ZLock Jump");
+        g_actionClairvoyance = GetActionNumber("Clairvoyance");
+        g_actionClimbLedge = GetActionNumber("Climb Ledge");
+        g_actionCanoeIdle = GetActionNumber("Canoe Idle");
+        g_actionCanoeMove = GetActionNumber("Canoe Move");
+        g_actionCower = GetActionNumber("Cower");
+        g_actionCreep = GetActionNumber("Creep");
+        g_actionDeath = GetActionNumber("Death");
+        g_actionDoNothing = GetActionNumber("Do Nothing");
+        g_actionFall = GetActionNumber("Fall");
+        g_actionFirestarting = GetActionNumber("Firestarting");
+        g_actionFirestartingEnd = GetActionNumber("Firestarting End");
+        g_actionHangLedge = GetActionNumber("Hang Ledge");
+        g_actionHangShimmyL = GetActionNumber("Hang Shimmy L");
+        g_actionHangShimmyR = GetActionNumber("Hang Shimmy R");
+        g_actionHangStill = GetActionNumber("Hang Still");
+        g_actionHangDismount = GetActionNumber("Hang Dismount");
+        g_actionHit = GetActionNumber("Hit");
+        g_actionHitHead = GetActionNumber("Hit Head");
+        g_actionIdleGeneral = GetActionNumber("Idle General");
+        g_actionInit = GetActionNumber("Init");
+        g_actionIntoTheMind = GetActionNumber("Into The Mind");
+        g_actionInvisibility = GetActionNumber("Invisibility");
+        g_actionJump = GetActionNumber("Jump");
+        g_actionDoubleJump = GetActionNumber("Double Jump");
+        g_actionKnockBack = GetActionNumber("Knock Back");
+        g_actionLadderDismountTop = GetActionNumber("Ladder Dismount Top");
+        g_actionLadderDown = GetActionNumber("Ladder Down");
+        g_actionLadderMountTop = GetActionNumber("Ladder Mount Top");
+        g_actionLadderStill = GetActionNumber("Ladder Still");
+        g_actionLadderUp = GetActionNumber("Ladder Up");
+        g_actionLand = GetActionNumber("Land");
+        g_actionLandHard = GetActionNumber("Land Hard");
+        g_actionLandTumble = GetActionNumber("Land Tumble");
+        g_actionLandHop = GetActionNumber("Land Hop");
+        g_actionLedgeMount = GetActionNumber("Ledge Mount");
+        g_actionMovement = GetActionNumber("Movement");
+        g_actionMelee = GetActionNumber("Melee");
+        g_actionAirMelee = GetActionNumber("Air Melee");
+        g_actionMeleeFall = GetActionNumber("Melee Fall");
+        g_actionBubbleAirMelee = GetActionNumber("Bubble Air Melee");
+        g_actionBubbleMeleeFall = GetActionNumber("Bubble Melee Fall");
+        g_actionPoleDismount = GetActionNumber("Pole Dismount");
+        g_actionPoleDown = GetActionNumber("Pole Down");
+        g_actionPoleStill = GetActionNumber("Pole Still");
+        g_actionPoleUp = GetActionNumber("Pole Up");
+        g_actionPopperFill = GetActionNumber("Popper Fill");
+        g_actionPopperDrop = GetActionNumber("Popper Drop");
+        g_actionPopperToss = GetActionNumber("Popper Toss");
+        g_actionPsiActivate = GetActionNumber("PsiActivate");
+        g_actionPsiBlast = GetActionNumber("Psi Blast");
+        g_actionPsiBlastRecoil = GetActionNumber("Psi Blast Recoil");
+        g_actionPsiFloat = GetActionNumber("Psi Float");
+        g_actionRun = GetActionNumber("Run");
+        g_actionShield = GetActionNumber("Shield");
+        g_actionSlide = GetActionNumber("Slide");
+        g_actionStand = GetActionNumber("Stand");
+        g_actionStandReady = GetActionNumber("Stand Ready");
+        g_actionTeeter = GetActionNumber("Teeter");
+        g_actionTelekinesis = GetActionNumber("Telekinesis");
+        g_actionTightropeFall = GetActionNumber("Tightrope Fall");
+        g_actionTightropeIdle = GetActionNumber("Tightrope Idle");
+        g_actionTightropeWalk = GetActionNumber("Tightrope Walk");
+        g_actionTightropeTurn = GetActionNumber("Tightrope Turn");
+        g_actionTrampolineLaunch = GetActionNumber("Trampoline Launch");
+        g_actionTrapezeIdle = GetActionNumber("Trapeze Idle");
+        g_actionTrapezeTurn = GetActionNumber("Trapeze Turn");
+        g_actionWalk = GetActionNumber("Walk");
+        g_actionWallDismountTop = GetActionNumber("Wall Dismount Top");
+        g_actionWallStill = GetActionNumber("Wall Still");
+        g_actionWallMove = GetActionNumber("Wall Move");
+        g_actionWince = GetActionNumber("Wince");
         s_playerActionsFound = true;
     }
     if (!s_bubbleActionsFound && strstr(name, "ThoughtBubble.asd")) {
-        g_bubbleActionFirestarting = FindAction("Firestarting");
-        g_bubbleActionInvisibility = FindAction("Invisibility");
-        g_bubbleActionTelekinesis = FindAction("Telekinesis");
-        g_bubbleActionOpen = FindAction("Open");
-        g_bubbleActionOpenPsiFloat = FindAction("Open Psi Float");
-        g_bubbleActionPsiFloat = FindAction("Psi Float");
-        g_bubbleActionClosePsiFloat = FindAction("Close Psi Float");
-        g_bubbleActionMount = FindAction("Mount");
-        g_bubbleActionMountFast = FindAction("Mount Fast");
-        g_bubbleActionMountAir = FindAction("Mount Air");
-        g_bubbleActionBallPop = FindAction("Ball Pop");
-        g_bubbleActionBallPopLinger = FindAction("Ball Pop Linger");
-        g_bubbleActionRoll = FindAction("Roll");
-        g_bubbleActionClose = FindAction("Close");
-        g_bubbleActionClosing = FindAction("Closing");
-        g_bubbleActionInactive = FindAction("Inactive");
-        g_bubbleActionPopperFill = FindAction("Popper Fill");
-        g_bubbleActionSnapTrap = FindAction("Snap Trap");
-        g_bubbleActionDoubleJump = FindAction("Double Jump");
-        g_bubbleActionIntoTheMind = FindAction("Into The Mind");
-        g_bubbleActionAirMelee = FindAction("Bubble Air Melee");
-        g_bubbleActionMeleeFall = FindAction("Bubble Melee Fall");
-        g_bubbleActionMeleeLand = FindAction("Bubble Melee Land");
+        g_bubbleActionFirestarting = GetActionNumber("Firestarting");
+        g_bubbleActionInvisibility = GetActionNumber("Invisibility");
+        g_bubbleActionTelekinesis = GetActionNumber("Telekinesis");
+        g_bubbleActionOpen = GetActionNumber("Open");
+        g_bubbleActionOpenPsiFloat = GetActionNumber("Open Psi Float");
+        g_bubbleActionPsiFloat = GetActionNumber("Psi Float");
+        g_bubbleActionClosePsiFloat = GetActionNumber("Close Psi Float");
+        g_bubbleActionMount = GetActionNumber("Mount");
+        g_bubbleActionMountFast = GetActionNumber("Mount Fast");
+        g_bubbleActionMountAir = GetActionNumber("Mount Air");
+        g_bubbleActionBallPop = GetActionNumber("Ball Pop");
+        g_bubbleActionBallPopLinger = GetActionNumber("Ball Pop Linger");
+        g_bubbleActionRoll = GetActionNumber("Roll");
+        g_bubbleActionClose = GetActionNumber("Close");
+        g_bubbleActionClosing = GetActionNumber("Closing");
+        g_bubbleActionInactive = GetActionNumber("Inactive");
+        g_bubbleActionPopperFill = GetActionNumber("Popper Fill");
+        g_bubbleActionSnapTrap = GetActionNumber("Snap Trap");
+        g_bubbleActionDoubleJump = GetActionNumber("Double Jump");
+        g_bubbleActionIntoTheMind = GetActionNumber("Into The Mind");
+        g_bubbleActionAirMelee = GetActionNumber("Bubble Air Melee");
+        g_bubbleActionMeleeFall = GetActionNumber("Bubble Melee Fall");
+        g_bubbleActionMeleeLand = GetActionNumber("Bubble Melee Land");
         s_bubbleActionsFound = true;
     }
     return true;
 }
 
 // Plays the animations of an action, changes to other actions and so on. False: wait.
-bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
+bool EMeshEntity::ExecuteAction(EActionPos &cursor, bool flag) // 0x00441240
 {
-    EActionInstruction *instruction = cursor.m_instruction;
+    EActionListItem *instruction = cursor.m_instruction;
     switch (instruction->m_opcode) {
-    case EActionInstruction::NOTHING:
-    case EActionInstruction::END:
+    case EActionListItem::NOTHING:
+    case EActionListItem::END:
         return true;
-    case EActionInstruction::PLAY_ANIM: {
+    case EActionListItem::PLAY_ANIM: {
         EPlayAnimStep *play = &instruction->m_play;
         if (cursor.m_anim && play->m_looping) {
-            if (!HasSkelAnim(cursor.m_anim)) {
+            if (!IsPlayingAnim(cursor.m_anim)) {
                 cursor.m_anim = 0;
                 return true;
             } else if (cursor.m_done || cursor.m_anim->m_frame >= cursor.m_anim->m_numFrames) {
@@ -415,16 +415,16 @@ bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
         EString newName;
         const char *file = play->m_name;
         float speed = 1.0f;
-        if (play->m_replaceable && ReplaceAnim(file, &newName, &speed))
+        if (play->m_replaceable && GetAlternateAnim(file, &newName, &speed))
             file = newName.GetData();
         if (m_actionState) {
             file = m_actionState;
             m_actionState = 0;
         }
-        cursor.m_anim = PlayAnim(file, play->m_blend, play->m_looping != true, &playParams);
+        cursor.m_anim = LoadAnim(file, play->m_blend, play->m_looping != true, &playParams);
         if (play->m_stopOthers && cursor.m_anim) {
             EJoint *joint = cursor.m_anim->m_joint;
-            TList<ESkelAnimInstance> &jointAnims = joint->m_skelAnims;
+            TList<ESkelAnim_4954c0> &jointAnims = joint->m_skelAnims;
             ResourceListNode *entry;
             for (entry = jointAnims.Begin(false); jointAnims.IsValid(entry); jointAnims.StepBack(entry)) {
                 if (jointAnims.Get(entry) == cursor.m_anim)
@@ -439,7 +439,7 @@ bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
             if (play->m_3)
                 cursor.m_anim->m_48_6 = true;
             if (play->m_fixRoot)
-                FixLedgeAnim(cursor.m_anim);
+                _AdjustAnimRoot(cursor.m_anim);
         }
         if (play->m_looping)
             return false;
@@ -447,10 +447,10 @@ bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
             cursor.m_anim = 0;
         break;
     }
-    case EActionInstruction::CHANGE_ACTION:
-        ChangeAction(instruction->m_action, 0, !flag, 0);
+    case EActionListItem::CHANGE_ACTION:
+        SetNewActionEx(instruction->m_action, 0, !flag, 0);
         return false;
-    case EActionInstruction::CALL_SCRIPT: {
+    case EActionListItem::CALL_SCRIPT: {
         lua_State *L = g_game->GetScriptManager()->GetState();
         lua_getref(L, instruction->m_ref);
         if (m_scriptObject)
@@ -460,16 +460,16 @@ bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
         lua_call(L, 1, 0);
         return true;
     }
-    case EActionInstruction::WAIT:
+    case EActionListItem::WAIT:
         if (flag)
             return false;
         else
             return true;
-    case EActionInstruction::SET_PHYSICS:
+    case EActionListItem::SET_PHYSICS:
         if (instruction->m_physics.m_isBit) {
             if (instruction->m_physics.m_warn && HasPhysicsBit(instruction->m_physics.m_bit) != instruction->m_physics.m_on) {
-                GetActionState(m_previousAction);
-                GetActionState(m_currentAction);
+                GetActionName(m_previousAction);
+                GetActionName(m_currentAction);
             }
             if (instruction->m_physics.m_on)
                 SetPhysicsBit(instruction->m_physics.m_bit);
@@ -477,29 +477,29 @@ bool EMeshEntity::ExecuteStep(EActionCursor &cursor, bool flag) // 0x00441240
                 ClearPhysicsBit(instruction->m_physics.m_bit);
         } else {
             if (instruction->m_physics.m_warn && GetPhysics()->HasFlag(instruction->m_physics.m_mode) != instruction->m_physics.m_on) {
-                GetActionState(m_previousAction);
-                GetActionState(m_currentAction);
+                GetActionName(m_previousAction);
+                GetActionName(m_currentAction);
             }
             GetPhysics()->SetMode(instruction->m_physics.m_mode, instruction->m_physics.m_on);
             if (instruction->m_physics.m_mode == 2 && instruction->m_physics.m_on) {
                 EPhysics *physics = m_physics;
-                physics->MoveTo(Vector3(physics->GetLocalMatrix().GetTranslation()), 3, false);
+                physics->SafeSetAbsPosition(EVec3(physics->GetLocalMatrix().GetTranslation()), 3, false);
             }
         }
         return true;
-    case EActionInstruction::EVENT:
-        return RunActionEvent(&cursor, flag, instruction);
+    case EActionListItem::EVENT:
+        return ExecuteCustomAction(&cursor, flag, instruction);
     default:
         return false;
     }
     return true;
 }
 
-bool EMeshEntity::RunActionEvent(EActionCursor *cursor, bool flag, EActionInstruction *instruction) // 0x00441080
+bool EMeshEntity::ExecuteCustomAction(EActionPos *cursor, bool flag, EActionListItem *instruction) // 0x00441080
 {
     switch (instruction->m_event.m_kind) {
     case 1:
-        return OnActionEvent(cursor);
+        return Action_PlayRandomIdle(cursor);
     case 2:
         SetPlayerControlsPaused(instruction->m_event.m_value != 0, false);
         return true;
@@ -522,13 +522,13 @@ bool EMeshEntity::RunActionEvent(EActionCursor *cursor, bool flag, EActionInstru
 
 bool EMeshEntity::HasReachedActionAnim(float fraction) // 0x00441190
 {
-    EActionInstruction *instruction = m_actionCursor->m_instruction;
+    EActionListItem *instruction = m_actionCursor->m_instruction;
     if (!instruction)
         return true;
     switch (instruction->m_opcode) {
-    case EActionInstruction::PLAY_ANIM:
-        if (instruction->m_play.m_looping && m_actionCursor->m_anim && HasSkelAnim(m_actionCursor->m_anim) &&
-            m_actionCursor->m_anim->HasReached(fraction))
+    case EActionListItem::PLAY_ANIM:
+        if (instruction->m_play.m_looping && m_actionCursor->m_anim && IsPlayingAnim(m_actionCursor->m_anim) &&
+            m_actionCursor->m_anim->IsInterruptible(fraction))
             m_actionCursor->m_done = true;
         break;
     }
@@ -538,18 +538,18 @@ bool EMeshEntity::HasReachedActionAnim(float fraction) // 0x00441190
 // Loads the animations of all actions.
 void EActionTable::PreloadAnims() // 0x004086f0
 {
-    for (TArrayIterator<EActionInstruction> it(m_instructions); it.IsValid(); it.Next()) {
-        if (it.Get().m_opcode == EActionInstruction::PRELOAD_ANIM || it.Get().m_opcode == EActionInstruction::PLAY_ANIM) {
-            float priority = it.Get().m_opcode == EActionInstruction::PLAY_ANIM ? 0.0f : it.Get().m_play.m_blend;
-            EActionInstruction *instruction = &it.Get();
+    for (TArrayIterator<EActionListItem> it(m_instructions); it.IsValid(); it.Next()) {
+        if (it.Get().m_opcode == EActionListItem::PRELOAD_ANIM || it.Get().m_opcode == EActionListItem::PLAY_ANIM) {
+            float priority = it.Get().m_opcode == EActionListItem::PLAY_ANIM ? 0.0f : it.Get().m_play.m_blend;
+            EActionListItem *instruction = &it.Get();
             g_animManager->PreloadAnim(instruction->m_play.m_name, priority, 1);
         }
     }
 }
 
-bool EMeshEntity::IsCurrentActionNamed(const char *text) // 0x00441c60
+bool EMeshEntity::InActionType(const char *text) // 0x00441c60
 {
-    const char *name = GetActionState(-1);
+    const char *name = GetActionName(-1);
     if (!name)
         return false;
     return strstr(name, text) != 0;

@@ -52,8 +52,8 @@ struct EPackedRotationKey {
 struct AnimationTrack {
     enum { POSITION, ROTATION, SCALE, PACKED_ROTATION };
 
-    Vector3 GetVector(float time, unsigned short *hint);        // 0x00497850
-    Vector3 GetLastVector();                                    // 0x00497940
+    EVec3 GetVector(float time, unsigned short *hint);        // 0x00497850
+    EVec3 GetLastVector();                                    // 0x00497940
     EQuat GetRotation(float time, unsigned short *hint);        // 0x00497980
     EQuat GetPackedRotation(float time, unsigned short *hint);  // 0x00497a60
 
@@ -76,33 +76,33 @@ struct AnimationTrackSet {
     AnimationTrack *m_packedRotations;  // 0x0c
 };
 
-class AnimationStub {
+class ESkelAnimShared_495b20 {
 public:
-    AnimationStub();
-    ~AnimationStub();
+    ESkelAnimShared_495b20();
+    ~ESkelAnimShared_495b20();
     POOL_ELEMENT_DELETE
-    bool Load(const char *name);    // 0x00495bf0
-    void LoadReduced(const char *name, class EFileReader *reader);  // 0x00495e60
-    void LoadFromMemory(void *data, int size);      // 0x00496730
-    bool Load(EFileReader *reader, int size);       // 0x00496190
+    bool Init(const char *name);    // 0x00495bf0
+    void InitAsStub(const char *name, class EFileReader *reader);  // 0x00495e60
+    void ReloadData(void *data, int size);      // 0x00496730
+    bool InitFromFile(EFileReader *reader, int size);       // 0x00496190
     void ReadHeader(EFileReader *reader);
-    void ReadTracks(class EMemReader *in);          // 0x004974c0
-    AnimationTrackSet *ReadTrackSet(EMemReader *in);    // 0x004975e0
+    void ReadData(class EMemReader *in);          // 0x004974c0
+    AnimationTrackSet *ReadData_Joint(EMemReader *in);    // 0x004975e0
     void ShortenTimes(TArray<unsigned char> *data);     // 0x00496880
     void AddTimesToSingleKeys(TArray<unsigned char> *data);     // 0x00496c30
     void AddUpRootMotion(TArray<unsigned char> *data);  // 0x00497090
     void ReduceKeys(TArray<unsigned char> *data);   // 0x00497b20
-    unsigned char GetNumBones();                    // 0x004964f0
-    unsigned int GetNumTrackSets();                 // 0x00496510
-    unsigned short GetLastTime();                   // 0x00496820
+    unsigned char GetNumJoints();                    // 0x004964f0
+    unsigned int GetNumLoadedJoints();                 // 0x00496510
+    unsigned short GetLoadedDeltaTransLength();                   // 0x00496820
     void SetSourceName(const char *name) { m_sourceName = CopyFileName(name, 9); }
     bool HasRootMotion()
     {
         return m_header.m_format == 1 || m_header.m_format == 2 ? true : false;
     }
-    void RecalculateBytes();
-    int GetUsers();                 // 0x004964b0
-    void Reduce();                  // 0x00496530
+    void CalculateMemUsage();
+    int GetRefCount();                 // 0x004964b0
+    void DiscardData();                  // 0x00496530
     const char *GetName() const { return m_name; }
     void SetFormat(unsigned int format) { m_header.m_flags = (m_header.m_flags & ~3) | format; }
     unsigned int GetBytes() const { return m_bytes; }
@@ -121,8 +121,8 @@ public:
     TArray<AnimationTrackSet> m_sets;   // 0x34
     TArray<AnimationTrack> m_tracks;    // 0x40
     TArray<unsigned char> m_payload;    // 0x4c
-    EOwner_5e5340 *m_events;        // 0x58, owned
-    EOwner_48bc10 *m_blend;         // 0x5c, owned
+    EEventAnim *m_events;        // 0x58, owned
+    EBlendAnimShared_48bc10 *m_blend;         // 0x5c, owned
     unsigned int m_field60, m_field64;
     unsigned char m_isPermanent : 1;    // 0x68
     unsigned char m_isReduced : 1;      // only the first frame is in memory

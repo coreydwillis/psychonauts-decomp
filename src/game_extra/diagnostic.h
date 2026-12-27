@@ -18,8 +18,8 @@ public:
     virtual unsigned int Read(void *data, unsigned int size) = 0; // slot +8
     virtual unsigned int Write(const void *data, unsigned int size) = 0; // raw EAX observed by writer flush
     virtual unsigned int Seek(int offset, int origin) = 0; // raw EAX saved by buffered writer
-    virtual unsigned int Size() = 0; // slot +0x14, forwarded by buffered files
-    virtual __int64 Vf18() { return 0; } // EDX:EAX; meaning unresolved
+    virtual unsigned int GetFilesize() = 0; // slot +0x14, forwarded by buffered files
+    virtual __int64 GetFiletime() { return 0; } // EDX:EAX; meaning unresolved
     virtual bool Vf1c(unsigned int a, unsigned int b) { return false; }
 
     // Inferred inline byte-count forwarding; its original declaration is lost.
@@ -44,13 +44,13 @@ public:
     virtual void Vf04(void *unknown);
     virtual void Vf08();
 
-    const char *ResolvePath(const char *name, int mode, void **first, void **second);
-    void ReportError(int code); // 0x006a9730
-    bool FileExists(const char *name, int mode); // 0x006a9210
+    const char *GetFullPath(const char *name, int mode, void **first, void **second);
+    void HandleError(int code); // 0x006a9730
+    bool Exists(const char *name, int mode); // 0x006a9210
 #ifdef _M_IX86
-    const char *StripPrefix(const char *path); // 0x006a8c30
-    bool DeleteFile(const char *name, int mode); // 0x006a9280
-    bool CopyFile(const char *src, int srcMode, const char *dst, int dstMode); // 0x006a92c0
+    const char *hack_remove_workresource(const char *path); // 0x006a8c30
+    bool Delete(const char *name, int mode); // 0x006a9280
+    bool Copy(const char *src, int srcMode, const char *dst, int dstMode); // 0x006a92c0
 #endif
 
     const char *m_04;                // +0x04
@@ -71,7 +71,7 @@ typedef EFileManager DiagnosticFileFactory; // preserve existing source spelling
 // Reference pointer initially targets 0x00795a38. Storage/initialization of that
 // object is not reconstructed; keep this global external, without a zero stub.
 extern EFileManager *g_diagnosticFileFactory; // 0x00781d90
-extern bool g_fileManagerReady; // 0x00781e78, provisional name: EFile::Open checks it first
+extern bool g_fileManagerReady; // 0x00781e78, provisional name: ELogFile::OpenLog checks it first
 
 class DiagnosticStream {
 public:
@@ -88,20 +88,20 @@ public:
     int m_14;                     // +0x14
 };
 
-class DiagnosticSink {
+class DFConsole {
 public:
 #ifdef _M_IX86
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     void operator delete(void *block) { _aligned_free(block); }
-    DiagnosticSink();             // 0x00402410
-    ~DiagnosticSink();            // 0x00402450
-    void Init(int a, int b);      // 0x004024a0
-    void StartLog();              // 0x00402660
-    void StopLog();               // 0x004026b0
+    DFConsole();             // 0x00402410
+    ~DFConsole();            // 0x00402450
+    void Create(int a, int b);      // 0x004024a0
+    void StartLogFile();              // 0x00402660
+    void StopLogFile();               // 0x004026b0
 #endif
-    void Write(const char *text); // 0x004024d0
-    void VPrintf(const char *format, va_list args); // 0x00402560
-    void Printf(const char *format, ...); // 0x00402530
+    void AddString(const char *text); // 0x004024d0
+    void AddStringv(const char *format, va_list args); // 0x00402560
+    void AddStringf(const char *format, ...); // 0x00402530
 
     char pad0[0x18];
     int m_18;                     // +0x18
@@ -109,7 +109,7 @@ public:
     int m_34;                     // +0x34
 };
 
-extern DiagnosticSink *g_diagnosticSink; // 0x00781fd8
+extern DFConsole *g_diagnosticSink; // 0x00781fd8
 #ifdef _M_IX86
 void StartDiagnosticLog(); // 0x004022a0
 void StopDiagnosticLog(); // 0x004022c0
@@ -118,6 +118,6 @@ void ShutdownDiagnosticSink(); // 0x004023a0
 #endif
 void NativeDiagnostic(const char *format, ...); // 0x00402300
 void ScriptError(const char *format, ...); // 0x004022e0
-DiagnosticSink *GetDiagnosticSink(); // 0x00402400
+DFConsole *GetDiagnosticSink(); // 0x00402400
 
 #endif

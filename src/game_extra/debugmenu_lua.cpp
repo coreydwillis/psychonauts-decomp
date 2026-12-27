@@ -14,13 +14,13 @@
 #include <string.h>
 
 extern Color g_white;
-extern Vector2 g_origin;
-extern EMatrix RotationXMatrix(float angle);
-extern EMatrix RotationYMatrix(float angle);
-extern EMatrix RotationZMatrix(float angle);
+extern EVec2 g_origin;
+extern EMat4 RotationXMatrix(float angle);
+extern EMat4 RotationYMatrix(float angle);
+extern EMat4 RotationZMatrix(float angle);
 
-struct EDisplaySettings {
-    EDisplaySettings();
+struct EDisplayOptions {
+    EDisplayOptions();
     int m_width;
     int m_height;
     int m_refreshRate;
@@ -29,19 +29,19 @@ struct EDisplaySettings {
     float m_gamma;
 };
 
-static inline void RotateMatrixX(EMatrix &m, float a)
+static inline void RotateMatrixX(EMat4 &m, float a)
 {
     if (a != 0.0f)
         m = m * RotationXMatrix(a);
 }
 
-static inline void RotateMatrixY(EMatrix &m, float a)
+static inline void RotateMatrixY(EMat4 &m, float a)
 {
     if (a != 0.0f)
         m = m * RotationYMatrix(a);
 }
 
-static inline void RotateMatrixZ(EMatrix &m, float a)
+static inline void RotateMatrixZ(EMat4 &m, float a)
 {
     if (a != 0.0f)
         m = m * RotationZMatrix(a);
@@ -53,7 +53,7 @@ static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 // Shared ESoundManager layout is declared in engine.h.
 
-void EBlendShapeManager::DumpUsage()
+void EBlendAnimManager::GetMemUsage()
 {
 }
 
@@ -88,7 +88,7 @@ extern ETraceChannel g_traceChannels[];
 
 LUA_FUNCTION(DbgMenuReset)
 {
-    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->FindMenu("DebugPage");
     if (page)
         page->Reset();
     return 0;
@@ -102,7 +102,7 @@ LUA_FUNCTION(DbgMenuAppend)
     const char *name = GetStringArg(L, 1, false);
     const char *pszCommand1 = GetStringArg(L, 2, false);
     const char *szArg2 = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->FindMenu("DebugPage");
     if (page)
         page->Append(name, szArg2, pszCommand1);
     return 0;
@@ -115,9 +115,9 @@ LUA_FUNCTION(DBGMenuSetCheck)
         return 0;
     const char *name = GetStringArg(L, 1, false);
     bool bCheck2 = GetNumberArg(L, 2, false) != 0;
-    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->FindMenu("DebugPage");
     if (page)
-        page->SetCheck(name, bCheck2);
+        page->SetCustomTabChecked(name, bCheck2);
     return 0;
 }
 
@@ -127,9 +127,9 @@ LUA_FUNCTION(DBGMenuSelect)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *name = GetStringArg(L, 1, false);
-    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->GetPage("DebugPage");
+    EInGameDebugPage *page = (EInGameDebugPage *)g_game->m_menus->FindMenu("DebugPage");
     if (page)
-        page->Select(name);
+        page->SelectItem(name);
     return 0;
 }
 
@@ -138,8 +138,8 @@ LUA_FUNCTION(DrawLine)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 6, 11))
         return 0;
-    Vector3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
-    Vector3 f((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EVec3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 f((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
     Color u = w >= 7 ? GetColorArg(L, 7, true) : Color(1.0f, 1.0f, 1.0f, 1.0f);
     float i = w >= 11 ? (float)GetNumberArg(L, 11, true) : 0.0f;
     g_game->m_debugDraw->DrawLine(v, f, u, 0);
@@ -151,7 +151,7 @@ LUA_FUNCTION(DrawSphere)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 4, 8))
         return 0;
-    Vector3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
     float w = (float)GetNumberArg(L, 4, false);
     Color u = v >= 5 ? GetColorArg(L, 5, true) : Color(1.0f, 1.0f, 1.0f, 1.0f);
     g_game->m_debugDraw->DrawSphere(i, w, u);
@@ -160,7 +160,7 @@ LUA_FUNCTION(DrawSphere)
 
 static inline EFont *GetFontByBackIndex(int idx)
 {
-    ResourceListNode *n = g_game->m_fonts.GetFromBack(idx);
+    ResourceListNode *n = g_game->m_fonts.FindIndex(idx);
     return (EFont *)n->m_data;
 }
 
@@ -169,11 +169,11 @@ LUA_FUNCTION(DrawText)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 4, 5))
         return 0;
-    Vector3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 v((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
     const char *f = GetStringArg(L, 4, false);
     float u = w >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
     EFont *i = GetFontByBackIndex(2);
-    i->DrawTextAt(v, f, u, 6000.0f, g_white, g_origin, 1);
+    i->Display3dText(v, f, u, 6000.0f, g_white, g_origin, 1);
     return 0;
 }
 
@@ -182,12 +182,12 @@ LUA_FUNCTION(DrawCircle)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 12, 12))
         return 0;
-    Vector3 pos((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
-    Vector3 rot((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EVec3 pos((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 rot((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
     float radius = (float)GetNumberArg(L, 7, false);
     Color color = GetColorArg(L, 8, false);
     float dur = (float)GetNumberArg(L, 12, false);
-    EMatrix mat = g_identityMatrix;
+    EMat4 mat = g_identityMatrix;
     RotateMatrixX(mat, rot.x);
     RotateMatrixY(mat, rot.y);
     RotateMatrixZ(mat, rot.z);
@@ -201,14 +201,14 @@ LUA_FUNCTION(DrawCylinder)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 14, 14))
         return 0;
-    Vector3 pos((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
-    Vector3 rot((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
+    EVec3 pos((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 rot((float)GetNumberArg(L, 4, false), (float)GetNumberArg(L, 5, false), (float)GetNumberArg(L, 6, false));
     float radius = (float)GetNumberArg(L, 7, false);
     float top = (float)GetNumberArg(L, 8, false);
     float bottom = (float)GetNumberArg(L, 9, false);
     Color color = GetColorArg(L, 10, false);
     float dur = (float)GetNumberArg(L, 14, false);
-    EMatrix mat = g_identityMatrix;
+    EMat4 mat = g_identityMatrix;
     RotateMatrixX(mat, rot.x);
     RotateMatrixY(mat, rot.y);
     RotateMatrixZ(mat, rot.z);
@@ -368,8 +368,8 @@ LUA_FUNCTION(DebugResetRaz)
         return 0;
     EPlayerEntity *u = g_game->m_playerControl;
     ECamera *i = g_game->GetCamera();
-    Vector3 w = i->GetView() * 280.0f - u->GetPhysics()->m_up * 80.0f;
-    u->GetPhysics()->MoveTo(i->GetPosition() + w, 3, false);
+    EVec3 w = i->GetView() * 280.0f - u->GetPhysics()->m_up * 80.0f;
+    u->GetPhysics()->SafeSetAbsPosition(i->GetPosition() + w, 3, false);
     return 0;
 }
 
@@ -393,7 +393,7 @@ LUA_FUNCTION(DumpMeshManagerInfo)
 {
     if (!g_meshManager)
         CreateMeshManager();
-    g_meshManager->DumpInfo();
+    g_meshManager->DumpDebugInfo();
     return 0;
 }
 
@@ -419,7 +419,7 @@ LUA_FUNCTION(DumpSkeletonInfo)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *v = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *v = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!v)
         return 0;
     g_jointCount = 0;
@@ -458,33 +458,33 @@ LUA_FUNCTION(TestBitfields)
         return 0;
     EPlayerEntity *u = g_game->m_playerControl;
     EScriptObject *i = u->GetScriptObject();
-    EScriptManager *v = &g_game->m_scripts;
-    v->ClearBitfield(i, "saved.bitfieldtest");
-    v->SetBitfieldBit(i, "saved.bitfieldtest", 0, true);
-    if (!v->GetBitfieldBit(i, "saved.bitfieldtest", 0))
+    EScriptVM *v = &g_game->m_scripts;
+    v->CheckOrCreateTable(i, "saved.bitfieldtest");
+    v->SetScriptTableBitfield(i, "saved.bitfieldtest", 0, true);
+    if (!v->GetScriptTableBitfield(i, "saved.bitfieldtest", 0))
         ScriptError("Test 1 Failed!");
     else
         ScriptError("Test 1 Passed!");
-    v->SetBitfieldBit(i, "saved.bitfieldtest", 27, true);
-    if (!v->GetBitfieldBit(i, "saved.bitfieldtest", 27))
+    v->SetScriptTableBitfield(i, "saved.bitfieldtest", 27, true);
+    if (!v->GetScriptTableBitfield(i, "saved.bitfieldtest", 27))
         ScriptError("Test 2 Failed!");
     else
         ScriptError("Test 2 Passed!");
-    v->SetBitfieldBit(i, "saved.bitfieldtest", 107, true);
-    if (!v->GetBitfieldBit(i, "saved.bitfieldtest", 107))
+    v->SetScriptTableBitfield(i, "saved.bitfieldtest", 107, true);
+    if (!v->GetScriptTableBitfield(i, "saved.bitfieldtest", 107))
         ScriptError("Test 3 Failed!");
     else
         ScriptError("Test 3 Passed!");
-    v->SetBitfieldBit(i, "saved.bitfieldtest", 107, false);
-    if (v->GetBitfieldBit(i, "saved.bitfieldtest", 107))
+    v->SetScriptTableBitfield(i, "saved.bitfieldtest", 107, false);
+    if (v->GetScriptTableBitfield(i, "saved.bitfieldtest", 107))
         ScriptError("Test 4 Failed!");
     else
         ScriptError("Test 4 Passed!");
-    if (v->GetBitfieldBit(i, "saved.bitfieldtest", 87))
+    if (v->GetScriptTableBitfield(i, "saved.bitfieldtest", 87))
         ScriptError("Test 5 Failed!");
     else
         ScriptError("Test 5 Passed!");
-    if (v->GetBitfieldBit(i, "saved.bitfieldtest", 908))
+    if (v->GetScriptTableBitfield(i, "saved.bitfieldtest", 908))
         ScriptError("Test 6 Failed!");
     else
         ScriptError("Test 6 Passed!");
@@ -511,11 +511,11 @@ LUA_FUNCTION(SetTriCache)
     EMeshEntity *f = GetTriggerArg(L, 1, false);
     if (!f)
         return 0;
-    Vector3 i((float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false), (float)GetNumberArg(L, 4, false));
+    EVec3 i((float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false), (float)GetNumberArg(L, 4, false));
     float w = (float)GetNumberArg(L, 5, false);
     ETriCache *u = f->GetPhysics()->GetTriCache(true);
     if (u)
-        u->SetSphere(ESphere(i, w));
+        u->Fill(ESphere(i, w));
     return 0;
 }
 
@@ -530,7 +530,7 @@ LUA_FUNCTION(ReportTriCache)
     ETriCache *cache = trig->GetPhysics()->GetTriCache(0);
     if (!cache)
         return 0;
-    EMeanHistory3 stats = cache->m_history;
+    EHistoryVec3 stats = cache->m_history;
     return 0;
 }
 
@@ -540,7 +540,7 @@ LUA_FUNCTION(DebugDumpSounds)
     if (!CheckArgs(L, 0, 1))
         return 0;
     bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    g_game->m_sound->DumpSounds(all);
+    g_game->m_sound->DebugDumpSounds(all);
     return 0;
 }
 
@@ -550,7 +550,7 @@ LUA_FUNCTION(dcs)
     if (!CheckArgs(L, 0, 1))
         return 0;
     bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    g_game->m_sound->DumpChannels();
+    g_game->m_sound->DumpConcurrency();
     return 0;
 }
 
@@ -560,7 +560,7 @@ LUA_FUNCTION(DebugDumpBlendShapes)
     if (!CheckArgs(L, 0, 0))
         return 0;
     g_game->m_blendShapes->DumpInfo();
-    g_game->m_blendShapes->DumpUsage();
+    g_game->m_blendShapes->GetMemUsage();
     return 0;
 }
 
@@ -601,7 +601,7 @@ LUA_FUNCTION(DumpDoFileArray)
 
 LUA_FUNCTION(DebugDumpBaseClassHash)
 {
-    g_game->m_scripts.DumpBaseClassHash();
+    g_game->m_scripts.DebugDumpBaseClassHash();
     return 0;
 }
 
@@ -856,14 +856,14 @@ LUA_FUNCTION(SetPCDisplayOptions)
     unsigned int u = (unsigned int)GetNumberArg(L, 2, false);
     bool i = v >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
     bool w = v >= 4 ? GetNumberArg(L, 4, true) != 0 : false;
-    EDisplaySettings q;
+    EDisplayOptions q;
     q.m_width = f;
     q.m_height = u;
     q.m_fullscreen = w;
     g_game->m_c6 = i;
     if (memcmp(&g_game->m_renderer->m_viewportWidth, &q, sizeof(q)) != 0) {
-        *(EDisplaySettings *)&g_game->m_renderer->m_viewportWidth = q;
-        g_game->m_renderer->SetDisplayMode(GetDisplayFlags(g_game->m_renderer));
+        *(EDisplayOptions *)&g_game->m_renderer->m_viewportWidth = q;
+        g_game->m_renderer->Reset(GetDisplayFlags(g_game->m_renderer));
     }
     return 0;
 }

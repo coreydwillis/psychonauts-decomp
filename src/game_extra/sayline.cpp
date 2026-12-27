@@ -2,7 +2,7 @@
 // Class layout names are provisional.
 #include "engine.h"
 
-bool ESaylineManager::IsDone(EScriptObject *speaker) // 0x005dd990
+bool ESayLineDisplayManager::IsDialogDone(EScriptObject *speaker) // 0x005dd990
 {
     for (int i = 0; i < 1; i++) {
         ESayline *line = m_lines[i];
@@ -14,7 +14,7 @@ bool ESaylineManager::IsDone(EScriptObject *speaker) // 0x005dd990
     return true;
 }
 
-EScriptObject *ESaylineManager::GetSpeaker() // 0x005dcf40
+EScriptObject *ESayLineDisplayManager::GetCurrentSaylineScriptObject() // 0x005dcf40
 {
     if (m_lines[0] && m_lines[0]->GetSpeaker() && !m_lines[0]->GetSpeaker()->IsPendingKill())
         return m_lines[0]->GetSpeaker();
@@ -22,15 +22,15 @@ EScriptObject *ESaylineManager::GetSpeaker() // 0x005dcf40
 }
 
 // 0x005dbff0. Without all, only lines still playing are removed.
-bool ESaylineManager::Remove(bool all)
+bool ESayLineDisplayManager::DeleteAllDialog(bool all)
 {
     bool removed = false;
     if (m_lines[0] && (all || !m_lines[0]->IsFinished())) {
         removed = true;
-        RemoveSpeaker(m_lines[0]->GetSpeaker());
+        Remove(m_lines[0]->GetSpeaker());
     }
     if (m_lines[1] && (all || !m_lines[1]->IsFinished())) {
-        RemoveSpeaker(m_lines[1]->GetSpeaker());
+        Remove(m_lines[1]->GetSpeaker());
         removed = true;
     }
     return removed;
@@ -92,7 +92,7 @@ public:
     virtual void V3();
     virtual void V4();
 };
-class EJournal_62b4c0 {
+class EInGamePage_62b4c0 {
 public:
     unsigned char pad0[0x100];
     EJournalTab_62b4c0 *m_100;
@@ -100,9 +100,9 @@ public:
     EJournalTab_62b4c0 *m_184, *m_188, *m_18c, *m_190;
     unsigned char pad194[8];
     int m_19c;
-    void OnDeactivateTab();
+    void DecrementMenuSelectionRow();
 };
-void EJournal_62b4c0::OnDeactivateTab() {
+void EInGamePage_62b4c0::DecrementMenuSelectionRow() {
     if (m_100 == (EJournalTab_62b4c0 *)this) {
         switch (m_19c) {
         case 0: m_18c->V2(); break;
@@ -238,7 +238,7 @@ struct EMat4_4ce500 {
         return *this;
     }
 };
-class EAnimMat_4ce500 {
+class ECamera_4ce500 {
 public:
     unsigned char pad0[0x50];
     EMat4_4ce500 m_50;
@@ -250,22 +250,22 @@ public:
     unsigned char m_b3 : 1;
 
     void Update(int a, float b);
-    void SetMatD0(bool enable, EMat4_4ce500 *mat, bool update);
-    void SetMat50(bool enable, EMat4_4ce500 *mat, bool update);
+    void SetFixedProjectionMatrix(bool enable, EMat4_4ce500 *mat, bool update);
+    void SetFixedViewMatrix(bool enable, EMat4_4ce500 *mat, bool update);
 };
-void EAnimMat_4ce500::SetMatD0(bool enable, EMat4_4ce500 *mat, bool update) {
+void ECamera_4ce500::SetFixedProjectionMatrix(bool enable, EMat4_4ce500 *mat, bool update) {
     m_b3 = enable;
     if (mat) m_d0 = *mat;
     if (update) Update(0, 0.0f);
 }
-void EAnimMat_4ce500::SetMat50(bool enable, EMat4_4ce500 *mat, bool update) {
+void ECamera_4ce500::SetFixedViewMatrix(bool enable, EMat4_4ce500 *mat, bool update) {
     m_b2 = enable;
     if (mat) m_50 = *mat;
     if (update) Update(0, 0.0f);
 }
 
 // 0x00421170 (90 B): SetBit5 + virtual notify
-class EEntBit5_421170 {
+class EEntity_421170 {
 public:
     unsigned char pad0[0x60];
     unsigned int m_b0 : 5;
@@ -273,9 +273,9 @@ public:
     virtual void V0();
     virtual void V1();
     virtual void V2();
-    void SetFlag5(bool v);
+    void SetDomainIsSleeping(bool v);
 };
-void EEntBit5_421170::SetFlag5(bool v) {
+void EEntity_421170::SetDomainIsSleeping(bool v) {
     if ((unsigned int)v != m_b5) {
         unsigned char old = (unsigned char)m_b5;
         m_b5 = v;
@@ -323,16 +323,16 @@ EListOwner_4c3760::EListOwner_4c3760() {}
 struct EAlignedItem_558b30 {
     static void operator delete(void *p) { _aligned_free(p); }
 };
-class EDelList_558b30 {
+class EScriptSpriteManager_558b30 {
 public:
     int m_0;
     unsigned char pad4[0x14];
     int m_18;
     inline bool IsEmpty() { return m_0 == 0; }
     EAlignedItem_558b30 *PopFront();
-    void ClearAll();
+    void PurgeSprites();
 };
-void EDelList_558b30::ClearAll() {
+void EScriptSpriteManager_558b30::PurgeSprites() {
     while (!IsEmpty()) {
         EAlignedItem_558b30 *p = PopFront();
         _aligned_free(p);
@@ -352,13 +352,13 @@ EKnapsack_5eb9e0 *CreateKnapsack_5eb9e0(void *a, void *b) {
 }
 
 // 0x00676700 (63 B): Delete m_238
-class EDel238_676700 {
+class ESaveGamePage {
 public:
     unsigned char pad0[0x238];
     EAlignedItem_558b30 *m_238;
-    void FreeBuf();
+    void cleanupSaveGameTabs();
 };
-void EDel238_676700::FreeBuf() {
+void ESaveGamePage::cleanupSaveGameTabs() {
     if (m_238) {
         delete m_238;
         m_238 = 0;
@@ -371,29 +371,29 @@ public:
     static void operator delete(void *p) { _aligned_free(p); }
     virtual ~EBaseDtor_4b53e0();
 };
-class ESubA_4b53e0 : public EBaseDtor_4b53e0 {
+class ESplineDistribution_4b53e0 : public EBaseDtor_4b53e0 {
 public:
     unsigned char pad4[0x3c];
     EAlignedItem_558b30 *m_40;
-    virtual ~ESubA_4b53e0();
+    virtual ~ESplineDistribution_4b53e0();
 };
-ESubA_4b53e0::~ESubA_4b53e0() {
+ESplineDistribution_4b53e0::~ESplineDistribution_4b53e0() {
     delete m_40;
     m_40 = 0;
 }
-class ESubB_4b5f70 : public EBaseDtor_4b53e0 {
+class ETextDistribution : public EBaseDtor_4b53e0 {
 public:
     unsigned char pad4[0x10];
     EAlignedItem_558b30 *m_14;
-    virtual ~ESubB_4b5f70();
+    virtual ~ETextDistribution();
 };
-ESubB_4b5f70::~ESubB_4b5f70() {
+ETextDistribution::~ETextDistribution() {
     if (m_14)
         delete m_14;
 }
 
 // 0x004b3e40 (59 B): Empty float compare
-class ECheck_4b3e40 {
+class EParticleEmitterEntity_4b3e40 {
 public:
     unsigned char pad0[0xa4];
     int m_a4;
@@ -401,9 +401,9 @@ public:
     float m_fc;
     float m_100;
     float m_104;
-    void Check();
+    void BufferSizeSanityCheck();
 };
-void ECheck_4b3e40::Check() {
+void EParticleEmitterEntity_4b3e40::BufferSizeSanityCheck() {
     int n = (int)(m_104 * m_fc);
     if (n < m_a4 * 0.9) {
     }

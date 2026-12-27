@@ -4,7 +4,7 @@
 
 #include "resource_cache.h"
 
-class ETriggerA8;
+class EMesh;
 class EMeshEntity;
 
 // Partial lifetime-only views, derived from the six observed native predicates.
@@ -61,15 +61,15 @@ public:
     ~EMeshManager();
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
     POOL_ELEMENT_DELETE
-    ETriggerA8 *LoadMesh(const char *name, int mode);   // 0x00454bc0, provisional name
+    EMesh *LoadMesh(const char *name, int mode);   // 0x00454bc0
     bool PreloadMesh(const char *name, int mode);
-    ETriggerA8 *Create(EMeshEntity *entity);
+    EMesh *GetEmptyMesh(EMeshEntity *entity);
     void AddPending(MeshLifetimeView *mesh);    // provisional name
-    void Destroy(ETriggerA8 *mesh);
+    void UnloadMesh(EMesh *mesh);
     void PurgeCache(bool all);                  // provisional name
-    void DumpInfo();
-    void CountMemory(unsigned int *a, unsigned int *b);     // provisional name
-    void AddMemory(MeshLifetimeView *mesh, unsigned int *a, unsigned int *b);   // provisional name
+    void DumpDebugInfo();
+    void GetBlendshapeMem(unsigned int *a, unsigned int *b);     // provisional name
+    void GetBlendshapeMem(MeshLifetimeView *mesh, unsigned int *a, unsigned int *b);   // provisional name
 
     TArray<MeshLifetimeView *> m_pending;       // 0x20, provisional name
 };

@@ -4,7 +4,7 @@
 #include "classes.h"
 
 // Lets go of entities that are being deleted.
-void ESplineController::RemoveDeleted() // 0x005e2290
+void ESplineController::CleanupReferences() // 0x005e2290
 {
     if (m_splineEntity && m_splineEntity->IsDeleted())
         m_splineEntity = 0;
@@ -24,13 +24,13 @@ ESplineController *EEntity::getSplineController() // 0x00420ff0
     return m_splineController;
 }
 
-ESplineCollision::ESplineCollision(EEntity *owner) // 0x004301c0
-    : m_owner(owner), m_radius(0.0f), m_20(EMatrix::IDENTITY), m_60(EMatrix::IDENTITY), m_color(1.0f, 1.0f, 1.0f, 0.7f),
+ELineCollision::ELineCollision(EEntity *owner) // 0x004301c0
+    : m_owner(owner), m_radius(0.0f), m_20(EMat4::IDENTITY), m_60(EMat4::IDENTITY), m_color(1.0f, 1.0f, 1.0f, 0.7f),
       m_b0(0, false), m_bc(0, false), m_c8(0, false), m_d4(0, false), m_e0(0, false)
 {
     m_ec = 0;
     m_f0 = false;
-    rebuild(false);
+    RecalculateBounds(false);
 }
 
 #ifdef _M_IX86
@@ -48,19 +48,19 @@ struct __declspec(align(16)) EMat4_b45 {
     EMat4_b45 operator*(const EMat4_b45 &o) const;
 };
 
-// 0x005dd940 (72 B): ESaylineManager::IsLineDone
+// 0x005dd940 (72 B): ESayLineDisplayManager::IsLineDone
 struct ESayline_5dd940 {
     unsigned char pad0[0x18];
     bool m_18;
     inline bool IsDone() { return m_18; }
 };
-class ESaylineMgr_5dd940 {
+class ESayLineDisplayManager_5dd940 {
 public:
     unsigned char pad0[0x3c];
     ESayline_5dd940 *m_lines[2];
-    bool IsLineDone(unsigned short idx);
+    bool IsDialogDone(unsigned short idx);
 };
-bool ESaylineMgr_5dd940::IsLineDone(unsigned short idx) {
+bool ESayLineDisplayManager_5dd940::IsDialogDone(unsigned short idx) {
     if ((int)idx < 0 || (int)idx > 1) return true;
     ESayline_5dd940 *l = m_lines[idx];
     if (!l) return true;
@@ -91,14 +91,14 @@ public:
     EBase_4b64e0();
     virtual ~EBase_4b64e0();
 };
-class EDerived_4b64e0 : public EBase_4b64e0 {
+class EVolumeDistribution : public EBase_4b64e0 {
 public:
     int m_10;
     EVec3Init_4b64e0 m_14;
     EVec3Init_4b64e0 m_20;
-    EDerived_4b64e0();
+    EVolumeDistribution();
 };
-EDerived_4b64e0::EDerived_4b64e0() {
+EVolumeDistribution::EVolumeDistribution() {
     m_10 = 0;
     m_14.Set(0.0f, 0.0f, 0.0f);
     m_20.Set(50.0f, 0.0f, 0.0f);
@@ -124,13 +124,13 @@ public:
     unsigned char pad4[0x9e04];
     virtual ~EAppBase_534e50();
 };
-class EAppSub_534e50 : public EAppBase_534e50 {
+class PCGameApp_534e50 : public EAppBase_534e50 {
 public:
     ESteamCBA_534e50 m_9e08;
     ESteamCBB_534e50 m_9e1c;
-    virtual ~EAppSub_534e50();
+    virtual ~PCGameApp_534e50();
 };
-EAppSub_534e50::~EAppSub_534e50() {}
+PCGameApp_534e50::~PCGameApp_534e50() {}
 
 // 0x00636f20 (137 B): Recursive tree node counter
 struct EDataArray_636f20;
@@ -158,13 +158,13 @@ void CountNodes_636f20(EDataArray_636f20 *arr, int *ids, int *total) {
 }
 
 // 0x004c5870 (88 B): FindIndex
-class EIdxFinder_4c5870 {
+class EBubbleControlHandler_4c5870 {
 public:
     unsigned char pad0[0x24c];
     int m_24c;
-    int FindIndex(int target);
+    int GetSpindlePosition(int target);
 };
-int EIdxFinder_4c5870::FindIndex(int target) {
+int EBubbleControlHandler_4c5870::GetSpindlePosition(int target) {
     int k = 0;
     int unused = 0;
     for (int i = 0; i < m_24c; ++i) {
@@ -183,13 +183,13 @@ struct EGameApp_674ad0 {
     EResMgr_674ad0 *m_resMgr;
 };
 extern EGameApp_674ad0 *g_app_674ad0;
-class ELoadMenu_674ad0 {
+class ELoadGamePage_674ad0 {
 public:
     unsigned char pad0[0xf4];
     void *m_f4;
-    void LoadBg();
+    void ReInit();
 };
-void ELoadMenu_674ad0::LoadBg() {
+void ELoadGamePage_674ad0::ReInit() {
     m_f4 = g_app_674ad0->m_resMgr->LoadTexture("Workresource\\Textures\\MenuUi\\Load_Save\\LoadGameBackground.tga", 1, 0);
 }
 
@@ -207,31 +207,31 @@ void EPtrClear_51caa0::Clear() {
     m_0 = 0;
 }
 
-// 0x00542110 (32 B): EControlHandler::Reset + zero m_230
+// 0x00542110 (32 B): EControlHandler::LevelInit + zero m_230
 class ECtrlResetBase_542110 {
 public:
     void Reset();
 };
-class ECtrlResetSub_542110 : public ECtrlResetBase_542110 {
+class EPoleControlHandler : public ECtrlResetBase_542110 {
 public:
     unsigned char pad0[0x230];
     int m_230;
-    void Reset();
+    void LevelInit();
 };
-void ECtrlResetSub_542110::Reset() {
+void EPoleControlHandler::LevelInit() {
     ECtrlResetBase_542110::Reset();
     m_230 = 0;
 }
 
 // 0x004a8540 (32 B): UpdateLifetime + zero m_120
-class EEmitterB_4a8540 {
+class EParticleEmitterEntity_4a8540 {
 public:
     unsigned char pad0[0x120];
     int m_120;
     void UpdateLifetime();
-    void ClearState();
+    void InitParticleEmitter();
 };
-void EEmitterB_4a8540::ClearState() {
+void EParticleEmitterEntity_4a8540::InitParticleEmitter() {
     UpdateLifetime();
     m_120 = 0;
 }
@@ -284,7 +284,7 @@ struct EGameApp_650dc0 {
 };
 extern EGameApp_650dc0 *g_app_650dc0;
 extern float g_idle_650dc0;
-bool PollSkipInput_650dc0() {
+bool Menu_bezier() {
     g_app_650dc0->V12(g_app_650dc0->m_8294, g_app_650dc0->m_8314);
     if (g_app_650dc0->m_82b0 || g_app_650dc0->m_82bb || g_app_650dc0->m_82b1) {
         g_app_650dc0->m_82b0 = 0;
@@ -310,16 +310,16 @@ struct EEnt_431a00 {
     unsigned char pad0[0x10];
     EPhys_431a00 *m_10;
 };
-class ECollBox_431a00 {
+class ELineCollision_431a00 {
 public:
     EEnt_431a00 *m_0;
     int m_4;
     EBox_431a00 m_8;
     unsigned char pad20[0x40];
     EMat4_b45 m_60;
-    EBox_431a00 GetWorldBox();
+    EBox_431a00 GetTransformedCollisionBoundingBox();
 };
-EBox_431a00 ECollBox_431a00::GetWorldBox() {
+EBox_431a00 ELineCollision_431a00::GetTransformedCollisionBoundingBox() {
     EBox_431a00 box = m_8;
     EPhys_431a00 *phys = m_0->m_10;
     EMat4_b45 m = phys->m_10 * m_60;

@@ -4,19 +4,19 @@
 #include "engine.h"
 #include "geometry.h"
 
-inline Vector3 EBox::ClosestPoint(const Vector3 &point) const // 0x0042e5c0
+inline EVec3 EBox::ClosestPoint(const EVec3 &point) const // 0x0042e5c0
 {
     float fX = point.x > max.x ? max.x : point.x < min.x ? min.x : point.x;
     float fY = point.y > max.y ? max.y : point.y < min.y ? min.y : point.y;
     float fZ = point.z > max.z ? max.z : point.z < min.z ? min.z : point.z;
-    return Vector3(fX, fY, fZ);
+    return EVec3(fX, fY, fZ);
 }
 
 // Separating axis test of a segment against a box around the origin. The segment is
 // given by its middle and half its length as a vector.
-inline bool CenteredSegmentTouchesBox(const Vector3 &extent, const Vector3 &half, const Vector3 &mid) // 0x00401b30
+inline bool CenteredSegmentTouchesBox(const EVec3 &extent, const EVec3 &half, const EVec3 &mid) // 0x00401b30
 {
-    Vector3 vAbs = half;
+    EVec3 vAbs = half;
     MakeAbs(vAbs.x);
     MakeAbs(vAbs.y);
     MakeAbs(vAbs.z);
@@ -37,17 +37,17 @@ inline bool CenteredSegmentTouchesBox(const Vector3 &extent, const Vector3 &half
 
 inline bool SegmentTouchesBox(const EBox &segment, const EBox &box) // 0x00401d00
 {
-    Vector3 vDir = (segment.max - segment.min) * 0.5f;
-    Vector3 vSize = (box.max - box.min) * 0.5f;
-    Vector3 vMid = ((segment.max + segment.min) - (box.max + box.min)) * 0.5f;
+    EVec3 vDir = (segment.max - segment.min) * 0.5f;
+    EVec3 vSize = (box.max - box.min) * 0.5f;
+    EVec3 vMid = ((segment.max + segment.min) - (box.max + box.min)) * 0.5f;
     return CenteredSegmentTouchesBox(vSize, vDir, vMid);
 }
 
 // The closest point is start + t * (end - start). Every t pointer can be null.
-float SqrDistanceToLine(const Vector3 &point, const ESegment &line, float *t) // 0x00693680
+float SqrDistanceToLine(const EVec3 &point, const ESegment &line, float *t) // 0x00693680
 {
-    Vector3 kSep = point - line.start;
-    Vector3 vDir = line.end - line.start;
+    EVec3 kSep = point - line.start;
+    EVec3 vDir = line.end - line.start;
     float fSqrLen = vDir.SquaredLength();
     float fT = SafeDivide(kSep.Dot(vDir), fSqrLen);
     kSep -= fT * vDir;
@@ -56,15 +56,15 @@ float SqrDistanceToLine(const Vector3 &point, const ESegment &line, float *t) //
     return kSep.LengthSq();
 }
 
-float DistanceToLine(const Vector3 &point, const ESegment &line, float *t) // 0x00693710
+float DistanceToLine(const EVec3 &point, const ESegment &line, float *t) // 0x00693710
 {
     return Sqrt(SqrDistanceToLine(point, line, t));
 }
 
-float SqrDistanceToSegment(const Vector3 &point, const ESegment &segment, float *t) // 0x00693750
+float SqrDistanceToSegment(const EVec3 &point, const ESegment &segment, float *t) // 0x00693750
 {
-    Vector3 vDiff = point - segment.start;
-    Vector3 vDir = segment.end - segment.start;
+    EVec3 vDiff = point - segment.start;
+    EVec3 vDir = segment.end - segment.start;
     float fU = vDiff.Dot(vDir);
     if (fU <= 0.0) {
         fU = 0.0f;
@@ -83,16 +83,16 @@ float SqrDistanceToSegment(const Vector3 &point, const ESegment &segment, float 
     return vDiff.LengthSq();
 }
 
-float DistanceToSegment(const Vector3 &point, const ESegment &segment, float *t) // 0x00693820
+float DistanceToSegment(const EVec3 &point, const ESegment &segment, float *t) // 0x00693820
 {
     return Sqrt(SqrDistanceToSegment(point, segment, t));
 }
 
 // The same for a segment whose length is not stored.
-float SqrDistanceToEndpoints(const Vector3 &point, const EBox &segment, float *t) // 0x00693860
+float SqrDistanceToEndpoints(const EVec3 &point, const EBox &segment, float *t) // 0x00693860
 {
-    Vector3 vDiff = point - segment.min;
-    Vector3 vDir = segment.max - segment.min;
+    EVec3 vDiff = point - segment.min;
+    EVec3 vDir = segment.max - segment.min;
     float fU = vDiff.Dot(vDir);
     if (fU <= 0.0) {
         fU = 0.0f;
@@ -111,16 +111,16 @@ float SqrDistanceToEndpoints(const Vector3 &point, const EBox &segment, float *t
     return vDiff.LengthSq();
 }
 
-float DistanceToEndpoints(const Vector3 &point, const EBox &segment, float *t) // 0x00693920
+float DistanceToEndpoints(const EVec3 &point, const EBox &segment, float *t) // 0x00693920
 {
     return Sqrt(SqrDistanceToEndpoints(point, segment, t));
 }
 
 float SqrDistanceBetweenLines(const ESegment &line0, const ESegment &line1, float *s, float *t) // 0x00694020
 {
-    Vector3 vD = line0.start - line1.start;
-    Vector3 kDir0 = line0.end - line0.start;
-    Vector3 kM1 = line1.end - line1.start;
+    EVec3 vD = line0.start - line1.start;
+    EVec3 kDir0 = line0.end - line0.start;
+    EVec3 kM1 = line1.end - line1.start;
     float fA00 = kDir0.LengthSq();
     float fA01 = -kDir0.Dot(kM1);
     float fA11 = kM1.LengthSq();
@@ -153,7 +153,7 @@ float DistanceBetweenLines(const ESegment &line0, const ESegment &line1, float *
     return Sqrt(SqrDistanceBetweenLines(line0, line1, s, t));
 }
 
-float DistanceToSphere(const Vector3 &point, const ESphere &sphere) // 0x00694480
+float DistanceToSphere(const EVec3 &point, const ESphere &sphere) // 0x00694480
 {
     float fSqrDist = DistanceSq(point, sphere.center);
     if (fSqrDist < Square(sphere.radius))
@@ -162,12 +162,12 @@ float DistanceToSphere(const Vector3 &point, const ESphere &sphere) // 0x0069448
         return Sqrt(fSqrDist) - sphere.radius;
 }
 
-float SqrDistanceToBox(const Vector3 &point, const EBox &box) // 0x006944f0
+float SqrDistanceToBox(const EVec3 &point, const EBox &box) // 0x006944f0
 {
     return (box.ClosestPoint(point) - point).LengthSq();
 }
 
-float DistanceToBox(const Vector3 &point, const EBox &box) // 0x00694520
+float DistanceToBox(const EVec3 &point, const EBox &box) // 0x00694520
 {
     return Sqrt(SqrDistanceToBox(point, box));
 }
@@ -185,59 +185,59 @@ float DistanceBetweenBoxes(const EBox &a, const EBox &b) // 0x00694690
     return Sqrt(SqrDistanceBetweenBoxes(a, b));
 }
 
-bool ClipLineToBox(const Vector3 &origin, const Vector3 &dir, float length, const EBox &box, float &tNear, float &tFar); // 0x00694ea0, below
-int IntersectTriangle(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv); // 0x00694980
-int IntersectTriangleFront(const Vector3 &origin, const Vector3 &dir, float length, const ETriangle &tri, float &dist, Vector2 *uv); // 0x00694b30
+bool ClipLineToBox(const EVec3 &origin, const EVec3 &dir, float length, const EBox &box, float &tNear, float &tFar); // 0x00694ea0, below
+int IntersectTriangle(const EVec3 &origin, const EVec3 &dir, float length, const ETri3 &tri, float &dist, EVec2 *uv); // 0x00694980
+int IntersectTriangleFront(const EVec3 &origin, const EVec3 &dir, float length, const ETri3 &tri, float &dist, EVec2 *uv); // 0x00694b30
 
 struct ERay {
-    Vector3 origin;                 // 0x00
-    Vector3 end;                    // 0x0c
-    Vector3 dir;                    // 0x18
+    EVec3 origin;                 // 0x00
+    EVec3 end;                    // 0x0c
+    EVec3 dir;                    // 0x18
     float length;                   // 0x24
 };
 
-float Distance(const Vector3 &a, const Vector3 &b) // 0x004018b0
+float Distance(const EVec3 &a, const EVec3 &b) // 0x004018b0
 {
     float d = DistanceSq(a, b);
     float r = Sqrt(d);
     return r;
 }
 
-float PlaneDistance(const Vector3 &p, const EPlane &plane) // 0x004018e0
+float PlaneDistance(const EVec3 &p, const EPlane &plane) // 0x004018e0
 {
     float d = p.Dot(plane.normal) + plane.d;
     return d;
 }
 
-bool PointInSphere(const Vector3 &p, const ESphere &sphere) // 0x00401940
+bool PointInSphere(const EVec3 &p, const ESphere &sphere) // 0x00401940
 {
     return DistanceSq(p, sphere.center) < sphere.radius * sphere.radius;
 }
 
-bool PointInAABB(const Vector3 &p, const EBox &box) // 0x00401990
+bool PointInAABB(const EVec3 &p, const EBox &box) // 0x00401990
 {
     return p.x >= box.min.x && p.x <= box.max.x &&
            p.y >= box.min.y && p.y <= box.max.y &&
            p.z >= box.min.z && p.z <= box.max.z;
 }
 
-bool RayHitsTriangle(const ERay &ray, const ETriangle &tri, float &dist, Vector2 *uv) // 0x00401a30
+bool RayHitsTriangle(const ERay &ray, const ETri3 &tri, float &dist, EVec2 *uv) // 0x00401a30
 {
     return IntersectTriangle(ray.origin, ray.dir, ray.length, tri, dist, uv) != 0;
 }
 
-bool RayHitsTriangleFront(const ERay &ray, const ETriangle &tri, float &dist, Vector2 *uv) // 0x00401a70
+bool RayHitsTriangleFront(const ERay &ray, const ETri3 &tri, float &dist, EVec2 *uv) // 0x00401a70
 {
     return IntersectTriangleFront(ray.origin, ray.dir, ray.length, tri, dist, uv) != 0;
 }
 
-bool RayHitsTriangleBool(const ERay &ray, const ETriangle &tri) // 0x00401ab0
+bool RayHitsTriangleBool(const ERay &ray, const ETri3 &tri) // 0x00401ab0
 {
     float dist;
     return IntersectTriangle(ray.origin, ray.dir, ray.length, tri, dist, 0) != 0;
 }
 
-bool RayHitsTriangleFrontBool(const ERay &ray, const ETriangle &tri) // 0x00401af0
+bool RayHitsTriangleFrontBool(const ERay &ray, const ETri3 &tri) // 0x00401af0
 {
     float dist;
     return IntersectTriangleFront(ray.origin, ray.dir, ray.length, tri, dist, 0) != 0;
@@ -245,7 +245,7 @@ bool RayHitsTriangleFrontBool(const ERay &ray, const ETriangle &tri) // 0x00401a
 
 bool SegmentHitsBox(const ESegment &seg, const EBox &box, float &tNear) // 0x00401f90
 {
-    Vector3 dir = seg.end - seg.start;
+    EVec3 dir = seg.end - seg.start;
     float tFar;
     return ClipLineToBox(seg.start, dir, 1.0f, box, tNear, tFar);
 }
@@ -274,7 +274,7 @@ unsigned char MaxAbsByte(unsigned char a, unsigned char b) // 0x004027a0
 inline bool ClipSegmentToBox(const EBox &segment, const EBox &box, float &tNear)
 {
     float tFar;
-    Vector3 vDir = segment.max - segment.min;
+    EVec3 vDir = segment.max - segment.min;
     return ClipLineToBox(segment.min, vDir, 1.0f, box, tNear, tFar);
 }
 
@@ -328,7 +328,7 @@ bool IntersectSphere(const ESegment &ray, const ESphere &sphere) // 0x00694ca0
 // t is the distance along the ray, or 0 if it starts inside the sphere.
 bool IntersectSphere(const ESegment &ray, const ESphere &sphere, float &t) // 0x00694cc0
 {
-    Vector3 vRel = sphere.center - ray.start;
+    EVec3 vRel = sphere.center - ray.start;
     float fDistSq = vRel.Dot(vRel);
     float fRadiusSq = sphere.radius * sphere.radius;
     if (fDistSq <= fRadiusSq) {
@@ -349,7 +349,7 @@ bool IntersectSphere(const ESegment &ray, const ESphere &sphere, float &t) // 0x
 // The same, but a sphere behind the ray is never hit, even from inside.
 bool IntersectSphereAhead(const ESegment &ray, const ESphere &sphere, float &t) // 0x00694db0
 {
-    Vector3 vRel = sphere.center - ray.start;
+    EVec3 vRel = sphere.center - ray.start;
     float fProj = vRel.Dot(ray.dir);
     if (fProj < 0.0)
         return false;
@@ -368,7 +368,7 @@ bool IntersectSphereAhead(const ESegment &ray, const ESphere &sphere, float &t) 
 }
 
 // Slab test. tNear and tFar are where the line enters and leaves the box.
-bool ClipLineToBox(const Vector3 &origin, const Vector3 &dir, float length, const EBox &box, float &tNear, float &tFar) // 0x00694ea0
+bool ClipLineToBox(const EVec3 &origin, const EVec3 &dir, float length, const EBox &box, float &tNear, float &tFar) // 0x00694ea0
 {
     float fEnter = -3.402823466e+38f;
     float fTExit = 3.402823466e+38f;
@@ -398,7 +398,7 @@ bool ClipLineToBox(const Vector3 &origin, const Vector3 &dir, float length, cons
 }
 
 struct ECylinder {
-    Vector3 base;
+    EVec3 base;
     float radius;       // 0x0c
     float height;       // 0x10
 };
@@ -421,7 +421,7 @@ bool SphereTouchesFrustum(const ESphere &sphere, const EFrustum &frustum) // 0x0
     return BoxTouchesFrustum(EBox(sphere), frustum);
 }
 
-void EBox::SetPoints(const Vector3 *points, int count) // 0x00699cd0
+void EBox::SetPoints(const EVec3 *points, int count) // 0x00699cd0
 {
     min = points[0];
     max = points[0];

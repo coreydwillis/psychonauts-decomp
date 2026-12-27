@@ -15,6 +15,6 @@ struct ECollideTree {
 };
 
 bool AddTrianglesInSphere(int, void *context, unsigned int first, unsigned int count);  // 0x004183d0
-bool TriangleTouchesSphere(const ETriangle &triangle, const ESphere &sphere);           // 0x00695000
+bool TriangleTouchesSphere(const ETri3 &triangle, const ESphere &sphere);           // 0x00695000
 
 #endif

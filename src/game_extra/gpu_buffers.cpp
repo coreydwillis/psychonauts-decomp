@@ -83,25 +83,25 @@ unsigned int ERenderer::CreateIndexBuffer(unsigned int count, unsigned int flags
     return pkIB->m_dataId;
 }
 
-void *ERenderer::LockIndices(unsigned int id, unsigned int count, unsigned int first, unsigned int flags) // 0x00682e40
+void *ERenderer::LockIndexBuffer(unsigned int id, unsigned int count, unsigned int first, unsigned int flags) // 0x00682e40
 {
     EIndexBuffer *indexBuffer = m_indexBuffers->ElementGet(id);
     return indexBuffer->Lock(count, first, flags);
 }
 
-void ERenderer::UnlockIndices(unsigned int id) // 0x00682e80
+void ERenderer::UnlockIndexBuffer(unsigned int id) // 0x00682e80
 {
     EIndexBuffer *indexBuffer = m_indexBuffers->ElementGet(id);
     indexBuffer->Unlock();
 }
 
-unsigned int ERenderer::GetIndexCount(unsigned int id) // 0x00682eb0
+unsigned int ERenderer::GetIndexBufferCount(unsigned int id) // 0x00682eb0
 {
     EIndexBuffer *indexBuffer = m_indexBuffers->ElementGet(id);
     return indexBuffer->m_count;
 }
 
-void ERenderer::ReleaseIndexBuffer(unsigned int id) // 0x00682ee0
+void ERenderer::DeleteIndexBuffer(unsigned int id) // 0x00682ee0
 {
     ERendererLock deviceLock;
     EIndexBuffer *pIB = m_indexBuffers->ElementGet(id);
@@ -116,7 +116,7 @@ void ERenderer::ReleaseIndexBuffer(unsigned int id) // 0x00682ee0
 }
 
 // Sharing a buffer between owners is switched off: the flag is cleared first.
-unsigned int ERenderer::CreateVertices(int format, unsigned int count, unsigned int flags, const char *name) // 0x00682f90
+unsigned int ERenderer::CreateVertexBuffer(int format, unsigned int count, unsigned int flags, const char *name) // 0x00682f90
 {
     ERendererLock renderLock;
     int k;
@@ -138,7 +138,7 @@ unsigned int ERenderer::CreateVertices(int format, unsigned int count, unsigned 
         uBufferCount = count > SHARED_BUFFER_SIZE ? count : SHARED_BUFFER_SIZE;
     else
         uBufferCount = count;
-    unsigned int nBufferHandle = CreateVertexBuffer(format, uBufferCount, flags);
+    unsigned int nBufferHandle = CreateVertexPool(format, uBufferCount, flags);
     if (!nBufferHandle)
         return 0;
     pkBuffer = m_vertexBuffers->ElementGet(nBufferHandle);
@@ -157,42 +157,42 @@ unsigned int ERenderer::CreateVertices(int format, unsigned int count, unsigned 
     return verts->m_dataId;
 }
 
-void *ERenderer::LockVertices(unsigned int id, unsigned int count, unsigned int first, unsigned int flags) // 0x00683160
+void *ERenderer::LockVertexBuffer(unsigned int id, unsigned int count, unsigned int first, unsigned int flags) // 0x00683160
 {
     EVertexRange *range = m_ranges->ElementGet(id);
     return range->Lock(count, first, flags);
 }
 
-void ERenderer::UnlockVertices(unsigned int id) // 0x006831a0
+void ERenderer::UnlockVertexBuffer(unsigned int id) // 0x006831a0
 {
     EVertexRange *range = m_ranges->ElementGet(id);
     range->Unlock();
 }
 
-unsigned int ERenderer::GetVertexCount(unsigned int id) // 0x006831d0
+unsigned int ERenderer::GetVertexBufferCount(unsigned int id) // 0x006831d0
 {
     EVertexRange *range = m_ranges->ElementGet(id);
     return range->m_count;
 }
 
-unsigned int ERenderer::GetVertexFlags(unsigned int id) // 0x00683200
+unsigned int ERenderer::GetVertexBufferFlags(unsigned int id) // 0x00683200
 {
     EVertexRange *range = m_ranges->ElementGet(id);
     return range->m_flags;
 }
 
-void ERenderer::Draw(unsigned int id, int type, unsigned int count, unsigned int first) // 0x00683230
+void ERenderer::DrawUnindexedVertexBuffer(unsigned int id, int type, unsigned int count, unsigned int first) // 0x00683230
 {
-    DrawStreams(type, 1, &id, count, first);
+    DrawUnindexedVertexBuffers(type, 1, &id, count, first);
 }
 
-void ERenderer::DrawIndexed(unsigned int id, unsigned int indexBuffer, int type, unsigned int count, // 0x00683260
+void ERenderer::DrawIndexedVertexBuffer(unsigned int id, unsigned int indexBuffer, int type, unsigned int count, // 0x00683260
     unsigned int first)
 {
-    DrawIndexedStreams(type, 1, &id, indexBuffer, count, first);
+    DrawIndexedVertexBuffers(type, 1, &id, indexBuffer, count, first);
 }
 
-void ERenderer::DrawStreams(int type, int streams, unsigned int *ids, unsigned int count, unsigned int first) // 0x00683290
+void ERenderer::DrawUnindexedVertexBuffers(int type, int streams, unsigned int *ids, unsigned int count, unsigned int first) // 0x00683290
 {
     static unsigned int s_firsts[MAX_STREAMS];      // 0x0079156c
     static EVertexBuffer *s_buffers[MAX_STREAMS];   // 0x0079158c
@@ -201,10 +201,10 @@ void ERenderer::DrawStreams(int type, int streams, unsigned int *ids, unsigned i
         s_buffers[i] = m_vertexBuffers->ElementGet(range->m_bufferId);
         s_firsts[i] = range->m_first + first;
     }
-    DrawBuffers(type, streams, s_buffers, count, s_firsts, 0, 0, 0);
+    DrawVertexPools(type, streams, s_buffers, count, s_firsts, 0, 0, 0);
 }
 
-void ERenderer::DrawIndexedStreams(int type, int streams, unsigned int *ids, unsigned int indexBufferId, // 0x00683330
+void ERenderer::DrawIndexedVertexBuffers(int type, int streams, unsigned int *ids, unsigned int indexBufferId, // 0x00683330
     unsigned int count, unsigned int first)
 {
     static unsigned int s_firsts[MAX_STREAMS];      // 0x007915ac
@@ -215,10 +215,10 @@ void ERenderer::DrawIndexedStreams(int type, int streams, unsigned int *ids, uns
         s_firsts[i] = range->m_first;
     }
     EIndexBuffer *indexBuffer = m_indexBuffers->ElementGet(indexBufferId);
-    DrawBuffers(type, streams, s_buffers, 0, s_firsts, indexBuffer, count, first);
+    DrawVertexPools(type, streams, s_buffers, 0, s_firsts, indexBuffer, count, first);
 }
 
-void ERenderer::ReleaseVertices(unsigned int id) // 0x006833e0
+void ERenderer::DeleteVertexBuffer(unsigned int id) // 0x006833e0
 {
     ERendererLock deviceLock;
     EVertexRange *range = m_ranges->ElementGet(id);
@@ -239,7 +239,7 @@ void ERenderer::ReleaseVertices(unsigned int id) // 0x006833e0
     g_renderer->m_ranges->ElementDelete(range);
 }
 
-unsigned int ERenderer::CreateVertexBuffer(int format, unsigned int count, unsigned int flags) // 0x006834b0
+unsigned int ERenderer::CreateVertexPool(int format, unsigned int count, unsigned int flags) // 0x006834b0
 {
     ERendererLock deviceLock;
     unsigned int uiBytes = count * GetVertexSize(format);
@@ -275,10 +275,10 @@ unsigned int ERenderer::CreateVertexBuffer(int format, unsigned int count, unsig
 }
 
 // Draws with the index buffer if there is one. The first index is not used (OB-007).
-void ERenderer::DrawBuffers(int type, int streams, EVertexBuffer **buffers, unsigned int vertexCount, // 0x00683680
+void ERenderer::DrawVertexPools(int type, int streams, EVertexBuffer **buffers, unsigned int vertexCount, // 0x00683680
     unsigned int *firsts, EIndexBuffer *indexBuffer, unsigned int indexCount, unsigned int firstIndex)
 {
-    PrepareDraw();
+    setDefaultShaderConstants();
     int primitive = TranslatePrimitive(type);
     unsigned int dwPrims = GetPrimitiveCount(type, indexBuffer ? indexCount : vertexCount);
     SetStreams(buffers, firsts, streams);
@@ -304,7 +304,7 @@ void ERenderer::DrawBuffers(int type, int streams, EVertexBuffer **buffers, unsi
     m_drawCalls++;
 }
 
-void ERenderer::FreeUnusedBuffers() // 0x00683840
+void ERenderer::ReleaseUnusedVertexPools() // 0x00683840
 {
     int i = 0;
     EVertexBuffer *buffer;
@@ -503,8 +503,8 @@ void ERenderer::Unused67fa50(int format, unsigned int count) // 0x0067fa50
     for (unsigned int i = 0; i < list->m_buffers; i++) {
         unsigned int size = Min(count, 0x10000u);
         count -= size;
-        unsigned int curId = CreateVertexBuffer(format, size, 8);
-        EPoolElement0x24 *buffer = m_vertexBuffers->ElementGet(curId);
+        unsigned int curId = CreateVertexPool(format, size, 8);
+        EIndexBuffer_683b00 *buffer = m_vertexBuffers->ElementGet(curId);
         if (i == 0)
             list->m_dataId = buffer->m_dataId;
     }

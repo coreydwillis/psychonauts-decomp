@@ -13,11 +13,11 @@ EEulerAngles EAxisAngle::ToEuler() const // 0x0069bdb0
 }
 
 // the stack layout keeps a 16-byte local that is not used
-EAxisAngle Vector3::ToAxisAngle() const // 0x0069bd30
+EAxisAngle EVec3::ToAxisAngle() const // 0x0069bd30
 {
     EAxisAngle axis;
     EQuat q(0.0f, 0.0f, 0.0f, 1.0f);
-    q.SetEuler(*this);
+    q.FromEuler(*this);
     return q.ToAxisAngle();
 }
 
@@ -28,11 +28,11 @@ EQuat EQuat::operator*(const EQuat &q) const // 0x0069f320
     return r;
 }
 
-extern "C" EQuat *__stdcall D3DXQuaternionRotationMatrix(EQuat *out, const EMatrix *m);
-extern "C" EMatrix *__stdcall D3DXMatrixRotationQuaternion(EMatrix *out, const EQuat *q);
+extern "C" EQuat *__stdcall D3DXQuaternionRotationMatrix(EQuat *out, const EMat4 *m);
+extern "C" EMat4 *__stdcall D3DXMatrixRotationQuaternion(EMat4 *out, const EQuat *q);
 
-extern const Vector3 g_unitY;           // 0x007952e0
-extern const Vector3 g_unitZ;           // 0x007952ec
+extern const EVec3 g_unitY;           // 0x007952e0
+extern const EVec3 g_unitZ;           // 0x007952ec
 extern double g_quatDegToRad;           // 0x00795328, provisional name
 
 static const float g_epsilon = 1e-5f;
@@ -40,23 +40,23 @@ static const float g_epsilon = 1e-5f;
 inline double SinDeg(float angle) { return sin(angle * g_quatDegToRad); }
 inline double CosDeg(float angle) { return cos(angle * g_quatDegToRad); }
 
-void EQuat::SetMatrix(const EMatrix &m) // 0x0069f380
+void EQuat::SetMatrix(const EMat4 &m) // 0x0069f380
 {
     D3DXQuaternionRotationMatrix(this, &m);
     Normalize();
 }
 
-EMatrix EQuat::ToMatrix() const // 0x0069f3b0
+EMat4 EQuat::ToMatrix() const // 0x0069f3b0
 {
-    EMatrix m = g_identityMatrix;
+    EMat4 m = g_identityMatrix;
     D3DXMatrixRotationQuaternion(&m, this);
     return m;
 }
 
 // Angles in degrees.
-void EQuat::SetEuler(const Vector3 &angles) // 0x0069f400
+void EQuat::FromEuler(const EVec3 &angles) // 0x0069f400
 {
-    Vector3 theHalfAngles = angles * 0.5f;
+    EVec3 theHalfAngles = angles * 0.5f;
     float fSx = SinDeg(theHalfAngles.x);
     float cx = CosDeg(theHalfAngles.x);
     float oldSy = SinDeg(theHalfAngles.y);
@@ -75,7 +75,7 @@ EEulerAngles EQuat::ToEuler() const // 0x0069f530
 }
 
 // The direction is the axis, the length is the angle in radians.
-void EQuat::SetRotationVector(const Vector3 &v) // 0x0069f590
+void EQuat::SetRotationVector(const EVec3 &v) // 0x0069f590
 {
     float angle = v.Length();
     float dHalf = angle * 0.5;
@@ -152,13 +152,13 @@ EQuat EQuat::Log() const // 0x0069fae0
 }
 
 // Keeps the direction and turns the rest so that "up" points up.
-EQuat EQuat::WithUp(const Vector3 &up) const // 0x0069fbf0
+EQuat EQuat::WithUp(const EVec3 &up) const // 0x0069fbf0
 {
-    Vector3 back = *this * g_unitZ;
+    EVec3 back = *this * g_unitZ;
     back.Normalize();
-    Vector3 right = up.CrossNormalized(back);
-    Vector3 newUp = back.Cross(right);
-    EMatrix m = g_identityMatrix;
+    EVec3 right = up.CrossNormalized(back);
+    EVec3 newUp = back.Cross(right);
+    EMat4 m = g_identityMatrix;
     m.SetAxes(right, newUp, back);
     return EQuat(m);
 }
@@ -181,13 +181,13 @@ EQuat Squad(const EQuat &q0, const EQuat &q1, const EQuat &q2, const EQuat &q3, 
 }
 
 // The shortest turn between two directions of length 1.
-EQuat RotationBetween(const Vector3 &from, const Vector3 &to) // 0x0069fd70
+EQuat RotationBetween(const EVec3 &from, const EVec3 &to) // 0x0069fd70
 {
-    Vector3 cross = from.Cross(to);
+    EVec3 cross = from.Cross(to);
     float curCosine = Clamp(from.Dot(to), -1.0f, 1.0f);
     float s = Sqrt((1.0f + curCosine) * 2.0f);
     if (s == 0.0) {
-        Vector3 axis = from.CrossNormalized(g_unitY);
+        EVec3 axis = from.CrossNormalized(g_unitY);
         EAxisAngle turn(axis, 180.0f);
         return EQuat(turn);
     }
