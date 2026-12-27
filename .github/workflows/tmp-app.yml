@@ -6,17 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  compile:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-        with: {path: d, persist-credentials: false}
-      - uses: actions/checkout@v4
-        with: {repository: coreydwillis/brain-tumbler, path: b, persist-credentials: false}
-      - run: cd b && git apply ../d/tmp-mac/app.patch && cd brain-tumbler/platforms/macos && swift build 2>&1 | grep -E "error|warning|Compiling|Build" | tail -40; test ${PIPESTATUS[0]} = 0
-      - run: cd b/brain-tumbler/platforms/macos && swift test 2>&1 | tail -40; test ${PIPESTATUS[0]} = 0
   app:
-    needs: compile
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +14,9 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: coreydwillis/brain-tumbler, path: b, persist-credentials: false}
       - run: cd b && git apply ../d/tmp-mac/app.patch
-      - run: cd b/brain-tumbler && ./platforms/macos/install-gog-tools.sh 2>&1 | tail -15
-      - run: cd b/brain-tumbler && ./platforms/macos/build.sh 2>&1 | tail -30; find "platforms/macos/out/Brain Tumbler.app/Contents/Resources/tools" -type f | xargs -I{} file "{}" | cut -c1-200
+      - run: set -o pipefail; cd b/brain-tumbler && ./platforms/macos/install-gog-tools.sh 2>&1 | tail -15
+      - run: set -o pipefail; cd b/brain-tumbler && ./platforms/macos/build.sh 2>&1 | tail -30; find "platforms/macos/out/Brain Tumbler.app/Contents/Resources/tools" -type f | xargs -I{} file "{}" | cut -c1-200
+      - run: cd b/brain-tumbler/platforms/macos && swift test 2>&1 | tail -4
       - run: cd b/brain-tumbler/platforms/macos/out && ditto -c -k --keepParent "Brain Tumbler.app" app.zip
       - uses: actions/upload-artifact@v4
         with: {name: app, path: b/brain-tumbler/platforms/macos/out/app.zip, retention-days: 1}

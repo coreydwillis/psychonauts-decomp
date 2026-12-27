@@ -62,6 +62,15 @@ index 0d9f55b..15608db 100644
  - **A Windows 10/11 PC, a Linux PC or Steam Deck, or a Mac.**
  - **For multiplayer, friends.** Everyone needs Brain Tumbler and their own copy of the game.
  
+diff --git a/brain-tumbler/.gitignore b/brain-tumbler/.gitignore
+index a6cab4b..b252907 100644
+--- a/brain-tumbler/.gitignore
++++ b/brain-tumbler/.gitignore
+@@ -4,3 +4,4 @@ out/
+ .venv/
+ brain_tumbler/native/*.so
+ brain_tumbler/native/cut-levels*
++.build/
 diff --git a/brain-tumbler/README.md b/brain-tumbler/README.md
 index a265978..4661fdf 100644
 --- a/brain-tumbler/README.md
@@ -125,6 +134,21 @@ index a265978..4661fdf 100644
  
  ## Documentation
  
+diff --git a/brain-tumbler/THIRD_PARTY_NOTICES.md b/brain-tumbler/THIRD_PARTY_NOTICES.md
+index b86597d..08c4c36 100644
+--- a/brain-tumbler/THIRD_PARTY_NOTICES.md
++++ b/brain-tumbler/THIRD_PARTY_NOTICES.md
+@@ -14,3 +14,10 @@ These are separate programs in `/app/lib/recomp-tools`, used to build the Recomp
+ - **innoextract 1.9**: **zlib License**. [Source](https://github.com/dscharrer/innoextract/releases/tag/1.9).
+ - **7-Zip 25.01**: **LGPL-2.1-or-later**, with the unRAR restriction: its RAR code can't be used to make a RAR compressor. [Source](https://github.com/ip7z/7zip/releases/tag/25.01).
+ - **pefile 2024.8.26** (**MIT**) and **capstone 5.0.9** (**BSD-3-Clause**).
++
++## GOG Unpacking Tools in the Mac App
++These are separate programs in `Contents/Resources/tools`, copied from [Homebrew](https://brew.sh) with the libraries they load. Their licenses don't apply to the launcher. `platforms/macos/install-gog-tools.sh` gets them.
++
++- **innoextract 1.9**: **zlib License**. [Source](https://github.com/dscharrer/innoextract/releases/tag/1.9).
++- **unar 1.10.8**: **LGPL-2.1-or-later**. [Source](https://github.com/MacPaw/XADMaster).
++- **Boost** (**BSL-1.0**), **ICU** (**Unicode-3.0**), **XZ Utils' liblzma** (**0BSD**) and **Zstandard** (**BSD-3-Clause**).
 diff --git a/brain-tumbler/brain_tumbler/core/recomp.py b/brain-tumbler/brain_tumbler/core/recomp.py
 index 5981123..ed8c832 100644
 --- a/brain-tumbler/brain_tumbler/core/recomp.py
@@ -2216,10 +2240,10 @@ index 0000000..1bf2ace
 +    }
 +}
 diff --git a/brain-tumbler/platforms/macos/build.sh b/brain-tumbler/platforms/macos/build.sh
-index 5ed110a..464b483 100755
+index 5ed110a..b9e0684 100755
 --- a/brain-tumbler/platforms/macos/build.sh
 +++ b/brain-tumbler/platforms/macos/build.sh
-@@ -53,34 +53,12 @@ if [ -f AppIcon.png ]; then
+@@ -53,37 +53,15 @@ if [ -f AppIcon.png ]; then
      rm -rf "$iconset"
  fi
  
@@ -2239,7 +2263,11 @@ index 5ed110a..464b483 100755
 -if [ "$#" -gt 0 ] && command -v dylibbundler >/dev/null 2>&1; then
 -    dylibbundler -od -b "$@" -d "$tools_dir/libs" -p "@executable_path/libs/"
 -fi
--
++# Put innoextract and unar in the app, so it can unpack GOG's installers without Homebrew. There's a
++# folder for each processor. install-gog-tools.sh gets them.
++# Pass both helpers to a single dylibbundler invocation so -od does not wipe previously bundled dylibs.
++tools_root="$app/Contents/Resources/tools"
+ 
 -# Ad-hoc sign embedded tools & dylibs first, then the app bundle (inside-out)
 -if [ -d "$tools_dir/libs" ]; then
 -    find "$tools_dir/libs" -type f -name '*.dylib' -exec codesign --force --sign - {} \;
@@ -2249,56 +2277,52 @@ index 5ed110a..464b483 100755
 -        codesign --force --sign - "$tools_dir/$helper"
 -    fi
 -done
-+# Put innoextract and unar in the app, so it can unpack GOG's installers without Homebrew. Homebrew's
-+# are for one processor each, so there's a folder for each. install-gog-tools.sh installs both.
-+# Pass both helpers to a single dylibbundler invocation so -od does not wipe previously bundled dylibs.
-+tools_root="$app/Contents/Resources/tools"
- 
+-
 -# Verify bundled tools and dylibs are completely self-contained (no Homebrew/local refs, no missing libs)
 +# No Homebrew paths, and no missing libraries
  verify_macho_deps() {
      target="$1"
-     if otool -L "$target" | tail -n +2 | grep -E "^[[:space:]]*(/opt/homebrew|/usr/local)/"; then
-@@ -95,23 +73,44 @@ verify_macho_deps() {
+-    if otool -L "$target" | tail -n +2 | grep -E "^[[:space:]]*(/opt/homebrew|/usr/local)/"; then
++    if otool -L "$target" | tail -n +2 | grep -E "^[[:space:]]*(/opt/homebrew|/usr/local|@@HOMEBREW)"; then
+         echo "ERROR: $target still references non-system dylibs" >&2
+         exit 1
+     fi
+@@ -95,23 +73,41 @@ verify_macho_deps() {
          fi
      done
  }
 -for helper in innoextract unar; do
 -    if [ -f "$tools_dir/$helper" ]; then
+-        verify_macho_deps "$tools_dir/$helper"
 +
 +for tools_arch in arm64 x86_64; do
 +    case "$tools_arch" in
-+        arm64) homebrew=/opt/homebrew ;;
-+        x86_64) homebrew=/usr/local ;;
++        arm64) source=/opt/homebrew/bin ;;
++        x86_64) source=.build/intel-tools ;;
 +    esac
++    if [ ! -x "$source/innoextract" ] || [ ! -x "$source/unar" ]; then
++        [ -z "${CI:-}" ] || { echo "ERROR: Run install-gog-tools.sh first" >&2; exit 1; }
++        echo "Leaving out the GOG unpacking tools for $tools_arch. install-gog-tools.sh gets them."
++        continue
+     fi
+-done
+-if [ -d "$tools_dir/libs" ]; then
 +    tools_dir="$tools_root/$tools_arch"
-+    set --
-+    for helper in innoextract unar; do
-+        if [ -x "$homebrew/bin/$helper" ]; then
-+            mkdir -p "$tools_dir/libs"
-+            cp "$homebrew/bin/$helper" "$tools_dir/$helper"
-+            chmod +wx "$tools_dir/$helper"
-+            lipo "$tools_dir/$helper" -verify_arch "$tools_arch"
-+            set -- "$@" -x "$tools_dir/$helper"
-+        elif [ -n "${CI:-}" ]; then
-+            echo "ERROR: $homebrew/bin/$helper is missing. Run install-gog-tools.sh first." >&2
-+            exit 1
-+        else
-+            echo "Leaving out $helper for $tools_arch: it isn't in $homebrew/bin"
-+        fi
-+    done
-+    [ "$#" -gt 0 ] || continue
-+    dylibbundler -od -b "$@" -s "$homebrew/lib" -d "$tools_dir/libs" -p "@executable_path/libs/"
++    mkdir -p "$tools_dir/libs"
++    cp "$source/innoextract" "$source/unar" "$tools_dir/"
++    chmod u+wx "$tools_dir/innoextract" "$tools_dir/unar"
++    if [ "$tools_arch" = arm64 ]; then
++        dylibbundler -od -b -x "$tools_dir/innoextract" -x "$tools_dir/unar" -d "$tools_dir/libs" -p "@executable_path/libs/"
++    else
++        cp "$source/libs/"*.dylib "$tools_dir/libs/"
++    fi
 +
 +    # Sign the libraries first, then what loads them, then the app
 +    find "$tools_dir/libs" -type f -name '*.dylib' -exec codesign --force --sign - {} \;
 +    for helper in innoextract unar; do
-+        [ -f "$tools_dir/$helper" ] || continue
++        lipo "$tools_dir/$helper" -verify_arch "$tools_arch"
 +        codesign --force --sign - "$tools_dir/$helper"
-         verify_macho_deps "$tools_dir/$helper"
--    fi
--done
--if [ -d "$tools_dir/libs" ]; then
++        verify_macho_deps "$tools_dir/$helper"
 +    done
      for lib in "$tools_dir/libs"/*.dylib; do
 -        [ -f "$lib" ] || continue
@@ -2307,35 +2331,74 @@ index 5ed110a..464b483 100755
      done
 -fi
 -if [ -f "$tools_dir/innoextract" ]; then
--    "$tools_dir/innoextract" --version >/dev/null
++    # Rosetta runs the Intel ones
+     "$tools_dir/innoextract" --version >/dev/null
 -fi
 -if [ -f "$tools_dir/unar" ]; then
--    "$tools_dir/unar" -v >/dev/null
+     "$tools_dir/unar" -v >/dev/null
 -fi
-+    [ ! -f "$tools_dir/innoextract" ] || "$tools_dir/innoextract" --version >/dev/null
-+    [ ! -f "$tools_dir/unar" ] || "$tools_dir/unar" -v >/dev/null
 +done
  if [ -f "$app/Contents/Resources/libpsygraphics.dylib" ]; then
      codesign --force --sign - "$app/Contents/Resources/libpsygraphics.dylib"
  fi
 diff --git a/brain-tumbler/platforms/macos/install-gog-tools.sh b/brain-tumbler/platforms/macos/install-gog-tools.sh
 new file mode 100755
-index 0000000..d045f72
+index 0000000..919b5e2
 --- /dev/null
 +++ b/brain-tumbler/platforms/macos/install-gog-tools.sh
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,52 @@
 +#!/bin/bash
-+# Installs innoextract and unar for both kinds of Mac, for build.sh to put in the app.
-+# Run it on an Apple Silicon Mac with Homebrew and Rosetta. It adds a second Homebrew in /usr/local.
++# Gets innoextract and unar for both kinds of Mac, for build.sh to put in the app. Run it on an Apple
++# Silicon Mac with Homebrew.
++#
++# Homebrew no longer builds everything they need for Intel Macs, so the Intel ones are pinned: the last
++# set that it built for macOS 13. Each file is checked against its SHA-256, which is also its address.
 +set -euo pipefail
-+/opt/homebrew/bin/brew install innoextract unar dylibbundler
-+if [ ! -x /usr/local/bin/brew ]; then
-+    installer=$(mktemp)
-+    curl -fsSL --retry 3 https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$installer"
-+    NONINTERACTIVE=1 arch -x86_64 /bin/bash "$installer"
-+    rm -f "$installer"
-+fi
-+arch -x86_64 /usr/local/bin/brew install innoextract unar
++cd "$(dirname "$0")"
++brew install innoextract unar dylibbundler
++
++out=.build/intel-tools
++work=$(mktemp -d)
++trap 'rm -rf "$work"' EXIT
++rm -rf "$out"
++mkdir -p "$out/libs"
++
++while read -r name version sum; do
++    echo "Downloading $name $version for Intel Macs"
++    # Homebrew's downloads are public, and "QQ==" is the token that it uses for them
++    curl -fsSL --retry 3 -H "Authorization: Bearer QQ==" \
++        "https://ghcr.io/v2/homebrew/core/$name/blobs/sha256:$sum" -o "$work/bottle.tar.gz"
++    echo "$sum  $work/bottle.tar.gz" | shasum -a 256 -c - >/dev/null
++    tar -xzf "$work/bottle.tar.gz" -C "$work"
++done <<'BOTTLES'
++innoextract 1.9_12 48c724ab7793c79e6fed6777c86cc0c971c1b4ac1613e0a39ef471196f7bcacc
++unar 1.10.8_6 ff08a4c92f3b66fc3bbd8f8e6ddfab7c4f82a7cad165c116a773402054131a74
++boost 1.89.0 60c15a0814630f5deb9142d94396dc52360d01b201457c4092873fc2c6d41ca8
++icu4c/77 77.1 6f04d1757707495212ff68722bab629766329874ef7d0531e756903dff5022cb
++xz 5.8.1 c0aedd30a078e08c7e67107506c61348d8259a2dce40697b77ff76f8c0dfc6d8
++zstd 1.5.7 a109e4645ddd9a1f091f082b525b5ef5032d3568c016c3ec657f63068c068cc4
++BOTTLES
++
++# Copies the libraries that a program or library loads, and points it at the copies
++bundle() {
++    local ref name
++    chmod u+w "$1"
++    # The first line is the file's own name
++    for ref in $(otool -L "$1" | tail -n +2 | awk '/@@HOMEBREW|@loader_path|@rpath/ { print $1 }'); do
++        name=$(basename "$ref")
++        install_name_tool -change "$ref" "@executable_path/libs/$name" "$1" 2>/dev/null
++        if [ ! -f "$out/libs/$name" ]; then
++            cp -L "$(find "$work" -path "*/lib/$name" | head -1)" "$out/libs/$name"
++            chmod u+w "$out/libs/$name"
++            install_name_tool -id "@executable_path/libs/$name" "$out/libs/$name" 2>/dev/null
++            bundle "$out/libs/$name"
++        fi
++    done
++}
++for helper in innoextract unar; do
++    cp "$(find "$work" -path "*/bin/$helper" | head -1)" "$out/$helper"
++    bundle "$out/$helper"
++done
 diff --git a/brain-tumbler/platforms/windows/launcher/BrainTumblerHomePanel.cs b/brain-tumbler/platforms/windows/launcher/BrainTumblerHomePanel.cs
 index 3a32142..6d0b77d 100644
 --- a/brain-tumbler/platforms/windows/launcher/BrainTumblerHomePanel.cs
