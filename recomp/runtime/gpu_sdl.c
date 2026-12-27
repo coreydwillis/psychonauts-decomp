@@ -1077,12 +1077,17 @@ static SDL_GPUTexture *make_blank(SDL_GPUTextureType type, u32 layers) {
 }
 bool gpu_open(int width, int height) {
     (void)width, (void)height;
+    SDL_PropertiesID props = SDL_CreateProperties();
 #ifdef __APPLE__
-    SDL_GPUShaderFormat format = SDL_GPU_SHADERFORMAT_MSL;
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
+    /* Older Intel Macs. SDL allows them to programs that don't draw to sRGB textures, and this never does. */
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_METAL_ALLOW_MACFAMILY1_BOOLEAN, true);
 #else
-    SDL_GPUShaderFormat format = SDL_GPU_SHADERFORMAT_SPIRV;
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
 #endif
-    gpu = SDL_CreateGPUDevice(format, getenv("RECOMP_GPU_DEBUG") != NULL, NULL);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, getenv("RECOMP_GPU_DEBUG") != NULL);
+    gpu = SDL_CreateGPUDeviceWithProperties(props);
+    SDL_DestroyProperties(props);
     bool ok = false;
     if (gpu) SDL_RunOnMainThread(claim, &ok, true);
     if (!ok) { rc_log("no graphics: %s", SDL_GetError()); return false; }

@@ -24,20 +24,3 @@ jobs:
           /usr/bin/python3 -m venv "$RUNNER_TEMP/v"
           "$RUNNER_TEMP/v/bin/python3" -m pip install -r requirements.txt -r recomp/requirements.txt
           CC=clang "$RUNNER_TEMP/v/bin/python3" -B recomp/tests/test_translate.py
-  rosetta-tools:
-    runs-on: macos-15
-    steps:
-      - run: |
-          arch -x86_64 /usr/bin/true && echo rosetta
-          brew install innoextract unar dylibbundler
-          curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$RUNNER_TEMP/i.sh"
-          NONINTERACTIVE=1 arch -x86_64 /bin/bash "$RUNNER_TEMP/i.sh" | tail -5
-          time arch -x86_64 /usr/local/bin/brew install innoextract unar
-          file /usr/local/bin/innoextract /usr/local/bin/unar
-          arch -x86_64 /usr/local/bin/innoextract --version
-  intel-tools:
-    runs-on: macos-15-intel
-    steps:
-      - run: |
-          time brew install innoextract unar dylibbundler
-          file $(which innoextract unar); otool -L $(which innoextract)
