@@ -4,7 +4,9 @@
 ![Engine](https://img.shields.io/badge/Engine-95.22%25%20(10407%2F10930)-green)
 ![Engine code](https://img.shields.io/badge/Engine%20code-66.54%25-yellow)
 
-A work-in-progress decompilation and static recompilation fork of Psychonauts (2005, PC), forked from [`DrDecki/psychonauts-decomp`](https://github.com/DrDecki/psychonauts-decomp) (`main` mirrors upstream; fork additions live on the `recomp` branch).
+A work-in-progress decompilation of Psychonauts (2005, PC).
+
+This branch adds more matched functions to [DrDecki's decompilation](https://github.com/DrDecki/psychonauts-decomp), and builds the game for Apple Silicon Macs and Linux. See [Mac and Linux builds](#mac-and-linux-builds).
 
 The game has two parts:
 
@@ -18,8 +20,8 @@ There are no game assets in this repository. You need your own copy of the game.
 | Part | Matching | Notes |
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
-| Engine | 10407 / 10930 functions (95.22 %), 66.54 % of the code | includes `src/game_extra` and the first pass |
-| of these: first pass | 2746 functions, 32.37 % of the code | `src/firstpass`, 2017 of them with their real name, most types are guesses |
+| Engine | 10407 / 10930 functions (95.22 %), 66.54 % of the code | includes the first pass |
+| of these: first pass | 2746 functions, 32.37 % of the code | `src/firstpass`, without the 3024 that `src/game_extra` has its own version of. 2017 have their real name, most types are guesses |
 | Known by name | 4378 functions, 68.54 % of the code | `engine/names.csv`, 434 of these don't match yet |
 
 ![Progress map](engine/progress.svg)
@@ -136,7 +138,7 @@ python3 tools/objmatch.py /path/to/Psychonauts.exe engine/functions.csv build/*/
 
 ### First pass
 
-`src/firstpass` has 5770 functions that a script wrote. It follows the machine code of one function at a time and writes it down as C++. That works well because the game was compiled without optimizations. They go through the same check as everything else: same compiler, same bytes, and every call, string and constant has to be the right one. Whatever doesn't match is thrown away. The script can't read everything (64 bit math, for example), so 47 of the functions were written one at a time. The table above counts only 2746 first pass functions, because `src/game_extra` has its own version of the rest.
+`src/firstpass` has 5770 functions that a script wrote. It follows the machine code of one function at a time and writes it down as C++. That works well because the game was compiled without optimizations. They go through the same check as everything else: same compiler, same bytes, and every call, string and constant has to be the right one. Whatever doesn't match is thrown away. The script can't read everything (64 bit math, for example), so 47 of the functions were written one at a time.
 
 Many functions come out almost right. Usually the original called a small inline function there, and the compiler puts the variables of those in a different place on the stack. A second script tries out changes like that until the bytes are the same. The pieces it moves into inline functions are called `Part_00401234_1`. Where exactly they start and end is a guess. Some inline functions show up all over the game, like a random number between two values or adding something to a list. Those are in `firstpass.h`.
 
@@ -153,6 +155,16 @@ The third check was the script functions: `CopyStaticPose` has to call something
 The code in `src/game` uses the real names as well. The names of members are still made up, and so are the names of functions that don't exist in the Linux version or were inlined there.
 
 The files in `src/firstpass` are split the same way (`Font.cpp`, `Camera.cpp`, ...). Some of the file names are known, the others are guessed from the class inside, and at the border between two files a few functions may be in the wrong one. Where the file is unknown, the name is the address (`0056xxxx.cpp`).
+
+## Mac and Linux builds
+
+`recomp/` turns your own `Psychonauts.exe` into C and builds it for Apple Silicon Macs and Linux. It needs the Windows version from Steam or GOG, Python 3.10 or newer, CMake and Clang:
+
+```sh
+./recomp/build_recomp.sh /path/to/game/folder
+```
+
+GOG's offline installer works in place of the folder. Sound and videos have only been tried on Linux. The C code it writes is the game's program, so keep it private. [recomp/README.md](recomp/README.md) has the packages Linux needs, how to start the game and how it works.
 
 ## About the script format
 
@@ -256,16 +268,16 @@ More things the compiler does that matter here:
 | --- | --- |
 | `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `libextract.py`, `objmatch.py`, `progressmap.py` |
 | `src/lua/` | Lua 4.0 runtime as used by the engine |
-| `src/game/` | Upstream engine code in C++ (kept aligned with `DrDecki/psychonauts-decomp`) |
-| `src/game_extra/` | Additional matched C++ engine units (3147 functions) and portable 64-bit subset |
-| `src/platform/` | Cross-platform compatibility shims (`d3dx9_math_compat`, `psycoop_hooks`) |
+| `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, list and mesh code |
+| `src/game_extra/` | More matched engine code, only on this branch |
+| `src/platform/` | Replacements for Direct3D's math functions, and hooks for multiplayer |
 | `src/globals/` | Global variables of files that are not decompiled yet |
 | `src/firstpass/` | Functions written by a script, mostly without real types |
-| `recomp/` | Static x86-to-C recompiler, SDL3/Vulkan/Metal runtime, and translator tests |
-| `tests/` | Portable 64-bit C++ synthetic harness and animation load tests (`CMakeLists.txt`) |
-| `docs/` | Technical reference docs (original engine bugs, binary versions, file/model formats, Lua API map) |
 | `engine/` | Function list of `Psychonauts.exe`, `names.csv` with the real function names |
 | `psyluac/` | Lua 4.0 compiler patched to produce Psychonauts bytecode |
+| `recomp/` | The Mac and Linux builds |
+| `tests/` | Tests for the engine code that also builds as 64 bit |
+| `docs/` | Notes on the game's bugs, versions, file formats and Lua functions |
 
 ## Related
 
