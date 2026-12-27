@@ -12,8 +12,8 @@
 #include "lobject.h"
 
 
-extern lua_GCThreadCallback g_pGCThreadCallback;
-extern lua_GCCallback g_pGCCallback;
+extern lua_GCMarkHook luaC_markhook;
+extern lua_GCHook luaC_gchook;
 
 void luaC_markstack (lua_State *L);
 void luaC_collect (lua_State *L, int all);
