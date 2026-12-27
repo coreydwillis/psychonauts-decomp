@@ -121,9 +121,7 @@ static void mix_source(Source *s, float *out, int frames) {
         }
         float t = s->between, along = (float)(i + 1) / (float)frames;
         for (int k = 0; k < 2; k++) {
-            /* a curve through the four frames around this point */
-            float a = s->last[0][k], b = s->last[1][k], c = s->last[2][k], d = s->last[3][k];
-            float v = b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+            float v = sound_between(s->last[0][k], s->last[1][k], s->last[2][k], s->last[3][k], t);
             out[2 * i + k] += v * (s->level[k] + (level[k] - s->level[k]) * along);
         }
         s->between += step;
@@ -137,6 +135,7 @@ void sound_mix(float *out, int frames) {
     for (int i = 1; i < SOURCES; i++)
         if (sources[i].used && sources[i].state == AL_PLAYING) mix_source(&sources[i], out, frames);
     pthread_mutex_unlock(&lock);
+    video_mix(out, frames);
     for (int i = 0; i < 2 * frames; i++) out[i] = clamp(out[i], -1, 1);
 }
 
