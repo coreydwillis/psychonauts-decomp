@@ -30,6 +30,18 @@ FetchContent_Declare(SDL3
     URL_HASH SHA256=e9fff7467fb60f037e6708da18b25560649e4c63edc2a69bb871b960d9cbfbba)
 FetchContent_MakeAvailable(SDL3)
 
+# SDL builds without a sound driver, and doesn't say so, when it finds none of these.
+if(NOT APPLE)
+    find_package(PkgConfig QUIET)
+    if(PKG_CONFIG_FOUND)
+        pkg_search_module(SOUND_DRIVER QUIET libpulse libpipewire-0.3 alsa)
+    endif()
+    if(NOT SOUND_DRIVER_FOUND)
+        message(WARNING "The game will be silent. For sound, install pkg-config and the PulseAudio headers "
+            "(libpulse-dev on Debian and Ubuntu), then build again.")
+    endif()
+endif()
+
 # The decoder for the game's music. Only the decoding half is built, so its own build files aren't used.
 FetchContent_Declare(ogg SOURCE_SUBDIR none
     URL https://github.com/xiph/ogg/releases/download/v1.3.6/libogg-1.3.6.tar.gz

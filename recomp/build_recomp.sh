@@ -80,7 +80,7 @@ if [[ ${#MISSING[@]} -gt 0 ]]; then
     if [[ "$(uname -s)" == "Darwin" ]]; then
         echo "Install Xcode Command Line Tools (xcode-select --install) and CMake (brew install cmake)." >&2
     else
-        echo "Install python3, cmake, clang, and shaderc/X11 dev packages (see .github/workflows/public-tooling.yml)." >&2
+        echo "Install python3, cmake, clang, pkg-config and the PulseAudio, shaderc and X11 dev packages (listed in .github/workflows/ci.yml)." >&2
     fi
     exit 1
 fi
