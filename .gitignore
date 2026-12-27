@@ -8,3 +8,13 @@ psyluac/psyluac
 *.pkg
 __pycache__/
 build/
+.local
+.venv
+*.exe
+*.dll
+*.obj
+*.o
+*.lib
+*.pdb
+*.so
+*.pyc

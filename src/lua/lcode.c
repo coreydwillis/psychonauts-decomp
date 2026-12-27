@@ -715,6 +715,10 @@ const struct OpProperties luaK_opproperties[NUM_OPCODES] = {
   {iS, 0, 3},	/* OP_FORLOOP */
   {iS, 2, 0},	/* OP_LFORPREP */
   {iS, 0, 3},	/* OP_LFORLOOP */
-  {iAB, VD, 0}	/* OP_CLOSURE */
+  {iAB, VD, 0}, /* OP_CLOSURE */
+  {iU, 0, 0}, /* OP_EXTARG */
+  {iS, 0, 0}, /* OP_EXTARGS */
+  {iAB, 0, 0}, /* OP_CALLX */
+  {iU, VD, 0} /* OP_CLOSUREX */
 };
 

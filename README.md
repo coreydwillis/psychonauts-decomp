@@ -1,10 +1,10 @@
 # Psychonauts
 
 ![Lua scripts](https://img.shields.io/badge/Lua%20scripts-100%25-brightgreen)
-![Engine](https://img.shields.io/badge/Engine-94.09%25%20(10284%2F10930)-green)
-![Engine code](https://img.shields.io/badge/Engine%20code-63.41%25-yellow)
+![Engine](https://img.shields.io/badge/Engine-95.22%25%20(10407%2F10930)-green)
+![Engine code](https://img.shields.io/badge/Engine%20code-66.54%25-yellow)
 
-A work-in-progress decompilation of Psychonauts (2005, PC).
+A work-in-progress decompilation and static recompilation fork of Psychonauts (2005, PC), forked from [`DrDecki/psychonauts-decomp`](https://github.com/DrDecki/psychonauts-decomp) (`main` mirrors upstream; fork additions live on the `recomp` branch).
 
 The game has two parts:
 
@@ -18,9 +18,9 @@ There are no game assets in this repository. You need your own copy of the game.
 | Part | Matching | Notes |
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
-| Engine | 10284 / 10930 functions (94.09 %), 63.41 % of the code | includes the first pass |
-| of these: first pass | 5770 functions, 49.06 % of the code | `src/firstpass`, 3527 of them with their real name, most types are guesses |
-| Known by name | 4142 functions, 66.39 % of the code | `engine/names.csv`, 512 of these don't match yet |
+| Engine | 10407 / 10930 functions (95.22 %), 66.54 % of the code | includes `src/game_extra` and the first pass |
+| of these: first pass | 2746 functions, 32.37 % of the code | `src/firstpass`, 2017 of them with their real name, most types are guesses |
+| Known by name | 4378 functions, 68.54 % of the code | `engine/names.csv`, 434 of these don't match yet |
 
 ![Progress map](engine/progress.svg)
 
@@ -256,9 +256,14 @@ More things the compiler does that matter here:
 | --- | --- |
 | `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `libextract.py`, `objmatch.py`, `progressmap.py` |
 | `src/lua/` | Lua 4.0 runtime as used by the engine |
-| `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, list and mesh code |
+| `src/game/` | Upstream engine code in C++ (kept aligned with `DrDecki/psychonauts-decomp`) |
+| `src/game_extra/` | Additional matched C++ engine units (+380 unique functions) and portable 64-bit subset |
+| `src/platform/` | Cross-platform compatibility shims (`d3dx9_math_compat`, `psycoop_hooks`) |
 | `src/globals/` | Global variables of files that are not decompiled yet |
 | `src/firstpass/` | Functions written by a script, mostly without real types |
+| `recomp/` | Static x86-to-C recompiler, SDL3/Vulkan/Metal runtime, and translator tests |
+| `tests/` | Portable 64-bit C++ synthetic harness and animation load tests (`CMakeLists.txt`) |
+| `docs/` | Technical reference docs (original engine bugs, binary versions, file/model formats, Lua API map) |
 | `engine/` | Function list of `Psychonauts.exe`, `names.csv` with the real function names |
 | `psyluac/` | Lua 4.0 compiler patched to produce Psychonauts bytecode |
 
