@@ -1,0 +1,13 @@
+# The files and folders that are ours. When DrDecki adds or changes a file
+# with one of these names, ours stays and the pull request with his update says so.
+# Everything else is his and stays the way he wrote it.
+.gitattributes
+.github/
+CMakeLists.txt
+docs/
+fork/
+recomp/
+requirements.txt
+src/game_extra/
+src/platform/
+tests/
