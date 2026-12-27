@@ -13,7 +13,7 @@ python3 fork/build.py
 python3 fork/objmatch.py /path/to/Psychonauts.exe build/*/*.obj
 
 <!-- before: ### First pass -->
-`fork/objmatch.py` is only in this fork. It runs `objmatch.py` with the code in `src/game_extra` as well. With `--write` it puts those matches into `fork/matches.csv` and leaves DrDecki's list alone. [docs/upstream-sync.md](docs/upstream-sync.md) says how this fork follows DrDecki's repository.
+`fork/objmatch.py` is only in this fork. It is `objmatch.py` with the code in `src/game_extra` as well, and here `--write` puts our matches into `fork/matches.csv`, not into `engine/functions.csv`, which stays DrDecki's. [docs/upstream-sync.md](docs/upstream-sync.md) says how this fork follows his repository.
 
 <!-- before: ## About the script format -->
 ## Mac and Linux builds
