@@ -8,17 +8,17 @@
 
 class EDebugDraw {
 public:
-    void DrawLine(const Vector3 &from, const Vector3 &to, const Color &color, int unknown); // 0x00418c80
-    void DrawEdge(const Vector3 &from, const Vector3 &to, const Color &color, int unknown); // 0x00418c90
+    void DrawLine(const EVec3 &from, const EVec3 &to, const Color &color, int unknown); // 0x00418c80
+    void DrawEdge(const EVec3 &from, const EVec3 &to, const Color &color, int unknown); // 0x00418c90
     void DrawBox(const EBox &box, const void *unknown1, const void *unknown2, int unknown3);  // 0x00418ca0
     void DrawSphere(const ESphere &sphere, const Color &color);                             // 0x00418cb0
-    void DrawSphere(const Vector3 &center, float radius, const Color &color)
+    void DrawSphere(const EVec3 &center, float radius, const Color &color)
     {
         DrawSphere(ESphere(center, radius), color);
     }
-    void DrawPoint(const Vector3 &point, float size, const Color &color);                   // 0x00418cc0
-    void DrawCircle(const EMatrix &matrix, float radius, const Color &color, int unknown);  // 0x00418df0
-    void DrawCylinder(const EMatrix &matrix, float radius, float top, float bottom, const Color &color, int unknown);   // 0x00418e00
+    void DrawPoint(const EVec3 &point, float size, const Color &color);                   // 0x00418cc0
+    void DrawCircle(const EMat4 &matrix, float radius, const Color &color, int unknown);  // 0x00418df0
+    void DrawCylinder(const EMat4 &matrix, float radius, float top, float bottom, const Color &color, int unknown);   // 0x00418e00
     void DrawFrustum(const EFrustum &frustum, int unknown1, int unknown2);                  // 0x00418e10
     void EndFrame();                                                                        // 0x00418e20
     void Close();                                                                           // 0x00418e30

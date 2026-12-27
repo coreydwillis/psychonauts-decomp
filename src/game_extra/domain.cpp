@@ -23,15 +23,15 @@ EDomain *EDomain::FindDomain(const char *name)
 void Unknown5ec670();
 void Unknown5eba30();
 
-EEntityTable g_entityTable;                 // 0x007831f8; 0x006ee970, 0x006fbb90
+EEntityManager g_entityTable;                 // 0x007831f8; 0x006ee970, 0x006fbb90
 extern int g_entityIterators;                       // 0x007831f0, iterators alive
 
 // Walks the entities of the table. With a domain, only entities whose domain
 // is marked are visited: the domain itself, or its whole subtree with recurse.
-class EEntityIterator {
+class EEntityIter {
 public:
-    EEntityIterator(EDomain *domain, bool recurse, bool all);
-    ~EEntityIterator();
+    EEntityIter(EDomain *domain, bool recurse, bool all);
+    ~EEntityIter();
     // 0x00420210. Skips free slots and, with a domain, unmarked domains.
     // Defined here: MSVC does not inline it, but callers keep its stack space.
     void Next()
@@ -48,7 +48,7 @@ public:
                 break;
         }
     }
-    void SetIterating(EDomain *domain, bool on);    // 0x004206c0, recursive
+    void RecurseMarkDomain(EDomain *domain, bool on);    // 0x004206c0, recursive
     bool IsValid() { return m_table->IsValid(m_index); }
     EEntity *Get() { return ((EEntityTableEntry *)m_table->m_data)[m_index].m_entity; }
 
@@ -60,7 +60,7 @@ public:
 };
 
 // 0x004205e0
-EEntityIterator::EEntityIterator(EDomain *domain, bool recurse, bool all)
+EEntityIter::EEntityIter(EDomain *domain, bool recurse, bool all)
 {
     m_domain = domain;
     m_table = &g_entityTable;
@@ -70,7 +70,7 @@ EEntityIterator::EEntityIterator(EDomain *domain, bool recurse, bool all)
     if (m_domain) {
         g_entityIterators++;
         if (m_recurse)
-            SetIterating(m_domain, true);
+            RecurseMarkDomain(m_domain, true);
         else
             m_domain->m_iterating = true;
     }
@@ -78,12 +78,12 @@ EEntityIterator::EEntityIterator(EDomain *domain, bool recurse, bool all)
 }
 
 // 0x00420670
-EEntityIterator::~EEntityIterator()
+EEntityIter::~EEntityIter()
 {
     if (m_domain) {
         g_entityIterators--;
         if (m_recurse)
-            SetIterating(m_domain, false);
+            RecurseMarkDomain(m_domain, false);
         else
             m_domain->m_iterating = false;
     }
@@ -95,7 +95,7 @@ EEntity *EDomain::FindEntity(const char *name)
 {
     EEntity *unused = 0;
     EListNode *cursor;
-    for (EEntityIterator it(this, false, false); it.IsValid(); it.Next()) {
+    for (EEntityIter it(this, false, false); it.IsValid(); it.Next()) {
         EEntity *ent = it.Get();
         if (_stricmp(name, ent->GetName()) == 0)
             return ent;
@@ -110,14 +110,14 @@ EEntity *EDomain::FindEntity(const char *name)
 }
 
 // 0x0041cb20. This manager's meshes first, then its children's.
-ETriggerA8 *EMeshAnimManager::Find(const char *name)
+EMesh *EMeshAnimManager::Find(const char *name)
 {
-    ETriggerA8 *found;
+    EMesh *found;
     EListNode *child;
     EListNode *node = GetMeshes();
     while (node) {
-        ETriggerA8 *mesh = (ETriggerA8 *)ListNext(node);
-        found = mesh->FindByName(name);
+        EMesh *mesh = (EMesh *)ListNext(node);
+        found = mesh->FindMesh(name);
         if (found)
             return found;
     }
@@ -131,31 +131,31 @@ ETriggerA8 *EMeshAnimManager::Find(const char *name)
     return 0;
 }
 
-EEntityTable::EEntityTable() : TArray<EEntityTableEntry>(6, false) // 0x00420370
+EEntityManager::EEntityManager() : TArray<EEntityTableEntry>(6, false) // 0x00420370
 {
     m_firstFree = NO_ENTRY;
     Unknown5ec670();
     Unknown5eba30();
 }
 
-void EEntityTable::Add(EEntity *entity) // 0x004203a0
+void EEntityManager::Register(EEntity *entity) // 0x004203a0
 {
-    unsigned int index = NewEntry();
+    unsigned int index = GetFreeIndex();
     EEntityTableEntry *entry = &(*this)[index];
     entry->m_free = false;
     entry->m_entity = entity;
     entity->m_tableIndex = index;
-    entity->UpdateTableDomain();
+    entity->UpdateEntityManager();
 }
 
-void EEntityTable::Remove(EEntity *entity) // 0x00420400
+void EEntityManager::Unregister(EEntity *entity) // 0x00420400
 {
     unsigned int index = entity->m_tableIndex;
     entity->m_tableIndex = NO_ENTRY;
-    DeleteEntry(index);
+    AddFreeIndex(index);
 }
 
-unsigned short EEntityTable::NewEntry() // 0x00420440
+unsigned short EEntityManager::GetFreeIndex() // 0x00420440
 {
     if (m_firstFree == NO_ENTRY) {
         return AddNew();
@@ -167,7 +167,7 @@ unsigned short EEntityTable::NewEntry() // 0x00420440
 }
 
 // Free slots at the end are cut off, so they also have to leave the list of free slots.
-void EEntityTable::DeleteEntry(unsigned short index) // 0x004204d0
+void EEntityManager::AddFreeIndex(unsigned short index) // 0x004204d0
 {
     (*this)[index].m_free = true;
     (*this)[index].m_nextFree = m_firstFree;
@@ -188,9 +188,9 @@ void EEntityTable::DeleteEntry(unsigned short index) // 0x004204d0
 }
 
 // Keeps the copy of the domain in the table up to date.
-void EEntity::UpdateTableDomain() // 0x00420e40
+void EEntity::UpdateEntityManager() // 0x00420e40
 {
-    if (m_tableIndex != EEntityTable::NO_ENTRY) {
+    if (m_tableIndex != EEntityManager::NO_ENTRY) {
         EEntityTableEntry *entry = &g_entityTable[m_tableIndex];
         entry->m_domain = m_domain;
     }

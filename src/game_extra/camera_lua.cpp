@@ -13,7 +13,7 @@ void SetPVSCamera(ECamera *cam);
 void ScriptError(const char *fmt, ...);
 
 // position of the script object with this id
-Vector3 GetScriptObjectPosition(lua_State *L, int id);
+EVec3 GetScriptObjectPosition(lua_State *L, int id);
 
 static const float kNoLimit = 1000000000.0f;
 
@@ -57,7 +57,7 @@ LUA_FUNCTION(SetCurrentCamera)
     unsigned int index = (unsigned int)GetNumberArg(L, 1, false);
     if (!g_game->CamerasEnabled())
         return 0;
-    g_game->SetCurrentCamera(index, 0);
+    g_game->AssignCameraToChannel(index, 0);
     return 0;
 }
 
@@ -73,18 +73,18 @@ LUA_FUNCTION(SetCameraPosition)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 pos(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 pos(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     if (!g_game->CamerasEnabled())
         return 0;
     ECamera *cam = g_game->GetCamera();
-    cam->SetPosition(Vector3(pos));
+    cam->SetPosition(EVec3(pos));
     cam->SetMoved();
     return 0;
 }
 
 LUA_FUNCTION(GetCameraPosition)
 {
-    Vector3 pos = g_game->GetCamera()->GetPosition();
+    EVec3 pos = g_game->GetCamera()->GetPosition();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -96,11 +96,11 @@ LUA_FUNCTION(SetCameraOrientation)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     if (!g_game->CamerasEnabled())
         return 0;
     EQuat rot;
-    rot.SetEuler(euler);
+    rot.FromEuler(euler);
     g_game->GetCamera()->SetOrientation(rot);
     g_game->GetCamera()->SetMoved();
     return 0;
@@ -148,7 +148,7 @@ LUA_FUNCTION(GetCameraDefaultFOV)
 
 LUA_FUNCTION(GetCameraViewVector)
 {
-    Vector3 view = g_game->GetCamera()->GetView();
+    EVec3 view = g_game->GetCamera()->GetView();
     lua_pushnumber(L, view.x);
     lua_pushnumber(L, view.y);
     lua_pushnumber(L, view.z);
@@ -157,7 +157,7 @@ LUA_FUNCTION(GetCameraViewVector)
 
 LUA_FUNCTION(GetCameraRightVector)
 {
-    Vector3 right = g_game->GetCamera()->GetRight();
+    EVec3 right = g_game->GetCamera()->GetRight();
     lua_pushnumber(L, right.x);
     lua_pushnumber(L, right.y);
     lua_pushnumber(L, right.z);
@@ -178,9 +178,9 @@ LUA_FUNCTION(SetCameraPrimaryTarget)
         return 0;
     }
     EEntity *theEnt = GetEntityArg(L, 1, false, 0);
-    if (!theEnt || !(theEnt)->HasMesh()) {
+    if (!theEnt || !(theEnt)->IsMeshEntity()) {
         int id = (int)lua_topointer(L, 1);
-        Vector3 pos = GetScriptObjectPosition(L, id);
+        EVec3 pos = GetScriptObjectPosition(L, id);
         theCam->SetFixedTarget(pos, false);
         return 0;
     }
@@ -217,7 +217,7 @@ LUA_FUNCTION(SetCameraSecondaryTarget)
     EEntity *curEnt = GetEntityArg(L, 1, false, 0);
     if (!curEnt)
         return 0;
-    if (!(curEnt)->HasMesh())
+    if (!(curEnt)->IsMeshEntity())
         return 0;
     EMeshEntity *mesh = (EMeshEntity *)curEnt;
     theCam->SetSecondaryTarget(mesh, myMode, snap);
@@ -250,7 +250,7 @@ LUA_FUNCTION(SetCameraTertiaryTarget)
     EEntity *ent = GetEntityArg(L, 1, false, 0);
     if (!ent)
         return 0;
-    if (!(ent)->HasMesh())
+    if (!(ent)->IsMeshEntity())
         return 0;
     EMeshEntity *mesh = (EMeshEntity *)ent;
     theCam->SetTertiaryTarget(mesh);
@@ -280,7 +280,7 @@ LUA_FUNCTION(SetCameraFixedTarget)
     if (!g_game->CamerasEnabled())
         return 0;
     ECamera *theCamArg = g_game->GetCamera();
-    theCamArg->SetFixedTarget(Vector3(x, y, z), snap);
+    theCamArg->SetFixedTarget(EVec3(x, y, z), snap);
     return 0;
 }
 
@@ -323,7 +323,7 @@ LUA_FUNCTION(SetCameraFloatingTarget)
     if (!g_game->CamerasEnabled())
         return 0;
     ECamera *pCamVal = g_game->GetCamera();
-    pCamVal->SetFloatingTarget(Vector3(x, y, z));
+    pCamVal->SetFloatingTarget(EVec3(x, y, z));
     return 0;
 }
 
@@ -394,7 +394,7 @@ LUA_FUNCTION(CameraStartShakeRandom)
     float fXVal = lua_tonumber(L, 4);
     float y = lua_tonumber(L, 5);
     float fZVal = lua_tonumber(L, 6);
-    g_game->GetCamera()->StartShake(Vector3(fXVal, y, fZVal), secs, period, myPhase);
+    g_game->GetCamera()->StartShakeRandom(EVec3(fXVal, y, fZVal), secs, period, myPhase);
     return 0;
 }
 
@@ -410,7 +410,7 @@ LUA_FUNCTION(CameraStartShakePeriodic)
     float y = lua_tonumber(L, 5);
     float fZVal = lua_tonumber(L, 6);
     float myPeriodArg = lua_tonumber(L, 7);
-    g_game->GetCamera()->StartShakePeriodic(Vector3(newX, y, fZVal), myPeriodArg, secs, fA, b);
+    g_game->GetCamera()->StartShakePeriodic(EVec3(newX, y, fZVal), myPeriodArg, secs, fA, b);
     return 0;
 }
 
@@ -440,8 +440,8 @@ LUA_FUNCTION(SetCameraShakeRandom)
         return 0;
     float amount = lua_tonumber(L, 1);
     if (amount != 0) {
-        Vector3 shake(amount, amount, amount);
-        g_game->GetCamera()->StartShake(shake, 100000.0f, 0, 0);
+        EVec3 shake(amount, amount, amount);
+        g_game->GetCamera()->StartShakeRandom(shake, 100000.0f, 0, 0);
     } else
         g_game->GetCamera()->StopShake();
     return 0;
@@ -454,7 +454,7 @@ LUA_FUNCTION(SetCameraShakePeriodic)
         return 0;
     float amount = lua_tonumber(L, 1);
     if (amount != 0) {
-        Vector3 shake(amount, amount, amount);
+        EVec3 shake(amount, amount, amount);
         g_game->GetCamera()->StartShakePeriodic(shake, 3.0f, 100000.0f, 0, 0);
     } else
         g_game->GetCamera()->StopShake();
@@ -467,15 +467,15 @@ LUA_FUNCTION(AttachCameraToEntity)
     if (!CheckArgs(L, 1, 8))
         return 0;
     EMeshEntity *ent = GetTriggerArg(L, 1, true);
-    Vector3 offset = n >= 2 ? Vector3(GetNumberArg(L, 2, true), GetNumberArg(L, 3, true), GetNumberArg(L, 4, true)) : g_zeroVector;
-    Vector3 theEuler = n >= 5 ? Vector3(GetNumberArg(L, 5, true), GetNumberArg(L, 6, true), GetNumberArg(L, 7, true)) : g_zeroVector;
+    EVec3 offset = n >= 2 ? EVec3(GetNumberArg(L, 2, true), GetNumberArg(L, 3, true), GetNumberArg(L, 4, true)) : g_zeroVector;
+    EVec3 theEuler = n >= 5 ? EVec3(GetNumberArg(L, 5, true), GetNumberArg(L, 6, true), GetNumberArg(L, 7, true)) : g_zeroVector;
     bool snap = n >= 8 ? GetNumberArg(L, 8, true) != 0 : true;
     ECamera *camValue = g_game->GetCamera();
     if (lua_type(L, 1) == LUA_TNIL) {
-        camValue->AttachTo(0, g_zeroVector, g_identityQuat, true);
+        camValue->AttachToEntity(0, g_zeroVector, g_identityQuat, true);
         return 0;
     }
-    camValue->AttachTo(ent, offset, EQuat(theEuler), snap);
+    camValue->AttachToEntity(ent, offset, EQuat(theEuler), snap);
     return 0;
 }
 
@@ -486,7 +486,7 @@ LUA_FUNCTION(AssignCameraToChannel)
         return 0;
     unsigned int nIndex = (unsigned int)lua_tonumber(L, 1);
     unsigned int channel = (unsigned int)lua_tonumber(L, 2);
-    g_game->SetCurrentCamera(nIndex, channel);
+    g_game->AssignCameraToChannel(nIndex, channel);
     return 0;
 }
 
@@ -508,7 +508,7 @@ LUA_FUNCTION(SetCameraChannelFixedTexture)
     if (!CheckArgs(L, 2, 2))
         return 0;
     unsigned int index = (unsigned int)GetNumberArg(L, 1, false);
-    void *texture = lua_torawvalue(L, 2);
+    void *texture = lua_toid(L, 2);
     ERenderChannel *channel = g_game->GetChannel(index);
     channel->m_fixedTexture = texture;
     return 0;
@@ -520,7 +520,7 @@ LUA_FUNCTION(SetCameraChannelMaskTexture)
     if (!CheckArgs(L, 2, 2))
         return 0;
     unsigned int index = (unsigned int)GetNumberArg(L, 1, false);
-    void *texture = lua_torawvalue(L, 2);
+    void *texture = lua_toid(L, 2);
     ERenderChannel *channel = g_game->GetChannel(index);
     channel->m_maskTexture = texture;
     return 0;
@@ -542,9 +542,9 @@ LUA_FUNCTION(SetCameraChannelMovieStatic)
     channel->m_staticStart = newStartEnt;
     channel->m_staticEnd = fEndObj;
     channel->m_staticAmount = amount;
-    ELevel *curLevel = g_game->GetLevel();
+    EScene *curLevel = g_game->GetLevel();
     if (!curLevel->m_movieStaticTexture)
-        curLevel->m_movieStaticTexture = g_game->m_resources->Load("WorkResource\\Textures\\LevelTextures\\BB_BasicBraining\\BB_movie_static.dds", 0x50000, 0);
+        curLevel->m_movieStaticTexture = g_game->m_resources->AddTexture("WorkResource\\Textures\\LevelTextures\\BB_BasicBraining\\BB_movie_static.dds", 0x50000, 0);
     return 0;
 }
 
@@ -555,7 +555,7 @@ LUA_FUNCTION(SetCameraChannelDeeLiteTexture)
         return 0;
     unsigned int index = (unsigned int)GetNumberArg(L, 1, false);
     bool bOn = GetNumberArg(L, 2, false) != 0;
-    void *texture = n >= 3 ? lua_torawvalue(L, 3) : 0;
+    void *texture = n >= 3 ? lua_toid(L, 3) : 0;
     EMeshEntity *ent = n >= 4 ? GetTriggerArg(L, 4, true) : 0;
     ERenderChannel *channel = g_game->GetChannel(index);
     if (!texture)
@@ -577,7 +577,7 @@ LUA_FUNCTION(SetMonitorChannel)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     unsigned int channel = (unsigned int)GetNumberArg(L, 2, false);
@@ -617,9 +617,9 @@ LUA_FUNCTION(WorldCoordsToScreen)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 4))
         return 0;
-    Vector3 pPos(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 pPos(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     bool bClip = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    Vector3 screen = g_game->GetRenderCamera()->WorldToScreen(pPos, bClip);
+    EVec3 screen = g_game->GetRenderCamera()->WorldToScreen(pPos, bClip);
     lua_pushnumber(L, screen.x);
     lua_pushnumber(L, screen.y);
     return 2;
@@ -645,7 +645,7 @@ LUA_FUNCTION(PointVisibleFromCamera)
     float u = GetNumberArg(L, 2, false);
     float b = GetNumberArg(L, 3, false);
     ECamera *q = g_game->GetCamera();
-    Vector3 g(f, u, b);
+    EVec3 g(f, u, b);
     EBox i(g, g);
     unsigned int w = q->BoxVisible(i, 0, false);
     lua_pushuint(L, w);
@@ -667,7 +667,7 @@ LUA_FUNCTION(EntityVisibleFromCamera)
         lua_pushnumber(L, 0.0f);
         return 1;
     }
-    if (!f->HasMesh()) {
+    if (!f->IsMeshEntity()) {
         lua_pushnumber(L, 0.0f);
         return 1;
     }
@@ -687,7 +687,7 @@ LUA_FUNCTION(TestSphereInScene)
     float z = GetNumberArg(L, 3, false);
     float fRadiusObj = aN >= 4 ? GetNumberArg(L, 4, true) : 0.0f;
     ECamera *pCamVal = g_game->GetCamera();
-    unsigned int visible = pCamVal->TestSphere(Vector3(x, y, z), fRadiusObj);
+    unsigned int visible = pCamVal->TestSphere(EVec3(x, y, z), fRadiusObj);
     lua_pushuint(L, visible);
     return 1;
 }
@@ -704,13 +704,13 @@ LUA_FUNCTION(CreateNewCamera)
         for (channel = 8; channel < 12; channel++) {
             ERenderChannel *ch = g_game->GetChannel(channel);
             if (!ch->m_camera) {
-                g_game->SetChannelCamera(myCamVal, channel);
+                g_game->AssignCameraToChannel(myCamVal, channel);
                 ch->m_flags |= 4;
                 break;
             }
         }
     }
-    lua_pushrawnumber(L, (int)myCamVal);
+    lua_pushid(L, (int)myCamVal);
     if (channel < 12) {
         lua_pushint(L, channel);
         return 2;
@@ -735,10 +735,10 @@ LUA_FUNCTION(FreezePVS)
         view->SetPosition(cam->GetPosition());
         view->SetOrientation(cam->GetOrientation());
         SetPVSCamera(pvs);
-        g_game->SetChannelCamera(view, 0);
+        g_game->AssignCameraToChannel(view, 0);
     } else {
         SetPVSCamera(0);
-        g_game->SetCurrentCamera(0, 0);
+        g_game->AssignCameraToChannel(0, 0);
     }
     return 0;
 }
@@ -753,13 +753,13 @@ LUA_FUNCTION(DebugCurrentCamera)
     ECamera *pDebug = g_game->GetCameraByIndex(1);
     if (on) {
         g_game->SetCameraType(pDebug, 0);
-        Vector3 view = pCam->GetView();
-        Vector3 thePos = pCam->GetPosition();
+        EVec3 view = pCam->GetView();
+        EVec3 thePos = pCam->GetPosition();
         pDebug->SetPosition(thePos - view * 500.0f);
         pDebug->SetOrientation(pCam->GetOrientation());
-        g_game->SetChannelCamera(pDebug, 0);
+        g_game->AssignCameraToChannel(pDebug, 0);
     } else
-        g_game->SetChannelCamera(pCam, 0);
+        g_game->AssignCameraToChannel(pCam, 0);
     return 0;
 }
 
@@ -775,7 +775,7 @@ LUA_FUNCTION(DebugBossCamera)
         return 0;
     if (on) {
         EEntity *target = g_game->GetPlayerControl()->GetLookTarget();
-        if (!target || !(target)->HasMesh())
+        if (!target || !(target)->IsMeshEntity())
             return 0;
         g_game->GetCamera()->SetSecondaryTarget(target, 1, true);
     } else
@@ -796,7 +796,7 @@ LUA_FUNCTION(SetChaseCameraFixedPosition)
     ECamera *theCamArg = g_game->GetCamera();
     if (theCamArg->GetType() != 2)
         return 0;
-    theCamArg->SetFixedPosition(Vector3(x, y, z), snap, bKeepTarget, 0);
+    theCamArg->SetFixedPosition(EVec3(x, y, z), snap, bKeepTarget, 0);
     return 0;
 }
 
@@ -825,8 +825,8 @@ LUA_FUNCTION(SetChaseCameraPaused)
         return 0;
     }
     if (paused) {
-        Vector3 pos = myCam->GetPosition();
-        Vector3 target = myCam->GetTargetPosition();
+        EVec3 pos = myCam->GetPosition();
+        EVec3 target = myCam->GetTargetPosition();
         g_game->SetCameraType(myCam, 2);
         myCam->SetFixedPosition(pos, false, true, 1);
         myCam->SetFixedTarget(target, false);
@@ -853,8 +853,8 @@ LUA_FUNCTION(SetChaseCameraStatic)
     ECamera *theCamArg = g_game->GetCamera();
     if (theCamArg->GetType() != 2)
         return 0;
-    theCamArg->SetFixedTarget(Vector3(targetX, newTargetYVal, targetZ), true);
-    theCamArg->SetFixedPosition(Vector3(x, y, theZ), snap, false, 0);
+    theCamArg->SetFixedTarget(EVec3(targetX, newTargetYVal, targetZ), true);
+    theCamArg->SetFixedPosition(EVec3(x, y, theZ), snap, false, 0);
     return 0;
 }
 
@@ -870,7 +870,7 @@ LUA_FUNCTION(SetChaseCameraFixedSpherical)
     ECamera *cam = g_game->GetCamera();
     if (cam->GetType() != 2)
         return 0;
-    cam->SetFixedSpherical(Vector3(radius, theAzimuth, myAltitude), bSnapVal);
+    cam->SetFixedSpherical(EVec3(radius, theAzimuth, myAltitude), bSnapVal);
     return 0;
 }
 
@@ -896,7 +896,7 @@ LUA_FUNCTION(SetChaseCameraRadius)
         return 0;
     ECamera *cam = g_game->GetCamera();
     float fRadius = lua_tonumber(L, 1);
-    cam->SetRadius(fRadius);
+    cam->SetIdealRadius(fRadius);
     return 0;
 }
 
@@ -926,7 +926,7 @@ LUA_FUNCTION(SetChaseCameraAltitude)
         return 0;
     ECamera *cam = g_game->GetCamera();
     float myAltitude = lua_tonumber(L, 1);
-    cam->SetAltitude(myAltitude);
+    cam->SetIdealAltitude(myAltitude);
     return 0;
 }
 
@@ -940,7 +940,7 @@ LUA_FUNCTION(GetChaseCameraAltitude)
 
 LUA_FUNCTION(GetChaseCameraIdealPosition)
 {
-    Vector3 pos = g_game->GetCamera()->GetIdealPosition();
+    EVec3 pos = g_game->GetCamera()->GetIdealPosition();
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -1021,7 +1021,7 @@ LUA_FUNCTION(SetChaseCameraAutoRotateRange)
     if (!g_game->CamerasEnabled())
         return 0;
     ECamera *cam = g_game->GetCamera();
-    cam->m_autoRotateRange = Vector2(lo, fHi);
+    cam->m_autoRotateRange = EVec2(lo, fHi);
     return 0;
 }
 
@@ -1087,8 +1087,8 @@ LUA_FUNCTION(AlternateChaseCameraSettings)
     if (!g_game->CamerasEnabled())
         return 0;
     ECamera *cam = g_game->GetCamera();
-    cam->SetRadius(620.0f);
-    cam->SetAltitude(14.0f);
+    cam->SetIdealRadius(620.0f);
+    cam->SetIdealAltitude(14.0f);
     cam->SetTargetHeight(180.0f);
     cam->SetFieldOfView(110.0f, 0, 0, 0);
     cam->MoveToIdeal();
@@ -1103,8 +1103,8 @@ LUA_FUNCTION(RestoreChaseCameraSettings)
     if (!g_game->CamerasEnabled())
         return 0;
     ECamera *cam = g_game->GetCamera();
-    cam->SetRadius(kDefaultRadius);
-    cam->SetAltitude(kDefaultAltitude);
+    cam->SetIdealRadius(kDefaultRadius);
+    cam->SetIdealAltitude(kDefaultAltitude);
     cam->SetTargetHeight(kDefaultTargetHeight);
     cam->SetFieldOfView(kDefaultFOV, 0, 0, 0);
     cam->MoveToIdeal();
@@ -1122,7 +1122,7 @@ LUA_FUNCTION(DeleteCameraPath)
         return 0;
     if (lua_type(L, 1) == LUA_TNIL)
         return 0;
-    unsigned int ref = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int ref = (unsigned int)lua_toid(L, 1);
     if (!ref)
         return 0;
     void *thePath = g_game->m_cameraPaths->Find(ref);
@@ -1147,7 +1147,7 @@ LUA_FUNCTION(IsCameraPathRunning)
     if (g_game->GetCamera()->GetType() != 1)
         return 0;
     ECamera *cam = g_game->GetCamera();
-    if (cam->IsPathRunning())
+    if (cam->ClearScriptCameraPath())
         lua_pushnumber(L, 1);
     else
         lua_pushnumber(L, 0);
@@ -1161,10 +1161,10 @@ LUA_FUNCTION(SetRailCameraPaths)
         return 0;
     if (!g_game->CamerasEnabled())
         return 0;
-    void *pRadiusPath = lua_torawvalue(L, 1);
-    void *theAltitudePathArg = lua_torawvalue(L, 2);
+    void *pRadiusPath = lua_toid(L, 1);
+    void *theAltitudePathArg = lua_toid(L, 2);
     ECamera *cam = g_game->GetCamera();
-    cam->SetRailPaths(pRadiusPath, theAltitudePathArg);
+    cam->SetRailCameraPaths(pRadiusPath, theAltitudePathArg);
     return 0;
 }
 
@@ -1205,10 +1205,10 @@ LUA_FUNCTION(SetFlyCamPos)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 pos(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 pos(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     if (g_game->GetCamera()->GetType() != 0)
         return 0;
-    g_game->GetCamera()->SetPosition(Vector3(pos));
+    g_game->GetCamera()->SetPosition(EVec3(pos));
     g_game->GetCamera()->SetMoved();
     return 0;
 }
@@ -1218,11 +1218,11 @@ LUA_FUNCTION(SetFlyCamOri)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    Vector3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 euler(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     if (g_game->GetCamera()->GetType() != 0)
         return 0;
     EQuat rot;
-    rot.SetEuler(euler);
+    rot.FromEuler(euler);
     g_game->GetCamera()->SetOrientation(rot);
     g_game->GetCamera()->SetMoved();
     return 0;

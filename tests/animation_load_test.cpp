@@ -24,7 +24,7 @@ static void Check(bool cond, const char *expr, int line)
 
 static bool Near(float a, float b) { return fabsf(a - b) < 1e-4f; }
 
-static bool Near(const Vector3 &v, float x, float y, float z) { return Near(v.x, x) && Near(v.y, y) && Near(v.z, z); }
+static bool Near(const EVec3 &v, float x, float y, float z) { return Near(v.x, x) && Near(v.y, y) && Near(v.z, z); }
 
 static bool Near(const EQuat &q, float x, float y, float z, float w)
 {
@@ -41,7 +41,7 @@ unsigned short ReduceRotationKeys(const ERotationKey *, int, ERotationKey **) { 
 void EPackedQuat::Pack(const EQuat &) {}
 EQuat EPackedQuat::Unpack() const { return EIdentityQuat(); }
 void DiagnosticFile::Close() {}
-void ResourceList::Clear() {}
+void EListBase::Clear() {}
 class MeshResourceReader {
 public:
     void *ReadResource(EFileReader *reader, int size);
@@ -85,7 +85,7 @@ public:
         m_position = origin == 0 ? offset : origin == 1 ? m_position + offset : m_size + offset;
         return m_position;
     }
-    virtual unsigned int Size() { return m_size; }
+    virtual unsigned int GetFilesize() { return m_size; }
 
     void Int(int value) { Write(&value, 4); }
     void Short(unsigned short value) { Write(&value, 2); }
@@ -124,14 +124,14 @@ struct TestAnimation {
         if (Get().m_sourceName)
             FreeFileName(Get().m_sourceName, 9, 1);
     }
-    AnimationStub &Get() { return *(AnimationStub *)m_memory; }
+    ESkelAnimShared_495b20 &Get() { return *(ESkelAnimShared_495b20 *)m_memory; }
     bool Load(TestFile &file)
     {
         EFileReader reader(&file, 0);
-        return Get().Load(&reader, file.Size());
+        return Get().InitFromFile(&reader, file.GetFilesize());
     }
 
-    double m_memory[(sizeof(AnimationStub) + sizeof(double) - 1) / sizeof(double)];
+    double m_memory[(sizeof(ESkelAnimShared_495b20) + sizeof(double) - 1) / sizeof(double)];
 };
 
 // The header of version 200. "single" is the number of tracks of each kind with only a value.
@@ -195,13 +195,13 @@ static void TestOldVersion()
     TestFile file;
     WriteOldAnimation(file, 2);
     TestAnimation test;
-    AnimationStub &anim = test.Get();
+    ESkelAnimShared_495b20 &anim = test.Get();
     CHECK(test.Load(file));
     CHECK(strcmp(anim.m_sourceName, "root") == 0);
-    CHECK(anim.GetNumBones() == 2);
-    CHECK(anim.GetNumTrackSets() == 2);
+    CHECK(anim.GetNumJoints() == 2);
+    CHECK(anim.GetNumLoadedJoints() == 2);
     CHECK(anim.m_tracks.GetCount() == 5);
-    CHECK(anim.GetLastTime() == 30);
+    CHECK(anim.GetLoadedDeltaTransLength() == 30);
 
     // the times are shorter, and the distances of the root are added up
     AnimationTrackSet &root = anim.m_sets[0];
@@ -275,11 +275,11 @@ static void TestNewVersion()
     file.Short(0);
 
     TestAnimation test;
-    AnimationStub &anim = test.Get();
+    ESkelAnimShared_495b20 &anim = test.Get();
     CHECK(test.Load(file));
     CHECK(anim.m_field26 == 12);
-    CHECK(anim.GetNumTrackSets() == 1);
-    CHECK(anim.GetLastTime() == 12);
+    CHECK(anim.GetNumLoadedJoints() == 1);
+    CHECK(anim.GetLoadedDeltaTransLength() == 12);
     AnimationTrack *track = anim.m_sets[0].m_positions;
 
     // before the first key and after the last one

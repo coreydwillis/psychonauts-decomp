@@ -5,6 +5,6 @@
 #include "luafunc.h"
 
 // Leaves out the first functions. A count of 0 prints all of them.
-void PrintScriptStack(lua_State *L, int first, int count);  // 0x005caa10, provisional name
+void Lua_DoCallStackDump(lua_State *L, int first, int count);  // 0x005caa10
 
 #endif

@@ -8,17 +8,17 @@ struct EPicturePoint {
     unsigned char m_b, m_g, m_r, m_a;
 };
 
-class EPicture {
+class EBitmap {
 public:
-    EPicture();                     // 0x006ab700
-    ~EPicture();                    // 0x006ab780
+    EBitmap();                     // 0x006ab700
+    ~EBitmap();                    // 0x006ab780
     POOL_ELEMENT_DELETE
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
 
-    void Free();                    // 0x006ab7a0
-    bool Create(int width, int height, int format, void *points, bool copy);    // 0x006ab830
-    int GetBits();                  // 0x006ab920
-    EPicture *Resize(int width, int height);    // 0x006ab990
+    void Reset();                    // 0x006ab7a0
+    bool Init(int width, int height, int format, void *points, bool copy);    // 0x006ab830
+    int Depth();                  // 0x006ab920
+    EBitmap *Resize(int width, int height);    // 0x006ab990
 
     int GetFormat() { return m_format; }
 
@@ -36,16 +36,16 @@ public:
 };
 
 // Reads TGA files.
-class ETgaReader {
+class ETGAFile {
 public:
-    ETgaReader() { Reset(); }
-    virtual bool Read(class DiagnosticFile *file, EPicture *picture);   // 0x006abbd0
+    ETGAFile() { Initialize(); }
+    virtual bool ReadImage(class DiagnosticFile *file, EBitmap *picture);   // 0x006abbd0
     virtual void Vf04();
     virtual void Vf08();
-    void Reset();                   // 0x006abb80
+    void Initialize();                   // 0x006abb80
 
     char pad4[0x1fc - 4];
-    EPicture *m_picture;            // 0x1fc
+    EBitmap *m_picture;            // 0x1fc
     char pad200[0x20e - 0x200];
     short m_width;                  // 0x20e
     short m_height;                 // 0x210

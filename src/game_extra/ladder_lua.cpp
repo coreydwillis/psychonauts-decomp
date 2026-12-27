@@ -33,7 +33,7 @@ LUA_FUNCTION(PlayerGetLadderLSO)
     EPlayerEntity *pEnt = (EPlayerEntity *)GetEntityArg(L, 1, false, &EPlayerEntity::s_class);
     if (!pEnt)
         return 0;
-    ELadderControlHandler *pc = (ELadderControlHandler *)g_game->GetControlHandler(15);
+    ELadderControlHandler *pc = (ELadderControlHandler *)g_game->GetControlHandlerByType(15);
     PushEntity(L, pc->GetLadder(), false);
     float height = pc->m_294;
     float width = pc->m_290;
@@ -78,7 +78,7 @@ LUA_FUNCTION(PlayerGetSuckStatus_LLLL)
         return 0;
     EPlayerEntity *i = (EPlayerEntity *)GetEntityArg(L, 1, false, &EPlayerEntity::s_class);
     EPhysics *u = i->GetPhysics();
-    ETriggerA8 *f = i->GetMesh();
+    EMesh *f = i->GetMesh();
     EJoint **q = &f->m_joints[0];
     ESuckAnimHolder *g = ((ESuckJoint *)*q)->m_holder;
     ESuckAnimState *w = g->m_state;

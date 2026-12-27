@@ -18,7 +18,7 @@ static const char *g_settingNames[] = {     // 0x0077f5e0
     "MusicPacketSize", "PreloadVoice"
 };
 
-void EGameSetting::Parse(const char *text) // 0x00517d30
+void EGameSetting::SetFromASCII(const char *text) // 0x00517d30
 {
     if (stricmp(text, "") == 0 && m_type != INPUT)
         return;
@@ -54,7 +54,7 @@ void EGameSetting::Parse(const char *text) // 0x00517d30
     }
 }
 
-void EGameSetting::Write(char *line) // 0x00517f90
+void EGameSetting::GetAsASCII(char *line) // 0x00517f90
 {
     strncpy(line, m_name, strlen(m_name) + 1);
     if (m_second)
@@ -73,7 +73,7 @@ void EGameSetting::Write(char *line) // 0x00517f90
         strncat(line, text, strlen(text));
         break;
     case NUMBER:
-        SafeSnprintf(text, sizeof(text), "%f", m_value.m_float);
+        sprintf_safe(text, sizeof(text), "%f", m_value.m_float);
         strncat(line, text, strlen(text));
         break;
     case INPUT: {
@@ -92,7 +92,7 @@ void EGameSetting::Write(char *line) // 0x00517f90
     strncat(line, "\n", 1);
 }
 
-void EGameSettingsList::Read(FILE *file) // 0x00518390
+void EGameSettingsList::ReadSettingsFromFile(FILE *file) // 0x00518390
 {
     char line[LINE_LENGTH];
     while (fgets(line, sizeof(line), file)) {
@@ -116,19 +116,19 @@ void EGameSettingsList::Read(FILE *file) // 0x00518390
             }
             char data[LINE_LENGTH];
             strncpy(data, assign + 1, strlen(assign + 1) + 1);
-            EGameSetting *curSetting = Find(curName, bSecond);
+            EGameSetting *curSetting = FindSetting(curName, bSecond);
             if (curSetting)
-                curSetting->Parse(data);
+                curSetting->SetFromASCII(data);
         }
     }
 }
 
-void EGameSettingsList::Write(FILE *file) // 0x00518570
+void EGameSettingsList::WriteSettingsToFile(FILE *file) // 0x00518570
 {
     fprintf(file, "%s%s%s", "[", m_section, "]\n");
     for (TArrayIterator<EGameSetting *> it(m_settings); it.IsValid(); it.Next()) {
         char line[LINE_LENGTH];
-        it.Get()->Write(line);
+        it.Get()->GetAsASCII(line);
         fwrite(line, 1, strlen(line), file);
     }
     fprintf(file, "\n");

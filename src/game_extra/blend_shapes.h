@@ -12,7 +12,7 @@ public:
     int m_38;                       // 0x38
 };
 
-struct EBlendShapeData : public EOwner_48bc10 {
+struct EBlendShapeData : public EBlendAnimShared_48bc10 {
     void RemoveUser() { m_users--; }
 };
 
@@ -35,12 +35,12 @@ public:
     void *m_buffer;                 // 0x120, owned
 };
 
-class EBlendShapeManager {
+class EBlendAnimManager {
 public:
-    void Remove(EOwner_48bc10 *owner);  // 0x0048f7e0, provisional name
-    bool Release(EBlendShapeState *state);
+    void AbortAsyncRequest(EBlendAnimShared_48bc10 *owner);  // 0x0048f7e0
+    bool releaseBlendAnim(EBlendShapeState *state);
     void DumpInfo();
-    void DumpUsage();
+    void GetMemUsage();
 
     TFixedList<EBlendShapeState> m_states;  // 0x00
 };

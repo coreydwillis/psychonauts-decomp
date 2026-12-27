@@ -27,7 +27,7 @@ struct ETextureState {
 };
 
 // Of everything else.
-struct EDrawState {
+struct ERenderState {
     enum EBlendMode {
         BLEND_DEPTH_ONLY = 1,       // writes no color
         BLEND_NONE = 2,
@@ -53,8 +53,8 @@ struct EDrawState {
     };
 
     void SetDefaults();
-    void ResolveBlendMode();        // 0x0067fb80, sets the fields from 0x54
-    void ResolveStencilMode();      // 0x0067fe10, sets the fields from 0x68
+    void convertBlendModeToSubStates();        // 0x0067fb80, sets the fields from 0x54
+    void convertStencilModeToSubStates();      // 0x0067fe10, sets the fields from 0x68
 
     bool m_isSet;                   // 0x00, false: the card's settings are not known
     int m_blendMode;                // 0x04

@@ -22,18 +22,18 @@ void EScriptObject::SetState(lua_State *L) // 0x005cb1e0, 323 bytes
     else
         m_1c_2 = false;
     if (m_threadIndex) {
-        EScriptManager *manager = GetScriptManager();
-        EScriptThread *thread = manager->GetThread(m_threadIndex);
+        EScriptVM *manager = GetScriptManager();
+        EScriptThread *thread = manager->GetThreadFromIndex(m_threadIndex);
         int state = thread->m_status;
         if (state == 4) {
             m_threadIndex = 0;
             thread->Reset();
-            GetScriptManager()->ReleaseThread(thread);
+            GetScriptManager()->ReturnFreeThread(thread);
         }
     }
 }
 
-EScriptThread *EScriptManager::GetThread(unsigned char index) // 0x005cdef0, 49
+EScriptThread *EScriptVM::GetThreadFromIndex(unsigned char index) // 0x005cdef0, 49
 {
     if (!index)
         return 0;
@@ -48,7 +48,7 @@ void EScriptThread::Reset() // 0x005ca870, 48
     m_status = 0;
 }
 
-void EScriptManager::ReleaseThread(EScriptThread *thread) // 0x005ce220, 147
+void EScriptVM::ReturnFreeThread(EScriptThread *thread) // 0x005ce220, 147
 {
     for (unsigned int i = 0; i < 64; ++i) {
         if (ThreadIsUsed(i) && m_threads[i] == thread) {
@@ -58,7 +58,7 @@ void EScriptManager::ReleaseThread(EScriptThread *thread) // 0x005ce220, 147
     }
 }
 
-int EScriptObject::GetId() // 0x005cba80
+int EScriptObject::GetLuaObj() // 0x005cba80
 {
     lua_State *L = g_game->GetScriptManager()->GetState();
     lua_getref(L, m_ref);
@@ -67,17 +67,17 @@ int EScriptObject::GetId() // 0x005cba80
     return id;
 }
 
-void EScriptManager::RegisterCutscene(EScriptObject *so) // 0x005cf510
+void EScriptVM::RegisterCutscene(EScriptObject *so) // 0x005cf510
 {
-    m_cutscenes.PushFront(so);
+    m_cutscenes.AddTail(so);
 }
 
 // the callers ignore the result
-bool EScriptManager::UnregisterCutscene(EScriptObject *so) // 0x005cf530
+bool EScriptVM::UnregisterCutscene(EScriptObject *so) // 0x005cf530
 {
-    ResourceListNode *node = m_cutscenes.FindFromBack(so, 0);
+    ResourceListNode *node = m_cutscenes.Find(so, 0);
     if (node) {
-        m_cutscenes.RemoveNode(node);
+        m_cutscenes.RemoveAt(node);
         return true;
     }
     return false;

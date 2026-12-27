@@ -94,12 +94,12 @@ void EPrefs::ReadPrefs() {
     // Local variable names choose VC++ 2008 /Od symbol-table buckets so stack
     // offsets match 0x004f7e90 (-0x08 file, -0x0c path, -0x10 lang, -0x140 val,
     // -0x158 memFile, -0x15c size, -0x160 buf, -0x290 key, -0x3c0 line).
-    EFile v6;
+    ELogFile v6;
     const char *v14 = "../psychonauts.ini";
     int v3 = GetSystemLanguage_prefs();
-    if (v6.Open(v14, 0)) {
+    if (v6.OpenLog(v14, 0)) {
         char *v18;
-        unsigned int v16 = v6.GetSize();
+        unsigned int v16 = v6.CloseLog();
         v18 = PrefsAlloc(v16);
         v6.Read(v18, 1, v16);
         v6.Close();
@@ -113,7 +113,7 @@ void EPrefs::ReadPrefs() {
         char v4[300];
         char v10[300];
         char v1[300];
-        while (v15.ReadLine(v4, 300)) {
+        while (v15.ReadString(v4, 300)) {
             if (!isalpha(v4[0]))
                 continue;
             sscanf(v4, "%s %s", v10, v1);
@@ -332,7 +332,7 @@ void EPrefs::ReadPrefs() {
             }
             if (strcmp(v10, "prepend_resource_dir") == 0) {
                 EString dir(0, "D:/%s", v1);
-                if (g_diagnosticFileFactory->FileExists(dir.GetText(), 9)) {
+                if (g_diagnosticFileFactory->Exists(dir.GetText(), 9)) {
                     ((EPrefsFileManager *)g_diagnosticFileFactory)->AddReadPath(dir.GetText(), true);
                 }
                 continue;

@@ -26,7 +26,7 @@ inline unsigned int RoundUp(unsigned int size, unsigned int unit)
 
 unsigned long TranslateFormat(int format);  // 0x00689060
 unsigned long TranslateFormat2(int format); // 0x00689130
-int GetBytesPerPoint(int format);           // 0x00686e30
+int TextureFormatBytesPerPixel(int format);           // 0x00686e30
 bool IsCompressedFormat(int format);        // 0x00686e90
 
 void GetTextureDesc(void *texture, unsigned int level, ESurfaceDesc *desc);             // 0x00689490

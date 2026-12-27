@@ -1,4 +1,4 @@
-// Buffered files; RTTI confirms the classes and their EFile base.
+// Buffered files; RTTI confirms the classes and their ELogFile base.
 #include "engine.h"
 #include "diagnostic.h"
 #include <string.h>
@@ -27,10 +27,10 @@ struct EReadBufferedFile : DiagnosticFile {
 
     unsigned int Read(void *data, unsigned int size);
     void Refill();
-    unsigned int Size();
+    unsigned int GetFilesize();
     unsigned int Write(const void *data, unsigned int size) { return 0; }
     unsigned int Seek(int offset, int origin) { return 0; }
-    __int64 Vf18();
+    __int64 GetFiletime();
 };
 
 EReadBufferedFile::EReadBufferedFile(DiagnosticFile *file, unsigned int capacity)
@@ -83,14 +83,14 @@ void EReadBufferedFile::Refill()
     m_position = 0;
 }
 
-unsigned int EReadBufferedFile::Size()
+unsigned int EReadBufferedFile::GetFilesize()
 {
-    return m_file->Size();
+    return m_file->GetFilesize();
 }
 
-__int64 EReadBufferedFile::Vf18()
+__int64 EReadBufferedFile::GetFiletime()
 {
-    return m_file->Vf18();
+    return m_file->GetFiletime();
 }
 
 // Separate layout from EReadBufferedFile: the buffer is at +0x18 here.
@@ -125,8 +125,8 @@ struct EWriteBufferedFile : DiagnosticFile {
     }
     unsigned int Seek(int offset, int origin);
     unsigned int Read(void *data, unsigned int size);
-    unsigned int Size();
-    __int64 Vf18();
+    unsigned int GetFilesize();
+    __int64 GetFiletime();
 };
 
 EWriteBufferedFile::EWriteBufferedFile(DiagnosticFile *file, unsigned int capacity)
@@ -169,14 +169,14 @@ unsigned int EWriteBufferedFile::Seek(int offset, int origin)
     return m_file->Seek(offset, origin);
 }
 
-unsigned int EWriteBufferedFile::Size()
+unsigned int EWriteBufferedFile::GetFilesize()
 {
     Flush();
-    return m_file->Size();
+    return m_file->GetFilesize();
 }
 
-__int64 EWriteBufferedFile::Vf18()
+__int64 EWriteBufferedFile::GetFiletime()
 {
     Flush();
-    return m_file->Vf18();
+    return m_file->GetFiletime();
 }

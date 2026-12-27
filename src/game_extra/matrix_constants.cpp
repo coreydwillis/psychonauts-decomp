@@ -9,14 +9,14 @@ ANGLE_CONSTANTS(g_geometry)
 
 // 0x00793444
 ANGLE_CONSTANTS(g_matrix)
-EMatrix g_identityMatrix(1.0f, 0.0f, 0.0f, 0.0f,        // 0x007933e0
+EMat4 g_identityMatrix(1.0f, 0.0f, 0.0f, 0.0f,        // 0x007933e0
                          0.0f, 1.0f, 0.0f, 0.0f,
                          0.0f, 0.0f, 1.0f, 0.0f,
                          0.0f, 0.0f, 0.0f, 1.0f);
-EMatrix3 g_identityMatrix3(1.0f, 0.0f, 0.0f,            // 0x00793420
+EMat3 g_identityMatrix3(1.0f, 0.0f, 0.0f,            // 0x00793420
                            0.0f, 1.0f, 0.0f,
                            0.0f, 0.0f, 1.0f);
-EMatrix g_zeroMatrix(0.0f, 0.0f, 0.0f, 0.0f,            // 0x00793450
+EMat4 g_zeroMatrix(0.0f, 0.0f, 0.0f, 0.0f,            // 0x00793450
                      0.0f, 0.0f, 0.0f, 0.0f,
                      0.0f, 0.0f, 0.0f, 0.0f,
                      0.0f, 0.0f, 0.0f, 0.0f);
@@ -30,32 +30,32 @@ ANGLE_CONSTANTS(g_random)
 static double g_deg2rad_b46;
 static const float g_eps_b46 = 1e-5f;
 
-static inline EMatrix MulMat_b46(const EMatrix &a, const EMatrix &b) { return a * b; }
+static inline EMat4 MulMat_b46(const EMat4 &a, const EMat4 &b) { return a * b; }
 
 // 0x004cda40 (298 B) - provisional name
-struct EBasisObj_4cda40 {
+struct ECamera_4cda40 {
     int pad0, pad4;
-    Vector3 pos;
-    EMatrix MakeBasis(const Vector3 &target, const Vector3 &up)
+    EVec3 pos;
+    EMat4 GetWorldAlignedBillboardMatrix(const EVec3 &target, const EVec3 &up)
     {
-        Vector3 p = pos;
-        Vector3 dir = p - target;
+        EVec3 p = pos;
+        EVec3 dir = p - target;
         dir = dir - dir.Dot(up) * up;
         dir.Normalize();
-        Vector3 u = up;
-        Vector3 right = dir.CrossNormalized(u);
-        EMatrix mat = g_identityMatrix;
+        EVec3 u = up;
+        EVec3 right = dir.CrossNormalized(u);
+        EMat4 mat = g_identityMatrix;
         mat.SetAxes(right, u, dir);
         return mat;
     }
 };
-EMatrix __fastcall force_4cda40(EBasisObj_4cda40 *o, int, const Vector3 &t, const Vector3 &u)
+EMat4 __fastcall force_4cda40(ECamera_4cda40 *o, int, const EVec3 &t, const EVec3 &u)
 {
-    return o->MakeBasis(t, u);
+    return o->GetWorldAlignedBillboardMatrix(t, u);
 }
 
 // 0x00692540 (283 B) - InversePerspectiveMatrix (provisional name)
-EMatrix InvPerspMatrix_692540(float fov, float aspect, float znear, float zfar)
+EMat4 InvPerspMatrix_692540(float fov, float aspect, float znear, float zfar)
 {
     float halfFov = (float)(fov / 2.0);
     float qFov = (float)(halfFov * 0.5);
@@ -74,7 +74,7 @@ EMatrix InvPerspMatrix_692540(float fov, float aspect, float znear, float zfar)
         dz = -g_eps_b46;
     float q = (float)(zfar / dz);
     float qn = q * znear;
-    EMatrix m = g_zeroMatrix;
+    EMat4 m = g_zeroMatrix;
     m.m[0][0] = 1.0f / w;
     m.m[1][1] = 1.0f / h;
     m.m[2][3] = 1.0f / qn;
@@ -85,7 +85,7 @@ EMatrix InvPerspMatrix_692540(float fov, float aspect, float znear, float zfar)
 
 // 0x005db090 (276 B) - provisional name
 struct EUIRenderer_b46 {
-    void DrawBox(const EMatrix &m, float sx, float sy, const Color &c,
+    void DrawBox(const EMat4 &m, float sx, float sy, const Color &c,
                  float a, float b, float d, float e, float f, float g);
 };
 struct EGameApp_b46 {
@@ -94,45 +94,45 @@ struct EGameApp_b46 {
 };
 extern EGameApp_b46 *g_app_b46;
 
-struct EPanel_5db090 {
-    void DrawHighlight(float x, float y, float w, float h, float alpha)
+struct EDialogManager {
+    void DrawTextBackgroundLineEmitter(float x, float y, float w, float h, float alpha)
     {
         float sx = (float)(w / 1.27);
         float sy = (float)(h / 1.35);
         Color col(128.0f, 178.0f, 20.0f, (float)(alpha * 128.0));
         col /= 255.0f;
-        EMatrix mat = g_identityMatrix;
-        mat.SetTranslation(Vector3(x, y, 0.0f));
+        EMat4 mat = g_identityMatrix;
+        mat.SetTranslation(EVec3(x, y, 0.0f));
         g_app_b46->ui->DrawBox(mat, sx, sy, col, 0.25f, 0.9f, 0.95f, 5.0f, 5.0f, 0.0f);
     }
 };
-void __fastcall force_5db090(EPanel_5db090 *p, int, float x, float y, float w, float h, float a)
+void __fastcall force_5db090(EDialogManager *p, int, float x, float y, float w, float h, float a)
 {
-    p->DrawHighlight(x, y, w, h, a);
+    p->DrawTextBackgroundLineEmitter(x, y, w, h, a);
 }
 
-// 0x0046e0a0 (270 B) - EPhysics::SetMatrix (provisional name)
+// 0x0046e0a0 (270 B) - EPhysics::SetAbsTrans (provisional name)
 struct ESubMat_b46 {
-    EMatrix m;
-    EMatrix GetWorld() const;
+    EMat4 m;
+    EMat4 GetWorld() const;
 };
 struct EOwnerSub_b46 {
-    void SetPos(const Vector3 *p);
-    void SetMat(const EMatrix *m);
+    void SetPos(const EVec3 *p);
+    void SetMat(const EMat4 *m);
 };
 struct EOwnerME_b46 {
     char pad[0xa8];
     EOwnerSub_b46 *sub;
     EOwnerSub_b46 *GetSub() { return sub; }
 };
-struct EPhys_46e0a0 {
+struct EPhysics_46e0a0 {
     char pad0[0x10];
-    EMatrix m_mat;
+    EMat4 m_mat;
     char pad50[0x68];
     ESubMat_b46 *m_sub;
     EOwnerME_b46 *GetOwnerME();
     void UpdateMode1();
-    void SetMatrix(const EMatrix &m, int flags)
+    void SRT_UpdatePosition(const EMat4 &m, int flags)
     {
         if (m_sub) {
             m_sub->m = m;
@@ -151,20 +151,20 @@ struct EPhys_46e0a0 {
         UpdateMode1();
     }
 };
-void __fastcall force_46e0a0(EPhys_46e0a0 *p, int, const EMatrix &m, int f)
+void __fastcall force_46e0a0(EPhysics_46e0a0 *p, int, const EMat4 &m, int f)
 {
-    p->SetMatrix(m, f);
+    p->SRT_UpdatePosition(m, f);
 }
 
-// 0x00438e30 (254 B) - ETriggerA8::GetBoneWorldMatrix (provisional name)
+// 0x00438e30 (254 B) - EMesh::GetBoneWorldMatrix (provisional name)
 struct EBone_b46 {
-    EMatrix GetLocalMat() const;
-    EMatrix GetMatrix() const;
+    EMat4 GetLocalMat() const;
+    EMat4 GetMatrix() const;
 };
-struct ETrigA8_438e30 {
+struct EMesh_438e30 {
     EBone_b46 *GetBoneByNumber(unsigned short num);
-    const EMatrix &GetWorldMatrix() const;
-    void GetBoneWorldMatrix(unsigned short boneNum, EMatrix &out, bool flag)
+    const EMat4 &GetWorldMatrix() const;
+    void GetJointWorldTrans(unsigned short boneNum, EMat4 &out, bool flag)
     {
         EBone_b46 *bone = GetBoneByNumber(boneNum);
         if (!bone) {
@@ -172,29 +172,29 @@ struct ETrigA8_438e30 {
             return;
         }
         if (flag) {
-            EMatrix tmp = MulMat_b46(GetWorldMatrix(), bone->GetLocalMat());
-            memcpy(&out, &tmp, sizeof(EMatrix));
+            EMat4 tmp = MulMat_b46(GetWorldMatrix(), bone->GetLocalMat());
+            memcpy(&out, &tmp, sizeof(EMat4));
         } else {
-            EMatrix tmp = MulMat_b46(GetWorldMatrix(), bone->GetMatrix());
-            memcpy(&out, &tmp, sizeof(EMatrix));
+            EMat4 tmp = MulMat_b46(GetWorldMatrix(), bone->GetMatrix());
+            memcpy(&out, &tmp, sizeof(EMat4));
         }
     }
 };
-void __fastcall force_438e30(ETrigA8_438e30 *t, int, unsigned short n, EMatrix &o, bool f)
+void __fastcall force_438e30(EMesh_438e30 *t, int, unsigned short n, EMat4 &o, bool f)
 {
-    t->GetBoneWorldMatrix(n, o, f);
+    t->GetJointWorldTrans(n, o, f);
 }
 
 // 0x00443500 (244 B) - ETrigger::GetWorldCenter (provisional name)
-struct ETrig_443500 {
+struct EMeshEntity_443500 {
     char pad0[0x6c];
-    EMatrix *m_local;
+    EMat4 *m_local;
     char pad70[0x38];
-    ETrigA8_438e30 *m_a8;
-    Vector3 GetWorldCenter()
+    EMesh_438e30 *m_a8;
+    EVec3 GetHeadPos()
     {
-        EMatrix world = g_identityMatrix;
-        Vector3 v;
+        EMat4 world = g_identityMatrix;
+        EVec3 v;
         v.Zero();
         if (m_local) {
             world = m_a8->GetWorldMatrix();
@@ -208,102 +208,102 @@ struct ETrig_443500 {
         return v;
     }
 };
-Vector3 __fastcall force_443500(ETrig_443500 *t) { return t->GetWorldCenter(); }
+EVec3 __fastcall force_443500(EMeshEntity_443500 *t) { return t->GetHeadPos(); }
 
 // 0x0049a380 (242 B) - ESkeleton::UpdateBone (provisional name)
 struct ESkelSub_b46 {
-    void Apply(const Vector3 *scale, int zero, const EMatrix *mat);
+    void Apply(const EVec3 *scale, int zero, const EMat4 *mat);
 };
-struct ESkel_49a380 {
+struct ESkeleton_49a380 {
     int pad0, pad4;
     ESkelSub_b46 *m_sub;
     int padc, pad10;
-    Vector3 m_scale;
+    EVec3 m_scale;
     EBone_b46 *m_bone;
-    void UpdateBone()
+    void Transform()
     {
         if (m_sub) {
             if (m_bone) {
-                EMatrix m = m_bone->GetLocalMat();
+                EMat4 m = m_bone->GetLocalMat();
                 m_sub->Apply(0, 0, &m);
             } else {
-                Vector3 *scalePtr = 0;
-                if (m_scale != Vector3(1.0f, 1.0f, 1.0f))
+                EVec3 *scalePtr = 0;
+                if (m_scale != EVec3(1.0f, 1.0f, 1.0f))
                     scalePtr = &m_scale;
                 m_sub->Apply(scalePtr, 0, &g_identityMatrix);
             }
         }
     }
 };
-void __fastcall force_49a380(ESkel_49a380 *s) { s->UpdateBone(); }
+void __fastcall force_49a380(ESkeleton_49a380 *s) { s->Transform(); }
 
 // 0x00443410 (240 B) - ETrigger::GetLocalToWorld (provisional name)
 struct EQuatHolder_b46 {
     EQuat GetQuat() const;
 };
-struct ETrig_443410 {
+struct EMeshEntity_443410 {
     char pad0[0x6c];
-    EMatrix *m_local;
+    EMat4 *m_local;
     EQuatHolder_b46 m_q;
     char pad74[0x34];
-    ETrigA8_438e30 *m_a8;
-    EMatrix GetLocalToWorld()
+    EMesh_438e30 *m_a8;
+    EMat4 GetLookDirMatrix()
     {
         if (!m_a8)
             return g_identityMatrix;
         if (!m_local)
             return m_a8->GetWorldMatrix();
-        EMatrix base = MulMat_b46(m_a8->GetWorldMatrix(), *m_local);
+        EMat4 base = MulMat_b46(m_a8->GetWorldMatrix(), *m_local);
         return MulMat_b46(base, m_q.GetQuat().ToMatrix());
     }
 };
-EMatrix __fastcall force_443410(ETrig_443410 *t) { return t->GetLocalToWorld(); }
+EMat4 __fastcall force_443410(EMeshEntity_443410 *t) { return t->GetLookDirMatrix(); }
 
 // 0x004d1710 (229 B), 0x004d12d0 (200 B), 0x004d1200 (197 B) - ECamera orientation helpers
-EMatrix EulerToMatrix_b46(const Vector3 &v);
+EMat4 EulerToMatrix_b46(const EVec3 &v);
 struct EEuler3_b46 {
     float x, y, z;
-    EEuler3_b46(const Vector3 &v) { x = v.x; y = v.y; z = v.z; }
+    EEuler3_b46(const EVec3 &v) { x = v.x; y = v.y; z = v.z; }
 };
 
 struct ECam_b46 {
     char pad0[0x310];
     unsigned char m_useFrame : 1;
     char pad311[0xf];
-    EMatrix m_mat320;
-    EMatrix m_mat360;
-    Vector3 VectorToAngles(const Vector3 &v);
+    EMat4 m_mat320;
+    EMat4 m_mat360;
+    EVec3 VectorToAngles(const EVec3 &v);
 
-    EQuat VectorToQuat(const Vector3 &v)
+    EQuat VectorToQuat(const EVec3 &v)
     {
-        Vector3 ang = VectorToAngles(v);
-        Vector3 e;
+        EVec3 ang = VectorToAngles(v);
+        EVec3 e;
         e.x = ang.x;
         e.y = ang.y;
         e.z = ang.z;
-        EMatrix m = EulerToMatrix_b46(e);
-        EMatrix finalM = m_useFrame ? (m_mat360 * m) : m;
+        EMat4 m = EulerToMatrix_b46(e);
+        EMat4 finalM = m_useFrame ? (m_mat360 * m) : m;
         return EQuat(finalM);
     }
-    EQuat AnglesToQuat(const Vector3 &ang)
+    EQuat AnglesToQuat(const EVec3 &ang)
     {
-        Vector3 e;
+        EVec3 e;
         e.x = ang.x;
         e.y = ang.y;
         e.z = ang.z;
-        EMatrix m = EulerToMatrix_b46(e);
-        EMatrix finalM = m_useFrame ? (m_mat360 * m) : m;
+        EMat4 m = EulerToMatrix_b46(e);
+        EMat4 finalM = m_useFrame ? (m_mat360 * m) : m;
         return EQuat(finalM);
     }
     EEuler3_b46 QuatToAngles(const EQuat &q)
     {
-        EMatrix m = q.ToMatrix();
-        EMatrix finalM = m_useFrame ? (m_mat320 * m) : m;
+        EMat4 m = q.ToMatrix();
+        EMat4 finalM = m_useFrame ? (m_mat320 * m) : m;
         return EEuler3_b46(finalM.ToEuler());
     }
 };
-EQuat __fastcall force_4d1710(ECam_b46 *c, int, const Vector3 &v) { return c->VectorToQuat(v); }
-EQuat __fastcall force_4d12d0(ECam_b46 *c, int, const Vector3 &v) { return c->AnglesToQuat(v); }
+EQuat __fastcall force_4d1710(ECam_b46 *c, int, const EVec3 &v) { return c->VectorToQuat(v); }
+EQuat __fastcall force_4d12d0(ECam_b46 *c, int, const EVec3 &v) { return c->AnglesToQuat(v); }
 EEuler3_b46 __fastcall force_4d1200(ECam_b46 *c, int, const EQuat &q) { return c->QuatToAngles(q); }
 
 // 0x006ee4e0 (129 B) - static color table initializer

@@ -3,7 +3,7 @@
 #include "engine.h"
 #include "classes.h"
 
-void EOverlay::FadeSprite(void *sprite, bool in, int frames) // 0x005591a0
+void EScriptSpriteManager::SetSpriteEnableFadeForHUD(void *sprite, bool in, int frames) // 0x005591a0
 {
     EListNode *node = GetSprites();
     while (node) {
@@ -15,7 +15,7 @@ void EOverlay::FadeSprite(void *sprite, bool in, int frames) // 0x005591a0
     }
 }
 
-void EOverlay::SetSpriteColor(void *sprite, Color color) // 0x00559200
+void EScriptSpriteManager::ColorSprite(void *sprite, Color color) // 0x00559200
 {
     EListNode *node = GetSprites();
     while (node) {
@@ -44,7 +44,7 @@ struct EInputState_506cb0 {
     unsigned char m_1c[12];
 };
 
-class EGameApp_506cb0 {
+class GameApp_506cb0 {
 public:
     unsigned char pad0[0x158];
     double m_158;
@@ -56,10 +56,10 @@ public:
 
     inline double GetTimeMs() { return m_158 * 1000.0; }
     void RecordButton(int btn);
-    void CheckCheats(EInputState_506cb0 *input);
+    void UpdateCheatCodes(EInputState_506cb0 *input);
 };
 
-void EGameApp_506cb0::CheckCheats(EInputState_506cb0 *input) {
+void GameApp_506cb0::UpdateCheatCodes(EInputState_506cb0 *input) {
     if (m_9579)
         return;
     if (m_9dfc) {
@@ -100,7 +100,7 @@ public:
     virtual ~EAnimCtrlBase_4a1300();
 };
 
-class EAnimCtrlSub_4a1300 : public EAnimCtrlBase_4a1300 {
+class ESoftLineParticleEntity_4a1300 : public EAnimCtrlBase_4a1300 {
 public:
     float m_1a0;
     float m_1a4;
@@ -119,10 +119,10 @@ public:
     int m_240;
     unsigned char m_244;
 
-    EAnimCtrlSub_4a1300(void *a, void *b);
+    ESoftLineParticleEntity_4a1300(void *a, void *b);
 };
 
-EAnimCtrlSub_4a1300::EAnimCtrlSub_4a1300(void *a, void *b)
+ESoftLineParticleEntity_4a1300::ESoftLineParticleEntity_4a1300(void *a, void *b)
     : EAnimCtrlBase_4a1300(a, b) {
     m_1e0 = g_identityMat_4a1300;
     m_22c = 0;
@@ -149,7 +149,7 @@ public:
     virtual void V3();
 };
 
-class EJournal_62b3e0 {
+class EInGamePage_62b3e0 {
 public:
     unsigned char pad0[0x100];
     EJournalTab_62b3e0 *m_100;
@@ -161,10 +161,10 @@ public:
     unsigned char pad194[8];
     int m_19c;
 
-    void OnActivateTab();
+    void IncrementMenuSelectionRow();
 };
 
-void EJournal_62b3e0::OnActivateTab() {
+void EInGamePage_62b3e0::IncrementMenuSelectionRow() {
     if (m_100 == (EJournalTab_62b3e0 *)this) {
         switch (m_19c) {
         case 0:
@@ -229,7 +229,7 @@ struct EGameApp_4f2fb0 {
 };
 extern EGameApp_4f2fb0 *g_app_4f2fb0;
 
-class EFigmentViewer_4f2fb0 {
+class EFigmentControlHandler_4f2fb0 {
 public:
     unsigned char pad0[0x230];
     unsigned char m_230;
@@ -239,10 +239,10 @@ public:
     void *m_290;
     void *m_294[4];
 
-    void Close();
+    void Shutdown();
 };
 
-void EFigmentViewer_4f2fb0::Close() {
+void EFigmentControlHandler_4f2fb0::Shutdown() {
     for (int i = 0; i < 4; ++i) {
         if (m_294[i])
             g_app_4f2fb0->m_resMgr->ReleaseTexture(m_294[i], 1);
@@ -266,7 +266,7 @@ struct ESubArrB_61bbf0 {
     int a, b, c;
     ESubArrB_61bbf0(int x, int y);
 };
-class EObj_61bbf0 {
+class EUserInterfaceManager_61bbf0 {
 public:
     int m_0;
     int m_4;
@@ -285,10 +285,10 @@ public:
     ESubArrA_61bbf0 m_38;
     ESubArrB_61bbf0 m_44;
 
-    EObj_61bbf0();
+    EUserInterfaceManager_61bbf0();
 };
 
-EObj_61bbf0::EObj_61bbf0()
+EUserInterfaceManager_61bbf0::EUserInterfaceManager_61bbf0()
     : m_38(0, 0), m_44(0, 0) {
     m_4 = 0;
     m_8 = 0;
@@ -309,7 +309,7 @@ EObj_61bbf0::EObj_61bbf0()
 // ---------------------------------------------------------------------------
 extern const float kEps_48cf70;
 
-class EBlend_48cf70 {
+class EBlendAnim_48cf70 {
 public:
     unsigned char pad0[0x10f];
     bool m_10f;
@@ -318,10 +318,10 @@ public:
     float m_118;
 
     void Reset();
-    void SetBlend(bool enable, float duration);
+    void SetAutoBlend(bool enable, float duration);
 };
 
-void EBlend_48cf70::SetBlend(bool enable, float duration) {
+void EBlendAnim_48cf70::SetAutoBlend(bool enable, float duration) {
     Reset();
     m_10f = enable;
     if (enable) {
@@ -481,7 +481,7 @@ EBitObjB_428080::EBitObjB_428080(unsigned int t) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x00549720 (125 B): Derived EControlHandler::Update
+// 0x00549720 (125 B): Derived EControlHandler::CleanupReferences
 // ---------------------------------------------------------------------------
 struct EEntity_549720 {
     unsigned char pad0[0x64];
@@ -492,17 +492,17 @@ class ECtrlBase_549720 {
 public:
     void Update();
 };
-class ECtrlSub_549720 : public ECtrlBase_549720 {
+class RailControlHandler_549720 : public ECtrlBase_549720 {
 public:
     unsigned char pad0[0x230];
     EEntity_549720 *m_230;
     unsigned char pad234[0x2a0 - 0x234];
     EEntity_549720 *m_2a0;
 
-    void Update();
+    void CleanupReferences();
 };
 
-void ECtrlSub_549720::Update() {
+void RailControlHandler_549720::CleanupReferences() {
     ECtrlBase_549720::Update();
     if (m_230 && m_230->IsDeleted())
         m_230 = 0;
@@ -516,7 +516,7 @@ void ECtrlSub_549720::Update() {
 struct EVec3_49b7a0 {
     float x, y, z;
 };
-class EPoly_49b7a0 {
+class ELineParticleEntity_49b7a0 {
 public:
     unsigned char pad0[0xd4];
     float m_d8;
@@ -534,10 +534,10 @@ public:
     virtual void V32(); virtual void V33(); virtual void V34();
     virtual void V35(EVec3_49b7a0 *a, EVec3_49b7a0 *b, float w, int c);
 
-    void DrawPoly(EVec3_49b7a0 *pts, int count, int arg3);
+    void DrawLine(EVec3_49b7a0 *pts, int count, int arg3);
 };
 
-void EPoly_49b7a0::DrawPoly(EVec3_49b7a0 *pts, int count, int arg3) {
+void ELineParticleEntity_49b7a0::DrawLine(EVec3_49b7a0 *pts, int count, int arg3) {
     for (int i = 0; i < count - 1; ++i) {
         V35(&pts[i], &pts[i + 1], m_d8, arg3);
     }

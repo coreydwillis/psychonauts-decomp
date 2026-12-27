@@ -45,7 +45,7 @@ EMeshEntity::EMeshEntity(EDomain *domain, const char *name) : EEntity(domain, na
     m_10c_1 = false;
     m_10c_2 = false;
     m_10c_3 = false;
-    m_actionCursor = new EActionCursor(0);
+    m_actionCursor = new EActionPos(0);
 }
 
 EMeshEntity::~EMeshEntity() // 0x0043c5d0
@@ -60,15 +60,15 @@ EMeshEntity::~EMeshEntity() // 0x0043c5d0
     delete m_collisionMesh2;
     m_collisionMesh2 = 0;
     SetMesh(0, false);
-    m_mesh = (ETriggerA8 *)0xdeadbeef;
+    m_mesh = (EMesh *)0xdeadbeef;
     delete m_actionTable;
     m_actionTable = (EActionTable *)0xdeadbeef;
 }
 
-void EMeshEntity::Init(EDomain *domain) // 0x0043c550
+void EMeshEntity::InitEntity(EDomain *domain) // 0x0043c550
 {
-    SetMesh((ETriggerA8 *)1, false);
-    EEntity::Init(domain);
+    SetMesh((EMesh *)1, false);
+    EEntity::InitEntity(domain);
     m_headConstraint[0] = 15;
     m_headConstraint[1] = 30;
     m_headConstraint[2] = 10;
@@ -76,25 +76,25 @@ void EMeshEntity::Init(EDomain *domain) // 0x0043c550
     m_88.Set(0.0f, 0.0f, 0.0f);
 }
 
-void EMeshEntity::UpdateSleeping() // 0x0043c890
+void EMeshEntity::onDomainSleep() // 0x0043c890
 {
-    EEntity::UpdateSleeping();
+    EEntity::onDomainSleep();
     EScriptObject *self = m_scriptObject;
     if (self)
         SendScriptMessage(self, "DomainSleep", self, 1, "i", m_sleeping);
-    GetMesh()->SetSleeping(m_sleeping);
+    GetMesh()->onDomainSleep(m_sleeping);
 }
 
-void EMeshEntity::OnDomainChange(EDomain *from) // 0x0043c900
+void EMeshEntity::onDomainChange(EDomain *from) // 0x0043c900
 {
-    EEntity::OnDomainChange(from);
+    EEntity::onDomainChange(from);
     EScriptObject *self = m_scriptObject;
     if (self)
         SendScriptMessage(self, "DomainSleep", self, 0, "i", m_sleeping);
-    GetMesh()->OnDomainChange(from, m_domain);
+    GetMesh()->onDomainChange(from, m_domain);
 }
 
-bool EMeshEntity::HasMesh() // 0x00445f30
+bool EMeshEntity::IsMeshEntity() // 0x00445f30
 {
     return true;
 }
@@ -112,19 +112,19 @@ void EMeshEntity::Update() // 0x0043c7f0
     EEntity::Update();
 }
 
-bool EMeshEntity::ReplaceAnim(const char *name, TArray<char> *file, float *speed) // 0x00445ea0
+bool EMeshEntity::GetAlternateAnim(const char *name, TArray<char> *file, float *speed) // 0x00445ea0
 {
     return false;
 }
 
-bool EMeshEntity::OnActionEvent(EActionCursor *cursor) // 0x00445eb0
+bool EMeshEntity::Action_PlayRandomIdle(EActionPos *cursor) // 0x00445eb0
 {
     return false;
 }
 
-void EMeshEntity::GetMatrix(EMatrix *out) // 0x00445ec0
+void EMeshEntity::GetMeshTrans(EMat4 *out) // 0x00445ec0
 {
-    const EMatrix &matrix = m_physics->m_matrix;
+    const EMat4 &matrix = m_physics->m_matrix;
     *out = matrix;
 }
 
@@ -133,33 +133,33 @@ EAABB EMeshEntity::GetLookBox() // 0x00445ef0
     return GetMesh()->GetBox();
 }
 
-bool EMeshEntity::Vf7c(int unknown) // 0x00445f20
+bool EMeshEntity::CanHoldLookTarget(int unknown) // 0x00445f20
 {
     return true;
 }
 
-void EMeshEntity::SetVisibility(float alpha) // 0x004450f0
+void EMeshEntity::SetDetailCullingAlpha(float alpha) // 0x004450f0
 {
     m_visibility = alpha;
 }
 
-void EMeshEntity::Vf50(const Vector3 &delta, int unknown) // 0x00445620
+void EMeshEntity::ApplyAnimTranslation(const EVec3 &delta, int unknown) // 0x00445620
 {
-    m_physics->MoveByDelta(delta * m_animMovementScale, unknown);
+    m_physics->ApplyAnimTranslation(delta * m_animMovementScale, unknown);
     m_4c = delta;
     if (delta.LengthSq() > Square(MOVE_EPSILON))
-        GetMesh()->UpdateCollision();
+        GetMesh()->InvalidateCachedLights();
 }
 
 // Only the rotation is applied, as in the original; EEntity's also leaves out the position.
-Vector3 EMeshEntity::GetLookOffsetPos() // 0x004455e0
+EVec3 EMeshEntity::GetLookOffsetPos() // 0x004455e0
 {
-    const EMatrix &matrix = m_mesh->GetWorldMatrix();
+    const EMat4 &matrix = m_mesh->GetInclusiveTrans();
     return matrix.TransformVector(m_lookOffset);
 }
 
 // Makes the head follow another entity, or stops that when there is none.
-void EMeshEntity::LookAt(EEntity *target, bool on, bool smooth) // 0x00442300
+void EMeshEntity::SetLookTarget(EEntity *target, bool on, bool smooth) // 0x00442300
 {
     if (!HasFlag(0x40) || !target) {
         m_lookAt = 0;
@@ -182,13 +182,13 @@ void EMeshLight::SetOff(bool off) // 0x00485a40
         if (!m_scene)
             return;
         if (m_off)
-            m_scene->Remove(this, -1);
+            m_scene->Unregister(this, -1);
         else
-            m_scene->Add(this);
+            m_scene->Register(this);
     }
 }
 
-void EMeshLight::SetScene(EScene *scene) // 0x004859f0
+void EMeshLight::SetScene(ECollisionManager *scene) // 0x004859f0
 {
     if (m_scene == scene)
         return;
@@ -198,7 +198,7 @@ void EMeshLight::SetScene(EScene *scene) // 0x004859f0
     SetOff(off);
 }
 
-EDomain *ETriggerA8::GetDomain() // 0x00437bd0
+EDomain *EMesh::GetDomain() // 0x00437bd0
 {
     EMeshEntity *entity = GetRoot()->m_entity;
     if (entity)
@@ -207,51 +207,51 @@ EDomain *ETriggerA8::GetDomain() // 0x00437bd0
         return m_domain;
 }
 
-void ETriggerA8::SetSleeping(bool sleeping) // 0x00437060
+void EMesh::onDomainSleep(bool sleeping) // 0x00437060
 {
-    SetVisible(!sleeping);
+    EnableLights(!sleeping);
     if (m_model->m_numLights) {
-        EScene *scene = GetDomain()->m_scene;   // the original does not use it either
+        ECollisionManager *scene = GetDomain()->m_scene;   // the original does not use it either
         for (unsigned int i = 0; i < m_model->m_numLights; i++)
             m_lights[i].SetOff(sleeping);
     }
 }
 
 // Where the mesh is in the world. It is worked out again only after something moved.
-const EMatrix &ETriggerA8::GetWorldMatrix() // 0x00438390
+const EMat4 &EMesh::GetInclusiveTrans() // 0x00438390
 {
     if (!m_matrixValid) {
         if (m_followsEntity) {
             EMeshEntity *unset;             // the original copies a variable that was never set
             EMeshEntity *entity = unset;
-            ETriggerA8 *mesh = this;
+            EMesh *mesh = this;
             while (mesh->m_parent)
                 mesh = mesh->m_parent;
             entity = mesh->m_entity;
-            entity->GetMatrix(&m_worldMatrix);
+            entity->GetMeshTrans(&m_worldMatrix);
         } else {
             m_worldMatrix = TranslationMatrix(m_offset) * m_animMatrix;
             m_worldMatrix.ScaleAxes(m_scale);
         }
         if (m_parent)
-            m_worldMatrix = m_parent->GetWorldMatrix() * m_worldMatrix;
+            m_worldMatrix = m_parent->GetInclusiveTrans() * m_worldMatrix;
         m_matrixValid = true;
         m_worldMatrixIsIdentity = g_identityMatrix == m_worldMatrix;
     }
     return m_worldMatrix;
 }
 
-EAABB ETriggerA8::GetBox() // 0x00438900
+EAABB EMesh::GetBox() // 0x00438900
 {
     if (!m_worldBoxValid) {
-        m_worldBox = m_box.Transform(GetWorldMatrix());
+        m_worldBox = m_box.Transform(GetInclusiveTrans());
         m_worldBoxValid = true;
     }
     return m_worldBox;
 }
 
 // Shows or hides the mesh's effects and those of the meshes attached to it.
-void ETriggerA8::SetVisible(bool visible) // 0x00439fd0
+void EMesh::EnableLights(bool visible) // 0x00439fd0
 {
     EListNode *node = GetEffects();
     while (node) {
@@ -259,44 +259,44 @@ void ETriggerA8::SetVisible(bool visible) // 0x00439fd0
         effect->SetVisible(visible);
     }
     for (unsigned int i = 0; i < m_children.m_count; i++)
-        m_children[i]->SetVisible(visible);
+        m_children[i]->EnableLights(visible);
 }
 
 // The mesh moved or changed shape.
-void ETriggerA8::UpdateCollision() // 0x00439f10
+void EMesh::InvalidateCachedLights() // 0x00439f10
 {
     if (m_entity)
-        m_entity->UpdateCollisionMesh();
+        m_entity->InvalidateCachedLights();
     for (unsigned int i = 0; i < m_parts.m_count; i++)
-        m_parts[i]->Invalidate();
+        m_parts[i]->InvalidateCachedLights();
     for (unsigned int i = 0; i < m_children.m_count; i++)
-        m_children[i]->UpdateCollision();
+        m_children[i]->InvalidateCachedLights();
 }
 
-const EMatrix &ETriggerA8::GetInverseWorldMatrix() // 0x004385e0
+const EMat4 &EMesh::GetInvInclusiveTrans() // 0x004385e0
 {
     if (!m_inverseMatrixValid) {
-        m_inverseWorldMatrix = GetWorldMatrix().Inverse();
+        m_inverseWorldMatrix = GetInclusiveTrans().Inverse();
         m_inverseMatrixValid = true;
     }
     return m_inverseWorldMatrix;
 }
 
-bool ETriggerA8::WorldMatrixIsIdentity() // 0x004387f0
+bool EMesh::InclusiveTransIsIdentity() // 0x004387f0
 {
     if (!m_matrixValid)
-        GetWorldMatrix();
+        GetInclusiveTrans();
     return m_worldMatrixIsIdentity;
 }
 
-bool ETriggerA8::AreJointAnimsDone() // 0x00437910
+bool EMesh::IsSkelAnimDone() // 0x00437910
 {
     if (m_joints.m_count) {
         for (unsigned int i = 0; i < m_joints.m_count; i++) {
             EJoint *skel = m_joints[i];
             ResourceListNode *cur = skel->m_skelAnims.GetLast();
             while (cur) {
-                ESkelAnimInstance *anim = TList<ESkelAnimInstance>::Next(cur);
+                ESkelAnim_4954c0 *anim = TList<ESkelAnim_4954c0>::Next(cur);
                 if (anim->m_frame < anim->m_numFrames)
                     return false;
             }
@@ -305,25 +305,25 @@ bool ETriggerA8::AreJointAnimsDone() // 0x00437910
     return true;
 }
 
-void EMeshEntity::Vf4c() // 0x0043da50
+void EMeshEntity::RunAffectors() // 0x0043da50
 {
     int savedAction = m_currentAction;
-    bool step = AdvanceStep(*m_actionCursor, false);
+    bool step = RunActions(*m_actionCursor, false);
     bool updated;
     if (HasFlag(0x1000))
-        updated = m_mesh->UpdateAnims(g_game->GetRealFrameMs());
+        updated = m_mesh->RunAffectors(g_game->GetRealFrameMs());
     else
-        updated = m_mesh->UpdateAnims(g_game->GetFrameMs());
-    if (!updated && m_10c_2 && m_mesh->AreJointAnimsDone()) {
+        updated = m_mesh->RunAffectors(g_game->GetFrameMs());
+    if (!updated && m_10c_2 && m_mesh->IsSkelAnimDone()) {
         SetFlag(1, false);
         m_10c_2 = false;
     }
     if (step)
-        AdvanceStep(*m_actionCursor, true);
+        RunActions(*m_actionCursor, true);
 }
 
 struct EBoxSphere {
-    Vector3 m_center;
+    EVec3 m_center;
     float m_radius;
 
     EBoxSphere(const EAABB &box);
@@ -332,8 +332,8 @@ struct EBoxSphere {
 EBoxSphere::EBoxSphere(const EAABB &box) // 0x0042e790
     : m_center(box.GetCenter())
 {
-    Vector3 unit(1.0f, 1.0f, 1.0f);
-    Vector3 ext = box.GetExtent();
+    EVec3 unit(1.0f, 1.0f, 1.0f);
+    EVec3 ext = box.GetExtent();
     m_radius = ext.Dot(unit) / 3.0;
 }
 

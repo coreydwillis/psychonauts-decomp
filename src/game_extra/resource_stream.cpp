@@ -5,7 +5,7 @@
 #include "file_stream.h"
 #include <string.h>
 
-void EStream::ReadString(char *data, int capacity)
+void EStream::StreamString_4b(char *data, int capacity)
 {
     int length;
     if (IsWriting()) {
@@ -22,7 +22,7 @@ void EStream::ReadString(char *data, int capacity)
     }
 }
 
-void EStream::ReadString2b(char *data, int capacity)
+void EStream::StreamString_2b(char *data, int capacity)
 {
     unsigned short length;
     if (IsWriting()) {
@@ -101,7 +101,7 @@ void ResourceListPool::Release()
 }
 
 
-void *ResourceList::PopFront()
+void *EListBase::RemoveTail()
 {
     ResourceListNode *first = m_first;
     void *data = first->m_data;
@@ -110,11 +110,11 @@ void *ResourceList::PopFront()
         m_first->m_prev = 0;
     else
         m_last = 0;
-    ReleaseNode(first);
+    FreeNode(first);
     return data;
 }
 
-ResourceListNode *ResourceList::GetFromBack(unsigned int index)
+ResourceListNode *EListBase::FindIndex(unsigned int index)
 {
     if (index >= m_count)
         return 0;
@@ -124,7 +124,7 @@ ResourceListNode *ResourceList::GetFromBack(unsigned int index)
     return node;
 }
 
-ResourceListNode *ResourceList::AllocateNode(ResourceListNode *next, ResourceListNode *prev)
+ResourceListNode *EListBase::NewNode(ResourceListNode *next, ResourceListNode *prev)
 {
     if (!m_free) {
         ResourceListPool *pool = AllocateResourceListPool(&m_pool, m_growth, sizeof(ResourceListNode));
@@ -144,7 +144,7 @@ ResourceListNode *ResourceList::AllocateNode(ResourceListNode *next, ResourceLis
     return node;
 }
 
-void ResourceList::ReleaseNode(ResourceListNode *node)
+void EListBase::FreeNode(ResourceListNode *node)
 {
     node->m_prev = m_free;
     m_free = node;
@@ -153,9 +153,9 @@ void ResourceList::ReleaseNode(ResourceListNode *node)
         Clear();
 }
 
-ResourceListNode *ResourceList::PushBack(void *data)
+ResourceListNode *EListBase::AddHead(void *data)
 {
-    ResourceListNode *node = AllocateNode(0, m_last);
+    ResourceListNode *node = NewNode(0, m_last);
     node->m_data = data;
     if (m_last)
         m_last->m_next = node;
@@ -165,9 +165,9 @@ ResourceListNode *ResourceList::PushBack(void *data)
     return node;
 }
 
-ResourceListNode *ResourceList::PushFront(void *data)
+ResourceListNode *EListBase::AddTail(void *data)
 {
-    ResourceListNode *node = AllocateNode(m_first, 0);
+    ResourceListNode *node = NewNode(m_first, 0);
     node->m_data = data;
     if (m_first)
         m_first->m_prev = node;
@@ -177,7 +177,7 @@ ResourceListNode *ResourceList::PushFront(void *data)
     return node;
 }
 
-void *ResourceList::PopBack()
+void *EListBase::RemoveHead()
 {
     ResourceListNode *last = m_last;
     void *data = last->m_data;
@@ -186,17 +186,17 @@ void *ResourceList::PopBack()
         m_last->m_next = 0;
     else
         m_first = 0;
-    ReleaseNode(last);
+    FreeNode(last);
     return data;
 }
 
-ResourceListNode *ResourceList::InsertAfter(ResourceListNode *position, void *data)
+ResourceListNode *EListBase::InsertBefore(ResourceListNode *position, void *data)
 {
     if (!position) {
-        return PushBack(data);
+        return AddHead(data);
     }
     ResourceListNode *previous = position;
-    ResourceListNode *node = AllocateNode(previous->m_next, previous);
+    ResourceListNode *node = NewNode(previous->m_next, previous);
     node->m_data = data;
     if (previous->m_next)
         previous->m_next->m_prev = node;
@@ -206,13 +206,13 @@ ResourceListNode *ResourceList::InsertAfter(ResourceListNode *position, void *da
     return node;
 }
 
-ResourceListNode *ResourceList::InsertBefore(ResourceListNode *position, void *data)
+ResourceListNode *EListBase::InsertAfter(ResourceListNode *position, void *data)
 {
     if (!position) {
-        return PushFront(data);
+        return AddTail(data);
     }
     ResourceListNode *previous = position;
-    ResourceListNode *node = AllocateNode(previous, previous->m_prev);
+    ResourceListNode *node = NewNode(previous, previous->m_prev);
     node->m_data = data;
     if (previous->m_prev)
         previous->m_prev->m_next = node;
@@ -222,7 +222,7 @@ ResourceListNode *ResourceList::InsertBefore(ResourceListNode *position, void *d
     return node;
 }
 
-void ResourceList::RemoveNode(ResourceListNode *position)
+void EListBase::RemoveAt(ResourceListNode *position)
 {
     ResourceListNode *node = position;
     if (node == m_last)
@@ -233,33 +233,33 @@ void ResourceList::RemoveNode(ResourceListNode *position)
         m_first = node->m_next;
     else
         node->m_prev->m_next = node->m_next;
-    ReleaseNode(node);
+    FreeNode(node);
 }
 
 // Copy payload pointers, preserving source order and pre-insertion traversal.
-void ResourceList::AppendList(const ResourceList *source)
+void EListBase::AddHead(const EListBase *source)
 {
     ResourceListNode *node = source->m_first;
     ResourceListNode *position = node;
     while (position) {
         ResourceListNode *current = position;
         position = position->m_next;
-        PushBack(current->m_data);
+        AddHead(current->m_data);
     }
 }
 
-void ResourceList::PrependList(const ResourceList *source)
+void EListBase::AddTail(const EListBase *source)
 {
     ResourceListNode *node = source->m_last;
     ResourceListNode *position = node;
     while (position) {
         ResourceListNode *current = position;
         position = position->m_prev;
-        PushFront(current->m_data);
+        AddTail(current->m_data);
     }
 }
 
-void ResourceList::RefillNodes()
+void EListBase::EnsureFreeNodeExists()
 {
     if (!m_free) {
         ResourceListPool *pool = AllocateResourceListPool(&m_pool, m_growth, sizeof(ResourceListNode));
@@ -289,7 +289,7 @@ char *EStream::ReadAllocatedString(int category)
 }
 
 // searches toward the front, starting before start or at the back
-ResourceListNode *ResourceList::FindFromBack(void *data, ResourceListNode *start) // 0x006a5670
+ResourceListNode *EListBase::Find(void *data, ResourceListNode *start) // 0x006a5670
 {
     ResourceListNode *node = start;
     if (!node)
@@ -304,7 +304,7 @@ ResourceListNode *ResourceList::FindFromBack(void *data, ResourceListNode *start
 }
 
 #ifdef _M_IX86
-int ResourceList::FindNodeIndex(ResourceListNode *node) // 0x006a56d0
+int EListBase::GetIndex(ResourceListNode *node) // 0x006a56d0
 {
     ResourceListNode *m = node;
     ResourceListNode *z = m_last;
@@ -318,7 +318,7 @@ int ResourceList::FindNodeIndex(ResourceListNode *node) // 0x006a56d0
     return -1;
 }
 
-void ResourceList::BubbleSort(int (*cmp)(void *, void *)) // 0x006a5720
+void EListBase::Sort(int (*cmp)(void *, void *)) // 0x006a5720
 {
     bool a = true;
     while (a) {
@@ -344,7 +344,7 @@ EStream *StreamTransferRecurse(EStream *s, void *p) // 0x006a59e0
     return StreamTransferRecurse(s, p);
 }
 
-void EStream::ReadString1b(char *data, int capacity) // 0x006a5b60
+void EStream::StreamString_1b(char *data, int capacity) // 0x006a5b60
 {
     unsigned char length;
     if (IsWriting()) {

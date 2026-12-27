@@ -5,28 +5,28 @@
 #include <math.h>
 #include "engine.h"
 
-class EEigenSolver {
+class Eigen {
 public:
-    EEigenSolver(int size);
-    ~EEigenSolver();
+    Eigen(int size);
+    ~Eigen();
 
     void SetMatrix(float **mat);
 
-    void Solve2();
-    void Solve3();
-    void Solve4();
-    void SolveN();
-    void Solve();
-    void SolveDecreasing2();
-    void SolveDecreasing3();
-    void SolveDecreasing4();
-    void SolveDecreasingN();
-    void SolveDecreasing();
-    void SolveIncreasing2();
-    void SolveIncreasing3();
-    void SolveIncreasing4();
-    void SolveIncreasingN();
-    void SolveIncreasing();
+    void EigenStuff2();
+    void EigenStuff3();
+    void EigenStuff4();
+    void EigenStuffN();
+    void EigenStuff();
+    void DecrSortEigenStuff2();
+    void DecrSortEigenStuff3();
+    void DecrSortEigenStuff4();
+    void DecrSortEigenStuffN();
+    void DecrSortEigenStuff();
+    void IncrSortEigenStuff2();
+    void IncrSortEigenStuff3();
+    void IncrSortEigenStuff4();
+    void IncrSortEigenStuffN();
+    void IncrSortEigenStuff();
 
     float GetEigenvalue(int i) { return m_diag[i]; }
     float GetEigenvector(int row, int col) { return m_mat[row][col]; }
@@ -51,7 +51,7 @@ private:
     float m_subdStorage[4];         // 0x70
 };
 
-EEigenSolver::EEigenSolver(int size) // 0x00697e60
+Eigen::Eigen(int size) // 0x00697e60
 {
     m_size = size;
     m_mat = m_rows;
@@ -61,11 +61,11 @@ EEigenSolver::EEigenSolver(int size) // 0x00697e60
     m_subd = m_subdStorage;
 }
 
-EEigenSolver::~EEigenSolver() // 0x00697ee0
+Eigen::~Eigen() // 0x00697ee0
 {
 }
 
-void EEigenSolver::Tridiagonal2(float **mat, float *diag, float *subd) // 0x00697ef0
+void Eigen::Tridiagonal2(float **mat, float *diag, float *subd) // 0x00697ef0
 {
     // already tridiagonal
     diag[0] = mat[0][0];
@@ -78,7 +78,7 @@ void EEigenSolver::Tridiagonal2(float **mat, float *diag, float *subd) // 0x0069
     mat[1][1] = 1.0f;
 }
 
-void EEigenSolver::Tridiagonal3(float **mat, float *diag, float *subd) // 0x00697f50
+void Eigen::Tridiagonal3(float **mat, float *diag, float *subd) // 0x00697f50
 {
     float fM00 = mat[0][0];
     float fM01 = mat[0][1];
@@ -125,7 +125,7 @@ void EEigenSolver::Tridiagonal3(float **mat, float *diag, float *subd) // 0x0069
     }
 }
 
-void EEigenSolver::Tridiagonal4(float **mat, float *diag, float *subd) // 0x00698140
+void Eigen::Tridiagonal4(float **mat, float *diag, float *subd) // 0x00698140
 {
     float fM00 = mat[0][0];
     float fM01 = mat[0][1];
@@ -278,11 +278,11 @@ void EEigenSolver::Tridiagonal4(float **mat, float *diag, float *subd) // 0x0069
 }
 
 // Empty in the original: sizes above 4 are not supported.
-void EEigenSolver::TridiagonalN(int, float **, float *, float *) // 0x00698880
+void Eigen::TridiagonalN(int, float **, float *, float *) // 0x00698880
 {
 }
 
-bool EEigenSolver::QLAlgorithm(int size, float *diag, float *subd, float **mat) // 0x00698890
+bool Eigen::QLAlgorithm(int size, float *diag, float *subd, float **mat) // 0x00698890
 {
     const int iMaxIter = 32;
 
@@ -345,7 +345,7 @@ bool EEigenSolver::QLAlgorithm(int size, float *diag, float *subd, float **mat) 
     return true;
 }
 
-void EEigenSolver::DecreasingSort(int size, float *eigval, float **eigvec) // 0x00698c40
+void Eigen::DecreasingSort(int size, float *eigval, float **eigvec) // 0x00698c40
 {
     // selection sort, largest first
     for (int i0 = 0, i1; i0 <= size - 2; i0++) {
@@ -370,7 +370,7 @@ void EEigenSolver::DecreasingSort(int size, float *eigval, float **eigvec) // 0x
     }
 }
 
-void EEigenSolver::IncreasingSort(int size, float *eigval, float **eigvec) // 0x00698d50
+void Eigen::IncreasingSort(int size, float *eigval, float **eigvec) // 0x00698d50
 {
     // selection sort, smallest first
     for (int i0 = 0, i1; i0 <= size - 2; i0++) {
@@ -395,7 +395,7 @@ void EEigenSolver::IncreasingSort(int size, float *eigval, float **eigvec) // 0x
     }
 }
 
-void EEigenSolver::SetMatrix(float **mat) // 0x00698e60
+void Eigen::SetMatrix(float **mat) // 0x00698e60
 {
     for (int i = 0; i < m_size; i++) {
         for (int j = 0; j < m_size; j++)
@@ -403,31 +403,31 @@ void EEigenSolver::SetMatrix(float **mat) // 0x00698e60
     }
 }
 
-void EEigenSolver::Solve2() // 0x00698ed0
+void Eigen::EigenStuff2() // 0x00698ed0
 {
     Tridiagonal2(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
 }
 
-void EEigenSolver::Solve3() // 0x00698f20
+void Eigen::EigenStuff3() // 0x00698f20
 {
     Tridiagonal3(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
 }
 
-void EEigenSolver::Solve4() // 0x00698f70
+void Eigen::EigenStuff4() // 0x00698f70
 {
     Tridiagonal4(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
 }
 
-void EEigenSolver::SolveN() // 0x00698fc0
+void Eigen::EigenStuffN() // 0x00698fc0
 {
     TridiagonalN(m_size, m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
 }
 
-void EEigenSolver::Solve() // 0x00699020
+void Eigen::EigenStuff() // 0x00699020
 {
     switch (m_size) {
     case 2:
@@ -446,35 +446,35 @@ void EEigenSolver::Solve() // 0x00699020
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
 }
 
-void EEigenSolver::SolveDecreasing2() // 0x006990f0
+void Eigen::DecrSortEigenStuff2() // 0x006990f0
 {
     Tridiagonal2(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     DecreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveDecreasing3() // 0x00699160
+void Eigen::DecrSortEigenStuff3() // 0x00699160
 {
     Tridiagonal3(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     DecreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveDecreasing4() // 0x006991d0
+void Eigen::DecrSortEigenStuff4() // 0x006991d0
 {
     Tridiagonal4(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     DecreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveDecreasingN() // 0x00699240
+void Eigen::DecrSortEigenStuffN() // 0x00699240
 {
     TridiagonalN(m_size, m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     DecreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveDecreasing() // 0x006992b0
+void Eigen::DecrSortEigenStuff() // 0x006992b0
 {
     switch (m_size) {
     case 2:
@@ -494,35 +494,35 @@ void EEigenSolver::SolveDecreasing() // 0x006992b0
     DecreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveIncreasing2() // 0x006993a0
+void Eigen::IncrSortEigenStuff2() // 0x006993a0
 {
     Tridiagonal2(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     IncreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveIncreasing3() // 0x00699410
+void Eigen::IncrSortEigenStuff3() // 0x00699410
 {
     Tridiagonal3(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     IncreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveIncreasing4() // 0x00699480
+void Eigen::IncrSortEigenStuff4() // 0x00699480
 {
     Tridiagonal4(m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     IncreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveIncreasingN() // 0x006994f0
+void Eigen::IncrSortEigenStuffN() // 0x006994f0
 {
     TridiagonalN(m_size, m_mat, m_diag, m_subd);
     QLAlgorithm(m_size, m_diag, m_subd, m_mat);
     IncreasingSort(m_size, m_diag, m_mat);
 }
 
-void EEigenSolver::SolveIncreasing() // 0x00699560
+void Eigen::IncrSortEigenStuff() // 0x00699560
 {
     switch (m_size) {
     case 2:
@@ -544,20 +544,20 @@ void EEigenSolver::SolveIncreasing() // 0x00699560
 
 // Row-major square matrices; the eigenvalues of the positive semidefinite
 // matrices they are used with are clamped at 0.
-struct EEigenMatrix2 {
-    void GetEigen(float *values, EEigenMatrix2 &vectors);
+struct EMat2_699650 {
+    void GetEigenStuff(float *values, EMat2_699650 &vectors);
     float *operator[](int row) { return m[row]; }
     float m[2][2];
 };
 
-void EEigenMatrix2::GetEigen(float *values, EEigenMatrix2 &vectors) // 0x00699650
+void EMat2_699650::GetEigenStuff(float *values, EMat2_699650 &vectors) // 0x00699650
 {
-    EEigenSolver solver(2);
+    Eigen solver(2);
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++)
             solver.Matrix(j, i) = (*this)[i][j];
     }
-    solver.SolveDecreasing();
+    solver.DecrSortEigenStuff();
     for (int k = 0; k < 2; k++) {
         values[k] = Max(0.0f, solver.GetEigenvalue(k));
         for (int l = 0; l < 2; l++)
@@ -565,20 +565,20 @@ void EEigenMatrix2::GetEigen(float *values, EEigenMatrix2 &vectors) // 0x0069965
     }
 }
 
-struct EEigenMatrix3 {
-    void GetEigen(float *values, EEigenMatrix3 &vectors);
+struct EMat3_6997d0 {
+    void GetEigenStuff(float *values, EMat3_6997d0 &vectors);
     float *operator[](int row) { return m[row]; }
     float m[3][3];
 };
 
-void EEigenMatrix3::GetEigen(float *values, EEigenMatrix3 &vectors) // 0x006997d0
+void EMat3_6997d0::GetEigenStuff(float *values, EMat3_6997d0 &vectors) // 0x006997d0
 {
-    EEigenSolver solver(3);
+    Eigen solver(3);
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++)
             solver.Matrix(j, i) = (*this)[i][j];
     }
-    solver.SolveDecreasing();
+    solver.DecrSortEigenStuff();
     for (int k = 0; k < 3; k++) {
         values[k] = Max(0.0f, solver.GetEigenvalue(k));
         for (int l = 0; l < 3; l++)
@@ -586,20 +586,20 @@ void EEigenMatrix3::GetEigen(float *values, EEigenMatrix3 &vectors) // 0x006997d
     }
 }
 
-struct EEigenMatrix4 {
-    void GetEigen(float *values, EEigenMatrix4 &vectors);
+struct EMat4_699950 {
+    void GetEigenStuff(float *values, EMat4_699950 &vectors);
     float *operator[](int row) { return m[row]; }
     float m[4][4];
 };
 
-void EEigenMatrix4::GetEigen(float *values, EEigenMatrix4 &vectors) // 0x00699950
+void EMat4_699950::GetEigenStuff(float *values, EMat4_699950 &vectors) // 0x00699950
 {
-    EEigenSolver solver(4);
+    Eigen solver(4);
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++)
             solver.Matrix(j, i) = (*this)[i][j];
     }
-    solver.SolveDecreasing();
+    solver.DecrSortEigenStuff();
     for (int k = 0; k < 4; k++) {
         values[k] = Max(0.0f, solver.GetEigenvalue(k));
         for (int l = 0; l < 4; l++)

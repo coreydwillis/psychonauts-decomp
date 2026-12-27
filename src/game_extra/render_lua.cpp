@@ -19,7 +19,7 @@ LUA_FUNCTION(SetViewportNearZ)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float nearZ = lua_tonumber(L, 1);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_nearZ = Clamp(nearZ, 0.0f, pLevel->m_farZ - 0.1);
     return 0;
 }
@@ -30,7 +30,7 @@ LUA_FUNCTION(SetViewportFarZ)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float farZ = lua_tonumber(L, 1);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_farZ = Clamp(farZ, pLevel->m_nearZ + 0.1, kFar);
     return 0;
 }
@@ -42,7 +42,7 @@ LUA_FUNCTION(SetDistanceFogEnable)
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
     if (g_game->m_renderer->m_caps.m_fogSupported) {
-        ELevel *level = g_game->GetLevel();
+        EScene *level = g_game->GetLevel();
         level->m_distanceFog = on;
     }
     return 0;
@@ -57,7 +57,7 @@ LUA_FUNCTION(SetDistanceFogColor)
         float r = Clamp(lua_tonumber(L, 1), 0.0f, 1.0f);
         float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
         float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
-        ELevel *pLevel = g_game->GetLevel();
+        EScene *pLevel = g_game->GetLevel();
         pLevel->m_fogColor.Set(r, g, b);
     }
     return 0;
@@ -71,7 +71,7 @@ LUA_FUNCTION(SetDistanceFogRange)
     if (g_game->m_renderer->m_caps.m_fogSupported) {
         float start = Clamp(lua_tonumber(L, 1), 0.0f, kFar);
         float end = Clamp(lua_tonumber(L, 2), start, kFar);
-        ELevel *pLevel = g_game->GetLevel();
+        EScene *pLevel = g_game->GetLevel();
         pLevel->m_fogStart = start;
         pLevel->m_fogEnd = end;
     }
@@ -85,7 +85,7 @@ LUA_FUNCTION(SetHeightFogEnable)
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
     if (g_game->m_renderer->m_caps.m_fogSupported) {
-        ELevel *level = g_game->GetLevel();
+        EScene *level = g_game->GetLevel();
         level->m_heightFog = on;
     }
     return 0;
@@ -100,7 +100,7 @@ LUA_FUNCTION(SetHeightFogColor)
         float r = Clamp(lua_tonumber(L, 1), 0.0f, 1.0f);
         float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
         float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
-        ELevel *pLevel = g_game->GetLevel();
+        EScene *pLevel = g_game->GetLevel();
         pLevel->m_fogColor.Set(r, g, b);
     }
     return 0;
@@ -114,7 +114,7 @@ LUA_FUNCTION(SetHeightFogRange)
     if (g_game->m_renderer->m_caps.m_fogSupported) {
         float start = lua_tonumber(L, 1);
         float end = lua_tonumber(L, 2);
-        ELevel *pLevel = g_game->GetLevel();
+        EScene *pLevel = g_game->GetLevel();
         pLevel->m_heightFogRange.x = start;
         pLevel->m_heightFogRange.y = end;
     }
@@ -131,7 +131,7 @@ LUA_FUNCTION(SetVolumeFogColor)
         float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
         float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
         float a = Clamp(lua_tonumber(L, 4), 0.0f, 1.0f);
-        ELevel *pLevel = g_game->GetLevel();
+        EScene *pLevel = g_game->GetLevel();
         pLevel->m_volumeFogColor.Set(r, g, b, a);
     }
     return 0;
@@ -147,7 +147,7 @@ LUA_FUNCTION(SetDetailCullingRange)
     float theMinRange = 0.01f;
     fStart = Clamp(fStart, theMinRange, 1.0f);
     end = Clamp(end, 0.0f, fStart - theMinRange);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_detailCullStart = fStart;
     pLevel->m_detailCullEnd = end;
     return 0;
@@ -159,7 +159,7 @@ LUA_FUNCTION(SetDistortionScale)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float fScale = Clamp(lua_tonumber(L, 1), 0.0f, 1000.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_distortionScale = fScale;
     return 0;
 }
@@ -172,7 +172,7 @@ LUA_FUNCTION(SetDistortionColor)
     float r = Clamp(lua_tonumber(L, 1), 0.0f, 1.0f);
     float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
     float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_distortionColor.Set(r, g, b);
     return 0;
 }
@@ -183,7 +183,7 @@ LUA_FUNCTION(SetDistortionFilter)
     if (!CheckArgs(L, 1, 1))
         return 0;
     unsigned int iFilter = (unsigned int)GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_distortionFilter = iFilter;
     return 0;
 }
@@ -193,8 +193,8 @@ LUA_FUNCTION(SetDistortionTexture)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *texture = lua_torawvalue(L, 1);
-    ELevel *pLevel = g_game->GetLevel();
+    void *texture = lua_toid(L, 1);
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_distortionTexture = texture;
     return 0;
 }
@@ -205,7 +205,7 @@ LUA_FUNCTION(SetDistortionFullScreen)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = lua_tonumber(L, 1) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_distortionFullScreen = on;
     return 0;
 }
@@ -219,7 +219,7 @@ LUA_FUNCTION(SetShadowColor)
     float g = Clamp(lua_tonumber(L, 2), 0.0f, 1.0f);
     float b = Clamp(lua_tonumber(L, 3), 0.0f, 1.0f);
     float fAlpha = Clamp(lua_tonumber(L, 4), 0.0f, 1.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_shadowColor.Set(r, g, b, fAlpha);
     return 0;
 }
@@ -231,7 +231,7 @@ LUA_FUNCTION(SetShadowBlendMode)
         return 0;
     int iRaw = (int)lua_tonumber(L, 1);
     int nMode = iRaw > 1 ? iRaw : 1;
-    ELevel *myLevel = g_game->GetLevel();
+    EScene *myLevel = g_game->GetLevel();
     myLevel->m_shadowBlendMode = nMode;
     return 0;
 }
@@ -242,7 +242,7 @@ LUA_FUNCTION(SetShadowFixedDirection)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_shadowFixedDirection = on;
     return 0;
 }
@@ -252,8 +252,8 @@ LUA_FUNCTION(SetShadowFixedLightSource)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *theTexture = lua_torawvalue(L, 1);
-    ELevel *levelPtr = g_game->GetLevel();
+    void *theTexture = lua_toid(L, 1);
+    EScene *levelPtr = g_game->GetLevel();
     levelPtr->m_shadowLightSource = theTexture;
     return 0;
 }
@@ -264,7 +264,7 @@ LUA_FUNCTION(SetShadowCullingBias)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float theValue = GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_shadowCullingBias = theValue;
     return 0;
 }
@@ -275,9 +275,9 @@ LUA_FUNCTION(SetStaticLightIntensity)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float fValueVal = GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_staticLightIntensity = fValueVal;
-    g_game->UpdateDomainSleep();
+    g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -287,9 +287,9 @@ LUA_FUNCTION(SetDynamicLightIntensity)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float fValueVal = GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_dynamicLightIntensity = fValueVal;
-    g_game->UpdateDomainSleep();
+    g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -299,9 +299,9 @@ LUA_FUNCTION(SetLightRigIntensity)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float fValueVal = GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_lightRigIntensity = fValueVal;
-    g_game->UpdateDomainSleep();
+    g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -316,9 +316,9 @@ LUA_FUNCTION(SetLightRigBoost)
     r = Clamp(r, 0.0f, 0.75f);
     g = Clamp(g, 0.0f, 0.75f);
     b = Clamp(b, 0.0f, 0.75f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_a0.Set(r, g, b);
-    g_game->UpdateDomainSleep();
+    g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -330,7 +330,7 @@ LUA_FUNCTION(SetPsiLightColor)
     float r = GetNumberArg(L, 1, false);
     float g = GetNumberArg(L, 2, false);
     float b = GetNumberArg(L, 3, false);
-    g_game->m_lights->SetPsiLightColor(Vector3(Clamp(r, 0.0f, 1.0f), Clamp(g, 0.0f, 1.0f), Clamp(b, 0.0f, 1.0f)));
+    g_game->m_lights->SetPsiLightColor(EVec3(Clamp(r, 0.0f, 1.0f), Clamp(g, 0.0f, 1.0f), Clamp(b, 0.0f, 1.0f)));
     return 0;
 }
 
@@ -342,7 +342,7 @@ LUA_FUNCTION(SetNumWaterBlurs)
     unsigned int count = (unsigned int)GetNumberArg(L, 1, false);
     if (count < 0)
         return 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_numWaterBlurs = count;
     return 0;
 }
@@ -355,7 +355,7 @@ LUA_FUNCTION(SetNumGlowBlurs)
     unsigned int count = (unsigned int)GetNumberArg(L, 1, false);
     if (count < 1)
         return 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_numGlowBlurs = count;
     return 0;
 }
@@ -373,7 +373,7 @@ LUA_FUNCTION(SetGlareColor)
     g = Clamp(g, 0.0f, 1.0f);
     b = Clamp(b, 0.0f, 1.0f);
     fAlpha = Clamp(fAlpha, 0.0f, 1.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_glareColor.Set(r, g, b, fAlpha);
     return 0;
 }
@@ -386,7 +386,7 @@ LUA_FUNCTION(SetMotionBlurEnable)
     bool on = GetNumberArg(L, 1, false) != 0;
     float mySecs = n >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
     mySecs = Max(mySecs, 0.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_motionBlur = on;
     pLevel->m_motionBlurTime = mySecs * kMs;
     return 0;
@@ -403,7 +403,7 @@ LUA_FUNCTION(SetMotionBlurInput)
     n = Clamp(n, 0.0f, 1.0f);
     v = Clamp(v, -1.0f, 1.0f);
     i = Clamp(i, -1.0f, 1.0f);
-    ELevel *u = g_game->GetLevel();
+    EScene *u = g_game->GetLevel();
     u->m_motionBlurInput = n;
     u->m_motionBlurCenterX = v;
     u->m_motionBlurCenterY = i;
@@ -421,7 +421,7 @@ LUA_FUNCTION(SetMotionBlurOutput)
     float fSecs = n >= 4 ? GetNumberArg(L, 4, true) : 0.0f;
     output = Clamp(output, 0.0f, 1.0f);
     secs = Max(secs, 0.0f);
-    ELevel *pLevelVal = g_game->GetLevel();
+    EScene *pLevelVal = g_game->GetLevel();
     pLevelVal->m_motionBlurOutput = output;
     pLevelVal->m_motionBlurTime = secs * kMs;
     pLevelVal->m_motionBlurOutput2 = output2;
@@ -436,7 +436,7 @@ LUA_FUNCTION(SetMotionBlurScale)
         return 0;
     float fScale = GetNumberArg(L, 1, false);
     fScale = Clamp(fScale, kMinBlurScale, kMaxBlurScale);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_motionBlurScale = fScale;
     return 0;
 }
@@ -447,7 +447,7 @@ LUA_FUNCTION(SetMotionBlurFilter)
     if (!CheckArgs(L, 1, 1))
         return 0;
     unsigned int iFilter = (unsigned int)GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_motionBlurFilter = iFilter;
     return 0;
 }
@@ -457,8 +457,8 @@ LUA_FUNCTION(SetMotionBlurMaskTexture)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *texture = lua_torawvalue(L, 1);
-    ELevel *pLevel = g_game->GetLevel();
+    void *texture = lua_toid(L, 1);
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_motionBlurMask = texture;
     return 0;
 }
@@ -471,7 +471,7 @@ LUA_FUNCTION(SetMotionBlurState)
     unsigned int myState = (unsigned int)GetNumberArg(L, 1, false);
     float secs = n >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
     float myMs = Max(secs * kMs, 0.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->SetMotionBlurState(myState, myMs);
     return 0;
 }
@@ -481,8 +481,8 @@ LUA_FUNCTION(SetRenderSplineTexture)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *texture = lua_torawvalue(L, 1);
-    ELevel *pLevel = g_game->GetLevel();
+    void *texture = lua_toid(L, 1);
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_splineTexture = texture;
     return 0;
 }
@@ -493,7 +493,7 @@ LUA_FUNCTION(SetRenderSplineThickness)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float value = GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_splineThickness = value;
     return 0;
 }
@@ -504,7 +504,7 @@ LUA_FUNCTION(SetRenderSplineDensity)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float fValueVal = GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_splineDensity = fValueVal;
     return 0;
 }
@@ -519,7 +519,7 @@ LUA_FUNCTION(FreezeCoyoteProjections)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_freezeCoyoteProjections = on;
     return 0;
 }
@@ -533,7 +533,7 @@ LUA_FUNCTION(SetPsychedelicAlpha)
     float secs = curNArg >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
     alpha = Clamp(alpha, 0.0f, 1.0f);
     float ms = Max(secs * kMs, 0.0f);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     if (ms != 0) {
         pLevel->m_psychedelicAlpha = alpha;
         pLevel->m_psychedelicTime = ms;
@@ -550,7 +550,7 @@ LUA_FUNCTION(SetShaderLOD)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_shaderLOD = on;
     return 0;
 }
@@ -561,7 +561,7 @@ LUA_FUNCTION(SetMirrorScene)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_mirrorScene = on;
     return 0;
 }
@@ -572,7 +572,7 @@ LUA_FUNCTION(SetBinaryAlphaThreshhold)
     if (!CheckArgs(L, 1, 1))
         return 0;
     int nThreshold = (int)GetNumberArg(L, 1, false);
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_binaryAlphaThreshold = Clamp(nThreshold, 0, 0xff);
     return 0;
 }
@@ -580,7 +580,7 @@ LUA_FUNCTION(SetBinaryAlphaThreshhold)
 extern void VideoCallback_503950(); // 0x00503950
 extern void EScriptManager_OnPlayVideo_5d0780(); // 0x005d0780
 
-struct EScriptManagerVideoExt : EScriptManager {
+struct EScriptManagerVideoExt : EScriptVM {
     void OnPlayVideo(); // 0x005d0780
 };
 
@@ -599,7 +599,7 @@ LUA_FUNCTION(PlayVideo)
         lua_pushnumber(L, 1.0f);
         return 1;
     }
-    g_game->PauseForMenu();
+    g_game->KillRumble();
     ((EScriptManagerVideoExt *)&g_game->m_scripts)->OnPlayVideo();
     g_game->m_9035_0 = false;
     g_game->m_9035_1 = true;
@@ -714,7 +714,7 @@ LUA_FUNCTION(SetEntityColor)
     float u = GetNumberArg(L, 3, false);
     float n = GetNumberArg(L, 4, false);
     float q = w >= 5 ? GetNumberArg(L, 5, true) : 0.0f;
-    Vector3 f(Clamp(g, 0.0f, 1.0f), Clamp(u, 0.0f, 1.0f), Clamp(n, 0.0f, 1.0f));
+    EVec3 f(Clamp(g, 0.0f, 1.0f), Clamp(u, 0.0f, 1.0f), Clamp(n, 0.0f, 1.0f));
     float i = Max(q * kMs, 0.0f);
     v->SetColor(f, i);
     return 0;
@@ -760,8 +760,8 @@ LUA_FUNCTION(SetEntityAmbientLight)
     float r = GetNumberArg(L, 2, false);
     float g = GetNumberArg(L, 3, false);
     float b = GetNumberArg(L, 4, false);
-    Vector3 pColorArg(Clamp(r, 0.0f, 1.0f), Clamp(g, 0.0f, 1.0f), Clamp(b, 0.0f, 1.0f));
-    ent->SetAmbientLight(pColorArg);
+    EVec3 pColorArg(Clamp(r, 0.0f, 1.0f), Clamp(g, 0.0f, 1.0f), Clamp(b, 0.0f, 1.0f));
+    ent->SetAmbientLightColor(pColorArg);
     return 0;
 }
 
@@ -780,7 +780,7 @@ LUA_FUNCTION(SetEntityGlow)
         ent->SetSolidColor(color);
         ent->SetSolidColorIntensity(theScale * 0.25, fMs);
     } else
-        ent->SetGlow(theScale, fMs);
+        ent->SetGlare(theScale, fMs);
     return 0;
 }
 
@@ -801,9 +801,9 @@ LUA_FUNCTION(SetEntityAura)
     s = Max(s, 0.0f);
     if (f.a != 0.0) {
         n->SetAuraColor(f);
-        n->ShowAura(s);
+        n->FadeInAura(s);
     } else {
-        n->HideAura(s);
+        n->FadeOutAura(s);
     }
     return 0;
 }
@@ -827,7 +827,7 @@ LUA_FUNCTION(EnableAuras)
     if (!CheckArgs(L, 1, 1))
         return 0;
     bool on = GetNumberArg(L, 1, false) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_auras = on;
     return 0;
 }
@@ -874,7 +874,7 @@ LUA_FUNCTION(SetEntityTexCoordVel)
         return 0;
     float fU = GetNumberArg(L, 2, false);
     float v = GetNumberArg(L, 3, false);
-    ent->SetTexCoordVel(Vector2(fU, v));
+    ent->SetTexCoordTransVel(EVec2(fU, v));
     return 0;
 }
 
@@ -886,7 +886,7 @@ LUA_FUNCTION(GetEntityTexCoordVel)
     EMeshEntity *ent = GetTriggerArg(L, 1, false);
     if (!ent)
         return 0;
-    Vector2 vel = ent->GetTexCoordVel();
+    EVec2 vel = ent->GetTexCoordVel();
     lua_pushnumber(L, vel.x);
     lua_pushnumber(L, vel.y);
     return 2;
@@ -901,7 +901,7 @@ LUA_FUNCTION(SetEntitySortingSphere)
     if (!trigVal)
         return 0;
     bool on = GetNumberArg(L, 2, false) != 0;
-    ELevel *pLevel = g_game->GetLevel();
+    EScene *pLevel = g_game->GetLevel();
     pLevel->m_sortingSphereEntity = trigVal;
     return 0;
 }
@@ -943,7 +943,7 @@ LUA_FUNCTION(SetEntityDistortionColor)
     float theX = GetNumberArg(L, 2, false);
     float fY = GetNumberArg(L, 3, false);
     float z = GetNumberArg(L, 4, false);
-    ent->SetDistortionColor(Vector3(theX, fY, z));
+    ent->SetDistortionColor(EVec3(theX, fY, z));
     return 0;
 }
 
@@ -958,7 +958,7 @@ LUA_FUNCTION(SetEntityLightRigScale)
     float x = GetNumberArg(L, 2, false);
     float y = GetNumberArg(L, 3, false);
     float z = GetNumberArg(L, 4, false);
-    ent->SetLightRigScale(Vector3(x, y, z));
+    ent->SetLightRigScale(EVec3(x, y, z));
     return 0;
 }
 
@@ -970,7 +970,7 @@ LUA_FUNCTION(FindLight)
     void *pMesh = GetTriggerA8Arg(L, 1, true);
     const char *name = GetStringArg(L, 2, false);
     unsigned int theLight = g_game->m_lights->FindLight(name, pMesh);
-    lua_pushrawnumber(L, theLight);
+    lua_pushid(L, theLight);
     return 1;
 }
 
@@ -979,15 +979,15 @@ LUA_FUNCTION(SetLightPosition)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    unsigned int handle = (unsigned int)lua_torawvalue(L, 1);
-    Vector3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
-    ELight *light = g_game->m_lights->Get(handle);
+    unsigned int handle = (unsigned int)lua_toid(L, 1);
+    EVec3 pos(GetNumberArg(L, 2, false), GetNumberArg(L, 3, false), GetNumberArg(L, 4, false));
+    ELight *light = g_game->m_lights->GetLight(handle);
     if (!light)
         return 0;
     light->m_position = pos;
     light->Update();
     if (!(light->m_flags & 1))
-        g_game->UpdateDomainSleep();
+        g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -996,11 +996,11 @@ LUA_FUNCTION(GetLightPosition)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    unsigned int curHandle = (unsigned int)lua_torawvalue(L, 1);
-    ELight *light = g_game->m_lights->Get(curHandle);
+    unsigned int curHandle = (unsigned int)lua_toid(L, 1);
+    ELight *light = g_game->m_lights->GetLight(curHandle);
     if (!light)
         return 0;
-    Vector3 pos = light->GetPosition(0, 0);
+    EVec3 pos = light->GetPosition(0, 0);
     lua_pushnumber(L, pos.x);
     lua_pushnumber(L, pos.y);
     lua_pushnumber(L, pos.z);
@@ -1014,7 +1014,7 @@ LUA_FUNCTION(SetLightColor)
         return 0;
     if (lua_type(L, 1) == LUA_TNIL)
         return 0;
-    unsigned int h = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int h = (unsigned int)lua_toid(L, 1);
     float i = GetNumberArg(L, 2, false);
     float a = GetNumberArg(L, 3, false);
     float x = GetNumberArg(L, 4, false);
@@ -1023,7 +1023,7 @@ LUA_FUNCTION(SetLightColor)
     a = Clamp(a, 0.0f, 1.0f);
     x = Clamp(x, 0.0f, 1.0f);
     y = Max(y, 0.0f);
-    ELight *v = g_game->m_lights->Get(h);
+    ELight *v = g_game->m_lights->GetLight(h);
     if (!v)
         return 0;
     if (y == 0.0) {
@@ -1033,7 +1033,7 @@ LUA_FUNCTION(SetLightColor)
         v->m_colorFadeTime = y;
     }
     if (!(v->m_flags & 1))
-        g_game->UpdateDomainSleep();
+        g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -1048,8 +1048,8 @@ LUA_FUNCTION(GetLightColor)
         lua_pushnumber(L, 0);
         return 3;
     }
-    unsigned int handle = (unsigned int)lua_torawvalue(L, 1);
-    ELight *light = g_game->m_lights->Get(handle);
+    unsigned int handle = (unsigned int)lua_toid(L, 1);
+    ELight *light = g_game->m_lights->GetLight(handle);
     if (!light) {
         lua_pushnumber(L, 0);
         lua_pushnumber(L, 0);
@@ -1069,12 +1069,12 @@ LUA_FUNCTION(SetLightBrightness)
         return 0;
     if (lua_type(L, 1) == LUA_TNIL)
         return 0;
-    unsigned int nHandle = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int nHandle = (unsigned int)lua_toid(L, 1);
     float fBrightness = GetNumberArg(L, 2, false);
     float secs = n >= 3 ? GetNumberArg(L, 3, true) : 0.0f;
     fBrightness = Clamp(fBrightness, 0.0f, 1.0f);
     secs = Max(secs, 0.0f);
-    ELight *theLight = g_game->m_lights->Get(nHandle);
+    ELight *theLight = g_game->m_lights->GetLight(nHandle);
     if (!theLight)
         return 0;
     if (secs == 0) {
@@ -1085,7 +1085,7 @@ LUA_FUNCTION(SetLightBrightness)
         theLight->m_fadeTime = secs;
     }
     if (!(theLight->m_flags & 1))
-        g_game->UpdateDomainSleep();
+        g_game->InvalidateCachedData();
     return 0;
 }
 
@@ -1098,8 +1098,8 @@ LUA_FUNCTION(GetLightBrightness)
         lua_pushnumber(L, 0);
         return 1;
     }
-    unsigned int handle = (unsigned int)lua_torawvalue(L, 1);
-    ELight *light = g_game->m_lights->Get(handle);
+    unsigned int handle = (unsigned int)lua_toid(L, 1);
+    ELight *light = g_game->m_lights->GetLight(handle);
     if (!light) {
         lua_pushnumber(L, 0);
         return 1;
@@ -1113,9 +1113,9 @@ LUA_FUNCTION(SetLightRadius)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    unsigned int handle = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int handle = (unsigned int)lua_toid(L, 1);
     float fRadius = GetNumberArg(L, 2, false);
-    ELight *light = g_game->m_lights->Get(handle);
+    ELight *light = g_game->m_lights->GetLight(handle);
     if (!light)
         return 0;
     if (light->m_type != 2 || !(light->m_flags & 1))
@@ -1129,10 +1129,10 @@ LUA_FUNCTION(SetLightAttenRange)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    unsigned int curHandle = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int curHandle = (unsigned int)lua_toid(L, 1);
     float startVal = GetNumberArg(L, 2, false);
     float end = GetNumberArg(L, 3, false);
-    ELight *light = g_game->m_lights->Get(curHandle);
+    ELight *light = g_game->m_lights->GetLight(curHandle);
     if (!light)
         return 0;
     if (light->m_type != 5)
@@ -1147,9 +1147,9 @@ LUA_FUNCTION(SetLightShadowEntity)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    unsigned int handle = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int handle = (unsigned int)lua_toid(L, 1);
     EMeshEntity *ent = GetTriggerArg(L, 2, true);
-    ELight *light = g_game->m_lights->Get(handle);
+    ELight *light = g_game->m_lights->GetLight(handle);
     if (!light)
         return 0;
     if (light->m_type != 5)
@@ -1165,8 +1165,8 @@ LUA_FUNCTION(LoadTexture)
         return 0;
     const char *name = GetStringArg(L, 1, false);
     bool theFlag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    void *texture = g_game->m_resources->Load(name, 0x50000 + (theFlag != 0), 0);
-    lua_pushrawnumber(L, (int)texture);
+    void *texture = g_game->m_resources->AddTexture(name, 0x50000 + (theFlag != 0), 0);
+    lua_pushid(L, (int)texture);
     return 1;
 }
 
@@ -1175,7 +1175,7 @@ LUA_FUNCTION(GetTextureDimensions)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *theHandle = lua_torawvalue(L, 1);
+    void *theHandle = lua_toid(L, 1);
     void *theTexture = g_game->m_resources->GetTexture(theHandle, 0);
     if (!theTexture)
         return 0;
@@ -1191,9 +1191,9 @@ LUA_FUNCTION(SetEnvironmentMap)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *theHandle = lua_torawvalue(L, 1);
+    void *theHandle = lua_toid(L, 1);
     if (theHandle) {
-        ELevel *level = g_game->GetLevel();
+        EScene *level = g_game->GetLevel();
         void *texture = g_game->m_resources->GetTexture(theHandle, 0);
         level->m_environmentMap = texture;
     }
@@ -1205,11 +1205,11 @@ LUA_FUNCTION(SetBaseTexture)
     int curNArg = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *mesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *mesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!mesh)
         return 0;
-    EResource *res = (EResource *)GetResourceArg(L, 2);
-    EResource *alt = curNArg >= 3 ? (EResource *)GetResourceArg(L, 3) : 0;
+    EGameTexture *res = (EGameTexture *)GetResourceArg(L, 2);
+    EGameTexture *alt = curNArg >= 3 ? (EGameTexture *)GetResourceArg(L, 3) : 0;
     void *pTexture = 0;
     if (res)
         pTexture = res->m_handle;
@@ -1226,10 +1226,10 @@ LUA_FUNCTION(RestoreBaseTexture)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    ETriggerA8 *mesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *mesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!mesh)
         return 0;
-    EResource *alt = aN >= 2 ? (EResource *)GetResourceArg(L, 2) : 0;
+    EGameTexture *alt = aN >= 2 ? (EGameTexture *)GetResourceArg(L, 2) : 0;
     mesh->SetBaseTexture(0, alt ? alt->m_handle : 0, 0);
     return 0;
 }
@@ -1250,8 +1250,8 @@ LUA_FUNCTION(GetAnimatedTextureFrame)
     int curNArg = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    EResource *res = (EResource *)GetResourceArg(L, 1);
-    ETriggerA8 *mesh = curNArg >= 2 ? (ETriggerA8 *)GetTriggerA8Arg(L, 2, true) : 0;
+    EGameTexture *res = (EGameTexture *)GetResourceArg(L, 1);
+    EMesh *mesh = curNArg >= 2 ? (EMesh *)GetTriggerA8Arg(L, 2, true) : 0;
     if (!res) {
         lua_tostring(L, 1);
         return 0;
@@ -1272,9 +1272,9 @@ LUA_FUNCTION(SetAnimatedTextureFrame)
     int curNArg = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    EResource *res = (EResource *)GetResourceArg(L, 1);
+    EGameTexture *res = (EGameTexture *)GetResourceArg(L, 1);
     float frame = GetNumberArg(L, 2, false);
-    ETriggerA8 *mesh = curNArg >= 3 ? (ETriggerA8 *)GetTriggerA8Arg(L, 3, true) : 0;
+    EMesh *mesh = curNArg >= 3 ? (EMesh *)GetTriggerA8Arg(L, 3, true) : 0;
     if (!res) {
         lua_tostring(L, 1);
         return 0;
@@ -1297,8 +1297,8 @@ LUA_FUNCTION(GetAnimatedTextureFramerate)
     int curNArg = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    EResource *res = (EResource *)GetResourceArg(L, 1);
-    ETriggerA8 *mesh = curNArg >= 2 ? (ETriggerA8 *)GetTriggerA8Arg(L, 2, true) : 0;
+    EGameTexture *res = (EGameTexture *)GetResourceArg(L, 1);
+    EMesh *mesh = curNArg >= 2 ? (EMesh *)GetTriggerA8Arg(L, 2, true) : 0;
     if (!res) {
         lua_tostring(L, 1);
         return 0;
@@ -1319,9 +1319,9 @@ LUA_FUNCTION(SetAnimatedTextureFramerate)
     int curNArg = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    EResource *res = (EResource *)GetResourceArg(L, 1);
+    EGameTexture *res = (EGameTexture *)GetResourceArg(L, 1);
     float rate = GetNumberArg(L, 2, false);
-    ETriggerA8 *mesh = curNArg >= 3 ? (ETriggerA8 *)GetTriggerA8Arg(L, 3, true) : 0;
+    EMesh *mesh = curNArg >= 3 ? (EMesh *)GetTriggerA8Arg(L, 3, true) : 0;
     if (!res) {
         lua_tostring(L, 1);
         return 0;
@@ -1342,8 +1342,8 @@ LUA_FUNCTION(GetAnimatedTexturePlayMode)
     int curNArg = lua_gettop(L);
     if (!CheckArgs(L, 1, 2))
         return 0;
-    EResource *res = (EResource *)GetResourceArg(L, 1);
-    ETriggerA8 *mesh = curNArg >= 2 ? (ETriggerA8 *)GetTriggerA8Arg(L, 2, true) : 0;
+    EGameTexture *res = (EGameTexture *)GetResourceArg(L, 1);
+    EMesh *mesh = curNArg >= 2 ? (EMesh *)GetTriggerA8Arg(L, 2, true) : 0;
     if (!res) {
         lua_tostring(L, 1);
         return 0;
@@ -1360,10 +1360,10 @@ LUA_FUNCTION(SetAnimatedTexturePlayMode)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 2, 4))
         return 0;
-    EResource *pRes = (EResource *)GetResourceArg(L, 1);
+    EGameTexture *pRes = (EGameTexture *)GetResourceArg(L, 1);
     int mode = (int)GetNumberArg(L, 2, false);
     int loops = aN >= 3 ? (int)GetNumberArg(L, 3, true) : -1;
-    ETriggerA8 *aMesh = aN >= 4 ? (ETriggerA8 *)GetTriggerA8Arg(L, 4, true) : 0;
+    EMesh *aMesh = aN >= 4 ? (EMesh *)GetTriggerA8Arg(L, 4, true) : 0;
     int curPlayModeVal = mode;
     if (!pRes) {
         LuaCallSite(L);

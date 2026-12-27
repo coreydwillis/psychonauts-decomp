@@ -6,9 +6,9 @@
 #include "entity_types.h"
 #include "geometry.h"
 
-template <> inline void TArray<Vector3>::Clear();
+template <> inline void TArray<EVec3>::Clear();
 
-float SqrDistanceToEndpoints(const Vector3 &point, const EBox &segment, float *t);  // 0x00693860
+float SqrDistanceToEndpoints(const EVec3 &point, const EBox &segment, float *t);  // 0x00693860
 float SqrDistanceBetweenEndpoints(const EBox &a, const EBox &b, float *s, float *t);    // 0x00694200
 
 inline void Swap(float &a, float &b)
@@ -18,10 +18,10 @@ inline void Swap(float &a, float &b)
     b = temp;
 }
 
-inline float Distance(const Vector3 &a, const Vector3 &b) { return Sqrt(DistanceSq(a, b)); }
+inline float Distance(const EVec3 &a, const EVec3 &b) { return Sqrt(DistanceSq(a, b)); }
 
 // Sets the place of each point: its number, the length up to it, or a value from the list.
-void ESplineCollision::setLengths(int type, TArray<float> *lengths) // 0x00430330
+void ELineCollision::SetTimes(int type, TArray<float> *lengths) // 0x00430330
 {
     switch (type) {
     default:
@@ -49,7 +49,7 @@ void ESplineCollision::setLengths(int type, TArray<float> *lengths) // 0x0043033
 
 // The length between two places. It is negative when the first one is behind the second. This is
 // always the length in the world, also when setLengths gave the points other positions.
-float ESplineCollision::GetLength(float from, float to) // 0x00433180
+float ELineCollision::GetDistanceBetween(float from, float to) // 0x00433180
 {
     bool reversed = false;
     if (from > to) {
@@ -75,7 +75,7 @@ float ESplineCollision::GetLength(float from, float to) // 0x00433180
 }
 
 // Finds where a segment is nearest to the spline. Only counts when that is inside the radius.
-bool FindNearestToSegment(const EBox &segment, ESplineCollision *spline, float *s, int *index, float *t, bool ignoreSkips) // 0x004333b0
+bool FindIntersection(const EBox &segment, ELineCollision *spline, float *s, int *index, float *t, bool ignoreSkips) // 0x004333b0
 {
     float s0, offsetHere;
     float maxDistSq = Square(spline->m_radius);
@@ -106,7 +106,7 @@ bool FindNearestToSegment(const EBox &segment, ESplineCollision *spline, float *
 
 // Finds where a sphere is nearest to the spline. Only counts when they overlap: a sphere that just
 // touches the spline does not, as in the original.
-bool FindNearestToSphere(const ESphere &sphere, ESplineCollision *spline, int *index, float *t, bool ignoreSkips) // 0x004334f0
+bool FindIntersection(const ESphere &sphere, ELineCollision *spline, int *index, float *t, bool ignoreSkips) // 0x004334f0
 {
     float curT;
     float maxSq = Square(sphere.radius + spline->m_radius);
@@ -132,15 +132,15 @@ bool FindNearestToSphere(const ESphere &sphere, ESplineCollision *spline, int *i
         return false;
 }
 
-bool TouchesSpline(const ESphere &sphere, ESplineCollision *spline, bool ignoreSkips) // 0x00433380
+bool TestIntersection(const ESphere &sphere, ELineCollision *spline, bool ignoreSkips) // 0x00433380
 {
     int index;
     float t;
-    return FindNearestToSphere(sphere, spline, &index, &t, ignoreSkips);
+    return FindIntersection(sphere, spline, &index, &t, ignoreSkips);
 }
 
 // Finds the nearest place to a point and returns the distance.
-float FindNearestToPoint(const Vector3 &point, ESplineCollision *spline, int *index, float *t, bool ignoreSkips) // 0x00433620
+float FindNearestToPoint(const EVec3 &point, ELineCollision *spline, int *index, float *t, bool ignoreSkips) // 0x00433620
 {
     float curT;
     int number = -1;

@@ -22,7 +22,7 @@ struct EFragmentBones {
 struct EFragmentSkin {
     EFragmentSkin();                // 0x00453ec0
     ~EFragmentSkin();               // 0x00453f60
-    void SetBones(ETriggerA8 *mesh, EFragmentBones *bones);    // 0x00453f80
+    void SetBones(EMesh *mesh, EFragmentBones *bones);    // 0x00453f80
 
     EFragmentSkinData m_data;       // 0x00
     struct EBone **m_bones;         // 0x18, owned
@@ -52,7 +52,7 @@ struct EFragmentGeometry {
     short m_channel;                // 0x26, drawn by another camera; -1 for a file
     void *m_texture;                // 0x28
     char pad2c[0x48 - 0x2c];
-    Vector2 m_texCoordVel;          // 0x48
+    EVec2 m_texCoordVel;          // 0x48
     char pad50[0x5c - 0x50];
     Color m_color;                  // 0x5c
     int m_glossMode;                // 0x6c, provisional name
@@ -71,48 +71,48 @@ struct EFragmentBase {
     virtual ~EFragmentBase() {}
 
     int m_4;                        // 0x04
-    struct EMeshFragment *m_shared; // 0x08, owner of the geometry if it is another one
+    struct EMeshFrag *m_shared; // 0x08, owner of the geometry if it is another one
 };
 
-struct EMeshFragment : public EFragmentBase {
-    EMeshFragment();                                // 0x004475b0
-    virtual ~EMeshFragment();                       // 0x004476e0
+struct EMeshFrag : public EFragmentBase {
+    EMeshFrag();                                // 0x004475b0
+    virtual ~EMeshFrag();                       // 0x004476e0
     POOL_ELEMENT_DELETE
 
-    EMeshFragment *SetGeometry(EFragmentGeometry *geometry);  // 0x00447840
-    EMeshFragment *ShareGeometry(EMeshFragment *other);
-    void ClearTexture();
+    EMeshFrag *SetGeometry(EFragmentGeometry *geometry);  // 0x00447840
+    EMeshFrag *ShareGeometry(EMeshFrag *other);
+    void DestroyInstance();
     void SetBaseTexture(void *texture, void *old, bool keepFlags);  // 0x00447b00
     int GetTexturePlayMode();
-    void SetTextureAnim(int playMode, float startTime, int loopFrame);
-    bool Load(class EStream *in, int version, int c, int d);
-    void PrepareSkin();                             // 0x00452a80
-    void DrawDefault();                             // 0x0044a170
-    void DrawConstantColor(const Color &color, int unknown);    // 0x0044bb70
-    void DrawZ();                                   // 0x0044c040
-    void DrawStencil(int unknown);                  // 0x0044c500
-    void DrawDistortion(int a, int b, bool c);      // 0x0044cfd0
-    void DrawCoyote();
-    void DrawBasic(int a, int b);                   // 0x0044d550
-    void Invalidate();
-    void InvalidateAll();
-    void Invalidate40();
+    void SetTexturePlayMode(int playMode, float startTime, int loopFrame);
+    bool Read(class EStream *in, int version, int c, int d);
+    void createBonePalette();                             // 0x00452a80
+    void Render();                             // 0x0044a170
+    void RenderConstantColor(const Color &color, int unknown);    // 0x0044bb70
+    void RenderZBufferOnly();                                   // 0x0044c040
+    void RenderStencilOnly(int unknown);                  // 0x0044c500
+    void RenderDistortion(int a, int b, bool c);      // 0x0044cfd0
+    void RenderCoyote();
+    void RenderBasic(int a, int b);                   // 0x0044d550
+    void InvalidateCachedLights();
+    void InvalidateCachedData();
+    void InvalidateCachedPositions();
     bool IsTransparent();
-    bool NeedsBlending();
-    bool HasFlag200();
-    bool HasFlag400();
-    bool HasFlags6000();
-    float GetGlow();
-    void *GetEnvironmentMap();
-    Vector2 GetTexCoordVel();
-    bool IsSkinnedWithFlag20();
-    bool IsMorphedWithFlag20();
-    int GetGlossMode(bool next);
-    void UpdateSortDistance(float time);            // 0x00448c90
+    bool IsAlphaBlended();
+    bool IsAdditiveBlended();
+    bool IsBinaryAlpha();
+    bool IsEdgeAlpha();
+    float GetGlareIntensity();
+    void *GetReflectionTexture();
+    EVec2 GetTexCoordVel();
+    bool HasActiveAnims();
+    bool HasActiveBlendAnims();
+    int GetGeomShader(bool next);
+    void Preprocess(float time);            // 0x00448c90
 
     unsigned int m_dataId;          // 0x0c
     EFragmentGeometry *m_geometry;  // 0x10
-    ETriggerA8 *m_mesh;             // 0x14
+    EMesh *m_mesh;             // 0x14
     EMeshEntity *m_entity;          // 0x18
     unsigned int m_frame;           // 0x1c, frame in which it was last put on a list
     unsigned int m_vertices;        // 0x20
@@ -136,33 +136,33 @@ struct ESkinWeight {
 };
 
 // The fragments that are drawn in this frame, in four lists.
-class EMeshFragmentList {
+class EMeshFragManager {
 public:
     enum { NUM_LISTS = 4, MAX_FRAGMENTS = 3276, NUM_DUMMY_VERTICES = 0x2000 };
 
-    EMeshFragmentList();
-    ~EMeshFragmentList();
+    EMeshFragManager();
+    ~EMeshFragManager();
     void Shrink(bool toFit);
-    EMeshFragment *New();
-    void Delete(EMeshFragment *fragment);
-    void Add(EMeshFragment *fragment);
+    EMeshFrag *New();
+    void Delete(EMeshFrag *fragment);
+    void Add(EMeshFrag *fragment);
     void Clear();
     void Sort(float time);
     void DrawDefault(int list);
     void DrawZ(int list);
     void DrawEntityDefault(EMeshEntity *entity);
     void DrawEntityBasic(EMeshEntity *entity);
-    void DrawEntityConstantColor(EMeshEntity *entity, const Color &color, int unknown, bool onlyTransparent);
-    void DrawEntityZ(EMeshEntity *entity);
-    void DrawEntityStencil(EMeshEntity *entity, int unknown, bool onlyTransparent);
-    void DrawEntityDistortion(EMeshEntity *entity, int a, int b, bool c);
-    void DrawEntityCoyote(EMeshEntity *entity);
-    EMeshFragment *Get(int list, int index);
-    int GetCount(int list);
-    void ClearEntityFlags();
-    void CreateDummyVertices();
+    void DrawMeshEntityConstantColor(EMeshEntity *entity, const Color &color, int unknown, bool onlyTransparent);
+    void DrawMeshEntityZBufferOnly(EMeshEntity *entity);
+    void DrawMeshEntityStencilOnly(EMeshEntity *entity, int unknown, bool onlyTransparent);
+    void DrawMeshEntityDistortion(EMeshEntity *entity, int a, int b, bool c);
+    void DrawMeshEntityCoyote(EMeshEntity *entity);
+    EMeshFrag *Get(int list, int index);
+    int GetLastVisibleCount(int list);
+    void ClearInlineEntityFlags();
+    void CreateDummyBlendVBs();
 
-    EDataArray<EMeshFragment> *m_pool;      // 0x00
+    EDataArray<EMeshFrag> *m_pool;      // 0x00
     unsigned int m_ids[NUM_LISTS][MAX_FRAGMENTS];   // 0x04
     int m_counts[NUM_LISTS];                // 0xccc4
     int m_lastCounts[NUM_LISTS];            // 0xccd4, of the frame before

@@ -40,9 +40,9 @@ struct ETexture {
     ~ETexture() {}
     POOL_ELEMENT_DELETE
 
-    void *CreateData(int type, unsigned int width, unsigned int height);    // 0x00686c60
-    void OnDeviceLost();            // 0x00686ca0
-    void OnDeviceReset();           // 0x00686cf0
+    void *CreateSurfaceAlias(int type, unsigned int width, unsigned int height);    // 0x00686c60
+    void GetDepthBufferAlias();            // 0x00686ca0
+    void PreReset();           // 0x00686cf0
     void *GetDepthTexture();        // 0x00686c80
 
     unsigned int m_dataId;          // 0x00

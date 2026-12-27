@@ -22,36 +22,36 @@ EParticleAffectorEntity::~EParticleAffectorEntity() // 0x004a4aa0
 {
 }
 
-void EParticleAffectorEntity::Vf64(int unknown) // 0x004a4a50
+void EParticleAffectorEntity::Update(int unknown) // 0x004a4a50
 {
 }
 
-void EParticleAffectorEntity::Vf4c() // 0x004a4a60
+void EParticleAffectorEntity::RunAffectors() // 0x004a4a60
 {
 }
 
-void EParticleAffectorEntity::Init(EDomain *domain) // 0x004a4ac0
+void EParticleAffectorEntity::InitEntity(EDomain *domain) // 0x004a4ac0
 {
-    EEntity::Init(domain);
+    EEntity::InitEntity(domain);
     m_physics->SetMode(4, true);
 }
 
-void EParticleAffectorEntity::Simulate(float ms) // 0x004a4af0
+void EParticleAffectorEntity::ProcessFrame(float ms) // 0x004a4af0
 {
-    EEntity::Simulate(ms);
-    m_physics->MoveWithModes(ms);
+    EEntity::ProcessFrame(ms);
+    m_physics->ProcessFrame(ms);
     m_direction = m_physics->m_up;
 }
 
 // Shows the shape while debugging.
-void EParticleAffectorEntity::Vf48() // 0x004a4b40
+void EParticleAffectorEntity::RequestRender() // 0x004a4b40
 {
     if (g_game->m_drawAffectors) {
         if ((m_type & SPHERE) || (m_type & SPHERE_2)) {
-            Vector3 pos = GetPhysics()->GetPosition();
+            EVec3 pos = GetPhysics()->GetPosition();
             g_game->m_debugDraw->DrawSphere(pos, m_width, g_debugColor);
         } else if ((m_type & CYLINDER) || (m_type & CYLINDER_2)) {
-            EMatrix matrix = GetPhysics()->GetMatrix();
+            EMat4 matrix = GetPhysics()->GetMatrix();
             g_game->m_debugDraw->DrawCylinder(matrix, m_width, m_height, m_height, g_debugColor, 0);
             g_game->m_debugDraw->DrawLine(matrix.GetTranslation(), matrix.GetTranslation() + m_direction * 50.0f, g_debugColor, 0);
         }

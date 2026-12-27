@@ -16,7 +16,7 @@ public:
 extern EIdleTimer g_loadTimer;      // 0x00786b80
 
 bool SplitPath(const char *path, char *folder, char *file);     // 0x006a6fa0
-void TrackDartTexture(const char *name, EResource *resource);   // 0x004802e0
+void TrackDartTexture(const char *name, EGameTexture *resource);   // 0x004802e0
 
 void CopyLower(char *out, const char *text);                    // 0x006a6ed0, provisional name
 void ReplaceLetter(char *text, char from, char to);             // 0x006a6d20, provisional name
@@ -31,14 +31,14 @@ template <> inline void TArray<ETextureName>::Clear() // 0x00484b30
     Reserve(sizeof(ETextureName), 0);
 }
 
-// The same object as EResourceManager, with the cache as its base. Provisional name.
-class ETextureManager : public ResourceCache {
+// The same object as EGameTextureManager, with the cache as its base. Provisional name.
+class EGameTextureManager_47fb30 : public EHashBase {
 public:
-    ETextureManager();
-    ~ETextureManager();
-    void ReleaseAll(bool keepLocked);
+    EGameTextureManager_47fb30();
+    ~EGameTextureManager_47fb30();
+    void PurgeTextures(bool keepLocked);
 
-    EDataArray<EResource> *m_resources; // 0x20
+    EDataArray<EGameTexture> *m_resources; // 0x20
     char *m_trapTextureString;          // 0x24
     TArray<ETextureName> m_names;       // 0x28
     TArray<EItem_485280> m_34;          // 0x34
@@ -54,16 +54,16 @@ enum {
 };
 
 // Adds a texture without any data yet.
-unsigned int EResourceManager::AddEmptyTexture(const char *name, unsigned int flags) // 0x00480460
+unsigned int EGameTextureManager::AddEmptyTexture(const char *name, unsigned int flags) // 0x00480460
 {
     char cacheName[0x104];
-    GetCacheName(cacheName, name);
-    unsigned int cached = (unsigned int)((ResourceCache *)this)->Lookup(cacheName, 0);
+    fixTextureFilename(cacheName, name);
+    unsigned int cached = (unsigned int)((EHashBase *)this)->Find(cacheName, 0);
     if (cached)
         return cached;
     unsigned int id = m_resources->ElementNew();
-    void *replaced = ((ResourceCache *)this)->Insert(cacheName, (void *)id);
-    EResource *res = m_resources->ElementGet(id);
+    void *replaced = ((EHashBase *)this)->Set(cacheName, (void *)id);
+    EGameTexture *res = m_resources->ElementGet(id);
     res->m_name = StrDup(cacheName, 0x17);
     res->m_data = (void **)new (0x17) EMemStorage[sizeof(void *)];
     res->m_data[0] = 0;
@@ -72,16 +72,16 @@ unsigned int EResourceManager::AddEmptyTexture(const char *name, unsigned int fl
     return id;
 }
 
-void EResourceManager::SetTexture(unsigned int id, void *texture) // 0x00480550
+void EGameTextureManager::SetTextureHandle(unsigned int id, void *texture) // 0x00480550
 {
-    EResource *resource = m_resources->ElementGet(id);
+    EGameTexture *resource = m_resources->ElementGet(id);
     resource->m_data[0] = texture;
 }
 
-int EResourceManager::AddTexture(void *tex, bool keep, const char *name) // 0x00480580
+int EGameTextureManager::AddProceduralTexture(void *tex, bool keep, const char *name) // 0x00480580
 {
     unsigned int id = m_resources->ElementNew();
-    EResource *resource = m_resources->ElementGet(id);
+    EGameTexture *resource = m_resources->ElementGet(id);
     resource->m_data = (void **)new (0x17) EMemStorage[sizeof(void *)];
     if (name)
         resource->m_name = StrDup(name, 0x17);
@@ -92,26 +92,26 @@ int EResourceManager::AddTexture(void *tex, bool keep, const char *name) // 0x00
     return resource->m_dataId;
 }
 
-void EResourceManager::ReleaseTexture(int id, bool destroy) // 0x00481920
+void EGameTextureManager::DeleteTexture(int id, bool destroy) // 0x00481920
 {
-    EResource *resource = m_resources->ElementTryToGet(id);
+    EGameTexture *resource = m_resources->ElementTryToGet(id);
     if (!resource)
         return;
     for (int i = 0; i < resource->GetFrameCount(); i++) {
-        g_game->m_renderer->ReleaseTexture((unsigned int)resource->m_data[i], true);
+        g_game->m_renderer->DeleteTexture((unsigned int)resource->m_data[i], true);
         if (resource->m_palette)
             g_game->m_renderer->FreePalette(((unsigned int *)resource->m_palette)[i]);
     }
     if (destroy)
-        ((ResourceCache *)this)->Remove(resource->GetName(), 0);
+        ((EHashBase *)this)->Remove(resource->GetName(), 0);
     m_resources->ElementDelete(resource);
 }
 
-void *EResourceManager::GetPalette(unsigned int id) // 0x00481c20
+void *EGameTextureManager::GetPaletteHandle(unsigned int id) // 0x00481c20
 {
     if (!id)
         return 0;
-    EResource *resource = m_resources->ElementGet(id);
+    EGameTexture *resource = m_resources->ElementGet(id);
     if (!resource)
         return 0;
     if (!resource->m_palette)
@@ -120,14 +120,14 @@ void *EResourceManager::GetPalette(unsigned int id) // 0x00481c20
 }
 
 // Returns the frame for the real time, and leaves the animation as it is.
-void *EResourceManager::GetRealTimeTexture(void *handle) // 0x00481cf0
+void *EGameTextureManager::AnimateTextureUnaffectedTime(void *handle) // 0x00481cf0
 {
-    EResource *resource = Get(handle);
+    EGameTexture *resource = GetTexture(handle);
     if (!resource)
         return 0;
     if (resource->m_anim) {
         EAnimTexture anim = *resource->m_anim;
-        AdvanceAnimation(&anim, true);
+        AnimateTexture(&anim, true);
         return GetTexture(handle, &anim);
     }
     return resource->m_data[0];
@@ -136,14 +136,14 @@ void *EResourceManager::GetRealTimeTexture(void *handle) // 0x00481cf0
 // Loads a texture, or returns the one that is already loaded. A file can be given when it is
 // already in memory; it is deleted afterwards.
 // Not matched yet: the first two temporary strings are destroyed with inline code in the original.
-void *EResourceManager::Load(const char *name, unsigned int flags, EPicture *file) // 0x0047fcc0
+void *EGameTextureManager::AddTexture(const char *name, unsigned int flags, EBitmap *file) // 0x0047fcc0
 {
     char cacheName[0x104];
-    GetCacheName(cacheName, name);
-    unsigned int cached = (unsigned int)((ResourceCache *)this)->Lookup(cacheName, 0);
+    fixTextureFilename(cacheName, name);
+    unsigned int cached = (unsigned int)((EHashBase *)this)->Find(cacheName, 0);
     if (cached) {
         if (flags & TEXTURE_LOCKED) {
-            EResource *locked = m_resources->ElementGet(cached);
+            EGameTexture *locked = m_resources->ElementGet(cached);
             if (!(locked->m_flags & TEXTURE_LOCKED) && g_game->m_startupComplete)
                 g_game->m_scripts.Break(EString(0, "Texture '%s' being changed to Locked after startup is complete. Operation not allowed", name).GetText(), 0);
             else
@@ -151,7 +151,7 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPicture *fil
             TrackDartTexture(cacheName, locked);
         }
         if (file)
-            ReleaseTexture(cached, true);
+            DeleteTexture(cached, true);
         else
             return (void *)cached;
     }
@@ -163,27 +163,27 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPicture *fil
         g_game->m_scripts.Break(EString(0, "Texture preload error: '%s' <%s>", cacheName, g_game->GetLoadingLevel()).GetText(), 0);
         return g_game->m_defaultTexture;
     }
-    MakeRoom(0x100000);
+    AutoReduceTextures(0x100000);
     unsigned int id = m_resources->ElementNew();
-    void *replaced = ((ResourceCache *)this)->Insert(cacheName, (void *)id);
-    EResource *res = m_resources->ElementGet(id);
+    void *replaced = ((EHashBase *)this)->Set(cacheName, (void *)id);
+    EGameTexture *res = m_resources->ElementGet(id);
     res->m_flags = flags;
     if (file) {
         bool hasFile = file != 0;
         bool theNoFile = file == 0;
         res->m_data = (void **)new (0x17) EMemStorage[sizeof(void *)];
-        res->m_data[0] = LoadFromFile(file, res->m_flags, hasFile, theNoFile);
+        res->m_data[0] = registerBitmap(file, res->m_flags, hasFile, theNoFile);
         delete file;
         file = 0;
         if (!res->m_data[0]) {
             m_resources->ElementDelete(res);
-            ((ResourceCache *)this)->Remove(cacheName, 0);
+            ((EHashBase *)this)->Remove(cacheName, 0);
             return g_game->m_defaultTexture;
         }
         res->m_name = StrDup(cacheName, 0x17);
-    } else if (!LoadFiles(cacheName, res)) {
+    } else if (!LoadGameTexture(cacheName, res)) {
         m_resources->ElementDelete(res);
-        ((ResourceCache *)this)->Remove(cacheName, 0);
+        ((EHashBase *)this)->Remove(cacheName, 0);
         return g_game->m_defaultTexture;
     }
     if (g_game->m_compressNormalMaps && strstr(cacheName, "_norm.")) {
@@ -191,9 +191,9 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPicture *fil
         if (!format) {
             void *compressed = 0;
             float averageError, fWorstError;
-            compressed = ReduceNormalMap(res->m_data[0], &averageError, &fWorstError);
+            compressed = PalettizeBumpmap(res->m_data[0], &averageError, &fWorstError);
             if (compressed) {
-                g_game->m_renderer->ReleaseTexture((unsigned int)res->m_data[0], true);
+                g_game->m_renderer->DeleteTexture((unsigned int)res->m_data[0], true);
                 res->m_data[0] = compressed;
                 g_loadTimer.GetTime();
                 char path[0x104];
@@ -201,19 +201,19 @@ void *EResourceManager::Load(const char *name, unsigned int flags, EPicture *fil
                     char *extension = strrchr(path, '.');
                     if (extension) {
                         strncpy(extension + 1, "dds", 4);
-                        g_game->m_renderer->SaveTexture(compressed, g_game->m_defaultPalette, g_diagnosticFileFactory->ResolvePath(path, 4, 0, 0));
+                        g_game->m_renderer->SaveTextureAsDDS(compressed, g_game->m_defaultPalette, g_diagnosticFileFactory->GetFullPath(path, 4, 0, 0));
                     }
                 }
             }
         } else if (format != 14)
-            res->GetFormatName();
+            res->GetTextureFormatString();
     }
     TrackDartTexture(cacheName, res);
     return res->m_handle;
 }
 
 // Sets the frame for the current time.
-void EResourceManager::AdvanceAnimation(EAnimTexture *anim, bool realTime) // 0x00481d60
+void EGameTextureManager::AnimateTexture(EAnimTexture *anim, bool realTime) // 0x00481d60
 {
     float now = realTime ? g_game->GetRealTimeMs() : g_game->GetTimeMs();
     float delta = now - anim->m_startTime;
@@ -322,20 +322,20 @@ void EResourceManager::AdvanceAnimation(EAnimTexture *anim, bool realTime) // 0x
         anim->m_frame = anim->m_frame - 1.0;
 }
 
-void EResourceManager::UpdateAnimations() // 0x00481c70
+void EGameTextureManager::AnimateTextures() // 0x00481c70
 {
     int i;
-    EResource *resource;
+    EGameTexture *resource;
     for (i = 0, resource = &m_resources->m_data[i]; i <= m_resources->m_lastIndex; i++, resource++) {
         if (!m_resources->ElementIsUsed(resource))
             continue;
         if (resource->m_anim)
-            AdvanceAnimation(resource->m_anim, false);
+            AnimateTexture(resource->m_anim, false);
     }
 }
 
 // Counts the memory of the textures of Dart, once for each.
-void TrackDartTexture(const char *name, EResource *resource) // 0x004802e0
+void TrackDartTexture(const char *name, EGameTexture *resource) // 0x004802e0
 {
     if (!g_game->m_journalEnabled && strstr(name, "characters\\dart\\")) {
         for (TArrayIterator<unsigned int> iterator(g_game->m_dartTextures); iterator.IsValid(); iterator.Next()) {
@@ -352,7 +352,7 @@ void TrackDartTexture(const char *name, EResource *resource) // 0x004802e0
 
 // Makes the name that a texture has in the list: small letters, backslashes, no folder of the
 // tools, and "_norm.dds" for a height map.
-void EResourceManager::GetCacheName(char *out, const char *name) // 0x00484220
+void EGameTextureManager::fixTextureFilename(char *out, const char *name) // 0x00484220
 {
     char lowName[0x108];
     CopyLower(lowName, name);
@@ -382,15 +382,15 @@ void EResourceManager::GetCacheName(char *out, const char *name) // 0x00484220
 // Deletes the textures, but can keep the locked ones. Textures from code are only deleted when
 // they have the flag for it.
 // Not matched yet: the original reserves 8 more bytes of stack space.
-void ETextureManager::ReleaseAll(bool keepLocked) // 0x00481a00
+void EGameTextureManager_47fb30::PurgeTextures(bool keepLocked) // 0x00481a00
 {
     int i;
-    EResource *resource;
+    EGameTexture *resource;
     for (i = 0, resource = &m_resources->m_data[i]; i <= m_resources->m_lastIndex; i++, resource++) {
         if (!m_resources->ElementIsUsed(resource))
             continue;
         if (!(keepLocked && resource->IsLocked()) && (!resource->IsProcedural() || resource->CanRelease()))
-            ((EResourceManager *)this)->ReleaseTexture(resource->m_dataId, true);
+            ((EGameTextureManager *)this)->DeleteTexture(resource->m_dataId, true);
     }
     TArrayIterator<ETextureName> it(m_names);
     while (it.IsValid()) {
@@ -403,16 +403,16 @@ void ETextureManager::ReleaseAll(bool keepLocked) // 0x00481a00
     m_40.SetCount(0, false);
 }
 
-ETextureManager::ETextureManager() // 0x0047fb30
-    : ResourceCache(0x17), m_trapTextureString(0), m_names(0, false), m_34(0, false), m_40(0, false)
+EGameTextureManager_47fb30::EGameTextureManager_47fb30() // 0x0047fb30
+    : EHashBase(0x17), m_trapTextureString(0), m_names(0, false), m_34(0, false), m_40(0, false)
 {
-    m_resources = new EDataArray<EResource>("Game Textures", 0x400, 0, 0x17);
+    m_resources = new EDataArray<EGameTexture>("Game Textures", 0x400, 0, 0x17);
 }
 
 // Not matched yet: only the stack space is different.
-ETextureManager::~ETextureManager() // 0x0047fbd0
+EGameTextureManager_47fb30::~EGameTextureManager_47fb30() // 0x0047fbd0
 {
-    ReleaseAll(false);
+    PurgeTextures(false);
     delete m_resources;
     m_resources = 0;
     delete[] (EMemStorage *)m_trapTextureString;

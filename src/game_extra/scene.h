@@ -54,42 +54,42 @@ struct ESceneLink {
     };
 };
 
-struct EScene {
+struct ECollisionManager {
     enum { NUM_CELLS = 0x800 };
 
-    EScene(bool disabled);              // 0x0040bcf0
-    void UpdateLights();                // 0x0040be00
-    void LinkLights();                  // 0x0040be70
+    ECollisionManager(bool disabled);              // 0x0040bcf0
+    void ResetAllTriggers();                // 0x0040be00
+    void HACK_UpdateAllTriggers();                  // 0x0040be70
     void SetDomain(EDomain *domain);    // 0x0040bef0
     void UpdateLevelMesh(EDomain *domain);  // 0x0040bf20
     void Close(int unknown);            // 0x0040bf70
-    void Add(EEntity *entity);          // 0x0040bf90
-    void Remove(EEntity *entity);       // 0x0040c060
-    void Add(EMeshLight *light);        // 0x0040c0c0
-    void Remove(EMeshLight *light, int unknown);    // 0x0040c180
-    int Unlink(unsigned short index);   // 0x0040c1e0
-    void Link(unsigned short index, const EBox &box);   // 0x0040c2b0
-    void UpdateEntity(EEntity *entity); // 0x0040c410
-    void UpdateLight(EMeshLight *light);    // 0x0040c530
-    void GetCells(EEntity *entity, ECellArray *cells);      // 0x0040c5e0
-    void GetCells(const EBox &box, ECellArray *cells);      // 0x0040c650
-    void GetSearchCells(class ELineQuery *query, ECellArray *cells);    // 0x0040c980
-    void GetSearchCells(const EBox &box, ECellArray *cells);            // 0x0040c9b0
+    void Register(EEntity *entity);          // 0x0040bf90
+    void Unregister(EEntity *entity);       // 0x0040c060
+    void Register(EMeshLight *light);        // 0x0040c0c0
+    void Unregister(EMeshLight *light, int unknown);    // 0x0040c180
+    int RemoveFragments(unsigned short index);   // 0x0040c1e0
+    void AddFragments(unsigned short index, const EBox &box);   // 0x0040c2b0
+    void Update(EEntity *entity); // 0x0040c410
+    void Update(EMeshLight *light);    // 0x0040c530
+    void GetBucketsForInsert(EEntity *entity, ECellArray *cells);      // 0x0040c5e0
+    void GetBucketsForInsert(const EBox &box, ECellArray *cells);      // 0x0040c650
+    void GetBucketsForQuery(class ELineQuery *query, ECellArray *cells);    // 0x0040c980
+    void GetBucketsForQuery(const EBox &box, ECellArray *cells);            // 0x0040c9b0
     void SetLight(EMeshLight *light);   // 0x0040ca50
-    void UpdateTriggers(EPhysics *physics, bool inside);    // 0x0040cd90
-    bool TestLine(class ELineQuery *query);                 // 0x0040db70
-    bool TestSphere(const Vector3 &from, const Vector3 &to, class ELineQuery *query, EEntity *entity, float radius);    // 0x0040da10
+    void RefreshTriggersFor(EPhysics *physics, bool inside);    // 0x0040cd90
+    bool CheckCollision(class ELineQuery *query);                 // 0x0040db70
+    bool LineCheck(const EVec3 &from, const EVec3 &to, class ELineQuery *query, EEntity *entity, float radius);    // 0x0040da10
     // Each says what the shape hits in one part of the level.
-    int TestSpheresEntities(class ELineQuery *query);       // 0x0040e160
+    int Collide_Spheres_Entities(class ELineQuery *query);       // 0x0040e160
     int TestSphereEntities(class ELineQuery *query);        // 0x0040e5d0
     int TestSpheresLevel(class ELineQuery *query);          // 0x0040e720
     int TestSphereLevel(class ELineQuery *query);           // 0x0040e840
-    struct ELineHit *AddLevelHit(class ELineQuery *query, struct ELineHit *hits);   // 0x0040ec80
-    int TestSpheresCached(class ELineQuery *query, struct ETriCache *cache, bool *complete); // 0x00410200
-    int TestSphereCached(class ELineQuery *query, struct ETriCache *cache, bool *complete);  // 0x00410390
+    struct EHitResult *MultiCollide_Domain(class ELineQuery *query, struct EHitResult *hits);   // 0x0040ec80
+    int Collide_Spheres_Cache(class ELineQuery *query, struct ETriCache *cache, bool *complete); // 0x00410200
+    int Collide_OneSphere_Cache(class ELineQuery *query, struct ETriCache *cache, bool *complete);  // 0x00410390
 
     EDomain *m_domain;                  // 0x00
-    ETriggerA8 *m_mesh;                 // 0x04, the level itself
+    EMesh *m_mesh;                 // 0x04, the level itself
     TFreeArray<ESceneItem> m_items;     // 0x08
     TFreeArray<ESceneLink> m_links;     // 0x18
     unsigned short m_numCells;          // 0x28
@@ -108,8 +108,8 @@ struct ELightQuery {
     EEntity *m_entity;              // 0x00
     int m_4;                        // 0x04, not set
     int m_8;                        // 0x08, not set
-    Vector3 m_center;               // 0x0c
-    Vector3 m_18;                   // 0x18
+    EVec3 m_center;               // 0x0c
+    EVec3 m_18;                   // 0x18
     float m_24;                     // 0x24
     float m_radius;                 // 0x28
 };
@@ -119,7 +119,7 @@ ESphere GetEntitySphere(EEntity *entity);   // 0x004857d0
 // Goes through the items of one type that may be in a box. Each item is found once.
 class ESceneIterator {
 public:
-    ESceneIterator(EScene *scene, const EBox &box, int type, EMemStack *stack, int stamp, bool keepStamps); // 0x0040ca80
+    ESceneIterator(ECollisionManager *scene, const EBox &box, int type, EMemStack *stack, int stamp, bool keepStamps); // 0x0040ca80
     ~ESceneIterator();                  // 0x0040cb10
     void Skip();                        // 0x0040cb30
     void Skip(EEntity *entity);         // 0x0040cb60
@@ -130,7 +130,7 @@ public:
 
     enum EState { DONE = -1, FIRST = 0, INSIDE = 1 };
 
-    EScene *m_scene;                // 0x00
+    ECollisionManager *m_scene;                // 0x00
     int m_stamp;                    // 0x04
     ECellArray m_cells;             // 0x08
     int m_type;                     // 0x1c

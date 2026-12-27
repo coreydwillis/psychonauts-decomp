@@ -6,14 +6,14 @@
 #include "engine.h"
 #include "direct3d.h"
 
-struct EZeroVector : public Vector3 {
+struct EZeroVector : public EVec3 {
     EZeroVector() { z = 0.0f; y = 0.0f; x = 0.0f; }
 };
 
 // Vertices of one buffer that belong together. Vertex data is asked for by the id of its range.
-struct EPoolElement0x18 {
-    EPoolElement0x18() { memset(this, 0, sizeof(*this)); }
-    ~EPoolElement0x18() {}
+struct EVertexBuffer_683950 {
+    EVertexBuffer_683950() { memset(this, 0, sizeof(*this)); }
+    ~EVertexBuffer_683950() {}
     POOL_ELEMENT_DELETE
     void *Lock(unsigned int count, unsigned int first, unsigned int flags);
     void Unlock();
@@ -25,11 +25,11 @@ struct EPoolElement0x18 {
     unsigned int m_bufferId;        // 0x10
     unsigned int m_first;           // 0x14
 };
-typedef EPoolElement0x18 EVertexRange;
+typedef EVertexBuffer_683950 EVertexRange;
 
-struct EPoolElement0x24 {
-    EPoolElement0x24() { memset(this, 0, sizeof(*this)); }
-    ~EPoolElement0x24() {}
+struct EIndexBuffer_683b00 {
+    EIndexBuffer_683b00() { memset(this, 0, sizeof(*this)); }
+    ~EIndexBuffer_683b00() {}
     POOL_ELEMENT_DELETE
     void *Lock(unsigned int count, unsigned int first, unsigned int flags);
     void Unlock();
@@ -49,7 +49,7 @@ struct EPoolElement0x24 {
     bool m_hasHoles;                // 0x1c, some of its ranges were released
     EDirect3DBuffer *m_buffer;      // 0x20
 };
-typedef EPoolElement0x24 EVertexBuffer;
+typedef EIndexBuffer_683b00 EVertexBuffer;
 
 struct EPoolElement0x14 {
     EPoolElement0x14() { memset(this, 0, sizeof(*this)); }
@@ -102,9 +102,9 @@ struct EPalette {
     void *m_data;                   // 0x08
 };
 
-struct EPoolElement0x10_68f4e0 {
-    EPoolElement0x10_68f4e0();
-    ~EPoolElement0x10_68f4e0();
+struct EWaveBank {
+    EWaveBank();
+    ~EWaveBank();
     POOL_ELEMENT_DELETE
 
     unsigned int m_dataId;          // 0x00
@@ -113,11 +113,11 @@ struct EPoolElement0x10_68f4e0 {
     char padc[0x10 - 0xc];
 };
 
-struct EPoolElement0x10_68f530 {
-    EPoolElement0x10_68f530();
-    ~EPoolElement0x10_68f530();
+struct ESoundBank {
+    ESoundBank();
+    ~ESoundBank();
     POOL_ELEMENT_DELETE
-    void *FindCue(const char *name);
+    void *ConvertNameToISACTContentHandle(const char *name);
 
     unsigned int m_dataId;          // 0x00
     void *m_handle;                 // 0x04, released through g_soundDevice
@@ -127,9 +127,9 @@ struct EPoolElement0x10_68f530 {
     char pade[0x10 - 0xe];
 };
 
-struct EPoolElement0x28_68f600 {
-    EPoolElement0x28_68f600();
-    ~EPoolElement0x28_68f600();
+struct ESoundCue {
+    ESoundCue();
+    ~ESoundCue();
     POOL_ELEMENT_DELETE
 
     unsigned int m_dataId;          // 0x00
@@ -145,18 +145,18 @@ struct EPoolElement0x28_68f600 {
 };
 
 // Something that sounds are played on, such as an entity.
-struct EPoolElement0x24_68fcd0 {
-    EPoolElement0x24_68fcd0();
-    ~EPoolElement0x24_68fcd0();
+struct ESoundSource {
+    ESoundSource();
+    ~ESoundSource();
     POOL_ELEMENT_DELETE
     bool IsRelative() const { return (m_flags & RELATIVE) != 0; }
     bool IsPositional() const { return (m_flags & RELATIVE) == 0; }
     bool HasMoved() const { return (m_flags & MOVED) != 0; }
     void SetRelative(bool relative) { if (relative) m_flags |= RELATIVE; else m_flags &= ~RELATIVE; }
-    const Vector3 &GetPosition() const { return m_position; }
+    const EVec3 &GetPosition() const { return m_position; }
     void *GetOwner() const { return m_owner; }
     void *SetOwner(void *owner);
-    void SetPosition(const Vector3 &position, const Vector3 &listener, bool force);
+    void SetPosition(const EVec3 &position, const EVec3 &listener, bool force);
     int RemoveSound();
     int EndUpdate();
 
@@ -173,26 +173,26 @@ struct EPoolElement0x24_68fcd0 {
 };
 
 // A sound that is playing.
-struct EPoolElement0x1c {
-    EPoolElement0x1c();
-    ~EPoolElement0x1c();
+struct EChannel {
+    EChannel();
+    ~EChannel();
     POOL_ELEMENT_DELETE
     bool IsActive() const { return (m_flags & ACTIVE) != 0; }
     bool IsRelative() const { return (m_flags & RELATIVE) != 0; }
     bool IsPaused() const { return (m_flags & PAUSED) != 0; }
-    EPoolElement0x28_68f600 *GetSound() { return m_sound; }
-    EPoolElement0x24_68fcd0 *GetInstance() { return m_instance; }
+    ESoundCue *GetSound() { return m_sound; }
+    ESoundSource *GetInstance() { return m_instance; }
     void *GetEntity() { return m_entity; }
-    void CreateVoice();
-    void DestroyVoice();
-    bool Start(EPoolElement0x28_68f600 *sound);
-    void SetInstance(EPoolElement0x24_68fcd0 *instance);
-    void Stop(bool now);
-    bool Update(const Vector3 &listener);
+    void Startup();
+    void Shutdown();
+    bool Prepare(ESoundCue *sound);
+    void SetInstance(ESoundSource *instance);
+    void SetSoundSource(bool now);
+    bool Stop(const EVec3 &listener);
     void Finish();
-    void UpdatePosition();
-    void MakeRelative();
-    void MakePositional();
+    void FlushPosition();
+    void Set2d();
+    void Set3d();
     void Pause();
     void Resume();
 
@@ -201,23 +201,23 @@ struct EPoolElement0x1c {
     unsigned int m_flags;           // 0x04
     int m_frame;                    // 0x08, when it started
     void *m_voice;                  // 0x0c, kept when the element is reused
-    EPoolElement0x28_68f600 *m_sound;   // 0x10
-    EPoolElement0x24_68fcd0 *m_instance;    // 0x14
+    ESoundCue *m_sound;   // 0x10
+    ESoundSource *m_instance;    // 0x14
     void *m_entity;                 // 0x18
 };
 
 // Pauses a sound while its instance is too far away.
-struct EPoolElement0x14_68fe60 {
-    EPoolElement0x14_68fe60();
+struct ELoopingSound {
+    ELoopingSound();
     void Pause();
     void Resume();
     void Update();
 
     unsigned int m_dataId;          // 0x00
     float m_rangeSq;                // 0x04
-    EPoolElement0x24_68fcd0 *m_instance;    // 0x08
+    ESoundSource *m_instance;    // 0x08
     unsigned int m_playingId;       // 0x0c
-    EPoolElement0x28_68f600 *m_sound;   // 0x10
+    ESoundCue *m_sound;   // 0x10
 };
 
 #endif

@@ -1,8 +1,8 @@
-// Out-of-line Vector3 and EMatrix helpers. The original calls these as functions, so
+// Out-of-line EVec3 and EMat4 helpers. The original calls these as functions, so
 // unlike the members defined in engine.h they are not inline.
 #include "engine.h"
 
-Vector3 &Vector3::operator+=(const Vector3 &v)
+EVec3 &EVec3::operator+=(const EVec3 &v)
 {
     x += v.x;
     y += v.y;
@@ -10,7 +10,7 @@ Vector3 &Vector3::operator+=(const Vector3 &v)
     return *this;
 }
 
-Vector3 &Vector3::operator-=(const Vector3 &v)
+EVec3 &EVec3::operator-=(const EVec3 &v)
 {
     x -= v.x;
     y -= v.y;
@@ -18,7 +18,7 @@ Vector3 &Vector3::operator-=(const Vector3 &v)
     return *this;
 }
 
-Vector3 &Vector3::operator*=(float s)
+EVec3 &EVec3::operator*=(float s)
 {
     x *= s;
     y *= s;
@@ -26,35 +26,35 @@ Vector3 &Vector3::operator*=(float s)
     return *this;
 }
 
-float Vector3::Dot(const Vector3 &v) const
+float EVec3::Dot(const EVec3 &v) const
 {
     return x * v.x + y * v.y + z * v.z;
 }
 
-float Vector3::LengthSq() const
+float EVec3::LengthSq() const
 {
     return x * x + y * y + z * z;
 }
 
-float DistanceSq(const Vector3 &a, const Vector3 &b)
+float DistanceSq(const EVec3 &a, const EVec3 &b)
 {
     return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z);
 }
 
 // 0x00445ad0. The first three rows of the matrix.
-void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)
+void EMat4::GetBillboardAxes(EVec3 *right, EVec3 *up, EVec3 *dir)
 {
-    Vector3 a;
+    EVec3 a;
     a.x = m[0][0];
     a.y = m[0][1];
     a.z = m[0][2];
     right->Set(a);
-    Vector3 b;
+    EVec3 b;
     b.x = m[1][0];
     b.y = m[1][1];
     b.z = m[1][2];
     up->Set(b);
-    Vector3 c;
+    EVec3 c;
     c.x = m[2][0];
     c.y = m[2][1];
     c.z = m[2][2];
@@ -62,7 +62,7 @@ void EMatrix::GetBillboardAxes(Vector3 *right, Vector3 *up, Vector3 *dir)
 }
 
 // A second copy of LengthSq.
-float Vector3::SquaredLength() const // 0x00413530
+float EVec3::SquaredLength() const // 0x00413530
 {
     return x * x + y * y + z * z;
 }

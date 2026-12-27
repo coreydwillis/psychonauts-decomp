@@ -4,7 +4,7 @@
 #include <string.h>
 
 // Which channel draws the texture: the name of the file tells it.
-int GameApp::FindTextureChannel(const char *name) // 0x0050e6c0
+int GameApp::ConvertNameToMonitorChannel(const char *name) // 0x0050e6c0
 {
     if (strstr(name, "_ch1."))
         return 1;
@@ -17,7 +17,7 @@ int GameApp::FindTextureChannel(const char *name) // 0x0050e6c0
     return -1;
 }
 
-void GameApp::SetChannelSize(int channel, void *texture) // 0x0050e750
+void GameApp::SetMonitorChannelDimensions(int channel, void *texture) // 0x0050e750
 {
     ERenderChannel *target = g_game->GetChannel(channel);
     if (texture) {
@@ -53,7 +53,7 @@ void GameApp::SetRenderCamera(ECamera *cam)
     m_renderCamera = cam;
 }
 
-void GameApp::StartMusicCue() // 0x004fb380
+void GameApp::SetDelayedStartMusic() // 0x004fb380
 {
     if (m_soundPauseTime > 0.0) {
         m_musicCuePaused = true;
@@ -61,7 +61,7 @@ void GameApp::StartMusicCue() // 0x004fb380
     }
 }
 
-void GameApp::StartStinger() // 0x004fb3d0
+void GameApp::SetDelayedStartAmbFx() // 0x004fb3d0
 {
     if (m_soundPauseTime > 0.0) {
         m_stingerPaused = true;
@@ -72,17 +72,17 @@ void GameApp::StartStinger() // 0x004fb3d0
 void GameApp::SetCameraType(ECamera *cam, unsigned int type) // 0x004fa400
 {
     int oldType = cam->m_type;
-    cam->SetType(type);
+    cam->Init(type);
     if (!oldType || !type)
         RefreshCameraState();
 }
 
-void GameApp::SetCurrentCamera(unsigned int index, unsigned int channel) // 0x004fa440
+void GameApp::AssignCameraToChannel(unsigned int index, unsigned int channel) // 0x004fa440
 {
     ECamera *cam = GetCameraByIndex(index);
     if (cam == m_channels[channel].m_camera)
         return;
-    SetChannelCamera(cam, channel);
+    AssignCameraToChannel(cam, channel);
 }
 
 void GameApp::ReturnToStartMenu() // 0x004fa390
@@ -101,12 +101,12 @@ void GameApp::ResetLevel(const char *name, bool keepState) // 0x004ffa40
     m_resetKeepState = keepState;
 }
 
-EControlHandler *GameApp::GetControlHandler(int id) // 0x00502250
+EControlHandler *GameApp::GetControlHandlerByType(int id) // 0x00502250
 {
     if (id == -1)
         return 0;
     for (unsigned int i = 0; i < 20; i++) {
-        if (m_controlHandlers[i]->GetId() == id)
+        if (m_controlHandlers[i]->Type() == id)
             return m_controlHandlers[i];
     }
     return 0;
@@ -117,11 +117,11 @@ void SendScriptMessage(EScriptObject *to, const char *msg, EScriptObject *from, 
 // Switches to another control handler. One that refuses sends control back to 0.
 bool GameApp::SetControlHandler(int id, int flags) // 0x00502170
 {
-    if (id == GetCurrentControlHandlerId())
+    if (id == GetControlHandlerType())
         return true;
     if (m_actionItems)
         m_actionItems->Deactivate();
-    m_actionItems = (EActionItems *)GetControlHandler(id);
+    m_actionItems = (EActionItems *)GetControlHandlerByType(id);
     if (m_actionItems) {
         bool activated = m_actionItems->Activate(flags);
         if (!activated)
@@ -135,22 +135,22 @@ bool GameApp::SetControlHandler(int id, int flags) // 0x00502170
 }
 
 // the action items handler doubles as the current control handler
-int GameApp::GetCurrentControlHandlerId() // 0x005022c0
+int GameApp::GetControlHandlerType() // 0x005022c0
 {
     if (m_actionItems)
-        return m_actionItems->GetId();
+        return m_actionItems->Type();
     else
         return -1;
 }
 
-void GameApp::UpdateDomainSleep() // 0x004ff9c0
+void GameApp::InvalidateCachedData() // 0x004ff9c0
 {
-    ELevel *level = m_levels->GetLevel();
+    EScene *level = m_levels->GetLevel();
     level->GetMeshAnims()->UpdateDomainSleep();
 }
 
 // seconds played: the saved total plus this session
-float GameApp::GetGameTimePlayed() // 0x00506da0
+float GameApp::GetPlayedTimeSecs() // 0x00506da0
 {
     float played = 0.0f;
     const char *key = "stats.fTimePlayed";
@@ -161,7 +161,7 @@ float GameApp::GetGameTimePlayed() // 0x00506da0
 
 // 0x004fa490. Channel 0 is the main view: its camera is marked moved, and
 // it is reset when a type 0 camera arrives or leaves.
-void GameApp::SetChannelCamera(ECamera *cam, int channel)
+void GameApp::AssignCameraToChannel(ECamera *cam, int channel)
 {
     int oldType = m_channels[channel].m_camera ? m_channels[channel].m_camera->GetType() : -1;
     m_channels[channel].m_camera = cam;
@@ -178,11 +178,11 @@ void GameApp::SetChannelCamera(ECamera *cam, int channel)
 bool GameApp::SetSkyBox(const char *name, int index)
 {
     char str[50];
-    SafeSnprintf(str, 50, "SkyBox%i", index);
+    sprintf_safe(str, 50, "SkyBox%i", index);
     if (m_skyBoxes->FindDomain(str))
         return false;
     EDomain *domain = m_skyBoxes->CreateChild(str, 0);
-    bool loaded = domain->Load(name, 2);
+    bool loaded = domain->LoadDomain(name, 2);
     if (loaded) {
         ShowSkyBox(index);
         m_9035_4 = true;
@@ -192,9 +192,9 @@ bool GameApp::SetSkyBox(const char *name, int index)
 
 // 0x005064a0. A handler that refuses activation sends control back to
 // the default handler.
-void GameApp::PushControlHandler(int id)
+void GameApp::SetUIControlHandler(int id)
 {
-    EControlHandler *handler = GetControlHandler(id);
+    EControlHandler *handler = GetControlHandlerByType(id);
     if (m_activeHandler == handler)
         return;
     if (m_activeHandler)
@@ -214,11 +214,11 @@ void GameApp::SetClairvoyanceTarget(EEntity *ent, bool camera)
     m_clairvoyanceTarget = ent;
     if (camera) {
         if (ent) {
-            SetCameraTypeByIndex(8, 1);
+            SetCameraType(8, 1);
             ECamera *cam = GetCameraByIndex(8);
-            cam->AttachTo((EMeshEntity *)m_clairvoyanceTarget, Vector3(0.0f, 0.0f, 0.0f), g_identityQuat, true);
+            cam->AttachToEntity((EMeshEntity *)m_clairvoyanceTarget, EVec3(0.0f, 0.0f, 0.0f), g_identityQuat, true);
         } else {
-            SetCameraTypeByIndex(8, 2);
+            SetCameraType(8, 2);
             ECamera *cam2 = GetCameraByIndex(8);
             cam2->SetPrimaryTarget(g_game->GetPlayerControl(), false);
         }

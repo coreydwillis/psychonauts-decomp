@@ -18,7 +18,7 @@ struct ESprite {
     unsigned int m_layer;           // 0x0c, higher ones are drawn later
     int m_color;                    // 0x10
     ERect m_part;                   // 0x14, of the texture
-    Vector2 m_corners[4];           // 0x24, bottom left, bottom right, top left, top right
+    EVec2 m_corners[4];           // 0x24, bottom left, bottom right, top left, top right
     int m_flags;                    // 0x44
 };
 
@@ -42,11 +42,11 @@ struct ESpriteManager {
     ~ESpriteManager();              // 0x0047c710
     // The pivot and the size are optional; so is "bounds", which is set to the space that the
     // image takes.
-    void Draw(void *texture, float x, float y, int layer, const ERect &part, const Color *color, const Vector2 *pivot, const Vector2 *scale, float angle, const Vector2 *shown, int flags, int unknown, ERect *bounds);   // 0x0047c7c0
-    void FillVertices();            // 0x0047d010
-    void DrawAll(const Vector2 *offset, const Vector2 *scale);  // 0x0047d510
-    void Clear();                   // 0x0047d930
-    void ResetCapacity();           // 0x0047d960
+    void AddSprite(void *texture, float x, float y, int layer, const ERect &part, const Color *color, const EVec2 *pivot, const EVec2 *scale, float angle, const EVec2 *shown, int flags, int unknown, ERect *bounds);   // 0x0047c7c0
+    void PreprocessAll();            // 0x0047d010
+    void DrawAll(const EVec2 *offset, const EVec2 *scale);  // 0x0047d510
+    void ResetFrame();                   // 0x0047d930
+    void RestoreSize();           // 0x0047d960
     void DrawSpecial(ESprite *sprite);  // 0x0047d980
 
     EDataArray<ESprite> *m_sprites; // 0x00
@@ -58,7 +58,7 @@ struct ESpriteManager {
     unsigned int m_buffer;          // 0x20, the one in use
 };
 
-extern Vector2 g_origin;            // 0x007952b0
+extern EVec2 g_origin;            // 0x007952b0
 
 inline int ColorToInt(const Color &color) // 0x0041c510
 {

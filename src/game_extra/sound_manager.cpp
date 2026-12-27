@@ -13,19 +13,19 @@ static const float SOUND_RANGE_SQ = 9e6f;
 
 EDataArray<ERangeLimit> g_rangeLimits("looping sounds", 32, EDataArray<ERangeLimit>::CAN_GROW, 0);  // 0x006fb2d0, 0x006fbce0
 
-inline float Distance(const Vector3 &a, const Vector3 &b) { return Sqrt(DistanceSq(a, b)); }
+inline float Distance(const EVec3 &a, const EVec3 &b) { return Sqrt(DistanceSq(a, b)); }
 
-void EISACTSoundManager::Vf0c(void *handle) // 0x0068bba0
+void EISACTSoundManager::UnregisterWaveBank(void *handle) // 0x0068bba0
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return;
     m_18->ElementDeleteByID((unsigned int)(size_t)handle);
 }
 
 // Also deletes the sounds that use the sample.
-void EISACTSoundManager::ReleaseSample(void *sample) // 0x0068c560
+void EISACTSoundManager::DeleteSoundBank(void *sample) // 0x0068c560
 {
-    if (!IsAvailable() || !sample)
+    if (!IsActive() || !sample)
         return;
     int i = 0;
     ESound *sound = &m_sounds->m_data[i];
@@ -39,33 +39,33 @@ void EISACTSoundManager::ReleaseSample(void *sample) // 0x0068c560
     FindGroups();
 }
 
-const char *EISACTSoundManager::GetSoundName(void *sound) // 0x0068ce10
+const char *EISACTSoundManager::GetCueName(void *sound) // 0x0068ce10
 {
     return "Unknown";
 }
 
-void EISACTSoundManager::Stop(void *sound, void *instance, void *playingId) // 0x0068d0b0
+void EISACTSoundManager::StopSoundCue(void *sound, void *instance, void *playingId) // 0x0068d0b0
 {
-    if (!IsAvailable() || !sound)
+    if (!IsActive() || !sound)
         return;
     EPlayingSound *playing = 0;
     if (instance) {
-        StopInstance((unsigned int)(size_t)instance, false);
+        stopAllBySource((unsigned int)(size_t)instance, false);
     } else if (playingId) {
         playing = m_playing->ElementTryToGet((unsigned int)(size_t)playingId);
         if (playing)
-            playing->Stop(false);
+            playing->SetSoundSource(false);
     } else if (sound) {
-        StopSound((unsigned int)(size_t)sound, false);
+        stopAllByCue((unsigned int)(size_t)sound, false);
     }
 }
 
-bool EISACTSoundManager::IsAvailable() // 0x0068a9c0
+bool EISACTSoundManager::IsActive() // 0x0068a9c0
 {
     return m_available;
 }
 
-int EISACTSoundManager::Vf50() // 0x0068a9e0
+int EISACTSoundManager::ProcessNotifications() // 0x0068a9e0
 {
     return 0;
 }
@@ -75,35 +75,35 @@ bool EISACTSoundManager::IsDolbyDigital() // 0x0068a9f0
     return m_dolbyDigital;
 }
 
-float EISACTSoundManager::GetTargetVolume(int category) // 0x0068aa10
+float EISACTSoundManager::GetDesiredCategoryVolume(int category) // 0x0068aa10
 {
     return g_soundTargetVolumes[category];
 }
 
-float EISACTSoundManager::GetVolume(int category) // 0x0068aa30
+float EISACTSoundManager::GetActualCategoryVolume(int category) // 0x0068aa30
 {
     return g_soundVolumes[category];
 }
 
-float EISACTSoundManager::GetBaseLevel(int category) // 0x0068aa50
+float EISACTSoundManager::GetCategoryAdjustment(int category) // 0x0068aa50
 {
     return g_soundBaseLevels[category] + (m_ducking ? g_soundDuckLevels[category] : 0.0f);
 }
 
-int EISACTSoundManager::Vfbc(int category) // 0x0068aaa0
+int EISACTSoundManager::GetRealXACTVolume(int category) // 0x0068aaa0
 {
     return g_soundCategoryValues[category];
 }
 
-void EISACTSoundManager::Vffc() // 0x0068aac0
+void EISACTSoundManager::CommitListenerSettings() // 0x0068aac0
 {
 }
 
-void EISACTSoundManager::DumpChannels() // 0x0068aad0
+void EISACTSoundManager::DumpConcurrency() // 0x0068aad0
 {
 }
 
-void EISACTSoundManager::Vf108() // 0x0068aae0
+void EISACTSoundManager::ClearConcurrency() // 0x0068aae0
 {
 }
 
@@ -111,19 +111,19 @@ void EISACTSoundManager::Set2DAttenuation(int value) // 0x0068aaf0
 {
 }
 
-int EISACTSoundManager::Vf110() // 0x0068ab00
+int EISACTSoundManager::GetMemUsage() // 0x0068ab00
 {
     return 0;
 }
 
-bool EISACTSoundManager::Vf114(int) // 0x0068ab10
+bool EISACTSoundManager::loadEffectsImage(int) // 0x0068ab10
 {
     return true;
 }
 
-void EISACTSoundManager::Update(float seconds) // 0x0068d2e0
+void EISACTSoundManager::DoWork(float seconds) // 0x0068d2e0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     int i;
     for (i = 0; i < SOUND_CATEGORIES; i++) {
@@ -136,7 +136,7 @@ void EISACTSoundManager::Update(float seconds) // 0x0068d2e0
             g_soundFadeTimes[i] -= seconds;
             if (g_soundFadeTimes[i] < 0)
                 g_soundFadeTimes[i] = 0.0f;
-            ApplyCategoryVolume(i, g_soundVolumes[i]);
+            SetCategoryVolume(i, g_soundVolumes[i]);
         }
     }
     for (i = 0; i < m_instances->m_capacity; i++) {
@@ -149,7 +149,7 @@ void EISACTSoundManager::Update(float seconds) // 0x0068d2e0
         EPlayingSound *playing = &m_playing->m_data[i];
         if (!m_playing->ElementIsUsed(playing))
             continue;
-        if (!playing->Update(m_listenerPosition))
+        if (!playing->Stop(m_listenerPosition))
             m_playing->ElementDelete(playing);
     }
     UpdateRangeLimits();
@@ -159,12 +159,12 @@ void EISACTSoundManager::Update(float seconds) // 0x0068d2e0
 
 void EISACTSoundManager::StopAll() // 0x0068d4e0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     for (int i = 0; i < m_playing->m_capacity; i++) {
         EPlayingSound *playing = &m_playing->m_data[i];
         if (m_playing->ElementIsUsed(playing)) {
-            playing->Stop(true);
+            playing->SetSoundSource(true);
             m_playing->ElementDelete(playing);
         }
     }
@@ -173,63 +173,63 @@ void EISACTSoundManager::StopAll() // 0x0068d4e0
 
 void EISACTSoundManager::StopCategory(int category) // 0x0068d570
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     void *group = GetGroup(category);
     if (group)
         g_soundDevice->StopGroup(group);
 }
 
-void EISACTSoundManager::Vf60(int category) // 0x0068d5d0
+void EISACTSoundManager::SetSoundMuted(int category) // 0x0068d5d0
 {
-    IsAvailable();
+    IsActive();
 }
 
 void EISACTSoundManager::MuteCategory(int category, float seconds) // 0x0068d5f0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     if (category == SOUND_ALL) {
         for (int i = 0; i < SOUND_ALL; i++)
-            SetCategoryVolume(i, 0.0f, seconds);
+            SetDesiredCategoryVolume(i, 0.0f, seconds);
     } else {
-        SetCategoryVolume(category, 0.0f, seconds);
+        SetDesiredCategoryVolume(category, 0.0f, seconds);
     }
 }
 
-void EISACTSoundManager::Vf68() // 0x0068d680
+void EISACTSoundManager::MuteNonCutscene() // 0x0068d680
 {
-    IsAvailable();
+    IsActive();
 }
 
 void EISACTSoundManager::UnmuteCategory(int category) // 0x0068d6a0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     float time = 0.15f;
     if (category == SOUND_ALL) {
         for (int i = 0; i < SOUND_ALL; i++)
-            SetCategoryVolume(i, g_soundUserVolumes[i], time);
+            SetDesiredCategoryVolume(i, g_soundUserVolumes[i], time);
     } else {
-        SetCategoryVolume(category, g_soundUserVolumes[category], time);
+        SetDesiredCategoryVolume(category, g_soundUserVolumes[category], time);
     }
 }
 
-void EISACTSoundManager::Vf70() // 0x0068d750
+void EISACTSoundManager::UnmuteNonCutscene() // 0x0068d750
 {
-    IsAvailable();
+    IsActive();
 }
 
 void EISACTSoundManager::PauseAll() // 0x0068d770
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     g_soundDevice->PauseGroup(0);
 }
 
 void EISACTSoundManager::PauseCategory(int category) // 0x0068d7b0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     void *group = GetGroup(category);
     if (group)
@@ -238,7 +238,7 @@ void EISACTSoundManager::PauseCategory(int category) // 0x0068d7b0
 
 void EISACTSoundManager::ResumeAll() // 0x0068d810
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     g_soundDevice->ResumeGroup(0);
     PauseOutOfRange();
@@ -246,7 +246,7 @@ void EISACTSoundManager::ResumeAll() // 0x0068d810
 
 void EISACTSoundManager::ResumeCategory(int category) // 0x0068d850
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     void *group = GetGroup(category);
     if (group) {
@@ -257,7 +257,7 @@ void EISACTSoundManager::ResumeCategory(int category) // 0x0068d850
 
 void EISACTSoundManager::PauseNonMenu() // 0x0068d8b0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     PauseCategory(SOUND_MUSIC);
     PauseCategory(SOUND_OATMEAL);
@@ -272,7 +272,7 @@ void EISACTSoundManager::PauseNonMenu() // 0x0068d8b0
 
 void EISACTSoundManager::ResumeNonMenu() // 0x0068d960
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     ResumeCategory(SOUND_MUSIC);
     ResumeCategory(SOUND_OATMEAL);
@@ -286,9 +286,9 @@ void EISACTSoundManager::ResumeNonMenu() // 0x0068d960
 }
 
 // Like PauseNonMenu, but thought bubbles and emotional baggage go on.
-void EISACTSoundManager::PauseWorld() // 0x0068da30
+void EISACTSoundManager::PauseNonBubble() // 0x0068da30
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     PauseCategory(SOUND_MUSIC);
     PauseCategory(SOUND_OATMEAL);
@@ -299,9 +299,9 @@ void EISACTSoundManager::PauseWorld() // 0x0068da30
     PauseCategory(SOUND_CUTSCENE);
 }
 
-void EISACTSoundManager::ResumeWorld() // 0x0068dac0
+void EISACTSoundManager::ResumeNonBubble() // 0x0068dac0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     ResumeCategory(SOUND_MUSIC);
     ResumeCategory(SOUND_OATMEAL);
@@ -312,9 +312,9 @@ void EISACTSoundManager::ResumeWorld() // 0x0068dac0
     ResumeCategory(SOUND_CUTSCENE);
 }
 
-void EISACTSoundManager::SetCategoryVolume(int category, float volume, float time) // 0x0068db60
+void EISACTSoundManager::SetDesiredCategoryVolume(int category, float volume, float time) // 0x0068db60
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     float linear = volume;
     float decibels;
@@ -329,12 +329,12 @@ void EISACTSoundManager::SetCategoryVolume(int category, float volume, float tim
     g_soundFadeTimes[category] = time;
     if (time > 0)
         return;
-    ApplyCategoryVolume(category, volume);
+    SetCategoryVolume(category, volume);
 }
 
-void EISACTSoundManager::ApplyCategoryVolume(int category, float volume) // 0x0068dc60
+void EISACTSoundManager::SetCategoryVolume(int category, float volume) // 0x0068dc60
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     if (volume > 1)
         volume = 1.0f;
@@ -347,23 +347,23 @@ void EISACTSoundManager::ApplyCategoryVolume(int category, float volume) // 0x00
         decibels = -5000;
     void *group = GetGroup(category);
     if (group)
-        g_soundDevice->SetGroupVolume(group, ToGroupVolume(volume));
+        g_soundDevice->SetGroupVolume(group, isactVolume(volume));
 }
 
 void EISACTSoundManager::SetMusicVolume(float volume, float time) // 0x0068dd40
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     m_musicVolume = volume;
     g_soundUserVolumes[SOUND_MUSIC] = volume;
     g_soundUserVolumes[SOUND_CUTSCENE] = volume;
-    SetCategoryVolume(SOUND_MUSIC, volume, time);
-    SetCategoryVolume(SOUND_CUTSCENE, volume, time);
+    SetDesiredCategoryVolume(SOUND_MUSIC, volume, time);
+    SetDesiredCategoryVolume(SOUND_CUTSCENE, volume, time);
 }
 
 void EISACTSoundManager::SetFXVolume(float volume, float time) // 0x0068ddc0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     m_fxVolume = volume;
     g_soundUserVolumes[SOUND_MENU] = volume;
@@ -374,29 +374,29 @@ void EISACTSoundManager::SetFXVolume(float volume, float time) // 0x0068ddc0
     g_soundUserVolumes[SOUND_GIOFX] = volume;
     g_soundUserVolumes[SOUND_BUBBLE] = volume;
     g_soundUserVolumes[SOUND_EMOBAG] = volume;
-    SetCategoryVolume(SOUND_MENU, volume, time);
-    SetCategoryVolume(SOUND_OATMEAL, volume, time);
-    SetCategoryVolume(SOUND_FX, volume, time);
-    SetCategoryVolume(SOUND_AMBFX, volume, time);
-    SetCategoryVolume(SOUND_FOOTSTEPS, volume, time);
-    SetCategoryVolume(SOUND_GIOFX, volume, time);
-    SetCategoryVolume(SOUND_BUBBLE, volume, time);
-    SetCategoryVolume(SOUND_EMOBAG, volume, time);
+    SetDesiredCategoryVolume(SOUND_MENU, volume, time);
+    SetDesiredCategoryVolume(SOUND_OATMEAL, volume, time);
+    SetDesiredCategoryVolume(SOUND_FX, volume, time);
+    SetDesiredCategoryVolume(SOUND_AMBFX, volume, time);
+    SetDesiredCategoryVolume(SOUND_FOOTSTEPS, volume, time);
+    SetDesiredCategoryVolume(SOUND_GIOFX, volume, time);
+    SetDesiredCategoryVolume(SOUND_BUBBLE, volume, time);
+    SetDesiredCategoryVolume(SOUND_EMOBAG, volume, time);
 }
 
 void EISACTSoundManager::SetVoiceVolume(float volume, float time) // 0x0068df40
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     m_voiceVolume = volume;
     g_soundUserVolumes[SOUND_VOICE] = volume;
-    SetCategoryVolume(SOUND_VOICE, volume, time);
+    SetDesiredCategoryVolume(SOUND_VOICE, volume, time);
 }
 
 // The time is not used.
 void EISACTSoundManager::SetMasterVolume(float volume, float time) // 0x0068dfa0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     m_masterVolume = volume;
     volume = Clamp(volume, 0.0f, 1.0f);
@@ -406,26 +406,26 @@ void EISACTSoundManager::SetMasterVolume(float volume, float time) // 0x0068dfa0
 // Lowers everything except voices, menus and emotional baggage.
 void EISACTSoundManager::SetDucking(bool enable) // 0x0068e020
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     if (enable == m_ducking)
         return;
     float time = 0.15f;
     m_ducking = enable;
-    SetCategoryVolume(SOUND_MUSIC, m_musicVolume, time);
-    SetCategoryVolume(SOUND_EMOBAG, m_fxVolume, time);
-    SetCategoryVolume(SOUND_MENU, m_fxVolume, time);
-    SetCategoryVolume(SOUND_OATMEAL, m_fxVolume, time);
-    SetCategoryVolume(SOUND_FX, m_fxVolume, time);
-    SetCategoryVolume(SOUND_AMBFX, m_fxVolume, time);
-    SetCategoryVolume(SOUND_FOOTSTEPS, m_fxVolume, time);
-    SetCategoryVolume(SOUND_VOICE, m_voiceVolume, time);
+    SetDesiredCategoryVolume(SOUND_MUSIC, m_musicVolume, time);
+    SetDesiredCategoryVolume(SOUND_EMOBAG, m_fxVolume, time);
+    SetDesiredCategoryVolume(SOUND_MENU, m_fxVolume, time);
+    SetDesiredCategoryVolume(SOUND_OATMEAL, m_fxVolume, time);
+    SetDesiredCategoryVolume(SOUND_FX, m_fxVolume, time);
+    SetDesiredCategoryVolume(SOUND_AMBFX, m_fxVolume, time);
+    SetDesiredCategoryVolume(SOUND_FOOTSTEPS, m_fxVolume, time);
+    SetDesiredCategoryVolume(SOUND_VOICE, m_voiceVolume, time);
 }
 
 // Applies to the music that is playing.
 void EISACTSoundManager::SetTriggerVariable(unsigned int variable, float value, unsigned int unknown) // 0x0068e190
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     m_musicParameter = value;
     if (value > 0.3)
@@ -455,18 +455,18 @@ void EISACTSoundManager::SetParameterControl(const char *name, float value, void
 
 // When all are taken, a new instance replaces the farthest one, unless it is farther itself.
 // OB-010: crashes if there is none to replace. See docs/original-bugs.md.
-void *EISACTSoundManager::NewInstance(void *owner, const Vector3 &position, void **replaced) // 0x0068e2e0
+void *EISACTSoundManager::RequestSoundSource(void *owner, const EVec3 &position, void **replaced) // 0x0068e2e0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return 0;
     unsigned int handle = m_instances->ElementNew();
     *replaced = 0;
     if (!handle) {
-        ESoundInstance *farthest = FindFarthestInstance();
+        ESoundInstance *farthest = getFurthestSoundSource();
         float newDistanceSq = (position - m_listenerPosition).LengthSq();
         if (farthest->m_distanceSq < newDistanceSq)
             return 0;
-        StopInstance(farthest, true);
+        stopAllBySource(farthest, true);
         *replaced = farthest->m_owner;
         m_instances->ElementDelete(farthest);
         handle = m_instances->ElementNew();
@@ -477,29 +477,29 @@ void *EISACTSoundManager::NewInstance(void *owner, const Vector3 &position, void
     return (void *)(size_t)handle;
 }
 
-void EISACTSoundManager::DeleteInstance(void *handle, void *owner) // 0x0068e3e0
+void EISACTSoundManager::FreeSoundSource(void *handle, void *owner) // 0x0068e3e0
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return;
     ESoundInstance *instance = m_instances->ElementTryToGet((unsigned int)(size_t)handle);
     if (instance) {
         if (!owner || owner == instance->m_owner) {
-            StopInstance((unsigned int)(size_t)handle, false);
+            stopAllBySource((unsigned int)(size_t)handle, false);
             m_instances->ElementDelete(instance);
         }
     }
 }
 
 // Deletes the instance if nothing plays on it any more.
-bool EISACTSoundManager::UpdateInstance(void *handle, const Vector3 &position) // 0x0068e460
+bool EISACTSoundManager::ProcessSoundSource(void *handle, const EVec3 &position) // 0x0068e460
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return false;
     ESoundInstance *instance = m_instances->ElementTryToGet((unsigned int)(size_t)handle);
     if (!instance)
         return false;
     if (!instance->m_playing) {
-        StopInstance(instance, true);
+        stopAllBySource(instance, true);
         m_instances->ElementDelete(instance);
         return false;
     }
@@ -510,24 +510,24 @@ bool EISACTSoundManager::UpdateInstance(void *handle, const Vector3 &position) /
 
 void EISACTSoundManager::SetDistanceFactor(float factor) // 0x0068e510
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     g_soundDevice->SetDistanceFactor(factor);
 }
 
 void EISACTSoundManager::SetRolloffFactor(float factor) // 0x0068e550
 {
-    IsAvailable();
+    IsActive();
 }
 
-void EISACTSoundManager::SetEcho(void *instance, bool enable) // 0x0068e570
+void EISACTSoundManager::SetSoundSourceEcho(void *instance, bool enable) // 0x0068e570
 {
-    IsAvailable();
+    IsActive();
 }
 
 bool EISACTSoundManager::IsEntityPlayingCategory(EEntity *entity, int category) // 0x0068e650
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return false;
     for (int i = 0; i < m_playing->m_capacity; i++) {
         EPlayingSound *playing = &m_playing->m_data[i];
@@ -539,18 +539,18 @@ bool EISACTSoundManager::IsEntityPlayingCategory(EEntity *entity, int category) 
     return false;
 }
 
-void EISACTSoundManager::AttachInstance(EEntity *entity, void *playingId) // 0x0068e6f0
+void EISACTSoundManager::AssociateEntityWithInstance(EEntity *entity, void *playingId) // 0x0068e6f0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     EPlayingSound *playing = m_playing->ElementTryToGet((unsigned int)(size_t)playingId);
     if (playing)
         playing->m_entity = entity;
 }
 
-void EISACTSoundManager::MuteInstance(void *owner, bool mute) // 0x0068e740
+void EISACTSoundManager::SetSoundSourceSleeping(void *owner, bool mute) // 0x0068e740
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     for (int i = 0; i <= m_instances->m_lastIndex; i++) {
         ESoundInstance *instance = &m_instances->m_data[i];
@@ -564,26 +564,26 @@ void EISACTSoundManager::MuteInstance(void *owner, bool mute) // 0x0068e740
 }
 
 // The library has z the other way around.
-void EISACTSoundManager::SetListenerPosition(const Vector3 &position) // 0x0068e7d0
+void EISACTSoundManager::SetListenerPosition(const EVec3 &position) // 0x0068e7d0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     if (Distance(position, m_listenerPosition) < EPSILON)
         return;
-    Vector3 pos = position;
+    EVec3 pos = position;
     pos.z = -pos.z;
     g_soundDevice->SetListenerPosition(&pos);
     m_listenerPosition = position;
 }
 
-void EISACTSoundManager::SetListenerOrientation(const Vector3 &dir, const Vector3 &up) // 0x0068e890
+void EISACTSoundManager::SetListenerOrientation(const EVec3 &dir, const EVec3 &up) // 0x0068e890
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
     if (Distance(dir, m_listenerDir) < EPSILON && Distance(up, m_listenerUp) < EPSILON)
         return;
-    Vector3 forward = dir;
-    Vector3 top = up;
+    EVec3 forward = dir;
+    EVec3 top = up;
     forward.z = -forward.z;
     top.z = -top.z;
     g_soundDevice->SetListenerOrientation(&forward, &top);
@@ -591,16 +591,16 @@ void EISACTSoundManager::SetListenerOrientation(const Vector3 &dir, const Vector
     m_listenerUp = up;
 }
 
-void EISACTSoundManager::DeleteSound(void *sound) // 0x0068cdd0
+void EISACTSoundManager::DeleteSoundCue(void *sound) // 0x0068cdd0
 {
-    if (!IsAvailable() || !sound)
+    if (!IsActive() || !sound)
         return;
     m_sounds->ElementDeleteByID((unsigned int)(size_t)sound);
 }
 
-bool EISACTSoundManager::IsPlaying(void *handle) // 0x0068d140
+bool EISACTSoundManager::SoundCueIsPlaying(void *handle) // 0x0068d140
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return false;
     ESound *sound = m_sounds->ElementGet((unsigned int)(size_t)handle);
     if (!sound)
@@ -608,16 +608,16 @@ bool EISACTSoundManager::IsPlaying(void *handle) // 0x0068d140
     return sound->m_8 > 0;
 }
 
-void EISACTSoundManager::StopOnInstance(void *instance) // 0x0068d1a0
+void EISACTSoundManager::StopSoundsOnSource(void *instance) // 0x0068d1a0
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return;
-    StopInstance((unsigned int)(size_t)instance, false);
+    stopAllBySource((unsigned int)(size_t)instance, false);
 }
 
-int EISACTSoundManager::GetPlayCount(void *handle) // 0x0068d1e0
+int EISACTSoundManager::SoundCueNumRefs(void *handle) // 0x0068d1e0
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return -1;
     ESound *sound = m_sounds->ElementGet((unsigned int)(size_t)handle);
     if (!sound)
@@ -627,14 +627,14 @@ int EISACTSoundManager::GetPlayCount(void *handle) // 0x0068d1e0
 
 // Without a handle to an instance, plays on the default one. Returns a handle or 0. A
 // sound that loops is not started again on the same instance while its range is checked.
-void *EISACTSoundManager::Play(void *handle, void *instanceHandle, bool force) // 0x0068ce30
+void *EISACTSoundManager::PlaySoundCue(void *handle, void *instanceHandle, bool force) // 0x0068ce30
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return 0;
     ESound *sound = m_sounds->ElementTryToGet((unsigned int)(size_t)handle);
     if (!sound)
         return 0;
-    if (!CanPlay(sound))
+    if (!isactVoiceCheck(sound))
         return 0;
     ESoundInstance *emitter = 0;
     if (instanceHandle)
@@ -659,8 +659,8 @@ void *EISACTSoundManager::Play(void *handle, void *instanceHandle, bool force) /
         return 0;
     EPlayingSound *channel = m_playing->ElementGet(newId);
     if (emitter->IsRelative())
-        channel->MakeRelative();
-    if (!channel->Start(sound)) {
+        channel->Set2d();
+    if (!channel->Prepare(sound)) {
         m_playing->ElementDelete(channel);
         return 0;
     }
@@ -677,9 +677,9 @@ void *EISACTSoundManager::Play(void *handle, void *instanceHandle, bool force) /
     return (void *)(size_t)channel->m_dataId;
 }
 
-int EISACTSoundManager::GetCueLength(void *handle) // 0x0068d230
+int EISACTSoundManager::SoundCueLength(void *handle) // 0x0068d230
 {
-    if (!IsAvailable() || !handle)
+    if (!IsActive() || !handle)
         return 0;
     ESound *sound = m_sounds->ElementGet((unsigned int)(size_t)handle);
     if (!sound)
@@ -688,9 +688,9 @@ int EISACTSoundManager::GetCueLength(void *handle) // 0x0068d230
 }
 
 // The flag is a category.
-bool EISACTSoundManager::HasFlag(void *handle, int flag) // 0x0068d280
+bool EISACTSoundManager::IsSoundCueInCategory(void *handle, int flag) // 0x0068d280
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return false;
     ESound *sound = m_sounds->ElementTryToGet((unsigned int)(size_t)handle);
     if (sound)
@@ -700,9 +700,9 @@ bool EISACTSoundManager::HasFlag(void *handle, int flag) // 0x0068d280
 
 // On any instance if the handle is 0.
 // OB-006: also on any instance if the instance is gone. See docs/original-bugs.md.
-bool EISACTSoundManager::IsCategoryPlaying(void *handle, int category) // 0x0068e590
+bool EISACTSoundManager::IsSourcePlayingCategory(void *handle, int category) // 0x0068e590
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return false;
     ESoundInstance *instance = 0;
     if (handle)
@@ -719,15 +719,15 @@ bool EISACTSoundManager::IsCategoryPlaying(void *handle, int category) // 0x0068
     return false;
 }
 
-void EISACTSoundManager::StopInstance(unsigned int id, bool flag) // 0x0068ee10
+void EISACTSoundManager::stopAllBySource(unsigned int id, bool flag) // 0x0068ee10
 {
     ESoundInstance *instance = m_instances->ElementTryToGet(id);
     if (instance)
-        StopInstance(instance, flag);
+        stopAllBySource(instance, flag);
 }
 
 // The flag is not used.
-void EISACTSoundManager::StopInstance(ESoundInstance *instance, bool flag) // 0x0068ee50
+void EISACTSoundManager::stopAllBySource(ESoundInstance *instance, bool flag) // 0x0068ee50
 {
     for (int i = 0; i < m_playing->m_capacity; i++) {
         EPlayingSound *playing = &m_playing->m_data[i];
@@ -738,13 +738,13 @@ void EISACTSoundManager::StopInstance(ESoundInstance *instance, bool flag) // 0x
     }
 }
 
-ESample *EISACTSoundManager::FindSample(unsigned int id) // 0x0068ef60
+ESample *EISACTSoundManager::GetSoundBank(unsigned int id) // 0x0068ef60
 {
     ESample *sample = m_samples->ElementTryToGet(id);
     return sample;
 }
 
-void EISACTSoundManager::StopSound(unsigned int id, bool now) // 0x0068eed0
+void EISACTSoundManager::stopAllByCue(unsigned int id, bool now) // 0x0068eed0
 {
     ESound *sound = m_sounds->ElementTryToGet(id);
     if (!sound)
@@ -753,15 +753,15 @@ void EISACTSoundManager::StopSound(unsigned int id, bool now) // 0x0068eed0
         EPlayingSound *playing = &m_playing->m_data[i];
         if (m_playing->ElementIsUsed(playing)) {
             if (playing->GetSound() == sound)
-                playing->Stop(now);
+                playing->SetSoundSource(now);
         }
     }
 }
 
 // Leaves out instances that move with the listener.
-ESoundInstance *EISACTSoundManager::FindFarthestInstance() // 0x0068ea50
+ESoundInstance *EISACTSoundManager::getFurthestSoundSource() // 0x0068ea50
 {
-    if (!IsAvailable())
+    if (!IsActive())
         return 0;
     ESoundInstance *current = 0;
     ESoundInstance *farthest = 0;
@@ -778,7 +778,7 @@ ESoundInstance *EISACTSoundManager::FindFarthestInstance() // 0x0068ea50
 }
 
 // OB-009: reads past the end of the table if the name is not in it. See docs/original-bugs.md.
-ESoundBankName *EISACTSoundManager::FindBank(const char *path) // 0x0068eb00
+ESoundBankName *EISACTSoundManager::isactFindSampleBank(const char *path) // 0x0068eb00
 {
     const char *name = strrchr(path, '/');
     if (!name)
@@ -794,9 +794,9 @@ ESoundBankName *EISACTSoundManager::FindBank(const char *path) // 0x0068eb00
     return 0;
 }
 
-int EISACTSoundManager::LoadBank(const char *path, bool fromMemory, void *data, bool flag) // 0x0068eba0
+int EISACTSoundManager::isactLoadSampleBank(const char *path, bool fromMemory, void *data, bool flag) // 0x0068eba0
 {
-    ESoundBankName *entry = FindBank(path);
+    ESoundBankName *entry = isactFindSampleBank(path);
     if (!entry)
         return -1;
     int index = entry->m_index;
@@ -829,7 +829,7 @@ void *EISACTSoundManager::GetGroup(int category) // 0x0068ecc0
     return g_soundGroups[category];
 }
 
-float EISACTSoundManager::ToGroupVolume(float volume) // 0x0068ece0
+float EISACTSoundManager::isactVolume(float volume) // 0x0068ece0
 {
     return volume;
 }
@@ -842,7 +842,7 @@ void EISACTSoundManager::FindGroups() // 0x0068ecf0
     }
 }
 
-bool EISACTSoundManager::FindCategory(void *group, int *category) // 0x0068ed60
+bool EISACTSoundManager::isactGetCategoryFromGroupHandle(void *group, int *category) // 0x0068ed60
 {
     for (unsigned int i = 0; i < SOUND_CATEGORIES; i++) {
         if (g_soundGroups[i] == group) {
@@ -853,7 +853,7 @@ bool EISACTSoundManager::FindCategory(void *group, int *category) // 0x0068ed60
     return false;
 }
 
-bool EISACTSoundManager::CanPlay(ESound *sound) // 0x0068edb0
+bool EISACTSoundManager::isactVoiceCheck(ESound *sound) // 0x0068edb0
 {
     int freeVoices;
     int priority;
@@ -862,7 +862,7 @@ bool EISACTSoundManager::CanPlay(ESound *sound) // 0x0068edb0
     return freeVoices >= priority;
 }
 
-void EISACTSoundManager::DumpSounds(bool all) // 0x0068f410
+void EISACTSoundManager::DebugDumpSounds(bool all) // 0x0068f410
 {
     int count = 0;
     for (int i = 0; i < m_playing->m_capacity; i++) {
@@ -876,7 +876,7 @@ void EISACTSoundManager::DumpSounds(bool all) // 0x0068f410
     g_soundDevice->GetFreeVoices(&freeVoices);
 }
 
-void *ESample::FindCue(const char *name) // 0x0068f5c0
+void *ESample::ConvertNameToISACTContentHandle(const char *name) // 0x0068f5c0
 {
     void *cue;
     if (g_soundDevice->FindCue(&cue, name, m_handle))
@@ -884,49 +884,49 @@ void *ESample::FindCue(const char *name) // 0x0068f5c0
     return cue;
 }
 
-EPoolElement0x1c::~EPoolElement0x1c() // 0x0068f6d0
+EChannel::~EChannel() // 0x0068f6d0
 {
     if (IsActive())
-        Stop(true);
+        SetSoundSource(true);
 }
 
 // The voice is there before the first use: 0x0068b170 creates one for every element right
 // after it makes the pool.
-EPoolElement0x1c::EPoolElement0x1c() // 0x0068f700
+EChannel::EChannel() // 0x0068f700
 {
     void *voice = m_voice;
     memset(this, 0, sizeof(*this));
     m_voice = voice;
-    MakePositional();
+    Set3d();
 }
 
-void EPlayingSound::CreateVoice() // 0x0068f750
+void EPlayingSound::Startup() // 0x0068f750
 {
     g_soundDevice->CreateVoice(&m_voice);
 }
 
-void EPlayingSound::DestroyVoice() // 0x0068f780
+void EPlayingSound::Shutdown() // 0x0068f780
 {
     if (m_voice)
         g_soundDevice->DestroyVoice(m_voice);
     memset(this, 0, sizeof(*this));
 }
 
-unsigned int EISACTSoundManager::GetStreamCount() // 0x0068f3b0
+unsigned int EISACTSoundManager::GetNumOpenALDeviceStrings() // 0x0068f3b0
 {
     return m_streams.GetCount();
 }
 
-void *EISACTSoundManager::GetStream(unsigned int index) // 0x0068f3d0
+void *EISACTSoundManager::GetOpenALDeviceString(unsigned int index) // 0x0068f3d0
 {
     if (index < m_streams.GetCount())
         return m_streams[index];
     return 0;
 }
 
-class ESoundManagerInit {
+class ESoundManager_691cc0 {
 public:
-    ESoundManagerInit(int unused);          // 0x00691cc0
+    ESoundManager_691cc0(int unused);          // 0x00691cc0
     virtual void Vf00() {}
 
     int m_bytes;                            // 0x04
@@ -937,12 +937,12 @@ public:
     bool m_ducking;                         // 0x34
     char pad35[3];
     int m_38;                               // 0x38
-    Vector3 m_listenerPosition;             // 0x3c
-    Vector3 m_listenerDir;                  // 0x48
-    Vector3 m_listenerUp;                   // 0x54
+    EVec3 m_listenerPosition;             // 0x3c
+    EVec3 m_listenerDir;                  // 0x48
+    EVec3 m_listenerUp;                   // 0x54
 };
 
-ESoundManagerInit::ESoundManagerInit(int unused) // 0x00691cc0
+ESoundManager_691cc0::ESoundManager_691cc0(int unused) // 0x00691cc0
 {
     m_bytes = 0;
     m_available = false;
@@ -954,12 +954,12 @@ ESoundManagerInit::ESoundManagerInit(int unused) // 0x00691cc0
     m_listenerUp = g_soundUp;
 }
 
-bool EPlayingSound::Start(ESound *sound) // 0x0068f7d0
+bool EPlayingSound::Prepare(ESound *sound) // 0x0068f7d0
 {
     if (g_soundDevice->SetVoiceSound(m_voice, sound->m_1c))
         return false;
     if (sound->m_buffer20) {
-        ESample *sample = g_isactSoundManager->FindSample(sound->m_4);
+        ESample *sample = g_isactSoundManager->GetSoundBank(sound->m_4);
         if (sample)
             g_soundDevice->SetVoiceSample(m_voice, sound->m_buffer20, sample->m_handle, 0.0f);
     } else {
@@ -976,10 +976,10 @@ void EPlayingSound::SetInstance(ESoundInstance *instance) // 0x0068f8c0
 {
     m_instance = instance;
     if (m_instance->IsPositional())
-        UpdatePosition();
+        FlushPosition();
 }
 
-void EPlayingSound::Stop(bool now) // 0x0068f900
+void EPlayingSound::SetSoundSource(bool now) // 0x0068f900
 {
     g_soundDevice->StopVoice(m_voice);
     SOUND_LOG((now ? "true" : "false"));
@@ -996,12 +996,12 @@ void EPlayingSound::Stop(bool now) // 0x0068f900
 }
 
 // False if it has ended. The listener is not used.
-bool EPlayingSound::Update(const Vector3 &listener) // 0x0068f9c0
+bool EPlayingSound::Stop(const EVec3 &listener) // 0x0068f9c0
 {
     if (!IsActive())
         return false;
     if (m_instance->IsPositional() && m_instance->HasMoved())
-        UpdatePosition();
+        FlushPosition();
     if (m_flags & STARTING) {
         if (g_soundDevice->StartVoice(m_voice, 0, 0) == 0) {
             m_flags &= ~STARTING;
@@ -1029,21 +1029,21 @@ void EPlayingSound::Finish() // 0x0068faf0
     RemoveRangeLimits(m_dataId);
 }
 
-void EPlayingSound::UpdatePosition() // 0x0068fb40
+void EPlayingSound::FlushPosition() // 0x0068fb40
 {
-    Vector3 position = m_instance->GetPosition();
+    EVec3 position = m_instance->GetPosition();
     position.z = -position.z;
     g_soundDevice->SetVoicePosition(m_voice, &position);
 }
 
-void EPlayingSound::MakeRelative() // 0x0068fb90
+void EPlayingSound::Set2d() // 0x0068fb90
 {
     g_soundDevice->SetVoiceMode(m_voice, 1);
     g_soundDevice->SetVoicePosition(m_voice, &g_soundOrigin);
     m_flags |= RELATIVE;
 }
 
-void EPlayingSound::MakePositional() // 0x0068fbf0
+void EPlayingSound::Set3d() // 0x0068fbf0
 {
     g_soundDevice->SetVoiceMode(m_voice, 0);
     g_soundDevice->SetVoicePosition(m_voice, &g_soundOrigin);
@@ -1062,23 +1062,23 @@ void EPlayingSound::Resume() // 0x0068fc90
     m_flags &= ~PAUSED;
 }
 
-EPoolElement0x24_68fcd0::EPoolElement0x24_68fcd0() // 0x0068fcd0
+ESoundSource::ESoundSource() // 0x0068fcd0
 {
     memset(this, 0, sizeof(*this));
     m_flags &= ~RELATIVE;
 }
 
-EPoolElement0x24_68fcd0::~EPoolElement0x24_68fcd0() // 0x0068fd30
+ESoundSource::~ESoundSource() // 0x0068fd30
 {
 }
 
 // Small moves are ignored, unless forced.
-void ESoundInstance::SetPosition(const Vector3 &position, const Vector3 &listener, bool force) // 0x0068fd40
+void ESoundInstance::SetPosition(const EVec3 &position, const EVec3 &listener, bool force) // 0x0068fd40
 {
     float limit = 0.1f;
     float movedSq = (position - m_position).LengthSq();
     if (force || movedSq > limit) {
-        (Vector3 &)m_position = position;
+        (EVec3 &)m_position = position;
         m_distanceSq = (position - listener).LengthSq();
         m_flags |= MOVED;
     }
@@ -1103,7 +1103,7 @@ int ESoundInstance::EndUpdate() // 0x0068fe40
     return m_playing;
 }
 
-EPoolElement0x14_68fe60::EPoolElement0x14_68fe60() // 0x0068fe60
+ELoopingSound::ELoopingSound() // 0x0068fe60
 {
     m_rangeSq = 9e6f;
     m_instance = 0;

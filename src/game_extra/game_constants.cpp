@@ -49,12 +49,12 @@ double GetScriptTime()
     return g_game->GetTime();
 }
 
-void EInputRecorder::StopRecording()
+void ERecordPlayback::StopRecording()
 {
     m_stopRecording = true;
 }
 
-void EInputRecorder::StopPlayback()
+void ERecordPlayback::StopPlayback()
 {
     m_stopPlayback = true;
 }
@@ -64,23 +64,23 @@ void EFreezeManager::SetInstaThaw()
     m_instaThaw = true;
 }
 
-int EPhysics::GetMode()
+int EPhysics::GetCollisionType()
 {
     return m_collideType;
 }
 
-EFile::EFile()
+ELogFile::ELogFile()
 {
     m_handle = 0;
     m_open = false;
 }
 
-EFile::~EFile()
+ELogFile::~ELogFile()
 {
 }
 
 // the mode argument is not used
-bool EFile::Open(const char *path, int mode) // 0x006aaea0
+bool ELogFile::OpenLog(const char *path, int mode) // 0x006aaea0
 {
     if (g_fileManagerReady) {
         m_handle = g_diagnosticFileFactory->Open(path, 0x400, 0);
@@ -92,7 +92,7 @@ bool EFile::Open(const char *path, int mode) // 0x006aaea0
     return false;
 }
 
-bool EFile::Close()
+bool ELogFile::Close()
 {
     m_open = false;
     if (m_handle) {
@@ -102,18 +102,18 @@ bool EFile::Close()
     return true;
 }
 
-unsigned int EFile::Read(void *data, unsigned int size, unsigned int count) // 0x006aaf30
+unsigned int ELogFile::Read(void *data, unsigned int size, unsigned int count) // 0x006aaf30
 {
     DiagnosticFile *file = m_handle;
     return file->Read(data, size * count) / size;
 }
 
-unsigned int EFile::GetSize() // 0x006aaf70
+unsigned int ELogFile::CloseLog() // 0x006aaf70
 {
-    return m_handle->Size();
+    return m_handle->GetFilesize();
 }
 
-unsigned int EFile::ReadLine(char *buf, unsigned int cap) // 0x006aaf90
+unsigned int ELogFile::ReadLine(char *buf, unsigned int cap) // 0x006aaf90
 {
     char *ptr = buf;
     unsigned int count = 0;
@@ -133,7 +133,7 @@ unsigned int EFile::ReadLine(char *buf, unsigned int cap) // 0x006aaf90
     return count;
 }
 
-const char *EFile::GetName() // 0x006ab020
+const char *ELogFile::GetName() // 0x006ab020
 {
     const char *name = m_handle->m_name;
     return name;
@@ -144,9 +144,9 @@ struct EFileBytes {
     char m_byte;
 };
 
-unsigned int EFile::ReadAll(void **out) // 0x006ab040
+unsigned int ELogFile::WriteToLog(void **out) // 0x006ab040
 {
-    unsigned int size = GetSize();
+    unsigned int size = CloseLog();
     if (size) {
         char *buf = (char *)new EFileBytes[size];
         *out = buf;
@@ -244,7 +244,7 @@ unsigned int EMemFile::Seek(int offset, int origin) // 0x006ab240
     return m_position;
 }
 
-unsigned int EMemFile::ReadLine(char *buf, int cap) // 0x006ab340
+unsigned int EMemFile::ReadString(char *buf, int cap) // 0x006ab340
 {
     if (m_open)
         return 0;
@@ -278,12 +278,12 @@ static inline int ClampSeekPos(int v, int lo, int hi)
         return v;
 }
 
-class ERAMFile : public DiagnosticFile {
+class EAltMemFile : public DiagnosticFile {
 public:
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    ERAMFile(void *data, unsigned int size, int mode)
+    EAltMemFile(void *data, unsigned int size, int mode)
         : m_data((char *)data), m_size(size), m_position(0), m_owned(mode == 1) {}
-    virtual ~ERAMFile() // 0x006ab690
+    virtual ~EAltMemFile() // 0x006ab690
     {
         if (m_owned) {
             void *p = m_data;
@@ -294,8 +294,8 @@ public:
     virtual unsigned int Read(void *data, unsigned int size); // 0x006ab540
     virtual unsigned int Write(const void *data, unsigned int size) { return 0; } // 0x006ab650
     virtual unsigned int Seek(int offset, int origin); // 0x006ab5b0
-    virtual unsigned int Size() { return m_size; } // 0x006ab660
-    virtual __int64 Vf18() { return 0; } // 0x006ab680
+    virtual unsigned int GetFilesize() { return m_size; } // 0x006ab660
+    virtual __int64 GetFiletime() { return 0; } // 0x006ab680
 
     char *m_data;                   // 0x08
     unsigned int m_size;            // 0x0c
@@ -305,13 +305,13 @@ public:
 
 DiagnosticFile *CreateRAMFile(void *data, unsigned int size, int mode) // 0x006ab430
 {
-    return new ERAMFile(data, size, mode);
+    return new EAltMemFile(data, size, mode);
 }
 
 DiagnosticFile *CreateRAMFileFromFile(DiagnosticFile *file) // 0x006ab4a0
 {
     unsigned int pos = file->Seek(0, 1);
-    unsigned int size = file->Size();
+    unsigned int size = file->GetFilesize();
     char *buf = (char *)new EFileBytes[size];
     file->Seek(0, 0);
     file->Read(buf, size);
@@ -319,7 +319,7 @@ DiagnosticFile *CreateRAMFileFromFile(DiagnosticFile *file) // 0x006ab4a0
     return CreateRAMFile(buf, size, 1);
 }
 
-unsigned int ERAMFile::Read(void *data, unsigned int size) // 0x006ab540
+unsigned int EAltMemFile::Read(void *data, unsigned int size) // 0x006ab540
 {
     int left = m_size - m_position;
     int count = (int)size < left ? (int)size : left;
@@ -328,7 +328,7 @@ unsigned int ERAMFile::Read(void *data, unsigned int size) // 0x006ab540
     return count;
 }
 
-unsigned int ERAMFile::Seek(int offset, int origin) // 0x006ab5b0
+unsigned int EAltMemFile::Seek(int offset, int origin) // 0x006ab5b0
 {
     int target;
     switch (origin) {
@@ -356,10 +356,10 @@ bool GameApp::CamerasEnabled()
     return m_camerasEnabled && GetCamera()->GetType() != 0;
 }
 
-void ELightmaps::Palettize()
+void EModelFragManager::Palettize()
 {
 }
 
-void EScriptManager::Break(const char *msg, int flags)
+void EScriptVM::Break(const char *msg, int flags)
 {
 }

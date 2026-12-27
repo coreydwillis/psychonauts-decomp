@@ -29,6 +29,6 @@ const char *GetInputName(int input);        // 0x00405b90
 int KeyToVirtualKey(int key);               // 0x00405bf0
 bool IsActionPressed(int action);           // 0x00405d50
 bool IsMenuInputPressed(int type);          // 0x00405db0
-bool IsActiveGamepadInput(int input);       // 0x00504f20
+bool IsInputFromJoystick(int input);       // 0x00504f20
 
 #endif
