@@ -119,7 +119,7 @@ address,size,origin,name,status,object
 0x00406740,128,pointer,,,
 0x004067c0,10,pointer,,matching,firstpass/0040xxxx.cpp
 0x004067d0,155,pointer,,matching,firstpass/0040xxxx.cpp
-0x00406870,180,pointer,EGameSettingsList::FindSetting,matching,game_extra/dialog_lua.cpp
+0x00406870,180,pointer,EGameSettingsList::FindSetting,matching,game_extra/settings.cpp
 0x00406930,611,gap,,matching,firstpass/0040xxxx.cpp
 0x00406ba0,5,pointer,,matching,firstpass/0040xxxx.cpp
 0x00406bb0,29,pointer,,matching,firstpass/0040xxxx.cpp
@@ -705,7 +705,7 @@ address,size,origin,name,status,object
 0x0042df60,166,pointer,VELight::?$EDataArray::ElementDelete,matching,game_extra/idpool.cpp
 0x0042e010,33,pointer,VELight::?$EDataArray::ElementGet,matching,game_extra/idpool.cpp
 0x0042e040,67,pointer,VELight::?$EDataArray::ElementTryToGet,matching,game_extra/idpool.cpp
-0x0042e090,166,gap,NormalizeAngle,matching,game_extra/camera_lua.cpp
+0x0042e090,166,gap,NormalizeAngle,matching,game_extra/camera_target.cpp
 0x0042e140,154,pointer,EVec3::ToSpherical,matching,game_extra/camera_target.cpp
 0x0042e1e0,114,gap,ACosDeg,matching,game_extra/camera_target.cpp
 0x0042e260,57,pointer,ATan2Deg,matching,game_extra/camera_target.cpp
