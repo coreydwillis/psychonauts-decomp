@@ -3,8 +3,8 @@
 Translates your own `Psychonauts.exe` into C, so the game's program can be compiled for
 processors it was never built for. The first goal is Apple Silicon.
 
-The game runs on Linux and on an M1 Mac, with keyboard, mouse and gamepad. Its sound has only been tried on
-Linux so far. Videos are skipped. CI builds the runtime on Apple Silicon and tests drawing and the sound mixer there.
+The game runs on Linux and on an M1 Mac, with keyboard, mouse and gamepad. Its sound and videos have only been
+tried on Linux so far. CI builds the runtime on Apple Silicon and tests drawing, videos and the sound mixer there.
 Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
 
 The C it writes is the game's program in another form. Keep it private. Inside this repository
@@ -63,7 +63,8 @@ translated with it. Without them the game still builds and runs, silently.
 | `runtime/gpu_sdl.c` | Draws with SDL_GPU: Metal on macOS, Vulkan on Linux |
 | `runtime/shader.c` | Turns the game's shader bytecode into Metal or GLSL source |
 | `runtime/window_sdl.c`, `input.c` | Window, keyboard and mouse |
-| `runtime/misc.c` | Gamepad, and stand-ins for video and Steam. A video is one black frame |
+| `runtime/misc.c` | Gamepad, and stand-ins for DirectSound and Steam |
+| `runtime/video.c`, `bink.c`, `bink_tables.h` | The Bink functions the game plays videos with, and a decoder adapted from FFmpeg (LGPL 2.1 or later) |
 | `runtime/sound.c`, `sound_sdl.c` | The OpenAL functions the game's sound driver calls, a mixer, and SDL audio |
 | `runtime/music.c` | Ogg Vorbis music through libvorbis |
 | `runtime/gpu_none.c`, `window_none.c` | Replacements that show nothing, for debugging |
@@ -121,7 +122,7 @@ The first runs 1,500 random programs four times each and compares registers, mem
 is left on the x87 stack with the emulator. The programs store and branch on flags as they go, so a wrong flag
 shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
-The second switches between script stacks, opens a video, plays sounds into memory, then draws small scenes through the game's Direct3D
+The second switches between script stacks, plays a small made-up video, plays sounds into memory, then draws small scenes through the game's Direct3D
 calls and checks the pixels. It covers each arithmetic shader instruction. The third does the
 same as the first with the game's functions that need nothing from Windows. On x86-64
 Linux on 2026-12-22, 4,159 qualified. 3,580 of them ran to the end on random input and none

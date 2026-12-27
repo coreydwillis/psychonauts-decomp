@@ -39,7 +39,7 @@ int main(int argc, char **argv) {
     sound = module_load_sound();
     if (!sound) rc_log("the game runs without sound: this program was built without the game's sound files, or they changed");
     static const RcShim *const lists[] = {crt_shims, kernel_shims, user_shims, misc_shims, input_shims, d3d_shims, sound_shims,
-                                         music_shims, NULL};
+                                         music_shims, video_shims, NULL};
     rc_bind_imports(lists);
 
     pthread_attr_t a;
