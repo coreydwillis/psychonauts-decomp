@@ -1,104 +1,78 @@
-# Model-format questions from native loading
+# What the game's code says about the model formats
 
-These observations use the same Steam Windows executable hash as
-[binary versions](binary-versions.md). Runtime structure recovery and
-serialized format parsing are separate evidence sources.
+Notes on how the game reads and uses models, skeletons and animations, taken from the
+Windows executable in [binary versions](binary-versions.md). They are meant for people who
+write tools for the `.plb` and `.jan` files. What a file holds and what the game keeps in
+memory are two different things, and this page says which of the two it means.
 
-The matched native lookup functions establish 0xb0-byte runtime bones,
-0x60-byte skeleton information records, unsigned byte indices, a 0xff sibling
-sentinel and an implicit first child immediately after its parent. The existing
-PLB research instead records packed 12-bit joint and four-bit skeleton IDs,
-recursive names and local transforms. Do not treat the runtime byte index as
-the complete serialized joint ID, or change the exporter hierarchy from these
-runtime strides. The continuation below establishes native ID packing. Recover
-the constructor or reader that builds the flat array before asserting
-serialized-to-runtime ordering.
+## Reading a scene (CYSP)
 
-Bone lookup uses case-insensitive comparison and depth-first first-match
-selection. Joint lookup uses case-sensitive comparison through a separate name
-record. Export tools should preserve original spelling and IDs; a convenient
-case-insensitive lookup is not proof that distinct serialized names are aliases.
+`EScene::LoadSceneInto` at `0x0047b980` reads the file. It doesn't match yet, so this comes
+from the instructions.
 
-Player mesh replacement reconnects `hatRoot_1` to `headJEnd_1`, and when present
-`PackRootJ_1` to `spineJC_1`, through 0x0049a480. The exact constraint semantics
-remain unresolved. A coherent bind-pose export alone cannot establish the
-correct runtime attachment transform.
+- The file starts with the four bytes `CYSP` (compared at `0x0047ba25`).
+- The second number is the version. 317 to 319 are accepted, anything else is an error.
+- Container flags and a number of dependencies follow. Each dependency is the length of its
+  name in four bytes, the name, and two separate flag bytes. The length includes the zero at
+  the end when the game writes it. The reader doesn't check that.
 
-The shared backpack callee 0x005eb370 requests two JAN animations after finding
-`PackRootJ_1`, then sets animation fields and flags. It is an animation setup
-consumer, not evidence that JAN channels or PLB skeletons are decoded there.
-The existing JAN version, interpolation and root-motion research should guide
-later reader tests without assuming that successful parsing reproduces playback.
+`EDomain::LoadSingleMesh` opens the file (`0x0041f1b0`) and calls that reader for a single
+mesh (`0x0041f240`). Both match. It expects exactly one mesh in the file. `EMesh::Read`
+(`0x00435f40`) and `EModelFrag::Read` (`0x004578e0`) read the mesh itself and don't match yet.
 
-The resource path reaches RTTI-confirmed EStream/EFileStream/EFileReader and the
-existing native file factory before dispatching into 0x0041f240. This is a
-concrete bridge for investigating CYSP/PLB parsing. Neither the file's magic nor
-its complete mesh/material/skeleton decoder has yet been established by this
-batch. Keep owned-record fixtures and generated exports private and reuse the
-existing asset parsers when testing a recovered reader.
+The stream remembers in one byte whether a read came up short, and keeps it. A read without
+a destination skips the bytes and never sets it. So a tool that tests a reader should look at
+both cases.
 
-## Native ID packing and animation association
+## Skeletons
 
-Matched GetId 0x00492cc0 and its callee 0x0049a920 now establish the ID dataflow:
-search the owning group's skeleton-pointer array, shift the found ordinal by
-12, then OR a 16-bit pointer-derived bone ordinal at stride 0xb0. A missing
-group entry uses ordinal zero. The runtime bone's +0xac byte is not the input
-used to construct this ID. Existing lookup still uses that byte for other
-operations, including name-record indexing and sibling traversal.
+`ESkeleton::Read` at `0x0049a040` matches, in
+[`src/game/Skeleton.cpp`](../src/game/Skeleton.cpp). It reads the name, the number of joints
+and a two-byte id of the root, makes both arrays and lets `EJoint::Read` (`0x00492010`) fill
+them from the root down. That one doesn't match yet.
 
-For group ordinals below 16 and bone ordinals below 4096, the result has the
-4/12-bit split seen in PLB research. Native code does not enforce those bounds
-or independently mask the bone ordinal to 12 bits. Larger values can overlap
-fields or truncate on return. This agreement is useful for testing a reader;
-it does not prove how serialized joint ordering becomes the runtime arrays.
+In memory:
 
-The matched replacement method binds model+0x6c data into animation-state+0x20
-only when model+0x78 is nonzero. Its lazy state also receives the game's blend
-shape manager at +0x18. This separates group/ID lookup from animation-state
-association. The exact model+0x6c serialized type, bind-transform construction,
-skinning records and JAN playback remain unresolved; the C++ view keeps that
-pointer opaque. No exporter or asset data changed in this batch.
+- A joint (`EJoint`) is `0xb0` bytes. It holds its own index, its parent and its next sibling
+  as bytes. `0xff` means that there is no next sibling.
+- The first child of a joint is always the joint right behind it.
+- The name and the bind pose are in a second array with `0x60` bytes per joint (`EModelJoint`).
 
-## Resource input and ownership boundary
+A model can have several skeletons, each with its own name. `EMesh::FindSkeleton`
+(`0x00438be0`) compares that name exactly. `EJoint::FindJoint` (`0x00492c10`) looks for a joint
+and ignores upper and lower case. It takes the first match, children before siblings. An export
+should keep the original spelling and ids, because the game's search being forgiving doesn't
+mean that two names are the same joint.
 
-The file bridge at 0x0041f1b0 now matches. It owns its EFileReader and closes the
-underlying EFile even when resource dispatch returns null. The stream records
-unequal read counts in a sticky error byte, while a null destination means a
-relative seek without an error update. Future reader fixtures should test both
-paths; parsing success is not established by a single full-length read.
+## Joint ids
 
-The dispatch context requires one result before PopFront at 0x006a5460 detaches
-its payload and recycles the node. It then clears mesh context before later
-association work. These observations establish ownership boundaries, not the
-serialized model format. Context cleanup, parser 0x0047b980, and auxiliary
-association records remain unresolved. No original file magic or asset payload
-was used to claim these matches.
+`EJoint::GetId` (`0x00492cc0`) calls `ESkeleton::GetJointIDFromAddress` (`0x0049a920`), and
+both match. The id is the number of the skeleton in the mesh, shifted by 12 bits, combined with
+the position of the joint in its array.
 
-## Native CYSP header evidence
+That is the same split as in the files: 4 bits for the skeleton and 12 for the joint. The game
+doesn't check either limit. With more than 16 skeletons or 4,096 joints the parts would run
+into each other. The code doesn't use the joint's own index byte for this.
 
-Bounded parser inspection now confirms a four-byte read compared with
-0x50535943 (`CYSP`) at 0x0047ba25, followed by a second four-byte word stored
-in stream+0x08 at 0x0047ba57. Unsigned checks use 0x13d and 0x13f; values outside
-that interval enter diagnostic construction. Complete parse acceptance and the
-subsequent error paths remain unreconstructed. These observations come from the
-hash-pinned native code, independently of existing package/asset decoders.
-The matched
-context destructor and 16-byte array-element cleanup boundary do not establish
-serialized mesh or skeleton layouts. No exporter or original asset changed.
+## Animations (JAN)
 
-## Native dependency and owner paths
+The code that reads animations matches now, in
+[`src/game/SkelAnimShared.cpp`](../src/game/SkelAnimShared.cpp) and
+[`src/game_extra/animation_load.cpp`](../src/game_extra/animation_load.cpp).
 
-The CYSP continuation confirms that the second word
-is a version (native diagnostic: PLB version, accepted 317 through 319). The next
-words are container flags and a dependency count. Each dependency consists of a
-four-byte name length, byte payload and two separately interpreted flag bytes.
-Writing includes NUL in the length; reading does not independently enforce it.
-Existing local asset research's combined u16 flags and permissive version range
-should not be mistaken for those native semantics. No asset tool was changed.
+- `ESkelAnimShared::ReadHeader` (`0x004962c0`) accepts version 200, with a header of `0x50`
+  bytes, and version 201, with one of 18 bytes. Both sizes include the four bytes at the start
+  and the version.
+- `ESkelAnimShared::ReadData` (`0x004974c0`) and `ReadData_Joint` (`0x004975e0`) read the
+  tracks of each joint.
 
-The context reader reaches the known EMesh constructor and 0x00435f40 reader,
-then later entity SetMesh. Optional 128-byte runtime nodes and 44-byte records
-have a newly matched owner/child-ordinal propagation method. Their strides are
-runtime layout evidence, not file strides, skeleton IDs or skinning data. The
-native parser is a shared resource container path; a complete model, material,
-texture or animation decoder remains unclaimed.
+`tests/animation_load_test.cpp` runs this code on made-up files of both versions.
+
+## Attaching the hat and the backpack
+
+When the player's mesh changes, the game attaches the skeleton `hatRoot_1` to the joint
+`headJEnd_1`, and the skeleton `PackRootJ_1` to `spineJC_1` if there is one. Both go through
+`ESkeleton::Constrain` (`0x0049a480`). An export in the bind pose alone doesn't show where they end up.
+
+`EKnapsackEntity::InitAnims` at `0x005eb370` looks for `PackRootJ_1` and starts the two
+animations of the backpack.

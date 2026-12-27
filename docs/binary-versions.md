@@ -2,14 +2,13 @@
 
 The game was released in 2005; the available matching reference is a later
 Steam Windows executable. No 2005 retail executable has been identified locally
-or compared. Do not describe the Steam compiler, addresses or matches as retail
-findings. Preserve upstream's target and acquire a separately identified retail
-reference before attempting version comparison.
+or compared, so nothing here says anything about it. The compiler, the addresses and the
+matches are those of the Steam version, which is also upstream's target.
 
 | Reference | Identity | Status |
 | --- | --- | --- |
 | Steam Windows depot 3831, recorded build 5757472 | SHA-256 `cec69da17e9a5a385f88b8667f9370bf25198a12604a4c251459f68ca077a7e3`; SHA-1 `21e9b89c80347c8360a8ce4b17ce45e7cd1d4a07`; 4,150,272 bytes | Rehashed 2026-10-17; upstream matching target |
-| GOG Galaxy Windows installation, checked 2026-12-21 | Both hashes and the 4,150,272-byte size match the Steam row above | Accepted by the native index and original-only action and parser fixtures |
+| GOG Galaxy Windows installation, checked 2026-12-21 | Both hashes and the 4,150,272-byte size match the Steam row above | Same file as the Steam version |
 | Linux GOG / Steam (`Psychonauts`) | SHA-256 `ec674eed6dac7045b4877dd22f36aa9088e43e58d81268c3a423273f1502d445`; 8,336,969 bytes; ELF32 i386 (unstripped) | Verified 2026-12-26 from GOG Linux install (byte-identical to historical Steam Linux hash); cross-platform symbol reference, not the native matching target |
 | macOS GOG (`Psychonauts.app/Contents/MacOS/Psychonauts`) | SHA-256 `04310188e3d922b8826928b90b90052f81e2ef5195c9a52d8be8080190d87fe5`; 9,076,192 bytes; Mach-O x86_64 v1.1 build 120 (unstripped) | Verified 2026-12-26 from GOG macOS install (2020 Double Fine 64-bit Metal/SDL2 port); 64-bit portability and symbol reference |
 | 2005 retail PC | Unknown | Unacquired; no coverage claims |
@@ -27,12 +26,8 @@ Tracking all six store and platform builds for cross-platform hooks, script arch
 | macOS | Steam | Mach-O / x86_64 | Pending acquisition/hash | Pending verification | Pending verification | Pending comparison | Pending verification |
 | macOS | GOG | Mach-O / x86_64 (`v1.1` build `120`) | 9,076,192 B (`04310188...d87fe5`) | Unstripped (`26,844` defined syms: `20,666` text funcs incl. `9,171` local, `6,178` non-text) | DRM-free (no Steam API); links `Metal.framework`, SDL2 Metal driver, `openal.dylib`, `libBinkMacx64.dylib` | `Psychonautsdata2.pkg` (`151,566,336` B, same size as Windows) | Pending verification |
 
-The Windows location is recorded in ignored `.local/reference.json`. It remains
-in the owned Steam installation, read-only to this workflow. No binary is copied
-into tracked files. `tools/native_index.py`, which isn't in this repository, verifies both Windows hashes before
-address analysis and generates `build/native-index/binary.json` with sections,
-all imports, exports and binary identity. `build/reference-peinfo.txt` retains
-the earlier independent header/Rich-header inspection.
+No binary is copied into tracked files. `recomp/image.py` checks the SHA-256 of the Windows
+executable and refuses any other.
 
 Windows header observations: machine `0x14c` (i386), optional-header magic
 `0x10b` (PE32), image base `0x00400000`, entry `0x006ed79f`, linker 9.00.

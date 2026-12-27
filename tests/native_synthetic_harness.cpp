@@ -1,19 +1,19 @@
 // Native synthetic harness exercising reconstructed engine C/C++ bodies
-// without requiring the original game executable or assets (Issue #28).
+// without requiring the original game executable or assets.
 //
 // Compiles and links directly against:
-//   - src/game/vector3.cpp (6 matched out-of-line EVec3 & EMat4 functions)
-//   - src/game/color.cpp (matched Color::operator/=)
-//   - src/game/engine.h (inline EVec3, EAABB, Clamp, Min, Max, IsNear helpers)
-//   - src/game/diagnostic.cpp (matched NativeDiagnostic, DFConsole, DiagnosticStream)
-//   - src/game/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
-//   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
-//   - src/game/resource_array.cpp (matched SwapResourceArrays)
-//   - src/game/resource_cache.cpp (matched EHashBase hash/find/lookup/remove)
-//   - src/game/resource_node.cpp (matched ResourceNode::SetOwner)
-//   - src/game/buffered_file.cpp (matched EReadBufferedFile & EWriteBufferedFile)
-//   - src/game/resource_stream.cpp (matched EStream, EFileReader & EListBase)
-//   - src/game/script_state.cpp (matched EScriptObject::SetState & EScriptVM thread ops)
+//   - src/game_extra/vector3.cpp (6 matched out-of-line EVec3 & EMat4 functions)
+//   - src/game_extra/color.cpp (matched Color::operator/=)
+//   - src/game_extra/engine.h (inline EVec3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game_extra/diagnostic.cpp (matched NativeDiagnostic, DFConsole, DiagnosticStream)
+//   - src/game_extra/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
+//   - src/game_extra/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
+//   - src/game_extra/resource_array.cpp (matched SwapResourceArrays)
+//   - src/game_extra/resource_cache.cpp (matched EHashBase hash/find/lookup/remove)
+//   - src/game_extra/resource_node.cpp (matched ResourceNode::SetOwner)
+//   - src/game_extra/buffered_file.cpp (matched EReadBufferedFile & EWriteBufferedFile)
+//   - src/game_extra/resource_stream.cpp (matched EStream, EFileReader & EListBase)
+//   - src/game_extra/script_state.cpp (matched EScriptObject::SetState & EScriptVM thread ops)
 //   - src/lua/*.c (reconstructed Lua 4.0 runtime, 510 matched functions)
 
 #include <math.h>
@@ -55,7 +55,7 @@ static bool nearf(float a, float b, float eps = 1e-5f)
 
 static void test_vector3_reconstructed()
 {
-    // operator+= and operator-= (src/game/vector3.cpp)
+    // operator+= and operator-= (src/game_extra/vector3.cpp)
     EVec3 a(1.5f, -2.0f, 4.25f);
     EVec3 b(-0.5f, 3.0f, 0.75f);
     EVec3 &refAdd = (a += b);
@@ -66,7 +66,7 @@ static void test_vector3_reconstructed()
     CHECK(&refSub == &a);
     CHECK(nearf(a.x, 1.5f) && nearf(a.y, -2.0f) && nearf(a.z, 4.25f));
 
-    // Cross product (src/game/vector3.cpp)
+    // Cross product (src/game_extra/vector3.cpp)
     EVec3 ex(1.0f, 0.0f, 0.0f);
     EVec3 ey(0.0f, 1.0f, 0.0f);
     EVec3 ez = ex.Cross(ey);
@@ -80,12 +80,12 @@ static void test_vector3_reconstructed()
     EVec3 pq = p.Cross(q);
     CHECK(nearf(pq.x, 0.0f) && nearf(pq.y, 0.0f) && nearf(pq.z, 0.0f));
 
-    // Scalar * EVec3 (src/game/vector3.cpp)
+    // Scalar * EVec3 (src/game_extra/vector3.cpp)
     EVec3 scaled = -2.5f * EVec3(2.0f, -4.0f, 0.0f);
     CHECK(nearf(scaled.x, -5.0f) && nearf(scaled.y, 10.0f) && nearf(scaled.z, 0.0f));
     CHECK(signbit(scaled.z) != 0); // -2.5f * +0.0f preserves IEEE-754 -0.0f
 
-    // DistanceSq (src/game/vector3.cpp)
+    // DistanceSq (src/game_extra/vector3.cpp)
     EVec3 d0(1.0f, 2.0f, 3.0f);
     EVec3 d1(4.0f, 6.0f, 3.0f);
     CHECK(nearf(DistanceSq(d0, d1), 25.0f));
@@ -123,7 +123,7 @@ static void test_vector3_reconstructed()
     CHECK(nearf(Max(3.0f, -2.0f), 3.0f));
     CHECK(IsNear(1.0f, 1.0f + 1e-6f, 1e-5f));
 
-    // EMat4::TransformVector (src/game/engine.h) ignores translation row m[3]
+    // EMat4::TransformVector (src/game_extra/engine.h) ignores translation row m[3]
     EMat4 mat;
     memset(&mat, 0, sizeof(mat));
     mat.m[0][0] = 0.0f;  mat.m[0][1] = 1.0f;  mat.m[0][2] = 0.0f;
@@ -133,7 +133,7 @@ static void test_vector3_reconstructed()
     EVec3 tv = mat.TransformVector(EVec3(3.0f, 4.0f, 5.0f));
     CHECK(nearf(tv.x, -4.0f) && nearf(tv.y, 3.0f) && nearf(tv.z, 10.0f));
 
-    // Color::operator/= (src/game/color.cpp)
+    // Color::operator/= (src/game_extra/color.cpp)
     Color c(2.0f, -4.0f, 6.0f, 0.0f);
     Color &refColor = (c /= -2.0f);
     CHECK(&refColor == &c);
@@ -211,7 +211,7 @@ static void test_lua40_reconstructed()
     lua_close(L);
 }
 
-// Forward declarations matching src/game/file_memory.cpp and src/game/resource_cache.cpp
+// Forward declarations matching src/game_extra/file_memory.cpp and src/game_extra/resource_cache.cpp
 char *StrDup(const char *s, int category);
 char *CopyFileName(const char *s, int category);
 void FreeFileName(char *block, int category, int flags);
@@ -373,7 +373,7 @@ static void test_resource_cache_reconstructed()
     CHECK(hMesh != 0u);
 
     // Build a 1-bucket cache so all synthetic entries share a single collision chain.
-    // Use real CopyFileName from src/game/file_memory.cpp so Remove() exercises FreeFileName().
+    // Use real CopyFileName from src/game_extra/file_memory.cpp so Remove() exercises FreeFileName().
     CHECK(StrDup(NULL, 0) == NULL);
     char *key0 = CopyFileName("mesh/a.plb", 0x1a);
     char *key1 = CopyFileName("mesh/b.plb", 0x1a);
@@ -491,7 +491,7 @@ static void test_resource_node_reconstructed()
     CHECK(child1Links[0].m_owner == &ownerToken && child1Links[0].m_index == 1u);
 }
 
-// Storage for g_game used by GetScriptManager() in src/game/script_state.cpp
+// Storage for g_game used by GetScriptManager() in src/game_extra/script_state.cpp
 GameApp *g_game = NULL;
 
 static EScriptObject *g_active_so = NULL;
@@ -606,7 +606,7 @@ static void test_resource_array_reconstructed()
     CHECK(b.m_data == bufA && b.m_category == 5 && b.m_count == 2 && b.m_flag == 1 && b.m_capacity == 4);
 }
 
-// External symbols required by src/game/buffered_file.cpp and src/game/resource_stream.cpp
+// External symbols required by src/game_extra/buffered_file.cpp and src/game_extra/resource_stream.cpp
 EFileManager *g_diagnosticFileFactory = NULL;
 
 void DiagnosticFile::Close() {}
@@ -871,7 +871,7 @@ static void test_resource_stream_reconstructed()
     CHECK(list.m_pool == NULL); // FreeNode calls Clear() when count hits 0
 }
 
-// Forward declarations & test stubs matching src/game/file_manager.cpp
+// Forward declarations & test stubs matching src/game_extra/file_manager.cpp
 struct PackedFileSlot {
     char opaque0[8];
     void *m_first;
@@ -1187,7 +1187,7 @@ static void test_psycoop_hooks_bridge()
 
 static void test_geometry_and_math_helpers()
 {
-    // SqrDistanceToTriangle & ETri3 helpers (src/game/triangle.cpp)
+    // SqrDistanceToTriangle & ETri3 helpers (src/game_extra/triangle.cpp)
     ETri3 tri(EVec3(0.0f, 0.0f, 0.0f), EVec3(4.0f, 0.0f, 0.0f),
         EVec3(0.0f, 4.0f, 0.0f));
 
@@ -1215,7 +1215,7 @@ static void test_geometry_and_math_helpers()
         EVec3(0.0f, -4.0f, 0.0f));
     CHECK(tri.CountSharedVertices(shared, 1e-3f) == 2);
 
-    // ETriangle2::GetPoint & GetBarycentric (src/game/triangle.cpp)
+    // ETriangle2::GetPoint & GetBarycentric (src/game_extra/triangle.cpp)
     ETriangle2 tri2;
     tri2.v[0] = EVec2(0.0f, 0.0f);
     tri2.v[1] = EVec2(2.0f, 0.0f);

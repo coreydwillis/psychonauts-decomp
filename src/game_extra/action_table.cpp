@@ -1,5 +1,4 @@
 // Action-table lookup helpers reconstructed from the supported Steam PE32.
-// Roles come from original-only Boyd fixtures (docs/native-boyd-actions.md).
 // Type, member and method names are provisional; only observed fields appear.
 #include "engine.h"
 #include "luafunc.h"

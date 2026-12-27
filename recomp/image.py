@@ -14,7 +14,6 @@ import pefile
 REFERENCE_SHA256 = 'cec69da17e9a5a385f88b8667f9370bf25198a12604a4c251459f68ca077a7e3'
 
 # DIOBJECTDATAFORMAT arrays that the linker placed inside .text.
-# See docs/runtime-imports.md.
 DATA_IN_TEXT = [(0x006EB9A0, 0x006ECCD0)]
 
 PADDING = (0x00, 0x90, 0xCC)
