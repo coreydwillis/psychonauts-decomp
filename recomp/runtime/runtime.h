@@ -8,6 +8,7 @@
 typedef struct { u32 va; GuestFn fn; } RcFunction;
 typedef struct { u32 va; u32 import; } RcThunk;
 typedef struct { u32 slot; const char *dll, *name; } RcImport;
+typedef struct { const char *file; u32 base, entry, crc; } RcModule;
 
 /* Written by translate.py. Each list ends with a zero entry. */
 extern const u32 rc_entry;
@@ -15,6 +16,7 @@ extern const u32 rc_exe_crc;        /* CRC-32 of the translated executable */
 extern const RcFunction rc_functions[];
 extern const RcThunk rc_thunks[];
 extern const RcImport rc_imports[];
+extern const RcModule rc_modules[];  /* the sound DLLs, if there were any */
 
 /* Guest address space. Address 0 up to RC_IMAGE_BASE stays unmapped to catch null pointers. */
 #define RC_HEAP_BASE 0x10000000u

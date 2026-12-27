@@ -35,7 +35,7 @@ def build(directory, sources=None):
     """Compile translated files and the runtime into a library, several files at a time."""
     directory = Path(directory)
     sources = sources or sorted(directory.glob('guest_*.c'))
-    sources = list(sources) + [HERE / 'runtime' / 'runtime.c']
+    sources = list(sources) + [HERE / 'runtime' / name for name in ('runtime.c', 'modules.c', 'paths.c')]
     flags = ['-O1', '-w', '-fPIC', '-fno-strict-aliasing', '-I', str(HERE / 'runtime'), '-I', str(directory)]
     objects, running = [], []
     for s in sources:

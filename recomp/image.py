@@ -2,6 +2,8 @@
 import bisect
 import csv
 import hashlib
+import os
+import re
 import struct
 import zlib
 
@@ -18,6 +20,33 @@ DATA_IN_TEXT = [(0x006EB9A0, 0x006ECCD0)]
 PADDING = (0x00, 0x90, 0xCC)
 
 
+# The sound DLLs carry Microsoft's math functions. Each starts by choosing between SSE2 and x87 code and
+# mentions its own name later. They pass flags between functions, which C can't, so C's are used instead.
+MATH = re.compile(rb'\x83\x3d....\0(?:\x74.|\x0f\x84....)\x83\xec\x08\x0f\xae\x5c\x24\x04'
+                  rb'.{30,50}?\x8d\x64\x24\x08(?:\x75.|\x0f\x85....)\xe9(....)', re.S)
+# Their memcpy and memmove jump through tables that start before their first entry.
+MEMCPY = bytes.fromhex('558bec57568b750c8b4d108b7d088bc18bd103c63bfe76083bf80f82')
+SQRT = re.compile(rb'\x83\xec\x0c\xdd\x14\x24\xe8.{4}\xe8.{4}\x83\xc4\x0c\xc3.{40}\xd9\xfa', re.S)    # never uses SSE2
+MATH_NAMES = {b'exp': 1, b'log': 1, b'log10': 1, b'sin': 1, b'cos': 1, b'tan': 1, b'atan': 1, b'pow': 2}
+
+
+def contents(pe, raw, base):
+    """Sections and imports of a PE file at `base`."""
+    header = pe.OPTIONAL_HEADER.SizeOfHeaders
+    sections = [('headers', base, raw[:header], header, False)]
+    for s in pe.sections:
+        data = s.get_data()[:max(s.Misc_VirtualSize, 0)]
+        sections.append((s.Name.rstrip(b'\0').decode(), base + s.VirtualAddress, data,
+                         s.Misc_VirtualSize, bool(s.Characteristics & 0x20000000)))
+    imports = {}
+    for lib in pe.DIRECTORY_ENTRY_IMPORT:
+        dll = lib.dll.decode().rsplit('.', 1)[0].upper()
+        for imp in lib.imports:
+            name = imp.name.decode() if imp.name else 'ord_%d' % imp.ordinal
+            imports[imp.address] = (dll, name)
+    return sections, imports
+
+
 class Image:
     """A 32-bit image at its fixed base, with executable ranges and imports."""
 
@@ -28,6 +57,8 @@ class Image:
         self.imports = imports  # IAT slot -> (dll, name)
         self.code = [(va, va + len(data)) for _, va, data, _, x in sections if x]
         self.data_in_text = list(data_in_text)
+        self.modules = []   # DLLs that were added: (file name, base, entry, CRC-32)
+        self.starts = []    # their entry points and exports
 
     crc = 0     # of the executable file, so the runtime can tell that it has the same one
 
@@ -40,22 +71,31 @@ class Image:
                              % (digest, REFERENCE_SHA256))
         pe = pefile.PE(data=raw)
         base = pe.OPTIONAL_HEADER.ImageBase
-        sections = [('headers', base, raw[:pe.OPTIONAL_HEADER.SizeOfHeaders],
-                     pe.OPTIONAL_HEADER.SizeOfHeaders, False)]
-        for s in pe.sections:
-            data = s.get_data()[:max(s.Misc_VirtualSize, 0)]
-            sections.append((s.Name.rstrip(b'\0').decode(), base + s.VirtualAddress, data,
-                             s.Misc_VirtualSize, bool(s.Characteristics & 0x20000000)))
-        imports = {}
-        for lib in pe.DIRECTORY_ENTRY_IMPORT:
-            dll = lib.dll.decode().rsplit('.', 1)[0].upper()
-            for imp in lib.imports:
-                name = imp.name.decode() if imp.name else 'ord_%d' % imp.ordinal
-                imports[imp.address] = (dll, name)
-        image = cls(base, base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, sections, imports,
+        image = cls(base, base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, *contents(pe, raw, base),
                     DATA_IN_TEXT)
         image.crc = zlib.crc32(raw)
+        image.end = base + pe.OPTIONAL_HEADER.SizeOfImage
         return image
+
+    def add_dll(self, path):
+        """Add a DLL after what is already there. Its code is translated for that address."""
+        raw = open(path, 'rb').read()
+        pe = pefile.PE(data=raw)
+        base = (self.end + 0xFFFF) & ~0xFFFF
+        pe.relocate_image(base)
+        sections, imports = contents(pe, raw, base)
+        self.sections += sections
+        self.code += [(va, va + len(data)) for _, va, data, _, x in sections if x]
+        self.imports.update(imports)
+        self.end = base + pe.OPTIONAL_HEADER.SizeOfImage
+        entry = base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
+        self.modules.append((os.path.basename(path), base, entry, zlib.crc32(raw)))
+        self.starts += [entry] + [base + e.address for e in pe.DIRECTORY_ENTRY_EXPORT.symbols]
+
+    def code_at(self, va, size):
+        """Up to `size` bytes, fewer at the end of the code."""
+        end = next(b for a, b in self.code if a <= va < b)
+        return self.read(va, min(size, end - va)) or b''
 
     def read(self, va, size):
         for _, start, data, _, _ in self.sections:
@@ -95,9 +135,10 @@ class Program:
         self.switches = set(switches)
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.md.detail = True
-        self.starts = sorted({s for s in starts if image.is_code(s)} | {image.entry})
+        self.starts = sorted({s for s in [*starts, *image.starts] if image.is_code(s)} | {image.entry})
         self.known = set(self.starts)
         self.functions = {}
+        self.library = {}    # va of a C library function in a DLL -> C code to use instead
         self.thunks = {}     # va of "jmp dword ptr [IAT slot]" -> slot
         self.covered = bytearray()
         self.cover_base = min(a for a, _ in image.code)
@@ -148,6 +189,10 @@ class Program:
     def trace(self, start):
         """Follow every path from start. Returns function starts found on the way."""
         fn = self.functions[start] = Function(start)
+        replacement = self.library_function(start)
+        if replacement:
+            self.library[start] = replacement
+            return []
         end = self.end_of(start)
         found, work = [], [start]
 
@@ -197,6 +242,33 @@ class Program:
                 va = nxt
         return found
 
+    def library_function(self, start):
+        """C code for one of Microsoft's C library functions that can't be translated, or None."""
+        code = self.image.code_at(start, 0x200)
+        if code.startswith(MEMCPY):
+            return ('c->a.e = rd32(c, c->sp.e + 4u); '
+                    'memmove(c->mem + c->a.e, c->mem + rd32(c, c->sp.e + 8u), rd32(c, c->sp.e + 12u));')
+        if SQRT.match(code):
+            return 'ST(0) = sqrt(ST(0));'
+        m = MATH.match(code)
+        if not m:
+            return None
+        sse = start + m.end() + struct.unpack('<i', m[1])[0]
+        for i in range(m.end(), len(code) - 4):
+            text = self.image.read(struct.unpack_from('<I', code, i)[0], 8) or b''
+            name = bytes(text).lstrip(bytes(range(1, 9))).split(b'\0')[0]
+            if name in MATH_NAMES:
+                break
+        else:
+            raise SystemExit('unknown math function at 0x%08x' % start)
+        call = name.decode()
+        if self.image.read(sse, 1) == b'\x55':      # the form that takes st(0) and st(1)
+            if MATH_NAMES[name] == 2:
+                return '{ double y = fpop(c); ST(0) = %s(ST(0), y); }' % call
+            return 'ST(0) = %s(ST(0));' % call
+        args = ', '.join('rdf64(c, c->sp.e + %du)' % (4 + 8 * k) for k in range(MATH_NAMES[name]))
+        return 'fpush(c, %s(%s));' % (call, args)
+
     def table(self, base, start, end):
         out = []
         while True:
@@ -219,8 +291,8 @@ class Program:
                 if self.add(va):
                     found.append(va)
 
-        for _, start, data, _, executable in self.image.sections[1:]:
-            if executable:
+        for name, start, data, _, executable in self.image.sections:
+            if executable or name in ('headers', '.reloc', '.rsrc'):
                 continue
             for i in range(0, len(data) - 3, 4):
                 consider(struct.unpack_from('<I', data, i)[0])
@@ -238,7 +310,7 @@ class Program:
         if before and not self.covered[va - 1 - self.cover_base] and before[0] not in PADDING \
                 and before[0] != 0xC3:
             return False
-        code = self.image.read(va, 4096) or self.image.read(va, 16) or b''
+        code = self.image.code_at(va, 4096)
         for ins in self.md.disasm(code, va):
             if ins.mnemonic in ('ret', 'jmp'):
                 return True
