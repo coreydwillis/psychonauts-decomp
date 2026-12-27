@@ -1,4 +1,4 @@
-// Script functions, file name made up.
+// Script functions that src/game/dialog_lua.cpp doesn't have. File name made up.
 
 #include <stdio.h>
 #include <string.h>
@@ -67,13 +67,6 @@ void EDialogBubble::SetSelection(int index) // 0x005d9340
     if (--index < 0)
         index = 0;
     m_selection = index;
-}
-
-inline void SetDialogFontScale(EVec2 text, EVec2 choices)
-{
-    EDialogBubble *bubble = g_game->m_dialogBubble;
-    bubble->m_textScale = text;
-    bubble->m_choiceScale = choices;
 }
 
 inline void SetDialogFontColors(Color text, Color choices)
@@ -207,10 +200,6 @@ struct EMainMenu {
     bool m_showText;                // 0x2e0
 };
 
-struct ESlideshow {
-    void Start(const char *name, int count, const char *a);
-};
-
 struct ERankupCheering {
     bool IsDone() { return m_4 == 0 || m_0 == 0; }
     void SetCollectibleAlpha(float time, int show, float delay);
@@ -273,39 +262,6 @@ void ERankupCheering::SetCollectibleAlpha(float time, int show, float delay) // 
     m_elapsed = 0.0f;
     m_active = true;
 }
-
-struct EHUDCounterExtra;
-
-struct EScavengerSheet {
-    void Show(bool show);
-    int GetCollectedFigmentCount();
-
-    char pad0[0x175];
-    unsigned char m_exitFromJournal;    // 0x175
-};
-
-struct EMainMenuPage {
-    char pad0[0x130];
-    bool m_startPressed;            // 0x130
-};
-
-struct ECredits {
-    bool IsDone() { return m_done; }
-    void Add(const char *a, const char *b);
-    void Init(int flags);
-    void Stop();
-
-    char pad0[0x30];
-    bool m_done;                    // 0x30
-};
-
-// Constants the original gets from shared headers. Every file that includes them
-// has its own copy, set up by a dynamic initializer at startup.
-static const EVec2 CONST_VEC2(32.0f, 325.0f);
-static const float CONST_150 = 150.0f;
-static const float CONST_50 = 50.0f;
-static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
-static const EQuat IDENTITY_QUAT(0.0f, 0.0f, 0.0f, 1.0f);
 
 // a 3D text the scripts placed
 struct EText3D {
@@ -486,76 +442,6 @@ void E2DLinesManager::RemoveLine(void *line) // 0x00555480
     l->m_removing = true;
 }
 
-
-// names of the options in the profile, 0x77f5e0
-extern const char *g_profileOptionNames[];
-
-LUA_FUNCTION_NOSTACK_TODO(SayLine)
-
-LUA_FUNCTION(PreloadSaylineHead)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *pszHead = GetStringArg(L, 1, false);
-    char name[0x100];
-    strncpy(name, pszHead, 0xff);
-    char *pszDot = strchr(name, '.');
-    if (pszDot)
-        *pszDot = 0;
-    char path[0x100];
-    _snprintf(path, 0xff, "workresource\\Textures\\UI\\Sayline Heads\\%s.dds", name);
-    path[0xfe] = 0;
-    g_game->m_resources->AddTexture(path, 1, 0);
-    return 0;
-}
-
-static inline void SetSaylinePos(EVec2 pos)
-{
-    g_game->GetSaylines()->m_position = pos;
-}
-
-LUA_FUNCTION(SetSaylinePosition)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    EVec2 pos(32.0f, 325.0f);
-    if (lua_type(L, 1) != LUA_TNIL)
-        pos.x = lua_tonumber(L, 1);
-    if (lua_type(L, 2) != LUA_TNIL)
-        pos.y = lua_tonumber(L, 2);
-    SetSaylinePos(pos);
-    return 0;
-}
-
-LUA_FUNCTION(ResetSaylinePosition)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->m_saylines->m_resetPosition = true;
-    return 0;
-}
-
-LUA_FUNCTION(IsSaylineDone)
-{
-    if (lua_gettop(L) < 1 || lua_gettop(L) > 1)
-        return 0;
-    const void *arg = lua_topointer(L, 1);
-    EScriptObject *pSpeaker = GetScriptObjectArg(L, (int)arg, false, false);
-    if (pSpeaker) {
-        bool done = g_game->m_saylines->IsDialogDone(pSpeaker);
-        if (done)
-            lua_pushint(L, 1);
-        else
-            lua_pushint(L, 0);
-        return 1;
-    }
-    lua_pushint(L, 0);
-    return 1;
-}
-
 LUA_FUNCTION(SetMeshSayLineParams)
 {
     if (lua_gettop(L) < 11 || lua_gettop(L) > 11)
@@ -590,31 +476,6 @@ LUA_FUNCTION(SetMeshSayLineParams)
     v->m_scaleY = (float)lua_tonumber(L, 10);
     v->m_fade = (float)lua_tonumber(L, 11);
     return 0;
-}
-
-LUA_FUNCTION(RemoveSayline)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : true;
-    g_game->m_saylines->DeleteAllDialog(all);
-    return 0;
-}
-
-LUA_FUNCTION(IsLSOShowingDialog)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
-    if (!so)
-        return 0;
-    if (so && so == g_game->m_saylines->GetCurrentSaylineScriptObject())
-        lua_pushnumber(L, 1.0f);
-    else
-        lua_pushnumber(L, 0.0f);
-    return 1;
 }
 
 LUA_FUNCTION(SetPrintMessageParams)
@@ -652,116 +513,6 @@ LUA_FUNCTION(SetPrintMessageParams)
     v->m_scaleX = (float)lua_tonumber(L, 9);
     v->m_scaleY = (float)lua_tonumber(L, 10);
     v->m_fade = (float)lua_tonumber(L, 11);
-    return 0;
-}
-
-LUA_FUNCTION(DeletePrintMessages)
-{
-    if (lua_gettop(L) < 0 || lua_gettop(L) > 0)
-        return 0;
-    g_game->m_hud.DeletePrintMessages();
-    return 0;
-}
-
-LUA_FUNCTION(IsPrintMessageDone)
-{
-    if (lua_gettop(L) < 0 || lua_gettop(L) > 0)
-        return 0;
-    bool done = g_game->GetHUD()->IsPrintMessageDone();
-    if (done)
-        lua_pushint(L, 1);
-    else
-        lua_pushint(L, 0);
-    return 1;
-}
-
-LUA_FUNCTION_NOSTACK_TODO(PrintMessage)
-
-LUA_FUNCTION(PrintNote)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *str = lua_tostring(L, 1);
-    g_game->m_hud.PrintNote(str);
-    return 0;
-}
-
-LUA_FUNCTION(SetProximityHint)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 2))
-        return 0;
-    const char *str = n >= 1 ? GetStringArg(L, 1, true) : 0;
-    bool flag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    g_game->m_hud.SetProximityHint(str, flag);
-    return 0;
-}
-
-LUA_FUNCTION(SetCollectedItemFlyTime)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    float time = GetNumberArg(L, 1, false);
-    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(time, 1, 0.0f);
-    return 0;
-}
-
-LUA_FUNCTION(SetCollectedItemText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
-        return 0;
-    const char *s = GetStringArg(L, 1, false);
-    bool flag = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    g_game->m_hud.SetCollectedItemText(s, flag);
-    return 0;
-}
-
-LUA_FUNCTION(ClearCollectedItemText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->GetHUD()->ClearCollectedItemText();
-    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(2000.0f, 0, 1000.0f);
-    {
-        char unused[0x24];
-    }
-    return 0;
-}
-
-LUA_FUNCTION(HideFordCheering)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    float time = GetNumberArg(L, 1, false);
-    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(time, 1, 0.0f);
-    return 0;
-}
-
-LUA_FUNCTION(RestoreFordCheering)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(2000.0f, 0, 1000.0f);
-    return 0;
-}
-
-LUA_FUNCTION(Text3DAttachToBone)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    void *szText = lua_toid(L, 1);
-    EMeshEntity *e = GetTriggerArg(L, 2, false);
-    if (!e)
-        return 0;
-    const char *szBone = GetStringArg(L, 3, false);
-    g_game->m_text3d->AttachToEntityBone(szText, e, szBone);
     return 0;
 }
 
@@ -829,60 +580,6 @@ LUA_FUNCTION(AdjustColor3)
     g /= 255.0f;
     u->m_color = g;
     return 0;
-}
-
-LUA_FUNCTION(AdjustPos3)
-{
-    int aN = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
-        return 0;
-    void *id = lua_toid(L, 1);
-    float x = GetNumberArg(L, 2, false);
-    float y = GetNumberArg(L, 3, false);
-    float z = GetNumberArg(L, 4, false);
-    EText3D *pText = g_game->m_text3d->GetLine3(id);
-    if (!pText)
-        return 0;
-    EVec3 myPos(x, y, z);
-    pText->m_offset = myPos;
-    return 0;
-}
-
-LUA_FUNCTION(AdjustScale3)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
-        return 0;
-    void *theId = lua_toid(L, 1);
-    float fXVal = GetNumberArg(L, 2, false);
-    float y = GetNumberArg(L, 3, false);
-    float z = GetNumberArg(L, 4, false);
-    EText3D *pText = g_game->m_text3d->GetLine3(theId);
-    if (!pText)
-        return 0;
-    EVec3 pos(fXVal, y, z);
-    pText->m_scale = pos;
-    return 0;
-}
-
-LUA_FUNCTION(RemoveText3)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    void *text = lua_toid(L, 1);
-    g_game->m_text3d->RemoveLine3(text);
-    return 0;
-}
-
-LUA_FUNCTION(GetLocalizedText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *nId = GetStringArg(L, 1, false);
-    lua_pushstring(L, g_game->GetLocalizedText(nId));
-    return 1;
 }
 
 LUA_FUNCTION(DrawStringWorldSpace)
@@ -1007,41 +704,6 @@ LUA_FUNCTION(DisplayText)
     return 1;
 }
 
-LUA_FUNCTION(TextFadeOnHUD)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    void *s = lua_toid(L, 1);
-    bool in = GetNumberArg(L, 2, false) != 0;
-    g_game->m_text3d->SetTextEnableFadeForHUD2(s, in);
-    return 0;
-}
-
-LUA_FUNCTION(SetTextPriority)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    void *str = lua_toid(L, 1);
-    unsigned int nPriority = GetNumberArg(L, 2, false);
-    g_game->m_text3d->SetDrawPriority(str, nPriority);
-    return 0;
-}
-
-LUA_FUNCTION(RemoveText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    unsigned int text = (unsigned int)lua_toid(L, 1);
-    if (text < 0)
-        ;
-    else
-        g_game->m_text3d->RemoveLine2((void *)text);
-    return 0;
-}
-
 LUA_FUNCTION(AdjustTextLine)
 {
     int x, y;
@@ -1121,27 +783,6 @@ LUA_FUNCTION(AdjustTextLine)
     return 0;
 }
 
-LUA_FUNCTION(ShowHealth)
-{
-    g_game->m_hudElements.Show(1, 1);
-    return 0;
-}
-
-LUA_FUNCTION(HideHUD)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
-        return 0;
-    bool bHide = GetNumberArg(L, 1, false) != 0;
-    bool overlay = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
-    g_game->m_hudHidden = bHide;
-    if (g_game->m_hudHidden)
-        g_game->m_hudOverlayHidden = overlay;
-    else
-        g_game->m_hudOverlayHidden = false;
-    return 0;
-}
-
 LUA_FUNCTION(CollectiblePickedUp)
 {
     int w = lua_gettop(L);
@@ -1181,37 +822,6 @@ LUA_FUNCTION(CollectiblePickedUp)
     return 0;
 }
 
-LUA_FUNCTION(UI_SetNumCollectibles)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    const char *type = GetStringArg(L, 1, false);
-    int cnt = (int)GetNumberArg(L, 2, false);
-    if (!_stricmp(type, "arrowhead"))
-        g_game->GetArrowheadCounter()->m_count = cnt;
-    if (!_stricmp(type, "PSICards"))
-        g_game->GetPsiCardCounter()->m_count = cnt;
-    return 0;
-}
-
-LUA_FUNCTION(UI_AdjustCollectible)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    const char *type = GetStringArg(L, 1, false);
-    int iCount = (int)GetNumberArg(L, 2, false);
-    EMeshEntity *curFromVal = GetTriggerArg(L, 3, false);
-    if (!curFromVal)
-        return 0;
-    if (iCount && !_stricmp(type, "arrowhead"))
-        g_game->m_hudElements.m_arrowheads->Add(iCount, curFromVal, 0);
-    else if (iCount && !_stricmp(type, "PSICards"))
-        g_game->m_hudElements.m_psiCards->Add(iCount, curFromVal, 0);
-    return 0;
-}
-
 LUA_FUNCTION(UI_AddFigment)
 {
     int w = lua_gettop(L);
@@ -1229,16 +839,6 @@ LUA_FUNCTION(UI_AddFigment)
         EVec2 z(n, g);
         ((EHUDElementsExt *)&g_game->m_hudElements)->AddFigment(z, *u->m_data, b, v);
     }
-    return 0;
-}
-
-LUA_FUNCTION(ShowRecPlayInfo)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool show = GetNumberArg(L, 1, false) != 0;
-    g_game->GetRecorder()->m_showInfo = show;
     return 0;
 }
 
@@ -1265,22 +865,8 @@ LUA_FUNCTION(RecordControllerInput)
     return 0;
 }
 
-LUA_FUNCTION(AttractModeRecordInput)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *szLevel = GetStringArg(L, 1, false);
-    char path[0x100];
-    strncpy(path, "workresource\\Levels\\", 0xff);
-    strncat(path, szLevel, 0x32);
-    if (!strchr(path, '.'))
-        strncat(path, ".plb", 0x32);
-    path[0xfe] = 0;
-    g_game->m_recorder->Record(path);
-    return 0;
-}
-
+// src/game has this function too. It stays here because its call identifies a
+// function of game_extra for objmatch.py.
 LUA_FUNCTION(AttractModeRecordInputUseSaveGame)
 {
     int n = lua_gettop(L);
@@ -1291,6 +877,8 @@ LUA_FUNCTION(AttractModeRecordInputUseSaveGame)
     return 0;
 }
 
+// src/game has this function too. It stays here because its call identifies a
+// function of game_extra for objmatch.py.
 LUA_FUNCTION(AttractModePlaybackInputUseSaveGame)
 {
     int n = lua_gettop(L);
@@ -1298,81 +886,6 @@ LUA_FUNCTION(AttractModePlaybackInputUseSaveGame)
         return 0;
     const char *name = GetStringArg(L, 1, false);
     g_game->m_recorder->AttractModePlaybackUseSavedGame(name);
-    return 0;
-}
-
-LUA_FUNCTION(AttractModePlaybackInput)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    g_game->m_recorder->PlaybackFile(name);
-    return 0;
-}
-
-LUA_FUNCTION(StopRecordingInput)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    bool recording = g_game->m_recorder->m_recording;
-    if (recording)
-        g_game->m_recorder->StopRecording();
-    return 0;
-}
-
-LUA_FUNCTION(StopPlaybackInput)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    bool bPlaying = g_game->m_recorder->m_playing;
-    if (bPlaying)
-        g_game->m_recorder->StopPlayback();
-    return 0;
-}
-
-LUA_FUNCTION(IsPlaybackDone)
-{
-    if (lua_gettop(L) < 0 || lua_gettop(L) > 0)
-        return 0;
-    bool playing = g_game->m_recorder->m_playing;
-    int done = !playing;
-    lua_pushint(L, done);
-    return 0;
-}
-
-LUA_FUNCTION(IsPlaybackMode)
-{
-    if (lua_gettop(L) < 0 || lua_gettop(L) > 0)
-        return 0;
-    bool playing = g_game->m_recorder->m_playing;
-    int mode = playing != 0;
-    lua_pushint(L, mode);
-    return 0;
-}
-
-LUA_FUNCTION(IsRecordMode)
-{
-    if (lua_gettop(L) < 0 || lua_gettop(L) > 0)
-        return 0;
-    bool recording = g_game->m_recorder->m_recording;
-    int mode = recording != 0;
-    lua_pushint(L, mode);
-    return 0;
-}
-
-LUA_FUNCTION(PlaybackControllerInput)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    const char *name = n >= 1 ? GetStringArg(L, 1, true) : 0;
-    if (name)
-        g_game->m_recorder->Playback(name, 0);
-    else
-        g_game->m_recorder->Playback("Demo", 0);
     return 0;
 }
 
@@ -1408,16 +921,6 @@ LUA_FUNCTION(Add2DLine)
     int iId = g_game->m_lines2d->AddLine(kL);
     lua_pushint(L, iId);
     return 1;
-}
-
-LUA_FUNCTION(Remove2DLine)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    void *pLine = lua_toid(L, 1);
-    g_game->m_lines2d->RemoveLine(pLine);
-    return 0;
 }
 
 // x1, y1, x2, y2, red, green, blue, optional width and alpha. The line is drawn for one frame.
@@ -1554,58 +1057,6 @@ LUA_FUNCTION(SpriteAdjust)
     return 0;
 }
 
-LUA_FUNCTION(SpriteColor)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 5, 5))
-        return 0;
-    void *sprite = lua_toid(L, 1);
-    Color colorNum = GetColorArg(L, 2, false);
-    g_game->m_overlay->ColorSprite(sprite, colorNum);
-    return 0;
-}
-
-LUA_FUNCTION(SpriteFadeOnHUD)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
-        return 0;
-    void *pSprite = lua_toid(L, 1);
-    bool in = GetNumberArg(L, 2, false) != 0;
-    int nFrames1 = n >= 3 ? (int)GetNumberArg(L, 3, true) : 0;
-    g_game->m_overlay->SetSpriteEnableFadeForHUD(pSprite, in, nFrames1);
-    return 0;
-}
-
-LUA_FUNCTION(RemoveSprite)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    void *sprite = lua_toid(L, 1);
-    g_game->m_overlay->RemoveSprite(sprite);
-    return 0;
-}
-
-LUA_FUNCTION(CustomAutosave)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    g_game->m_hudElements.CustomAutosave(name);
-    return 0;
-}
-
-LUA_FUNCTION(Autosave)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->m_hudElements.Autosave("Autosave");
-    return 0;
-}
-
 LUA_FUNCTION(RegisterCollectible)
 {
     int w = lua_gettop(L);
@@ -1671,8 +1122,6 @@ LUA_FUNCTION(DialogChoiceAddOatmealTextures)
     return 0;
 }
 
-LUA_FUNCTION_NOSTACK_TODO(DialogChoiceBubble)
-
 LUA_FUNCTION(DialogChoiceSetLineColor)
 {
     int w = lua_gettop(L);
@@ -1696,32 +1145,6 @@ LUA_FUNCTION(DialogChoiceSetLineColor)
     return 0;
 }
 
-LUA_FUNCTION(SetDialogBubbleCurSelection)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int index = (int)GetNumberArg(L, 1, false);
-    g_game->m_dialogBubble->SetSelection(index);
-    return 0;
-}
-
-LUA_FUNCTION(ExitDialogChoiceBubble)
-{
-    g_game->m_dialogBubble->Exit(-1);
-    return 0;
-}
-
-LUA_FUNCTION(SetDialogBubbleFont)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int font = (int)GetNumberArg(L, 1, false);
-    g_game->GetDialogBubble()->m_font = font;
-    return 0;
-}
-
 LUA_FUNCTION(SetDialogBubbleFontColors)
 {
     int v = lua_gettop(L);
@@ -1738,17 +1161,6 @@ LUA_FUNCTION(SetDialogBubbleFontColors)
     Color f(g, u, q, 255.0f);
     f /= 255.0f;
     SetDialogFontColors(k, f);
-    return 0;
-}
-
-LUA_FUNCTION(SetDialogBubbleFontScale)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    float theText = GetNumberArg(L, 1, false);
-    float choices = GetNumberArg(L, 2, false);
-    SetDialogFontScale(EVec2(theText, theText), EVec2(choices, choices));
     return 0;
 }
 
@@ -1774,63 +1186,6 @@ LUA_FUNCTION(JournalAddGoal)
     } else {
         return 0;
     }
-}
-
-LUA_FUNCTION(JournalCompletedGoal)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (page)
-        page->GetJournal()->CompletedGoal(name);
-    return 0;
-}
-
-LUA_FUNCTION(JournalRemoveAllGoals)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (page)
-        page->GetJournal()->RemoveAllGoals();
-    return 0;
-}
-
-LUA_FUNCTION(JournalAddScrapbookItem)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
-        return 0;
-    const char *szA = GetStringArg(L, 1, false);
-    const char *b = GetStringArg(L, 2, false);
-    const char *c = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EQuickPage *thePage = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (thePage) {
-        EScrapbook *book = thePage->m_scrapbook;
-        if (book)
-            book->AddScrapbookItem(b, szA, c);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(JournalAddEmoBagItem)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 3))
-        return 0;
-    const char *szA = GetStringArg(L, 1, false);
-    const char *b = GetStringArg(L, 2, false);
-    const char *c = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EQuickPage *thePage = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (thePage) {
-        EScrapbook *book = thePage->m_scrapbook;
-        if (book)
-            book->AddEmoBagItem(b, szA, c);
-    }
-    return 0;
 }
 
 LUA_FUNCTION(JournalAddMovie)
@@ -1866,91 +1221,6 @@ LUA_FUNCTION(JournalAddMovie)
         }
         if (f)
             f->AddMovie(i, q);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(RegisterScrapbookEnvelope)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    const char *fAngle = GetStringArg(L, 1, false);
-    const char *b = GetStringArg(L, 2, false);
-    const char *c = GetStringArg(L, 3, false);
-    EQuickPage *pPageArg = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (pPageArg) {
-        EScrapbook *pBookCur = pPageArg->m_scrapbook;
-        if (pBookCur)
-            pBookCur->RegisterEnvelope(fAngle, b, c);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(ShowQuickPickMenu)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    bool show = n >= 1 ? GetNumberArg(L, 1, true) != 0 : true;
-    if (show)
-        g_game->m_menus->ShowQuickMenu(0);
-    else
-        g_game->GetMenus()->HideQuickPickMenu();
-    return 0;
-}
-
-LUA_FUNCTION(ShowJournal)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int page = (int)GetNumberArg(L, 1, false);
-    if (g_game->m_journalEnabled && !GetScriptManager()->IsBusy()) {
-        EQuickPage *menu = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-        if (menu) {
-            menu->Open(1);
-            g_game->m_menus->ToggleInGameMenu();
-        }
-    }
-    return 0;
-}
-
-LUA_FUNCTION(ExitJournal)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->m_menus->ExitJournal();
-    return 0;
-}
-
-LUA_FUNCTION(JournalAddGameMenuItem)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    const char *szCommand1 = GetStringArg(L, 2, false);
-    EQuickPage *pPage = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (pPage) {
-        EGameMenuList *pList2 = pPage->m_gameMenu;
-        if (pList2)
-            pList2->Add(name, szCommand1);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(JournalRemoveGameMenuItem)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-    if (page) {
-        EGameMenuList *list = page->m_gameMenu;
-        if (list)
-            list->Remove();
     }
     return 0;
 }
@@ -1995,145 +1265,6 @@ void EProfileControlHandler::SetReadyForInput(bool done) // 0x00544ff0
     m_currentBunk = m_targetBunk;
 }
 
-LUA_FUNCTION(BunkhouseUIAnimComplete)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    int val = n >= 1 ? (int)GetNumberArg(L, 1, true) : 1;
-    unsigned char done = val == 1;
-    if (done) {
-        if (g_game->m_bunkhouse->IsCamWaypointDone())
-            g_game->m_bunkhouse->SetReadyForInput(1);
-    } else {
-        g_game->m_bunkhouse->SetReadyForInput(0);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(BunkhouseUIShowKeyboardUI)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    int amount = n >= 1 ? (int)GetNumberArg(L, 1, true) : 1;
-    unsigned char show = amount == 1;
-    g_game->m_bunkhouse->m_showKeyboard = show;
-    return 0;
-}
-
-LUA_FUNCTION(BunkhouseUIPauseControls)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    int val = n >= 1 ? (int)GetNumberArg(L, 1, true) : 1;
-    unsigned char pause = val == 1;
-    g_game->GetBunkhouse()->m_pauseControls = pause;
-    return 0;
-}
-
-LUA_FUNCTION(BunkhouseUIGetBunkDisplayName)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int index = (int)GetNumberArg(L, 1, false);
-    const char *szName = g_game->m_bunkhouse->GetBunkDisplayName(index - 1);
-    lua_pushstring(L, szName);
-    return 1;
-}
-
-LUA_FUNCTION(InitKeypad)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 3))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    EScriptObject *listenerVal = n >= 2 ? GetScriptObjectArg(L, 2, false, false) : 0;
-    bool flag = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    EHUDElements *pHudVal = &g_game->m_hudElements;
-    pHudVal->m_keypad->Init(name, flag, listenerVal);
-    return 0;
-}
-
-LUA_FUNCTION(ExitKeypad)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    int code = 0;
-    EHUDElements *hud = &g_game->m_hudElements;
-    hud->m_keypad->Exit();
-    return 0;
-}
-
-LUA_FUNCTION(KeypadAddNumber)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int nNumber3 = (int)GetNumberArg(L, 1, false);
-    EHUDElements *hud = &g_game->m_hudElements;
-    hud->m_keypad->AddNumber(nNumber3);
-    return 0;
-}
-
-LUA_FUNCTION(AddPolishedMenuTitle)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *szTitle = GetStringArg(L, 1, false);
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("OfficialLevelMenu");
-    if (!page)
-        return 0;
-    int nId = page->AddTitle(szTitle);
-    lua_pushint(L, nId);
-    return 1;
-}
-
-LUA_FUNCTION(AddLevelsToPolishedMenu)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    int total = (int)GetNumberArg(L, 1, false);
-    const char *szA = GetStringArg(L, 2, false);
-    const char *enable = GetStringArg(L, 3, false);
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("OfficialLevelMenu");
-    if (!page)
-        return 0;
-    page->AddLevels(total, szA, enable);
-    return 0;
-}
-
-LUA_FUNCTION(AddQuickMenuItem)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    const char *szName = GetStringArg(L, 1, false);
-    const char *szCommand2 = GetStringArg(L, 2, false);
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
-    if (!page)
-        return 0;
-    page->AddItem(szName, szCommand2);
-    return 0;
-}
-
-LUA_FUNCTION(ClearAllQuickMenuItems)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
-    if (!page)
-        return 0;
-    page->ClearMenuItems();
-    return 0;
-}
-
 LUA_FUNCTION(SetQuickMenuTextColor)
 {
     int w = lua_gettop(L);
@@ -2147,21 +1278,6 @@ LUA_FUNCTION(SetQuickMenuTextColor)
     float i = GetNumberArg(L, 3, false);
     Color f(u / 255.0, n / 255.0, i / 255.0, 1.0f);
     v->SetTextColor(f);
-    return 0;
-}
-
-LUA_FUNCTION(SetQuickMenuFont)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
-    if (!page)
-        return 0;
-    int font = (int)GetNumberArg(L, 1, false);
-    if (font > 4 || font < 1)
-        font = 1;
-    page->m_font = font;
     return 0;
 }
 
@@ -2185,25 +1301,6 @@ LUA_FUNCTION(AddTutorialBox)
     int w = ((ETutorialBoxMgr *)g_game->m_88dc)->AddTutorialBox(b, u, i, v, g);
     lua_pushid(L, w);
     return 1;
-}
-
-LUA_FUNCTION(InitMap)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    g_game->m_menus->InitMap(name);
-    return 0;
-}
-
-LUA_FUNCTION(ShowMap)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->m_menus->ShowMap();
-    return 0;
 }
 
 LUA_FUNCTION(AddMapLabel)
@@ -2254,199 +1351,8 @@ LUA_FUNCTION(CollectibleToJournalDisplay)
     return 0;
 }
 
-LUA_FUNCTION(HUDRankup)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    float val = GetNumberArg(L, 1, false);
-    float fY = GetNumberArg(L, 2, false);
-    int nRank = (int)GetNumberArg(L, 3, false);
-    g_game->m_hudElements.m_rank->Rankup(EVec2(val, fY), nRank);
-    return 0;
-}
-
-LUA_FUNCTION(ActivateBunkControlHandler)
-{
-    g_game->SetControlHandler(12, 0);
-    return 0;
-}
-
-LUA_FUNCTION(DeactivateBunkControlHandler)
-{
-    g_game->m_bunkhouse->Deactivate();
-    g_game->SetControlHandler(0, 0);
-    return 0;
-}
-
-LUA_FUNCTION(ActivateMainMenuControlHandler)
-{
-    g_game->SetControlHandler(18, 0);
-    return 0;
-}
-
-LUA_FUNCTION(DeactivateMainMenuControlHandler)
-{
-    g_game->m_mainMenu->Deactivate();
-    g_game->SetControlHandler(0, 0);
-    return 0;
-}
-
-LUA_FUNCTION(ActivateFigmentControlHandler)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->SetUIControlHandler(19);
-    return 0;
-}
-
-LUA_FUNCTION(ActivateSlideshowControlHandler)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    int c = (int)GetNumberArg(L, 2, false);
-    const char *music = GetStringArg(L, 3, false);
-    g_game->SetUIControlHandler(17);
-    g_game->m_slideshow->Start(name, c, music);
-    return 0;
-}
-
-LUA_FUNCTION(DeactivateSlideshowControlHandler)
-{
-    g_game->SetUIControlHandler(-1);
-    return 0;
-}
-
-LUA_FUNCTION(InitPlayerMood)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
-        return 0;
-    if (n == 2) {
-        float mood = GetNumberArg(L, 1, false);
-        float time = n >= 2 ? GetNumberArg(L, 2, true) : 0.0f;
-    } else if (lua_gettop(L) == 1) {
-        float mood = GetNumberArg(L, 1, false);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(GetPlayerMaxMood)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    lua_pushint(L, 0);
-    return 1;
-}
-
-LUA_FUNCTION(SetPlayerMaxMood)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    float mood = GetNumberArg(L, 1, false);
-    return 0;
-}
-
-LUA_FUNCTION(AdjustPlayerMood)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    float mood = GetNumberArg(L, 1, false);
-    return 0;
-}
-
-LUA_FUNCTION(GetPlayerMood)
-{
-    lua_pushint(L, 0);
-    return 1;
-}
-
-LUA_FUNCTION(SetCamInvertPitch)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    bool invert = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    EProfile *pProfile = g_game->GetSave()->GetCurrentProfile();
-    if (!pProfile)
-        return 0;
-    pProfile->SetOption(g_profileOptionNames[1], &invert, false);
-    pProfile->Save();
-    return 0;
-}
-
-LUA_FUNCTION(SetCamInvertYaw)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    bool invert = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    EProfile *pProfile = g_game->GetSave()->GetCurrentProfile();
-    if (!pProfile)
-        return 0;
-    pProfile->SetOption(g_profileOptionNames[0], &invert, false);
-    pProfile->Save();
-    return 0;
-}
-
-LUA_FUNCTION(SetCamFirstPersonInvertPitch)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 1))
-        return 0;
-    bool invert = n >= 1 ? GetNumberArg(L, 1, true) != 0 : false;
-    EProfile *pProfile = g_game->GetSave()->GetCurrentProfile();
-    if (!pProfile)
-        return 0;
-    pProfile->SetOption(g_profileOptionNames[2], &invert, false);
-    pProfile->Save();
-    return 0;
-}
-
-LUA_FUNCTION(RankupCheerNoPower)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 3, 3))
-        return 0;
-    float val = GetNumberArg(L, 1, false);
-    float fY = GetNumberArg(L, 2, false);
-    const char *s = GetStringArg(L, 3, false);
-    g_game->m_hudElements.m_rankupCheer->InitCheeringNoPower(EVec2(val, fY), s);
-    return 0;
-}
-
-LUA_FUNCTION(IsRankupCheerDone)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    bool done = g_game->m_hudElements.m_rankupCheer->IsDone();
-    if (done)
-        lua_pushnumber(L, 1.0f);
-    else
-        lua_pushnumber(L, 0.0f);
-    return 1;
-}
-
-LUA_FUNCTION(RankupCheerNewPower)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 4, 4))
-        return 0;
-    float val = GetNumberArg(L, 1, false);
-    float fY = GetNumberArg(L, 2, false);
-    const char *s = GetStringArg(L, 3, false);
-    EGameTexture *pTex2 = (EGameTexture *)GetResourceArg(L, 4);
-    g_game->m_hudElements.m_cheering->InitCheeringNewPower(EVec2(val, fY), s, *pTex2->m_data);
-    return 0;
-}
-
+// src/game has this function too. It stays here because its call identifies a
+// function of game_extra for objmatch.py.
 LUA_FUNCTION(RemoveRankupCheer)
 {
     int n = lua_gettop(L);
@@ -2454,187 +1360,6 @@ LUA_FUNCTION(RemoveRankupCheer)
         return 0;
     g_game->m_hudElements.m_cheering->RemoveCheering();
     return 0;
-}
-
-LUA_FUNCTION(DrawMainMenuText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int index = (int)GetNumberArg(L, 1, false);
-    index--;
-    g_game->m_mainMenu->DrawText(index);
-    return 0;
-}
-
-LUA_FUNCTION(HideMainMenuText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int index = (int)GetNumberArg(L, 1, false);
-    index--;
-    g_game->m_mainMenu->HideText(index);
-    return 0;
-}
-
-LUA_FUNCTION(ShowHUDCollectible)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    int nType2 = (int)GetNumberArg(L, 1, false);
-    bool show = GetNumberArg(L, 2, false) != 0;
-    if (nType2 == 1)
-        g_game->m_hudElements.m_rank->Show(show);
-    else if (nType2 == 2)
-        g_game->m_hudElements.m_arrowheads->Show(show);
-    return 0;
-}
-
-LUA_FUNCTION(IsSubtitlesEnabled)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    int on = g_game->m_subtitles != 0;
-    lua_pushint(L, on);
-    return 1;
-}
-
-LUA_FUNCTION(MainMenuProcessSelection)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    int index = (int)GetNumberArg(L, 1, false);
-    g_game->m_mainMenu->ProcessSelection(index - 1);
-    return 0;
-}
-
-LUA_FUNCTION(PauseMenuControlHandler)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool pause = GetNumberArg(L, 1, false) != 0;
-    g_game->m_mainMenu->m_pauseControlHandler = pause;
-    return 0;
-}
-
-LUA_FUNCTION(ShowMainMenuText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool show = GetNumberArg(L, 1, false) != 0;
-    g_game->GetMainMenu()->m_showText = show;
-    return 0;
-}
-
-LUA_FUNCTION(ShowScavengerHuntSheet)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool show = GetNumberArg(L, 1, false) != 0;
-    if (!g_game->m_e5)
-        g_game->m_menus->GetScavengerSheet()->Show(show);
-    return 0;
-}
-
-LUA_FUNCTION(ClearRazTable)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->GetSave()->ClearRazTable();
-    g_game->m_hudElements.m_rankupCheer->RemoveCheering();
-    g_game->m_hudElements.m_cheering->RemoveCheering();
-    return 0;
-}
-
-LUA_FUNCTION(AddCompletedGoalDisplay)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 2))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    const char *pGoal = n >= 2 ? GetStringArg(L, 2, true) : 0;
-    if (!g_game->m_goalDisplay)
-        return 0;
-    g_game->m_hudElements.AddCompletedGoal(name);
-    if (pGoal) {
-        EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
-        if (page)
-            page->GetJournal()->CompletedGoal(pGoal);
-    }
-    return 0;
-}
-
-LUA_FUNCTION(AddNewGoalDisplay)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    const char *name = GetStringArg(L, 1, false);
-    if (g_game->m_goalDisplay)
-        g_game->m_hudElements.AddNewGoal(name);
-    return 0;
-}
-
-LUA_FUNCTION(IsNewGoalDisplayDone)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    if (!g_game->m_goalDisplay)
-        lua_pushnumber(L, 1.0f);
-    else if (g_game->m_hudElements.IsNewGoalDone())
-        lua_pushnumber(L, 1.0f);
-    else
-        lua_pushnumber(L, 0.0f);
-    return 1;
-}
-
-LUA_FUNCTION(IsCompletedGoalDisplayDone)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    if (!g_game->m_goalDisplay)
-        lua_pushnumber(L, 1.0f);
-    else if (g_game->m_hudElements.IsCompletedGoalDone())
-        lua_pushint(L, 1);
-    else
-        lua_pushint(L, 0);
-    return 1;
-}
-
-LUA_FUNCTION(DoesContinueExist)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    bool exists = g_game->m_save->m_continueExists;
-    if (exists)
-        lua_pushint(L, 1);
-    else
-        lua_pushint(L, 0);
-    return 1;
-}
-
-LUA_FUNCTION(DoesAnyGameProfileExist)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    bool exists = g_game->m_save->m_anyProfile;
-    if (exists)
-        lua_pushint(L, 1);
-    else
-        lua_pushint(L, 0);
-    return 1;
 }
 
 LUA_FUNCTION(AddCreditsTextToMesh)
@@ -2681,88 +1406,6 @@ LUA_FUNCTION(SetCreditsText)
     return 1;
 }
 
-LUA_FUNCTION(PurgeCreditsText)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->m_mainMenu->PurgeCredits();
-    return 0;
-}
-
-LUA_FUNCTION(IsMainMenuStartPressed)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    EMainMenuPage *page = g_game->m_menus->m_mainPage;
-    if (page->m_startPressed)
-        lua_pushint(L, 1);
-    else
-        lua_pushint(L, 0);
-    return 1;
-}
-
-LUA_FUNCTION_TODO(GetStringDims)
-
-LUA_FUNCTION(AddEndingCredits)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    const char *fAngle = GetStringArg(L, 1, false);
-    const char *b = GetStringArg(L, 2, false);
-    g_game->GetCredits()->Add(fAngle, b);
-    return 0;
-}
-
-LUA_FUNCTION(InitEndingCredits)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->GetCredits()->Init(1);
-    return 0;
-}
-
-LUA_FUNCTION(IsEndCreditsDone)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    int done = g_game->GetCredits()->IsDone() != 0;
-    lua_pushint(L, done);
-    return 1;
-}
-
-LUA_FUNCTION(IsPCBuild)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    lua_pushint(L, 1);
-    return 1;
-}
-
-LUA_FUNCTION(StopEndingCredits)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->GetCredits()->Stop();
-    return 0;
-}
-
-LUA_FUNCTION(ShowDemoEndScreen)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool show = GetNumberArg(L, 1, false) != 0;
-    g_game->m_hudElements.ShowDemoEnd(show, 0);
-    return 0;
-}
-
 LUA_FUNCTION(AddFontTexturedMesh)
 {
     int v = lua_gettop(L);
@@ -2783,72 +1426,4 @@ LUA_FUNCTION(AddFontTexturedMesh)
     q /= 255.0f;
     g_game->AddProceduralTextOnMeshEntity(u, l, q, EVec2(w, c), t, g);
     return 0;
-}
-
-LUA_FUNCTION(RemoveAllFontTexturedMeshes)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    g_game->RemoveAllFontTexturedMeshes();
-    return 0;
-}
-
-LUA_FUNCTION(GetCurrentProfileName)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    const char *name = g_game->GetSave()->GetCurrentProfileName();
-    lua_pushstring(L, name);
-    return 1;
-}
-
-LUA_FUNCTION(GetGameTimePlayedSecs)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    float secs = g_game->GetPlayedTimeSecs();
-    lua_pushnumber(L, secs);
-    return 1;
-}
-
-LUA_FUNCTION(GetCollectedFigmentCount)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    int num = g_game->m_menus->GetScavengerSheet()->GetCollectedFigmentCount();
-    lua_pushnumber(L, num);
-    return 1;
-}
-
-LUA_FUNCTION(IsExitFromJournal)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    int exitFromJournal = g_game->m_menus->GetScavengerSheet()->m_exitFromJournal != 0;
-    lua_pushnumber(L, exitFromJournal);
-    return 1;
-}
-
-LUA_FUNCTION(GetLanguage)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 0, 0))
-        return 0;
-    switch (g_game->GetLanguage()) {
-    case 1:
-        lua_pushnumber(L, 2.0f);
-        break;
-    case 2:
-        lua_pushnumber(L, 3.0f);
-        break;
-    default:
-        lua_pushnumber(L, 1.0f);
-        break;
-    }
-    return 1;
 }

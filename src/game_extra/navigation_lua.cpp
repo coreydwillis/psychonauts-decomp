@@ -1,38 +1,12 @@
-// Script functions, file name made up.
+// Script functions that src/game/navigation_lua.cpp doesn't have. File name made up.
 
 #include "engine.h"
 #include "luafunc.h"
 #include "classes.h"
 
-class ENavMesh {
-public:
-    void DumpInfo();
-};
-
 bool FindNavMeshPoint(const EVec3 &pos, int *zone, int *cell, const EVec3 &up); // 0x00584210, provisional name
 void FindEntityNavInfo(EMeshAnimManager *anims, EEntity *ent, EVec3 *pos, int a, void **b, EMeshNode80 **nav, int *zone, int *cell, int c); // 0x005831c0, provisional name
-
-extern bool g_groundNav;
-extern bool g_straightNav;
-extern bool g_navMeshSelected;
-extern int g_selectedNavMesh;
-extern int g_selectedNavGroup;
 extern bool g_navDebugFlag;
-
-
-LUA_FUNCTION(SetGroundNav)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool on = GetNumberArg(L, 1, false) != 0;
-    g_groundNav = on;
-    return 0;
-}
-
-LUA_FUNCTION_TODO(FindPathToEntity)
-
-LUA_FUNCTION_TODO(FindPathToPosition)
 
 LUA_FUNCTION(IsPositionOnPath)
 {
@@ -82,12 +56,6 @@ LUA_FUNCTION(IsEntityOnPath)
     return 1;
 }
 
-LUA_FUNCTION_TODO(IsPathToEntitySolid)
-
-LUA_FUNCTION_TODO(IsPathToPositionSolid)
-
-LUA_FUNCTION_TODO(GetPathInfo)
-
 LUA_FUNCTION(SlerpVectors)
 {
     int w = lua_gettop(L);
@@ -105,8 +73,6 @@ LUA_FUNCTION(SlerpVectors)
     PushVector(L, g);
     return 3;
 }
-
-LUA_FUNCTION_TODO(RegisterNavLink)
 
 LUA_FUNCTION(ConnectNavLinks)
 {
@@ -172,56 +138,6 @@ LUA_FUNCTION(DisconnectNavLink)
     }
     return 0;
 }
-
-LUA_FUNCTION(SetNavGroup)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 2, 2))
-        return 0;
-    EEntity *ent = GetEntityArg(L, 1, false, 0);
-    if (!ent)
-        return 0;
-    unsigned int group = GetNumberArg(L, 2, false);
-    if (group > 7)
-        group = 7;
-    ent->GetPhysics()->SetNavGroup(group);
-    return 0;
-}
-
-LUA_FUNCTION(SelectNavMesh)
-{
-    int mesh;
-    if (lua_gettop(L) < 1) {
-        g_navMeshSelected = false;
-        g_selectedNavMesh = 0xff;
-        return 0;
-    }
-    mesh = (int)lua_tonumber(L, 1);
-    if (mesh < 0) {
-        g_navMeshSelected = false;
-        g_selectedNavMesh = 0xff;
-        return 0;
-    }
-    g_navMeshSelected = true;
-    g_selectedNavMesh = mesh;
-    return 0;
-}
-
-LUA_FUNCTION(SelectNavGroup)
-{
-    int group;
-    if (lua_gettop(L) < 1) {
-        g_selectedNavGroup = 0;
-        return 0;
-    }
-    group = (int)lua_tonumber(L, 1);
-    if (group < 0)
-        group = 0;
-    g_selectedNavGroup = group;
-    return 0;
-}
-
-LUA_FUNCTION_TODO(RegisterNavObstacle)
 
 LUA_FUNCTION(DeregisterNavObstacle)
 {
@@ -314,24 +230,5 @@ LUA_FUNCTION(RenderReachable)
         if (t)
             t->RenderReachable(q, w);
     }
-    return 0;
-}
-
-LUA_FUNCTION(DumpNavMeshInfo)
-{
-    EScene *level = g_game->GetLevelManager()->m_level;
-    ENavMesh *mesh = level->GetNavMesh();
-    if (mesh)
-        mesh->DumpInfo();
-    return 0;
-}
-
-LUA_FUNCTION(StraightNav)
-{
-    int n = lua_gettop(L);
-    if (!CheckArgs(L, 1, 1))
-        return 0;
-    bool bOn2 = GetNumberArg(L, 1, false) != 0;
-    g_straightNav = bOn2;
     return 0;
 }
