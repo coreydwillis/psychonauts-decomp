@@ -189,11 +189,14 @@ class SyncTest(unittest.TestCase):
 
     def test_lines_that_we_add(self):
         path = "src/lua/lcode.c"
-        theirs = "first\n  row\n};\n"
+        above, lines = sync.ADDED[path]
+        theirs = "first\n  row\n" + above + "};\n"
         self.commit(self.his, "Lua", {path: theirs})
         self.git(self.ours, "merge", "-q", "--ff-only", self.merge())
         self.assertIn("src/lua/lcode.c: the lines in ADDED", self.run_py("fork/sync.py", "check", fails=True))
-        mine = theirs.replace("};", sync.ADDED[path] + "};")
+        self.commit(self.ours, "too early", {path: theirs.replace(above, lines + above)})
+        self.assertIn("in the wrong place", self.run_py("fork/sync.py", "check", fails=True))
+        mine = theirs.replace(above, above + lines)
         self.commit(self.ours, "our rows", {path: mine})
         self.assertIn("apart from .gitignore, src/lua/lcode.c", self.run_py("fork/sync.py", "check"))
         # an update of the rest of the file keeps them
@@ -206,10 +209,10 @@ class SyncTest(unittest.TestCase):
 
     def test_lines_that_we_add_are_in_drdeckis_file_too(self):
         path = "src/lua/lcode.c"
-        self.commit(self.his, "Lua", {path: "a\nb\nc\n  row\n};\n"})
+        self.commit(self.his, "Lua", {path: "a\nb\nc\n" + sync.ADDED[path][0] + "};\n"})
         self.git(self.ours, "merge", "-q", "--ff-only", self.merge())
-        self.commit(self.ours, "our rows", {path: "a\nb\nc\n  row\n" + sync.ADDED[path] + "};\n"})
-        self.commit(self.his, "the same rows", {path: "a\nb\nc\n  row,\n  {iU, 0, 0}\n};\n"})
+        self.commit(self.ours, "our rows", {path: "a\nb\nc\n" + "".join(sync.ADDED[path]) + "};\n"})
+        self.commit(self.his, "the same rows", {path: "a\nb\nc\n  {iAB, VD, 0},\n  {iU, 0, 0}\n};\n"})
         self.merge()
         self.assertEqual(self.result["clashes"], [path])
 

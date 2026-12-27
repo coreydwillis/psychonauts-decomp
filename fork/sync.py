@@ -54,18 +54,19 @@ SYNC_BRANCH = "sync/drdecki"
 ISSUE = "The update from DrDecki is stuck"
 BOT = "41898282+github-actions[bot]@users.noreply.github.com"
 SHARED = {".gitignore"}     # DrDecki's files that have lines of ours, see .gitattributes
-# Lines that we add to a file of DrDecki's, because everything that uses the file needs them there. Only add whole lines,
-# so updates still fit. When DrDecki has them too, take the entry out and use DrDecki's version of the file.
+# Lines that we add to a file of DrDecki's, because everything that uses the file needs them there: DrDecki's line above
+# them, and ours. Only add whole lines, so updates still fit. When DrDecki has them too, take the entry out and use
+# DrDecki's version of the file.
 ADDED = {
     # The game's table has a row for each of the four opcodes that Double Fine added to Lua. Without them those rows are all
     # zero, so the stack size comes out wrong, and scripts with many locals break.
-    "src/lua/lcode.c": """\
+    "src/lua/lcode.c": ("  {iAB, VD, 0}\t/* OP_CLOSURE */\n", """\
   /* Double Fine's own opcodes, added by this fork, see ADDED in fork/sync.py */
   ,{iU, 0, 0}\t/* OP_EXTARG */
   ,{iS, 0, 0}\t/* OP_EXTARGS */
   ,{iAB, 0, 0}\t/* OP_CALLX */
   ,{iU, VD, 0}\t/* OP_CLOSUREX */
-""",
+"""),
 }
 REGULAR = ("100644", "100755")
 CHECKS = "ci.yml"
@@ -364,10 +365,11 @@ def check():
     wrong = []
     for p in sorted(set(theirs) | set(head)):
         if p in ADDED and p in theirs and p in head:
-            text, lines = git("cat-file", "blob", head[p][1]), ADDED[p].encode()
-            if text.count(lines) != 1:
-                wrong.append("%s: the lines in ADDED in fork/sync.py are missing" % p)
-            elif head[p][0] != theirs[p][0] or text.replace(lines, b"") != git("cat-file", "blob", theirs[p][1]):
+            above, lines = (part.encode() for part in ADDED[p])
+            text = git("cat-file", "blob", head[p][1])
+            if text.count(above + lines) != 1:
+                wrong.append("%s: the lines in ADDED in fork/sync.py are missing or in the wrong place" % p)
+            elif head[p][0] != theirs[p][0] or text.replace(above + lines, above) != git("cat-file", "blob", theirs[p][1]):
                 wrong.append("%s: has more changes of ours than the lines in ADDED in fork/sync.py" % p)
             continue
         if p in SHARED or is_ours(p, own) or head.get(p) == theirs.get(p):
