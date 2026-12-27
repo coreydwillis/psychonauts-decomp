@@ -1,7 +1,9 @@
 name: Update from DrDecki
 
 # Looks for new commits in DrDecki/psychonauts-decomp and opens a pull request with them.
-# It never merges anything and never pushes to main. docs/upstream-sync.md explains it.
+# When nothing in it needs a look and the checks pass, it is merged as well. To turn that off,
+# set the repository variable AUTO_MERGE to off. Everything else is flagged to the owner of
+# the repository. docs/upstream-sync.md explains it.
 
 on:
   schedule:
@@ -20,10 +22,14 @@ jobs:
     # not in forks of this repository
     if: github.repository == 'coreydwillis/psychonauts-decomp'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
-      contents: write
-      pull-requests: write
+      contents: write       # push the branch and merge
+      pull-requests: write  # open the pull request
+      issues: write         # say when this workflow is stuck
+      actions: write        # start the checks, which run in ci.yml without any of these rights
+    env:
+      SYNC_PROBLEM: ${{ github.workspace }}/../sync-problem.txt
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,9 +44,21 @@ jobs:
       - name: Build the merge
         run: python3 fork/sync.py merge drdecki/main --out "$RUNNER_TEMP/sync"
 
-      - name: Open or update the pull request
+      - name: Open the pull request, and merge it if nothing needs a look
         env:
           GH_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
         run: |
           gh auth setup-git
           python3 fork/sync.py publish --out "$RUNNER_TEMP/sync"
+
+      - name: Say what went wrong
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 fork/sync.py problem
+
+      - name: Close the issue about an earlier problem
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 fork/sync.py solved

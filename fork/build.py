@@ -174,8 +174,9 @@ def generate(root):
     with tempfile.TemporaryDirectory() as tmp:
         table, svg = Path(tmp) / "functions.csv", Path(tmp) / "progress.svg"
         write_list(lists.combined, table)
-        # always the tool of this checkout, not one from an update that nobody has read yet
-        subprocess.run([sys.executable, str(ROOT / "tools/progressmap.py"), str(table), str(svg)],
+        # always the tool of this checkout, not one from an update that nobody has read yet,
+        # and -I keeps it from importing other files in tools/
+        subprocess.run([sys.executable, "-I", str(ROOT / "tools/progressmap.py"), str(table), str(svg)],
                        check=True, stdout=subprocess.DEVNULL)
         return {OUTPUTS[0]: page, OUTPUTS[1]: svg.read_text(encoding="utf-8")}, lists, problems
 
