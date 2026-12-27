@@ -194,18 +194,15 @@ def run(exe, objs, known_in=None, init_starts=None, starts=(), names=None):
 
     def consistent(n, v):
         """a literal may sit at several places with the same content, any of them will do"""
-        if known.get(n, v) == v:
-            return True
         if isinstance(n, str) and n.startswith("__real@"):
             # a literal and a constant with the same value (static const float) look the same
             value = bytes.fromhex(n[7:])[::-1]
-            o = v - exe.base
-            return 0 <= o <= len(exe.image) - len(value) and exe.image[o:o + len(value)] == value
+            return exe.image[v - exe.base:v - exe.base + len(value)] == value
         s = strtext.get(n)
         if s is not None:
             o = v - exe.base
-            return 0 <= o <= len(exe.image) - len(s) - 1 and exe.image[o:o + len(s) + 1] == s + b"\0"
-        return False
+            return exe.image[o:o + len(s) + 1] == s + b"\0"
+        return known.get(n, v) == v
 
     for obj in objs:
         strings = obj.strings()
@@ -498,27 +495,10 @@ def main():
     exe = Exe(args.exe)
     objs = [ObjFile(p) for p in args.objs]
     names = load_names(os.path.join(os.path.dirname(args.functions), "names.csv"))
-    init_starts = load_init_starts(os.path.join(os.path.dirname(args.functions), "initializers.csv"))
-    starts = load_starts(args.functions)
-    is_extra = lambda o: o.path.replace("\\", "/").split("/")[-2:-1] == ["game_extra"]
-    main_objs = [o for o in objs if not is_library(o) and not is_first_pass(o) and not is_extra(o)]
-    extra_objs = [o for o in objs if is_extra(o)]
-    fp_objs = [o for o in objs if is_first_pass(o)]
-    lib_objs = [o for o in objs if is_library(o)]
-    results, candidates, known = run(exe, main_objs, None, init_starts, starts, None)
-    if extra_objs:
-        ex_results, ex_candidates, ex_known = run(exe, extra_objs, None, None, starts, None)
-        results.update(ex_results)
-        candidates.update(ex_candidates)
-        for k, v in ex_known.items():
-            known.setdefault(k, v)
-    if fp_objs:
-        fp_results, fp_candidates, fp_known = run(exe, fp_objs, None, None, starts, names)
-        results.update(fp_results)
-        candidates.update(fp_candidates)
-        for k, v in fp_known.items():
-            known.setdefault(k, v)
-    lib_results, lib_candidates = run_library(exe, lib_objs, known)
+    results, candidates, known = run(exe, [o for o in objs if not is_library(o)], None,
+                                     load_init_starts(os.path.join(os.path.dirname(args.functions), "initializers.csv")),
+                                     load_starts(args.functions), names)
+    lib_results, lib_candidates = run_library(exe, [o for o in objs if is_library(o)], known)
     library = {path for path, _ in lib_candidates}
     results.update(lib_results)
     candidates.update(lib_candidates)
@@ -544,14 +524,7 @@ def main():
                 r["name"] = ""
             r["status"] = ""
             r["object"] = ""
-        def _rank(item):
-            obj = object_name(item[0][0])
-            if obj.startswith("firstpass/"):
-                return 2
-            if obj.startswith("game_extra/"):
-                return 1
-            return 0
-        for (path, name), va in sorted(results.items(), key=_rank):
+        for (path, name), va in results.items():
             r = by_va.get(va)
             if r is None or r["status"] == "matching":
                 continue

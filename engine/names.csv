@@ -16,12 +16,8 @@ address,name,file,signature
 0x004025b0,DFConsole::DisplayConsole,DFConsole.cpp,"DFConsole::DisplayConsole(unsigned short, unsigned short)"
 0x00402660,DFConsole::StartLogFile,DFConsole.cpp,DFConsole::StartLogFile()
 0x004026b0,DFConsole::StopLogFile,DFConsole.cpp,DFConsole::StopLogFile()
-0x00403d20,InitGameActionNames,,InitGameActionNames()
-0x00404170,InitInputNames,,InitInputNames()
-0x00404cd0,InitPCTextButtonMappings,,InitPCTextButtonMappings()
 0x00406870,EGameSettingsList::FindSetting,,"EGameSettingsList::FindSetting(char const*, bool)"
 0x00406bf0,EActionListItem::Construct,ActionTable.cpp,"EActionListItem::EActionListItem(EMemReader&, EActionTable&)"
-0x00407870,_StringToPhysicsFlag,,"_StringToPhysicsFlag(char const*, bool&, PhysicsStateFlag&, EPhysicsFlag&)"
 0x00407b00,EActionListItem::Destruct,ActionTable.cpp,EActionListItem::~EActionListItem()
 0x00407b70,EActionPos::Construct,ActionTable.cpp,EActionPos::EActionPos(EActionListItem*)
 0x00407ba0,EActionState::Construct,ActionTable.cpp,"EActionState::EActionState(char const*, bool)"
@@ -37,12 +33,9 @@ address,name,file,signature
 0x00407f50,EActionTable::ReadActionTable,ActionTable.cpp,EActionTable::ReadActionTable(EMemFile&)
 0x004086f0,EActionTable::PreloadAnims,ActionTable.cpp,EActionTable::PreloadAnims()
 0x00408e20,EAnimAffector::Construct,AnimAffector.cpp,EAnimAffector::EAnimAffector()
-0x00408e90,EAffector::Type,AnimAffector.cpp,EAffector::Type()
 0x00408ea0,EAffector::Instantiate,AnimAffector.cpp,EAffector::Instantiate()
 0x00408eb0,EAffector::DestroyInstance,AnimAffector.cpp,EAffector::DestroyInstance()
-0x00408ec0,EAffector::Read,AnimAffector.cpp,EAffector::Read(EGameFile&)
 0x00408ed0,EAffector::Run,AnimAffector.cpp,"EAffector::Run(EMesh*, float)"
-0x00408f20,EAnimAffector::Type,AnimAffector.cpp,EAnimAffector::Type()
 0x00408f60,EAnimAffector::Destruct,AnimAffector.cpp,EAnimAffector::~EAnimAffector()
 0x00408fc0,EAnimAffector::Read,AnimAffector.cpp,EAnimAffector::Read(EStream&)
 0x00409080,EAnimAffector::Run,AnimAffector.cpp,"EAnimAffector::Run(EMesh*, float)"
@@ -233,8 +226,6 @@ address,name,file,signature
 0x00421ba0,EEntity::ProcessSoundSource,Entity.cpp,EEntity::ProcessSoundSource()
 0x00421c20,EEntity::EventHandler,Entity.cpp,EEntity::EventHandler(EEventAnimDesc const&)
 0x00421dd0,EEntity::AttachToParent,Entity.cpp,"EEntity::AttachToParent(EEntity*, EMat4 const*, char const*)"
-0x00421e00,EEntity::DetachFromParent,Entity.cpp,EEntity::DetachFromParent()
-0x00421e20,EEntity::GetUltimateParentEntity,Entity.cpp,EEntity::GetUltimateParentEntity()
 0x00421e50,EEntity::GetLookTargetOffset,Entity.cpp,EEntity::GetLookTargetOffset() const
 0x00421e80,EEntity::GetLookTargetOffset_Local,Entity.cpp,EEntity::GetLookTargetOffset_Local() const
 0x00421eb0,EEntity::SetEntityFlag,Entity.cpp,"EEntity::SetEntityFlag(ENTITYFLAG, bool)"
@@ -248,7 +239,6 @@ address,name,file,signature
 0x004224f0,EEntity::onSupporting,Entity.cpp,EEntity::onSupporting(EEntity*)
 0x00422540,EEntity::onSupportingExit,Entity.cpp,EEntity::onSupportingExit(EEntity*)
 0x00422590,EEntity::onGroundChange,Entity.cpp,"EEntity::onGroundChange(EEntity*, EEntity*, bool)"
-0x00422de0,EEntity::IsMeshEntity,Entity.cpp,EEntity::IsMeshEntity()
 0x00422df0,EEntity::AttractModeReset,Entity.cpp,EEntity::AttractModeReset()
 0x00422e00,EEntity::onActionChanged,Entity.cpp,EEntity::onActionChanged()
 0x00422e10,EEntity::onSoundCallback,Entity.cpp,EEntity::onSoundCallback(unsigned int)
@@ -342,14 +332,12 @@ address,name,file,signature
 0x0042d7b0,ELightManager::SortLightsByType,Light.cpp,ELightManager::SortLightsByType(ELightBlock*)
 0x0042d8f0,ELightManager::FindLightByName,Light.cpp,"ELightManager::FindLightByName(char const*, EMesh*)"
 0x0042da10,ELightManager::SetPsiLightColor,Light.cpp,ELightManager::SetPsiLightColor(EVec3 const&)
-0x0042dad0,ELightManager::DumpLightInfo,Light.cpp,ELightManager::DumpLightInfo()
 0x0042e090,NormalizeAngle,Light.cpp,NormalizeAngle(float)
 0x0042e820,ELightTrail::Construct,LightTrail.cpp,ELightTrail::ELightTrail()
 0x0042e890,ELightTrail::Destruct,LightTrail.cpp,ELightTrail::~ELightTrail()
 0x0042e920,ELightTrailManager::Construct,LightTrail.cpp,ELightTrailManager::ELightTrailManager()
 0x0042e990,ELightTrailManager::Destruct,LightTrail.cpp,ELightTrailManager::~ELightTrailManager()
 0x0042ea10,ELightTrailManager::AddTrail,LightTrail.cpp,"ELightTrailManager::AddTrail(EVec3 const**, int, int, float, unsigned int, unsigned int, float, float, int, BLENDMODE, EVec4 const&, unsigned int)"
-0x0042efd0,ELightTrailManager::ResetFrame,LightTrail.cpp,ELightTrailManager::ResetFrame()
 0x0042eff0,ELightTrailManager::PreprocessAll,LightTrail.cpp,ELightTrailManager::PreprocessAll()
 0x0042f9c0,ELightTrailManager::DrawAll,LightTrail.cpp,ELightTrailManager::DrawAll()
 0x0042fa50,ELightTrailManager::DrawTrail,LightTrail.cpp,ELightTrailManager::DrawTrail(ELightTrail*)
@@ -357,7 +345,6 @@ address,name,file,signature
 0x004301c0,ELineCollision::Construct,LineCollision.cpp,ELineCollision::ELineCollision(EEntity*)
 0x004302d0,ELineCollision::Init,LineCollision.cpp,"ELineCollision::Init(EArray<EVec3>&, EArray<EVec3>&, ETimeStyle, EArray<float>*, bool)"
 0x00430330,ELineCollision::SetTimes,LineCollision.cpp,"ELineCollision::SetTimes(ETimeStyle, EArray<float>*)"
-0x004304e0,ELineCollision::ClearSkips,LineCollision.cpp,ELineCollision::ClearSkips()
 0x00430540,ELineCollision::AddSkip,LineCollision.cpp,ELineCollision::AddSkip(unsigned int)
 0x004305e0,ELineCollision::IsSkipped,LineCollision.cpp,ELineCollision::IsSkipped(unsigned int) const
 0x00430620,ELineCollision::GetT_00430620,LineCollision.cpp,ELineCollision::GetT(EHitResult const&)
@@ -369,13 +356,8 @@ address,name,file,signature
 0x00430fa0,ELineCollision::CheckForIntersection_00430fa0,LineCollision.cpp,"ELineCollision::CheckForIntersection(ELine3 const&, EHitResult*)"
 0x00431110,ELineCollision::RequestRender,LineCollision.cpp,ELineCollision::RequestRender(EMat4 const&)
 0x00431500,ELineCollision::RequestRenderSpline,LineCollision.cpp,"ELineCollision::RequestRenderSpline(EVec3 const&, float, float, float)"
-0x00431a00,ELineCollision::GetTransformedCollisionBoundingBox,LineCollision.cpp,ELineCollision::GetTransformedCollisionBoundingBox() const
 0x00431ab0,ELineCollision::ParametricToSegment,LineCollision.cpp,"ELineCollision::ParametricToSegment(float, float&, unsigned int*) const"
-0x00431dc0,ELineCollision::ParametricToPoint,LineCollision.cpp,"ELineCollision::ParametricToPoint(float, unsigned int*) const"
-0x00431ea0,ELineCollision::GetTCBTangent,LineCollision.cpp,"ELineCollision::GetTCBTangent(unsigned int, bool) const"
 0x00431f00,ELineCollision::CalculateTCBTangents,LineCollision.cpp,ELineCollision::CalculateTCBTangents() const
-0x00432000,ELineCollision::CalculateTCBTangent,LineCollision.cpp,"ELineCollision::CalculateTCBTangent(unsigned int, bool, float, float, float) const"
-0x00432380,ELineCollision::ParametricToPointTCB,LineCollision.cpp,"ELineCollision::ParametricToPointTCB(float, unsigned int*) const"
 0x004323d0,ELineCollision::ParametricToInfoTCB,LineCollision.cpp,"ELineCollision::ParametricToInfoTCB(float, EVec3*, EVec3*, EVec3*, unsigned int*) const"
 0x00432850,ELineCollision::DistanceToParametric,LineCollision.cpp,ELineCollision::DistanceToParametric(float) const
 0x004329a0,ELineCollision::GetUnsmoothedNormal,LineCollision.cpp,ELineCollision::GetUnsmoothedNormal(float) const
@@ -390,7 +372,6 @@ address,name,file,signature
 0x00435850,EMesh::Init,Mesh.cpp,EMesh::Init()
 0x00435ac0,EMesh::Destruct,Mesh.cpp,EMesh::~EMesh()
 0x00435f40,EMesh::Read,Mesh.cpp,"EMesh::Read(EStream&, unsigned int, unsigned int const*, _EEntityMeshInfo*, DATATYPE)"
-0x00436ed0,EJointAnimAffector::Type,JointAnimAffector.cpp,EJointAnimAffector::Type()
 0x00437060,EMesh::onDomainSleep,Mesh.cpp,EMesh::onDomainSleep(bool)
 0x004370f0,EMesh::onDomainChange,Mesh.cpp,"EMesh::onDomainChange(EDomain*, EDomain*)"
 0x00437260,EMesh::ReadSkelAnim,Mesh.cpp,"EMesh::ReadSkelAnim(char const*, float, bool, ELoadAnimArgs const&)"
@@ -438,7 +419,6 @@ address,name,file,signature
 0x0043a180,EMesh::getBlendWeights,Mesh.cpp,EMesh::getBlendWeights(float const*&)
 0x0043a1c0,EMesh::UpdateTriggers,Mesh.cpp,EMesh::UpdateTriggers()
 0x0043a230,EMesh::FindTrigger,Mesh.cpp,EMesh::FindTrigger(char const*)
-0x0043a360,EMesh::GetTransformedCollisionBoundingBox,Mesh.cpp,EMesh::GetTransformedCollisionBoundingBox() const
 0x0043a480,EMesh::Instantiate,Mesh.cpp,EMesh::Instantiate()
 0x0043a600,EMesh::DestroyInstance,Mesh.cpp,EMesh::DestroyInstance()
 0x0043a8c0,Func_0043a8c0,Mesh.cpp,EMesh::operator=(EModel&)
@@ -491,7 +471,6 @@ address,name,file,signature
 0x00441000,EMeshEntity::GetLastSkelAnimLenSecs,MeshEntity.cpp,EMeshEntity::GetLastSkelAnimLenSecs()
 0x00441080,EMeshEntity::ExecuteCustomAction,MeshEntity.cpp,"EMeshEntity::ExecuteCustomAction(EActionPos&, bool, EActionListItem const*)"
 0x00441240,EMeshEntity::ExecuteAction,MeshEntity.cpp,"EMeshEntity::ExecuteAction(EActionPos&, bool)"
-0x004418f0,_AdjustAnimRoot,,_AdjustAnimRoot(ESkelAnim*)
 0x00441b00,EMeshEntity::RunActions,MeshEntity.cpp,"EMeshEntity::RunActions(EActionPos&, bool)"
 0x00441bf0,EMeshEntity::InAction,MeshEntity.cpp,EMeshEntity::InAction(int) const
 0x00441c10,EMeshEntity::InActions,MeshEntity.cpp,"EMeshEntity::InActions(int, ...) const"
@@ -503,9 +482,6 @@ address,name,file,signature
 0x004423b0,EMeshEntity::QuickCullLookTarget,MeshEntity.cpp,"EMeshEntity::QuickCullLookTarget(EEntity*, float&, unsigned int)"
 0x00442540,EMeshEntity::GetCandidateLookTargets,MeshEntity.cpp,"EMeshEntity::GetCandidateLookTargets(ETempArray<LookTarget>&, float&, unsigned int, EVec3 const*, EVec3 const*)"
 0x00442860,EMeshEntity::FindNextInterestingTarget,MeshEntity.cpp,"EMeshEntity::FindNextInterestingTarget(EEntity*, EVec3 const*, unsigned int)"
-0x00443410,EMeshEntity::GetLookDirMatrix,MeshEntity.cpp,EMeshEntity::GetLookDirMatrix()
-0x00443500,EMeshEntity::GetHeadPos,MeshEntity.cpp,EMeshEntity::GetHeadPos()
-0x00443600,EMeshEntity::GetHeadTarget,MeshEntity.cpp,EMeshEntity::GetHeadTarget(EVec3&)
 0x004436f0,EMeshEntity::UpdateHead,MeshEntity.cpp,EMeshEntity::UpdateHead()
 0x00444300,EMeshEntity::GetGroundPlane,MeshEntity.cpp,EMeshEntity::GetGroundPlane(EPlane&)
 0x00444610,EMeshEntity::InstanceRenderOptionsSemiCommon,MeshEntity.cpp,EMeshEntity::InstanceRenderOptionsSemiCommon()
@@ -556,10 +532,6 @@ address,name,file,signature
 0x00445eb0,EMeshEntity::Action_PlayRandomIdle,MeshEntity.cpp,EMeshEntity::Action_PlayRandomIdle(EActionPos&)
 0x00445ec0,EMeshEntity::GetMeshTrans,MeshEntity.cpp,EMeshEntity::GetMeshTrans(EMat4&)
 0x00445f20,EMeshEntity::CanHoldLookTarget,MeshEntity.cpp,EMeshEntity::CanHoldLookTarget(EEntity*)
-0x004464f0,EMeshFragManager::DrawAllOpaque,MeshFrag.cpp,EMeshFragManager::DrawAllOpaque(RENDERDOMAIN)
-0x004465a0,EMeshFragManager::DrawAllTransparent,MeshFrag.cpp,"EMeshFragManager::DrawAllTransparent(RENDERDOMAIN, int&, EMeshFrag*&, int&, EParticleAssembly*&, int&, int&)"
-0x00446a10,EMeshFragManager::DrawAllVolumeFog,MeshFrag.cpp,"EMeshFragManager::DrawAllVolumeFog(RENDERDOMAIN, VOLUMEFOGMODE)"
-0x00446b30,EMeshFragManager::DrawAllGlare,MeshFrag.cpp,"EMeshFragManager::DrawAllGlare(RENDERDOMAIN, GLAREMODE)"
 0x00446f40,EMeshFragManager::DrawMeshEntityConstantColor,MeshFrag.cpp,"EMeshFragManager::DrawMeshEntityConstantColor(EMeshEntity*, EVec4 const&, CONSTANTCOLORMODE, bool)"
 0x00447000,EMeshFragManager::DrawMeshEntityZBufferOnly,MeshFrag.cpp,EMeshFragManager::DrawMeshEntityZBufferOnly(EMeshEntity*)
 0x004470a0,EMeshFragManager::DrawMeshEntityStencilOnly,MeshFrag.cpp,"EMeshFragManager::DrawMeshEntityStencilOnly(EMeshEntity*, STENCILONLYMODE, bool)"
@@ -713,7 +685,6 @@ address,name,file,signature
 0x00464210,ENavMesh::GetNextSolidPoly,NavMesh.cpp,"ENavMesh::GetNextSolidPoly(int, int, int)"
 0x00464300,ENavMesh::GetLastSolidPoly,NavMesh.cpp,"ENavMesh::GetLastSolidPoly(int, int, int)"
 0x00464400,ENavMesh::GetPush,NavMesh.cpp,"ENavMesh::GetPush(int, int, EVec3&, EVec3&)"
-0x004659c0,main,,main
 0x00466070,GetPhysicsConstant,Physics.cpp,GetPhysicsConstant(PHYSICS_CONSTANT)
 0x00466080,SetPhysicsConstant,Physics.cpp,"SetPhysicsConstant(PHYSICS_CONSTANT, float)"
 0x004660a0,EPhysicsFactory::CreatePhysics,Physics.cpp,EPhysicsFactory::CreatePhysics(EEntity*)
@@ -728,12 +699,9 @@ address,name,file,signature
 0x00466c50,EPhysics::onDomainChange,Physics.cpp,"EPhysics::onDomainChange(EDomain*, EDomain*)"
 0x00466cf0,EPhysics::onDomainSleep,Physics.cpp,EPhysics::onDomainSleep(bool)
 0x00466d10,EPhysics::GetOwnerME,Physics.cpp,EPhysics::GetOwnerME() const
-0x00466d50,EPhysics::ZeroRelAnimVel,,EPhysics::ZeroRelAnimVel()
-0x00466d80,EPhysics::ZeroRelAnimMove,,EPhysics::ZeroRelAnimMove()
 0x00466db0,EPhysics::DetachAllChildren,Physics.cpp,EPhysics::DetachAllChildren()
 0x00466de0,EPhysics::AttachToParent,Physics.cpp,"EPhysics::AttachToParent(EPhysics*, EMat4 const*, char const*)"
 0x00466f10,EPhysics::DetachFromParent,Physics.cpp,EPhysics::DetachFromParent()
-0x00467090,EPhysics::FromFRU,,"EPhysics::FromFRU(EVec3 const&, EVec3 const&, EVec3 const&) const"
 0x004671b0,EPhysics::ApplyAnimTranslation,Physics.cpp,"EPhysics::ApplyAnimTranslation(EVec3 const&, ESkelAnim*)"
 0x004672a0,EPhysics::MoveToPosition,Physics.cpp,"EPhysics::MoveToPosition(EVec3 const&, bool)"
 0x00467320,EPhysics::Shutdown,Physics.cpp,EPhysics::Shutdown()
@@ -872,7 +840,6 @@ address,name,file,signature
 0x0047c4b0,ESceneManager::Construct,Scene.cpp,ESceneManager::ESceneManager()
 0x0047c530,ESceneManager::Destruct,Scene.cpp,ESceneManager::~ESceneManager()
 0x0047c5c0,ESceneManager::GetDefaultSceneRootDomain,Scene.cpp,ESceneManager::GetDefaultSceneRootDomain()
-0x0047c5f0,ESceneManager::SetCurrentScene,Scene.cpp,ESceneManager::SetCurrentScene(EScene*)
 0x0047c610,ESceneManager::FindMesh,Scene.cpp,ESceneManager::FindMesh(char const*)
 0x0047c640,ESpriteManager::Construct,Sprite.cpp,ESpriteManager::ESpriteManager()
 0x0047c710,ESpriteManager::Destruct,Sprite.cpp,ESpriteManager::~ESpriteManager()
@@ -996,20 +963,12 @@ address,name,file,signature
 0x004896a0,EVisibilityTree::Construct,VisibilityTree.cpp,EVisibilityTree::EVisibilityTree()
 0x004896e0,EVisibilityTree::Destruct,VisibilityTree.cpp,EVisibilityTree::~EVisibilityTree()
 0x00489780,EVisibilityTree::Read,VisibilityTree.cpp,EVisibilityTree::Read(EStream&)
-0x00489a30,EVisibilityTree::RequestRender,VisibilityTree.cpp,EVisibilityTree::RequestRender()
 0x00489a60,EVisibilityTree::BoxVisible,VisibilityTree.cpp,"EVisibilityTree::BoxVisible(EBox3 const&, unsigned int, ESSECube const&)"
 0x00489af0,EVisibilityTree::TestLeafVisible,VisibilityTree.cpp,EVisibilityTree::TestLeafVisible(unsigned int)
 0x00489b90,EVisibilityCache::Construct,VisibilityTree.cpp,EVisibilityCache::EVisibilityCache()
 0x00489c00,EVisibilityCache::StoreResult,VisibilityTree.cpp,"EVisibilityCache::StoreResult(unsigned int, bool)"
 0x00489f10,BitArray::Construct,VisibilityTree.cpp,"BitArray::BitArray(unsigned int, EMemType)"
 0x00489f60,EVisibilityCache::Clear,VisibilityTree.cpp,EVisibilityCache::Clear()
-0x0048a2f0,EWaterManager::DrawAll,,EWaterManager::DrawAll()
-0x0048aee0,EWaterManager::DrawMirrors,,EWaterManager::DrawMirrors()
-0x0048b070,EWaterManager::GetWaterBumpTexture,,EWaterManager::GetWaterBumpTexture()
-0x0048b0d0,EWaterManager::GetRefractionTexture,,EWaterManager::GetRefractionTexture()
-0x0048b130,EWaterManager::GetFresnelTexture,,EWaterManager::GetFresnelTexture()
-0x0048b190,EWaterManager::MoveWater,,EWaterManager::MoveWater()
-0x0048b560,EWaterManager::CreateWaterMesh,,"EWaterManager::CreateWaterMesh(float, float)"
 0x0048bbb0,EBlendAnimShared::Construct,EBlendAnim.cpp,EBlendAnimShared::EBlendAnimShared()
 0x0048bc10,EBlendAnimShared::Destruct,EBlendAnim.cpp,EBlendAnimShared::~EBlendAnimShared()
 0x0048bd90,EBlendAnimShared::loadFromMemory_0048bd90,EBlendAnim.cpp,EBlendAnimShared::loadFromMemory(EDynamicCacheFile*)
@@ -1034,7 +993,6 @@ address,name,file,signature
 0x0048d290,EBlendAnim::setSkelAnim,EBlendAnim.cpp,EBlendAnim::setSkelAnim(ESkelAnim*)
 0x0048d2b0,EBlendAnim::sync,EBlendAnim.cpp,"EBlendAnim::sync(bool, float, float)"
 0x0048d3e0,EBlendAnimChannel::IsDone,EBlendAnimChannel.cpp,EBlendAnimChannel::IsDone(float) const
-0x0048d420,EBlendAnimChannel::value,EBlendAnimChannel.cpp,"EBlendAnimChannel::value(float, bool) const"
 0x0048d4b0,EBlendAnimChannel::valueInterpolated,EBlendAnimChannel.cpp,"EBlendAnimChannel::valueInterpolated(float, bool) const"
 0x0048d660,EBlendAnimChannel::createSamples,EBlendAnimChannel.cpp,EBlendAnimChannel::createSamples(unsigned int)
 0x0048d700,EBlendAnimChannel::setSample,EBlendAnimChannel.cpp,"EBlendAnimChannel::setSample(unsigned int, float)"
@@ -1110,7 +1068,6 @@ address,name,file,signature
 0x00494db0,ESkelAnim::NotifyDone,SkelAnim2.cpp,ESkelAnim::NotifyDone()
 0x00494e00,ESkelAnim::ProcessFrame,SkelAnim2.cpp,ESkelAnim::ProcessFrame(float)
 0x00495320,ESkelAnim::SetFlags,SkelAnim2.cpp,ESkelAnim::SetFlags(unsigned int)
-0x00495390,ESkelAnim::GetEntity,SkelAnim2.cpp,ESkelAnim::GetEntity() const
 0x004953e0,ESkelAnim::setBlendAnim,SkelAnim2.cpp,ESkelAnim::setBlendAnim(EBlendAnim*)
 0x00495400,ESkelAnim::unsetBlendAnim,SkelAnim2.cpp,ESkelAnim::unsetBlendAnim()
 0x00495420,ESkelAnim::setEventAnim,SkelAnim2.cpp,ESkelAnim::setEventAnim(EEventAnimInstance*)
@@ -1164,12 +1121,6 @@ address,name,file,signature
 0x0049acf0,ELineParticleEntity::fakeRandFloat_0049acf0,LineParticleEntity.cpp,"ELineParticleEntity::fakeRandFloat(float, float)"
 0x0049ad20,ELineParticleEntity::Construct,LineParticleEntity.cpp,"ELineParticleEntity::ELineParticleEntity(EDomain*, char const*)"
 0x0049ae30,EParticleEmitterEntity::RunAffectors,LineParticleEntity.cpp,EParticleEmitterEntity::RunAffectors()
-0x0049ae40,EParticleEmitterEntity::IsMeshEmitter,,EParticleEmitterEntity::IsMeshEmitter()
-0x0049ae50,ELineParticleEntity::IsLineEmitter,LineParticleEntity.cpp,ELineParticleEntity::IsLineEmitter()
-0x0049ae60,ELineParticleEntity::Deactivate,LineParticleEntity.cpp,ELineParticleEntity::Deactivate()
-0x0049ae70,ELineParticleEntity::IsActive,LineParticleEntity.cpp,ELineParticleEntity::IsActive()
-0x0049ae80,ELineParticleEntity::SetRealtime,LineParticleEntity.cpp,ELineParticleEntity::SetRealtime(bool)
-0x0049aea0,ELineParticleEntity::SetSquare,LineParticleEntity.cpp,ELineParticleEntity::SetSquare(bool)
 0x0049aef0,ELineParticleEntity::Destruct,LineParticleEntity.cpp,ELineParticleEntity::~ELineParticleEntity()
 0x0049af10,ELineParticleEntity::ResetParticleEmitter,LineParticleEntity.cpp,ELineParticleEntity::ResetParticleEmitter()
 0x0049af40,ELineParticleEntity::RequestRender,LineParticleEntity.cpp,ELineParticleEntity::RequestRender()
@@ -1209,8 +1160,6 @@ address,name,file,signature
 0x004a3280,EMeshDistribution::Construct,MeshDistribution.cpp,EMeshDistribution::EMeshDistribution()
 0x004a32d0,EParticleDistribution::GetTangent,MeshDistribution.cpp,EParticleDistribution::GetTangent()
 0x004a3300,EParticleDistribution::RequestRender,MeshDistribution.cpp,EParticleDistribution::RequestRender(EMat4 const&)
-0x004a3310,EParticleDistribution::HandlesUV,,EParticleDistribution::HandlesUV()
-0x004a3320,EMeshDistribution::SetDistType,MeshDistribution.cpp,EMeshDistribution::SetDistType(ParticleDistributionType)
 0x004a3360,EMeshDistribution::Destruct,MeshDistribution.cpp,EMeshDistribution::~EMeshDistribution()
 0x004a3380,EMeshDistribution::InitFrame,MeshDistribution.cpp,"EMeshDistribution::InitFrame(float, int)"
 0x004a33a0,EMeshDistribution::GetNextParticle,MeshDistribution.cpp,"EMeshDistribution::GetNextParticle(PARTICLE*, PARTICLEMETA*, EVec3*)"
@@ -1219,9 +1168,7 @@ address,name,file,signature
 0x004a3ce0,EMeshDistribution::GetMaxExtent,MeshDistribution.cpp,EMeshDistribution::GetMaxExtent()
 0x004a3d20,EMeshEmitterMeshEntity::Construct,MeshEmitterEntity.cpp,"EMeshEmitterMeshEntity::EMeshEmitterMeshEntity(EDomain*, char const*)"
 0x004a3dd0,EMeshEmitterEntity::Construct,MeshEmitterEntity.cpp,"EMeshEmitterEntity::EMeshEmitterEntity(EDomain*, char const*)"
-0x004a3f00,EParticleEmitterEntity::IsLineEmitter,,EParticleEmitterEntity::IsLineEmitter()
 0x004a3f10,EParticleEmitterEntity::Render,MeshEmitterEntity.cpp,EParticleEmitterEntity::Render()
-0x004a3f20,EMeshEmitterEntity::IsMeshEmitter,MeshEmitterEntity.cpp,EMeshEmitterEntity::IsMeshEmitter()
 0x004a3f60,EMeshEmitterEntity::Destruct,MeshEmitterEntity.cpp,EMeshEmitterEntity::~EMeshEmitterEntity()
 0x004a3f90,EMeshEmitterEntity::RequestRender,MeshEmitterEntity.cpp,EMeshEmitterEntity::RequestRender()
 0x004a42b0,EMeshEmitterEntity::ProcessFrame,MeshEmitterEntity.cpp,EMeshEmitterEntity::ProcessFrame(float)
@@ -1232,7 +1179,6 @@ address,name,file,signature
 0x004a4850,EMeshEmitterEntity::Update,MeshEmitterEntity.cpp,EMeshEmitterEntity::Update(float)
 0x004a4870,EMeshEmitterEntity::DebugDumpInfo,MeshEmitterEntity.cpp,EMeshEmitterEntity::DebugDumpInfo()
 0x004a4950,EParticleAffectorEntity::Construct,ParticleAffectorEntity.cpp,"EParticleAffectorEntity::EParticleAffectorEntity(EDomain*, char const*)"
-0x004a4a50,EParticleAffectorEntity::Update,ParticleAffectorEntity.cpp,EParticleAffectorEntity::Update(float)
 0x004a4a60,EParticleAffectorEntity::RunAffectors,ParticleAffectorEntity.cpp,EParticleAffectorEntity::RunAffectors()
 0x004a4aa0,EParticleAffectorEntity::Destruct,ParticleAffectorEntity.cpp,EParticleAffectorEntity::~EParticleAffectorEntity()
 0x004a4ac0,EParticleAffectorEntity::InitEntity,ParticleAffectorEntity.cpp,EParticleAffectorEntity::InitEntity(EDomain*)
@@ -1240,7 +1186,6 @@ address,name,file,signature
 0x004a4b40,EParticleAffectorEntity::RequestRender,ParticleAffectorEntity.cpp,EParticleAffectorEntity::RequestRender()
 0x004a4d00,EParticleAffectorEntity::Intersects,ParticleAffectorEntity.cpp,EParticleAffectorEntity::Intersects(EBox3 const&)
 0x004a5030,EParticleDistribution::Construct,ParticleDistribution.cpp,EParticleDistribution::EParticleDistribution()
-0x004a5070,EParticleDistribution::SetDistType,,EParticleDistribution::SetDistType(ParticleDistributionType)
 0x004a5090,EParticleDistribution::CleanupReferences,ParticleDistribution.cpp,EParticleDistribution::CleanupReferences()
 0x004a50d0,EParticleDistribution::Destruct,ParticleDistribution.cpp,EParticleDistribution::~EParticleDistribution()
 0x004a50f0,RGBA_Add,ParticleEmitterEntity.cpp,"RGBA_Add(unsigned int, unsigned int)"
@@ -1258,7 +1203,6 @@ address,name,file,signature
 0x004a6530,EParticleEmitterEntity::GetTexAnimInfo,ParticleEmitterEntity.cpp,"EParticleEmitterEntity::GetTexAnimInfo(int&, int&, int&, float&)"
 0x004a65b0,EParticleEmitterEntity::SetTexAnimInfo2D,ParticleEmitterEntity.cpp,"EParticleEmitterEntity::SetTexAnimInfo2D(int, int, int, int, float, bool)"
 0x004a67f0,EParticleEmitterEntity::CalcVisibility,ParticleEmitterEntity.cpp,EParticleEmitterEntity::CalcVisibility(EBox3 const&)
-0x004a6950,EParticleEmitterEntity::GetAbsAdjustedBoundingBox,,EParticleEmitterEntity::GetAbsAdjustedBoundingBox()
 0x004a6c90,EParticleEmitterEntity::ProcessFrame,ParticleEmitterEntity.cpp,EParticleEmitterEntity::ProcessFrame(float)
 0x004a7160,EParticleEmitterEntity::RequestRender,ParticleEmitterEntity.cpp,EParticleEmitterEntity::RequestRender()
 0x004a7400,EParticleEmitterEntity::SetInitialParticles,ParticleEmitterEntity.cpp,EParticleEmitterEntity::SetInitialParticles(int)
@@ -1293,7 +1237,6 @@ address,name,file,signature
 0x004ad650,EParticleManager::PreprocessAll,ParticleEmitterEntity.cpp,EParticleManager::PreprocessAll()
 0x004add80,EParticleManager::ResetFrame,ParticleEmitterEntity.cpp,EParticleManager::ResetFrame()
 0x004addf0,EParticleManager::StartRender,ParticleEmitterEntity.cpp,EParticleManager::StartRender()
-0x004adff0,EParticleManager::DrawAll,ParticleEmitterEntity.cpp,EParticleManager::DrawAll()
 0x004ae000,EParticleManager::SetRenderState,ParticleEmitterEntity.cpp,EParticleManager::SetRenderState(EParticleEmitterEntity*)
 0x004ae650,EParticleManager::InterleaveEmitters,ParticleEmitterEntity.cpp,EParticleManager::InterleaveEmitters(EParticleEmitterEntity*)
 0x004aee00,EParticleManager::DrawEmitter_004aee00,ParticleEmitterEntity.cpp,EParticleManager::DrawEmitter(int)
@@ -1318,7 +1261,6 @@ address,name,file,signature
 0x004b4200,EParticleEmitterEntity::CropFrames,ParticleEmitterEntity.cpp,EParticleEmitterEntity::CropFrames(int)
 0x004b42c0,EParticleEmitterEntity::CleanupReferences,ParticleEmitterEntity.cpp,EParticleEmitterEntity::CleanupReferences()
 0x004b5340,ESplineDistribution::Construct,SplineDistribution.cpp,ESplineDistribution::ESplineDistribution()
-0x004b53a0,ESplineDistribution::SetDistType,SplineDistribution.cpp,ESplineDistribution::SetDistType(ParticleDistributionType)
 0x004b53e0,ESplineDistribution::Destruct,SplineDistribution.cpp,ESplineDistribution::~ESplineDistribution()
 0x004b5420,ESplineDistribution::InitFrame,SplineDistribution.cpp,"ESplineDistribution::InitFrame(float, int)"
 0x004b5440,ESplineDistribution::GetNextParticle,SplineDistribution.cpp,"ESplineDistribution::GetNextParticle(PARTICLE*, PARTICLEMETA*, EVec3*)"
@@ -1334,8 +1276,6 @@ address,name,file,signature
 0x004b5bb0,ETableEmitterEntity::ProcessFrame,TableEmitterEntity.cpp,ETableEmitterEntity::ProcessFrame(float)
 0x004b5bd0,ETableEmitterEntity::CleanupReferences,TableEmitterEntity.cpp,ETableEmitterEntity::CleanupReferences()
 0x004b5e60,ETextDistribution::Construct,TextDistribution.cpp,ETextDistribution::ETextDistribution()
-0x004b5f20,ETextDistribution::HandlesUV,TextDistribution.cpp,ETextDistribution::HandlesUV()
-0x004b5f30,ETextDistribution::SetDistType,TextDistribution.cpp,ETextDistribution::SetDistType(ParticleDistributionType)
 0x004b5f70,ETextDistribution::Destruct,TextDistribution.cpp,ETextDistribution::~ETextDistribution()
 0x004b5fb0,ETextDistribution::InitFrame,TextDistribution.cpp,"ETextDistribution::InitFrame(float, int)"
 0x004b5ff0,ETextDistribution::GetNextParticle,TextDistribution.cpp,"ETextDistribution::GetNextParticle(PARTICLE*, PARTICLEMETA*, EVec3*)"
@@ -1353,9 +1293,7 @@ address,name,file,signature
 0x004b76d0,EControlHandler::LevelCleanup,BallControlHandler.cpp,EControlHandler::LevelCleanup()
 0x004b76e0,EControlHandler::Shutdown,BallControlHandler.cpp,EControlHandler::Shutdown()
 0x004b76f0,EControlHandler::DrawDebug,BallControlHandler.cpp,EControlHandler::DrawDebug(DisplayTextHelper&)
-0x004b7700,EControlHandler::onMoodAdjusted,,EControlHandler::onMoodAdjusted(float)
 0x004b7710,EControlHandler::onActionChanged,BallControlHandler.cpp,"EControlHandler::onActionChanged(int, int)"
-0x004b7720,EControlHandler::GetActionItem,,EControlHandler::GetActionItem() const
 0x004b7780,EBallControlHandler::Destruct,BallControlHandler.cpp,EBallControlHandler::~EBallControlHandler()
 0x004b77a0,EBallControlHandler::LevelInit,BallControlHandler.cpp,EBallControlHandler::LevelInit()
 0x004b77e0,EBallControlHandler::Activate,BallControlHandler.cpp,EBallControlHandler::Activate(void*)
@@ -1375,8 +1313,6 @@ address,name,file,signature
 0x004bc230,EMat4::GetRotation,BallControlHandler.cpp,EMat4::GetRotation() const
 0x004bc3a0,EBubbleControlHandler::Construct,BubbleControlHandler.cpp,EBubbleControlHandler::EBubbleControlHandler(GameApp*)
 0x004bc780,EControlHandler::PostHandleControls_Internal,BubbleControlHandler.cpp,EControlHandler::PostHandleControls_Internal(Input&)
-0x004bc790,EBubbleControlHandler::Type,BubbleControlHandler.cpp,EBubbleControlHandler::Type()
-0x004bc7a0,EBubbleControlHandler::Name,BubbleControlHandler.cpp,EBubbleControlHandler::Name()
 0x004bc7e0,EBubbleControlHandler::LevelInit,BubbleControlHandler.cpp,EBubbleControlHandler::LevelInit()
 0x004bc800,EBubbleControlHandler::ResetInventorySelection,BubbleControlHandler.cpp,EBubbleControlHandler::ResetInventorySelection()
 0x004bc880,EBubbleControlHandler::Destruct,BubbleControlHandler.cpp,EBubbleControlHandler::~EBubbleControlHandler()
@@ -1387,8 +1323,6 @@ address,name,file,signature
 0x004be020,EBubbleControlHandler::HandleControls_DoIdle,BubbleControlHandler.cpp,EBubbleControlHandler::HandleControls_DoIdle(bool)
 0x004be260,EBubbleControlHandler::DrawName,BubbleControlHandler.cpp,EBubbleControlHandler::DrawName(EBubbleLayout*)
 0x004bed70,EBubbleControlHandler::DrawArrows,BubbleControlHandler.cpp,EBubbleControlHandler::DrawArrows(EBubbleLayout*)
-0x004bf100,EBubbleMultiRadialGrid::GetLeftText,,EBubbleMultiRadialGrid::GetLeftText()
-0x004bf170,EBubbleMultiRadialGrid::GetRightText,,EBubbleMultiRadialGrid::GetRightText()
 0x004bf1f0,EBubbleControlHandler::HC_DoQuickPicks,BubbleControlHandler.cpp,EBubbleControlHandler::HC_DoQuickPicks(Input const&)
 0x004bf850,EBubbleControlHandler::HandleControls_Internal,BubbleControlHandler.cpp,EBubbleControlHandler::HandleControls_Internal(Input&)
 0x004c1490,EBubbleControlHandler::Charge_Power,BubbleControlHandler.cpp,EBubbleControlHandler::Charge_Power()
@@ -1421,7 +1355,6 @@ address,name,file,signature
 0x004c5360,EBubbleControlHandler::AddToInventory,BubbleControlHandler.cpp,"EBubbleControlHandler::AddToInventory(char const*, bool)"
 0x004c5500,EBubbleControlHandler::NotifyRemovedFromInventory,BubbleControlHandler.cpp,EBubbleControlHandler::NotifyRemovedFromInventory(char const*)
 0x004c5610,EBubbleControlHandler::GetTextureForPresetPower,BubbleControlHandler.cpp,EBubbleControlHandler::GetTextureForPresetPower(QUICKPICK)
-0x004c57a0,EBubbleControlHandler::GetBubblePosition,BubbleControlHandler.cpp,EBubbleControlHandler::GetBubblePosition()
 0x004c5840,EBubbleControlHandler::GetSelectedPower,BubbleControlHandler.cpp,EBubbleControlHandler::GetSelectedPower(int)
 0x004c5870,EBubbleControlHandler::GetSpindlePosition,BubbleControlHandler.cpp,EBubbleControlHandler::GetSpindlePosition(int)
 0x004c58d0,EBubbleControlHandler::ZoomCamera,BubbleControlHandler.cpp,EBubbleControlHandler::ZoomCamera()
@@ -1449,14 +1382,11 @@ address,name,file,signature
 0x004c9190,EBubbleControlHandler::DrawIndicator,BubbleControlHandler.cpp,EBubbleControlHandler::DrawIndicator(Input const&)
 0x004c9710,EBubbleControlHandler::TrainerInRealWorld,BubbleControlHandler.cpp,EBubbleControlHandler::TrainerInRealWorld(EPsiPower)
 0x004c97a0,EBubbleControlHandler::NoBrain,BubbleControlHandler.cpp,EBubbleControlHandler::NoBrain(EPsiPower)
-0x004c9810,EBubbleControlHandler::IsClairvoyable,BubbleControlHandler.cpp,EBubbleControlHandler::IsClairvoyable(EEntity*)
 0x004c9890,ECamera::Construct,Camera.cpp,ECamera::ECamera()
 0x004cada0,ECamera::Init,Camera.cpp,ECamera::Init(CAMERATYPE)
 0x004caef0,ECamera::Update,Camera.cpp,"ECamera::Update(Input const*, float)"
 0x004cd6d0,ECamera::MoveToIdeal,Camera.cpp,ECamera::MoveToIdeal()
 0x004cd9d0,ECamera::ResetMode,Camera.cpp,ECamera::ResetMode()
-0x004cda40,ECamera::GetWorldAlignedBillboardMatrix,,"ECamera::GetWorldAlignedBillboardMatrix(EVec3 const&, EVec3 const&)"
-0x004cdb70,ECamera::BoxIntersectsFrustum,,"ECamera::BoxIntersectsFrustum(EBox3, bool)"
 0x004cdc60,ECamera::BoxVisible,Camera.cpp,"ECamera::BoxVisible(EBox3, EVisibilityCache*, bool)"
 0x004cde80,ECamera::SetFieldOfView,Camera.cpp,"ECamera::SetFieldOfView(float, float, float, float)"
 0x004cdf20,ECamera::GetFieldOfView,Camera.cpp,ECamera::GetFieldOfView()
@@ -1497,7 +1427,6 @@ address,name,file,signature
 0x004d23e0,ECamera::getEntityPosition,Camera.cpp,"ECamera::getEntityPosition(EMeshEntity*, bool)"
 0x004d24b0,ECamera::setTargetUpVector,Camera.cpp,"ECamera::setTargetUpVector(EVec3 const&, EVec3 const&)"
 0x004d27e0,ECamera::interpolateTargetUpVector,Camera.cpp,"ECamera::interpolateTargetUpVector(EVec3 const&, float)"
-0x004d2b20,ECamera::getDesiredUpVector,,ECamera::getDesiredUpVector()
 0x004d2d60,ECamera::calculateSurfaceGradient,Camera.cpp,ECamera::calculateSurfaceGradient()
 0x004d3590,ECamera::ClearCollisionHistory,Camera.cpp,ECamera::ClearCollisionHistory()
 0x004d3670,ECamera::ResetStaticGlobals,Camera.cpp,ECamera::ResetStaticGlobals()
@@ -1525,8 +1454,6 @@ address,name,file,signature
 0x004d9e40,ECantileverControlHandler::AddEnergy,CantileverControlHandler.cpp,ECantileverControlHandler::AddEnergy(float)
 0x004d9f20,ECantileverControlHandler::BoundEnergy,CantileverControlHandler.cpp,ECantileverControlHandler::BoundEnergy(float)
 0x004da060,ECantileverControlHandler::PostHandleControls_Internal,CantileverControlHandler.cpp,ECantileverControlHandler::PostHandleControls_Internal(Input&)
-0x004da090,ECantileverControlHandler::GetDesiredPosition,CantileverControlHandler.cpp,ECantileverControlHandler::GetDesiredPosition(bool)
-0x004da2e0,ECantileverControlHandler::HC_MoveToCanti,CantileverControlHandler.cpp,ECantileverControlHandler::HC_MoveToCanti(bool)
 0x004da520,ECantileverControlHandler::DismountToTightrope,CantileverControlHandler.cpp,ECantileverControlHandler::DismountToTightrope()
 0x004da600,ECantileverControlHandler::Dismount,CantileverControlHandler.cpp,"ECantileverControlHandler::Dismount(Input const&, ECantileverControlHandler::EDismount)"
 0x004da990,ECantileverControlHandler::Detach,CantileverControlHandler.cpp,ECantileverControlHandler::Detach(ECantileverControlHandler::EDetach)
@@ -1544,7 +1471,6 @@ address,name,file,signature
 0x004e3990,ECamera::SetIdealAzimuth,ChaseCamera.cpp,ECamera::SetIdealAzimuth(float)
 0x004e3a20,ECamera::SetIdealAltitude,ChaseCamera.cpp,ECamera::SetIdealAltitude(float)
 0x004e3a90,ECamera::GetIdealPosition,ChaseCamera.cpp,ECamera::GetIdealPosition()
-0x004e3b10,ECamera::GetIdealRotation,,ECamera::GetIdealRotation()
 0x004e3b60,ECamera::getCompoundIdealRadius,ChaseCamera.cpp,ECamera::getCompoundIdealRadius()
 0x004e3c60,ECamera::getCompoundIdealAltitude,ChaseCamera.cpp,ECamera::getCompoundIdealAltitude()
 0x004e3d10,ECamera::getMinRadius,ChaseCamera.cpp,ECamera::getMinRadius()
@@ -1557,9 +1483,6 @@ address,name,file,signature
 0x004e5310,ECamera::testAutoRotateMode,ChaseCamera.cpp,ECamera::testAutoRotateMode()
 0x004e54e0,animState_t::Init,ChaseCamera.cpp,animState_t::Init()
 0x004e5560,EControlHandlerFactory::Create,ChaseCamera.cpp,"EControlHandlerFactory::Create(GameApp*, CONTROL_HANDLER_TYPE)"
-0x004e5b50,EPoleControlHandler::Type,PoleControlHandler.cpp,EPoleControlHandler::Type()
-0x004e5b60,EPoleControlHandler::Name,PoleControlHandler.cpp,EPoleControlHandler::Name()
-0x004e5b70,EPoleControlHandler::GetActionItem,PoleControlHandler.cpp,EPoleControlHandler::GetActionItem() const
 0x004e5bc0,EControlHandler::StaticInit,ControlHandler.cpp,EControlHandler::StaticInit()
 0x004e5c10,EControlHandler::ClearButtonBuffer,ControlHandler.cpp,EControlHandler::ClearButtonBuffer()
 0x004e5c70,EControlHandler::Construct,ControlHandler.cpp,EControlHandler::EControlHandler(GameApp*)
@@ -1607,7 +1530,6 @@ address,name,file,signature
 0x004e88c0,EControlHandler::CheckForSplines,ControlHandler.cpp,"EControlHandler::CheckForSplines(EControlHandler::ESplineLoc, EEntity*, EVec3*)"
 0x004e8a20,EControlHandler::TryAttachNewRail,ControlHandler.cpp,"EControlHandler::TryAttachNewRail(EHitResult const*, EVec3 const&, float, bool*)"
 0x004e8c60,EControlHandler::TryAttachNewLadder_Front,ControlHandler.cpp,"EControlHandler::TryAttachNewLadder_Front(EHitResult const*, EVec3 const&, float)"
-0x004e8f10,IsLadder,,IsLadder(EHitResult const*)
 0x004e8fc0,EControlHandler::TryAttachNewLadder_Top,ControlHandler.cpp,"EControlHandler::TryAttachNewLadder_Top(EHitResult const*, EVec3 const&, float)"
 0x004e9540,EControlHandler::TryAttachNewTightrope,ControlHandler.cpp,"EControlHandler::TryAttachNewTightrope(EHitResult const*, EVec3 const&, float, bool*)"
 0x004e9aa0,EControlHandler::attachToTrapeze,ControlHandler.cpp,EControlHandler::attachToTrapeze()
@@ -1645,7 +1567,6 @@ address,name,file,signature
 0x004eb720,GameApp::ShowDebugNone,DebugScreen.cpp,GameApp::ShowDebugNone(DisplayTextHelper&)
 0x004ec320,GameApp::ShowDebugPerformance,DebugScreen.cpp,GameApp::ShowDebugPerformance(DisplayTextHelper&)
 0x004ecd30,GameApp::ShowTesterImportantData,DebugScreen.cpp,GameApp::ShowTesterImportantData(DisplayTextHelper&)
-0x004ecfe0,_ShowMemoryFooter,,_ShowMemoryFooter(DisplayTextHelper&)
 0x004ed150,GameApp::ShowDebugMemory,DebugScreen.cpp,"GameApp::ShowDebugMemory(DisplayTextHelper&, bool)"
 0x004ed160,GameApp::ShowDebugMemoryDeltas,DebugScreen.cpp,GameApp::ShowDebugMemoryDeltas(DisplayTextHelper&)
 0x004ed170,GameApp::ShowMemoryDumpInfo,DebugScreen.cpp,GameApp::ShowMemoryDumpInfo(DisplayTextHelper&)
@@ -1653,15 +1574,12 @@ address,name,file,signature
 0x004ed520,GameApp::ShowDebugWarnings,DebugScreen.cpp,"GameApp::ShowDebugWarnings(DisplayTextHelper&, bool)"
 0x004ed9c0,GameApp::ShowDebugPlayer,DebugScreen.cpp,GameApp::ShowDebugPlayer(DisplayTextHelper&)
 0x004ee860,GameApp::ShowDebugCamera,DebugScreen.cpp,GameApp::ShowDebugCamera(DisplayTextHelper&)
-0x004ef630,_ShowDebugAnims,,"_ShowDebugAnims(DisplayTextHelper&, EMeshEntity*, bool)"
-0x004efc50,GameApp::ShowDebugBlendAnim,,GameApp::ShowDebugBlendAnim(DisplayTextHelper&)
 0x004f0470,GameApp::ShowDebugPathInfo,DebugScreen.cpp,GameApp::ShowDebugPathInfo(DisplayTextHelper&)
 0x004f05d0,GameApp::ShowDebugPathAIInfo,DebugScreen.cpp,GameApp::ShowDebugPathAIInfo(DisplayTextHelper&)
 0x004f06e0,GameApp::ShowDebugPhysics,DebugScreen.cpp,GameApp::ShowDebugPhysics(DisplayTextHelper&)
 0x004f0bb0,GameApp::ShowDebugParticles,DebugScreen.cpp,GameApp::ShowDebugParticles(DisplayTextHelper&)
 0x004f0e90,GameApp::ShowDebugSound,DebugScreen.cpp,GameApp::ShowDebugSound(DisplayTextHelper&)
 0x004f1880,GameApp::ShowDebugEvents,DebugScreen.cpp,GameApp::ShowDebugEvents(DisplayTextHelper&)
-0x004f18c0,GameApp::ShowDebugAnimCompression,,GameApp::ShowDebugAnimCompression(DisplayTextHelper&)
 0x004f1940,_RenderTimerStats,DebugScreen.cpp,"_RenderTimerStats(DisplayTextHelper&, unsigned int, unsigned int, EProfileZoneStats*, int)"
 0x004f2420,DisplayTextHelper::Printf,DebugScreen.cpp,"DisplayTextHelper::Printf(char const*, ...)"
 0x004f2470,DisplayTextHelper::Printf_table,DebugScreen.cpp,"DisplayTextHelper::Printf_table(int, char const*, ...)"
@@ -1670,7 +1588,6 @@ address,name,file,signature
 0x004f27d0,EFigmentInfo::Destruct,FigmentControlHandler.cpp,EFigmentInfo::~EFigmentInfo()
 0x004f27e0,EFigmentInfo::ParseData,FigmentControlHandler.cpp,EFigmentInfo::ParseData(char const*)
 0x004f2860,EFigmentControlHandler::Construct,FigmentControlHandler.cpp,EFigmentControlHandler::EFigmentControlHandler(GameApp*)
-0x004f2f40,EFigmentControlHandler::Type,FigmentControlHandler.cpp,EFigmentControlHandler::Type()
 0x004f2f80,EFigmentControlHandler::Destruct,FigmentControlHandler.cpp,EFigmentControlHandler::~EFigmentControlHandler()
 0x004f2fb0,EFigmentControlHandler::Shutdown,FigmentControlHandler.cpp,EFigmentControlHandler::Shutdown()
 0x004f3060,EFigmentControlHandler::SetupAssets,FigmentControlHandler.cpp,EFigmentControlHandler::SetupAssets()
@@ -1775,14 +1692,9 @@ address,name,file,signature
 0x00506cb0,GameApp::UpdateCheatCodes,GameApp.cpp,GameApp::UpdateCheatCodes(Input*)
 0x00506da0,GameApp::GetPlayedTimeSecs,GameApp.cpp,GameApp::GetPlayedTimeSecs()
 0x00506e10,GameApp::RegisterSplineFigment,GameApp.cpp,GameApp::RegisterSplineFigment(char const*)
-0x00507560,EPathManager::allocate,,EPathManager::allocate()
 0x005078b0,GameApp::UpdateRumble,GameApp.cpp,GameApp::UpdateRumble(float)
 0x005078e0,GameApp::CreateSaveGame,GameApp.cpp,"GameApp::CreateSaveGame(char const*, unsigned int, unsigned int, char*, int, bool)"
 0x00507900,GameApp::SetWindowActive,GameApp.cpp,GameApp::SetWindowActive(bool)
-0x00507910,GameApp::DoInstallation,,GameApp::DoInstallation()
-0x00507920,GameApp::displayMissingControllerError,,GameApp::displayMissingControllerError()
-0x00507930,GameApp::checkControllerAcknowledge,,GameApp::checkControllerAcknowledge()
-0x00507940,GameApp::areControllersIdle,,GameApp::areControllersIdle()
 0x00507950,DisplayTextHelper::Construct,GameApp.cpp,"DisplayTextHelper::DisplayTextHelper(GameApp*, unsigned int, int, int, int)"
 0x005079c0,DebugTextHelper::Construct,GameApp.cpp,"DebugTextHelper::DebugTextHelper(GameApp*, unsigned int)"
 0x00508260,GameApp::Destruct,GameInit.cpp,GameApp::~GameApp()
@@ -1965,87 +1877,6 @@ address,name,file,signature
 0x0052a650,ELadderControlHandler::Detach,LadderControlHandler.cpp,ELadderControlHandler::Detach(float)
 0x0052a700,ELanguageInfo::Construct,LadderControlHandler.cpp,ELanguageInfo::ELanguageInfo()
 0x0052a710,ELanguageInfo::GetFigmentViewerBorderPos,LadderControlHandler.cpp,ELanguageInfo::GetFigmentViewerBorderPos()
-0x0052a760,ELanguageInfo::GetFigmentJoystickTextPos,,ELanguageInfo::GetFigmentJoystickTextPos()
-0x0052a7f0,ELanguageInfo::GetFigmentJoystickTextScale,,ELanguageInfo::GetFigmentJoystickTextScale()
-0x0052a870,ELanguageInfo::GetFigmentAbuttonTextPos,,ELanguageInfo::GetFigmentAbuttonTextPos()
-0x0052a900,ELanguageInfo::GetFigmentAbuttonTextScale,,ELanguageInfo::GetFigmentAbuttonTextScale()
-0x0052a990,ELanguageInfo::GetFigmentExitButtonTextPos,,ELanguageInfo::GetFigmentExitButtonTextPos()
-0x0052aa20,ELanguageInfo::GetFigmentExitButtonTextScale,,ELanguageInfo::GetFigmentExitButtonTextScale()
-0x0052aab0,ELanguageInfo::GetProfileHandlerCreateBunkTitleMaxWordWrap,,ELanguageInfo::GetProfileHandlerCreateBunkTitleMaxWordWrap()
-0x0052ab00,ELanguageInfo::GetProfileHandlerSelectBunkTitleMaxWordWrap,,ELanguageInfo::GetProfileHandlerSelectBunkTitleMaxWordWrap()
-0x0052ab50,ELanguageInfo::GetSlideshowTitleScale,,ELanguageInfo::GetSlideshowTitleScale()
-0x0052abd0,ELanguageInfo::GetSlideshowTitlePos,,ELanguageInfo::GetSlideshowTitlePos()
-0x0052ac50,ELanguageInfo::GetDialogBubbleMaxWordWrap,,ELanguageInfo::GetDialogBubbleMaxWordWrap()
-0x0052aca0,ELanguageInfo::GetUICollectibleTextAdjustment,,ELanguageInfo::GetUICollectibleTextAdjustment()
-0x0052acf0,ELanguageInfo::GetTutorialBoxScale,,ELanguageInfo::GetTutorialBoxScale()
-0x0052ad60,ELanguageInfo::GetTutorialBoxExtraWordWrap,,ELanguageInfo::GetTutorialBoxExtraWordWrap()
-0x0052adc0,ELanguageInfo::GetTutorialBoxResizeExtraWordWrap,,ELanguageInfo::GetTutorialBoxResizeExtraWordWrap()
-0x0052ae10,ELanguageInfo::GetInGameMenuStatItemScale,,ELanguageInfo::GetInGameMenuStatItemScale()
-0x0052ae90,ELanguageInfo::GetCampMenuRankOffset,,ELanguageInfo::GetCampMenuRankOffset()
-0x0052af10,ELanguageInfo::GetCampMenuVaultOffset,,ELanguageInfo::GetCampMenuVaultOffset()
-0x0052af80,ELanguageInfo::GetCampMenuArrowheadsOffset,,ELanguageInfo::GetCampMenuArrowheadsOffset()
-0x0052b000,ELanguageInfo::GetCampMenuEmoBagOffset,,ELanguageInfo::GetCampMenuEmoBagOffset()
-0x0052b090,ELanguageInfo::GetCampMenuScavHuntOffset,,ELanguageInfo::GetCampMenuScavHuntOffset()
-0x0052b110,ELanguageInfo::GetCampMenuFordTextOffset,,ELanguageInfo::GetCampMenuFordTextOffset()
-0x0052b180,ELanguageInfo::GetCampMenuCobwebsOffset,,ELanguageInfo::GetCampMenuCobwebsOffset()
-0x0052b200,ELanguageInfo::GetCampMenuPSICoreOffset,,ELanguageInfo::GetCampMenuPSICoreOffset()
-0x0052b280,ELanguageInfo::GetScrapbookMenuFont,,ELanguageInfo::GetScrapbookMenuFont()
-0x0052b2e0,ELanguageInfo::GetScrapbookMenuFontScale,,ELanguageInfo::GetScrapbookMenuFontScale()
-0x0052b360,ELanguageInfo::GetScrapbookTextOffset,,ELanguageInfo::GetScrapbookTextOffset()
-0x0052b3b0,ELanguageInfo::GetScrapbookIconOffset,,ELanguageInfo::GetScrapbookIconOffset()
-0x0052b400,ELanguageInfo::GetScrapbookIconWidth,,ELanguageInfo::GetScrapbookIconWidth()
-0x0052b450,ELanguageInfo::GetScrapbookFlashingBoxOffset,,ELanguageInfo::GetScrapbookFlashingBoxOffset()
-0x0052b4a0,ELanguageInfo::GetGameSheetStartPos,,ELanguageInfo::GetGameSheetStartPos()
-0x0052b510,ELanguageInfo::GetGameSheetTextScale,,ELanguageInfo::GetGameSheetTextScale()
-0x0052b580,ELanguageInfo::GetGameSheetHeightOffset,,ELanguageInfo::GetGameSheetHeightOffset()
-0x0052b5d0,ELanguageInfo::GetGameSheetBBSpritePos,,ELanguageInfo::GetGameSheetBBSpritePos()
-0x0052b640,ELanguageInfo::GetGameSheetBBTextPos,,ELanguageInfo::GetGameSheetBBTextPos()
-0x0052b6b0,ELanguageInfo::GetGameSheetMMSpritePos,,ELanguageInfo::GetGameSheetMMSpritePos()
-0x0052b720,ELanguageInfo::GetGameSheetMMTextPos,,ELanguageInfo::GetGameSheetMMTextPos()
-0x0052b790,ELanguageInfo::GetGameSheetOarsmanWordWrap,,ELanguageInfo::GetGameSheetOarsmanWordWrap()
-0x0052b7e0,ELanguageInfo::GetMapSheetScale,,ELanguageInfo::GetMapSheetScale()
-0x0052b860,ELanguageInfo::GetGameSheetOffset,,ELanguageInfo::GetGameSheetOffset()
-0x0052b8f0,ELanguageInfo::GetScavengerHuntTitleScale,,ELanguageInfo::GetScavengerHuntTitleScale()
-0x0052b960,ELanguageInfo::GetScavengerHuntOffset,,ELanguageInfo::GetScavengerHuntOffset()
-0x0052b9e0,ELanguageInfo::GetScavengerHuntBGScale,,ELanguageInfo::GetScavengerHuntBGScale()
-0x0052ba60,ELanguageInfo::GetScavengerHuntWordWrap,,ELanguageInfo::GetScavengerHuntWordWrap()
-0x0052bac0,ELanguageInfo::GetScavengerHuntSummaryPos,,ELanguageInfo::GetScavengerHuntSummaryPos()
-0x0052bb30,ELanguageInfo::GetScavengerHuntExitTextPos,,ELanguageInfo::GetScavengerHuntExitTextPos()
-0x0052bbc0,ELanguageInfo::GetScavengerHuntExitTextScale,,ELanguageInfo::GetScavengerHuntExitTextScale()
-0x0052bc40,ELanguageInfo::GetKeypadIconScale,,ELanguageInfo::GetKeypadIconScale()
-0x0052bcc0,ELanguageInfo::GetKeypadExitTextPos,,ELanguageInfo::GetKeypadExitTextPos()
-0x0052bd50,ELanguageInfo::GetKeyboardExitTextPos,,ELanguageInfo::GetKeyboardExitTextPos()
-0x0052bdd0,ELanguageInfo::GetMainMenuHandlerMinScale,,ELanguageInfo::GetMainMenuHandlerMinScale()
-0x0052be20,ELanguageInfo::GetMainMenuHandlerTitlePos,,ELanguageInfo::GetMainMenuHandlerTitlePos()
-0x0052be90,ELanguageInfo::GetOptionsMenuTextOffset,,ELanguageInfo::GetOptionsMenuTextOffset()
-0x0052bf10,ELanguageInfo::GetSoundMenuSize,,ELanguageInfo::GetSoundMenuSize()
-0x0052bf90,ELanguageInfo::GetSoundMenuStartPos,,ELanguageInfo::GetSoundMenuStartPos()
-0x0052c010,ELanguageInfo::GetSoundMenuSliderXOffset,,ELanguageInfo::GetSoundMenuSliderXOffset()
-0x0052c060,ELanguageInfo::GetSoundMenuAButtonTextPos,,ELanguageInfo::GetSoundMenuAButtonTextPos()
-0x0052c0d0,ELanguageInfo::GetSoundMenuExitTextPos,,ELanguageInfo::GetSoundMenuExitTextPos()
-0x0052c140,ELanguageInfo::GetCameraPageTextScale,,ELanguageInfo::GetCameraPageTextScale()
-0x0052c1b0,ELanguageInfo::GetCameraPageStartPos,,ELanguageInfo::GetCameraPageStartPos()
-0x0052c240,ELanguageInfo::GetCameraPageBGSize,,ELanguageInfo::GetCameraPageBGSize()
-0x0052c2d0,ELanguageInfo::GetCameraPageOptionsOffset,,ELanguageInfo::GetCameraPageOptionsOffset()
-0x0052c330,ELanguageInfo::GetCameraPageAButtonPos,,ELanguageInfo::GetCameraPageAButtonPos()
-0x0052c3a0,ELanguageInfo::GetCameraPageExitButtonPos,,ELanguageInfo::GetCameraPageExitButtonPos()
-0x0052c420,ELanguageInfo::GetControllerPageBGSize,,ELanguageInfo::GetControllerPageBGSize()
-0x0052c4a0,ELanguageInfo::GetControllerPageTitleTextPos,,ELanguageInfo::GetControllerPageTitleTextPos()
-0x0052c520,ELanguageInfo::GetControllerPageAButtonTextPos,,ELanguageInfo::GetControllerPageAButtonTextPos()
-0x0052c590,ELanguageInfo::GetControllerPageBButtonTextPos,,ELanguageInfo::GetControllerPageBButtonTextPos()
-0x0052c610,ELanguageInfo::GetLoadMenuBGSize,,ELanguageInfo::GetLoadMenuBGSize()
-0x0052c690,ELanguageInfo::GetLoadMenuStartPos,,ELanguageInfo::GetLoadMenuStartPos()
-0x0052c710,ELanguageInfo::GetLoadMenuWordWrapLength,,ELanguageInfo::GetLoadMenuWordWrapLength()
-0x0052c760,ELanguageInfo::GetLoadMenuTextScale,,ELanguageInfo::GetLoadMenuTextScale()
-0x0052c7e0,ELanguageInfo::GetLoadMenuAButtonPos,,ELanguageInfo::GetLoadMenuAButtonPos()
-0x0052c850,ELanguageInfo::GetLoadMenuXButtonPos,,ELanguageInfo::GetLoadMenuXButtonPos()
-0x0052c8c0,ELanguageInfo::GetSaveMenuBGSize,,ELanguageInfo::GetSaveMenuBGSize()
-0x0052c940,ELanguageInfo::GetSaveMenuStartPos,,ELanguageInfo::GetSaveMenuStartPos()
-0x0052c9c0,ELanguageInfo::GetSaveMenuWordWrapLength,,ELanguageInfo::GetSaveMenuWordWrapLength()
-0x0052ca10,ELanguageInfo::GetSaveMenuTextScale,,ELanguageInfo::GetSaveMenuTextScale()
-0x0052ca90,ELanguageInfo::GetSaveMenuAButtonPos,,ELanguageInfo::GetSaveMenuAButtonPos()
-0x0052cb00,ELanguageInfo::GetSaveMenuXButtonPos,,ELanguageInfo::GetSaveMenuXButtonPos()
-0x0052cb70,ELanguageInfo::GetSaveMenuBButtonPos,,ELanguageInfo::GetSaveMenuBButtonPos()
 0x0052cbe0,ELanguageInfo::GetFontIconSpacing,LevelManager.cpp,ELanguageInfo::GetFontIconSpacing(bool)
 0x0052cc30,ELanguageInfo::GetFontKerningLength,LevelManager.cpp,ELanguageInfo::GetFontKerningLength()
 0x0052cc80,ELanguageInfo::GetSaylineHeightOffset,LevelManager.cpp,ELanguageInfo::GetSaylineHeightOffset()
@@ -2083,8 +1914,6 @@ address,name,file,signature
 0x00534680,PCGameApp_IsSteamEnabled,MapCamera.cpp,PCGameApp_IsSteamEnabled()
 0x00534af0,PCGameApp_GetNativePath,PCGameApp.cpp,"PCGameApp_GetNativePath(char const*, EString&)"
 0x00534be0,PCGameApp::Construct,PCGameApp.cpp,PCGameApp::PCGameApp()
-0x00534dd0,PCGameApp::GetMousePoint,PCGameApp.cpp,PCGameApp::GetMousePoint()
-0x00534df0,PCGameApp::SetMousePoint,PCGameApp.cpp,PCGameApp::SetMousePoint(EVec2)
 0x00534e50,PCGameApp::Destruct,PCGameApp.cpp,PCGameApp::~PCGameApp()
 0x00534ed0,PCGameApp::DetectCPUCaps,PCGameApp.cpp,PCGameApp::DetectCPUCaps()
 0x00534f50,PCGameApp::StartUp,PCGameApp.cpp,PCGameApp::StartUp(void*)
@@ -2094,19 +1923,15 @@ address,name,file,signature
 0x005351a0,PCGameApp::UpdateInput,PCGameApp.cpp,"PCGameApp::UpdateInput(Input*, Input*)"
 0x00535620,PCGameApp::InitInput,PCGameApp.cpp,PCGameApp::InitInput(void*)
 0x00535670,PCGameApp::SetWindowActive,PCGameApp.cpp,PCGameApp::SetWindowActive(bool)
-0x005356b0,PCGameApp::HandleKeyPresses,PCGameApp.cpp,"PCGameApp::HandleKeyPresses(unsigned int, bool)"
 0x005356e0,PCGameApp::DeleteSavedGamesDirectory,PCGameApp.cpp,PCGameApp::DeleteSavedGamesDirectory(char const*)
 0x00535a20,PCGameApp::GetSavedGamesDirectory,PCGameApp.cpp,PCGameApp::GetSavedGamesDirectory(EArray<EString>&)
 0x00535b30,GameApp::HandleApplicationSwitchMessageBox,PCGameApp.cpp,GameApp::HandleApplicationSwitchMessageBox()
 0x00536000,PCGameApp::DeleteSaveGame,PCGameApp.cpp,PCGameApp::DeleteSaveGame(char const*)
 0x00536010,PCGameApp::CreateSaveGame,PCGameApp.cpp,"PCGameApp::CreateSaveGame(char const*, unsigned int, unsigned int, char*, int, bool)"
 0x00536490,PCGameApp::HandleCommandLineArg,PCGameApp.cpp,PCGameApp::HandleCommandLineArg(char const*)
-0x00536620,PCGameApp::ValidateGraphics,PCGameApp.cpp,PCGameApp::ValidateGraphics()
 0x005366a0,PCGameApp::UpdateRumble,PCGameApp.cpp,PCGameApp::UpdateRumble(float)
 0x005368d0,PCGameApp::UnlockAchievement,PCGameApp.cpp,PCGameApp::UnlockAchievement(char const*)
 0x00536f40,EPlayerControlHandler::Construct,PlayerControlHandler.cpp,EPlayerControlHandler::EPlayerControlHandler(GameApp*)
-0x005370e0,EPlayerControlHandler::Type,PlayerControlHandler.cpp,EPlayerControlHandler::Type()
-0x005370f0,EPlayerControlHandler::Name,PlayerControlHandler.cpp,EPlayerControlHandler::Name()
 0x00537130,EPlayerControlHandler::LevelInit,PlayerControlHandler.cpp,EPlayerControlHandler::LevelInit()
 0x005371f0,EPlayerControlHandler::InAllowableState,PlayerControlHandler.cpp,EPlayerControlHandler::InAllowableState()
 0x005372b0,EPlayerControlHandler::Activate,PlayerControlHandler.cpp,EPlayerControlHandler::Activate(void*)
@@ -2115,7 +1940,6 @@ address,name,file,signature
 0x005375c0,EPlayerControlHandler::SetMusicState,PlayerControlHandler.cpp,EPlayerControlHandler::SetMusicState(int)
 0x00537620,EPlayerControlHandler::RecentlyHitWall,PlayerControlHandler.cpp,EPlayerControlHandler::RecentlyHitWall() const
 0x00537670,EPlayerControlHandler::HandleControls_Internal,PlayerControlHandler.cpp,EPlayerControlHandler::HandleControls_Internal(Input&)
-0x00538ac0,EHandleControlsHelper::Construct,,"EHandleControlsHelper::EHandleControlsHelper(EPlayerControlHandler*, Input&)"
 0x005391e0,EPlayerControlHandler::HC_OnGround,PlayerControlHandler.cpp,"EPlayerControlHandler::HC_OnGround(EHandleControlsHelper&, float, EVec3 const&, float)"
 0x0053a120,EPlayerControlHandler::HC_NotOnGround,PlayerControlHandler.cpp,"EPlayerControlHandler::HC_NotOnGround(EHandleControlsHelper&, float, EVec3 const&, float)"
 0x0053b200,EPlayerControlHandler::HC_Targeting,PlayerControlHandler.cpp,EPlayerControlHandler::HC_Targeting(EHandleControlsHelper&)
@@ -2155,8 +1979,6 @@ address,name,file,signature
 0x00543ac0,EPoleControlHandler::detach,PoleControlHandler.cpp,EPoleControlHandler::detach(float)
 0x00543ba0,EPoleControlHandler::HandleTransition,PoleControlHandler.cpp,EPoleControlHandler::HandleTransition(int)
 0x00543c30,EProfileControlHandler::Construct,ProfileControlHandler.cpp,EProfileControlHandler::EProfileControlHandler(GameApp*)
-0x00543e40,EProfileControlHandler::Type,ProfileControlHandler.cpp,EProfileControlHandler::Type()
-0x00543e50,EProfileControlHandler::Name,ProfileControlHandler.cpp,EProfileControlHandler::Name()
 0x00543e90,EProfileControlHandler::Startup,ProfileControlHandler.cpp,EProfileControlHandler::Startup()
 0x00543ef0,EProfileControlHandler::Destruct,ProfileControlHandler.cpp,EProfileControlHandler::~EProfileControlHandler()
 0x00543f20,EProfileControlHandler::Activate,ProfileControlHandler.cpp,EProfileControlHandler::Activate(void*)
@@ -2182,7 +2004,6 @@ address,name,file,signature
 0x00546e40,EProfileControlHandler::sendBunkhouseMessage_00546e40,ProfileControlHandler.cpp,"EProfileControlHandler::sendBunkhouseMessage(char const*, char const*)"
 0x00546e90,EProfileControlHandler::GetProfileDisplayNameIndex,ProfileControlHandler.cpp,EProfileControlHandler::GetProfileDisplayNameIndex(int)
 0x005470f0,EPsackControlHandler::Construct,PsackControlHandler.cpp,EPsackControlHandler::EPsackControlHandler(GameApp*)
-0x005471f0,EPsackControlHandler::Type,PsackControlHandler.cpp,EPsackControlHandler::Type()
 0x00547240,EPsackControlHandler::Destruct,PsackControlHandler.cpp,EPsackControlHandler::~EPsackControlHandler()
 0x00547270,EPsackControlHandler::Activate,PsackControlHandler.cpp,EPsackControlHandler::Activate(void*)
 0x00547330,EPsackControlHandler::Deactivate,PsackControlHandler.cpp,EPsackControlHandler::Deactivate()
@@ -2208,7 +2029,6 @@ address,name,file,signature
 0x0054b330,RailControlHandler::HC_DoSlideAnim,RailControlHandler.cpp,RailControlHandler::HC_DoSlideAnim()
 0x0054b600,RailControlHandler::Debug_ShowTransfers,RailControlHandler.cpp,RailControlHandler::Debug_ShowTransfers()
 0x0054b810,RailControlHandler::Detach,RailControlHandler.cpp,RailControlHandler::Detach(RailControlHandler::EDetach)
-0x0054bad0,RailControlHandler::TryRailTransfer,RailControlHandler.cpp,RailControlHandler::TryRailTransfer(RailControlHandler::EDetach)
 0x0054bf70,ERecordPlayback::initRecordAttractMode,RailControlHandler.cpp,ERecordPlayback::initRecordAttractMode(char const*)
 0x0054c260,ERecordPlayback::AttractModeRecord,RecordPlayback.cpp,ERecordPlayback::AttractModeRecord(char const*)
 0x0054c2a0,ERecordPlayback::OverrideAttractMode,RecordPlayback.cpp,ERecordPlayback::OverrideAttractMode()
@@ -2225,8 +2045,6 @@ address,name,file,signature
 0x0054d480,ERecordPlayback::PlaybackArbitrary,RecordPlayback.cpp,"ERecordPlayback::PlaybackArbitrary(unsigned char*, int)"
 0x0054d4d0,ERecordPlayback::Record,RecordPlayback.cpp,"ERecordPlayback::Record(Input const&, float)"
 0x0054d670,ERecordPlayback::Playback,RecordPlayback.cpp,"ERecordPlayback::Playback(Input*, float*)"
-0x0054d820,ERecordPlayback::RecordBlocking,,ERecordPlayback::RecordBlocking(bool)
-0x0054d8a0,ERecordPlayback::IsBlocking,,ERecordPlayback::IsBlocking()
 0x0054d910,ERecordPlayback::StopRecording,RecordPlayback.cpp,ERecordPlayback::StopRecording()
 0x0054d930,ERecordPlayback::StopPlayback,RecordPlayback.cpp,ERecordPlayback::StopPlayback()
 0x0054d950,ERecordPlayback::xtraRecord,RecordPlayback.cpp,"ERecordPlayback::xtraRecord(unsigned char*, int)"
@@ -2293,7 +2111,6 @@ address,name,file,signature
 0x00554350,ELoadSaveGame::SaveLuaSaveableStateToString,SaveLoadGame.cpp,ELoadSaveGame::SaveLuaSaveableStateToString(EString&)
 0x005544b0,ELoadSaveGame::LoadLuaSaveableStateFromString,SaveLoadGame.cpp,ELoadSaveGame::LoadLuaSaveableStateFromString(EString&)
 0x005544e0,Path::Join,SaveLoadGame.cpp,"Path::Join(EString&, char const*)"
-0x005545f0,Path::DirName,SaveLoadGame.cpp,Path::DirName(EString const&)
 0x00554650,Path::ReplaceChar,SaveLoadGame.cpp,"Path::ReplaceChar(EString&, char, char)"
 0x00554760,Path::ColonToDash,SaveLoadGame.cpp,Path::ColonToDash(EString&)
 0x00554820,EScreenFade::Construct,ScreenFade.cpp,EScreenFade::EScreenFade()
@@ -2364,7 +2181,6 @@ address,name,file,signature
 0x0055b1e0,ESelectionControlHandler::Deactivate,SelectionControlHandler.cpp,ESelectionControlHandler::Deactivate()
 0x0055b200,ESelectionControlHandler::HandleControls_Internal,SelectionControlHandler.cpp,ESelectionControlHandler::HandleControls_Internal(Input&)
 0x0055b210,ESlideshowControlHandler::Construct,SlideshowControlHandler.cpp,ESlideshowControlHandler::ESlideshowControlHandler(GameApp*)
-0x0055b3c0,ESlideshowControlHandler::Type,SlideshowControlHandler.cpp,ESlideshowControlHandler::Type()
 0x0055b400,ESlideshowControlHandler::Destruct,SlideshowControlHandler.cpp,ESlideshowControlHandler::~ESlideshowControlHandler()
 0x0055b420,ESlideshowControlHandler::Shutdown,SlideshowControlHandler.cpp,ESlideshowControlHandler::Shutdown()
 0x0055b710,ESlideshowControlHandler::Activate,SlideshowControlHandler.cpp,ESlideshowControlHandler::Activate(void*)
@@ -2391,7 +2207,6 @@ address,name,file,signature
 0x0055eb60,ETightropeControlHandler::Deactivate,TightropeControlHandler.cpp,ETightropeControlHandler::Deactivate()
 0x0055ec10,ETightropeControlHandler::HandleControls_Internal,TightropeControlHandler.cpp,ETightropeControlHandler::HandleControls_Internal(Input&)
 0x0055f700,ETightropeControlHandler::HC_Move,TightropeControlHandler.cpp,ETightropeControlHandler::HC_Move(float)
-0x0055fc40,ETightropeControlHandler::CalculateVelocityTo,TightropeControlHandler.cpp,"ETightropeControlHandler::CalculateVelocityTo(float, float)"
 0x0055fd20,ETightropeControlHandler::SnapToSpline,TightropeControlHandler.cpp,"ETightropeControlHandler::SnapToSpline(float, float)"
 0x00560080,ETightropeControlHandler::SnapToSpline1,TightropeControlHandler.cpp,ETightropeControlHandler::SnapToSpline1(float)
 0x00560290,ETightropeControlHandler::PostHandleControls_Internal,TightropeControlHandler.cpp,ETightropeControlHandler::PostHandleControls_Internal(Input&)
@@ -2411,7 +2226,6 @@ address,name,file,signature
 0x00562480,ETKControlHandler::ShouldCancel,TKControlHandler.cpp,ETKControlHandler::ShouldCancel(Input const&)
 0x00562640,ETKControlHandler::HandleControls_Internal,TKControlHandler.cpp,ETKControlHandler::HandleControls_Internal(Input&)
 0x00564330,ETKControlHandler::GetTKValue,TKControlHandler.cpp,ETKControlHandler::GetTKValue(EMeshEntity*)
-0x00564390,ETKControlHandler::TestEntityForTKAbility,TKControlHandler.cpp,ETKControlHandler::TestEntityForTKAbility(EMeshEntity*)
 0x00564450,ETKControlHandler::PointAtClaw,TKControlHandler.cpp,ETKControlHandler::PointAtClaw(float)
 0x00564810,ETKControlHandler::LoadMeshes,TKControlHandler.cpp,ETKControlHandler::LoadMeshes(char const*)
 0x00564850,ETKControlHandler::UnloadMeshes,TKControlHandler.cpp,ETKControlHandler::UnloadMeshes(char const*)
@@ -2440,8 +2254,6 @@ address,name,file,signature
 0x00568a00,EWallControlHandler::Detach,WallControlHandler.cpp,"EWallControlHandler::Detach(bool, bool)"
 0x0057aa30,EParticleEmitterEntity::SetParticleForce,,"EParticleEmitterEntity::SetParticleForce(float, float, float)"
 0x00583850,EPhysics::SetNavGroup,,EPhysics::SetNavGroup(unsigned int)
-0x0058a4e0,_InterruptRazPowers,,_InterruptRazPowers(bool)
-0x005a6560,RecordFigmentTexture,,"RecordFigmentTexture(lua_State*, EScriptObject*, int, char*)"
 0x005af520,ELuaHelper::Construct,ScriptAPI.cpp,"ELuaHelper::ELuaHelper(int (*)(lua_State*), char const*)"
 0x005af570,Lua_GetFrameInfo,ScriptAPI.cpp,Lua_GetFrameInfo(lua_State*)
 0x005af750,_lh_checkArgs,ScriptAPI.cpp,"_lh_checkArgs(lua_State*, int, int)"
@@ -2492,7 +2304,6 @@ address,name,file,signature
 0x005cada0,EScriptObject::Destruct,ScriptVM.cpp,EScriptObject::~EScriptObject()
 0x005cae50,EScriptObject::GetName,ScriptVM.cpp,EScriptObject::GetName() const
 0x005caf00,EScriptObject::DebugGetName,ScriptVM.cpp,EScriptObject::DebugGetName() const
-0x005caf20,EScriptObject::SetName,ScriptVM.cpp,EScriptObject::SetName(char const*)
 0x005caf30,EScriptObject::DelayedDelete,ScriptVM.cpp,EScriptObject::DelayedDelete()
 0x005caf90,EScriptObject::CleanupReferences,ScriptVM.cpp,EScriptObject::CleanupReferences()
 0x005cb050,EScriptObject::IsA,ScriptVM.cpp,EScriptObject::IsA(char const*) const
@@ -2511,7 +2322,6 @@ address,name,file,signature
 0x005cb540,EScriptObject::SetTableValue_005cb540,ScriptVM.cpp,"EScriptObject::SetTableValue(char const*, char const*)"
 0x005cb570,EScriptObject::SetTableValue_005cb570,ScriptVM.cpp,"EScriptObject::SetTableValue(char const*, EScriptObject*)"
 0x005cb5a0,EScriptObject::TableWriteToFile,ScriptVM.cpp,"EScriptObject::TableWriteToFile(EArray<EString>*, void*&, char const*, EList<char*>*, char const*)"
-0x005cb5e0,EScriptObject::GetScriptNamesFromTable,ScriptVM.cpp,"EScriptObject::GetScriptNamesFromTable(EArray<EString>*, char const*, char*)"
 0x005cb610,EScriptObject::DebugAppendClassPath,ScriptVM.cpp,EScriptObject::DebugAppendClassPath(EString&)
 0x005cb740,EScriptVM::ProcessTimers,ScriptVM.cpp,EScriptVM::ProcessTimers()
 0x005cb9c0,EScriptObject::ProcessMessages,ScriptVM.cpp,EScriptObject::ProcessMessages(lua_State*)
@@ -2521,17 +2331,13 @@ address,name,file,signature
 0x005cbb70,EScriptVM::Construct,ScriptVM.cpp,EScriptVM::EScriptVM()
 0x005cbc90,EScriptVM::Destruct,ScriptVM.cpp,EScriptVM::~EScriptVM()
 0x005cbd30,EScriptVM::Initialise,ScriptVM.cpp,EScriptVM::Initialise()
-0x005cc170,Lua_ErrorHandler,,Lua_ErrorHandler(lua_State*)
-0x005cc2c0,Lua_ROTable_SetTableTagMethod,,Lua_ROTable_SetTableTagMethod(lua_State*)
 0x005cc3d0,EScriptVM::Shutdown,ScriptVM.cpp,EScriptVM::Shutdown()
 0x005cc6f0,EScriptVM::onRunAllScripts,ScriptVM.cpp,EScriptVM::onRunAllScripts(bool)
-0x005cc860,EScriptVM::GetCallersName,ScriptVM.cpp,EScriptVM::GetCallersName(lua_State*)
 0x005cca70,EScriptVM::CleanupReferences,ScriptVM.cpp,EScriptVM::CleanupReferences()
 0x005ccc00,EScriptVM::MarkContainedTablesAsReadOnly,ScriptVM.cpp,EScriptVM::MarkContainedTablesAsReadOnly(bool)
 0x005cccc0,EScriptVM::ReadPackFile_005cccc0,ScriptVM.cpp,EScriptVM::ReadPackFile(EFileReader&)
 0x005cd2c0,EScriptVM::ReadPackFile_005cd2c0,ScriptVM.cpp,"EScriptVM::ReadPackFile(char const*, bool)"
 0x005cd3a0,EScriptVM::GetBaseClass,ScriptVM.cpp,"EScriptVM::GetBaseClass(char const*, char const*, bool)"
-0x005cd610,EScriptVM::LoadBaseClass,ScriptVM.cpp,EScriptVM::LoadBaseClass(char const*)
 0x005cd620,EScriptVM::ClassNameToFileName,ScriptVM.cpp,"EScriptVM::ClassNameToFileName(char const*, char*, char const*, bool)"
 0x005cd720,EScriptVM::LoadLuaClass,ScriptVM.cpp,"EScriptVM::LoadLuaClass(char const*, char*, unsigned int, char const*, bool)"
 0x005cd980,EScriptVM::YieldThread,ScriptVM.cpp,EScriptVM::YieldThread(lua_State*)
@@ -2623,8 +2429,6 @@ address,name,file,signature
 0x005d4330,EScriptVM::GetGlobalScriptObject,ScriptVM.cpp,EScriptVM::GetGlobalScriptObject()
 0x005d4360,EScriptVM::InCutscene,ScriptVM.cpp,EScriptVM::InCutscene()
 0x005d4eb0,EDialogChoiceControlHandler::Construct,DialogChoiceControlHandler.cpp,EDialogChoiceControlHandler::EDialogChoiceControlHandler(GameApp*)
-0x005d5210,EDialogChoiceControlHandler::Type,DialogChoiceControlHandler.cpp,EDialogChoiceControlHandler::Type()
-0x005d5220,EDialogChoiceControlHandler::Name,DialogChoiceControlHandler.cpp,EDialogChoiceControlHandler::Name()
 0x005d5260,EDialogChoiceControlHandler::Destruct,DialogChoiceControlHandler.cpp,EDialogChoiceControlHandler::~EDialogChoiceControlHandler()
 0x005d52b0,EDialogChoiceControlHandler::InitEntities,DialogChoiceControlHandler.cpp,EDialogChoiceControlHandler::InitEntities()
 0x005d59d0,EDialogChoiceControlHandler::ShutdownEntities,DialogChoiceControlHandler.cpp,EDialogChoiceControlHandler::ShutdownEntities()
@@ -2675,7 +2479,6 @@ address,name,file,signature
 0x005dc330,ESayLineDisplayManager::InitPrerenderSayline,SayLineDisplayManager.cpp,ESayLineDisplayManager::InitPrerenderSayline(char const*)
 0x005dcf40,ESayLineDisplayManager::GetCurrentSaylineScriptObject,SayLineDisplayManager.cpp,ESayLineDisplayManager::GetCurrentSaylineScriptObject()
 0x005dcfa0,ESayLineDisplayManager::SetCurrentSaylineTexture,SayLineDisplayManager.cpp,ESayLineDisplayManager::SetCurrentSaylineTexture(unsigned int)
-0x005dcfd0,ESayLineDisplayManager::SaylineCallback,SayLineDisplayManager.cpp,ESayLineDisplayManager::SaylineCallback(float)
 0x005dd830,ESayLineDisplayManager::Remove,SayLineDisplayManager.cpp,ESayLineDisplayManager::Remove(EScriptObject*)
 0x005dd940,ESayLineDisplayManager::IsDialogDone_005dd940,SayLineDisplayManager.cpp,ESayLineDisplayManager::IsDialogDone(unsigned short)
 0x005dd990,ESayLineDisplayManager::IsDialogDone_005dd990,SayLineDisplayManager.cpp,ESayLineDisplayManager::IsDialogDone(EScriptObject*)
@@ -2694,7 +2497,6 @@ address,name,file,signature
 0x005e21a0,ESplineController::init,ESplineController.cpp,"ESplineController::init(int, float)"
 0x005e2290,ESplineController::CleanupReferences,ESplineController.cpp,ESplineController::CleanupReferences()
 0x005e2300,ESplineController::createUniformPath,ESplineController.cpp,ESplineController::createUniformPath(int)
-0x005e2330,ESplineController::createAdaptivePath,ESplineController.cpp,"ESplineController::createAdaptivePath(int, float)"
 0x005e2370,ESplineController::followSpline,ESplineController.cpp,"ESplineController::followSpline(EEntity*, float)"
 0x005e4e60,ESplineController::SplineCollided,ESplineController.cpp,ESplineController::SplineCollided(EEntity*)
 0x005e4f60,ESplineController::setSplineEaseInOut,ESplineController.cpp,"ESplineController::setSplineEaseInOut(float, float, bool)"
@@ -2742,7 +2544,6 @@ address,name,file,signature
 0x005e87e0,EBallTrailEntity::SetTrailTexture,BallTrailEntity.cpp,EBallTrailEntity::SetTrailTexture(unsigned int)
 0x005e8870,EBallTrailEntity::SetEnabled,BallTrailEntity.cpp,EBallTrailEntity::SetEnabled(bool)
 0x005e8920,EBallTrailEntity::SetOwner,BallTrailEntity.cpp,EBallTrailEntity::SetOwner(EThoughtBubbleEntity*)
-0x005e8940,EBallTrailEntity::GetAttachPos,BallTrailEntity.cpp,EBallTrailEntity::GetAttachPos() const
 0x005e8980,EBallTrailEntity::SetNumMeshes,BallTrailEntity.cpp,EBallTrailEntity::SetNumMeshes(int)
 0x005e8a50,_ExpSlerp,BallTrailEntity.cpp,"_ExpSlerp(EVec3 const&, EVec3 const&, EVec3 const&, float, float)"
 0x005e8b50,EBallTrailEntity::ProcessFrame,BallTrailEntity.cpp,EBallTrailEntity::ProcessFrame(float)
@@ -2773,8 +2574,6 @@ address,name,file,signature
 0x005eabc0,CSpringMassSystem::Update,KnapsackEntity.cpp,CSpringMassSystem::Update(float)
 0x005eaea0,EKnapsackEntity::Construct,KnapsackEntity.cpp,"EKnapsackEntity::EKnapsackEntity(EDomain*, char const*)"
 0x005eaf40,EKnapsackEntity::RunAffectors,KnapsackEntity.cpp,EKnapsackEntity::RunAffectors()
-0x005eaf50,EKnapsackEntity::CheckForCollision,KnapsackEntity.cpp,EKnapsackEntity::CheckForCollision(ECollide*)
-0x005eaf60,EKnapsackEntity::IsMeshEntity,KnapsackEntity.cpp,EKnapsackEntity::IsMeshEntity()
 0x005eafa0,EKnapsackEntity::InitEntity,KnapsackEntity.cpp,EKnapsackEntity::InitEntity(EDomain*)
 0x005eb300,EKnapsackEntity::Destruct,KnapsackEntity.cpp,EKnapsackEntity::~EKnapsackEntity()
 0x005eb370,EKnapsackEntity::InitAnims,KnapsackEntity.cpp,EKnapsackEntity::InitAnims()
@@ -2826,12 +2625,10 @@ address,name,file,signature
 0x005f1090,EPlayerEntity::OutOfSight,PlayerEntity.cpp,"EPlayerEntity::OutOfSight(EEntity*, EVec3 const*, EVec3 const*)"
 0x005f1630,EPlayerEntity::GetCandidateLookTargets,PlayerEntity.cpp,"EPlayerEntity::GetCandidateLookTargets(ETempArray<LookTarget>&, float&, unsigned int, EVec3 const*, EVec3 const*)"
 0x005f1970,EPlayerEntity::HasHeldItem,PlayerEntity.cpp,EPlayerEntity::HasHeldItem() const
-0x005f19c0,EPlayerEntity::GetPsiBlastSource,PlayerEntity.cpp,EPlayerEntity::GetPsiBlastSource()
 0x005f1b50,EPlayerEntity::OnUnloadLevel,PlayerEntity.cpp,EPlayerEntity::OnUnloadLevel()
 0x005f1bc0,EPlayerEntity::AddCustomIdle,PlayerEntity.cpp,"EPlayerEntity::AddCustomIdle(char const*, bool, bool)"
 0x005f1c00,EPlayerEntity::ClearCustomIdles,PlayerEntity.cpp,EPlayerEntity::ClearCustomIdles()
 0x005f1c30,EPlayerEntity::GetIdle,PlayerEntity.cpp,EPlayerEntity::GetIdle(bool)
-0x005f1e30,_getDanceIdle,,"_getDanceIdle(unsigned int&, unsigned int)"
 0x005f1ff0,EPlayerEntity::onSoundCallback,PlayerEntity.cpp,EPlayerEntity::onSoundCallback(unsigned int)
 0x005f2020,EPlayerEntity::Action_PlayRandomIdle,PlayerEntity.cpp,EPlayerEntity::Action_PlayRandomIdle(EActionPos&)
 0x005f22e0,EPlayerEntity::GetAlternateAnim,PlayerEntity.cpp,"EPlayerEntity::GetAlternateAnim(char const*, EString&, float&)"
@@ -2912,16 +2709,12 @@ address,name,file,signature
 0x006007a0,ETelekinesisEntity::OpenClaw,TeleKinesisEntity.cpp,ETelekinesisEntity::OpenClaw()
 0x00600880,ETelekinesisEntity::HideBubble,TeleKinesisEntity.cpp,ETelekinesisEntity::HideBubble()
 0x00600940,ETelekinesisEntity::TargetCollided,TeleKinesisEntity.cpp,ETelekinesisEntity::TargetCollided()
-0x00600950,ETelekinesisEntity::FindInterimArcPos,TeleKinesisEntity.cpp,"ETelekinesisEntity::FindInterimArcPos(EVec3 const&, EVec3 const&, float)"
 0x00600a80,ETelekinesisEntity::AddLight,TeleKinesisEntity.cpp,ETelekinesisEntity::AddLight()
 0x00600c30,ETelekinesisEntity::DeleteLight,TeleKinesisEntity.cpp,ETelekinesisEntity::DeleteLight()
 0x00600cb0,ETelekinesisEntity::DimLight,TeleKinesisEntity.cpp,ETelekinesisEntity::DimLight()
 0x00600dd0,ETelekinesisEntity::MoveToward,TeleKinesisEntity.cpp,"ETelekinesisEntity::MoveToward(EVec3&, float)"
 0x00600eb0,ETelekinesisEntity::AdjustPosition,TeleKinesisEntity.cpp,"ETelekinesisEntity::AdjustPosition(float, EVec3&, float, float)"
 0x00601e10,ETelekinesisEntity::GroundFollow,TeleKinesisEntity.cpp,"ETelekinesisEntity::GroundFollow(EVec3&, float, float, float)"
-0x006024a0,ETelekinesisEntity::PrecomputeTrajectory,TeleKinesisEntity.cpp,"ETelekinesisEntity::PrecomputeTrajectory(EVec3&, float, float, float)"
-0x00603fd0,ETelekinesisEntity::FreeRoamIncremental,TeleKinesisEntity.cpp,"ETelekinesisEntity::FreeRoamIncremental(EVec3&, float, float, float)"
-0x00604ea0,ETelekinesisEntity::FreeRoam,TeleKinesisEntity.cpp,"ETelekinesisEntity::FreeRoam(EVec3&, float, float, float)"
 0x00605b90,ETelekinesisEntity::SnapInput,TeleKinesisEntity.cpp,"ETelekinesisEntity::SnapInput(float&, EVec3&)"
 0x00606f00,ETelekinesisEntity::SetSnapEntityType,TeleKinesisEntity.cpp,ETelekinesisEntity::SetSnapEntityType(char const*)
 0x00606f60,ETelekinesisEntity::AllowedToDrop,TeleKinesisEntity.cpp,ETelekinesisEntity::AllowedToDrop()
@@ -2931,8 +2724,6 @@ address,name,file,signature
 0x00607c80,ETelekinesisEntity::HandleSettling,TeleKinesisEntity.cpp,ETelekinesisEntity::HandleSettling()
 0x00608010,ETelekinesisEntity::AdjustCameraTarget,TeleKinesisEntity.cpp,"ETelekinesisEntity::AdjustCameraTarget(float, EVec3 const&)"
 0x006080f0,ETelekinesisEntity::BoundTargetDistance,TeleKinesisEntity.cpp,"ETelekinesisEntity::BoundTargetDistance(float, EVec3 const&, EVec3&)"
-0x00608190,ETelekinesisEntity::GetDestination,TeleKinesisEntity.cpp,ETelekinesisEntity::GetDestination()
-0x00608270,ETelekinesisEntity::PositionTargetInHolder,TeleKinesisEntity.cpp,ETelekinesisEntity::PositionTargetInHolder()
 0x006083f0,ETelekinesisEntity::ShowTrajectory,TeleKinesisEntity.cpp,"ETelekinesisEntity::ShowTrajectory(bool, EVec3 const&, EVec3 const&, EVec3 const&, float, float, EVec4 const&)"
 0x00608b10,ETelekinesisEntity::WillThrow,TeleKinesisEntity.cpp,ETelekinesisEntity::WillThrow()
 0x00608e10,EThoughtBubbleEntity::Construct,ThoughtBubbleEntity.cpp,"EThoughtBubbleEntity::EThoughtBubbleEntity(EDomain*, char const*)"
@@ -2970,7 +2761,6 @@ address,name,file,signature
 0x006100c0,ETightropeEntity::Construct,TightropeEntity.cpp,"ETightropeEntity::ETightropeEntity(EDomain*, char const*)"
 0x00610260,ETightropeEntity::ResetPhysics,TightropeEntity.cpp,ETightropeEntity::ResetPhysics()
 0x006102b0,ETightropeEntity::ProcessFrame,TightropeEntity.cpp,ETightropeEntity::ProcessFrame(float)
-0x00610420,ETightropeEntity::ParametricToPoint,TightropeEntity.cpp,ETightropeEntity::ParametricToPoint(float)
 0x00610590,ETightropeEntity::SetParametricPos,TightropeEntity.cpp,"ETightropeEntity::SetParametricPos(float, EVec3 const&)"
 0x006107e0,ETightropeEntity::SetRazPosition,TightropeEntity.cpp,ETightropeEntity::SetRazPosition(float)
 0x006108b0,ETightropeEntity::ReadInitData,TightropeEntity.cpp,ETightropeEntity::ReadInitData(EEntityInitData const&)
@@ -3000,7 +2790,6 @@ address,name,file,signature
 0x00614800,ETrapezeEntity::ResetPhysics,TrapezeEntity.cpp,ETrapezeEntity::ResetPhysics()
 0x00614850,ETrapezeEntity::Reset,TrapezeEntity.cpp,ETrapezeEntity::Reset()
 0x00614870,ETrapezeEntity::InitTrapeze,TrapezeEntity.cpp,ETrapezeEntity::InitTrapeze()
-0x00614ae0,ETrapezeEntity::GetTangentialVel,TrapezeEntity.cpp,ETrapezeEntity::GetTangentialVel()
 0x00614b50,ETrapezeEntity::GetLeftWidth,TrapezeEntity.cpp,ETrapezeEntity::GetLeftWidth()
 0x00614b70,ETrapezeEntity::GetRightWidth,TrapezeEntity.cpp,ETrapezeEntity::GetRightWidth()
 0x00614b90,ETrapezeEntity::SetWidth,TrapezeEntity.cpp,ETrapezeEntity::SetWidth(float)
@@ -3080,7 +2869,6 @@ address,name,file,signature
 0x0061e5b0,EUserInterfaceManager::Render,UI.cpp,EUserInterfaceManager::Render()
 0x0061f310,EUserInterfaceManager::ForceHideInventory,UI.cpp,EUserInterfaceManager::ForceHideInventory()
 0x0061f320,EUserInterfaceManager::ResetProgrammableButtons,UI.cpp,EUserInterfaceManager::ResetProgrammableButtons()
-0x0061f360,EUserInterfaceManager::ResetProgrammableButton,UI.cpp,EUserInterfaceManager::ResetProgrammableButton(QUICKPICK)
 0x0061f3c0,EUserInterfaceManager::DisplayInventory,UI.cpp,"EUserInterfaceManager::DisplayInventory(bool, bool)"
 0x0061f650,EUserInterfaceManager::PauseModeFrame,UI.cpp,EUserInterfaceManager::PauseModeFrame()
 0x0061f880,EUserInterfaceManager::SavePointOfNoReturnGame,UI.cpp,EUserInterfaceManager::SavePointOfNoReturnGame(char const*)
@@ -3150,7 +2938,6 @@ address,name,file,signature
 0x006255d0,EIngameCreditsInterface::HandleControls,UI.cpp,EIngameCreditsInterface::HandleControls(Input&)
 0x006256f0,EIngameCreditsInterface::Render,UI.cpp,EIngameCreditsInterface::Render()
 0x00626ee0,EUserItems::Render,UI.cpp,EUserItems::Render()
-0x00626ef0,EUserItems::setup,UI.cpp,EUserItems::setup()
 0x00626f00,EArrowHead::UnloadLevel,UI.cpp,EArrowHead::UnloadLevel()
 0x00626f30,EPSICards::UnloadLevel,UI.cpp,EPSICards::UnloadLevel()
 0x00626f60,EInGameDebugPage::Construct,UIDebugPage.cpp,EInGameDebugPage::EInGameDebugPage()
@@ -3200,7 +2987,6 @@ address,name,file,signature
 0x00629690,ETabItem::ProcessSelection,UIDebugPage.cpp,ETabItem::ProcessSelection()
 0x0062ad10,EInGamePage::Construct,UIIngameMenu.cpp,EInGamePage::EInGamePage()
 0x0062af70,EMenuPage::ResetMenuSelection,UIIngameMenu.cpp,EMenuPage::ResetMenuSelection()
-0x0062af90,EInGamePage::IsMenuAnimDone,UIIngameMenu.cpp,EInGamePage::IsMenuAnimDone()
 0x0062afd0,EInGamePage::Shutdown,UIIngameMenu.cpp,EInGamePage::Shutdown()
 0x0062b3e0,EInGamePage::IncrementMenuSelectionRow,UIIngameMenu.cpp,EInGamePage::IncrementMenuSelectionRow()
 0x0062b4c0,EInGamePage::DecrementMenuSelectionRow,UIIngameMenu.cpp,EInGamePage::DecrementMenuSelectionRow()
@@ -3327,7 +3113,6 @@ address,name,file,signature
 0x0063e940,EMapSheet::IncrementMenuSelectionRow,UIIngameMenu.cpp,EMapSheet::IncrementMenuSelectionRow()
 0x0063e950,EMapSheet::ItemSelected,UIIngameMenu.cpp,EMapSheet::ItemSelected()
 0x0063e960,EMapRenderWindow::Construct,UIIngameMenu.cpp,EMapRenderWindow::EMapRenderWindow()
-0x0063eaa0,EMapRenderWindow::Frame,UIIngameMenu.cpp,EMapRenderWindow::Frame()
 0x0063eab0,EMapRenderWindow::Destruct,UIIngameMenu.cpp,EMapRenderWindow::~EMapRenderWindow()
 0x0063eaf0,EMapRenderWindow::Shutdown,UIIngameMenu.cpp,EMapRenderWindow::Shutdown()
 0x0063ebb0,EMapRenderWindow::Init,UIIngameMenu.cpp,"EMapRenderWindow::Init(ECamera*, EArray<EMesh*>*, EVec2 const&, EVec2 const&)"
@@ -3406,7 +3191,6 @@ address,name,file,signature
 0x0064ce90,keyIsValid,UIKeypad.cpp,keyIsValid(unsigned char)
 0x0064cf40,EKeyboardUI::Handle_Controls,UIKeypad.cpp,EKeyboardUI::Handle_Controls(Input&)
 0x0064d1c0,EMenuControlHandler::Construct,UIMenuControlHandler.cpp,EMenuControlHandler::EMenuControlHandler(GameApp*)
-0x0064d970,EMenuControlHandler::Type,UIMenuControlHandler.cpp,EMenuControlHandler::Type()
 0x0064d980,EMenuControlHandler::ResetStartButtonPress,UIMenuControlHandler.cpp,EMenuControlHandler::ResetStartButtonPress()
 0x0064d9f0,EMenuControlHandler::Destruct,UIMenuControlHandler.cpp,EMenuControlHandler::~EMenuControlHandler()
 0x0064daa0,EMenuControlHandler::updateTitleText,UIMenuControlHandler.cpp,EMenuControlHandler::updateTitleText(char const*)
@@ -3481,7 +3265,6 @@ address,name,file,signature
 0x006569a0,EMenuPage::GetMenuTextAlpha,UIMenu.cpp,EMenuPage::GetMenuTextAlpha()
 0x00656a10,EMenuPage::RenderBubbleBackground,UIMenu.cpp,"EMenuPage::RenderBubbleBackground(EVec2, EVec2, unsigned int, bool)"
 0x00656c50,EMenuPage::SetPageName,UIMenu.cpp,EMenuPage::SetPageName(char const*)
-0x00656c80,EMenuPage::GetParentName,,EMenuPage::GetParentName()
 0x00656ce0,EMenuPage::SetParentName,UIMenu.cpp,EMenuPage::SetParentName(char const*)
 0x00656d10,EMainPage::Construct,UIMenu.cpp,EMainPage::EMainPage()
 0x00656e20,EMainPage::ResetAllMenuSelection,UIMenu.cpp,EMainPage::ResetAllMenuSelection()
@@ -3843,7 +3626,6 @@ address,name,file,signature
 0x0067a310,EHistoryVec3::Set,HistoryManager.cpp,"EHistoryVec3::Set(EVec3 const&, float)"
 0x0067a580,EHistoryManager::Construct,HistoryManager.cpp,EHistoryManager::EHistoryManager()
 0x0067a5c0,EHistoryManager::GetDecayConstants,HistoryManager.cpp,EHistoryManager::GetDecayConstants(double)
-0x0067af60,ERenderer::AssembleVertexShader,,"ERenderer::AssembleVertexShader(char const*, unsigned int, char const*, VBFORMAT const*, long long)"
 0x0067bed0,ERenderer::EndPush,HistoryManager.cpp,ERenderer::EndPush(unsigned int*)
 0x0067dc20,ERenderer::Init,Renderer.cpp,"ERenderer::Init(void*, unsigned int)"
 0x0067e140,ERenderer::Reset,Renderer.cpp,ERenderer::Reset(unsigned int)
@@ -3964,19 +3746,6 @@ address,name,file,signature
 0x00688680,ERenderer::WriteTextureToPackFile,Texture.cpp,"ERenderer::WriteTextureToPackFile(unsigned int, EStream&, unsigned int*)"
 0x00688820,ERenderer::ReadTextureFromPackFile,Texture.cpp,"ERenderer::ReadTextureFromPackFile(EFileReader&, unsigned int**, unsigned int*)"
 0x0068a750,EISACTSoundManager::Construct,ISACTSoundManager.cpp,"EISACTSoundManager::EISACTSoundManager(bool, bool)"
-0x0068a9c0,EISACTSoundManager::IsActive,ISACTSoundManager.cpp,EISACTSoundManager::IsActive()
-0x0068a9e0,EISACTSoundManager::ProcessNotifications,ISACTSoundManager.cpp,EISACTSoundManager::ProcessNotifications()
-0x0068a9f0,EISACTSoundManager::IsDolbyDigital,ISACTSoundManager.cpp,EISACTSoundManager::IsDolbyDigital()
-0x0068aa10,EISACTSoundManager::GetDesiredCategoryVolume,ISACTSoundManager.cpp,EISACTSoundManager::GetDesiredCategoryVolume(SOUNDCATEGORY)
-0x0068aa30,EISACTSoundManager::GetActualCategoryVolume,ISACTSoundManager.cpp,EISACTSoundManager::GetActualCategoryVolume(SOUNDCATEGORY)
-0x0068aa50,EISACTSoundManager::GetCategoryAdjustment,ISACTSoundManager.cpp,EISACTSoundManager::GetCategoryAdjustment(SOUNDCATEGORY)
-0x0068aaa0,EISACTSoundManager::GetRealXACTVolume,ISACTSoundManager.cpp,EISACTSoundManager::GetRealXACTVolume(SOUNDCATEGORY)
-0x0068aac0,EISACTSoundManager::CommitListenerSettings,ISACTSoundManager.cpp,EISACTSoundManager::CommitListenerSettings()
-0x0068aad0,EISACTSoundManager::DumpConcurrency,ISACTSoundManager.cpp,EISACTSoundManager::DumpConcurrency()
-0x0068aae0,EISACTSoundManager::ClearConcurrency,ISACTSoundManager.cpp,EISACTSoundManager::ClearConcurrency()
-0x0068aaf0,EISACTSoundManager::Set2DAttenuation,ISACTSoundManager.cpp,EISACTSoundManager::Set2DAttenuation(int)
-0x0068ab00,EISACTSoundManager::GetMemUsage,ISACTSoundManager.cpp,EISACTSoundManager::GetMemUsage()
-0x0068ab10,EISACTSoundManager::loadEffectsImage,ISACTSoundManager.cpp,EISACTSoundManager::loadEffectsImage(char const*)
 0x0068ab50,EISACTSoundManager::Destruct,ISACTSoundManager.cpp,EISACTSoundManager::~EISACTSoundManager()
 0x0068b000,EISACTSoundManager::GetOpenALDeviceVoiceCount,ISACTSoundManager.cpp,EISACTSoundManager::GetOpenALDeviceVoiceCount(char const*)
 0x0068b170,EISACTSoundManager::OpenISACT,ISACTSoundManager.cpp,EISACTSoundManager::OpenISACT(bool)
@@ -4170,7 +3939,6 @@ address,name,file,signature
 0x0069e7a0,EOctree::recurseWalk2_nonsse,Octree.cpp,"EOctree::recurseWalk2_nonsse(WalkData const&, unsigned int, EVec4 const&)"
 0x0069e930,EOctree::SortedWalk,Octree.cpp,"EOctree::SortedWalk(bool (*)(ESSECube const*, void*, unsigned int, unsigned int, unsigned int, float), void*, EVec3 const&, EVec3 const&)"
 0x0069f1d0,ETri3::GetRelativeCircumcenter,Octree.cpp,ETri3::GetRelativeCircumcenter() const
-0x0069f400,EQuat::FromEuler,MathGeneral.cpp,EQuat::FromEuler(EVec3 const&)
 0x0069f530,EQuat::ToEuler,MathGeneral.cpp,EQuat::ToEuler() const
 0x0069f7d0,EQuat::Slerp,MathGeneral.cpp,"EQuat::Slerp(EQuat const&, float, bool) const"
 0x006a08b0,EPositionCurveSegment::InitCatmullRom,Curve.cpp,EPositionCurveSegment::InitCatmullRom(EVec3 const*)
@@ -4180,9 +3948,7 @@ address,name,file,signature
 0x006a1430,ESplinePathControlPoint::Init,Curve.cpp,"ESplinePathControlPoint::Init(EVec3 const*, EVec3 const*, float, float, float)"
 0x006a17d0,ESplinePath::setPath,Curve.cpp,"ESplinePath::setPath(bool, unsigned int, EVec3 const*, EVec3 const*, bool)"
 0x006a1cd0,ESplinePath::InitialiseParametricValues,Curve.cpp,ESplinePath::InitialiseParametricValues()
-0x006a1e10,ESplinePath::ImplicitEvaluation,Curve.cpp,ESplinePath::ImplicitEvaluation(float)
 0x006a1f20,ESplinePath::ImplicitEvaluationIncludingUpVector,Curve.cpp,"ESplinePath::ImplicitEvaluationIncludingUpVector(unsigned int*, float, float, EVec3*, EVec3*, EVec3*)"
-0x006a22b0,ESplinePath::ExplicitEvaluation,Curve.cpp,ESplinePath::ExplicitEvaluation(float)
 0x006a2360,ESplinePath::ExplicitEvaluationIncludingUpVector,Curve.cpp,"ESplinePath::ExplicitEvaluationIncludingUpVector(unsigned int*, float, float, EVec3*, EVec3*, EVec3*)"
 0x006a2970,ESplinePath::getWayPointParametricValue,Curve.cpp,ESplinePath::getWayPointParametricValue(unsigned int)
 0x006a2a00,ESplinePath::getKeyParametricValue,Curve.cpp,ESplinePath::getKeyParametricValue(unsigned int)
@@ -4272,7 +4038,6 @@ address,name,file,signature
 0x006a7590,EProfileZone::GetSelfTime,Profiler.cpp,EProfileZone::GetSelfTime() const
 0x006a75a0,EProfileZone::GetHierTime,Profiler.cpp,EProfileZone::GetHierTime() const
 0x006a75b0,EProfileZone::GetName,Profiler.cpp,EProfileZone::GetName() const
-0x006a75c0,EProfiler::GetName,,EProfiler::GetName(EZoneType)
 0x006a7730,EWin32StreamingFile::Read,EFileManager.cpp,"EWin32StreamingFile::Read(void*, unsigned int)"
 0x006a78a0,EWin32StreamingFile::ThreadReader,EFileManager.cpp,EWin32StreamingFile::ThreadReader()
 0x006a7990,EWin32StreamingFile::StartStream,EFileManager.cpp,EWin32StreamingFile::StartStream()
@@ -4376,4 +4141,3 @@ address,name,file,signature
 0x006aec00,ESubTimer::GetTime,String.cpp,ESubTimer::GetTime()
 0x006aec40,ESubTimer::PauseTimer,String.cpp,ESubTimer::PauseTimer()
 0x006aece0,ESubTimer::StopTimer,String.cpp,ESubTimer::StopTimer()
-0x006c3300,read_number,,read_number
