@@ -1,8 +1,7 @@
 # Static recompilation
 
 Translates your own `Psychonauts.exe` into C, so the game's program can be compiled for
-processors it was never built for. The first goal is Apple Silicon
-([plan](../docs/apple-silicon-plan.md)).
+processors it was never built for. The first goal is Apple Silicon.
 
 The game runs on Linux and on an M1 Mac, with keyboard, mouse and gamepad. Its sound has only been tried on
 Linux so far. Videos are skipped. CI builds the runtime on Apple Silicon and tests drawing and the sound mixer there.
