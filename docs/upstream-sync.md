@@ -10,6 +10,10 @@ When nothing in it needs a decision, the workflow starts the checks, waits for t
 takes a few minutes, and you don't have to do anything. If functions of `src/game_extra` are in his own code now too, it
 mentions you to say so.
 
+GitHub's rules only count checks that a pull request started, and a workflow can't start those. So the workflow runs the
+same checks on the same commit itself, without any rights to change something, and reports each one that passed as a
+status with a link to it. A check that failed or didn't run is never reported.
+
 It stays open when something is off:
 
 - We both changed the same file, or he changed one of ours.
@@ -36,7 +40,7 @@ has something newer, or until you start the workflow by hand.
 | --- | --- |
 | Actions, General | **Allow GitHub Actions to create and approve pull requests** has to be on |
 | General, Features | **Issues** has to be on, or problems of the workflow itself only show as a failed run |
-| Rules, Rulesets | `main` needs a pull request and the checks. The workflow has no way around these rules |
+| Rules, Rulesets | `main` needs a pull request and the checks. Without them the workflow merges nothing |
 | Secrets and variables, Actions, Variables | To turn automatic merging off, add `AUTO_MERGE` with the value `off`. Pull requests then wait for you |
 
 ## What the checks don't cover
@@ -46,7 +50,7 @@ the game and the original compiler, so for his functions the workflow believes h
 because `src/game_extra` doesn't use any of his code. To check everything, build it as the README says and run
 `fork/objmatch.py`.
 
-**Don't use GitHub's "Sync fork" button here.** "Update branch" merges without any of the checks below. "Discard
+**Don't use GitHub's "Sync fork" button here.** "Update branch" merges without looking for any of the problems above. "Discard
 commits" would replace everything that is ours with his version. The rules for `main` block both.
 
 ## Where our changes belong
