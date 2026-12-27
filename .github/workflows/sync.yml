@@ -1,0 +1,46 @@
+name: Update from DrDecki
+
+# Looks for new commits in DrDecki/psychonauts-decomp and opens a pull request with them.
+# It never merges anything and never pushes to main. docs/upstream-sync.md explains it.
+
+on:
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Look for updates
+    # not in forks of this repository
+    if: github.repository == 'coreydwillis/psychonauts-decomp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch DrDecki's main
+        run: git fetch --no-tags https://github.com/DrDecki/psychonauts-decomp +refs/heads/main:refs/remotes/drdecki/main
+
+      # His files are only copied inside Git. The scripts that run are the ones on our main.
+      - name: Build the merge
+        run: python3 fork/sync.py merge drdecki/main --out "$RUNNER_TEMP/sync"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          python3 fork/sync.py publish --out "$RUNNER_TEMP/sync"

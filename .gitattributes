@@ -1,0 +1,2 @@
+# Both sides add lines to this list, so a merge keeps the lines of both.
+.gitignore merge=union
