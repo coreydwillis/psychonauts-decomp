@@ -15084,7 +15084,7 @@ void InitPCTextButtonMappings() // 0x00404cd0
 }
 #undef ADD_BTN_ALIAS_404CD0
 
-// 3. 0x00502da0 (1685 B) / #114 (GameApp::LoadCommonSounds)
+// 3. 0x00502da0 (1685 B) (GameApp::LoadCommonSounds)
 struct EFileMgr_502da0 {
     void FindFiles(void* outList, const char* dir, const char* pat, int flags);
 };
@@ -15171,7 +15171,7 @@ void GameApp_502da0::InitSoundFiles(int unused) // 0x00502da0
     m_8458 = m_snd->LoadSound("Popup");
 }
 
-// 4. 0x004bc3a0 (981 B) / #112 (EInventoryMenuControlHandler ctor)
+// 4. 0x004bc3a0 (981 B) (EInventoryMenuControlHandler ctor)
 extern float g_invLim_4bc3a0;
 
 struct EInvSlot_4bc3a0 {
@@ -16459,7 +16459,7 @@ bool GameApp_489620::PlayVideoFromMemory(int a, int b, bool c, float d, int e, b
     return InvokeInner(a, b, c, d, e, f, 1);
 }
 
-// 16. 0x004bc800 (128 B) / #112
+// 16. 0x004bc800 (128 B)
 struct EInvSub_4bc800 {
     char pad0[0x20];
     int m_20;
@@ -18616,7 +18616,7 @@ ESayLineDisplayManager_5dbdd0::ESayLineDisplayManager_5dbdd0()
     m_d = 0;
 }
 
-// --- 0x004acbe0 (449 B): EPartBuf_4acbe0::PopParticle (#114) ---
+// --- 0x004acbe0 (449 B): EPartBuf_4acbe0::PopParticle ---
 struct EPartS64_4acbe0 { int d[16]; };
 struct EPartS48_4acbe0 { int d[12]; };
 struct EPartS32_4acbe0 { int d[8]; };
@@ -18711,7 +18711,7 @@ void LoadLocalizedStrings_465680(int lang) {
     g_pLocStr2_465680 = g_locBuf2_465680;
 }
 
-// --- 0x0062b5e0 (423 B) & 0x0062b790 (420 B): EInGamePage_62b5e0::IncrementTabSelectionColumn / MoveLeft (#112) ---
+// --- 0x0062b5e0 (423 B) & 0x0062b790 (420 B): EInGamePage_62b5e0::IncrementTabSelectionColumn / MoveLeft ---
 struct ESoundMgr_62b5e0 {
     virtual void V0();
     virtual void V1();
@@ -18844,7 +18844,7 @@ void EInGamePage_62b5e0::DecrementTabSelectionColumn() {
     }
 }
 
-// --- 0x006491f0 (930 B): EKidBrainPage_6491f0::StartUp (#112) ---
+// --- 0x006491f0 (930 B): EKidBrainPage_6491f0::StartUp ---
 struct EKidBrainVec2_6491f0 {
     float x, y;
     void Set(float x_, float y_) {
