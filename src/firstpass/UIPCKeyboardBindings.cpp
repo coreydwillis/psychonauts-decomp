@@ -18,6 +18,7 @@ extern S16 g_78d308_v4;
 extern S16 g_78d318_v4;
 extern char g_71b80c_c;
 extern char g_71b8ac_c;
+extern char g_71b93c_c;
 extern char g_71b99c_c;
 extern char g_78d308_c;
 extern char g_791508_c;
@@ -198,11 +199,13 @@ struct Unk {
 };
 
 bool Func_004059b0(int, int, int);
+int Func_00405b10(int, int);
 int Func_00405b30(int, int);
 int Func_00405b70(int);
 int Func_00405b80(int);
 int Func_00405b90(int);
 int Func_00651990(int, float, int, int, int, int);
+int Func_006686e0();
 bool InputPressed(PHYSICAL_INPUT, bool, void *);
 
 class Class_00407c90 : public Unk {
@@ -265,11 +268,13 @@ public:
 class EKBGridBoundary : public Unk {
 public:
     int Func_00669a30(int a0);
+    int Destruct();
     void Render();
     int Construct();
-    int Destruct();
+    int Part_00669a60_1(int a100);
 
-    char pad0[0x54];
+    int m_0;
+    char pad4[0x50];
     int m_54;
     char pad58[0x24];
     int m_7c;
@@ -284,6 +289,7 @@ public:
     int Func_00668790(int a0);
     int Destruct();
     void Render();
+    void OnClicked(EWidget *widget);
     void BindAction(PHYSICAL_INPUT a0);
     int BindAction(int);
 
@@ -382,6 +388,7 @@ public:
     int Destruct();
     int DrawCurveyBox(EBox2 &, const EVec4 &);
     int DrawSpriteInBox(int, int, int, int, int, float);
+    int OnClicked(EWidget *);
     int Render();
     int ScaleBox(EBox2 &, const EVec2 &);
     int SetFontSize(const EVec2 &);
@@ -492,6 +499,18 @@ void EKBTextButton::Render()
         v94 = *(int *)(g_78bc20 + 0x8c84);
         *(unsigned char *)(v94 + 49) = 0;
     }
+}
+
+// EKBTextButton::OnClicked(EWidget*)
+void EKBTextButton::OnClicked(EWidget *widget)
+{
+    if (g_78d254_b) {
+        return;
+    }
+    ((EWidget *)this)->OnClicked(widget);
+    Func_00405b10((int)&Func_006686e0, (int)this);  // InputPressed(PHYSICAL_INPUT, bool, void*)
+    g_78d254_b = 1;
+    m_a0 = 1;
 }
 
 // EKBTextButton::BindAction(PHYSICAL_INPUT)
@@ -800,6 +819,33 @@ int EKBGridBoundary::Func_00669a30(int a0)
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+inline int EKBGridBoundary::Part_00669a60_1(int a100)
+{
+    if ((K(1) & 1)) {
+        _aligned_free((void *)a100);
+    }
+    return a100;
+}
+
+// EKBGridBoundary::~EKBGridBoundary()
+int EKBGridBoundary::Destruct()
+{
+    S52 v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_71b93c_c;
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)m_80 >> 5 & 0x7ffffff); v5 = v5 + 1) {
+        v21 = ((int *)m_88)[v5];
+        v11 = v21;
+        v11 != 0 ? Part_00669a60_1(v11) : 0;
+    }
+    ((Unk *)((int)this + 128))->Func_0066a730();
+    return ((EWidget *)this)->Destruct();
 }
 
 // EKBGridBoundary::Render()

@@ -2,7 +2,16 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S256 { int m[64]; };
+
+struct NCD_00490430_8 {
+    NCD_00490430_8();
+    ~NCD_00490430_8();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[8];
+};
 
 // globals, named after their address
 extern char g_7035fc_c;
@@ -16,15 +25,23 @@ extern int g_781d90;
 struct V0_iiii {
     virtual int Call(int, int, int);
 };
+struct V1_i {
+    virtual void v0();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
     int Func_0040aeb0(int, int);
     int Func_00490460();
+    int Func_00490490(int);
     int Func_004905a0(int);
+    int Func_004905d0();
     int Func_004906d0(int);
     int Func_004907a0(int);
     int Func_004908c0(int);
+    bool Func_006aaef0();
+    int Func_006aaf30(int, int, int);
 };
 
 class Class_00490460 : public Unk {
@@ -58,16 +75,18 @@ class EBlendShape : public Unk {
 public:
     int Construct_00490530();
     int Func_004905a0(int a0);
+    void Destruct();
     int Construct_00490840(EBlendShape &blendShape);
     int load_00490920(const char *str);
+    void load_004909b0(EStream &stream);
     void loadTarget_00490a50(const char *str);
+    int loadFragment(const char *str);
     int targetIndex(const char *str);
     int Instantiate();
     void DestroyInstance();
-    int Destruct();
-    int loadFragment(const char *);
     int loadTarget_00490a50(int);
     int loadTarget_00490b00(EStream &);
+    int Part_004905d0_1(int a100);
 
     int m_0;
     int m_4;
@@ -83,6 +102,13 @@ public:
 class EFileStream : public Unk {
 public:
     int Destruct();
+};
+
+class ELogFile : public Unk {
+public:
+    int Construct();
+    int Destruct();
+    bool OpenLog(int, int);
 };
 
 // EBlendShape::EBlendShape()
@@ -103,11 +129,56 @@ int EBlendShape::Construct_00490530()
 
 int EBlendShape::Func_004905a0(int a0)
 {
-    Destruct();
+    Func_004905d0();  // EBlendShape::~EBlendShape()
     if ((a0 & 1)) {
         _aligned_free((void *)(int)this);
     }
     return (int)this;
+}
+
+inline int EBlendShape::Part_004905d0_1(int a100)
+{
+    int v45;
+    if (*(int *)(a100 + 36) != 0) {
+        v45 = *(int *)(a100 + 36);
+        _aligned_free((void *)v45);
+    }
+    if ((K(1) & 1)) {
+        _aligned_free((void *)a100);
+    }
+    return a100;
+}
+
+// EBlendShape::~EBlendShape()
+void EBlendShape::Destruct()
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    m_0 = (int)&g_705670_c;
+    if (m_8 == 0) {
+        if (m_18 != 0) {
+            v11 = m_18;
+            v5 = v11;
+            v5 != 0 ? Part_004905d0_1(v5) : 0;
+        }
+        if (m_1c != 0) {
+            v26 = m_1c;
+            v21 = v26;
+            v21 != 0 ? ((Unk *)v21)->Func_004906d0(3) : 0;
+        }
+        if (m_20 != 0) {
+            v39 = m_20;
+            v28 = v39;
+            v28 != 0 ? ((Unk *)v28)->Func_004907a0(3) : 0;
+        }
+    }
+    Space<24>();
+    m_0 = (int)&g_7035fc_c;
 }
 
 int Class_004906d0::Func_004906d0(int a0)
@@ -212,6 +283,23 @@ int EBlendShape::load_00490920(const char *str)
     return loadFragment((const char *)&v21);
 }
 
+// EBlendShape::load(EStream&)
+void EBlendShape::load_004909b0(EStream &stream)
+{
+    S256 v11;
+    int v5;
+
+    m_c = 0x65;
+    loadTarget_00490b00(stream);
+    strncpy((char *)&v11, (const char *)((V1_i *)&stream)->Call(), 255);
+    *(char *)((int)&v11 + 255) = 0;
+    v5 = (int)strrchr((const char *)&v11, '.');
+    if (v5 != 0) {
+        _snprintf((char *)v5, 4, ".pbx");
+    }
+    loadFragment((const char *)&v11);
+}
+
 // EBlendShape::loadTarget(char const*)
 void EBlendShape::loadTarget_00490a50(const char *str)
 {
@@ -245,6 +333,29 @@ void EBlendShape::loadTarget_00490a50(const char *str)
         loadTarget_00490b00(*(EStream *)&v94);
         ((EFileStream *)&v94)->Destruct();
     }
+}
+
+// EBlendShape::loadFragment(char const*)
+int EBlendShape::loadFragment(const char *str)
+{
+    int v26;
+    int v21;
+    int v11;
+    S8 v5;
+
+    ((ELogFile *)&v5)->Construct();
+    if (((ELogFile *)&v5)->OpenLog((int)str, 1)) {
+        ((Unk *)&v5)->Func_006aaf30((int)&v11, 4, 1);
+        ((Unk *)&v5)->Func_006aaf30((int)&v21, 4, 1);
+        ((Unk *)&v5)->Func_006aaf30((int)this + 20, 4, 1);
+        m_20 = (int)new NCD_00490430_8[m_14];
+        v26 = 0;
+        for (; (unsigned int)v26 < m_14; v26 = v26 + 1) {
+            ((Unk *)(m_20 + v26 * 8))->Func_00490490((int)&v5);
+        }
+        ((Unk *)&v5)->Func_006aaef0();
+    }
+    return ((ELogFile *)&v5)->Destruct();
 }
 
 // EBlendShape::targetIndex(char const*) const

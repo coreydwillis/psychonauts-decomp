@@ -15,7 +15,9 @@ extern char g_7143cc_c;
 extern char g_714410_c;
 extern char g_7933e0_c;
 extern double g_703698_d;
+extern float g_7037a4_f;
 extern float g_780ed4_f;
+extern float g_780ed8_f;
 extern float g_78d0bc_f;
 extern float g_78d0c8_f;
 extern int g_77ed84;
@@ -38,6 +40,7 @@ extern "C" __declspec(dllimport) int __stdcall UpdateWindow(int);
 struct Unk {
     int Func_004137f0(int, int);
     int Func_00433e50(int, int);
+    int Func_0046ddb0(int);
     int Func_00614770(int);
     int Func_00614ae0(int);
     int Func_00614c60(int);
@@ -50,16 +53,7 @@ struct Unk {
 };
 
 int Func_00692220(int, float);
-
-class Class_0046f5c0 : public Unk {
-public:
-    void Func_00614fc0(float a0);
-
-    char pad0[0x1c0];
-    float m_1c0;
-    char pad1c4[0xc];
-    float m_1d0;
-};
+int Func_00692300(int, int);
 
 class Class_00614ae0 : public Unk {
 public:
@@ -67,6 +61,16 @@ public:
 
     char pad0[0x10];
     int m_10;
+};
+
+class Class_00614fc0 : public Unk {
+public:
+    void Func_00614fc0(float a0);
+
+    char pad0[0x1c0];
+    float m_1c0;
+    char pad1c4[0xc];
+    float m_1d0;
 };
 
 class Class_00615ad0 : public Unk {
@@ -106,6 +110,11 @@ public:
     bool SetPhysics(EPhysics *);
 };
 
+class EMat4 : public Unk {
+public:
+    int ToEuler(int);
+};
+
 class EMesh : public Unk {
 public:
     int SetRotation_00439cc0(const EEuler &);
@@ -143,13 +152,15 @@ public:
     int InitEntity(EDomain *domain);
     bool ResetPhysics();
     bool Reset();
+    bool InitTrapeze();
     float GetLeftWidth();
     float GetRightWidth();
     void SetWidth(float a0);
-    bool InitTrapeze();
 
     int m_0;
-    char pad4[0xa4];
+    char pad4[0xc];
+    int m_10;
+    char pad14[0x94];
     int m_a8;
     char padac[0x64];
     float m_110;
@@ -168,14 +179,18 @@ public:
     void Push(float a0, float a1);
     float CalculateEnergy(float a0, int a1);
     void SetTheta_ConstantEnergy(float a0);
+    int Move(EMat4 &mat4, float a1);
     float CalculateEnergy(float, float *);
 
     int m_0;
-    char pad4[0x50];
+    char pad4[0x4c];
+    int m_50;
     int m_54;
     char pad58[0x60];
     int m_b8;
-    char padbc[0x54];
+    char padbc[0x4];
+    int m_c0;
+    char padc4[0x4c];
     int m_110;
     char pad114[0xac];
     float m_1c0;
@@ -188,6 +203,7 @@ public:
 
 class EVec3 : public Unk {
 public:
+    int Cross(int, int);
     float Dot(const EVec3 &);
 };
 
@@ -246,6 +262,73 @@ bool ETrapezeEntity::Reset()
 {
     m_118 = 0;
     return InitTrapeze();
+}
+
+// ETrapezeEntity::InitTrapeze()
+bool ETrapezeEntity::InitTrapeze()
+{
+    int v157;
+    int v153;
+    A64 v117;
+    int v113;
+    S16 v94;
+    S12 v93;
+    S12 v92;
+    int v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_118) {
+        return true;
+    }
+    v5 = m_a8;
+    if (*(int *)(*(int *)(v5 + 24) + 128) == 0) {
+        return false;
+    }
+    v11 = m_a8;
+    v21 = *(int *)(*(int *)(v11 + 24) + 128) + 32;
+    v26 = *(float *)(v21 + 16);
+    *(int *)&v26 = *(int *)&v26 & 0x7fffffff;
+    v28 = v26;
+    v39 = *(float *)(v21 + 4);
+    *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+    v45 = v39;
+    if (v45 < v28) {
+        v59 = v45;
+    } else {
+        v59 = v28;
+    }
+    if (g_7037a4_f > v59) {
+        v70 = 5e+01f;
+    } else {
+        v70 = v59;
+    }
+    v83 = m_10;
+    *(float *)(v83 + 0x1c0) = v70;
+    m_110 = *(float *)(v21 + 8);
+    m_114 = *(float *)(v21 + 20);
+    v91 = m_a8;
+    *(int *)((int)&v93 + 8) = ((EMat4 *)(v91 + 176))->ToEuler((int)&v92);
+    *(float *)((int)&v94 + 12) = *(float *)*(int *)((int)&v93 + 8);
+    (*(float *)&v93) = *(float *)(*(int *)((int)&v93 + 8) + 4);
+    *(float *)((int)&v93 + 4) = *(float *)(*(int *)((int)&v93 + 8) + 8);
+    (*(float *)&v94) = *(float *)((int)&v94 + 12);
+    *(float *)((int)&v94 + 4) = (*(float *)&v93);
+    *(float *)((int)&v94 + 8) = *(float *)((int)&v93 + 4);
+    v113 = m_10;
+    v153 = Func_00692300((int)&v117, (int)&v94);
+    v157 = v113 + 0x180;
+    memcpy((void *)v157, (void *)v153, 64);
+    m_118 = 1;
+    return true;
 }
 
 int Class_00614ae0::Func_00614ae0(int a0)
@@ -394,7 +477,7 @@ float ETrapezePhysics::CalculateEnergy(float a0, int a1)
     return v11 + v21;
 }
 
-void Class_0046f5c0::Func_00614fc0(float a0)
+void Class_00614fc0::Func_00614fc0(float a0)
 {
     float v28;
     float v26;
@@ -467,6 +550,88 @@ void ETrapezePhysics::SetTheta_ConstantEnergy(float a0)
     Func_00692220((int)&v113, v94);
     ((Unk *)((int)this + 0x180))->Func_00433e50((int)&v117, (int)&v113);
     ((EPhysics *)this)->SetRelRotation((int)&v117, 0);
+}
+
+// ETrapezePhysics::Move(EMat4&, float)
+int ETrapezePhysics::Move(EMat4 &mat4, float a1)
+{
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    A64 v94;
+    A64 v93;
+    float v92;
+    float v91;
+    float v83;
+    S12 v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = m_50;
+    if (!((ETrapezeEntity *)v5)->InitTrapeze()) {
+        return 0;
+    }
+    if (m_c0 == 0 && m_1cc == 0.0f && m_1d0 == 0.0f) {
+        return 0;
+    }
+    v11 = (int)this + 16;
+    v21 = (int)this + 0x180;
+    v26 = m_1c0;
+    v28 = -*(float *)g_77ed84 * v26 * 2.0f * m_1c4;
+    v39 = CalculateEnergy(-2.0f, 0);
+    if (v28 < v39) {
+        v45 = v28;
+    } else {
+        v45 = v39;
+    }
+    v59 = v45;
+    ((EVec3 *)(v21 + 16))->Cross((int)&v70, v11 + 16);
+    v83 = ((EVec3 *)&v70)->Dot(*(const EVec3 *)(v21 + 32));
+    v91 = m_1c0;
+    v83 = *(float *)g_77ed84 / v91 * v83;
+    m_1cc = m_1d0 * a1 + v83 * a1 * 0.5f * a1 + m_1cc;
+    m_1d0 = v83 * a1 + m_1d0;
+    v92 = m_1cc * g_78d0c8_f;
+    Func_00692220((int)&v93, v92);
+    ((Unk *)v21)->Func_00433e50((int)&v94, (int)&v93);
+    ((Unk *)&mat4)->Func_0046ddb0((int)&v94);
+    if (m_c0 != 0) {
+        v117 = CalculateEnergy((*(float *)((int)&v93 + 20)), (float *)&v113);
+        if (v117 > v59) {
+            v153 = v113 * 0.1f;
+            v157 = KD(v59) - v117;
+            if (v153 < v157) {
+                v8 = v153;
+            } else {
+                v8 = v157;
+            }
+            Func_00614fc0(v8);
+        }
+    } else {
+        if (v59 < 1.0f) {
+            m_1cc = 0.0f;
+            m_1d0 = 0.0f;
+        } else {
+            v19 = a1 * g_780ed8_f;
+            if (K((float)1.0f) < v19) {
+                v24 = 1.0f;
+            } else {
+                v24 = v19;
+            }
+            m_1d0 = m_1d0 - v24 * m_1d0;
+        }
+    }
+    return 2;
 }
 
 // ESplashScreen::ESplashScreen()

@@ -97,6 +97,7 @@ struct Unk {
     void Func_00418ca0(int, int, int, int);
     void Func_00418cb0(int, int);
     void Func_00418cc0(int, int, int);
+    void Func_00418cd0(int);
     void Func_00418df0(int, int, int, int);
     void Func_00418e00(int, int, int, int, int, int);
     void Func_00418e10(int, int, int);
@@ -113,6 +114,9 @@ struct Unk {
 
 int Func_004135c0(int, float, int);
 bool Func_004150c0(int, int);
+bool Func_00415c00(int, int, int, int);
+bool Func_00415ee0(int, int, int, int);
+bool Func_00416130(int, int, int, int, int, float);
 bool Func_004183d0(int, int, int, int);
 int Func_00418ea0(int, int, int);
 
@@ -144,6 +148,30 @@ public:
     int m_5c;
     int m_60;
     int m_64;
+};
+
+class Class_004119a0 : public Unk {
+public:
+    int Func_004156d0(int a0);
+
+    int m_0;
+    int m_4;
+    char pad8[0x2c];
+    float m_34;
+    int m_38;
+    int m_3c;
+    int m_40;
+    float m_44;
+    char pad48[0x30];
+    int m_78;
+    int m_7c;
+    int m_80;
+    int m_84;
+    char pad88[0x4];
+    int m_8c;
+    char pad90[0x18];
+    int m_a8;
+    int m_ac;
 };
 
 class Class_00414210 : public Unk {
@@ -187,30 +215,6 @@ public:
     unsigned char m_7c;
     unsigned char m_7d;
     unsigned short m_7e;
-};
-
-class Class_004156d0 : public Unk {
-public:
-    int Func_004156d0(int a0);
-
-    int m_0;
-    int m_4;
-    char pad8[0x2c];
-    float m_34;
-    int m_38;
-    int m_3c;
-    int m_40;
-    float m_44;
-    char pad48[0x30];
-    int m_78;
-    int m_7c;
-    int m_80;
-    int m_84;
-    char pad88[0x4];
-    int m_8c;
-    char pad90[0x18];
-    int m_a8;
-    int m_ac;
 };
 
 class Class_004184e0 : public Unk {
@@ -294,6 +298,11 @@ public:
     void Func_00418cc0(int a0, int a1, int a2);
 };
 
+class Class_00418cd0 : public Unk {
+public:
+    void Func_00418cd0(int a0);
+};
+
 class Class_00418df0 : public Unk {
 public:
     void Func_00418df0(int a0, int a1, int a2, int a3);
@@ -348,6 +357,9 @@ public:
 
 class DFMath : public Unk {
 public:
+    static int FindIntersectionCullBackfacing_00694b30(const EVec3 &, const EVec3 &, float, const ETri3 &, float &, EVec2 *);
+    static int FindIntersection_00694980(const EVec3 &, const EVec3 &, float, const ETri3 &, float &, EVec2 *);
+    static int FindIntersection_00696d40(int, float, int, int, int, int, int);
     static bool TestIntersection_00695000(const ETri3 &, const ESphere &);
 };
 
@@ -918,7 +930,7 @@ unsigned char ECollisionTree::CheckForContainment(const EVec3 &vec3, bool a1)
     return v91;
 }
 
-int Class_004156d0::Func_004156d0(int a0)
+int Class_004119a0::Func_004156d0(int a0)
 {
     int v59;
     int v45;
@@ -1015,6 +1027,230 @@ int Class_00410d00::Func_00415af0(int a0, int a1)
     m_50 = a0;
     m_58 = *(int *)(a0 + 24);
     return (int)this;
+}
+
+bool Func_00415c00(int a0, int a1, int a2, int a3)
+{
+    int v102;
+    S12 v96;
+    int v85;
+    int v80;
+    S36 v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    int v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = a1;
+    *(int *)(v5 + 100) = *(int *)(v5 + 100) + 1;
+    v11 = *(int *)(v5 + 84) + a2 * 4;
+    v21 = 0;
+    for (; (unsigned int)v21 < a3; v21 = v21 + 1) {
+        v113 = ((int *)v11)[v21];
+        v26 = Elem<12, 20>(*(int *)(v5 + 80), v113);
+        if (*(unsigned short *)(v26 + 10) == *(unsigned short *)(v5 + 64) || !(*(int *)v26 & *(int *)(v5 + 68)) || !(1 << ((unsigned int)*(int *)v26 >> 22 & 3) & *(int *)(v5 + 72))) {
+            continue;
+        }
+        *(int *)(v5 + 92) = *(int *)(v5 + 92) + 1;
+        *(unsigned short *)(v26 + 10) = *(unsigned short *)(v5 + 64);
+        v38 = *(unsigned short *)(v26 + 8) * 12 + *(int *)(v5 + 88);
+        v34 = *(unsigned short *)(v26 + 6) * 12 + *(int *)(v5 + 88);
+        v24 = *(unsigned short *)(v26 + 4) * 12 + *(int *)(v5 + 88);
+        v19 = 3;
+        v8 = (int)&v83;
+        while ((v19 = v19 - 1) >= 0) {
+            *(float *)(v8 + 8) = 0.0f;
+            *(float *)(v8 + 4) = 0.0f;
+            *(float *)v8 = 0.0f;
+            v8 = v8 + 12;
+        }
+        *(S12 *)&v83 = *(S12 *)v24;
+        ((Memb<24, S12> *)&v93)->Set(*(S12 *)v34);
+        ((Memb<12, S12> *)&v70)->Set(*(S12 *)v38);
+        v85 = ((Unk *)&v70)->Func_00401e20((int)&v117, (int)&v83);
+        v80 = ((Unk *)&v59)->Func_00401e20((int)&v153, (int)&v83);
+        ((EVec3 *)v80)->Cross((int)&v157, v85);
+        Func_004135c0((int)&v45, *(float *)(v26 + 12), (int)&v157);
+        v92 = 0.0f;
+        v93 = 0.0f;
+        v94 = 0.0f;
+        *(S12 *)&v94 = *(S12 *)&v45;
+        v91 = -((EVec3 *)&v94)->Dot(*(const EVec3 *)&v83);
+        if (!((Bits8<0, 1> *)&*(unsigned char *)(v5 + 56))->v && !(*(int *)v26 & 0x8000)) {
+            v102 = 0;
+        } else {
+            v102 = 1;
+        }
+        v39 = (unsigned char)v102;
+        v28 = DFMath::FindIntersection_00696d40(v5, *(float *)(v5 + 44), (int)&v83, (int)&v94, v39, v5 + 36, v5 + 52);
+        if (v28 != 0) {
+            *(int *)(v5 + 48) = v28;
+            *(int *)(v5 + 60) = v113;
+            *(unsigned char *)(v5 + 76) = 1;
+            if (*(float *)(v5 + 36) == 0.0f) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool Func_00415ee0(int a0, int a1, int a2, int a3)
+{
+    unsigned char v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = a1;
+    *(int *)(v5 + 100) = *(int *)(v5 + 100) + 1;
+    v11 = *(int *)(v5 + 84) + a2 * 4;
+    v21 = 0;
+    for (; (unsigned int)v21 < a3; v21 = v21 + 1) {
+        v83 = ((int *)v11)[v21];
+        v26 = Elem<12, 20>(*(int *)(v5 + 80), v83);
+        if (*(unsigned short *)(v26 + 10) == *(unsigned short *)(v5 + 64) || !(*(int *)v26 & *(int *)(v5 + 68)) || !(1 << ((unsigned int)*(int *)v26 >> 22 & 3) & *(int *)(v5 + 72))) {
+            continue;
+        }
+        *(int *)(v5 + 92) = *(int *)(v5 + 92) + 1;
+        *(unsigned short *)(v26 + 10) = *(unsigned short *)(v5 + 64);
+        v113 = *(unsigned short *)(v26 + 8) * 12 + *(int *)(v5 + 88);
+        v94 = *(unsigned short *)(v26 + 6) * 12 + *(int *)(v5 + 88);
+        v93 = *(unsigned short *)(v26 + 4) * 12 + *(int *)(v5 + 88);
+        v92 = 3;
+        v91 = (int)&v70;
+        while ((v92 = v92 - 1) >= 0) {
+            *(float *)(v91 + 8) = 0.0f;
+            *(float *)(v91 + 4) = 0.0f;
+            *(float *)v91 = 0.0f;
+            v91 = v91 + 12;
+        }
+        *(S12 *)&v70 = *(S12 *)v93;
+        ((Memb<16, S12> *)&v83)->Set(*(S12 *)v94);
+        ((Memb<12, S12> *)&v59)->Set(*(S12 *)v113);
+        if (!((Bits8<0, 1> *)&*(unsigned char *)(v5 + 56))->v && !(*(int *)v26 & 0x8000)) {
+            v117 = 0;
+        } else {
+            v117 = 1;
+        }
+        v39 = v117;
+        if (!v39) {
+            v28 = DFMath::FindIntersectionCullBackfacing_00694b30(*(const EVec3 *)v5, *(const EVec3 *)(v5 + 24), *(float *)(v5 + 36), *(const ETri3 *)&v70, *(float *)(v5 + 36), 0);
+        } else {
+            v28 = DFMath::FindIntersection_00694980(*(const EVec3 *)v5, *(const EVec3 *)(v5 + 24), *(float *)(v5 + 36), *(const ETri3 *)&v70, *(float *)(v5 + 36), 0);
+        }
+        if (v28 != 0) {
+            *(int *)(v5 + 48) = v28;
+            *(int *)(v5 + 60) = v83;
+            *(unsigned char *)(v5 + 76) = 1;
+            if (*(float *)(v5 + 36) == 0.0f) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool Func_00416130(int a0, int a1, int a2, int a3, int a4, float a5)
+{
+    unsigned char v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    S12 v70;
+    S12 v59;
+    S12 v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = a1;
+    *(int *)(v5 + 100) = *(int *)(v5 + 100) + 1;
+    v11 = *(int *)(v5 + 84) + a2 * 4;
+    v21 = 0;
+    for (; (unsigned int)v21 < a3; v21 = v21 + 1) {
+        v83 = ((int *)v11)[v21];
+        v26 = Elem<12, 20>(*(int *)(v5 + 80), v83);
+        if (*(unsigned short *)(v26 + 10) == *(unsigned short *)(v5 + 64) || !(*(int *)v26 & *(int *)(v5 + 68)) || !(1 << ((unsigned int)*(int *)v26 >> 22 & 3) & *(int *)(v5 + 72))) {
+            continue;
+        }
+        *(int *)(v5 + 92) = *(int *)(v5 + 92) + 1;
+        *(unsigned short *)(v26 + 10) = *(unsigned short *)(v5 + 64);
+        v113 = *(unsigned short *)(v26 + 8) * 12 + *(int *)(v5 + 88);
+        v94 = *(unsigned short *)(v26 + 6) * 12 + *(int *)(v5 + 88);
+        v93 = *(unsigned short *)(v26 + 4) * 12 + *(int *)(v5 + 88);
+        v92 = 3;
+        v91 = (int)&v70;
+        while ((v92 = v92 - 1) >= 0) {
+            *(float *)(v91 + 8) = 0.0f;
+            *(float *)(v91 + 4) = 0.0f;
+            *(float *)v91 = 0.0f;
+            v91 = v91 + 12;
+        }
+        *(S12 *)&v70 = *(S12 *)v93;
+        ((Memb<16, S12> *)&v83)->Set(*(S12 *)v94);
+        ((Memb<12, S12> *)&v59)->Set(*(S12 *)v113);
+        if (!((Bits8<0, 1> *)&*(unsigned char *)(v5 + 56))->v && !(*(int *)v26 & 0x8000)) {
+            v117 = 0;
+        } else {
+            v117 = 1;
+        }
+        v39 = v117;
+        if (!v39) {
+            v28 = DFMath::FindIntersectionCullBackfacing_00694b30(*(const EVec3 *)v5, *(const EVec3 *)(v5 + 24), *(float *)(v5 + 36), *(const ETri3 *)&v70, *(float *)(v5 + 36), 0);
+        } else {
+            v28 = DFMath::FindIntersection_00694980(*(const EVec3 *)v5, *(const EVec3 *)(v5 + 24), *(float *)(v5 + 36), *(const ETri3 *)&v70, *(float *)(v5 + 36), 0);
+        }
+        if (v28 != 0) {
+            *(int *)(v5 + 48) = v28;
+            *(int *)(v5 + 60) = v83;
+            *(unsigned char *)(v5 + 76) = 1;
+            if (*(float *)(v5 + 36) == 0.0f) {
+                return false;
+            }
+        }
+    }
+    if (*(float *)(v5 + 36) <= a5) {
+        return false;
+    }
+    return true;
 }
 
 bool Func_004183d0(int a0, int a1, int a2, int a3)
@@ -1272,6 +1508,25 @@ void Class_00418cb0::Func_00418cb0(int a0, int a1)
 
 void Class_00418cc0::Func_00418cc0(int a0, int a1, int a2)
 {
+}
+
+void Class_00418cd0::Func_00418cd0(int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)this + 4;
+    v5 = 0;
+    for (; Bool((int)((unsigned int)v5 < ((unsigned int)*(int *)v11 >> 5 & 0x7ffffff))); v5 = v5 + 1) {
+        v26 = (v5 << 4) + *(int *)(v11 + 8);
+        if ((unsigned char)(*(float *)v26 == *(float *)a0 && *(float *)(v26 + 4) == *(float *)(a0 + 4) && *(float *)(v26 + 8) == *(float *)(a0 + 8) ? 1 : 0) && *(float *)(*(int *)(v11 + 8) + (v5 << 4) + 12) == *(float *)(a0 + 12)) {
+            return;
+        }
+    }
+    v21 = Func_00418ea0(16, (int)this + 4, 0);
+    v21 != 0 ? (*(S16 *)v21 = *(S16 *)a0, v21) : 0;
 }
 
 void Class_00418df0::Func_00418df0(int a0, int a1, int a2, int a3)

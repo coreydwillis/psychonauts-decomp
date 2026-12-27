@@ -3,12 +3,15 @@
 #include "firstpass.h"
 
 struct S4 { int m[1]; };
+struct S8 { int m[2]; };
 struct S16 { int m[4]; };
 struct S28 { int m[7]; };
 struct S36 { int m[9]; };
+struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
 struct S128 { int m[32]; };
+struct S256 { int m[64]; };
 
 // globals, named after their address
 extern int g_77ea38;
@@ -133,6 +136,43 @@ struct V32_ii {
     virtual void v31();
     virtual int Call(int);
 };
+struct V34_i {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual int Call();
+};
 
 // member functions of any class
 struct Unk {
@@ -140,17 +180,22 @@ struct Unk {
     int Func_00484550(int, int);
     int Func_00485280();
     int Func_004ea720();
+    int Func_005061a0(float);
     int Func_0066dca0();
     int Func_0066f5d0();
+    int Func_00670880();
+    int Func_00670900();
     int Func_006709e0();
     int Func_00671270(const char *, int, int, int);
     int Func_00671270(int, int, int, int);
     void Func_00671340();
+    int Func_006713f0();
+    void Func_006715d0(int);
     int Func_00671680(int);
     int Func_006716b0(const char *, int, int, int);
     int Func_006716b0(int, int, int, int);
     int Func_00671780();
-    int Func_00671960(int);
+    void Func_00671960(int);
     int Func_00671a20(int);
     int Func_00671a70(int);
     int Func_00671aa0(int);
@@ -158,6 +203,7 @@ struct Unk {
 
 int Func_005cfee0(int, const char *, int, int, const char *, int, int);
 int Func_006ed06e(int, int, int);
+int Func_006ed156(int, int, int);
 
 class Class_00671270 : public Unk {
 public:
@@ -183,6 +229,33 @@ public:
     char pad0[0x14];
     int m_14;
     int m_18;
+};
+
+class Class_006713f0 : public Unk {
+public:
+    int Func_006713f0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
+class Class_006715d0 : public Unk {
+public:
+    void Func_006715d0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_00671680 : public Unk {
@@ -211,6 +284,33 @@ public:
     int m_2c;
 };
 
+class Class_00671780 : public Unk {
+public:
+    int Func_00671780();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
+class Class_00671960 : public Unk {
+public:
+    void Func_00671960(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
 class Class_00671a20 : public Unk {
 public:
     int Func_00671a20(int a0);
@@ -222,8 +322,10 @@ public:
 
 class EFont : public Unk {
 public:
+    float DisplayText2(float, float, int, int, int, int, int, int, float, int, int, float, int);
     int GetIconDimensions(float &, float &);
     float GetStringHeight(const char *, int &, int &);
+    int TextLength(const char *);
     float WordWrap(const char *, float, EArray<EString> &, float);
 };
 
@@ -231,6 +333,11 @@ class EGameTextureManager : public Unk {
 public:
     int AddTexture(const char *, unsigned int, EBitmap *);
     int GetTextureHandle(unsigned int, ETexAnimInfo *);
+};
+
+class EInGamePage : public Unk {
+public:
+    int DrawFlashingBox(int, int, int, int, int);
 };
 
 class EListBase : public Unk {
@@ -252,12 +359,15 @@ public:
     void resetVars();
     void ShowMessage(char *a0, unsigned int a1);
     int GetResult();
+    void Handle_controls(Input *input);
+    void Render(unsigned int a0);
     void IncrementMenuSelectionRow();
     void DecrementMenuSelectionRow();
     int Cancel();
     void ItemSelected();
-    int Handle_controls(Input *);
-    int Render(unsigned int);
+    int Handle_controls(int);
+    int Render(int);
+    float RenderGraphPaperBackground(int, int, int, int, int, int, int, int);
 
     char pad0[0x4];
     int m_4;
@@ -271,7 +381,8 @@ public:
     int m_118;
     int m_11c;
     int m_120;
-    char pad124[0x8];
+    char pad124[0x4];
+    int m_128;
     int m_12c;
     float m_130;
     float m_134;
@@ -280,7 +391,8 @@ public:
     float m_140;
     char pad144[0x4];
     unsigned char m_148;
-    char pad149[0x7];
+    char pad149[0x3];
+    float m_14c;
     float m_150;
 };
 
@@ -292,9 +404,10 @@ public:
     void Handle_controls(Input *input);
     void DeleteMessageBoxId(unsigned int a0);
     void CancelMessageBoxID(unsigned int a0);
+    void DeleteMessageBox(EMessageBox *messageBox, EMessageBox *messageBox2);
     int GetMsgBoxResult(unsigned int a0, char *a1);
     void RenderAll();
-    int DeleteMessageBox(EMessageBox *, EMessageBox *);
+    int DeleteMessageBox(int, int);
 
     char pad0[0x4];
     int m_4;
@@ -304,6 +417,7 @@ public:
 
 class ERenderer : public Unk {
 public:
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
     int RestoreRenderTarget();
 };
 
@@ -361,6 +475,7 @@ public:
 class GameApp : public Unk {
 public:
     int KillRumble();
+    int LookupLocalizedString(const char *);
 };
 
 // ETutorialBoxManager::ETutorialBoxManager()
@@ -780,6 +895,281 @@ int EMessageBox::GetResult()
     return m_c;
 }
 
+// EMessageBox::Handle_controls(Input*)
+void EMessageBox::Handle_controls(Input *input)
+{
+    float v5;
+
+    if (!(unsigned char)(m_14c == 1.0f ? 1 : 0)) {
+        return;
+    }
+    *(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) = *(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) - RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    if (*(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) < 0.0f) {
+        *(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) = 0.0f;
+    }
+    if (*(float *)(*(int *)(g_78bc20 + 0x8c64) + 8) > 0.0f) {
+        return;
+    }
+    v5 = 25.0f;
+    if ((float)*(int *)input > v5 || *(int *)((int)input + 76) == 0x4650) {
+        Func_00670880();  // EMessageBox::IncrementMenuSelectionRow()
+    } else {
+        if ((float)*(int *)input < -v5 || *(int *)((int)input + 76) == 0) {
+            Func_00670900();  // EMessageBox::DecrementMenuSelectionRow()
+        }
+    }
+    if (m_10 == 4) {
+        if (*(unsigned char *)((int)input + 39)) {
+            Cancel();
+        }
+        return;
+    }
+    if (m_10 == 8) {
+        if (*(unsigned char *)((int)input + 28)) {
+            m_c = 3;
+        } else {
+            if (*(unsigned char *)((int)input + 29)) {
+                m_c = 4;
+            } else {
+                if (*(unsigned char *)((int)input + 31)) {
+                    m_c = 5;
+                } else {
+                    if (*(unsigned char *)((int)input + 32)) {
+                        m_c = 6;
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if (*(unsigned char *)((int)input + 29)) {
+        m_118 = m_11c - 1;
+        m_118 = m_118;
+        Cancel();
+        return;
+    }
+    if (*(unsigned char *)((int)input + 28)) {
+        Cancel();
+    }
+}
+
+// EMessageBox::Render(unsigned int)
+void EMessageBox::Render(unsigned int a0)
+{
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    S16 v232;
+    int v227;
+    int v223;
+    unsigned char v198;
+    unsigned char v194;
+    unsigned char v190;
+    unsigned char v148;
+    int v144;
+    float v140;
+    S16 v106;
+    int v102;
+    int v96;
+    unsigned char v85;
+    unsigned char v80;
+    unsigned char v43;
+    unsigned char v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    S256 v45;
+    unsigned char v39;
+    S52 v28;
+    float v26;
+    int v21;
+    int v11;
+    float v5;
+    float v208;
+    int v204;
+    float v200;
+    float v179;
+    S52 v175;
+    float v171;
+    float v168;
+    float v164;
+    S52 v160;
+    float v126;
+    float v122;
+    float v82;
+    float v78;
+    float v71;
+    float v68;
+    float v51;
+    float v30;
+    float v29;
+
+    ((GameApp *)g_78bc20)->KillRumble();
+    v126 = 197.0f;
+    v122 = 1e+02f;
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_114, *(unsigned int *)&v21, *(unsigned int *)&v11);
+    v70 = (float)(unsigned int)v21;
+    v5 = (float)(unsigned int)v11;
+    v171 = v70 / 2.0f;
+    v168 = v5 / 2.0f;
+    v82 = 3e+01f;
+    v26 = m_134 * 77.0f;
+    v59 = m_150;
+    v200 = m_13c / 2.0f;
+    if ((m_10 & 1)) {
+        v59 = v82 * 2.0f + v59;
+        v59 = v82 / 2.0f + v59;
+    } else {
+        if ((m_10 & 2)) {
+            v59 = v59 + v82;
+            v59 = v82 / 2.0f + v59;
+        }
+    }
+    v91 = 0.0f;
+    v83 = v59 + v26;
+    v31 = 3.2e+02f;
+    v25 = 2.4e+02f;
+    v137 = 3.2e+02f;
+    v133 = 2.5e+02f;
+    v216 = m_13c + 95.0f;
+    v185 = v216;
+    v181 = v83;
+    v208 = RenderGraphPaperBackground(*(int *)&v185, *(int *)&v181, (int)&v137, (int)&v91, (int)&v31, a0, m_148, 1);
+    m_14c = v208;
+    if (v208 < 1.0f) {
+        return;
+    }
+    if (v208 >= 1.0f && !m_148) {
+        Func_006709e0();  // EMessageBox::ItemSelected()
+        return;
+    }
+    v52 = K(0) * 12 + m_128;
+    v88 = *(int *)(v52 + 8);
+    (int)strncpy((char *)(int)&v45, (const char *)v88, 255);
+    *(char *)((char *)&v45 + 254) = 0;
+    ((EFont *)m_12c)->GetStringHeight((const char *)&v45, *(int *)&v204, *(int *)&v8);
+    v179 = (float)v8 * m_134;
+    v153 = 266.0f - v59 / 2.0f;
+    v164 = v126 + v171 - v200;
+    v78 = 138.0f;
+    v71 = 236.0f;
+    v68 = 98.0f;
+    v51 = 255.0f;
+    v117 = 0.0f;
+    v113 = 0.0f;
+    v94 = 0.0f;
+    v93 = 1.0f;
+    ((Unk *)&v78)->Func_005061a0(255.0f);
+    v30 = 0.0f;
+    v29 = 0.0f;
+    v92 = 0.0f;
+    v157 = 0.0f;
+    v39 = 1;
+    (int)strncpy((char *)(int)&v175, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD383TO/"), 50);
+    *(char *)((char *)&v175 + 49) = 0;
+    (int)strncpy((char *)(int)&v160, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD384TO/"), 50);
+    *(char *)((char *)&v160 + 49) = 0;
+    (int)strncpy((char *)(int)&v28, (const char *)((GameApp *)g_78bc20)->LookupLocalizedString("/GLZD325TO/"), 50);
+    *(char *)((char *)&v28 + 49) = 0;
+    v24 = (int)this + 0x120;
+    v19 = 0;
+    for (; Bool((int)((unsigned int)v19 < ((unsigned int)*(int *)v24 >> 5 & 0x7ffffff))); v19 = v19 + 1) {
+        v127 = v19 * 12 + *(int *)(v24 + 8);
+        v163 = *(int *)(v127 + 8);
+        ((EFont *)m_12c)->DisplayText2(v164, v153, v163, 0, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, 0);
+        v167 = v19 * 12 + *(int *)(v24 + 8);
+        v172 = *(int *)(v167 + 8);
+        ((EFont *)m_12c)->GetStringHeight((const char *)v172, *(int *)&v204, *(int *)&v8);
+        if (v39) {
+            v157 = (float)v204 + v157;
+            v39 = 0;
+        } else {
+            v157 = v157 + v82;
+        }
+        v153 = v153 + v82;
+    }
+    v157 = (float)v8 + v157;
+    if ((m_10 & 1)) {
+        v153 = v82 / 2.0f + v153;
+        v102 = (int)this + 0x118;
+        v96 = 0;
+        v85 = 1;
+        v80 = 0;
+        v34 = 0;
+        v140 = ((EFont *)m_12c)->DisplayText2(3.2e+02f, v153, (int)&v175, 8, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, (int)&v106) * m_130;
+        if (m_118 == 0) {
+            v30 = 3.2e+02f;
+            v29 = v153;
+            v92 = (float)(unsigned int)((EFont *)m_12c)->TextLength((const char *)&v175) * m_130;
+        }
+        v153 = v153 + v82;
+        v102 = (int)this + 0x118;
+        v96 = 1;
+        v85 = 1;
+        v80 = 0;
+        v34 = 0;
+        v140 = ((EFont *)m_12c)->DisplayText2(3.2e+02f, v153, (int)&v160, 8, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, (int)&v106) * m_130;
+        if (m_118 == 1) {
+            v30 = 3.2e+02f;
+            v29 = v153;
+            v92 = (float)(unsigned int)((EFont *)m_12c)->TextLength((const char *)&v160) * m_130;
+        }
+    } else {
+        if ((m_10 & 2)) {
+            if (!(m_10 & 8)) {
+                v227 = (int)this + 0x118;
+                v223 = 0;
+                v198 = 1;
+                v194 = 0;
+                v144 = 0;
+                v92 = ((EFont *)m_12c)->DisplayText2(3.2e+02f, v153, (int)&v28, 8, (int)&v78, (int)&v117, (int)this + 0x130, a0 + 1, 0.0f, 0, 0, 0.0f, (int)&v232) * m_130;
+            }
+            v30 = 3.2e+02f;
+            v29 = v153;
+        }
+    }
+    if (!(m_10 & 8)) {
+        v236 = 1e+01f;
+        v7 = 17.0f;
+        v12 = 1e+01f;
+        v30 = v30 - (v92 / 2.0f + v7 + v12 / 2.0f);
+        v29 = v29 - (v82 + v236);
+        v212 = v12 + v92;
+        v189 = v82;
+        v176 = *(int *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d0);
+        ((EInGamePage *)v176)->DrawFlashingBox(*(int *)&v30, *(int *)&v29, *(int *)&v212, *(int *)&v189, a0 + 5);
+    }
+}
+
 // EMessageBox::IncrementMenuSelectionRow()
 void EMessageBox::IncrementMenuSelectionRow()
 {
@@ -891,10 +1281,10 @@ void EMessageBoxManager::Handle_controls(Input *input)
         if (*(int *)v21 == m_8) {
             if (*(int *)(v21 + 4) != 0) {
                 if (((bool (*)())*(int *)(v21 + 4))()) {
-                    DeleteMessageBox((EMessageBox *)v21, (EMessageBox *)v11);
+                    DeleteMessageBox(v21, v11);
                 }
             } else {
-                ((EMessageBox *)v21)->Handle_controls(input);
+                ((EMessageBox *)v21)->Handle_controls((int)input);
             }
             return;
         }
@@ -919,7 +1309,7 @@ void EMessageBoxManager::DeleteMessageBoxId(unsigned int a0)
             continue;
         }
         if (*(int *)v21 == a0 && *(int *)v21 == m_8) {
-            DeleteMessageBox((EMessageBox *)v21, (EMessageBox *)v11);
+            DeleteMessageBox(v21, v11);
         }
         v11 = v21;
     }
@@ -948,6 +1338,27 @@ void EMessageBoxManager::CancelMessageBoxID(unsigned int a0)
     }
 }
 
+// EMessageBoxManager::DeleteMessageBox(EMessageBox*, EMessageBox*)
+void EMessageBoxManager::DeleteMessageBox(EMessageBox *messageBox, EMessageBox *messageBox2)
+{
+    if (messageBox == 0) {
+        return;
+    }
+    ((Unk *)m_4)->Func_006715d0((int)messageBox);
+    if (messageBox2 != 0) {
+        m_8 = *(int *)messageBox2;
+    } else {
+        if (*(int *)(m_4 + 20) > -1) {
+            m_8 = *(int *)AtN<340>(*(int *)(m_4 + 24), *(int *)(m_4 + 20));
+        } else {
+            m_8 = 0;
+        }
+    }
+    if (!m_c && *(int *)(m_4 + 16) == 0 && !Bool(*(int *)Slot(*(int *)(g_78bc20 + 0x8c64)) != 0) && !((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) && !((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64)) {
+        ((V34_i *)*(int *)(g_78bc20 + 0x198))->Call();
+    }
+}
+
 // EMessageBoxManager::GetMsgBoxResult(unsigned int, char*)
 int EMessageBoxManager::GetMsgBoxResult(unsigned int a0, char *a1)
 {
@@ -972,7 +1383,7 @@ int EMessageBoxManager::GetMsgBoxResult(unsigned int a0, char *a1)
             }
             v26 = ((EMessageBox *)v21)->GetResult();
             if (*(int *)v21 == m_8 && v26 != 7) {
-                DeleteMessageBox((EMessageBox *)v21, (EMessageBox *)v11);
+                DeleteMessageBox(v21, v11);
             }
             return v26;
         }
@@ -1048,6 +1459,79 @@ void Class_00671340::Func_00671340()
     }
 }
 
+int Class_006713f0::Func_006713f0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 0x154, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 0x154);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 0x154 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 0x154 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 0x154) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EMessageBox *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
+void Class_006715d0::Func_006715d0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0066f4b0 *)a0)->~D_0066f4b0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x154;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
 int Class_00671680::Func_00671680(int a0)
 {
     int v5;
@@ -1078,6 +1562,86 @@ int Class_006716b0::Func_006716b0(int a0, int a1, int a2, int a3)
     m_20 = 0;
     m_24 = -0x8000;
     return (int)this;
+}
+
+int Class_00671780::Func_00671780()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 0x520, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 0x520);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 0x520 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 0x520 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 0x520) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((ETutorialBox *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
+void Class_00671960::Func_00671960(int a0)
+{
+    int v21;
+    S8 v11;
+    int v5;
+
+    *(int *)a0 = 0;
+    v21 = a0 + 0x310;
+    ((Unk *)v21)->Func_00485280();
+    ((Unk *)v21)->Func_00408960(0, 0);
+    if ((K(0) & 1)) {
+        _aligned_free((void *)a0);
+    }
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 0x520;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00671a20::Func_00671a20(int a0)

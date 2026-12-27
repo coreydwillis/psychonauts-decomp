@@ -3,6 +3,7 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S32 { int m[8]; };
@@ -10,11 +11,17 @@ struct S60 { int m[15]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
+
 // globals, named after their address
 extern char g_705540_c;
 extern char g_7914d0_c;
 extern char g_7933e0_c;
 extern float g_70554c_f;
+extern float g_705550_f;
 extern int g_78bc20;
 
 struct D_0069cff0 {
@@ -38,8 +45,11 @@ struct Unk {
     int Func_00402040(int);
     int Func_00413970();
     int Func_00418ca0(int, int, int, int);
+    int Func_00433e50(int, int);
     void Func_00489bb0(int, unsigned char);
     void Func_00489c50();
+    void Func_00489e20(int, int);
+    void Func_00489eb0();
     void Func_0048a130();
     int Func_0048a140();
     void Func_0048a170();
@@ -49,6 +59,7 @@ struct Unk {
     int Func_0048b070();
     int Func_0048b0d0();
     int Func_0048b130();
+    int Func_0048b190();
     int Func_0048b560(float, float);
     bool Func_0048bb40(int);
 };
@@ -57,6 +68,7 @@ bool Func_00489c70(int, int, int, int, int);
 bool Func_00489ca0(int);
 bool Func_00489d00(int);
 int Func_00691eb0(int, float, float, float);
+int Func_00692220(int, float);
 
 class BitArray : public Unk {
 public:
@@ -86,6 +98,28 @@ public:
 
     char pad0[0x14];
     int m_14;
+};
+
+class Class_00489e20 : public Unk {
+public:
+    void Func_00489e20(int a0, int a1);
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+    int m_10;
+};
+
+class Class_00489eb0 : public Unk {
+public:
+    void Func_00489eb0();
+
+    char pad0[0x4];
+    int m_4;
+    char pad8[0x4];
+    int m_c;
+    int m_10;
 };
 
 class Class_0048a130 : public Unk {
@@ -161,6 +195,11 @@ public:
     int m_1b0;
 };
 
+class Class_0048b190 : public Unk {
+public:
+    int Func_0048b190();
+};
+
 class ECamera : public Unk {
 public:
     bool BoxVisible(S24, int, int);
@@ -214,11 +253,12 @@ class EVisibilityTree : public Unk {
 public:
     int Construct();
     void Destruct();
-    int TestLeafVisible(unsigned int);
+    int TestLeafVisible(unsigned int a0);
 
     int m_0;
     int m_4;
     int m_8;
+    int m_c;
 };
 
 class GameApp : public Unk {
@@ -245,6 +285,26 @@ void EVisibilityTree::Destruct()
     m_4 = 0;
     delete (D_0069cff0 *)m_0;
     m_0 = 0;
+}
+
+// EVisibilityTree::TestLeafVisible(unsigned int)
+int EVisibilityTree::TestLeafVisible(unsigned int a0)
+{
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if ((unsigned int)m_c > a0) {
+        v11 = m_c;
+        v5 = a0;
+    } else {
+        v11 = a0;
+        v5 = m_c;
+    }
+    v21 = *(int *)(m_0 + 24) - v5;
+    v26 = m_8 - ((unsigned int)((v21 + 1) * v21) >> 1) + (v11 - v5);
+    return (int)((K(1 << (unsigned int)v26 % 32) & ((int *)*(int *)(m_4 + 4))[(unsigned int)v26 >> 5]) != 0);
 }
 
 // EVisibilityCache::EVisibilityCache()
@@ -318,6 +378,31 @@ bool Func_00489d00(int a0)
         ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418ca0(((Unk *)&v11)->Func_00402040(a0), 0, (int)&g_7914d0_c, 0);
     }
     return true;
+}
+
+void Class_00489e20::Func_00489e20(int a0, int a1)
+{
+    m_10 = a0;
+    if (a0 == 0) {
+        m_c = 0;
+    } else {
+        m_c = ((unsigned int)(a0 - 1) >> 5) + 1;
+    }
+    if ((unsigned int)m_c <= 1) {
+        m_4 = (int)this + 8;
+        return;
+    }
+    m_4 = ((int)new N4[m_c]);
+}
+
+void Class_00489eb0::Func_00489eb0()
+{
+    int v5;
+
+    v5 = (unsigned int)m_10 % 32;
+    if ((unsigned int)m_c > 0 && v5 != 0) {
+        *(int *)AtN<4>(m_4 + -4, m_c) = *(int *)(m_c * 4 + (m_4 + -4)) & ~(-1 << v5);
+    }
 }
 
 // BitArray::BitArray(unsigned int, EMemType)
@@ -449,6 +534,84 @@ int Class_0048b130::Func_0048b130()
     } else {
         return ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(*(int *)(g_78bc20 + 0x8144), 0);
     }
+}
+
+int Class_0048b190::Func_0048b190()
+{
+    int v198;
+    int v194;
+    A64 v190;
+    int v148;
+    int v144;
+    A64 v140;
+    int v106;
+    int v102;
+    A64 v96;
+    int v85;
+    int v80;
+    A64 v43;
+    int v38;
+    A64 v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    S16 v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    A64 v91;
+    int v83;
+    A64 v70;
+    int v59;
+    A64 v45;
+    int v39;
+    int v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    A64 v5;
+
+    memcpy((void *)&v5, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v11, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v21, (void *)&g_7933e0_c, 64);
+    memcpy((void *)&v26, (void *)&g_7933e0_c, 64);
+    v28 = *(int *)(g_78bc20 + 0x1cc);
+    v39 = *(int *)v28;
+    v59 = Func_00691eb0((int)&v45, *(float *)(v39 + 196), *(float *)(v39 + 196), *(float *)(v39 + 196));
+    memcpy((void *)&v5, (void *)v59, 64);
+    v83 = Func_00691eb0((int)&v70, *(float *)(v39 + 200), *(float *)(v39 + 200), *(float *)(v39 + 200));
+    memcpy((void *)&v11, (void *)v83, 64);
+    v92 = Func_00691eb0((int)&v91, *(float *)(v39 + 204), *(float *)(v39 + 204), *(float *)(v39 + 204));
+    memcpy((void *)&v26, (void *)v92, 64);
+    v93 = ((GameApp *)g_78bc20)->GetCurrentCamera();
+    v94 = -*(float *)(v93 + 88);
+    v113 = -*(float *)(v93 + 104);
+    *(float *)((int)&v117 + 12) = -*(float *)(v93 + 120);
+    (*(float *)&v117) = v94;
+    *(float *)((int)&v117 + 4) = v113;
+    *(float *)((int)&v117 + 8) = *(float *)((int)&v117 + 12);
+    v153 = *(float *)((int)&v117 + 8);
+    v157 = (*(float *)&v117);
+    v8 = atan2(v153, v157);
+    v19 = v8;
+    v38 = Func_00692220((int)&v34, (v19 - g_705550_f / 2.0f));
+    memcpy((void *)&v21, (void *)v38, 64);
+    v80 = ((Unk *)&v21)->Func_00433e50((int)&v43, (int)&v5);
+    v85 = (int)this + 80;
+    memcpy((void *)v85, (void *)v80, 64);
+    v102 = ((Unk *)((int)this + 16))->Func_00433e50((int)&v96, (int)this + 80);
+    v106 = (int)this + 80;
+    memcpy((void *)v106, (void *)v102, 64);
+    v144 = ((Unk *)&v21)->Func_00433e50((int)&v140, (int)&v11);
+    v148 = (int)this + 144;
+    memcpy((void *)v148, (void *)v144, 64);
+    v194 = ((Unk *)&v21)->Func_00433e50((int)&v190, (int)&v26);
+    v198 = (int)this + 208;
+    memcpy((void *)v198, (void *)v194, 64);
+    return 0;
 }
 
 bool Class_00401900::Func_0048bb40(int a0)

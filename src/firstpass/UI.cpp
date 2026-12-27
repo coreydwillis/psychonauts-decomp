@@ -15,11 +15,16 @@ struct S48 { int m[12]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S64 { int m[16]; };
 struct S256 { int m[64]; };
 struct S5924 { int m[1481]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern char g_7144a4_c;
+extern char g_7144d8_c;
+extern char g_71450c_c;
 extern char g_714560_c;
 extern char g_714b5c_c;
 extern char g_714f20_c;
@@ -57,15 +62,52 @@ extern char g_716bd4_c;
 extern char g_716c94_c;
 extern char g_716cd0_c;
 extern char g_716d08_c;
+extern char g_791508_c;
 extern char g_7915fc_c;
 extern float g_714424_f;
+extern float g_714430_f;
+extern float g_714434_f;
+extern float g_714438_f;
 extern float g_71443c_f;
 extern float g_714440_f;
+extern float g_714448_f;
 extern float g_780f28_f;
+extern float g_78d0dc_f;
+extern float g_78d0e0_f;
+extern int g_77ea38;
+extern int g_77ea64;
+extern int g_780ef8_a[];
 extern int g_78bc20;
+extern int g_78d0d8;
+extern unsigned char g_780f2c_b;
+
+struct D_00616050 {
+    ~D_00616050();
+    void operator delete(void *p) { _aligned_free(p); }
+};
 
 struct D_006173c0 {
     ~D_006173c0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0061a9e0 {
+    ~D_0061a9e0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_006224d0 {
+    ~D_006224d0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00622ec0 {
+    ~D_00622ec0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_006237f0 {
+    ~D_006237f0();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -74,8 +116,28 @@ struct D_00623f60 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+struct D_00624110 {
+    ~D_00624110();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00626630 {
+    ~D_00626630();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_00626a40 {
     ~D_00626a40();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_0064ae20 {
+    ~D_0064ae20();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00671c40 {
+    ~D_00671c40();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -219,18 +281,26 @@ struct V31_i {
 
 // member functions of any class
 struct Unk {
+    int Func_00401e20(int, int);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_0040af40(int, int);
     int Func_0040afb0();
     int Func_0040ba30(int, int);
     int Func_0040bb00();
+    float Func_00413570();
     int Func_00426da0(int);
     int Func_0042b7d0(int, int);
     int Func_0045a480(int, int);
     int Func_00484550(int, int);
     int Func_00485280();
+    int Func_004c57a0(int);
+    int Func_004cfe20(int, int, int);
+    float Func_0052aca0();
+    int Func_00616050();
     int Func_00616060();
+    int Func_00616260();
+    int Func_00616330();
     int Func_00616340();
     int Func_00616390();
     int Func_006173c0();
@@ -238,20 +308,26 @@ struct Unk {
     void Func_006173f0();
     int Func_00617890();
     int Func_00618340();
+    int Func_00618440(float);
     int Func_00618500();
+    int Func_00618520();
     int Func_0061aa70();
     int Func_0061c160();
     void Func_0061f360(int);
     int Func_0061fe80();
     int Func_00621520();
     int Func_00622450();
+    int Func_006224d0();
     int Func_006226a0(float, float);
     int Func_00622f00();
+    int Func_00622f60();
     int Func_006230c0();
+    int Func_00623130();
     int Func_006232a0();
     int Func_00623320();
     int Func_006233a0();
     int Func_00623830();
+    int Func_00623870();
     int Func_00623980();
     int Func_00623a10();
     int Func_00623a80();
@@ -277,6 +353,7 @@ struct Unk {
     int Func_00626560(const char *, int, int, int);
     int Func_00626560(int, int, int, int);
     void Func_00626630();
+    int Func_006266a0();
     void Func_00626870(int);
     void Func_006268a0();
     int Func_00626930(int);
@@ -285,13 +362,15 @@ struct Unk {
     int Func_00626ab0();
     void Func_00626cb0(int);
     int Func_00626ce0(int);
-    int Func_00626d20(int);
-    int Func_00626db0(int);
+    void Func_00626d20(int);
+    void Func_00626db0(int);
     int Func_00626e40();
     void Func_00626ef0();
+    int Func_00692760(int);
 };
 
 bool Func_00405db0(int);
+int Func_006ed156(int, int, int);
 void ProcessHit();
 int bezier(int, float, int, int, int, int);
 
@@ -415,13 +494,34 @@ public:
     int m_18;
 };
 
+class Class_006266a0 : public Unk {
+public:
+    int Func_006266a0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00626870 : public Unk {
 public:
     void Func_00626870(int a0);
     int Func_00626930(int a0);
+    void Func_00626d20(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_006268a0 : public Unk {
@@ -463,13 +563,34 @@ public:
     int m_18;
 };
 
+class Class_00626ab0 : public Unk {
+public:
+    int Func_00626ab0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00626cb0 : public Unk {
 public:
     void Func_00626cb0(int a0);
     int Func_00626ce0(int a0);
+    void Func_00626db0(int a0);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_00626e40 : public Unk {
@@ -493,17 +614,24 @@ public:
 
 class EArrowHead : public Unk {
 public:
+    int Construct();
     void frameMove();
     int UnloadLevel();
-    int Construct();
+    void Part_00618860_1(S8 a200);
 
-    char pad0[0xc];
+    int m_0;
+    char pad4[0x8];
     int m_c;
     int m_10;
-    char pad14[0x28];
+    char pad14[0x1c];
+    float m_30;
+    S8 m_34;
     S8 m_3c;
     char pad44[0xc];
     S8 m_50;
+    char pad58[0x194];
+    float m_1ec;
+    unsigned char m_1f0;
 };
 
 class EBrainLobe : public Unk {
@@ -511,6 +639,8 @@ public:
     int Construct();
     void Destruct();
     void Startup(int a0, int a1);
+    void Render(float a0, float a1, float a2, float a3, float a4, int a5, float a6, float a7);
+    int Render(float, int, int, float, float, int, float, float);
 
     S8 m_0;
     float m_8;
@@ -526,13 +656,13 @@ public:
     int Construct();
     int Destruct();
     void Startup();
+    void phaseSlideOnScreen();
     void phaseDisplay();
     void phaseFadeText();
     void ClearGoal();
     void Render();
     void AddGoal(const char *str);
     int AddGoal(int);
-    int phaseSlideOnScreen();
 
     float m_0;
     float m_4;
@@ -553,6 +683,11 @@ public:
     char pad54[0x4];
     int m_58;
     unsigned char m_5c;
+};
+
+class EDialogManager : public Unk {
+public:
+    int RenderTextBox(int, int, int, int, int, int, int, int, int);
 };
 
 class EFont : public Unk {
@@ -589,15 +724,18 @@ public:
     int Construct();
     void Destruct();
     void Startup();
+    void Shutdown();
     void DisplayInventory();
     void ResetHealth();
     void SetCutsceneHide();
+    void Render();
 
     int m_0;
     int m_4;
     float m_8;
     float m_c;
-    char pad10[0x8];
+    float m_10;
+    float m_14;
     float m_18;
     float m_1c;
     float m_20;
@@ -645,7 +783,6 @@ public:
     int Construct();
     void UnloadLevel();
     void Destruct();
-    void Render();
     void ShowJournalIcon(float a0, float a1);
     float GetCollectibleAlpha();
     void AddCollectible(int a0, int a1, int a2, int a3, int a4, int a5, float a6);
@@ -664,8 +801,7 @@ public:
     float m_2c;
     char pad30[0x100];
     int m_130;
-    float m_134;
-    float m_138;
+    S8 m_134;
     unsigned char m_13c;
     char pad13d[0x3];
     float m_140;
@@ -685,6 +821,11 @@ public:
     int Save(int, int, int);
 };
 
+class EMeshEntity : public Unk {
+public:
+    bool InAction(int);
+};
+
 class EMessageBoxManager : public Unk {
 public:
     int AddMessageBox(int, int, int, int);
@@ -696,15 +837,15 @@ public:
     int Construct();
     int Destruct();
     void Startup();
+    void phaseSlideOnScreen();
     void phaseDisplay();
+    void phaseSlideToJournal();
     void phaseShowJournal();
     void phaseHideJournal();
     void ClearGoal();
     void Render();
     void AddGoal(const char *str);
     int AddGoal(int);
-    int phaseSlideOnScreen();
-    int phaseSlideToJournal();
 
     float m_0;
     float m_4;
@@ -734,21 +875,29 @@ class ENumberedKeypad : public Unk {
 public:
     int CleanupReferences();
     int Construct();
+    int Destruct();
     int Startup();
 };
 
 class EPSICards : public Unk {
 public:
+    int Construct();
     void frameMove();
     int UnloadLevel();
-    int Construct();
+    void Part_00619620_1(S8 a200);
 
-    char pad0[0xc];
+    int m_0;
+    char pad4[0x8];
     int m_c;
-    char pad10[0x2c];
+    char pad10[0x20];
+    float m_30;
+    S8 m_34;
     S8 m_3c;
     char pad44[0xc];
     S8 m_50;
+    char pad58[0x194];
+    float m_1ec;
+    unsigned char m_1f0;
 };
 
 class EPersistentHUD : public Unk {
@@ -759,6 +908,7 @@ public:
     int Construct();
     void InitLevel();
     void SetQuickPowerButton(int a0);
+    void ProgramButton(int a0);
     void ActivatePower(int a0);
     void ButtonPressed(int a0, int a1);
     void animateButtons();
@@ -766,16 +916,33 @@ public:
 
     char pad0[0x4];
     float m_4;
-    char pad8[0x18];
+    float m_8;
+    float m_c;
+    char pad10[0x8];
+    float m_18;
+    float m_1c;
     int m_20;
     float m_24;
-    char pad28[0xc];
+    char pad28[0x1];
+    unsigned char m_29;
+    char pad2a[0x2];
+    float m_2c;
+    float m_30;
     int m_34;
     float m_38;
-    char pad3c[0xc];
+    char pad3c[0x1];
+    unsigned char m_3d;
+    char pad3e[0x2];
+    float m_40;
+    float m_44;
     int m_48;
     float m_4c;
-    char pad50[0x24];
+    char pad50[0x1];
+    unsigned char m_51;
+    char pad52[0x2];
+    S8 m_54;
+    S8 m_5c;
+    char pad64[0x10];
     unsigned char m_74;
     unsigned char m_75;
     char pad76[0x2];
@@ -809,6 +976,7 @@ public:
     int Destruct();
     void clearAllFigments();
     void UnloadLevel();
+    void drawFigments();
     int updateRankup();
     int Construct();
 
@@ -818,7 +986,9 @@ public:
     char pad1b[0x1];
     float m_1c;
     unsigned char m_20;
-    char pad21[0x1b];
+    char pad21[0x13];
+    float m_34;
+    float m_38;
     S8 m_3c;
     char pad44[0xc];
     S8 m_50;
@@ -846,6 +1016,8 @@ public:
 class ERankupCheering : public Unk {
 public:
     int Construct();
+    int Destruct();
+    int SetCollectibleAlpha(float, int, float);
 };
 
 class ERenderer : public Unk {
@@ -869,6 +1041,8 @@ public:
 class EScriptVM : public Unk {
 public:
     int FindScriptByName(const char *);
+    int GetLevelScriptObject();
+    bool InCutscene();
 };
 
 class ESpriteManager : public Unk {
@@ -892,6 +1066,8 @@ public:
     int ShowDemoEndTexture();
     void InitLevel();
     void UnloadLevel();
+    void Shutdown();
+    int LoadHUDTextures();
     int UnloadHUDTextures();
     int DisplayGoalIndicator();
     int AddGoalDisplay(const char *str);
@@ -901,6 +1077,7 @@ public:
     void HideHudForCutscene();
     void ForceHideInventory();
     void ResetProgrammableButtons();
+    void DisplayInventory(bool a0, int a1);
     void PauseModeFrame();
     void SavePointOfNoReturnGame(const char *str);
     void SaveAutosave(const char *str);
@@ -908,7 +1085,6 @@ public:
     void ProcessKeys(int a0);
     void GetNumberTexture(int a0, int a1, int a2, int a3, int a4);
     int EnableEndDemoTexture(int, int);
-    int LoadHUDTextures();
 
     int m_0;
     int m_4;
@@ -934,11 +1110,17 @@ public:
     int m_54;
     int m_58;
     int m_5c;
-    char pad60[0x10];
+    int m_60;
+    int m_64;
+    int m_68;
+    int m_6c;
     int m_70;
     int m_74;
     int m_78;
-    char pad7c[0x10];
+    int m_7c;
+    int m_80;
+    int m_84;
+    int m_88;
     int m_8c;
     int m_90;
     int m_94;
@@ -947,7 +1129,10 @@ public:
     int m_a0;
     int m_a4;
     int m_a8;
-    char padac[0x10];
+    int m_ac;
+    int m_b0;
+    int m_b4;
+    int m_b8;
     int m_bc;
     int m_c0;
     unsigned char m_c4;
@@ -965,7 +1150,10 @@ public:
     unsigned char m_1d8;
     char pad1d9[0xfe];
     unsigned char m_2d7;
-    char pad2d8[0x34];
+    float m_2d8;
+    float m_2dc;
+    int m_2e0;
+    char pad2e4[0x28];
     int m_30c;
     float m_310;
     char pad314[0x4];
@@ -992,10 +1180,10 @@ public:
     void ScriptShowCollectable(bool a0);
     void DisplayInventory(float a0);
     void initAnimation();
+    void frameMove();
     void AddCollectible(int a0, EMeshEntity *meshEntity, bool a2);
     void Render();
     void Func_00626ef0();
-    int frameMove();
     int showCollectible();
 
     int m_0;
@@ -1036,6 +1224,7 @@ public:
 
 class GameApp : public Unk {
 public:
+    int GetRenderCamera();
     int KillRumble();
     int LookupLocalizedString(const char *);
     int OverrideIngameLoading(int);
@@ -1241,6 +1430,30 @@ void EHealthBar::Startup()
     Func_00616340();  // EHealthBar::ResetHealth()
 }
 
+struct Del_00616260_1
+{
+    ~Del_00616260_1()
+    {
+        ((Unk *)(int)this)->Func_006264e0();
+        ((Unk *)(int)this)->Func_00408960(0, 0);
+    }
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+// EHealthBar::Shutdown()
+void EHealthBar::Shutdown()
+{
+    if (m_4 != 0) {
+        delete (D_00626630 *)m_4;
+        m_4 = 0;
+    }
+    if (m_0 != 0) {
+        delete (Del_00616260_1 *)m_0;
+        m_0 = 0;
+    }
+    Space<56>();
+}
+
 // EHealthBar::DisplayInventory()
 void EHealthBar::DisplayInventory()
 {
@@ -1263,6 +1476,372 @@ void EHealthBar::SetCutsceneHide()
 {
     m_24 = 1;
     m_8 = 0.0f;
+}
+
+// EHealthBar::Render()
+void EHealthBar::Render()
+{
+    float v127;
+    float v123;
+    int v88;
+    int v52;
+    float v216;
+    float v212;
+    int v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    int v31;
+    int v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    unsigned char v153;
+    unsigned char v117;
+    unsigned char v113;
+    unsigned char v94;
+    int v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    int v39;
+    int v28;
+    float v26;
+    int v21;
+    float v11;
+    unsigned char v5;
+    unsigned char v208;
+    unsigned char v204;
+    unsigned char v200;
+    int v179;
+    int v175;
+    float v171;
+    float v168;
+    float v164;
+    float v160;
+    float v126;
+    float v122;
+    float v82;
+    int v78;
+    float v71;
+    float v68;
+    float v51;
+    float v30;
+    float v29;
+    float v219;
+    float v215;
+    float v211;
+    float v188;
+    int v184;
+    unsigned char v180;
+    unsigned char v138;
+    unsigned char v134;
+    unsigned char v130;
+    float v89;
+    float v65;
+    float v60;
+    int v37;
+    float v32;
+    unsigned char v20;
+    unsigned char v9;
+    unsigned char v237;
+    unsigned char v233;
+    int v226;
+    int v222;
+    int v197;
+    float v193;
+    float v149;
+    float v145;
+    int v141;
+    int v109;
+    int v105;
+    float v101;
+    float v84;
+    float v81;
+    unsigned char v79;
+    unsigned char v76;
+    unsigned char v57;
+    bool v49;
+    int v17;
+    float v13;
+
+    v84 = 1.9e+02f;
+    m_8 = m_8 - RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+    v188 = 0.0f;
+    v68 = 1.0f;
+    v51 = 1.0f;
+    v30 = 1.0f;
+    v29 = 1.0f;
+    if (m_8 <= 0.0f) {
+        m_8 = 0.0f;
+    }
+    v25 = *(int *)(g_78bc20 + 0x818c);
+    v184 = *(int *)(v25 + 12);
+    v65 = 0.0f;
+    v32 = 0.0f;
+    ((EScriptObject *)v184)->GetTableValue_005cb410("stats.psiHealth", *(float *)&v65);
+    ((EScriptObject *)v184)->GetTableValue_005cb410("stats.maxHealth", *(float *)&v32);
+    if (v32 != g_78d0e0_f) {
+        g_78d0e0_f = v32;
+    }
+    if (m_1c == 0.0f && v65 == v32) {
+        g_78d0dc_f = 0.0f;
+        m_8 = 2.7e+03f;
+        m_18 = 0.0f;
+        g_780f2c_b = 1;
+        g_78d0d8 = (int)v65 / 4;
+        g_78d0d8 = g_78d0d8 + (int)(v65 / 4.0f > (float)g_78d0d8);
+        ((Unk *)m_4)->Func_006268a0();
+        Func_00616340();  // EHealthBar::ResetHealth()
+        m_24 = 0;
+    }
+    if (m_20 != v65 && ((EScriptVM *)(v31 = g_78bc20 + 0x9a34, v31))->InCutscene()) {
+        m_1c = v65;
+        m_20 = v65;
+    }
+    v60 = 0.0f;
+    v215 = v65 - m_1c;
+    v130 = 0;
+    if (m_20 != v65) {
+        m_20 = v65;
+        v130 = 1;
+    }
+    v49 = (float)(float)fabs(v215) > 0.0f;
+    if (v49) {
+        m_24 = 0;
+    }
+    if (m_24 == 1 && m_18 > 0.0f && m_8 == 0.0f) {
+        m_18 = m_18 - (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) / g_714424_f;
+        if (m_18 < 0.0f) {
+            m_18 = 0.0f;
+        }
+    } else {
+        if (m_24 == 0) {
+            m_18 = (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) / g_714424_f + m_18;
+            if (m_18 > 1.0f) {
+                m_18 = 1.0f;
+                m_24 = 1;
+            }
+            if (v49) {
+                m_8 = 2.7e+03f;
+            }
+        }
+    }
+    v233 = 0;
+    v160 = (float)(float)fabs(v215) / 72.0f * 7.2e+03f;
+    if (v160 > 0.0f) {
+        v60 = (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) / v160;
+    } else {
+        v60 = 0.0f;
+    }
+    v82 = v60 * v215 + m_1c;
+    v78 = (int)v82 / 4;
+    v78 = v78 + (int)(v82 / 4.0f > (float)v78);
+    v126 = g_78d0dc_f;
+    v126 = v126 + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+    v122 = v126 / v84;
+    if (v122 > 1.0f) {
+        v122 = 1.0f;
+    }
+    if (g_78d0d8 != v78) {
+        v233 = 1;
+    }
+    if (!v233 || (g_780f2c_b && v233)) {
+        v164 = (float)(float)fabs(v215) / 72.0f * 7.2e+03f;
+        if (v164 > 0.0f) {
+            v60 = (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) / v164;
+        } else {
+            v60 = 0.0f;
+        }
+        m_1c = v60 * v215 + m_1c;
+        if (v215 < 0.0f && m_1c < v65) {
+            m_1c = v65;
+        } else {
+            if (v215 > 0.0f && m_1c > v65) {
+                m_1c = v65;
+            }
+        }
+    }
+    if (v49 || !g_780f2c_b) {
+        g_78d0dc_f = g_78d0dc_f + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+        v168 = g_78d0dc_f / v84;
+        if (v168 >= 1.0f) {
+            v168 = 1.0f;
+            g_78d0dc_f = 0.0f;
+            g_780f2c_b = 1;
+        } else {
+            g_780f2c_b = 0;
+        }
+        v133 = g_714448_f * 2.0f * v168;
+        v171 = 1.0f + -(float)cos(v133);
+        v188 = v171 / 2.0f * 0.3f;
+    }
+    v17 = (int)m_1c / 4;
+    v17 = v17 + (int)(m_1c / 4.0f > (float)v17);
+    if (g_78d0d8 != v17) {
+        g_78d0d8 = v17;
+        if ((float)(float)fabs(v215) > 0.0f) {
+            v130 = 1;
+        }
+    }
+    if (*(float *)(g_78bc20 + 0x8960) > m_18) {
+        m_18 = *(float *)(g_78bc20 + 0x8960);
+    }
+    v222 = 0;
+    if (v32 < 1.0f) {
+        v32 = v32;
+    }
+    v81 = v32 / 4.0f;
+    v197 = (int)v81 / 9;
+    v197 = v197 + (int)(v81 / 9.0f > (float)v197);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x8988), *(unsigned int *)&v141, *(unsigned int *)&v105);
+    v13 = (float)v197 / 2.0f + 0.2f;
+    v181 = m_10;
+    v137 = m_14 - 7.0f;
+    v193 = v181;
+    v149 = v137;
+    v145 = (1.0f - v13) * 15.0f + m_14;
+    m_2c = (float)(unsigned int)v105 * v13 + v145;
+    if (m_18 <= 0.0f) {
+        return;
+    }
+    v89 = v32 / 4.0f;
+    v8 = 1.0f;
+    v157 = v13;
+    v24 = 0.0f;
+    v19 = 0.0f;
+    v185 = m_18;
+    v80 = 1.0f;
+    v43 = 1.0f;
+    v38 = 1.0f;
+    v34 = v185;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8984), m_10, v145, 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v80, (const EVec2 *)&v24, (const EVec2 *)&v8, 0.0f, 0, 0, 0, 0);
+    v101 = m_1c;
+    v226 = 0;
+    v189 = m_0;
+    v179 = v189;
+    v175 = 0;
+    for (; Bool((int)((unsigned int)v175 < ((unsigned int)*(int *)v179 >> 5 & 0x7ffffff))); v175 = v175 + 1) {
+        v11 = 0.0f;
+        if (v101 > 0.0f) {
+            if (v101 > 4.0f) {
+                v11 = 1.0f;
+            } else {
+                v11 = v101 / 4.0f;
+            }
+        }
+        v200 = 0;
+        if ((float)(v222 << 2) < v32) {
+            v200 = 1;
+        }
+        v21 = v175 * 20 + *(int *)(v179 + 8);
+        v26 = 0.0f;
+        if (v222 == v17 - 1 && v11 < 1.0f) {
+            v26 = v188;
+            if (v130) {
+                *(S8 *)&v83 = *(S8 *)v21;
+                v216 = v193 + v83;
+                v212 = v149 + v70;
+                v59 = v216;
+                v45 = v212;
+                v28 = ((Unk *)m_4)->Func_006266a0();
+                v39 = ((Unk *)m_4)->Func_00626930(v28);
+                v88 = *(int *)&v59;
+                v52 = *(int *)&v45;
+                *(float *)(v39 + 4) = 0.0f;
+                *(S8 *)(v39 + 8) = *(S8 *)&v88;
+            }
+        }
+        if (v200) {
+            v91 = 1.0f;
+            if (v89 > 1.0f) {
+                v89 = v89 - 1.0f;
+            } else {
+                v91 = v89;
+            }
+            ((EBrainLobe *)v21)->Render(v11, *(int *)&v193, *(int *)&v149, m_18, m_c, v200, v26, v91);
+            v226 = v226 + 1;
+        }
+        v222 = v222 + 1;
+        v101 = v101 - 4.0f;
+        if (v101 < 0.0f) {
+            v101 = 0.0f;
+        }
+    }
+    if (v226 >= 9) {
+        v226 = 9;
+    }
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x898c), *(unsigned int *)&v37, *(unsigned int *)&v109);
+    v219 = (float)(v226 * 30) - (float)v226 * 0.7f;
+    v71 = (float)(unsigned int)v141 / 2.75f;
+    v211 = (v219 - ((float)(unsigned int)v141 + v71)) / (float)(unsigned int)v37;
+    if (v211 < 0.95f) {
+        v211 = 0.095f;
+    }
+    v96 = v211;
+    v85 = v13;
+    v106 = 0.0f;
+    v102 = 0.0f;
+    v123 = m_18;
+    v190 = 1.0f;
+    v148 = 1.0f;
+    v144 = 1.0f;
+    v140 = v123;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x898c), (float)((float)(unsigned int)v141 + m_10), (float)((1.0f - v13) * 15.0f + m_14), 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v190, (const EVec2 *)&v106, (const EVec2 *)&v96, 0.0f, 0, 0, 0, 0);
+    v198 = 1.0f;
+    v194 = v13;
+    v227 = 0.0f;
+    v223 = 0.0f;
+    v127 = m_18;
+    v12 = 1.0f;
+    v7 = 1.0f;
+    v236 = 1.0f;
+    v232 = v127;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x8988), (float)(m_10 + v219 - v71), (float)((1.0f - v13) * 15.0f + m_14), 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v12, (const EVec2 *)&v227, (const EVec2 *)&v198, 0.0f, 0, 0, 0, 0);
+    if (m_1c == 0.0f) {
+        m_24 = 1;
+        m_8 = 0.0f;
+    }
+    if (m_18 >= 0.5f) {
+        v93 = 0;
+        v92 = 0;
+        v93 = 0;
+        v92 = Elem<24, 16>(m_4, v93);
+        for (; v93 <= *(int *)(m_4 + 20); v93 = v93 + 1, v92 = v92 + 16) {
+            v94 = 0;
+            if (Bool((int)(*(int *)v92 != 0))) {
+                v94 = ((EPulsingHalo *)v92)->Render();
+                if (v94) {
+                    ((Unk *)m_4)->Func_00626870(*(int *)v92);
+                }
+            }
+        }
+    }
 }
 
 // EBrainLobe::EBrainLobe()
@@ -1291,6 +1870,69 @@ void Class_006173f0::Func_006173f0()
 // ProcessHit()
 void ProcessHit()
 {
+}
+
+// EBrainLobe::Render(float, EVec2, float, float, bool, float, float)
+void EBrainLobe::Render(float a0, float a1, float a2, float a3, float a4, int a5, float a6, float a7)
+{
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    int v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    int v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    int v26;
+    int v21;
+    float v11;
+    int v5;
+
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(g_78bc20 + 0x89ac), *(unsigned int *)&v26, *(unsigned int *)&v21);
+    v19 = (int)this + 12;
+    v8 = (float)(unsigned int)v26 / 2.0f;
+    v157 = (float)(unsigned int)v21 / 2.0f;
+    *(float *)v19 = v8;
+    *(float *)(v19 + 4) = v157;
+    v11 = a7 * 4.0f;
+    v5 = (int)v11;
+    v28 = K(1.0f) / 4.0f;
+    v113 = a0 * 3.0f;
+    v83 = (int)v113;
+    v34 = (*(float *)&m_0) + a1;
+    v24 = F(float, 0x4) + a2;
+    v92 = v34;
+    v91 = v24;
+    v70 = 1.0f;
+    v59 = 1.0f;
+    v45 = 1.0f;
+    v39 = a3;
+    v43 = m_8 + a4;
+    v38 = m_8 + a4;
+    v94 = v43;
+    v93 = v38;
+    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)(g_78bc20 + 0x898c))[v5], v92, v91, 2, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v70, (const EVec2 *)((int)this + 12), (const EVec2 *)&v94, 0.0f, 0, 0, 0, 0);
+    if (a0 > 0.0f) {
+        v85 = a6 + v94;
+        v80 = a6 + v93;
+        v153 = v85;
+        v117 = v80;
+        ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(((int *)(g_78bc20 + 0x89ac))[v83], v92, v91, 3, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v70, (const EVec2 *)((int)this + 12), (const EVec2 *)&v153, 0.0f, 0, 0, 0, 0);
+    }
 }
 
 // EUserItems::EUserItems()
@@ -1482,6 +2124,53 @@ void EUserItems::initAnimation()
     m_70 = 0.0f;
 }
 
+// EUserItems::frameMove()
+void EUserItems::frameMove()
+{
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (m_1e8 != 1) {
+        showCollectible();
+    }
+    if (m_20) {
+        m_1a = 1;
+        m_1c = 1.0f;
+        m_74 = 2.7e+03f;
+    }
+    if (m_1c < 0.3f) {
+        return;
+    }
+    v11 = (float)(*(float *)(g_78bc20 + 0x148) * 1e+03f) * 0.001f;
+    v5 = 0.0f;
+    if (m_10 < 0) {
+        m_6c = m_6c + v11;
+        if (m_6c > g_714434_f) {
+            m_c = m_c - 1;
+            m_10 = m_10 + 1;
+            if (m_c < 0) {
+                m_c = 0;
+                m_10 = 0;
+            } else {
+                m_19 = 1;
+            }
+            m_6c = 0.0f;
+        }
+    }
+    if (m_19 == 1) {
+        m_70 = m_70 + v11;
+        v21 = g_714430_f * m_70;
+        v5 = (v26 = (RetF(sin(v21))), v26) * g_714438_f;
+        if (v5 < 0.0f) {
+            m_70 = 0.0f;
+            m_68 = 1.0f;
+            m_19 = 0;
+        }
+    }
+}
+
 // EUserItems::AddCollectible(int, EMeshEntity*, bool)
 void EUserItems::AddCollectible(int a0, EMeshEntity *meshEntity, bool a2)
 {
@@ -1532,6 +2221,29 @@ void EUserItems::AddCollectible(int a0, EMeshEntity *meshEntity, bool a2)
     }
 }
 
+inline void EArrowHead::Part_00618860_1(S8 a200)
+{
+    m_34 = *(S8 *)&a200;
+}
+
+// EArrowHead::EArrowHead()
+int EArrowHead::Construct()
+{
+    int v5;
+
+    ((EUserItems *)this)->Construct();
+    m_0 = (int)&g_7144d8_c;
+    v5 = (int)this + 60;
+    *(float *)v5 = 468.0f;
+    *(float *)(v5 + 4) = 95.0f;
+    Part_00618860_1(m_3c);
+    m_1ec = 15.0f;
+    m_30 = 0.0f;
+    m_c = 0;
+    m_1f0 = 1;
+    return (int)this;
+}
+
 // EArrowHead::frameMove()
 void EArrowHead::frameMove()
 {
@@ -1546,7 +2258,30 @@ void EArrowHead::frameMove()
     if (v11 < m_c && m_10 == 0) {
         m_c = v11;
     }
-    ((EUserItems *)this)->frameMove();
+    Func_00618520();  // EUserItems::frameMove()
+}
+
+inline void EPSICards::Part_00619620_1(S8 a200)
+{
+    m_34 = *(S8 *)&a200;
+}
+
+// EPSICards::EPSICards()
+int EPSICards::Construct()
+{
+    int v5;
+
+    ((EUserItems *)this)->Construct();
+    m_0 = (int)&g_71450c_c;
+    v5 = (int)this + 60;
+    *(float *)v5 = 481.0f;
+    *(float *)(v5 + 4) = 142.0f;
+    Part_00619620_1(m_3c);
+    m_1ec = 15.0f;
+    m_30 = 0.0f;
+    m_c = 0;
+    m_1f0 = 1;
+    return (int)this;
 }
 
 // EPSICards::frameMove()
@@ -1563,7 +2298,7 @@ void EPSICards::frameMove()
     if (v11 < m_c) {
         m_c = v11;
     }
-    ((EUserItems *)this)->frameMove();
+    Func_00618520();  // EUserItems::frameMove()
 }
 
 // ERankCounter::InitProgressAnim(EVec2, unsigned int, EVec4, int)
@@ -1685,6 +2420,199 @@ void ERankCounter::UnloadLevel()
     m_21c = 0.0f;
     Func_0061aa70();  // ERankCounter::clearAllFigments()
     Func_00618340();  // EUserItems::UnloadLevel()
+}
+
+// ERankCounter::drawFigments()
+void ERankCounter::drawFigments()
+{
+    float v67;
+    float v58;
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    float v201;
+    float v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    float v123;
+    float v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    float v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    float v80;
+    float v43;
+    float v38;
+    int v34;
+    int v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = 0;
+    v92 = 0;
+    v26 = 3e+02f;
+    v21 = 1e+03f;
+    v11 = 5e+02f;
+    v185 = m_34 + 1.8e+02f;
+    v181 = m_38 + 52.0f;
+    v45 = v185;
+    v39 = v181;
+    v5 = 1.0f;
+    v59 = 1.0f;
+    v91 = 4e+02f;
+    v28 = 0;
+    v92 = Elem<24, 52>(m_220, v28);
+    for (; v28 <= *(int *)(m_220 + 20); v28 = v28 + 1, v92 = v92 + 52) {
+        if (Bool((int)(*(int *)v92 != 0))) {
+            ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(*(int *)(v92 + 4), *(unsigned int *)&v34, *(unsigned int *)&v24);
+            v212 = (float)(unsigned int)v34;
+            v189 = (float)(unsigned int)v24;
+            v190 = v212;
+            v148 = v189;
+            v52 = v190 / 2.0f;
+            v216 = v148 / 2.0f;
+            v19 = v52;
+            v8 = v216;
+            v85 = v148 / v190;
+            *(float *)(v92 + 36) = *(float *)(v92 + 36) + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+            v106 = *(float *)(v92 + 36) / ((float *)&v26)[*(int *)(v92 + 48)];
+            v38 = 0.0f;
+            if (v106 > 1.0f) {
+                v106 = 1.0f;
+            }
+            *(S8 *)&v94 = *(S8 *)(v92 + 24);
+            *(S8 *)&v83 = *(S8 *)*(int *)(v92 + 32);
+            v123 = 1e+02f / v190;
+            v88 = KD(v85 * 1e+02f) / v148;
+            v144 = v123;
+            v140 = v88;
+            v163 = 5e+01f / v190;
+            v127 = KD(v85 * 5e+01f) / v148;
+            v80 = v163;
+            v43 = v127;
+            if (*(int *)(v92 + 48) == 0) {
+                if (v106 == 1.0f) {
+                    *(float *)(v92 + 36) = 0.0f;
+                    *(int *)(v92 + 48) = 1;
+                }
+                v157 = 1.0f + (v144 - 1.0f) * v106;
+                v153 = 1.0f + (v140 - 1.0f) * v106;
+            } else {
+                if (*(int *)(v92 + 48) == 1) {
+                    if (v106 == 1.0f) {
+                        *(unsigned char *)(*(int *)(v92 + 32) + 8) = 0;
+                        *(int *)(v92 + 48) = 2;
+                        *(float *)(v92 + 36) = 0.0f;
+                    }
+                    v106 = 1.0f;
+                    v157 = 1.0f + (v144 - 1.0f) * v106;
+                    v153 = 1.0f + (v140 - 1.0f) * v106;
+                } else {
+                    if (*(int *)(v92 + 48) >= 2) {
+                        *(S8 *)&v94 = *(S8 *)*(int *)(v92 + 32);
+                        *(int *)&v83 = *(int *)&v45;
+                        *(int *)&v70 = *(int *)&v39;
+                        v172 = KD(v80) - v144;
+                        v167 = KD(v43) - v140;
+                        v198 = v172;
+                        v194 = v167;
+                        v201 = v198 * v106;
+                        v176 = v194 * v106;
+                        v227 = v201;
+                        v223 = v176;
+                        v209 = v227 + v144;
+                        v205 = v223 + v140;
+                        v236 = v209;
+                        v232 = v205;
+                        ((Memb<12, S8> *)&v24)->Set(*(S8 *)&v236);
+                        if (v106 == 1.0f) {
+                            *(int *)(v92 + 48) = 3;
+                        }
+                        if (*(int *)(v92 + 48) == 3) {
+                            v38 = *(float *)(v92 + 40) / v91;
+                        }
+                    }
+                }
+            }
+            v48 = KD(v83) - v94;
+            v46 = KD(v70) - v93;
+            v12 = v48;
+            v7 = v46;
+            v56 = v12 * v106;
+            v54 = v7 * v106;
+            v31 = v56;
+            v25 = v54;
+            v67 = v31 + v94;
+            v58 = v25 + v93;
+            v102 = v67;
+            v96 = v58;
+            if (v38 > 1.0f) {
+                v38 = 1.0f;
+            }
+            *(float *)(v92 + 20) = 1.0f - v38;
+            v117 = v102 - v157 * v190;
+            v113 = v96 - v153 * v148;
+            v137 = 0.0f;
+            v133 = 0.0f;
+            ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(v92 + 4), v117, v113, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)(v92 + 8), (const EVec2 *)&v137, (const EVec2 *)&v157, 0.0f, 0, 0, 0, 0);
+            if (v106 == 1.0f && *(int *)(v92 + 48) == 3) {
+                if (*(float *)(v92 + 40) == 0.0f) {
+                    m_21c = 0.0f;
+                    m_208 = m_208 + *(int *)(v92 + 44);
+                    *(int *)(v92 + 44) = 0;
+                }
+                *(float *)(v92 + 40) = *(float *)(v92 + 40) + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+                if (v38 == 1.0f) {
+                    ((Unk *)m_220)->Func_00626cb0(*(int *)v92);
+                }
+            }
+        }
+    }
 }
 
 // ERankCounter::updateRankup()
@@ -2097,6 +3025,397 @@ void EUserInterfaceManager::UnloadLevel()
     *(unsigned char *)(g_78bc20 + 214) = 0;
 }
 
+// EUserInterfaceManager::Shutdown()
+void EUserInterfaceManager::Shutdown()
+{
+    if (m_4 != 0) {
+        ((Unk *)m_4)->Func_00616260();  // EHealthBar::Shutdown()
+        delete (D_00616050 *)m_4;
+        m_4 = 0;
+    }
+    if (m_28 != 0) {
+        delete (D_006237f0 *)m_28;
+        m_28 = 0;
+    }
+    if (m_24 != 0) {
+        delete (D_00622ec0 *)m_24;
+        m_24 = 0;
+    }
+    if (m_10 != 0) {
+        delete (D_0061a9e0 *)m_10;
+        m_10 = 0;
+    }
+    if (m_8 != 0) {
+        delete (FR *)m_8;
+        m_8 = 0;
+    }
+    if (m_2c != 0) {
+        delete (D_00624110 *)m_2c;
+        m_2c = 0;
+    }
+    if (m_c != 0) {
+        delete (FR *)m_c;
+        m_c = 0;
+    }
+    if (m_0 != 0) {
+        delete (FR *)m_0;
+        m_0 = 0;
+    }
+    if (m_14 != 0) {
+        delete (D_0064ae20 *)m_14;
+        m_14 = 0;
+    }
+    if (m_18 != 0) {
+        delete (D_006224d0 *)m_18;
+        m_18 = 0;
+    }
+    if (m_1c != 0) {
+        delete (D_00671c40 *)m_1c;
+        m_1c = 0;
+    }
+    if (m_20 != 0) {
+        delete (D_00671c40 *)m_20;
+        m_20 = 0;
+    }
+}
+
+// EUserInterfaceManager::LoadHUDTextures()
+int EUserInterfaceManager::LoadHUDTextures()
+{
+    int v114;
+    int v110;
+    int v67;
+    int v58;
+    int v56;
+    int v54;
+    int v48;
+    int v46;
+    int v209;
+    int v205;
+    S8 v201;
+    int v176;
+    int v172;
+    int v167;
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    int v185;
+    S8 v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    S8 v190;
+    int v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    S8 v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    S8 v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+    int v208;
+    int v204;
+    int v200;
+    int v179;
+    int v175;
+    int v171;
+    int v168;
+    int v164;
+    int v160;
+    S8 v126;
+    int v122;
+    int v82;
+    int v78;
+    int v71;
+    int v68;
+    int v51;
+    int v30;
+    int v29;
+    int v219;
+    int v215;
+    int v211;
+    int v188;
+    int v184;
+    int v180;
+    int v138;
+    int v134;
+    int v130;
+    int v89;
+    int v65;
+    int v60;
+    int v37;
+    int v32;
+    int v20;
+    int v9;
+    int v237;
+    int v233;
+    int v226;
+    int v222;
+    int v197;
+    int v193;
+    int v149;
+    int v145;
+    int v141;
+    int v109;
+    int v105;
+    int v101;
+    int v84;
+    int v81;
+    int v79;
+    int v76;
+    int v57;
+    int v49;
+    int v17;
+    int v13;
+
+    ((GameApp *)g_78bc20)->OverrideIngameLoading(1);
+    v57 = 8;
+    v57 = 1;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_Halo.tga", v57, 0);
+    m_50 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v81 = (int)this + 80;
+    v37 = (int)this + 56;
+    v20 = ((Unk *)v37)->Func_00408bc0(4, 1, 0);
+    v32 = *(int *)(v37 + 8) + v20 * 4;
+    v32 != 0 ? (*(int *)v32 = v81, v32) : 0;
+    v89 = (int)this + 68;
+    v60 = ((Unk *)v89)->Func_00408bc0(4, 1, 0);
+    v65 = *(int *)(v89 + 8) + v60 * 4;
+    v65 != 0 ? (*(int *)v65 = v13, v65) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_BG_left.tga", 1, 0);
+    m_54 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_BG_right.tga", 1, 0);
+    m_58 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_BG_middle.tga", 1, 0);
+    m_5c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_border_0.dds", v57, 0);
+    m_60 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v84 = (int)this + 96;
+    v138 = (int)this + 56;
+    v130 = ((Unk *)v138)->Func_00408bc0(4, 1, 0);
+    v134 = *(int *)(v138 + 8) + v130 * 4;
+    v134 != 0 ? (*(int *)v134 = v84, v134) : 0;
+    v188 = (int)this + 68;
+    v180 = ((Unk *)v188)->Func_00408bc0(4, 1, 0);
+    v184 = *(int *)(v188 + 8) + v180 * 4;
+    v184 != 0 ? (*(int *)v184 = v13, v184) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_border_1.dds", v57, 0);
+    m_64 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v101 = (int)this + 100;
+    v219 = (int)this + 56;
+    v211 = ((Unk *)v219)->Func_00408bc0(4, 1, 0);
+    v215 = *(int *)(v219 + 8) + v211 * 4;
+    v215 != 0 ? (*(int *)v215 = v101, v215) : 0;
+    v51 = (int)this + 68;
+    v29 = ((Unk *)v51)->Func_00408bc0(4, 1, 0);
+    v30 = *(int *)(v51 + 8) + v29 * 4;
+    v30 != 0 ? (*(int *)v30 = v13, v30) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_border_2.dds", v57, 0);
+    m_68 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v105 = (int)this + 104;
+    v78 = (int)this + 56;
+    v68 = ((Unk *)v78)->Func_00408bc0(4, 1, 0);
+    v71 = *(int *)(v78 + 8) + v68 * 4;
+    v71 != 0 ? (*(int *)v71 = v105, v71) : 0;
+    v160 = (int)this + 68;
+    v82 = ((Unk *)v160)->Func_00408bc0(4, 1, 0);
+    v122 = *(int *)(v160 + 8) + v82 * 4;
+    v122 != 0 ? (*(int *)v122 = v13, v122) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_border_3.dds", v57, 0);
+    m_6c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v109 = (int)this + 108;
+    v171 = (int)this + 56;
+    v164 = ((Unk *)v171)->Func_00408bc0(4, 1, 0);
+    v168 = *(int *)(v171 + 8) + v164 * 4;
+    v168 != 0 ? (*(int *)v168 = v109, v168) : 0;
+    v200 = (int)this + 68;
+    v175 = ((Unk *)v200)->Func_00408bc0(4, 1, 0);
+    v179 = *(int *)(v200 + 8) + v175 * 4;
+    v179 != 0 ? (*(int *)v179 = v13, v179) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_1.tga", v57, 0);
+    m_7c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v141 = (int)this + 124;
+    v5 = (int)this + 56;
+    v204 = ((Unk *)v5)->Func_00408bc0(4, 1, 0);
+    v208 = *(int *)(v5 + 8) + v204 * 4;
+    v208 != 0 ? (*(int *)v208 = v141, v208) : 0;
+    v26 = (int)this + 68;
+    v11 = ((Unk *)v26)->Func_00408bc0(4, 1, 0);
+    v21 = *(int *)(v26 + 8) + v11 * 4;
+    v21 != 0 ? (*(int *)v21 = v13, v21) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_2.tga", v57, 0);
+    m_80 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v145 = (int)this + 128;
+    v59 = (int)this + 56;
+    v28 = ((Unk *)v59)->Func_00408bc0(4, 1, 0);
+    v39 = *(int *)(v59 + 8) + v28 * 4;
+    v39 != 0 ? (*(int *)v39 = v145, v39) : 0;
+    v91 = (int)this + 68;
+    v70 = ((Unk *)v91)->Func_00408bc0(4, 1, 0);
+    v83 = *(int *)(v91 + 8) + v70 * 4;
+    v83 != 0 ? (*(int *)v83 = v13, v83) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_3.tga", v57, 0);
+    m_84 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v149 = (int)this + 132;
+    v94 = (int)this + 56;
+    v92 = ((Unk *)v94)->Func_00408bc0(4, 1, 0);
+    v93 = *(int *)(v94 + 8) + v92 * 4;
+    v93 != 0 ? (*(int *)v93 = v149, v93) : 0;
+    v153 = (int)this + 68;
+    v113 = ((Unk *)v153)->Func_00408bc0(4, 1, 0);
+    v117 = *(int *)(v153 + 8) + v113 * 4;
+    v117 != 0 ? (*(int *)v117 = v13, v117) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Brain_4.tga", v57, 0);
+    m_88 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v193 = (int)this + 136;
+    v24 = (int)this + 56;
+    v157 = ((Unk *)v24)->Func_00408bc0(4, 1, 0);
+    v8 = *(int *)(v24 + 8) + v157 * 4;
+    v8 != 0 ? (*(int *)v8 = v193, v8) : 0;
+    v43 = (int)this + 68;
+    v34 = ((Unk *)v43)->Func_00408bc0(4, 1, 0);
+    v38 = *(int *)(v43 + 8) + v34 * 4;
+    v38 != 0 ? (*(int *)v38 = v13, v38) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\HUD\\CO_Arrohead.tga", v57, 0);
+    m_70 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v197 = (int)this + 112;
+    v96 = (int)this + 56;
+    v80 = ((Unk *)v96)->Func_00408bc0(4, 1, 0);
+    v85 = *(int *)(v96 + 8) + v80 * 4;
+    v85 != 0 ? (*(int *)v85 = v197, v85) : 0;
+    v140 = (int)this + 68;
+    v102 = ((Unk *)v140)->Func_00408bc0(4, 1, 0);
+    v106 = *(int *)(v140 + 8) + v102 * 4;
+    v106 != 0 ? (*(int *)v106 = v13, v106) : 0;
+    m_74 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\hud\\UI_Arrowhead0.tga", v57, 0);
+    v194 = (int)this + 68;
+    v144 = ((Unk *)v194)->Func_00408bc0(4, 1, 0);
+    v148 = *(int *)(v194 + 8) + v144 * 4;
+    v148 != 0 ? (*(int *)v148 = m_74, v148) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\hud\\CO_Arrohead_ripple2.tga", v57, 0);
+    m_78 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v222 = (int)this + 120;
+    v227 = (int)this + 56;
+    v198 = ((Unk *)v227)->Func_00408bc0(4, 1, 0);
+    v223 = *(int *)(v227 + 8) + v198 * 4;
+    v223 != 0 ? (*(int *)v223 = v222, v223) : 0;
+    v7 = (int)this + 68;
+    v232 = ((Unk *)v7)->Func_00408bc0(4, 1, 0);
+    v236 = *(int *)(v7 + 8) + v232 * 4;
+    v236 != 0 ? (*(int *)v236 = v13, v236) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\HUD\\CO_PsiCard.tga", v57, 0);
+    m_8c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v226 = (int)this + 140;
+    v31 = (int)this + 56;
+    v12 = ((Unk *)v31)->Func_00408bc0(4, 1, 0);
+    v25 = *(int *)(v31 + 8) + v12 * 4;
+    v25 != 0 ? (*(int *)v25 = v226, v25) : 0;
+    v185 = (int)this + 68;
+    v133 = ((Unk *)v185)->Func_00408bc0(4, 1, 0);
+    v137 = *(int *)(v185 + 8) + v133 * 4;
+    v137 != 0 ? (*(int *)v137 = v13, v137) : 0;
+    m_94 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\hud\\CO_PsiCard_sprite.tga", v57, 0);
+    v216 = (int)this + 68;
+    v189 = ((Unk *)v216)->Func_00408bc0(4, 1, 0);
+    v212 = *(int *)(v216 + 8) + v189 * 4;
+    v212 != 0 ? (*(int *)v212 = m_94, v212) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\hud\\CO_PsiCard_Ripple.tga", v57, 0);
+    m_90 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v233 = (int)this + 144;
+    v123 = (int)this + 56;
+    v52 = ((Unk *)v123)->Func_00408bc0(4, 1, 0);
+    v88 = *(int *)(v123 + 8) + v52 * 4;
+    v88 != 0 ? (*(int *)v88 = v233, v88) : 0;
+    v167 = (int)this + 68;
+    v127 = ((Unk *)v167)->Func_00408bc0(4, 1, 0);
+    v163 = *(int *)(v167 + 8) + v127 * 4;
+    v163 != 0 ? (*(int *)v163 = v13, v163) : 0;
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\HUD\\Rank.tga", 1, 0);
+    m_98 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\Collectibles\\CO_RankUp.tga", v57, 0);
+    m_9c = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\icons\\InventoryItems\\Journal.tga", v57, 0);
+    m_a4 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\Hud\\Life_head.tga", v57, 0);
+    m_a8 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v237 = (int)this + 168;
+    v205 = (int)this + 56;
+    v172 = ((Unk *)v205)->Func_00408bc0(4, 1, 0);
+    v176 = *(int *)(v205 + 8) + v172 * 4;
+    v176 != 0 ? (*(int *)v176 = v237, v176) : 0;
+    v48 = (int)this + 68;
+    v209 = ((Unk *)v48)->Func_00408bc0(4, 1, 0);
+    v46 = *(int *)(v48 + 8) + v209 * 4;
+    v46 != 0 ? (*(int *)v46 = v13, v46) : 0;
+    v76 = 12;
+    v79 = 0;
+    for (; v79 < v76; v79 = v79 + 1) {
+        v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture((const char *)(g_780ef8_a[v79]), v57, 0);
+        ((int *)((int)this + 0x2e0))[v79] = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+        v9 = (int)this + v79 * 4 + 0x2e0;
+        v58 = (int)this + 56;
+        v54 = ((Unk *)v58)->Func_00408bc0(4, 1, 0);
+        v56 = *(int *)(v58 + 8) + v54 * 4;
+        v56 != 0 ? (*(int *)v56 = v9, v56) : 0;
+        v114 = (int)this + 68;
+        v67 = ((Unk *)v114)->Func_00408bc0(4, 1, 0);
+        v110 = *(int *)(v114 + 8) + v67 * 4;
+        v110 != 0 ? (*(int *)v110 = v13, v110) : 0;
+    }
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\HUD\\Quick_Button_BG_PCnaked.tga", v57, 0);
+    m_a0 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\objects\\merit badges\\notavailable.tga", v57, 0);
+    m_ac = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("workresource\\textures\\menuui\\journal\\graphpaper.dds", 1, 0);
+    m_b0 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource/Textures/MenuUI/Journal/FigViewer_SelectBox.tga", 1, 0);
+    m_b4 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    v13 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->AddTexture("WorkResource\\Textures\\SaylineCloud.tga", 1, 0);
+    m_b8 = ((EGameTextureManager *)*(int *)(g_78bc20 + 0x19c))->GetTextureHandle(v13, 0);
+    ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_2e0, *(unsigned int *)&v49, *(unsigned int *)&v17);
+    m_2d8 = (float)(unsigned int)v49;
+    m_2dc = (float)(unsigned int)v17;
+    return ((GameApp *)g_78bc20)->OverrideIngameLoading(0);
+}
+
 // EUserInterfaceManager::UnloadHUDTextures()
 int EUserInterfaceManager::UnloadHUDTextures()
 {
@@ -2229,6 +3548,62 @@ void Class_0061f360::Func_0061f360(int a0)
     if (a0 == 2) {
         *(unsigned char *)(v5 + 80) = 0;
         *(int *)(v5 + 72) = 0;
+    }
+}
+
+// EUserInterfaceManager::DisplayInventory(bool, bool)
+void EUserInterfaceManager::DisplayInventory(bool a0, int a1)
+{
+    float v92;
+    S12 v91;
+    int v83;
+    A64 v70;
+    A64 v59;
+    int v45;
+    S12 v39;
+    int v28;
+    int v26;
+    int v21;
+    S12 v11;
+    int v5;
+
+    v5 = g_78bc20 + 0x9a34;
+    if (((EScriptVM *)v5)->InCutscene() == 1 || ((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea38) || ((EMeshEntity *)*(int *)(g_78bc20 + 0x8190))->InAction(g_77ea64) || SlotB(*(unsigned char *)(*(int *)(g_78bc20 + 0x8c64) + 0x1d5))) {
+        return;
+    }
+    *(int *)((int)&v11 + 8) = g_78bc20 + 0x9a34;
+    *(int *)((int)&v11 + 4) = ((EScriptVM *)*(int *)((int)&v11 + 8))->GetLevelScriptObject();
+    (*(int *)&v11) = 0;
+    v21 = 0;
+    if (*(int *)((int)&v11 + 4) != 0) {
+        ((EScriptObject *)*(int *)((int)&v11 + 4))->GetTableValue_005cb440("bBossBattle", (int)&v11);
+        if ((*(int *)&v11) > 0) {
+            ((EScriptObject *)*(int *)((int)&v11 + 4))->GetTableValue_005cb440("bRazNoHealth", (int)&v21);
+        }
+    }
+    if (a0 == 1) {
+        if (v21 == 0) {
+            m_310 = 2.7e+03f;
+        }
+        return;
+    }
+    v26 = *(int *)(g_78bc20 + 0x818c);
+    v28 = *(int *)(v26 + 16);
+    *(S12 *)&v39 = *(S12 *)(v28 + 64);
+    v45 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    *(S64 *)&v59 = *(S64 *)(v45 + 80);
+    v83 = ((Unk *)&v59)->Func_00692760((int)&v70);
+    memcpy((void *)&v59, (void *)v83, 64);
+    ((Unk *)&v39)->Func_00401e20((int)&v91, (int)((int)&v59 + 48));
+    v92 = ((Unk *)&v91)->Func_00413570();
+    if ((*(int *)&v11) == 0) {
+        ((Unk *)m_8)->Func_00618440(v92);  // EUserItems::DisplayInventory(float)
+        ((Unk *)m_c)->Func_00618440(v92);  // EUserItems::DisplayInventory(float)
+        ((Unk *)m_10)->Func_00618440(v92);  // EUserItems::DisplayInventory(float)
+    }
+    if (v21 == 0) {
+        ((Unk *)m_4)->Func_00616330();  // EHealthBar::DisplayInventory()
+        m_310 = 2.7e+03f;
     }
 }
 
@@ -2571,6 +3946,43 @@ void EPersistentHUD::SetQuickPowerButton(int a0)
     }
 }
 
+// EPersistentHUD::ProgramButton(QUICKPICK)
+void EPersistentHUD::ProgramButton(int a0)
+{
+    float v26;
+    float v21;
+    int v11;
+    S12 v5;
+
+    ((Unk *)*(int *)(g_78bc20 + 0x823c))->Func_004c57a0((int)&v5);
+    ((Unk *)((GameApp *)g_78bc20)->GetRenderCamera())->Func_004cfe20((int)&v26, (int)&v5, 0);
+    v26 = v26 - 32.0f;
+    v21 = v21 - 32.0f;
+    *(S12 *)((int)this + 8) = *(S12 *)&v26;
+    m_74 = 1;
+    m_78 = 0.0f;
+    m_80 = a0;
+    m_54 = *(S8 *)&(EVec2(m_8 - 1e+02f, m_c - 2e+02f));
+    if (a0 == 1) {
+        m_5c = *(S8 *)&(EVec2(m_18, m_1c));
+        m_29 = 1;
+        m_24 = 0.0f;
+        m_7c = 0.8f;
+    }
+    if (a0 == 0) {
+        m_5c = *(S8 *)&(EVec2(m_2c, m_30));
+        m_3d = 1;
+        m_38 = 0.0f;
+        m_7c = 0.8f;
+    }
+    if (a0 == 2) {
+        m_5c = *(S8 *)&(EVec2(m_40, m_44));
+        m_51 = 1;
+        m_4c = 0.0f;
+        m_7c = 1.0f;
+    }
+}
+
 // EPersistentHUD::ActivatePower(QUICKPICK)
 void EPersistentHUD::ActivatePower(int a0)
 {
@@ -2681,59 +4093,6 @@ void EJournalDisplay::Destruct()
 {
 }
 
-// EJournalDisplay::Render()
-void EJournalDisplay::Render()
-{
-    float v91;
-    float v83;
-    float v70;
-    float v59;
-    float v45;
-    float v39;
-    float v28;
-    float v26;
-    float v21;
-    float v11;
-    unsigned char v5;
-
-    m_4 = m_4 + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
-    if (m_0 <= 0.0f) {
-        m_0 = 1e-05f;
-    }
-    v28 = m_4 / m_0;
-    if (v28 >= 1.0f) {
-        v28 = 1.0f;
-    }
-    v26 = m_c != 0.0f ? m_c - v28 : v28;
-    if (m_28) {
-        ProcessCollectible();
-    } else {
-        m_144 = v26;
-    }
-    if (v26 <= 0.0f) {
-        m_13c = 0;
-        return;
-    }
-    v5 = 0;
-    if (m_c == 0.0f) {
-        v28 = m_4 / m_8;
-        if (v28 >= 1.0f) {
-            m_c = 1.0f;
-            m_4 = 0.0f;
-            v5 = 1;
-        }
-    }
-    v21 = 0.0f;
-    v11 = 0.0f;
-    v91 = 0.75f;
-    v83 = 0.75f;
-    v70 = 1.0f;
-    v59 = 1.0f;
-    v45 = 1.0f;
-    v39 = v26;
-    ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(*(int *)(g_78bc20 + 0x89d4), m_134, m_138, 1, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v70, (const EVec2 *)&v21, (const EVec2 *)&v91, 0.0f, 0, 0, 0, 0);
-}
-
 // EJournalDisplay::ShowJournalIcon(float, float)
 void EJournalDisplay::ShowJournalIcon(float a0, float a1)
 {
@@ -2762,6 +4121,176 @@ void EJournalDisplay::AddCollectible(int a0, int a1, int a2, int a3, int a4, int
     (int)strncpy((char *)((int)this + 48), (const char *)((GameApp *)g_78bc20)->LookupLocalizedString((const char *)a0), 255);
     m_130 = (int)this + 48;
     m_140 = 0.0f;
+}
+
+// EJournalDisplay::ProcessCollectible()
+int EJournalDisplay::ProcessCollectible()
+{
+    float v56;
+    float v54;
+    float v48;
+    float v46;
+    float v209;
+    float v205;
+    S8 v201;
+    int v176;
+    float v172;
+    float v167;
+    float v163;
+    float v127;
+    int v123;
+    int v88;
+    float v52;
+    float v216;
+    float v212;
+    float v189;
+    float v185;
+    float v181;
+    float v137;
+    float v133;
+    float v31;
+    float v25;
+    float v12;
+    float v7;
+    float v236;
+    float v232;
+    float v227;
+    float v223;
+    int v198;
+    float v194;
+    float v190;
+    float v148;
+    float v144;
+    float v140;
+    int v106;
+    int v102;
+    S12 v96;
+    int v85;
+    float v80;
+    float v43;
+    float v38;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v8 = 0.2f;
+    v113 = 0.64f;
+    m_2c = m_2c + RetF(*(float *)(g_78bc20 + 0x148) * 1e+03f);
+    v157 = m_2c / m_24;
+    if (v157 >= 1.0f) {
+        v157 = 1.0f;
+    }
+    v26 = 0.1f;
+    v117 = 0.15f;
+    v83 = 1.0f - (v26 + v117);
+    v70 = m_24 * v26;
+    v59 = m_2c / v70;
+    if (v59 > 1.0f) {
+        v59 = 1.0f;
+    }
+    m_144 = v59;
+    v123 = (int)this + 20;
+    v88 = (int)this + 28;
+    v52 = KD(*(float *)v88) - *(float *)v123;
+    v216 = KD(*(float *)(v88 + 4)) - *(float *)(v123 + 4);
+    v227 = v52;
+    v223 = v216;
+    v163 = v227 * v59;
+    v127 = v223 * v59;
+    v236 = v163;
+    v232 = v127;
+    v176 = (int)this + 20;
+    v172 = v236 + *(float *)v176;
+    v167 = v232 + *(float *)(v176 + 4);
+    v12 = v172;
+    v7 = v167;
+    ((Memb<4, S8> *)&v34)->Set(*(S8 *)&v12);
+    v5 = (m_2c - v70) / (m_24 * v83);
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    if (v59 == 1.0f && v5 < 1.0f && m_130 != 0) {
+        ((ERenderer *)*(int *)(g_78bc20 + 0x194))->GetTextureDimensions(m_10, *(unsigned int *)&v106, *(unsigned int *)&v102);
+        *(int *)&v148 = *(int *)&v24;
+        *(int *)&v144 = *(int *)&v19;
+        v144 = (float)(unsigned int)(v102 + 35) * v113 + v144;
+        v80 = ((Unk *)*(int *)(g_78bc20 + 0x1e0))->Func_0052aca0();
+        v148 = (float)((float)(unsigned int)v106 * v113) / v80 + v148;
+        v43 = 1.1e+02f;
+        ((Unk *)&v96)->Func_00484550(0, 0);
+        v198 = ((EListBase *)(g_78bc20 + 0x20c))->FindIndex(*(int *)(g_78bc20 + 0x83ac) - 1);
+        v85 = *(int *)(v198 + 8);
+        v194 = 0.77f;
+        v190 = 0.77f;
+        v140 = ((EFont *)v85)->WordWrap((const char *)(m_130), v43, *(EArray<EString> *)&v96, v194);
+        v148 = v148 - v140 / 2.0f;
+        if (v5 < 0.9f) {
+            ((EDialogManager *)(g_78bc20 + 0x95a0))->RenderTextBox(*(int *)(g_78bc20 + 0x83ac), (int)&v148, (int)&v96, (int)&g_791508_c, (int)&v194, 0, 0, 1, 0);
+        }
+        ((Unk *)&v96)->Func_00485280();
+        ((Unk *)&v96)->Func_00408960(0, 0);
+    }
+    if (v5 > 0.9f && !m_13c) {
+        Func_006226a0(1e+02f, 1.2e+03f);  // EJournalDisplay::ShowJournalIcon(float, float)
+    }
+    v26 = v26 + v83;
+    v70 = m_24 * v26;
+    v153 = (m_2c - v70) / (v117 * m_24);
+    if (v153 >= 1.0f) {
+        v153 = 1.0f;
+        m_28 = 0;
+        ((ERankupCheering *)*(int *)(g_78bc20 + 0x8950))->SetCollectibleAlpha(2e+03f, 0, 1e+03f);
+    }
+    if (v153 < 0.0f) {
+        v153 = 0.0f;
+    }
+    *(S8 *)&v45 = m_134;
+    v39 = v39 - 6.0f;
+    v45 = v45 + 6.0f;
+    v209 = KD(v45) - v24;
+    v205 = KD(v39) - v19;
+    v31 = v209;
+    v25 = v205;
+    v48 = v31 * v153;
+    v46 = v25 * v153;
+    v137 = v48;
+    v133 = v46;
+    v56 = v137 + v24;
+    v54 = v133 + v19;
+    v185 = v56;
+    v181 = v54;
+    ((Memb<16, S8> *)&v80)->Set(*(S8 *)&v185);
+    v21 = 0.0f;
+    v11 = 0.0f;
+    v28 = (v113 - v8) * v59 + v8;
+    v38 = v28;
+    v34 = v28;
+    v94 = 1.0f;
+    v93 = 1.0f;
+    v92 = 1.0f;
+    v91 = 1.0f;
+    v212 = 1.0f;
+    v189 = 1.0f;
+    return ((ESpriteManager *)*(int *)(g_78bc20 + 0x1a4))->AddSprite(m_10, v24, v19, 0, (const EBox2 *)&g_7915fc_c, (const EVec4 *)&v94, (const EVec2 *)&v21, (const EVec2 *)&v38, 0.0f, (EVec2 *)&v212, 0, 0, 0);
 }
 
 // ENewGoalDisplay::ENewGoalDisplay()
@@ -2819,6 +4348,33 @@ void ENewGoalDisplay::Startup()
     m_60 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("GoalSlide");
 }
 
+// ENewGoalDisplay::phaseSlideOnScreen()
+void ENewGoalDisplay::phaseSlideOnScreen()
+{
+    float v39;
+    EVec2 v28;
+    EVec2 v21;
+    float v5;
+
+    if (!m_65 && !m_66) {
+        m_65 = 1;
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(m_5c, 0, 0);
+    }
+    m_66 = 0;
+    v39 = 3e+02f;
+    m_0 = m_0 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v28.Set(0.0f - m_3c, 1.1e+02f);
+    v21.Set(3.2e+02f, 1.1e+02f);
+    v5 = m_0 / v39;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    m_24 = *(S8 *)&(v28 + v5 * (v21 - v28));
+    if (v5 == 1.0f) {
+        m_c = 1;
+    }
+}
+
 // ENewGoalDisplay::phaseDisplay()
 void ENewGoalDisplay::phaseDisplay()
 {
@@ -2831,6 +4387,35 @@ void ENewGoalDisplay::phaseDisplay()
     if (v5 > 1.0f) {
         v5 = 1.0f;
         m_c = 2;
+    }
+}
+
+// ENewGoalDisplay::phaseSlideToJournal()
+void ENewGoalDisplay::phaseSlideToJournal()
+{
+    float v39;
+    EVec2 v28;
+    EVec2 v21;
+    float v5;
+
+    if (!m_64) {
+        m_64 = 1;
+        ((V11_iiii *)*(int *)(g_78bc20 + 0x198))->Call(m_60, 0, 0);
+    }
+    v39 = 4e+02f;
+    m_0 = m_0 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v28.Set(3.2e+02f, 1.1e+02f);
+    v21.Set(m_3c + 365.0f, 1.1e+02f);
+    v5 = m_0 / v39;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    m_24 = *(S8 *)&(v28 + v5 * (v21 - v28));
+    m_58 = 1.0f - v5;
+    m_38 = 1.0f - v5;
+    if (v5 == 1.0f) {
+        m_8 = 0.0f;
+        m_c = 4;
     }
 }
 
@@ -2915,13 +4500,13 @@ void ENewGoalDisplay::Render()
     }
     switch (m_c) {
     case 0:
-        phaseSlideOnScreen();
+        Func_00622f60();  // ENewGoalDisplay::phaseSlideOnScreen()
         break;
     case 1:
         Func_006230c0();  // ENewGoalDisplay::phaseDisplay()
         break;
     case 3:
-        phaseSlideToJournal();
+        Func_00623130();  // ENewGoalDisplay::phaseSlideToJournal()
         break;
     case 2:
         Func_006232a0();  // ENewGoalDisplay::phaseShowJournal()
@@ -3028,6 +4613,28 @@ void ECompletedGoalDisplay::Startup()
     m_58 = ((V8_is *)*(int *)(g_78bc20 + 0x198))->Call("GoalScratch");
 }
 
+// ECompletedGoalDisplay::phaseSlideOnScreen()
+void ECompletedGoalDisplay::phaseSlideOnScreen()
+{
+    float v39;
+    EVec2 v28;
+    EVec2 v21;
+    float v5;
+
+    v39 = 3e+02f;
+    m_0 = m_0 + RetF(*(float *)(g_78bc20 + 0x14c) * 1e+03f);
+    v28.Set(0.0f - m_38, 115.0f);
+    v21.Set(3.2e+02f, 115.0f);
+    v5 = m_0 / v39;
+    if (v5 > 1.0f) {
+        v5 = 1.0f;
+    }
+    m_20 = *(S8 *)&(v28 + v5 * (v21 - v28));
+    if (v5 == 1.0f) {
+        m_c = 1;
+    }
+}
+
 // ECompletedGoalDisplay::phaseDisplay()
 void ECompletedGoalDisplay::phaseDisplay()
 {
@@ -3110,7 +4717,7 @@ void ECompletedGoalDisplay::Render()
     }
     switch (m_c) {
     case 0:
-        phaseSlideOnScreen();
+        Func_00623870();  // ECompletedGoalDisplay::phaseSlideOnScreen()
         break;
     case 1:
         Func_00623980();  // ECompletedGoalDisplay::phaseDisplay()
@@ -3899,6 +5506,60 @@ void Class_00626630::Func_00626630()
     }
 }
 
+int Class_006266a0::Func_006266a0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 << 4, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c << 4);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)((v28 << 4) + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = (v5 << 4) + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 16) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EPulsingHalo *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
 void Class_00626870::Func_00626870(int a0)
 {
     int v5;
@@ -3983,6 +5644,60 @@ void Class_00626a40::Func_00626a40()
     }
 }
 
+int Class_00626ab0::Func_00626ab0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 52, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 52);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 52 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 52 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 52) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? (*(int *)(v59 + 32) = 0, *(int *)(v59 + 44) = 0, *(float *)(v59 + 36) = 0.0f, *(float *)(v59 + 40) = 0.0f, *(int *)(v59 + 4) = 0, *(int *)(v59 + 48) = 0, v59) : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
 void Class_00626cb0::Func_00626cb0(int a0)
 {
     int v5;
@@ -4006,6 +5721,42 @@ int Class_00626cb0::Func_00626ce0(int a0)
         }
     }
     return 0;
+}
+
+void Class_00626870::Func_00626d20(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 16;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_00626cb0::Func_00626db0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 52;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00626e40::Func_00626e40()

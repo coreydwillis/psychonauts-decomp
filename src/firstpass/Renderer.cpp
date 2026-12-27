@@ -8,11 +8,23 @@ struct S60 { int m[15]; };
 struct S100 { int m[25]; };
 struct S128 { int m[32]; };
 
+__declspec(align(16)) struct A64 { int m[16]; };
+
 // globals, named after their address
 extern S16 g_7952c4_v4;
 extern char g_705540_c;
 extern char g_791490_c;
+extern float g_71c828_f;
+extern float g_7914ac_f;
+extern float g_7914b0_f;
+extern float g_7914b4_f;
+extern float g_7914b8_f;
+extern float g_7914bc_f;
+extern float g_7914c0_f;
+extern float g_7914c4_f;
+extern float g_7914c8_f;
 extern int g_7914a8;
+extern int g_7914cc;
 
 struct D_0067d170 {
     ~D_0067d170();
@@ -511,6 +523,7 @@ extern "C" __declspec(dllimport) int __stdcall InitializeCriticalSection(int);
 // member functions of any class
 struct Unk {
     int Func_004021c0();
+    int Func_00433e50(int, int);
     int Func_00489e20(int, int);
     int Func_00489eb0();
     int Func_0067adb0(int, int, int);
@@ -606,20 +619,25 @@ struct Unk {
     int Func_00682230(int);
     bool Func_00682270(int, int);
     bool Func_00682270(int, unsigned char);
-    int Func_006823e0(int);
-    int Func_00682490(int);
+    void Func_006823e0(int);
+    void Func_00682490(int);
 };
 
 int Func_0041c510(int);
 int Func_00465660(int);
 int Func_004657e0(int);
+int Func_00682540(int, int, int);
 int Func_00682970(int, float, float, float);
 int Func_00688e70(int);
 int Func_00688e80(int);
 int Func_00688eb0(int);
 int Func_00688f40(int);
 int Func_00688fd0(int);
+int Func_00691d70(int, float, float, float);
+int Func_00691eb0(int, float, float, float);
 int Func_00692480(int, int, int, int);
+int Func_006924d0(int, float, float, float, float);
+int Func_00692660(int, float, float, float, float);
 int __stdcall Func_006eccd0(int);
 int Func_006ed06e(int, int, int);
 int Func_006ed156(int, int, int);
@@ -684,11 +702,25 @@ public:
 class Class_0067d930 : public Unk {
 public:
     void Func_00681aa0(int a0);
+    void Func_006823e0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0067db30 : public Unk {
 public:
     void Func_00681c40(int a0);
+    void Func_00682490(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
 };
 
 class Class_0067e5e0 : public Unk {
@@ -1095,12 +1127,15 @@ public:
     void GetViewportDimensions(int a0, int a1);
     void GetRenderTargetDimensions(int a0, int a1);
     void SetVertexShader(unsigned int a0);
+    static int CreatePerspectiveTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
+    static int CreateOrthoTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7);
     static int CreateCubemapViewMatrix(int a0, int a1);
     void ClearRenderTarget(const EVec4 &vec4, bool a1, bool a2, bool a3, float a4);
     bool SetScissorsRegion();
     void PersistDisplay();
     int GetVBlankCount();
     int invalidateRenderStates();
+    void setDefaultShaderConstants();
     void setBlendMode(ERenderState *renderState, bool a1);
     void setStencilMode(ERenderState *renderState, bool a1);
     void setShadeMode(SHADEMODE a0);
@@ -1121,9 +1156,11 @@ public:
     int CreateVertexPool(int, int, int);
     int EndPush(unsigned int *);
     int EndSwap(int);
+    int GetTextureDimensions(unsigned int, unsigned int &, unsigned int &);
     int SetRenderState(int);
     int SetTextureStages(ETextureStageState *, unsigned int);
     int SetVertexShader(int);
+    int SetVertexShaderConstant(int, const EVec4 *, int);
     int setAlphaTestCompareFunc(int);
     int setAlphaTestEnable(int);
     int setAlphaTestRefValue(int);
@@ -1140,6 +1177,7 @@ public:
     int setZBufferCompareFunc(int);
     int setZBufferEnable(int);
     int setZBufferWriteEnable(int);
+    double Part_00680190_1(float a100);
 
     int m_0;
     int m_4;
@@ -1602,6 +1640,48 @@ void Class_0067edf0::Func_0067edf0(int a0)
     m_94 = -1;
 }
 
+// ERenderer::CreatePerspectiveTexGenMatrix(EVec3 const&, EVec3 const&, EVec3 const&, float, float, float, float)
+int ERenderer::CreatePerspectiveTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7)
+{
+    A64 v45;
+    A64 v39;
+    A64 v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    A64 v5;
+
+    ((Unk *)Func_00691d70((int)&v21, 0.5f, 0.5f, 0.0f))->Func_00433e50((int)&v11, Func_00691eb0((int)&v5, 0.5f, 0.5f, 1.0f));
+    Func_00692480((int)&v26, a1, a2, a3);
+    Func_006924d0((int)&v28, a4, a5, a6, a7);
+    ((Unk *)((Unk *)&v11)->Func_00433e50((int)&v45, (int)&v28))->Func_00433e50((int)&v39, (int)&v26);
+    memcpy((void *)a0, (void *)&v39, 64);
+    return a0;
+}
+
+// ERenderer::CreateOrthoTexGenMatrix(EVec3 const&, EVec3 const&, EVec3 const&, float, float, float, float)
+int ERenderer::CreateOrthoTexGenMatrix(int a0, int a1, int a2, int a3, float a4, float a5, float a6, float a7)
+{
+    A64 v45;
+    A64 v39;
+    A64 v28;
+    A64 v26;
+    A64 v21;
+    A64 v11;
+    A64 v5;
+
+    ((Unk *)Func_00691d70((int)&v21, 0.5f, 0.5f, 0.0f))->Func_00433e50((int)&v11, Func_00691eb0((int)&v5, 0.5f, 0.5f, 1.0f));
+    Func_00692480((int)&v26, a1, a2, a3);
+    Func_00692660((int)&v28, a4, a5, a6, a7);
+    ((Unk *)((Unk *)&v11)->Func_00433e50((int)&v45, (int)&v28))->Func_00433e50((int)&v39, (int)&v26);
+    (*(float *)((int)&v39 + 8)) = 0.0f;
+    (*(float *)((int)&v39 + 24)) = 0.0f;
+    (*(float *)((int)&v39 + 40)) = 0.0f;
+    (*(float *)((int)&v39 + 56)) = 1.0f;
+    memcpy((void *)a0, (void *)&v39, 64);
+    return a0;
+}
+
 // ERenderer::CreateCubemapViewMatrix(CUBEMAPFACE)
 int ERenderer::CreateCubemapViewMatrix(int a0, int a1)
 {
@@ -1958,6 +2038,57 @@ int ERenderer::invalidateRenderStates()
     Func_006ed06e(*(int *)(v11 + 4), 0, *(int *)(v11 + 12) << 2);  // msvcr90.dll!memset
     v21 = m_15b8;
     return Func_006ed06e(*(int *)(v21 + 4), 0, *(int *)(v21 + 12) << 2);  // msvcr90.dll!memset
+}
+
+inline double ERenderer::Part_00680190_1(float a100)
+{
+    return -a100;
+}
+
+// ERenderer::setDefaultShaderConstants()
+void ERenderer::setDefaultShaderConstants()
+{
+    int v70;
+    int v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    if (m_598) {
+        return;
+    }
+    if (!(g_7914cc & 1)) {
+        g_7914cc = g_7914cc | 1;
+        g_7914ac_f = 0.0f;
+        g_7914b0_f = 0.0f;
+        g_7914b4_f = 0.0f;
+        g_7914b8_f = 0.0f;
+        g_7914bc_f = 1.0f;
+        g_7914c0_f = 1.0f;
+        g_7914c4_f = 1.0f;
+        g_7914c8_f = 1.0f;
+    }
+    SetVertexShaderConstant(0, (const EVec4 *)&g_7914ac_f, 2);
+    GetTextureDimensions(m_4c0, *(unsigned int *)&v70, *(unsigned int *)&v59);
+    v11 = (float)(unsigned int)v70;
+    v45 = (float)(unsigned int)v59;
+    if (m_380) {
+        if (!(m_59c & 2)) {
+            v11 = v11 * 0.5f;
+        }
+        v45 = v45 * 0.5f;
+    }
+    v5 = 1.0f;
+    v39 = Part_00680190_1(v5) / v11;
+    v28 = KD(v5) / v45;
+    v26 = 0.0f;
+    v21 = 0.0f;
+    SetVertexShaderConstant(50, (const EVec4 *)&v39, 1);
+    m_598 = 1;
 }
 
 // ERenderer::setBlendMode(ERenderState*, bool)
@@ -2928,6 +3059,121 @@ bool Class_00681900::Func_00682270(int a0, unsigned char a1)
         m_c = a0;
     }
     return true;
+}
+
+void Class_0067d930::Func_006823e0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0067d170 *)a0)->~D_0067d170();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 24;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_0067db30::Func_00682490(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0067d210 *)a0)->~D_0067d210();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 76;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+int Func_00682540(int a0, int a1, int a2)
+{
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    switch (a2) {
+    case 0:
+        v26 = (unsigned int)a1 >> 16 & 255;
+        v21 = (unsigned int)a1 >> 8 & 255;
+        v11 = a1 & 255;
+        v5 = (unsigned int)a1 >> 24;
+        break;
+    case 1:
+        v26 = (unsigned int)a1 >> 16 & 255;
+        v21 = (unsigned int)a1 >> 8 & 255;
+        v11 = a1 & 255;
+        v5 = 0;
+        break;
+    case 2:
+        v26 = (unsigned int)a1 >> 8 & 15;
+        v21 = (unsigned int)a1 >> 4 & 15;
+        v11 = a1 & 15;
+        v5 = (unsigned int)a1 >> 12 & 15;
+        break;
+    case 3:
+        v26 = (unsigned int)a1 >> 10 & 31;
+        v21 = (unsigned int)a1 >> 5 & 31;
+        v11 = a1 & 31;
+        v5 = (unsigned int)a1 >> 15 & 31;
+        break;
+    case 4:
+        v26 = (unsigned int)a1 >> 10 & 31;
+        v21 = (unsigned int)a1 >> 5 & 31;
+        v11 = a1 & 31;
+        v5 = 0;
+        break;
+    case 5:
+        v26 = (unsigned int)a1 >> 11 & 31;
+        v21 = (unsigned int)a1 >> 5 & 31;
+        v11 = a1 & 31;
+        v5 = 0;
+        break;
+    case 6:
+        v26 = 255;
+        v21 = 255;
+        v11 = 255;
+        v5 = (unsigned char)a1;
+        break;
+    case 7:
+        v26 = a1 & 255;
+        v21 = a1 & 255;
+        v11 = a1 & 255;
+        v5 = 255;
+        break;
+    case 8:
+        v26 = a1 & 255;
+        v21 = a1 & 255;
+        v11 = a1 & 255;
+        v5 = a1 & 255;
+    }
+    v59 = g_71c828_f * K((float)(v26));
+    v45 = g_71c828_f * KD((float)K(v21));
+    v39 = g_71c828_f * KD((float)K(v11));
+    v28 = g_71c828_f * KD((float)(v5));
+    *(float *)a0 = v59;
+    *(float *)(a0 + 4) = v45;
+    *(float *)(a0 + 8) = v39;
+    *(float *)(a0 + 12) = v28;
+    return a0;
 }
 
 int Func_00682970(int a0, float a1, float a2, float a3)

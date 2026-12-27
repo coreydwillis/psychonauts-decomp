@@ -5,6 +5,15 @@
 struct S12 { int m[3]; };
 struct S36 { int m[9]; };
 
+struct NV2_32 {
+    NV2_32() {}
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    Vec0 v0;
+    Vec0 v1;
+    char m[8];
+};
+
 // globals, named after their address
 extern S12 g_7952b8_v3;
 extern int g_78bc20;
@@ -27,6 +36,7 @@ struct Unk {
     int Func_00478950(const char *, int, int, int);
     int Func_00478950(int, int, int, int);
     void Func_00478a20();
+    int Func_00478ad0();
     void Func_00478cb0();
     int Func_00478d60(int);
     bool Func_00478d90(int);
@@ -81,6 +91,22 @@ public:
     int m_18;
 };
 
+class Class_00478ad0 : public Unk {
+public:
+    int Func_00478ad0();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
 class Class_00478cb0 : public Unk {
 public:
     void Func_00478cb0();
@@ -133,6 +159,7 @@ class ERenderPatchManager : public Unk {
 public:
     int Construct();
     void Destruct();
+    void AddPatch(const VERTEX_1TEX_NORM *vERTEX_1TEX_NORM, int a1, unsigned int a2);
     void ResetFrame();
     bool RestoreSize();
     void EvaluateBezierPoint(int a0, int a1, float a2, float a3, float a4, int a5, int a6);
@@ -237,6 +264,26 @@ void ERenderPatchManager::Destruct()
         ((ERenderer *)*(int *)(g_78bc20 + 0x194))->DeleteVertexBuffer(((int *)m_4)[v5]);
     }
     _aligned_free((void *)Slot(m_4));
+}
+
+// ERenderPatchManager::AddPatch(VERTEX_1TEX_NORM const*, int, unsigned int)
+void ERenderPatchManager::AddPatch(const VERTEX_1TEX_NORM *vERTEX_1TEX_NORM, int a1, unsigned int a2)
+{
+    int v11;
+    int v5;
+
+    if (!*(unsigned char *)(g_78bc20 + 112)) {
+        return;
+    }
+    v11 = ((Unk *)m_0)->Func_00478ad0();
+    if (v11 == 0) {
+        return;
+    }
+    v5 = ((Unk *)m_0)->Func_00478d60(v11);
+    *(int *)(v5 + 4) = (int)new NV2_32[a1];
+    Func_006ed156(*(int *)(v5 + 4), (int)vERTEX_1TEX_NORM, a1 << 5);  // msvcr90.dll!memcpy
+    *(int *)(v5 + 8) = a1;
+    *(int *)(v5 + 12) = a2;
 }
 
 // ERenderPatchManager::ResetFrame()
@@ -367,6 +414,60 @@ void Class_00478a20::Func_00478a20()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_00478ad0::Func_00478ad0()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 144, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 144);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 144 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 144 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 144) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((Unk *)v59)->Func_00475fb0() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
 }
 
 void Class_00478cb0::Func_00478cb0()

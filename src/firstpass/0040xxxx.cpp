@@ -35,15 +35,27 @@ extern char g_782008_c;
 extern char g_782130_c;
 extern char g_782420_c;
 extern char g_782820_c;
+extern char g_782e78_c;
 extern char g_782ef4_c;
 extern char g_782ef8_c;
 extern char g_7933e0_c;
 extern char g_795870_c;
 extern float g_7020d8_f;
+extern float g_7023b8_f;
+extern float g_77e068_f;
+extern float g_77e06c_f;
 extern float g_77e070_f;
 extern float g_77e074_f;
 extern float g_782f04_f;
 extern float g_782f08_f;
+extern int g_71ff54;
+extern int g_71ff64;
+extern int g_71ff74;
+extern int g_71ff84;
+extern int g_71ff94;
+extern int g_71ffa4;
+extern int g_71ffb4;
+extern int g_77e064;
 extern int g_77e078;
 extern int g_77e080_a[];
 extern int g_782420_a[];
@@ -338,6 +350,8 @@ extern int g_782ef0;
 extern int g_782ef4;
 extern int g_782ef8;
 extern int g_782efc;
+extern int g_782f0c;
+extern int g_782f10;
 extern int g_782f14;
 extern int g_782f18;
 extern int g_78bc20;
@@ -382,6 +396,15 @@ struct W5_isi {
     virtual void v4();
     virtual int __stdcall Call(const char *, int);
 };
+struct W6_iii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual int __stdcall Call(int, int);
+};
 struct W7_i {
     virtual void v0();
     virtual void v1();
@@ -413,6 +436,19 @@ struct W8_isi {
     virtual void v6();
     virtual void v7();
     virtual int __stdcall Call(const char *, int);
+};
+struct W10_iiiii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual int __stdcall Call(int, int, int, int);
 };
 struct W11_ii {
     virtual void v0();
@@ -484,6 +520,7 @@ float Func_004015e0(float);
 bool Func_004015f0(float, float, float);
 float Func_00401640(float, float);
 float Func_004016c0(float, float, float);
+int Func_004016e0(int);
 int Func_00401710(int);
 int Func_00401740(int);
 int Func_00401770(int, int);
@@ -491,6 +528,7 @@ void Func_004017c0(int, int, int);
 float Func_00401850(int, int);
 float Func_004018b0(int, int);
 float Func_004018e0(int, int);
+bool Func_00401940(int, int);
 bool Func_00401990(int, int);
 bool Func_00401a30(int, int, int, int);
 bool Func_00401a70(int, int, int, int);
@@ -505,6 +543,7 @@ bool Func_00402010(int, int);
 int Func_00402740(int, int);
 int Func_00402960(int);
 int __stdcall Func_00402b00(int, int);
+int __stdcall Func_00402b70(int, int);
 int Func_00402cf0();
 int Func_00402ea0(int);
 int Func_00403120(int);
@@ -516,7 +555,8 @@ int Func_004038b0(float, float, float);
 int Func_00403960(int, int);
 void Func_00403a10(int);
 void Func_00403a90(int);
-int Func_00403ad0(int);
+void Func_00403ad0(int);
+int Func_00403b80(int);
 void Func_00403b80(unsigned char);
 void Func_00403c20();
 void Func_00403d20();
@@ -530,6 +570,8 @@ void Func_004053e0(float);
 float Func_00405430();
 unsigned char Func_00405440();
 void Func_00405450(int, int);
+int Func_00405470(int, bool);
+int Func_00405470(int, int);
 void Func_00405470(int, unsigned char);
 void Func_00405550(int);
 void Func_00405590();
@@ -560,6 +602,8 @@ int Func_00406930(int, int, int);
 void Func_00406ba0();
 int Func_00406bb0(int);
 void Func_00406bd0(int);
+bool Func_00465440();
+int __stdcall Func_006ecd8a(int, int);
 int Func_006ed06e(int, int, int);
 
 class Class_004010b0 : public Unk {
@@ -831,6 +875,11 @@ float Func_004016c0(float a0, float a1, float a2)
     return v5;
 }
 
+int Func_004016e0(int a0)
+{
+    return (a0 & 7) ? (((unsigned int)a0 >> 3) + 1) * 8 : a0;
+}
+
 int Func_00401710(int a0)
 {
     int v5;
@@ -915,6 +964,11 @@ float Func_004018e0(int a0, int a1)
 float EVec3::Dot(const EVec3 &vec3)
 {
     return m_0 * *(float *)&vec3 + m_4 * *(float *)((int)&vec3 + 4) + m_8 * *(float *)((int)&vec3 + 8);
+}
+
+bool Func_00401940(int a0, int a1)
+{
+    return Func_00401850(a0, a1) < (float)(*(float *)(a1 + 12) * *(float *)(a1 + 12));
 }
 
 bool Func_00401990(int a0, int a1)
@@ -1184,6 +1238,121 @@ int __stdcall Func_00402b00(int a0, int a1)
     return 0;
 }
 
+int __stdcall Func_00402b70(int a0, int a1)
+{
+    S24 v5;
+
+    *(int *)&v5 = 0x18;
+    *(int *)((int)&v5 + 4) = 0x10;
+    *(int *)((int)&v5 + 12) = 2;
+    *(int *)((int)&v5 + 8) = *(int *)(a0 + 0x18);
+    *(int *)((int)&v5 + 16) = -1000;
+    *(int *)((int)&v5 + 20) = 1000;
+    if (((W6_iii *)g_782ef4)->Call(4, (int)&v5) < 0) {
+        return 0;
+    }
+    !memcmp((void *)(a0 + 4), (void *)&g_71ff54, 16);
+    UNUSED(a0);
+    !memcmp((void *)(a0 + 4), (void *)&g_71ff64, 16);
+    UNUSED(a0);
+    UNUSED(a0);
+    !memcmp((void *)(a0 + 4), (void *)&g_71ff74, 16);
+    UNUSED(a0);
+    !memcmp((void *)(a0 + 4), (void *)&g_71ff84, 16);
+    UNUSED(a0);
+    UNUSED(a0);
+    !memcmp((void *)(a0 + 4), (void *)&g_71ff94, 16);
+    UNUSED(a0);
+    !memcmp((void *)(a0 + 4), (void *)&g_71ffa4, 16);
+    UNUSED(a0);
+    UNUSED(a0);
+    !memcmp((void *)(a0 + 4), (void *)&g_71ffb4, 16);
+    return 1;
+}
+
+int Func_00402ea0(int a0)
+{
+    float v113;
+    int v94;
+    unsigned char v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    int v5;
+
+    Func_006ed06e((int)&g_782e78_c, 0, 120);  // msvcr90.dll!memset
+    g_782f02_b = 0;
+    Func_006ed06e(a0, 0, 80);  // msvcr90.dll!memset
+    g_782f0c = 0;
+    g_782f10 = 0;
+    g_782f04_f = 0.0f;
+    g_782f08_f = 0.0f;
+    if (!Func_00465440()) {
+        return -0x7fffbffb;
+    }
+    v5 = 6;
+    v45 = ((W10_iiiii *)g_782efc)->Call(20, (int)&g_782e78_c, (int)&v5, 0);
+    v39 = 100;
+    v11 = 128;
+    if (v45 == -0x7ff8ffe2) {
+        g_782f01_b = 0;
+        if (Func_00465440()) {
+            Func_00403b80(1);
+        }
+        return -0x7fffbffb;
+    } else {
+        Func_00403b80(1);
+    }
+    v59 = 0;
+    for (; (unsigned int)v59 < v5; v59 = v59 + 1) {
+        v70 = v59 * 20 + (int)&g_782e78_c;
+        v83 = (int)((*(int *)(v70 + 4) & 128) != 0);
+        v94 = 0;
+        switch (*(int *)v70) {
+        case 12:
+            v94 = 0x102;
+            break;
+        case 13:
+            v94 = 0x103;
+            break;
+        case 14:
+            v94 = 0x104;
+            break;
+        case 15:
+            v94 = 0x105;
+            break;
+        case 16:
+            v94 = 0x106;
+            break;
+        case 0:
+            g_782f0c = *(int *)(v70 + 4);
+            break;
+        case 4:
+            g_782f10 = *(int *)(v70 + 4);
+        }
+        if (v94 != 0) {
+            Func_00405470(v94, v83);
+        }
+    }
+    if (g_782f0c != 0 || g_782f10 != 0) {
+        g_782f02_b = 1;
+        v113 = (g_77e06c_f - g_77e068_f) * g_77e070_f + g_77e068_f;
+        g_782f04_f = (float)g_782f0c * v113;
+        g_782f08_f = (float)g_782f10 * v113;
+        *(int *)(a0 + 8) = (int)((float)K(g_782f0c * g_77e064) * v113);
+        *(int *)(a0 + 20) = (int)((float)K(g_782f10 * g_77e064) * v113);
+    }
+    return 0;
+}
+
 bool Func_00403500(int a0, int a1, int a2)
 {
     int v70;
@@ -1292,6 +1461,39 @@ int Func_00403660(int a0, int a1, int a2)
     return 0;
 }
 
+int Func_004038b0(float a0, float a1, float a2)
+{
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v5 = 1.0f / (1.0f - g_77e074_f);
+    v11 = a0;
+    *(int *)&v11 = *(int *)&v11 & 0x7fffffff;
+    v21 = v11;
+    v26 = KD(v21) - a1;
+    if (K(0.0f) > v26) {
+        v28 = 0.0f;
+    } else {
+        v28 = v26;
+    }
+    if (a0 == 0.0f) {
+        v39 = 0.0f;
+    } else {
+        if (a0 > 0.0f) {
+            v45 = 1.0f;
+        } else {
+            v45 = -1.0f;
+        }
+        v39 = v45;
+    }
+    return (int)(v28 * v5 * v39 * a2);
+}
+
 int Func_00403960(int a0, int a1)
 {
     int v21;
@@ -1345,6 +1547,33 @@ void Func_00403a90(int a0)
     v5 = 0;
     for (; v5 < 12; v5 = v5 + 1) {
         *(unsigned char *)(a0 + v5 + 52) = *(unsigned char *)(a0 + v5 + 64);
+    }
+}
+
+void Func_00403ad0(int a0)
+{
+    int v28;
+    int v26;
+    bool v21;
+    bool v11;
+    int v5;
+
+    v5 = 0;
+    for (; v5 < 12; v5 = v5 + 1) {
+        v21 = K(*(unsigned char *)(a0 + v5 + 52));
+        v11 = K(*(unsigned char *)(a0 + v5 + 64));
+        if (v11 && !v21) {
+            v26 = 1;
+        } else {
+            v26 = 0;
+        }
+        *(unsigned char *)(a0 + v5 + 28) = (unsigned char)v26;
+        if (v21 && !v11) {
+            v28 = 1;
+        } else {
+            v28 = 0;
+        }
+        *(unsigned char *)(a0 + v5 + 40) = (unsigned char)v28;
     }
 }
 
@@ -2343,6 +2572,110 @@ bool Func_00405db0(int a0)
         }
     }
     return false;
+}
+
+int Func_004062e0()
+{
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    int v91;
+    short v83;
+    S16 v70;
+    unsigned char v5;
+
+    if (!Func_00465440()) {
+        return -0x7fffbffb;
+    }
+    if (g_782f00_b) {
+        v5 = (Func_006ecd8a(0, (int)&v70) ? 0 : 1);  // xinput1_3.dll!ord_2
+        if (!v5) {
+            return -0x7fffbffb;
+        }
+        Func_00405470(0x119, IsSet((*(unsigned short *)((int)&v70 + 4)) & 0x1000));
+        Func_00405470(0x11a, IsSet((*(unsigned short *)((int)&v70 + 4)) & 0x2000));
+        Func_00405470(0x118, IsSet((*(unsigned short *)((int)&v70 + 4)) & 0x4000));
+        Func_00405470(0x11b, IsSet((*(unsigned short *)((int)&v70 + 4)) & 0x8000));
+        Func_00405470(0x120, IsSet((*(unsigned short *)((int)&v70 + 4)) & 16));
+        Func_00405470(0x121, IsSet((*(unsigned short *)((int)&v70 + 4)) & 32));
+        Func_00405470(0x122, IsSet((*(unsigned short *)((int)&v70 + 4)) & 64));
+        Func_00405470(0x123, IsSet((*(unsigned short *)((int)&v70 + 4)) & 128));
+        Func_00405470(0x11f, IsSet((*(unsigned short *)((int)&v70 + 4)) & 0x100));
+        Func_00405470(0x11e, IsSet((*(unsigned short *)((int)&v70 + 4)) & 0x200));
+        Func_00405470(0x11c, (*(unsigned char *)((int)&v70 + 6)) > 0);
+        Func_00405470(0x11d, (*(unsigned char *)((int)&v70 + 7)) > 0);
+        Func_00405470(0x114, IsSet((*(unsigned short *)((int)&v70 + 4)) & 1));
+        Func_00405470(0x115, IsSet((*(unsigned short *)((int)&v70 + 4)) & 2));
+        Func_00405470(0x116, IsSet((*(unsigned short *)((int)&v70 + 4)) & 4));
+        Func_00405470(0x117, IsSet((*(unsigned short *)((int)&v70 + 4)) & 8));
+        v83 = 0x3fff;
+        v91 = (*(short *)((int)&v70 + 8));
+        if ((v91 & -0x80000000)) {
+            v113 = -v91;
+        } else {
+            v113 = v91;
+        }
+        if (v113 > v83) {
+            Func_00405550(0x138);
+        }
+        v92 = (*(short *)((int)&v70 + 10));
+        if ((v92 & -0x80000000)) {
+            v117 = -v92;
+        } else {
+            v117 = v92;
+        }
+        if (v117 > v83) {
+            Func_00405550(0x139);
+        }
+        v93 = (*(short *)((int)&v70 + 12));
+        if ((v93 & -0x80000000)) {
+            v153 = -v93;
+        } else {
+            v153 = v93;
+        }
+        if (v153 > v83) {
+            Func_00405550(0x13b);
+        }
+        v94 = (*(short *)((int)&v70 + 14));
+        if ((v94 & -0x80000000)) {
+            v157 = -v94;
+        } else {
+            v157 = v94;
+        }
+        if (v157 > v83) {
+            Func_00405550(0x13c);
+        }
+    }
+    return 0;
+}
+
+int Func_004065f0(int a0)
+{
+    S16 v70;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    unsigned char v5;
+
+    if (!Func_00465440()) {
+        return -0x7fffbffb;
+    }
+    if (g_782f00_b) {
+        v5 = (Func_006ecd8a(0, (int)&v70) ? 0 : 1);  // xinput1_3.dll!ord_2
+        if (!v5) {
+            return -0x7fffbffb;
+        }
+        *(int *)a0 = 0 - Func_004038b0((float)(*(short *)((int)&v70 + 10)) / g_7023b8_f, g_77e074_f, 1e+02f);
+        *(int *)(a0 + 12) = Func_004038b0((float)(*(short *)((int)&v70 + 8)) / g_7023b8_f, g_77e074_f, 1e+02f);
+        *(int *)(a0 + 8) = Func_004038b0((float)(*(short *)((int)&v70 + 14)) / g_7023b8_f, g_77e074_f, 1e+02f);
+        Space<64>();
+        *(int *)(a0 + 4) = Func_004038b0((float)(*(short *)((int)&v70 + 12)) / g_7023b8_f, g_77e074_f, 1e+02f);
+    }
+    return 0;
 }
 
 unsigned char Func_004067c0()

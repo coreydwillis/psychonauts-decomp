@@ -4,6 +4,9 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+struct S20 { int m[5]; };
+struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S64 { int m[16]; };
@@ -16,6 +19,7 @@ extern S12 g_7952b8_v3;
 extern char g_7088ac_c;
 extern char g_78bb20_c;
 extern char g_7933e0_c;
+extern float g_7021cc_f;
 extern float g_708988_f;
 extern float g_77f3f0_f;
 extern float g_77f3f8_f;
@@ -30,8 +34,12 @@ extern float g_78bb18_f;
 extern float g_78bba0_f;
 extern float g_78bba4_f;
 extern float g_78bba8_f;
+extern float g_7952b8_f;
+extern float g_7952bc_f;
+extern float g_7952c0_f;
 extern int g_77e930;
 extern int g_77e958;
+extern int g_77e97c;
 extern int g_77e980;
 extern int g_77e988;
 extern int g_77e99c;
@@ -135,11 +143,18 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_004130b0(int);
+    int Func_00413100(int);
     float Func_00413310();
+    int Func_004136d0(int, int);
     int Func_004137f0(int, int);
+    bool Func_00420920(int);
     int Func_00431dc0(int, float, int);
     int Func_00432a00(int, float);
     int Func_00433e50(int, int);
+    int Func_00445e40(int);
+    int Func_0046a200(int, int);
+    unsigned char Func_00475f70(int);
+    int Func_004942e0(int, int);
     int Func_00494c10();
     int Func_004e5d40(int);
     void Func_004e5d70();
@@ -149,17 +164,23 @@ struct Unk {
     unsigned char Func_004e6070(int);
     int Func_004e6300();
     bool Func_004e89e0();
+    int Func_004e9aa0();
     unsigned char Func_005f2600(int);
+    int Func_006927c0(int);
+    int Func_0069f650(int);
 };
 
 int Func_004135c0(int, float, int);
+int Func_00420850(int);
 int Func_004e5c10();
 unsigned char Func_004e5fb0(int);
 int Func_004e63d0(float, float);
+void Func_004e69c0(int, unsigned char, int, int, int, int, float);
 bool Func_004e8f10(int);
 int Func_004e99d0(int, int, unsigned char);
 int Func_004ea550(float);
 int Func_00691e00(int, int);
+int Func_0069bfc0(int, int, int);
 
 class Class_004e5d70 : public Unk {
 public:
@@ -197,6 +218,11 @@ public:
     bool TrainerInRealWorld(int);
 };
 
+class ECollisionManager : public Unk {
+public:
+    int CheckSplines(const ESphere &, EEntity *);
+};
+
 class EControlHandler : public Unk {
 public:
     static void StaticInit();
@@ -212,21 +238,25 @@ public:
     bool InActionType(const char *str);
     bool InAction(int a0);
     static bool InActions(int a0, int a1, int a2);
+    int GetCurrentAnim(int a0);
     bool InLeanAction();
     unsigned char isLeanAction(const char *str);
     void disableLean();
     static void EnableDoubleJump(float a0, float a1);
     void EnableLeanEx(const char *str, int a1, float a2, int a3);
     void enableLean(const char *str, ESkelAnim *skelAnim, ESkelAnim *skelAnim2);
+    void setLeanFactor(float a0);
     static bool ButtonPressed(int a0, float a1);
     static bool POVPressed(int a0, float a1);
     static bool PauseControls(bool a0, bool a1);
     static bool DontRunControls(bool a0);
+    int AdjustAnims_004e6c70(const EVec3 &vec3);
     void MaybeApplyConfusion(int a0);
     void HandleControls(Input &input);
     void PostHandleControls(Input &input);
     bool ShouldInterrupt(Input &input);
     void LockInputTransform(bool a0);
+    void ConvertControlInputToWorldSpace(int a0, int a1, const EVec3 &vec3, bool a3);
     float GetPlayerControlInputWorldSpace_004e7db0(const Input &input, int a1, bool a2, bool a3);
     float GetPlayerControlInputWorldSpace_004e7e70(const Input &input, EVec3 &vec3, const EVec3 &vec3_2, bool a3);
     bool interpToPosition(const EVec3 &vec3, float a1, bool a2);
@@ -236,7 +266,11 @@ public:
     bool HC_DoThoughtBubble(const Input &input, bool a1);
     bool CheckHotkeys(const Input &input, int a1, int a2);
     bool HC_DoHotkeys(Input &input, bool a1);
+    int CheckForSplines(int a0, EEntity *entity, int a2);
     bool TryAttachNewRail(int a0, const EVec3 &vec3, int a2, int a3);
+    bool TryAttachNewLadder_Front(int a0, const EVec3 &vec3, float a2);
+    bool TryAttachNewLadder_Top(int a0, const EVec3 &vec3, float a2);
+    void attachToTrapeze();
     void attachToCantilever();
     void attachToLadder(EEntity *entity);
     bool TryAttachClimbWall(const EVec3 &vec3);
@@ -261,9 +295,11 @@ public:
     int MaybeApplyConfusion(Input &);
     bool OpenThoughtBubble(int, int);
     int UpdateHeadAnims(Input &);
-    int attachToTrapeze();
+    int attachToLadder(int);
     int enableLean(int, int, int);
     bool interpToPosition(int, float, int);
+    void Part_004e61a0_1(int &a100, int a101);
+    void Part_004e9aa0_1(int &a100, int a101, int &a102, unsigned char &a103, int &a104);
 
     int m_0;
     char pad4[0xc];
@@ -299,6 +335,8 @@ public:
 
 class EEntity : public Unk {
 public:
+    int AttachToParent(EEntity *, const EMat4 *, const char *);
+    int CheckForIntersection_00422280(const ESphere &, EHitResult *);
     unsigned char GetValue_004218e0(const char *, int &);
 };
 
@@ -330,7 +368,7 @@ public:
     unsigned char SetAbsPosition(int, int);
     unsigned char SetAbsRotation_0046f400(int, int);
     int SetFlag(int, int);
-    bool SetRelPosition(int, int);
+    int SetRelPosition(int, int);
 };
 
 class EScriptObject : public Unk {
@@ -344,6 +382,12 @@ public:
 class EScriptVM : public Unk {
 public:
     unsigned char GetScriptTableValueFromFloat(const EScriptObject *, const char *, int &);
+};
+
+class ESkeleton : public Unk {
+public:
+    int Transform();
+    int removeInactiveSkelAnims();
 };
 
 class EThoughtBubbleEntity : public Unk {
@@ -609,6 +653,39 @@ bool EControlHandler::InActions(int a0, int a1, int a2)
     return true;
 }
 
+inline void EControlHandler::Part_004e61a0_1(int &a100, int a101)
+{
+    int v21;
+    int v11;
+    int v5;
+    v21 = (int)&a100;
+    v11 = a101;
+    v5 = *(int *)v21;
+    *(int *)v21 = *(int *)(*(int *)v21 + 4);
+}
+
+// EControlHandler::GetCurrentAnim(int)
+int EControlHandler::GetCurrentAnim(int a0)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = Func_004e5d90();
+    v28 = *(int *)(v26 + 168);
+    v5 = *(int *)(*(int *)(v28 + 92) + (K(0) << 2)) + 36;
+    v21 = v5;
+    v11 = !K(1) ? (int)Enum(*(int *)(v21 + 16)) : (int)Enum(*(int *)(v21 + 20));
+    for (; Bool((int)(v11 != 0)); Part_004e61a0_1(v11, v21)) {
+        if (*(int *)(Slot(*(int *)(v11 + 8)) + 68) == a0) {
+            return Slot(*(int *)(v11 + 8));
+        }
+    }
+    return 0;
+}
+
 // EControlHandler::InLeanAction()
 bool EControlHandler::InLeanAction()
 {
@@ -743,6 +820,61 @@ void EControlHandler::enableLean(const char *str, ESkelAnim *skelAnim, ESkelAnim
     SetAt<Bits8<4, 1>, 72>((int)skelAnim2, 1);
 }
 
+// EControlHandler::setLeanFactor(float)
+void EControlHandler::setLeanFactor(float a0)
+{
+    int v70;
+    float v59;
+    int v45;
+    float v39;
+    int v28;
+    int v26;
+    float v21;
+    float v11;
+    int v5;
+
+    if (a0 > K(1.0f)) {
+        a0 = 1.0f;
+        goto L_4e66d5;
+    }
+    if (a0 < g_7021cc_f) {
+        a0 = -1.0f;
+        goto L_4e66d5;
+    }
+    a0 = a0;
+    L_4e66d5:;
+    ((float *)((int)this + 0x1e4))[m_20c] = a0;
+    m_20c = m_20c + 1;
+    if (m_20c == 10) {
+        m_20c = 0;
+    }
+    m_210 = 0.0f;
+    v5 = 0;
+    for (; v5 < 10; v5 = v5 + 1) {
+        m_210 = m_210 + ((float *)((int)this + 0x1e4))[v5];
+    }
+    m_210 = m_210 / 1e+01f;
+    v11 = *(float *)(m_18 + 0x148);
+    m_218 = v11 * 1e+01f + m_218 < 1.0f ? (v21 = *(float *)(m_18 + 0x148), v21 * 1e+01f + m_218) : 1.0f;
+    if (m_210 >= 0.0f) {
+        v26 = m_21c;
+        ((Unk *)v26)->Func_00494c10();
+        *(float *)v26 = 0.0f;
+        v39 = m_210 * m_218;
+        v28 = m_220;
+        ((Unk *)v28)->Func_00494c10();
+        *(float *)v28 = v39;
+        return;
+    }
+    v59 = -m_210 * m_218;
+    v45 = m_21c;
+    ((Unk *)v45)->Func_00494c10();
+    *(float *)v45 = v59;
+    v70 = m_220;
+    ((Unk *)v70)->Func_00494c10();
+    *(float *)v70 = 0.0f;
+}
+
 // EControlHandler::ButtonPressed(int, float)
 bool EControlHandler::ButtonPressed(int a0, float a1)
 {
@@ -786,6 +918,152 @@ bool EControlHandler::DontRunControls(bool a0)
 {
     g_78bb10 = a0;
     return true;
+}
+
+void Func_004e69c0(int a0, unsigned char a1, int a2, int a3, int a4, int a5, float a6)
+{
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    int v153;
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    int v92;
+    unsigned char v91;
+    int v83;
+    unsigned char v70;
+    float v59;
+    int v45;
+    int v39;
+    unsigned char v28;
+    unsigned char v26;
+    unsigned char v21;
+    unsigned char v11;
+    int v5;
+
+    v94 = *(int *)(a0 + 168);
+    v83 = *(int *)((K(0) << 2) + *(int *)(v94 + 92));
+    v113 = *(int *)(v83 + 36);
+    if ((unsigned int)v113 > 6) {
+        v91 = 0;
+        v93 = v83 + 36;
+        if (!K(1)) {
+            v106 = v117;
+            v106 = *(int *)(v93 + 16);
+        } else {
+            v106 = v153;
+            v106 = *(int *)(v93 + 20);
+        }
+        v92 = v106;
+        for (; Bool((int)(v92 != 0)); v19 = (int)&v92, v8 = v93, v157 = *(int *)v19, *(int *)v19 = *(int *)(*(int *)v19 + 4)) {
+            v24 = *(int *)(v92 + 8);
+            if (*(int *)(v24 + 68) == 0) {
+                if (v91) {
+                    v34 = *(int *)(v92 + 8);
+                    v140 = v34 + 15;
+                    ((Bits8<0, 1> *)&*(unsigned char *)v140)->v = 0;
+                }
+                v91 = 1;
+            }
+        }
+        ((ESkeleton *)v83)->removeInactiveSkelAnims();
+    }
+    v59 = 0.0f;
+    v45 = 0;
+    v39 = -1;
+    v28 = 0;
+    v26 = 0;
+    v5 = 0;
+    v5 = (int)&v70;
+    if (a3 != 0) {
+        v39 = 1;
+        *(int *)a5 = ((EMeshEntity *)a0)->LoadAnim(a3, 0.0f, 1, (int)&v59);
+        if (a6 >= 0.0f && *(int *)a5 != 0 && !v70) {
+            v38 = *(int *)a5;
+            ((Unk *)v38)->Func_00494c10();
+            *(float *)(v38 + 8) = (float)*(int *)(v38 + 64) * a6;
+        }
+    } else {
+        *(int *)a5 = 0;
+    }
+    v39 = 0;
+    *(int *)a4 = ((EMeshEntity *)a0)->LoadAnim(a2, 0.0f, 1, (int)&v59);
+    if (a6 >= 0.0f && *(int *)a4 != 0 && !v70) {
+        v43 = *(int *)a4;
+        ((Unk *)v43)->Func_00494c10();
+        *(float *)(v43 + 8) = (float)*(int *)(v43 + 64) * a6;
+    }
+    if (*(int *)a4 == 0 || *(int *)a5 == 0) {
+        return;
+    }
+    v80 = *(int *)a5;
+    ((Unk *)v80)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v80, 1);
+    v85 = *(int *)a4;
+    ((Unk *)v85)->Func_00494c10();
+    SetAt<Bits8<4, 1>, 72>(v85, 1);
+    if (a1) {
+        v96 = *(int *)a5;
+        ((Unk *)v96)->Func_00494c10();
+        SetAt<Bits8<5, 1>, 72>(v96, 1);
+        v102 = *(int *)a4;
+        ((Unk *)v102)->Func_00494c10();
+        SetAt<Bits8<5, 1>, 72>(v102, 1);
+    }
+}
+
+// EControlHandler::AdjustAnims(EVec3 const&)
+int EControlHandler::AdjustAnims_004e6c70(const EVec3 &vec3)
+{
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    S12 v28;
+    S12 v26;
+    A64 v21;
+    int v11;
+    int v5;
+
+    v5 = Func_004e5d90();
+    v11 = *(int *)(v5 + 16);
+    ((Unk *)(v11 + 16))->Func_006927c0((int)&v21);
+    ((Unk *)&v21)->Func_004136d0((int)&v26, (int)&vec3);  // EMat4::TransformPoint
+    *(int *)((int)&v28 + 8) = *(int *)(v5 + 168);
+    *(int *)((int)&v28 + 4) = *(int *)((K(0) << 2) + *(int *)(*(int *)((int)&v28 + 8) + 92));
+    v39 = *(int *)((int)&v28 + 4) + 36;
+    if (!K(1)) {
+        v59 = v45;
+        v59 = *(int *)(v39 + 16);
+    } else {
+        v59 = v70;
+        v59 = *(int *)(v39 + 20);
+    }
+    (*(int *)&v28) = v59;
+    for (; Bool((int)((*(int *)&v28) != 0)); v83 = (int)&v28, v91 = v39, v92 = *(int *)v83, *(int *)v83 = *(int *)(*(int *)v83 + 4)) {
+        v93 = *(int *)((*(int *)&v28) + 8);
+        ((Unk *)v93)->Func_00494c10();
+        ((Unk *)(v93 + 20))->Func_004130b0((int)&v26);
+        ((Bits8<1, 1> *)&*(unsigned char *)(v93 + 15))->v = 1;
+    }
+    ((Unk *)(*(int *)(*(int *)((int)&v28 + 4) + 8) + 156))->Func_004130b0((int)&v26);
+    return ((ESkeleton *)*(int *)((int)&v28 + 4))->Transform();
 }
 
 // EControlHandler::MaybeApplyConfusion(Input&)
@@ -914,6 +1192,87 @@ void EControlHandler::LockInputTransform(bool a0)
         v11 = (int)this + 0x190;
         *(S64 *)v11 = *(S64 *)(v5 + 144);
         *(S12 *)((int)this + 0x178) = g_7952b8_v3;
+    }
+}
+
+// EControlHandler::ConvertControlInputToWorldSpace(EVec3&, float&, EVec3 const&, bool)
+void EControlHandler::ConvertControlInputToWorldSpace(int a0, int a1, const EVec3 &vec3, bool a3)
+{
+    S12 v113;
+    int v94;
+    S12 v93;
+    S16 v92;
+    S16 v91;
+    S12 v83;
+    float v70;
+    int v59;
+    S12 v45;
+    S12 v39;
+    S12 v28;
+    S12 v26;
+    int v21;
+    A64 v11;
+    int v5;
+
+    v5 = ((GameApp *)g_78bc20)->GetRenderCamera();
+    if (v5 == 0) {
+        return;
+    }
+    *(S64 *)&v11 = *(S64 *)(v5 + 144);
+    if (a3 && m_174) {
+        v21 = (int)this + 0x178;
+        if ((unsigned char)(*(float *)v21 == g_7952b8_f && *(float *)(v21 + 4) == g_7952bc_f && *(float *)(v21 + 8) == g_7952c0_f ? 1 : 0)) {
+            if (Bool((unsigned char)(*(float *)a0 == g_7952b8_f && *(float *)(a0 + 4) == g_7952bc_f && *(float *)(a0 + 8) == g_7952c0_f ? 1 : 0))) {
+                m_174 = 0;
+            } else {
+                *(S12 *)((int)this + 0x178) = *(S12 *)a0;
+            }
+        } else {
+            if (((EVec3 *)a0)->Dot(*(const EVec3 *)((int)this + 0x178)) > 0.985f) {
+                *(S64 *)&v11 = *(S64 *)((int)this + 0x190);
+                if (m_175) {
+                    *(S12 *)a0 = *(S12 *)&g_7952b8_f;
+                    *(float *)a1 = 0.0f;
+                }
+            } else {
+                m_174 = 0;
+                *(S12 *)((int)this + 0x178) = *(S12 *)&g_7952b8_f;
+            }
+        }
+    }
+    (*(float *)&v26) = 0.0f;
+    *(float *)((int)&v26 + 4) = 1.0f;
+    *(float *)((int)&v26 + 8) = 0.0f;
+    ((Unk *)&v11)->Func_004137f0((int)&v28, (int)&v26);
+    ((Unk *)&v11)->Func_004137f0((int)&v39, a0);
+    *(S12 *)a0 = *(S12 *)&v39;
+    if (((EVec3 *)&v28)->Dot(vec3) > 0.98) {
+        (*(float *)&v45) = 0.0f;
+        *(float *)((int)&v45 + 4) = 0.0f;
+        *(float *)((int)&v45 + 8) = 0.0f;
+        if (*(float *)a0 == (*(float *)&v45) && *(float *)(a0 + 4) == *(float *)((int)&v45 + 4) && *(float *)(a0 + 8) == *(float *)((int)&v45 + 8)) {
+            v59 = 0;
+        } else {
+            v59 = 1;
+        }
+        if ((unsigned char)v59) {
+            ((Unk *)a0)->Func_00413100(Func_004135c0((int)&v83, (v70 = ((EVec3 *)a0)->Dot(vec3)), (int)&vec3));
+            ((Unk *)a0)->Func_00413310();  // EVec3::Normalize
+        }
+        return;
+    }
+    Func_0069bfc0((int)&v91, (int)&v28, (int)&vec3);
+    ((Unk *)&v92)->Func_0069f650((int)&v91);
+    (*(float *)&v93) = 0.0f;
+    *(float *)((int)&v93 + 4) = 0.0f;
+    *(float *)((int)&v93 + 8) = 0.0f;
+    if (*(float *)a0 == (*(float *)&v93) && *(float *)(a0 + 4) == *(float *)((int)&v93 + 4) && *(float *)(a0 + 8) == *(float *)((int)&v93 + 8)) {
+        v94 = 0;
+    } else {
+        v94 = 1;
+    }
+    if ((unsigned char)v94) {
+        *(S12 *)a0 = *(S12 *)((Unk *)&v92)->Func_004942e0((int)&v113, a0);
     }
 }
 
@@ -1178,10 +1537,61 @@ bool EControlHandler::HC_DoHotkeys(Input &input, bool a1)
     }
 }
 
+// EControlHandler::CheckForSplines(EControlHandler::ESplineLoc, EEntity*, EVec3*)
+int EControlHandler::CheckForSplines(int a0, EEntity *entity, int a2)
+{
+    int v153;
+    int v117;
+    S28 v113;
+    int v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    int v70;
+    S8 v59;
+    float v45;
+    S16 v39;
+    int v28;
+    float v26;
+    float v21;
+    float v11;
+    int v5;
+
+    v94 = Func_004e5d90();
+    v28 = *(int *)(v94 + 16);
+    v11 = 0.0f;
+    v21 = 0.0f;
+    v26 = 0.0f;
+    switch (K(a0)) {
+    default:
+        *(S16 *)&v26 = *(S16 *)((Unk *)v28)->Func_0046a200((int)&v39, 0);
+        break;
+    case 1:
+        v92 = 0.0f;
+        v91 = 105.0f;
+        v83 = 4e+01f;
+        ((Unk *)(v28 + 16))->Func_004136d0((int)&v93, (int)&v92);  // EMat4::TransformPoint
+        *(S12 *)&v70 = *(S12 *)&v93;
+        v45 = 1e+01f;
+        *(S16 *)&v26 = *(S16 *)&v70;
+    }
+    if (a2 != 0) {
+        *(S12 *)a2 = *(S12 *)&v26;
+    }
+    if (entity == 0) {
+        v117 = Func_004e5d90();
+        v153 = *(int *)(v117 + 52);
+        return ((ECollisionManager *)*(int *)v153)->CheckSplines(*(const ESphere *)&v26, (EEntity *)(Func_004e5d90()));
+    } else {
+        return ((EEntity *)entity)->CheckForIntersection_00422280(*(const ESphere *)&v26, 0);
+    }
+}
+
 bool Class_004e6070::Func_004e89e0()
 {
     if (!((EControlHandler *)this)->InAction(g_77ea10) && Func_004e6070(10)) {
-        ((EControlHandler *)this)->attachToTrapeze();
+        Func_004e9aa0();  // EControlHandler::attachToTrapeze()
         return true;
     }
     return false;
@@ -1263,6 +1673,96 @@ bool EControlHandler::TryAttachNewRail(int a0, const EVec3 &vec3, int a2, int a3
     return true;
 }
 
+// EControlHandler::TryAttachNewLadder_Front(EHitResult const*, EVec3 const&, float)
+bool EControlHandler::TryAttachNewLadder_Front(int a0, const EVec3 &vec3, float a2)
+{
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    S12 v96;
+    int v85;
+    int v80;
+    int v43;
+    int v38;
+    int v34;
+    unsigned char v24;
+    int v19;
+    int v8;
+    int v157;
+    S12 v153;
+    float v117;
+    float v113;
+    float v94;
+    float v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    int v59;
+    S20 v45;
+    int v11;
+    S16 v5;
+
+    v157 = Func_004e5d90();
+    v92 = *(int *)(v157 + 16);
+    v19 = K(57) >> 5;
+    v8 = 1 << (K(57) & 31);
+    v24 = (int)((((int *)(v92 + 148))[v19] & v8) != 0);
+    if (v24) {
+        return false;
+    }
+    if (*(float *)(v92 + 0x10c) != 0.0f) {
+        return false;
+    }
+    if (a2 == 0.0f) {
+        return false;
+    }
+    for (; a0 != 0; a0 = *(int *)(a0 + 36)) {
+        if (Func_004e8f10(a0)) {
+            break;
+        }
+    }
+    if (a0 == 0) {
+        return false;
+    }
+    v34 = (int)&v5;
+    *(float *)(v34 + 8) = 0.0f;
+    *(float *)(v34 + 4) = 0.0f;
+    *(float *)v34 = 0.0f;
+    v113 = 0.0f;
+    v94 = 105.0f;
+    v93 = 4e+01f;
+    ((Unk *)(v92 + 16))->Func_004136d0((int)&v83, (int)&v113);  // EMat4::TransformPoint
+    *(S12 *)&v153 = *(S12 *)&v83;
+    v117 = 1e+01f;
+    v38 = *(int *)(a0 + 4);
+    v43 = *(int *)v38;
+    if (!((EEntity *)v43)->CheckForIntersection_00422280(*(const ESphere *)&v153, (EHitResult *)&v45)) {
+        return false;
+    }
+    v59 = ((unsigned int)*(int *)((*(int *)((int)&v45 + 4)) + 188) >> 5 & 0x7ffffff) - 1;
+    if ((!(*(unsigned short *)((int)&v45 + 18)) && (*(float *)((int)&v45 + 12)) == 0.0f) || ((*(unsigned short *)((int)&v45 + 18)) == v59 - 1 && (*(float *)((int)&v45 + 12)) >= 1.0f)) {
+        return false;
+    }
+    v106 = (*(unsigned short *)((int)&v45 + 18));
+    v102 = (*(int *)((int)&v45 + 4));
+    v80 = v106 * 12 + *(int *)(v102 + 208);
+    v85 = *(int *)(*(int *)v102 + 16);
+    ((Unk *)(v85 + 16))->Func_004137f0((int)&v91, v80);
+    *(S12 *)&v70 = *(S12 *)(v92 + 200);
+    if (((EVec3 *)&v91)->Dot(*(const EVec3 *)&v70) > 0.1f) {
+        return false;
+    }
+    if (((EVec3 *)&v91)->Dot(vec3) > -0.5f) {
+        return false;
+    }
+    v140 = *(int *)(a0 + 4);
+    v144 = *(int *)v140;
+    attachToLadder(v144);
+    return true;
+}
+
 bool Func_004e8f10(int a0)
 {
     int v11;
@@ -1285,6 +1785,159 @@ bool Func_004e8f10(int a0)
         return true;
     }
     return false;
+}
+
+// EControlHandler::TryAttachNewLadder_Top(EHitResult const*, EVec3 const&, float)
+bool EControlHandler::TryAttachNewLadder_Top(int a0, const EVec3 &vec3, float a2)
+{
+    int v163;
+    int v127;
+    int v123;
+    int v88;
+    int v52;
+    int v216;
+    int v212;
+    int v189;
+    S12 v185;
+    int v181;
+    int v137;
+    int v133;
+    int v31;
+    int v25;
+    int v12;
+    S12 v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    int v194;
+    int v190;
+    float v148;
+    int v144;
+    int v140;
+    int v106;
+    int v102;
+    int v96;
+    int v85;
+    int v80;
+    int v43;
+    float v38;
+    float v34;
+    float v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    float v92;
+    float v91;
+    float v83;
+    int v70;
+    int v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    S12 v11;
+    int v5;
+
+    if (a2 == 0.0f) {
+        return false;
+    }
+    v43 = Func_004e5d90();
+    v80 = *(int *)(v43 + 16);
+    if (((Unk *)(v80 + 148))->Func_00475f70(57)) {
+        return false;
+    }
+    for (; a0 != 0; a0 = *(int *)(a0 + 36)) {
+        if (Func_004e8f10(a0)) {
+            break;
+        }
+    }
+    if (a0 == 0) {
+        return false;
+    }
+    v85 = Func_004e5d90();
+    v59 = *(int *)(v85 + 16);
+    v140 = *(unsigned short *)(a0 + 18);
+    v106 = *(int *)(a0 + 4);
+    v96 = v140 * 12 + *(int *)(v106 + 208);
+    v102 = *(int *)(*(int *)v106 + 16);
+    ((Unk *)(v102 + 16))->Func_004137f0((int)&v45, v96);
+    *(S12 *)&v11 = *(S12 *)(v59 + 200);
+    if (((EVec3 *)&v45)->Dot(*(const EVec3 *)&v11) < 0.5f) {
+        return false;
+    }
+    if (((EVec3 *)&v45)->Dot(vec3) < 0.5f) {
+        return false;
+    }
+    v148 = *(float *)(a0 + 12) + KD((float)*(unsigned short *)(a0 + 18));
+    __asm { fld v148
+    fistp v144 }
+    v190 = v144;
+    v5 = v190;
+    v70 = ((unsigned int)*(int *)(*(int *)(a0 + 4) + 188) >> 5 & 0x7ffffff) - 1;
+    v83 = 0.0f;
+    v91 = 0.0f;
+    v92 = 0.0f;
+    if (v5 == 0) {
+        v223 = *(int *)(a0 + 4);
+        v194 = K(0) * 12 + *(int *)(v223 + 196);
+        v198 = *(int *)(*(int *)v223 + 16);
+        ((Unk *)(v198 + 16))->Func_004136d0((int)&v94, v194);  // EMat4::TransformPoint
+        v236 = *(int *)(a0 + 4);
+        v227 = (K(0) + 1) * 12 + *(int *)(v236 + 196);
+        v232 = *(int *)(*(int *)v236 + 16);
+        ((Unk *)(v232 + 16))->Func_004136d0((int)&v93, v227);  // EMat4::TransformPoint
+        *(S12 *)&v92 = *(S12 *)((Unk *)&v93)->Func_00401e20((int)&v113, (int)&v94);
+    } else {
+        if (v5 == v70) {
+            v31 = *(int *)(a0 + 4);
+            v12 = v70 * 12 + *(int *)(v31 + 196);
+            v25 = *(int *)(*(int *)v31 + 16);
+            ((Unk *)(v25 + 16))->Func_004136d0((int)&v153, v12);  // EMat4::TransformPoint
+            v181 = *(int *)(a0 + 4);
+            ((Unk *)((v137 = *(int *)(*(int *)v181 + 16), v137) + 16))->Func_004136d0((int)&v117, (v133 = (v70 - 1) * 12 + *(int *)(v181 + 196), v133));  // EMat4::TransformPoint
+            *(S12 *)&v92 = *(S12 *)((Unk *)&v117)->Func_00401e20((int)&v157, (int)&v153);
+        } else {
+            return false;
+        }
+    }
+    if (((EVec3 *)&v92)->Dot(*(const EVec3 *)(v59 + 224)) > 0.0f) {
+        return false;
+    }
+    if (v5 != 0 && v5 != ((unsigned int)*(int *)(*(int *)(a0 + 4) + 188) >> 5 & 0x7ffffff) - 1) {
+        return false;
+    }
+    v52 = *(unsigned short *)(a0 + 18);
+    v216 = *(int *)(a0 + 4);
+    ((Unk *)((v212 = *(int *)(*(int *)v216 + 16), v212) + 16))->Func_004136d0((int)&v8, (v189 = v52 * 12 + *(int *)(v216 + 196), v189));  // EMat4::TransformPoint
+    v26 = 0.0f;
+    v28 = 0.0f;
+    v39 = 0.0f;
+    *(S12 *)&v39 = *(S12 *)&v45;
+    v21 = -((EVec3 *)&v39)->Dot(*(const EVec3 *)&v8);
+    *(S12 *)&v19 = *(S12 *)(v59 + 64);
+    if ((float)((double)v21 + ((EVec3 *)&v19)->Dot(*(const EVec3 *)&v39)) < -2e+01f) {
+        return false;
+    }
+    v88 = *(int *)(a0 + 4);
+    v123 = *(int *)v88;
+    *(int *)(v59 + 160) = v123;
+    v127 = *(int *)(a0 + 4);
+    v163 = *(int *)v127;
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)15, (void *)v163);
+    ((EMeshEntity *)Func_004e5d90())->SetNewActionEx_00440b30(g_77e97c, 0, 1, 0);
+    v38 = 0.0f;
+    v34 = 0.0f;
+    v24 = 0.0f;
+    *(S12 *)(v59 + 104) = *(S12 *)&v38;
+    return true;
 }
 
 int Func_004e99d0(int a0, int a1, unsigned char a2)
@@ -1311,6 +1964,66 @@ int Func_004e99d0(int a0, int a1, unsigned char a2)
         }
     }
     return 0;
+}
+
+inline void EControlHandler::Part_004e9aa0_1(int &a100, int a101, int &a102, unsigned char &a103, int &a104)
+{
+    a100 = *(int *)(*(int *)(a101 + 16) + 160);
+    a102 = *(int *)(a100 + 28);
+    if (*(int *)(a102 + 4) == 6) {
+        a103 = 1;
+    } else {
+        if (K(0)) {
+            a103 = 0;
+        } else {
+            a104 = *(int *)(a100 + 28);
+            a103 = ((Unk *)a104)->Func_00420920(Func_00420850(6));
+        }
+    }
+}
+
+// EControlHandler::attachToTrapeze()
+void EControlHandler::attachToTrapeze()
+{
+    S16 v157;
+    int v153;
+    int v117;
+    S12 v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    S12 v45;
+    float v39;
+    float v28;
+    float v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    v11 = *(int *)(g_78bc20 + 0x818c);
+    v59 = *(int *)(*(int *)(v11 + 16) + 160);
+    if (v59 == 0 || (Part_004e9aa0_1(v70, v11, v83, v92, v91), !v92)) {
+        return;
+    }
+    v93 = *(int *)(*(int *)(v11 + 16) + 160);
+    v21 = v93;
+    v94 = *(int *)(v11 + 16);
+    *(S12 *)&v5 = *(S12 *)(v94 + 64);
+    v39 = 0.0f;
+    v28 = 1.2e+02f;
+    v26 = 0.0f;
+    v153 = ((Unk *)&v5)->Func_00401dc0((int)&v45, (int)&v39);
+    v117 = *(int *)(v11 + 16);
+    ((EPhysics *)v117)->SetRelPosition(v153, 1);
+    AdjustAnims_004e6c70(*(const EVec3 *)&v5);
+    ((EEntity *)v11)->AttachToParent((EEntity *)v21, 0, 0);
+    ((GameApp *)g_78bc20)->SetControlHandler((CONTROL_HANDLER_TYPE)4, (void *)1);
+    ((Unk *)v11)->Func_00445e40(10);
+    Func_004e5d90();
 }
 
 // EControlHandler::attachToCantilever()

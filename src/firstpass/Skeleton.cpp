@@ -4,8 +4,20 @@
 
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
+
+__declspec(align(16)) struct A64 { int m[16]; };
+
+__declspec(align(16)) struct NCDA_00491b00_176 {
+    NCDA_00491b00_176();
+    ~NCDA_00491b00_176();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[176];
+};
 
 // globals, named after their address
+extern char g_7933e0_c;
 extern float g_77efa0_f;
 extern float g_77efa4_f;
 extern float g_77efa8_f;
@@ -22,6 +34,7 @@ struct D_00494b50 {
 
 // member functions of any class
 struct Unk {
+    int Func_00492bc0(int);
     int Func_00499b50(int);
     int Func_00499dd0(int);
     int Func_00499ed0(int);
@@ -38,6 +51,22 @@ public:
 class Class_00491cb0 : public Unk {
 public:
     int Func_00499dd0(int a0);
+};
+
+class Class_00499e70 : public Unk {
+public:
+    int Func_00499ed0(int a0);
+    void Part_00499ed0_1();
+
+    int m_0;
+    int m_4;
+    int m_8;
+    int m_c;
+    int m_10;
+    char pad14[0xc];
+    int m_20;
+    char pad24[0x18];
+    unsigned char m_3c;
 };
 
 class Class_0049a9b0 : public Unk {
@@ -57,17 +86,19 @@ public:
     int m_4;
 };
 
-class Class_0049aa40 : public Unk {
+class EJoint : public Unk {
+public:
+    int Destruct();
+    int InitFrom(const EJoint &, ESkeleton *);
+    int Pose(const EVec3 *, const EVec3 *, const EMat4 &);
+};
+
+class ELineParticleEntity : public Unk {
 public:
     int Func_0049aa40(int a0, float a1, float a2);
 
     char pad0[0x1bc];
     int m_1bc;
-};
-
-class EJoint : public Unk {
-public:
-    int Destruct();
 };
 
 class EListBase : public Unk {
@@ -102,9 +133,12 @@ public:
     int Construct_00499bf0();
     int Construct_00499e70(ESkeleton &skeleton);
     void AddSkelAnim(ESkelAnim *skelAnim);
+    int Transform();
     bool Constrain(EJoint *joint);
     void deactivatePreceedingAnims(ESkelAnim *skelAnim);
     void RemoveSkelAnim(ESkelAnim *skelAnim);
+    void RemoveAllSkelAnims(bool a0);
+    void Part_0049a860_1(int &v5, int &v21);
 
     int m_0;
     int m_4;
@@ -232,6 +266,36 @@ int ESkeleton::Construct_00499e70(ESkeleton &skeleton)
     return (int)this;
 }
 
+inline void Class_00499e70::Part_00499ed0_1()
+{
+    int v5;
+    v5 = (int)this + 20;
+    *(float *)v5 = 1.0f;
+    *(float *)(v5 + 4) = 1.0f;
+    *(float *)(v5 + 8) = 1.0f;
+}
+
+// ESkeleton::operator=(ESkeleton&)
+int Class_00499e70::Func_00499ed0(int a0)
+{
+    int v5;
+
+    m_0 = *(int *)a0;
+    m_4 = *(int *)(a0 + 4);
+    ((Bits8<1, 1> *)&m_3c)->v = 1;
+    m_10 = (int)new NCDA_00491b00_176[*(int *)(m_0 + 8)];
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)(m_0 + 8); v5 = v5 + 1) {
+        ((EJoint *)(v5 * 176 + m_10))->InitFrom(*(const EJoint *)(v5 * 176 + *(int *)(a0 + 16)), (ESkeleton *)this);
+    }
+    m_8 = m_10;
+    Part_00499ed0_1();
+    m_c = 0;
+    m_20 = 0;
+    ((Bits8<0, 1> *)&m_3c)->v = 1;
+    return (int)this;
+}
+
 // ESkeleton::AddSkelAnim(ESkelAnim*)
 void ESkeleton::AddSkelAnim(ESkelAnim *skelAnim)
 {
@@ -272,6 +336,36 @@ void ESkeleton::AddSkelAnim(ESkelAnim *skelAnim)
         }
     }
     ((Bits8<0, 1> *)&m_3c)->v = 1;
+}
+
+// ESkeleton::Transform()
+int ESkeleton::Transform()
+{
+    int v26;
+    int v21;
+    S16 v11;
+    A64 v5;
+
+    if (m_8 != 0) {
+        if (m_20 != 0) {
+            ((Unk *)m_20)->Func_00492bc0((int)&v5);
+            return ((EJoint *)m_8)->Pose(0, 0, *(const EMat4 *)&v5);
+        }
+        *(int *)((int)&v11 + 12) = 0;
+        (*(float *)&v11) = 1.0f;
+        *(float *)((int)&v11 + 4) = 1.0f;
+        *(float *)((int)&v11 + 8) = 1.0f;
+        v21 = (int)this + 20;
+        if (*(float *)v21 == (*(float *)&v11) && *(float *)(v21 + 4) == *(float *)((int)&v11 + 4) && *(float *)(v21 + 8) == *(float *)((int)&v11 + 8)) {
+            v26 = 0;
+        } else {
+            v26 = 1;
+        }
+        if ((unsigned char)v26) {
+            *(int *)((int)&v11 + 12) = (int)this + 20;
+        }
+        ((EJoint *)m_8)->Pose((const EVec3 *)(*(int *)((int)&v11 + 12)), 0, *(const EMat4 *)&g_7933e0_c);
+    }
 }
 
 // ESkeleton::Constrain(EJoint*)
@@ -331,6 +425,32 @@ void ESkeleton::RemoveSkelAnim(ESkelAnim *skelAnim)
     }
 }
 
+inline void ESkeleton::Part_0049a860_1(int &v5, int &v21)
+{
+    int v26;
+    v26 = v5;
+    v5 = *(int *)v5;
+    v21 = *(int *)(v26 + 8);
+}
+
+// ESkeleton::RemoveAllSkelAnims(bool)
+void ESkeleton::RemoveAllSkelAnims(bool a0)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = Slot(m_34);
+    while (v5 != 0) {
+        v11 = v5;
+        Part_0049a860_1(v5, v21);
+        if (a0 || !((Bits8<1, 1> *)&*(unsigned char *)(v21 + 72))->v) {
+            ((EListBase *)((int)this + 36))->RemoveAt(v11);
+            delete (D_00494b50 *)v21;
+        }
+    }
+}
+
 int Class_0049a9b0::Func_0049a9b0(unsigned short a0)
 {
     int v5;
@@ -357,7 +477,7 @@ int Class_0049a9f0::Func_0049a9f0()
     return ((EListBase *)m_0)->RemoveAt(v5);
 }
 
-int Class_0049aa40::Func_0049aa40(int a0, float a1, float a2)
+int ELineParticleEntity::Func_0049aa40(int a0, float a1, float a2)
 {
     float v21;
     float v11;

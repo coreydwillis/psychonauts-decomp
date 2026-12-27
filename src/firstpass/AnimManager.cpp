@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
 struct S24 { int m[6]; };
@@ -15,6 +16,11 @@ extern int g_782f24;
 extern int g_78bc20;
 extern int g_795868;
 
+struct D_0040b430 {
+    ~D_0040b430();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
 struct D_00496050 {
     ~D_00496050();
     void operator delete(void *p) { _aligned_free(p); }
@@ -25,24 +31,28 @@ extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 // member functions of any class
 struct Unk {
     int Func_00408960(int, int);
+    int Func_00408bc0(int, int, int);
     int Func_00408ca0(int, int);
     int Func_00408d40(int);
     int Func_00408db0();
+    int Func_0040a490(int);
+    int Func_0040a7f0(float);
     int Func_0040a980(int, int);
     int Func_0040a980(int, unsigned char);
     int Func_0040a9f0();
-    int Func_0040aa50();
+    void Func_0040aa50();
     int Func_0040ab00();
     int Func_0040ab10(int);
     int Func_0040ab40();
     void Func_0040ac00(int, int, int);
     void Func_0040acc0(int, int, int);
-    int Func_0040ad50(int);
+    void Func_0040ad50(int);
     int Func_0040ae60(int);
     int Func_0040aeb0(int, int);
     int Func_0040af10(int);
     int Func_0040af40(int, int);
     void Func_0040afb0();
+    bool Func_0040b9a0();
     int Func_006a6ad0(int, int);
 };
 
@@ -54,10 +64,11 @@ class Class_00407c90 : public Unk {
 public:
     void Func_0040ac00(int a0, int a1, int a2);
     void Func_0040acc0(int a0, int a1, int a2);
+    void Func_0040ad50(int a0);
     void Func_0040afb0();
 
     int m_0;
-    char pad4[0x4];
+    int m_4;
     int m_8;
 };
 
@@ -70,13 +81,15 @@ public:
     int m_8;
 };
 
-class Class_0040ab40 : public Unk {
+class Class_0040aa50 : public Unk {
 public:
+    void Func_0040aa50();
     int Func_0040ab40();
 
     int m_0;
     int m_4;
     int m_8;
+    int m_c;
 };
 
 class EAnimManager : public Unk {
@@ -91,15 +104,21 @@ public:
     int Preload(const char *str, float a1, unsigned int a2);
     void Release(const ESkelAnimShared *skelAnimShared);
     void PurgeOneAnim(const char *str);
+    void SafePurgeCache(bool a0);
     int SqueezeCache(bool a0);
+    void AdjustMemoryUsage(int a0);
     bool RemoveBestItem();
+    void AddToReloadQueue(ESkelAnimShared *skelAnimShared);
+    int BlockOnReloadQueue();
     void Get_0040a9f0();
-    int AdjustMemoryUsage(int);
     int Get_00409a40(const char *, float, unsigned int);
     int Release(int);
+    void Part_0040a640_1(int v5);
 
     int m_0;
-    char pad4[0x28];
+    char pad4[0x4];
+    int m_8;
+    char padc[0x20];
     int m_2c;
     int m_30;
 };
@@ -126,7 +145,15 @@ public:
     int Construct(EMemType);
     int Destruct();
     int Remove(const char *, void *);
+    int RemoveAll();
     int RemoveFromBucket(unsigned int, unsigned int);
+};
+
+class EQueuedReloadAnim : public Unk {
+public:
+    int Construct_0040b310(const char *, unsigned int, unsigned int);
+    int Destruct();
+    bool Init_0040b510(EMemType);
 };
 
 class ESkelAnimShared : public Unk {
@@ -273,7 +300,7 @@ void EAnimManager::onEndLevel()
     while (Bool((int)(v5 != 2))) {
         v28 = *(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
         if (!((ESkelAnimShared *)v28)->GetRefCount() && !((Bits8<0, 1> *)&*(unsigned char *)(v28 + 104))->v) {
-            AdjustMemoryUsage(-Slot(*(int *)(v28 + 32)));
+            Func_0040a490(-Slot(*(int *)(v28 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
             delete (D_00496050 *)((Unk *)&v26)->Func_0040ab40();
         } else {
             ((Unk *)&v26)->Func_0040aa50();
@@ -286,7 +313,7 @@ void EAnimManager::onEndLevel()
 int EAnimManager::SetCacheSize(unsigned int a0)
 {
     m_30 = a0;
-    return AdjustMemoryUsage(0);
+    return Func_0040a490(0);  // EAnimManager::AdjustMemoryUsage(int)
 }
 
 // EAnimManager::LoadEventAnim(EFileReader&, unsigned int)
@@ -370,9 +397,41 @@ void EAnimManager::PurgeOneAnim(const char *str)
     if (v5 == 0) {
         return;
     }
-    AdjustMemoryUsage(-Slot(*(int *)(v5 + 32)));
+    Func_0040a490(-Slot(*(int *)(v5 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
     if (!((ESkelAnimShared *)v5)->GetRefCount()) {
         delete (D_00496050 *)v5;
+    }
+}
+
+// EAnimManager::SafePurgeCache(bool)
+void EAnimManager::SafePurgeCache(bool a0)
+{
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = (int)this + 12;
+    v21 = 0;
+    v11 = -1;
+    v5 = 0;
+    ((Unk *)&v26)->Func_0040aa50();
+    while (Bool((int)(v5 != 2))) {
+        v28 = *(int *)(*(int *)(v26 + 8) + (v11 & 0x7fffffff) * 12 + 4);
+        if (!((ESkelAnimShared *)v28)->GetRefCount() || a0) {
+            ((Unk *)&v26)->Func_0040ab40();
+            Space<12>();
+            Func_0040a490(-Slot(*(int *)(v28 + 32)));  // EAnimManager::AdjustMemoryUsage(int)
+            if (!((ESkelAnimShared *)v28)->GetRefCount()) {
+                delete (D_00496050 *)v28;
+            }
+        } else {
+            ((Unk *)&v26)->Func_0040aa50();
+        }
+    }
+    if (a0) {
+        ((EHashBase *)((int)this + 12))->RemoveAll();
     }
 }
 
@@ -414,7 +473,20 @@ int EAnimManager::SqueezeCache(bool a0)
             }
         }
     }
-    return AdjustMemoryUsage(v5);
+    return Func_0040a490(v5);  // EAnimManager::AdjustMemoryUsage(int)
+}
+
+// EAnimManager::AdjustMemoryUsage(int)
+void EAnimManager::AdjustMemoryUsage(int a0)
+{
+    m_2c = m_2c + a0;
+    if (a0 >= 0) {
+        while ((unsigned int)m_2c > (unsigned int)m_30) {
+            if (!RemoveBestItem()) {
+                break;
+            }
+        }
+    }
 }
 
 // EAnimManager::RemoveBestItem()
@@ -462,6 +534,47 @@ bool EAnimManager::RemoveBestItem()
     }
 }
 
+inline void EAnimManager::Part_0040a640_1(int v5)
+{
+    int v21;
+    v21 = m_8 + K(Func_00408bc0(4, 1, 0)) * 4;
+    v21 != 0 ? (*(int *)v21 = v5, v21) : 0;
+}
+
+// EAnimManager::AddToReloadQueue(ESkelAnimShared*)
+void EAnimManager::AddToReloadQueue(ESkelAnimShared *skelAnimShared)
+{
+    int v11;
+    int v5;
+
+    if (((Bits8<2, 1> *)&*(unsigned char *)((int)skelAnimShared + 104))->v) {
+        return;
+    }
+    v11 = (int)_aligned_malloc(68, 16);
+    v5 = v11 != 0 ? ((EQueuedReloadAnim *)v11)->Construct_0040b310((const char *)(*(int *)((int)skelAnimShared + 24)), *(int *)((int)skelAnimShared + 96), *(int *)((int)skelAnimShared + 100)) : 0;
+    if (((EQueuedReloadAnim *)v5)->Init_0040b510((EMemType)9)) {
+        ((Bits8<2, 1> *)&*(unsigned char *)((int)skelAnimShared + 104))->v = 1;
+        ((List<int> *)this)->Add(v5);
+        Space<8>();
+        return;
+    }
+    delete (D_0040b430 *)v5;
+    Space<24>();
+}
+
+// EAnimManager::BlockOnReloadQueue()
+int EAnimManager::BlockOnReloadQueue()
+{
+    S8 v5;
+
+    v5.m[0] = (int)this;
+    v5.m[1] = 0;
+    for (; Bool((int)((unsigned int)v5.m[1] < ((unsigned int)*(int *)v5.m[0] >> 5 & 0x7ffffff))); v5.m[1] = v5.m[1] + 1) {
+        ((Unk *)*(int *)((Iter<0, 8, 4> *)&v5)->At())->Func_0040b9a0();
+    }
+    return Func_0040a7f0(0.0f);
+}
+
 int Func_0040a7c0(int a0, int a1, int a2, int a3)
 {
     int v5;
@@ -497,6 +610,23 @@ void EAnimManager::Get_0040a9f0()
     Func_00408960(0, 0);
 }
 
+void Class_0040aa50::Func_0040aa50()
+{
+    switch (m_c) {
+    case 0:
+        for (m_4 = 0; (unsigned int)m_4 < *(unsigned int *)(m_0 + 0x1c); m_4 = m_4 + 1) {
+            m_8 = ((int *)*(int *)(m_0 + 0x18))[m_4];
+            while (m_8 != -1) {
+                m_c = 1;
+                return;
+    case 1:
+                m_8 = *(int *)(*(int *)(m_0 + 0x8) + (m_8 & 0x7fffffff) * 12 + 8);
+            }
+        }
+        m_c = 2;
+    }
+}
+
 int EStream::Func_0040ab00()
 {
     return 0;
@@ -511,7 +641,7 @@ int EStream::Func_0040ab10(int a0)
     return (int)this;
 }
 
-int Class_0040ab40::Func_0040ab40()
+int Class_0040aa50::Func_0040ab40()
 {
     int v21;
     int v11;
@@ -549,6 +679,18 @@ void Class_00407c90::Func_0040acc0(int a0, int a1, int a2)
     (int)memmove((void *)(a0 * a1 + v5), (const void *)((a1 + a2) * a0 + v5), (((unsigned int)m_0 >> 5 & 0x7ffffff) - (a1 + a2)) * a0);
     ((Bits32<5, 27> *)&m_0)->v = ((unsigned int)m_0 >> 5 & 0x7ffffff) - a2;
     Func_0040ad50(a0);
+}
+
+void Class_00407c90::Func_0040ad50(int a0)
+{
+    S24 v5;
+
+    if (!((unsigned int)m_0 >> 5 & 0x7ffffff) || ((unsigned int)m_4 >> 1 & 0x7fffffff) - ((unsigned int)m_0 >> 5 & 0x7ffffff) > ((unsigned int)(((unsigned int)m_0 >> 5 & 0x7ffffff) * 3) >> 3) * 2 + 32) {
+        if (((unsigned int)m_0 >> 5 & 0x7ffffff) == ((unsigned int)m_4 >> 1 & 0x7fffffff)) {
+            return;
+        }
+        Func_00408960(a0, (unsigned int)m_0 >> 5 & 0x7ffffff);
+    }
 }
 
 int EFileStream::Func_0040ae60(int a0)

@@ -11,20 +11,29 @@ struct S28 { int m[7]; };
 struct S32 { int m[8]; };
 struct S36 { int m[9]; };
 struct S40 { int m[10]; };
+struct S44 { int m[11]; };
 struct S48 { int m[12]; };
 struct S56 { int m[14]; };
 struct S60 { int m[15]; };
+struct S32000 { int m[8000]; };
+struct S65536 { int m[16384]; };
 
 __declspec(align(16)) struct A64 { int m[16]; };
 
 // globals, named after their address
+extern S16 g_7914e4_v4;
+extern S16 g_791528_v4;
+extern __int64 g_786ab8_x;
 extern char g_783a3c_c;
 extern char g_783a58_c;
 extern char g_784a60_c;
 extern char g_785a60_c;
 extern char g_795870_c;
 extern float g_7021cc_f;
+extern float g_704acc_f;
 extern float g_783a48_f;
+extern int g_780afc;
+extern int g_784a58;
 extern int g_786a68;
 extern int g_786a70;
 extern int g_786a74;
@@ -35,25 +44,70 @@ extern int g_795768;
 extern int g_79576c;
 extern int g_795770;
 extern int g_795868;
+extern unsigned char g_782f01_b;
 extern unsigned char g_786a64_b;
+extern unsigned char g_78ca68_b;
 
 struct D_0045b110 {
     ~D_0045b110();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V24_ii {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual int Call(int);
+};
+
+extern "C" __declspec(dllimport) int __stdcall DefWindowProcA(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall DestroyWindow(int);
 extern "C" __declspec(dllimport) int __stdcall DispatchMessageA(int);
+extern "C" __declspec(dllimport) int __stdcall GetDriveTypeA(int);
 extern "C" __declspec(dllimport) int __stdcall GetForegroundWindow();
+extern "C" __declspec(dllimport) int __stdcall GetLogicalDriveStringsA(int, int);
 extern "C" __declspec(dllimport) int __stdcall GetModuleHandleA(int, int, int, int);
+extern "C" __declspec(dllimport) int __stdcall GetVolumeInformationA(int, int, int, int, int, int, int, int);
 extern "C" __declspec(dllimport) int __stdcall LoadStringA(int);
+extern "C" __declspec(dllimport) int __stdcall MessageBoxA(int, const char *, const char *, int);
 extern "C" __declspec(dllimport) int __stdcall PeekMessageA(int, int, int, int, int);
+extern "C" __declspec(dllimport) void __stdcall PostQuitMessage(int);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(int);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(int);
+extern "C" __declspec(dllimport) int __stdcall SendInput(int, int, int);
+extern "C" __declspec(dllimport) int __stdcall SetCursor(int);
+extern "C" __declspec(dllimport) int __stdcall SetErrorMode(int);
 extern "C" __declspec(dllimport) int __stdcall TlsGetValue(int);
 extern "C" __declspec(dllimport) int __stdcall TranslateMessage(int);
+extern "C" __declspec(dllimport) int __stdcall ValidateRect(int, int);
 
 // member functions of any class
 struct Unk {
     int Func_00401dc0(int, int);
     int Func_00401e20(int, int);
+    int Func_00401e80(int, float);
     int Func_00408960(int, int);
     int Func_00408bc0(int, int, int);
     int Func_00408ca0(int, int);
@@ -74,7 +128,9 @@ struct Unk {
     int Func_0045ad70(int);
     unsigned char Func_0045f3c0(int, int, int);
     bool Func_0045f6e0(int, int, int, int, int, int, int, int, int);
+    int Func_0045fe00(int, int, int, int, int, int, int, int, int, int, int);
     int Func_004634b0();
+    int Func_00463640();
     int Func_004637a0();
     int Func_00464a30();
     int Func_00464a80(int, int);
@@ -102,17 +158,21 @@ struct Unk {
     int Func_00465200(int, int, int);
     int Func_00465290(int);
     int Func_004652f0(int);
+    int Func_005356b0(int, int);
 };
 
 int Func_0045f610(int, int);
 float Func_004649b0(float);
-int Func_00465360();
+void Func_00465360();
 bool Func_00465440();
 unsigned char Func_00465460();
+bool Func_004654e0(int, int, int);
 void Func_00465660(int);
 void Func_00465670(int);
 void Func_00465680(int);
 void Func_00465de0(int);
+int __stdcall Func_00465e00(int, int, int, int);
+int Func_006ed06e(int, int, int);
 int InSight(EVec3 &, EVec3 &, EVec3 &, EVec3 &);
 float NormalizeAngle(float);
 
@@ -134,13 +194,16 @@ public:
     int m_8;
 };
 
-class Class_0045f3c0 : public Unk {
+class Class_0045c3e0 : public Unk {
 public:
     unsigned char Func_0045f3c0(int a0, int a1, int a2);
+    int Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10);
 
     char pad0[0x18];
     int m_18;
     int m_1c;
+    char pad20[0x4];
+    int m_24;
 };
 
 class Class_0045f6e0 : public Unk {
@@ -264,6 +327,7 @@ public:
     bool HasCollisionPoly(int a0);
     bool GetCollisionPoly_0045c6d0(int a0, int a1);
     void RenderReachable_0045c8a0(int a0, int a1);
+    int RenderNavConnectors();
     void RenderNavLink(ENavLink &navLink, int a1, int a2, int a3);
     void RenderPoly_0045e5a0(unsigned int a0, unsigned int a1, EVec4 *vec4);
     void RenderPoly_0045e6d0(unsigned int a0, EVec4 *vec4);
@@ -275,16 +339,19 @@ public:
     bool RegisterObject(EEntity *entity, int a1, int a2);
     bool DeregisterObject(EEntity *entity, int a1, int a2);
     void DumpInfo();
+    void CleanupReferences();
     void ClearObstacles();
     unsigned char HasStraightPath(ENavQuery *navQuery);
+    int GetMemUsage();
+    int GetNextSolidPoly(int a0, int a1, int a2);
+    int GetLastSolidPoly(int a0, int a1, int a2);
     int FindExitEdge(int, const EVec3 &, EVec3 &);
     bool GetCollisionPoly_0045c6d0(int, ECollisionPoly2 &);
     bool GetCollisionTri(int, ETri3 &);
-    int GetLastSolidPoly(int, int, int);
-    int GetNextSolidPoly(int, int, int);
-    bool IsReachable_0045e850(ENavQuery *);
+    bool IsReachable_0045e850(int);
     int RenderPoly_0045e6d0(int, int);
     int RenderReachable_0045c8d0(int);
+    void Part_00463640_1(int &a100, int &a101);
 
     char pad0[0x10];
     int m_10;
@@ -293,7 +360,12 @@ public:
     int m_1c;
     char pad20[0x4];
     int m_24;
-    char pad28[0x24];
+    int m_28;
+    char pad2c[0x8];
+    int m_34;
+    char pad38[0x8];
+    int m_40;
+    char pad44[0x8];
     int m_4c;
     char pad50[0x4];
     int m_54;
@@ -301,6 +373,7 @@ public:
     char pad5c[0x4];
     int m_60;
     int m_64;
+    int m_68;
 };
 
 class ENavQuery : public Unk {
@@ -634,6 +707,166 @@ void ENavMesh::RenderReachable_0045c8a0(int a0, int a1)
     ((ENavMesh *)v5)->RenderReachable_0045c8d0(a1);
 }
 
+// ENavMesh::RenderNavConnectors()
+int ENavMesh::RenderNavConnectors()
+{
+    S8 v52;
+    int v216;
+    S12 v212;
+    float v189;
+    int v185;
+    S12 v181;
+    float v137;
+    S44 v133;
+    S60 v31;
+    int v25;
+    int v12;
+    int v7;
+    int v236;
+    int v232;
+    int v227;
+    int v223;
+    int v198;
+    S12 v194;
+    S12 v190;
+    S12 v148;
+    S12 v144;
+    int v140;
+    S12 v106;
+    S12 v102;
+    S12 v96;
+    S16 v85;
+    int v80;
+    S12 v43;
+    int v38;
+    S12 v34;
+    S40 v24;
+    int v19;
+    int v8;
+    S12 v157;
+    int v153;
+    S12 v117;
+    int v113;
+    S12 v94;
+    S12 v93;
+    int v92;
+    S12 v91;
+    S12 v83;
+    S12 v70;
+    S12 v59;
+    int v45;
+    unsigned char v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    S12 v5;
+
+    v198 = TlsGetValue(g_795868);
+    if (v198 != (int)&g_795870_c) {
+        v223 = 0;
+    }
+    if (v198 != 0) {
+        v227 = v198;
+        goto L_45de5a;
+    }
+    v227 = (int)&g_795870_c;
+    L_45de5a:;
+    ((Unk *)&v5)->Func_00408d40(v227);
+    if (((unsigned int)m_4c >> 5 & 0x7ffffff)) {
+        v11 = 0;
+        for (; (unsigned int)v11 < ((unsigned int)m_4c >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            if (!g_78ca68_b || v11 == g_780afc) {
+                v21 = (v11 << 7) + m_54;
+                ((ENavMesh *)v21)->RenderNavConnectors();
+            }
+        }
+    } else {
+        if (((unsigned int)m_1c >> 5 & 0x7ffffff)) {
+            v236 = TlsGetValue(g_795868);
+            if (v236 != (int)&g_795870_c) {
+                v7 = 0;
+            }
+            if (v236 != 0) {
+                v12 = v236;
+                goto L_45df41;
+            }
+            v12 = (int)&g_795870_c;
+            L_45df41:;
+            v25 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+            v140 = ((Unk *)v12)->Func_00408ca0(v25, 0);
+            v26 = v140;
+            Func_006ed06e(v26, 0, (unsigned int)m_1c >> 5 & 0x7ffffff);  // msvcr90.dll!memset
+            v28 = 0;
+            for (; (unsigned int)v28 < ((unsigned int)m_1c >> 5 & 0x7ffffff); v28 = v28 + 1) {
+                if (*(unsigned char *)(v26 + v28)) {
+                    continue;
+                }
+                *(unsigned char *)(v26 + v28) = 1;
+                v19 = (v28 << 5) + m_24;
+                ((Unk *)&v24)->Func_00418be0();
+                ((Unk *)&v91)->Func_00418be0();
+                ((Unk *)&v106)->Func_00418be0();
+                if (GetCollisionTri(v28, *(ETri3 *)&v24)) {
+                    continue;
+                }
+                v39 = 0;
+                *(char *)((char *)&v24 + 39) = 0;
+                if (*(int *)(v19 + 8) != -1) {
+                    if (!GetCollisionTri(*(int *)(v19 + 8), *(ETri3 *)&v91)) {
+                        continue;
+                    }
+                } else {
+                    if (*(int *)(v19 + 12) != -1) {
+                        if (!GetCollisionTri(*(int *)(v19 + 12), *(ETri3 *)&v91)) {
+                            continue;
+                        }
+                    } else {
+                        continue;
+                    }
+                }
+                v45 = *(int *)(v19 + 16);
+                if (v45 == -1) {
+                    continue;
+                }
+                *(unsigned char *)(v26 + v45) = 1;
+                v92 = (v45 << 5) + m_24;
+                if (*(int *)(v92 + 8) != -1) {
+                    if (!GetCollisionTri(*(int *)(v92 + 8), *(ETri3 *)&v106)) {
+                        continue;
+                    }
+                } else {
+                    if (*(int *)(v92 + 12) != -1) {
+                        if (!GetCollisionTri(*(int *)(v92 + 12), *(ETri3 *)&v106)) {
+                            continue;
+                        }
+                    } else {
+                        continue;
+                    }
+                }
+                *(S16 *)&v85 = g_791528_v4;
+                *(S16 *)&v80 = g_791528_v4;
+                *(S16 *)&v38 = g_791528_v4;
+                *(S16 *)&v8 = g_7914e4_v4;
+                *(S16 *)&v153 = g_7914e4_v4;
+                *(S16 *)&v113 = g_7914e4_v4;
+                ((Unk *)((Unk *)((Unk *)&v91)->Func_00401dc0((int)&v144, (int)&v83))->Func_00401dc0((int)&v148, (int)&v70))->Func_0045aaa0((int)&v59, 3.0f);
+                ((Unk *)((Unk *)((Unk *)&v106)->Func_00401dc0((int)&v190, (int)&v102))->Func_00401dc0((int)&v194, (int)&v96))->Func_0045aaa0((int)&v93, 3.0f);
+                v185 = *(int *)(g_78bc20 + 0x1c4);
+                *(S12 *)&v181 = *(S12 *)&v59;
+                v137 = 1e+01f;
+                ((Unk *)v185)->Func_00418cb0((int)&v181, 0);
+                v216 = *(int *)(g_78bc20 + 0x1c4);
+                *(S12 *)&v212 = *(S12 *)&v93;
+                v189 = 1e+01f;
+                ((Unk *)v216)->Func_00418cb0((int)&v212, 0);
+                ((Unk *)*(int *)(g_78bc20 + 0x1c4))->Func_00418c90((int)&v59, (int)&v93, (int)&v85, 0);
+            }
+        }
+    }
+    return ((Unk *)&v5)->Func_00408db0();
+}
+
 // ENavMesh::RenderNavLink(ENavLink&, int, int, int)
 void ENavMesh::RenderNavLink(ENavLink &navLink, int a1, int a2, int a3)
 {
@@ -806,10 +1039,10 @@ bool ENavMesh::IsReachable_0045e7e0(int a0, int a1, int a2, int a3, float a4, co
     v21 = (int)vec3_2;
     v5 = (int)vec3_3;
     *(S16 *)&v45 = *(S16 *)&entity;
-    return IsReachable_0045e850((ENavQuery *)&v91);
+    return IsReachable_0045e850((int)&v91);
 }
 
-unsigned char Class_0045f3c0::Func_0045f3c0(int a0, int a1, int a2)
+unsigned char Class_0045c3e0::Func_0045f3c0(int a0, int a1, int a2)
 {
     int v21;
     int v11;
@@ -869,6 +1102,84 @@ int Func_0045f610(int a0, int a1)
 bool Class_0045f6e0::Func_0045f6e0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8)
 {
     return false;
+}
+
+int Class_0045c3e0::Func_0045fe00(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10)
+{
+    S8 v43;
+    S60 v38;
+    S60 v34;
+    float v24;
+    S12 v19;
+    S12 v8;
+    S12 v157;
+    S12 v153;
+    S12 v117;
+    S12 v113;
+    S12 v94;
+    S12 v93;
+    S12 v92;
+    S12 v91;
+    unsigned char v83;
+    S12 v70;
+    int v59;
+    int v45;
+    int v39;
+    float v28;
+    float v26;
+    float v21;
+    int v11;
+    int v5;
+
+    v11 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+    v5 = ((int *)((((unsigned int)*(int *)(a1 + 16) >> 8 & 0x7fffff) << 5) + m_24 + 4))[a3];
+    if (v5 == ((unsigned int)*(int *)(a2 + 16) >> 8 & 0x7fffff)) {
+        v26 = ((EVec3 *)a9)->Dot(*(const EVec3 *)a6);
+        v28 = ((EVec3 *)a10)->Dot(*(const EVec3 *)a6);
+        v21 = v28 - v26;
+        v24 = RetF((float)fabs(v21));
+        if (v24 > g_704acc_f) {
+            if (v28 > v26) {
+                *(S12 *)a0 = *(S12 *)a9;
+                return a0;
+            } else {
+                *(S12 *)a0 = *(S12 *)a10;
+                return a0;
+            }
+        } else {
+            *(S12 *)a0 = *(S12 *)a6;
+            return a0;
+        }
+    }
+    if (v5 >= 0) {
+        ((Unk *)((Unk *)((Unk *)a7)->Func_00401dc0((int)&v113, a8))->Func_00401e80((int)&v117, 0.5f))->Func_00401e20((int)&v70, a4);
+        ((Unk *)&v70)->Func_00413310();  // EVec3::Normalize
+        *(S12 *)a0 = *(S12 *)&v70;
+        return a0;
+        v59 = ((unsigned int)*(int *)(a2 + 16) >> 8 & 0x7fffff) * v11 + v5 << 1;
+        v45 = v59 / 8;
+        v39 = v59 & 7;
+        v83 = *(unsigned char *)(*(int *)(m_18 + (K(0) << 2)) + v45) >> v39 & 3;
+        if (v83 > 0 && ((int *)((((unsigned int)*(int *)(a1 + 16) >> 8 & 0x7fffff) << 5) + m_24 + 4))[a3] >= 0) {
+            ((Unk *)&v94)->Func_00418be0();
+            if (!((ENavMesh *)this)->GetCollisionTri(v5, *(ETri3 *)&v94)) {
+                *(float *)a0 = 0.0f;
+                *(float *)(a0 + 4) = 0.0f;
+                *(float *)(a0 + 8) = 0.0f;
+                return a0;
+            }
+            ((Unk *)((Unk *)((Unk *)&v94)->Func_00401dc0((int)&v153, (int)&v93))->Func_00401dc0((int)&v157, (int)&v92))->Func_0045aaa0((int)&v91, 3.0f);
+            if ((double)((Unk *)((Unk *)a8)->Func_00401e20((int)&v8, (int)&v91))->Func_00422a10() < ((Unk *)((Unk *)a7)->Func_00401e20((int)&v19, (int)&v91))->Func_00422a10()) {
+                *(S12 *)a0 = *(S12 *)a10;
+                return a0;
+            } else {
+                *(S12 *)a0 = *(S12 *)a9;
+                return a0;
+            }
+        }
+    }
+    *(S12 *)a0 = *(S12 *)a9;
+    return a0;
 }
 
 // InSight(EVec3&, EVec3&, EVec3&, EVec3&)
@@ -1008,6 +1319,53 @@ void ENavMesh::DumpInfo()
             v11 = (v5 << 7) + m_54;
             ((Unk *)v11)->Func_004634b0();  // ENavMesh::DumpInfo()
         }
+    }
+}
+
+inline void ENavMesh::Part_00463640_1(int &a100, int &a101)
+{
+    int v28;
+    int v26;
+    int v21;
+    S16 v11;
+    int v5;
+    v5 = *(int *)(a100 + 8);
+    if (Bool((int)((*(int *)(v5 + 100) & 3) != 0))) {
+        ((Unk *)&a101)->Func_00464ef0();
+    } else {
+        v28 = (int)&a100;
+        v26 = a101;
+        v21 = *(int *)v28;
+        *(int *)v28 = *(int *)*(int *)v28;
+    }
+}
+
+// ENavMesh::CleanupReferences()
+void ENavMesh::CleanupReferences()
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (int)this + 104;
+    v5 = !K(0) ? (int)Enum(*(int *)(v11 + 16)) : (int)Enum(*(int *)(v11 + 20));
+    while (Bool((int)(v5 != 0))) {
+        Part_00463640_1(v5, v11);
+    }
+    v21 = 0;
+    for (; (unsigned int)v21 < ((unsigned int)m_58 >> 5 & 0x7ffffff); v21 = v21 + 1) {
+        v26 = v21 * 44 + m_60;
+        if (*(int *)(v26 + 16) != 0 && *(int *)(*(int *)(*(int *)(v26 + 16) + 8) + 20) != 0 && Bool((int)((*(int *)(*(int *)(*(int *)(*(int *)(v26 + 16) + 8) + 20) + 100) & 3) != 0))) {
+            *(int *)(v26 + 16) = 0;
+        }
+    }
+    v28 = 0;
+    for (; (unsigned int)v28 < ((unsigned int)m_4c >> 5 & 0x7ffffff); v28 = v28 + 1) {
+        v39 = (v28 << 7) + m_54;
+        ((Unk *)v39)->Func_00463640();  // ENavMesh::CleanupReferences()
     }
 }
 
@@ -1157,6 +1515,127 @@ unsigned char ENavMesh::HasStraightPath(ENavQuery *navQuery)
     ((Unk *)&v83)->Func_00408db0();
     ((Unk *)&v94)->Func_00408db0();
     return v34;
+}
+
+// ENavMesh::GetMemUsage()
+int ENavMesh::GetMemUsage()
+{
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 128;
+    v39 = m_68;
+    v5 = v5 + v39 * 4 + 24;
+    v5 = (((unsigned int)m_4c >> 5 & 0x7ffffff) << 7) + v5;
+    v5 = v5 + ((unsigned int)m_10 >> 5 & 0x7ffffff) * 4;
+    v21 = (unsigned int)m_1c >> 5 & 0x7ffffff;
+    v11 = (v21 * v21 * 2 + 7) / 8;
+    UNUSED(this);
+    UNUSED(K(1));
+    v5 = ((unsigned int)m_10 >> 5 & 0x7ffffff) * v11 + v5;
+    v5 = (((unsigned int)m_1c >> 5 & 0x7ffffff) << 5) + v5;
+    v5 = ((unsigned int)m_28 >> 5 & 0x7ffffff) * 12 + v5;
+    v5 = ((unsigned int)m_34 >> 5 & 0x7ffffff) * 12 + v5;
+    v5 = ((unsigned int)m_40 >> 5 & 0x7ffffff) * 12 + v5;
+    v5 = ((unsigned int)m_58 >> 5 & 0x7ffffff) * 44 + v5;
+    v26 = 0;
+    for (; (unsigned int)v26 < ((unsigned int)m_4c >> 5 & 0x7ffffff); v26 = v26 + 1) {
+        v28 = (v26 << 7) + m_54;
+        v5 = ((ENavMesh *)v28)->GetMemUsage() + v5;
+    }
+    return v5;
+}
+
+// ENavMesh::GetNextSolidPoly(int, int, int)
+int ENavMesh::GetNextSolidPoly(int a0, int a1, int a2)
+{
+    S12 v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    S12 v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v26 = Func_0045f3c0(a0, a1, a2);
+    if (v26) {
+        v5 = ((int *)((a0 << 5) + m_24 + 4))[v26];
+        goto L_46425a;
+    }
+    v5 = -1;
+    L_46425a:;
+    while (v5 != -1 && v5 != a1) {
+        v11 = (v5 << 5) + m_24;
+        if (*(int *)(v11 + 4) == -1) {
+            v70 = Func_0045f3c0(v5, a1, a2);
+            if (v70) {
+                v5 = ((int *)((v5 << 5) + m_24 + 4))[v70];
+                goto L_4642c1;
+            }
+            v5 = -1;
+            L_4642c1:;
+        } else {
+            return v5;
+        }
+    }
+    if (v5 == a1 && *(int *)((v21 = (v5 << 5) + m_24, v21) + 4) == -1) {
+        v5 = -1;
+    }
+    return v5;
+}
+
+// ENavMesh::GetLastSolidPoly(int, int, int)
+int ENavMesh::GetLastSolidPoly(int a0, int a1, int a2)
+{
+    S12 v59;
+    unsigned char v45;
+    S12 v39;
+    unsigned char v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v11 = (a0 << 5) + m_24;
+    if (*(int *)(v11 + 4) != -1) {
+        v21 = a0;
+    } else {
+        v21 = -1;
+    }
+    v28 = Func_0045f3c0(a0, a1, a2);
+    if (v28) {
+        v5 = ((int *)((a0 << 5) + m_24 + 4))[v28];
+        goto L_464371;
+    }
+    v5 = -1;
+    L_464371:;
+    while (v5 != -1 && v5 != a1) {
+        v26 = (v5 << 5) + m_24;
+        if (*(int *)(v26 + 4) != -1) {
+            v21 = v5;
+        }
+        v45 = Func_0045f3c0(v5, a1, a2);
+        if (v45) {
+            v5 = ((int *)((v5 << 5) + m_24 + 4))[v45];
+            goto L_4643de;
+        }
+        v5 = -1;
+        L_4643de:;
+    }
+    if (v5 == -1) {
+        return -1;
+    }
+    return v21;
 }
 
 float Func_004649b0(float a0)
@@ -1498,6 +1977,32 @@ int Class_00465290::Func_004652f0(int a0)
     return a0;
 }
 
+void Func_00465360()
+{
+    S8 v39;
+    S28 v28;
+    int v26;
+    S8 v21;
+    S8 v11;
+    int v5;
+
+    v5 = 30;
+    QueryPerformanceCounter((int)&v21);
+    QueryPerformanceFrequency((int)&v11);
+    *(__int64 *)&v39 = *(__int64 *)&v21 + *(__int64 *)&v11 * 30;
+    if (g_786ab8_x >= *(__int64 *)&v39 || g_786ab8_x < *(__int64 *)&v21) {
+        g_786ab8_x = *(__int64 *)&v21 + *(__int64 *)&v11 * 30;
+        *(int *)&v28 = 0;
+        *(int *)((int)&v28 + 4) = 0;
+        *(int *)((int)&v28 + 8) = 0;
+        *(int *)((int)&v28 + 12) = 0;
+        *(int *)((int)&v28 + 16) = 1;
+        *(int *)((int)&v28 + 20) = 0;
+        *(int *)((int)&v28 + 24) = 0;
+        v26 = SendInput(1, (int)&v28, 28);
+    }
+}
+
 bool Func_00465440()
 {
     return (int)(GetForegroundWindow() == g_786a70);
@@ -1525,6 +2030,39 @@ unsigned char Func_00465460()
         }
     }
     return g_786a64_b;
+}
+
+bool Func_004654e0(int a0, int a1, int a2)
+{
+    int v39;
+    S32000 v28;
+    int v26;
+    unsigned char v11;
+    S65536 v5;
+
+    GetLogicalDriveStringsA(0xfffe, (int)&v5);
+    v11 = 0;
+    while (!v11) {
+        v26 = (int)&v5;
+        while (*(char *)v26) {
+            _snprintf((char *)&v28, 8, "Unknown");
+            SetErrorMode(1);
+            GetVolumeInformationA(v26, (int)&v28, 0x7cff, 0, 0, 0, 0, 0);
+            SetErrorMode(0);
+            if (GetDriveTypeA(v26) == 5) {
+                v11 = 1;
+                strncpy((char *)a1, (const char *)v26, a2);
+            }
+            v26 = v26 + strlen((const char *)v26) + 1;
+        }
+        if (!v11) {
+            v39 = MessageBoxA(a0, "Failed to find Psychonauts CD - please insert disc", "Disc Failure", 5);
+            if (v39 == 2) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 void Func_00465660(int a0)
@@ -1564,4 +2102,53 @@ void Func_00465680(int a0)
 void Func_00465de0(int a0)
 {
     _aligned_free((void *)a0);
+}
+
+int __stdcall Func_00465e00(int a0, int a1, int a2, int a3)
+{
+    int v5;
+
+    v5 = 0;
+    switch ((unsigned int)a1) {
+    case 1:
+        break;
+    case 0x10:
+        DestroyWindow(a0);
+        break;
+    case 2:
+        PostQuitMessage(0);
+        break;
+    case 0xf:
+        ValidateRect(a0, 0);
+        break;
+    case 0x102:
+        if (g_784a58 != 0) {
+            ((Unk *)g_784a58)->Func_005356b0(a2, 1);
+        }
+        break;
+    case 0x201:
+        if (!g_782f01_b) {
+            SetCursor(0);
+            if (g_784a58 != 0) {
+                ((V24_ii *)g_784a58)->Call(1);
+            }
+        }
+        break;
+    case 6:
+        if (a2 == 0) {
+            SetCursor(0);
+            if (g_784a58 != 0) {
+                ((V24_ii *)g_784a58)->Call(0);
+            }
+        }
+        break;
+    case 0x112:
+        if (a2 != 0xf140 && a2 != 0xf170) {
+            v5 = DefWindowProcA(a0, a1, a2, a3);
+        }
+        break;
+    default:
+        v5 = DefWindowProcA(a0, a1, a2, a3);
+    }
+    return v5;
 }

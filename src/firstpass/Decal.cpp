@@ -2,13 +2,19 @@
 
 #include "firstpass.h"
 
+struct S8 { int m[2]; };
 struct S12 { int m[3]; };
+struct S16 { int m[4]; };
 struct S24 { int m[6]; };
 struct S40 { int m[10]; };
 struct S48 { int m[12]; };
 struct S60 { int m[15]; };
 
 // globals, named after their address
+extern S12 g_7831cc_v3;
+extern char g_7831cc_c;
+extern float g_7037c8_f;
+extern float g_7831d8_f;
 extern int g_78bc20;
 
 struct D_0041b5d0 {
@@ -27,6 +33,8 @@ struct Unk {
     int Func_00401e20(int, int);
     int Func_00401e80(int, float);
     int Func_00408960(int, int);
+    int Func_004121d0();
+    float Func_00413310();
     int Func_0041b5d0();
     void Func_0041b5f0();
     int Func_0041b650(int, int);
@@ -36,7 +44,7 @@ struct Unk {
     int Func_0041b8c0(const char *, int, int, int);
     int Func_0041b8c0(int, int, int, int);
     void Func_0041b990();
-    int Func_0041bc00(int);
+    void Func_0041bc00(int);
     void Func_0041bcb0(int);
     void Func_0041bce0();
     int Func_0041bd90(int);
@@ -47,6 +55,7 @@ struct Unk {
     bool Func_0041bf70(int, int);
     bool Func_0041bf70(int, unsigned char);
     int Func_0041c0e0(int, int);
+    int Func_0044d800(int);
 };
 
 int Func_0041b4c0(int, int);
@@ -107,15 +116,20 @@ public:
     int m_18;
 };
 
-class Class_0041bcb0 : public Unk {
+class Class_0041bc00 : public Unk {
 public:
+    void Func_0041bc00(int a0);
     void Func_0041bcb0(int a0);
     int Func_0041bd90(int a0);
     int Func_0041bdd0(int a0);
     void Func_0041be00(int a0, int a1, int a2);
 
-    char pad0[0x18];
+    char pad0[0x10];
+    int m_10;
+    int m_14;
     int m_18;
+    char pad1c[0x4];
+    int m_20;
 };
 
 class Class_0041bce0 : public Unk {
@@ -169,12 +183,27 @@ public:
     float m_3c;
 };
 
+class DFMath : public Unk {
+public:
+    static bool TestIntersection_00695fe0(const ESphere &, const EBox3 &);
+};
+
 class EDecal : public Unk {
 public:
     int Construct();
     int Release();
 
-    char pad0[0x54];
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+    char pad30[0x24];
     int m_54;
     char pad58[0xc];
     float m_64;
@@ -188,7 +217,9 @@ public:
     void Clear();
     bool RestoreSize();
     void AddDecal(unsigned int a0, const EVec3 &vec3, const EVec3 &vec3_2, const EVec3 &vec3_3, float a4, unsigned int a5, const EVec4 *vec4, const EVec2 *vec2, int a8, float a9);
+    int AttachDecal(unsigned int a0, const ECollide &collide, const EVec3 &vec3, float a3, unsigned int a4, const EVec4 *vec4, const EVec2 *vec2, int a7, float a8, float a9);
     void attachDecalToDomain(EDecal *decal, EDomain *domain);
+    void attachDecalToMesh(EDecal *decal, EMesh *mesh);
     void RemoveDecal(unsigned int a0);
     void ExpireDecal(unsigned int a0);
     unsigned char RemoveReferences(EMesh *mesh, unsigned int a1);
@@ -196,7 +227,8 @@ public:
     void generateVertices(VERTEX_1TEX_DIFF *vERTEX_1TEX_DIFF, EDecal *decal);
     void CleanupReferences();
     int attachDecalToDomain(int, int);
-    int attachDecalToMesh(EDecal *, EMesh *);
+    int attachDecalToMesh(int, int);
+    bool setupMeshFrag(EDecal *, EMeshFrag *, int, unsigned int *);
 
     int m_0;
     int m_4;
@@ -285,6 +317,116 @@ void EDecalManager::AddDecal(unsigned int a0, const EVec3 &vec3, const EVec3 &ve
     *(float *)(v11 + 100) = a9;
 }
 
+// EDecalManager::AttachDecal(unsigned int, ECollide const&, EVec3 const&, float, unsigned int, EVec4 const*, EVec2 const*, float, float, float)
+int EDecalManager::AttachDecal(unsigned int a0, const ECollide &collide, const EVec3 &vec3, float a3, unsigned int a4, const EVec4 *vec4, const EVec2 *vec2, int a7, float a8, float a9)
+{
+    int v19;
+    float v8;
+    int v157;
+    double v153;
+    double v117;
+    S8 v113;
+    S60 v94;
+    S60 v93;
+    S60 v92;
+    S60 v91;
+    S12 v83;
+    S12 v70;
+    float v59;
+    S12 v45;
+    float v39;
+    S12 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (a0 == 0) {
+        return 0;
+    }
+    if (!((Unk *)&collide)->Func_004121d0()) {
+        return 0;
+    }
+    v5 = ((EDecal *)m_0)->Release();
+    if (v5 == 0) {
+        return 0;
+    }
+    v11 = ((Unk *)m_0)->Func_0041bdd0(v5);
+    *(int *)(v11 + 4) = a0;
+    *(int *)(v11 + 8) = a4;
+    *(int *)(v11 + 88) = 0;
+    if (vec4 != 0) {
+        if (*(float *)((int)vec4 + 12) < 0.0f) {
+            *(S16 *)&v45 = *(S16 *)vec4;
+            v39 = -v39;
+            *(int *)(v11 + 12) = Func_0041c510((int)&v45);
+            *(int *)(v11 + 88) = *(int *)(v11 + 88) | 1;
+        } else {
+            *(int *)(v11 + 12) = Func_0041c510((int)vec4);
+        }
+    } else {
+        *(int *)(v11 + 12) = vec4 != 0 ? Func_0041c510((int)vec4) : -1;
+    }
+    *(int *)(v11 + 68) = ((Unk *)&collide)->Func_004121d0();
+    *(S12 *)(v11 + 16) = *(S12 *)((int)&collide + 20);
+    *(S12 *)(v11 + 40) = *(S12 *)((Unk *)&vec3)->Func_00401e80((int)&v70, vec2 != 0 ? *(float *)((int)vec2 + 4) : 1.0f);
+    *(S12 *)(v11 + 28) = *(S12 *)((int)&collide + 144);
+    ((EVec3 *)&vec3)->Cross((int)&v28, (int)&collide + 144);
+    ((Unk *)&v28)->Func_00413310();  // EVec3::Normalize
+    *(S12 *)(v11 + 52) = *(S12 *)((Unk *)&v28)->Func_00401e80((int)&v83, vec2 != 0 ? *(float *)vec2 : 1.0f);
+    v117 = *(double *)(g_78bc20 + 0x150);
+    *(float *)(v11 + 96) = v117;
+    if (a3 < 0.0f) {
+        *(float *)(v11 + 92) = -1.0f;
+    } else {
+        v153 = *(double *)(g_78bc20 + 0x150);
+        *(float *)(v11 + 92) = a3 + v153;
+    }
+    if (a8 < 0.0f) {
+        a8 = 0.0f;
+    }
+    if (a9 < 0.0f) {
+        a9 = 0.0f;
+    }
+    if (a8 + a9 > a3) {
+        if (a3 < 0.0f) {
+            a9 = 0.0f;
+        } else {
+            if (a3 > g_7037c8_f) {
+                v59 = a8 + a9;
+                a8 = a3 / v59 * a8;
+                a9 = a3 / v59 * a9;
+            } else {
+                a9 = 0.0f;
+                a8 = a9;
+            }
+        }
+    }
+    *(float *)(v11 + 100) = a8;
+    *(float *)(v11 + 104) = a9;
+    v157 = *(int *)(g_78bc20 + 0x8188);
+    if (*(int *)((int)&collide + 168) != v157) {
+        *(int *)(v11 + 64) = *(int *)((int)&collide + 168);
+    } else {
+        *(int *)(v11 + 64) = 0;
+    }
+    *(int *)(v11 + 84) = 0;
+    g_7831cc_v3 = *(S12 *)(v11 + 16);
+    v8 = (*(float *)((int)vec2 + 4) * *(float *)((int)vec2 + 4) + *(float *)vec2 * *(float *)vec2) / 4.0f;
+    g_7831d8_f = (float)(double)RetF(sqrt(v8));
+    v26 = (int)&g_7831cc_v3;
+    if (*(int *)(v11 + 64) != 0) {
+        attachDecalToMesh(v11, *(int *)(v11 + 68));
+    }
+    v19 = *(int *)(g_78bc20 + 0x1cc);
+    v21 = *(int *)(K(*(int *)v19) + 0x168);
+    attachDecalToDomain(v11, v21);
+    if (*(int *)(v11 + 84) == 0) {
+        *(float *)(v11 + 92) = 0.1f;
+    }
+    return v5;
+}
+
 // EDecalManager::attachDecalToDomain(EDecal*, EDomain*)
 void EDecalManager::attachDecalToDomain(EDecal *decal, EDomain *domain)
 {
@@ -305,7 +447,7 @@ void EDecalManager::attachDecalToDomain(EDecal *decal, EDomain *domain)
         v11 = *(int *)v11;
         v21 = *(int *)(v39 + 8);
         if (((Bits8<0, 1> *)&*(unsigned char *)(v21 + 148))->v) {
-            attachDecalToMesh(decal, (EMesh *)v21);
+            attachDecalToMesh((int)decal, v21);
         }
     }
     v45 = *(int *)((int)domain + 20);
@@ -317,6 +459,32 @@ void EDecalManager::attachDecalToDomain(EDecal *decal, EDomain *domain)
         v70 = *(unsigned char *)(v26 + 72);
         if (!v70) {
             attachDecalToDomain((int)decal, v26);
+        }
+    }
+}
+
+// EDecalManager::attachDecalToMesh(EDecal*, EMesh*)
+void EDecalManager::attachDecalToMesh(EDecal *decal, EMesh *mesh)
+{
+    S24 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = 0;
+    for (; (unsigned int)v5 < ((unsigned int)*(int *)((int)mesh + 60) >> 5 & 0x7ffffff) && *(int *)((int)decal + 84) < 40; v5 = v5 + 1) {
+        v11 = ((int *)*(int *)((int)mesh + 68))[v5];
+        if (DFMath::TestIntersection_00695fe0(*(const ESphere *)&g_7831cc_c, *(const EBox3 *)(((Unk *)v11)->Func_0044d800((int)&v28)))) {
+            setupMeshFrag(decal, (EMeshFrag *)v11, 0, 0);
+        }
+    }
+    UNUSED(this);
+    v21 = 0;
+    for (; (unsigned int)v21 < ((unsigned int)*(int *)((int)mesh + 72) >> 5 & 0x7ffffff); v21 = v21 + 1) {
+        v26 = ((int *)*(int *)((int)mesh + 80))[v21];
+        if (((Bits8<0, 1> *)&*(unsigned char *)(v26 + 148))->v) {
+            attachDecalToMesh((int)decal, v26);
         }
     }
 }
@@ -625,7 +793,81 @@ void Class_0041b990::Func_0041b990()
     }
 }
 
-void Class_0041bcb0::Func_0041bcb0(int a0)
+// EDecal::Release()
+int EDecal::Release()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 108, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 108);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 108 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 108 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 108) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EDecal *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16 | v5 & 0xffff);
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
+void Class_0041bc00::Func_0041bc00(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_0041b5d0 *)a0)->~D_0041b5d0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 108;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
+}
+
+void Class_0041bc00::Func_0041bcb0(int a0)
 {
     int v5;
 
@@ -654,7 +896,7 @@ void Class_0041bce0::Func_0041bce0()
     m_24 = -0x8000;
 }
 
-int Class_0041bcb0::Func_0041bd90(int a0)
+int Class_0041bc00::Func_0041bd90(int a0)
 {
     int v11;
     int v5;
@@ -669,7 +911,7 @@ int Class_0041bcb0::Func_0041bd90(int a0)
     return 0;
 }
 
-int Class_0041bcb0::Func_0041bdd0(int a0)
+int Class_0041bc00::Func_0041bdd0(int a0)
 {
     int v5;
 
@@ -677,7 +919,7 @@ int Class_0041bcb0::Func_0041bdd0(int a0)
     return v5;
 }
 
-void Class_0041bcb0::Func_0041be00(int a0, int a1, int a2)
+void Class_0041bc00::Func_0041be00(int a0, int a1, int a2)
 {
     int v39;
     int v28;

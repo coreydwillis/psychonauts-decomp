@@ -3,14 +3,38 @@
 #include "firstpass.h"
 
 struct S8 { int m[2]; };
+struct S24 { int m[6]; };
+struct S256 { int m[64]; };
+
+struct NCD_0048d330_12 {
+    NCD_0048d330_12();
+    ~NCD_0048d330_12();
+    void *operator new[](size_t size) { return _aligned_malloc(size, 16); }
+    void *operator new[](size_t size, Heap *heap) { return (void *)heap->Func_00408ca0(size, 0); }
+    char m[12];
+};
+
+struct N4 {
+    char m[4];
+    void *operator new[](unsigned int size) { return _aligned_malloc(size, 16); }
+};
 
 // globals, named after their address
+extern char g_703640_c;
+extern char g_703650_c;
+extern char g_705284_c;
 extern float g_7055c0_f;
+extern int g_781d90;
 extern int g_78bc20;
 
 struct D_0048bc10 {
     ~D_0048bc10();
     void operator delete(void *p) { _aligned_free(p); }
+};
+
+// virtual functions of classes that are not known yet, the number is the slot in the vtable
+struct V0_iiii {
+    virtual int Call(int, int, int);
 };
 
 // member functions of any class
@@ -70,9 +94,12 @@ class EBlendAnim : public Unk {
 public:
     void update(float a0);
     void updateBlend(float a0);
+    void dynamicBind(const EBlendShape &blendShape);
+    void quickBind(const EBlendShapeController &blendShapeController);
     void SetAutoBlend(bool a0, float a1);
     int Construct();
     void Destruct();
+    float GetAnimCompletion();
     void notifySkelAnim();
     void setSkelAnim(ESkelAnim *skelAnim);
     void sync(bool a0, float a1, float a2);
@@ -95,6 +122,13 @@ public:
     int m_120;
 };
 
+class EBlendAnimChannel : public Unk {
+public:
+    int createSamples(unsigned int);
+    int loadFromMemory(EMemFile &);
+    int writeToFile(EStream &);
+};
+
 class EBlendAnimManager : public Unk {
 public:
     int AbortAsyncRequest_0048f7e0(EBlendAnimShared *);
@@ -105,13 +139,15 @@ public:
     int Construct();
     void Destruct();
     int loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFile);
+    int loadFromMemory_0048bdd0(char *a0, unsigned int a1);
     float getTotalTimeInSecs();
+    void createChannels(unsigned int a0, unsigned int a1);
     void copyChannelNames(const EBlendShape *blendShape);
-    int loadFromMemory_0048bdd0(char *, unsigned int);
+    void writeToFile(const char *str);
 
     int m_0;
     int m_4;
-    char pad8[0x4];
+    float m_8;
     unsigned char m_c;
     char padd[0x3];
     int m_10;
@@ -121,9 +157,33 @@ public:
     int m_20;
 };
 
+class EBlendShape : public Unk {
+public:
+    int targetIndex(const char *);
+};
+
+class EFileStream : public Unk {
+public:
+    int Destruct();
+};
+
+class EMemFile : public Unk {
+public:
+    int Close();
+    int Construct();
+    int Destruct();
+    bool Open(int, int, int, int);
+    int Read(void *, int, int);
+};
+
 class ESkelAnim : public Unk {
 public:
     int unsetBlendAnim();
+};
+
+class SingletonDFConsole : public Unk {
+public:
+    static int AddString(const char *);
 };
 
 // EBlendAnimShared::EBlendAnimShared()
@@ -205,6 +265,41 @@ int EBlendAnimShared::loadFromMemory_0048bd90(EDynamicCacheFile *dynamicCacheFil
     return loadFromMemory_0048bdd0((char *)v11, v5);
 }
 
+// EBlendAnimShared::loadFromMemory(char*, unsigned int)
+int EBlendAnimShared::loadFromMemory_0048bdd0(char *a0, unsigned int a1)
+{
+    S256 v39;
+    float v28;
+    int v26;
+    int v21;
+    int v11;
+    S24 v5;
+
+    ((EMemFile *)&v5)->Construct();
+    if (((EMemFile *)&v5)->Open((int)a0, a1, 1, 0)) {
+        ((EMemFile *)&v5)->Read((void *)&v11, 4, 1);
+        ((EMemFile *)&v5)->Read((void *)&v21, 4, 1);
+        ((EMemFile *)&v5)->Read((void *)this, 4, 1);
+        m_4 = (int)new NCD_0048d330_12[m_0];
+        m_8 = 0.0f;
+        v26 = 0;
+        for (; (unsigned int)v26 < m_0; v26 = v26 + 1) {
+            ((EBlendAnimChannel *)(v26 * 12 + m_4))->loadFromMemory(*(EMemFile *)&v5);
+            v28 = (float)(unsigned int)*(int *)(m_4 + v26 * 12 + 4) / 3e+01f;
+            if (v28 > m_8) {
+                m_8 = v28;
+            }
+        }
+        ((EMemFile *)&v5)->Close();
+        m_c = 1;
+    } else {
+        _snprintf((char *)(int)&v39, 255, "Failed to load blend animation");
+        SingletonDFConsole::AddString((const char *)&v39);
+        return ((EMemFile *)&v5)->Destruct();
+    }
+    return ((EMemFile *)&v5)->Destruct();
+}
+
 // EBlendAnimShared::getTotalTimeInSecs() const
 float EBlendAnimShared::getTotalTimeInSecs()
 {
@@ -228,6 +323,25 @@ float EBlendAnimShared::getTotalTimeInSecs()
     }
 }
 
+// EBlendAnimShared::createChannels(unsigned int, unsigned int)
+void EBlendAnimShared::createChannels(unsigned int a0, unsigned int a1)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = m_4;
+    v11 = v21;
+    v11 != 0 ? ((Unk *)v11)->Func_0048bcf0(3) : 0;
+    m_0 = a0;
+    Space<8>();
+    m_4 = (int)new NCD_0048d330_12[m_0];
+    v5 = 0;
+    for (; (unsigned int)v5 < m_0; v5 = v5 + 1) {
+        ((EBlendAnimChannel *)(v5 * 12 + m_4))->createSamples(a1);
+    }
+}
+
 // EBlendAnimShared::copyChannelNames(EBlendShape const*)
 void EBlendAnimShared::copyChannelNames(const EBlendShape *blendShape)
 {
@@ -241,6 +355,49 @@ void EBlendAnimShared::copyChannelNames(const EBlendShape *blendShape)
         v21 = v11 * 40 + *(int *)((int)blendShape + 28);
         ((Unk *)(v11 * 12 + m_4))->Func_0048d3b0(v21);
     }
+}
+
+// EBlendAnimShared::writeToFile(char const*)
+void EBlendAnimShared::writeToFile(const char *str)
+{
+    int v117;
+    int v113;
+    int v94;
+    int v93;
+    unsigned char v92;
+    unsigned char v91;
+    unsigned char v83;
+    unsigned char v70;
+    int v59;
+    unsigned char v45;
+    unsigned char v39;
+    unsigned char v28;
+    unsigned char v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v5 = ((V0_iiii *)g_781d90)->Call((int)str, 0xb00, 0);
+    if (v5 == 0) {
+        return;
+    }
+    v113 = (int)&g_703650_c;
+    v94 = 1;
+    v92 = 0;
+    v113 = (int)&g_703640_c;
+    v59 = v5;
+    v45 = (K(1) - 1 ? 0 : 1);
+    v113 = (int)&g_705284_c;
+    v11 = 0x45504241;
+    v21 = 100;
+    (((Unk *)&v113)->**(int (Unk::**)(int, int))&*(int *)(v113 + 8))((int)&v11, 4);
+    (((Unk *)&v113)->**(int (Unk::**)(int, int))&*(int *)(v113 + 8))((int)&v21, 4);
+    (((Unk *)&v113)->**(int (Unk::**)(int, int))&*(int *)(v113 + 8))((int)this, 4);
+    v117 = 0;
+    for (; (unsigned int)v117 < m_0; v117 = v117 + 1) {
+        ((EBlendAnimChannel *)(v117 * 12 + m_4))->writeToFile(*(EStream *)&v113);
+    }
+    ((EFileStream *)&v113)->Destruct();
 }
 
 // EBlendAnim::update(float)
@@ -283,6 +440,58 @@ void EBlendAnim::updateBlend(float a0)
     if (v5 && m_104 >= *(float *)(m_0 + 8) && !m_10d) {
         m_10e = 1;
         m_10c = 0;
+    }
+}
+
+// EBlendAnim::dynamicBind(EBlendShape const&)
+void EBlendAnim::dynamicBind(const EBlendShape &blendShape)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    Func_0048d310();
+    m_112 = 1;
+    if (*(int *)(m_0 + 4) == 0) {
+        return;
+    }
+    v21 = m_120;
+    _aligned_free((void *)v21);
+    m_120 = 0;
+    m_120 = K((int)new N4[*(int *)m_0]);
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)m_0; v5 = v5 + 1) {
+        v11 = ((EBlendShape *)&blendShape)->targetIndex((const char *)(Slot(*(int *)(v5 * 12 + *(int *)(m_0 + 4)))));
+        ((int *)m_120)[v5] = v11;
+    }
+}
+
+// EBlendAnim::quickBind(EBlendShapeController const&)
+void EBlendAnim::quickBind(const EBlendShapeController &blendShapeController)
+{
+    int v21;
+    int v11;
+    int v5;
+
+    Func_0048d310();
+    m_112 = 1;
+    if (*(int *)(m_0 + 4) == 0) {
+        return;
+    }
+    v21 = m_120;
+    _aligned_free((void *)v21);
+    m_120 = 0;
+    m_120 = ((int)new N4[*(int *)m_0]);
+    v5 = 0;
+    for (; (unsigned int)v5 < *(int *)m_0; v5 = v5 + 1) {
+        ((int *)m_120)[v5] = -1;
+        v11 = 0;
+        for (; (unsigned int)v11 < ((unsigned int)*(int *)&blendShapeController >> 5 & 0x7ffffff); v11 = v11 + 1) {
+            if (strcmp((const char *)(((int *)*(int *)((int)&blendShapeController + 8))[v11]), (const char *)(Slot(*(int *)(v5 * 12 + *(int *)(m_0 + 4))))) == 0) {
+                ((int *)m_120)[v5] = v11;
+                break;
+            }
+        }
     }
 }
 
@@ -336,6 +545,37 @@ void EBlendAnim::Destruct()
     }
     if (m_120 != 0) {
         _aligned_free((void *)Slot(m_120));
+    }
+}
+
+// EBlendAnim::GetAnimCompletion()
+float EBlendAnim::GetAnimCompletion()
+{
+    unsigned char v28;
+    float v26;
+    int v21;
+    int v11;
+    float v5;
+
+    v5 = 0.0f;
+    v28 = *(unsigned char *)(m_0 + 12);
+    if (!v28 || !SlotB(m_112)) {
+        return 0.0f;
+    }
+    v11 = 0;
+    for (; (unsigned int)v11 < *(int *)m_0; v11 = v11 + 1) {
+        v21 = ((int *)m_120)[v11];
+        if (v21 != -1) {
+            v26 = (float)(unsigned int)*(int *)(*(int *)(m_0 + 4) + v11 * 12 + 4) / 3e+01f;
+            if (v26 > v5) {
+                v5 = v26;
+            }
+        }
+    }
+    if (v5 > 0.0f) {
+        return (float)((float)fmod(RetF(m_104), v5) / v5);
+    } else {
+        return 1.0f;
     }
 }
 

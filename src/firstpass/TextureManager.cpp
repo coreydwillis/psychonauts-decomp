@@ -7,6 +7,7 @@ struct S24 { int m[6]; };
 struct S28 { int m[7]; };
 struct S52 { int m[13]; };
 struct S56 { int m[14]; };
+struct S60 { int m[15]; };
 struct S264 { int m[66]; };
 
 // globals, named after their address
@@ -30,6 +31,11 @@ struct D_004289b0 {
 
 struct D_004844d0 {
     ~D_004844d0();
+    void operator delete(void *p) { _aligned_free(p); }
+};
+
+struct D_00484c80 {
+    ~D_00484c80();
     void operator delete(void *p) { _aligned_free(p); }
 };
 
@@ -81,7 +87,9 @@ struct Unk {
     int Func_004844e0(int, unsigned char);
     int Func_00484550(int, int);
     int Func_00484550(int, unsigned char);
+    int Func_004845c0(int, int);
     void Func_004845c0(int, unsigned char);
+    int Func_004847b0(int);
     void Func_00484860(int);
     int Func_00484910(int);
     int Func_004849c0();
@@ -92,7 +100,7 @@ struct Unk {
     int Func_00484bb0(int, int, int, int);
     void Func_00484c80();
     int Func_00484d20();
-    int Func_00484ef0(int);
+    void Func_00484ef0(int);
     int Func_00484fa0(int);
     int Func_00484fe0(int);
     void Func_00485010(int, int, int);
@@ -136,7 +144,7 @@ public:
     int m_8;
 };
 
-class Class_0047fcc0 : public Unk {
+class Class_00454aa0 : public Unk {
 public:
     int Func_00480460(int a0, int a1);
     void Func_00480ce0(int a0);
@@ -179,6 +187,14 @@ public:
     int m_0;
     int m_4;
     int m_8;
+};
+
+class Class_004847b0 : public Unk {
+public:
+    int Func_004847b0(int a0);
+
+    int m_0;
+    int m_4;
 };
 
 class Class_00484860 : public Unk {
@@ -239,6 +255,33 @@ public:
     int m_18;
 };
 
+class Class_00484d20 : public Unk {
+public:
+    int Func_00484d20();
+
+    char pad0[0xc];
+    int m_c;
+    int m_10;
+    int m_14;
+    int m_18;
+    char pad1c[0x4];
+    int m_20;
+    int m_24;
+    int m_28;
+    int m_2c;
+};
+
+class Class_00484ef0 : public Unk {
+public:
+    void Func_00484ef0(int a0);
+
+    char pad0[0x10];
+    int m_10;
+    int m_14;
+    char pad18[0x8];
+    int m_20;
+};
+
 class Class_00484fa0 : public Unk {
 public:
     int Func_00484fa0(int a0);
@@ -289,6 +332,7 @@ public:
 
 class EGameTexture : public Unk {
 public:
+    int Construct();
     int Destruct();
     int GetTextureFormatString();
     int GetTextureSize();
@@ -298,10 +342,12 @@ public:
 class EGameTextureManager : public Unk {
 public:
     int Construct();
+    int Destruct();
     int AddTexture(const char *str, int a1, int a2);
     void SetTextureHandle(unsigned int a0, unsigned int a1);
     int AddProceduralTexture(unsigned int a0, bool a1, const char *str);
     bool LoadGameTexture(const char *str, EGameTexture *gameTexture);
+    int PurgeTextures(bool a0);
     int GetTexture(unsigned int a0);
     int GetTextureHandle(unsigned int a0, ETexAnimInfo *texAnimInfo);
     int GetPaletteHandle(unsigned int a0);
@@ -327,11 +373,15 @@ public:
     bool LoadATXTexture(const char *, const char *, EGameTexture *);
     bool LoadRendererTexture(const char *, unsigned int, unsigned int &, unsigned int &);
     int PalettizeBumpmap(int, int, int);
+    int PurgeTextures(int);
     int ReadPackFileTextures(int, int, int);
     int ReadPackFile_004833f0(int, int);
     int fixTextureFilename(int, int);
     int registerBitmap(int, int, int, int);
     bool resizeBitmap(int, int, unsigned char *, int, int, unsigned char *);
+    void Part_0047fbd0_1();
+    void Part_0047fbd0_2();
+    void Part_0047fbd0_3();
 
     char pad0[0x20];
     int m_20;
@@ -341,6 +391,7 @@ public:
 class EHashBase : public Unk {
 public:
     int Construct(EMemType);
+    int Destruct();
     int Find(const char *, void *);
     int Remove(const char *, void *);
     int Set(const char *, void *);
@@ -387,6 +438,47 @@ int EGameTextureManager::Construct()
     v5 = (int)_aligned_malloc(48, 16);
     m_20 = v5 != 0 ? ((Unk *)v5)->Func_00484bb0("Game Textures", 0x400, 0, 23) : 0;
     return (int)this;
+}
+
+inline void EGameTextureManager::Part_0047fbd0_1()
+{
+    int v5;
+    v5 = (int)this + 64;
+    ((Unk *)v5)->Func_00485280();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void EGameTextureManager::Part_0047fbd0_2()
+{
+    int v5;
+    v5 = (int)this + 52;
+    ((Unk *)v5)->Func_00485280();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+inline void EGameTextureManager::Part_0047fbd0_3()
+{
+    int v5;
+    v5 = (int)this + 40;
+    ((Unk *)v5)->Func_00484b30();
+    ((Unk *)v5)->Func_00408960(0, 0);
+}
+
+// EGameTextureManager::~EGameTextureManager()
+int EGameTextureManager::Destruct()
+{
+    PurgeTextures(0);
+    delete (D_00484c80 *)m_20;
+    m_20 = 0;
+    _aligned_free((void *)Slot(m_24));
+    m_24 = 0;
+    Space<8>();
+    Part_0047fbd0_1();
+    Space<32>();
+    Part_0047fbd0_2();
+    Space<8>();
+    Part_0047fbd0_3();
+    return ((EHashBase *)this)->Destruct();
 }
 
 // EGameTextureManager::AddTexture(char const*, unsigned int, EBitmap*)
@@ -496,7 +588,7 @@ int EGameTextureManager::AddTexture(const char *str, int a1, int a2)
     return *(int *)v11;
 }
 
-int Class_0047fcc0::Func_00480460(int a0, int a1)
+int Class_00454aa0::Func_00480460(int a0, int a1)
 {
     int v39;
     S264 v28;
@@ -589,8 +681,41 @@ bool EGameTextureManager::LoadGameTexture(const char *str, EGameTexture *gameTex
     return true;
 }
 
-void Class_0047fcc0::Func_00480ce0(int a0)
+void Class_00454aa0::Func_00480ce0(int a0)
 {
+}
+
+// EGameTextureManager::PurgeTextures(bool)
+int EGameTextureManager::PurgeTextures(bool a0)
+{
+    S12 v39;
+    S60 v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v21 = 0;
+    v26 = Elem<24, 40>(m_20, v21);
+    for (; v21 <= *(int *)(m_20 + 20); v21 = v21 + 1, v26 = v26 + 40) {
+        if (!Bool((int)(*(int *)v26 != 0))) {
+            continue;
+        }
+        if ((!a0 || !Bool((int)((*(int *)(v26 + 36) & 1) != 0))) && (!Bool((int)((*(int *)(v26 + 36) & 4) != 0)) || Bool((int)((*(int *)(v26 + 36) & 8) != 0)))) {
+            DeleteTexture(*(int *)v26, 1);
+        }
+    }
+    v11 = (int)this + 40;
+    v5 = 0;
+    while (Bool((int)((unsigned int)v5 < ((unsigned int)*(int *)v11 >> 5 & 0x7ffffff)))) {
+        if (a0 && *(unsigned char *)(((Iter<0, 8, 8> *)&v11)->At() + 4)) {
+            v5 = v5 + 1;
+        } else {
+            ((Unk *)v11)->Func_00484ab0(v5, 1);
+        }
+    }
+    ((Unk *)((int)this + 52))->Func_004845c0(0, 0);
+    return ((Unk *)((int)this + 64))->Func_004845c0(0, 0);
 }
 
 // EGameTextureManager::GetTexture(unsigned int)
@@ -1242,6 +1367,13 @@ void Class_00407c90::Func_004845c0(int a0, unsigned char a1)
     }
 }
 
+int Class_004847b0::Func_004847b0(int a0)
+{
+    m_0 = a0;
+    m_4 = ((V4_iii *)(int)Enum(*(int *)(m_0 + 16)))->Call(0, 1);
+    return Func_00484810(m_0, RefW(0xffff));
+}
+
 int Func_00484810(int a0, int a1)
 {
     if (Bool((int)(*(int *)(a0 + 4) == 0))) {
@@ -1375,6 +1507,79 @@ void Class_00484c80::Func_00484c80()
         _aligned_free((void *)v21);
         m_18 = 0;
     }
+}
+
+int Class_00484d20::Func_00484d20()
+{
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    if (m_10 == m_c && (m_2c & 1)) {
+        v26 = m_c << 1;
+        v70 = m_28;
+        v39 = (int)_aligned_malloc(v26 * 40, 16);
+        v21 = v39;
+        if (v21 != 0) {
+            Func_006ed156(v21, m_18, m_c * 40);  // msvcr90.dll!memcpy
+            v45 = m_18;
+            _aligned_free((void *)v45);
+            m_18 = v21;
+            v28 = m_c;
+            for (; v28 < v26; v28 = v28 + 1) {
+                *(int *)(v28 * 40 + m_18) = 0;
+            }
+            m_c = v26;
+        }
+    }
+    v5 = m_20;
+    v11 = v5 * 40 + m_18;
+    for (; v5 < m_c; v5 = v5 + 1, v11 = v11 + 40) {
+        if (Bool((int)(*(int *)v11 != 0))) {
+            continue;
+        }
+        v59 = v11;
+        v59 != 0 ? ((EGameTexture *)v59)->Construct() : 0;
+        v83 = m_24;
+        m_24 = m_24 + 1;
+        *(int *)v11 = K(v83 << 16) | v5 & 0xffff;
+        if (m_24 == 0) {
+            m_24 = -0x8000;
+        }
+        m_10 = m_10 + 1;
+        m_20 = v5 + 1;
+        if (m_14 < v5) {
+            m_14 = v5;
+        }
+        return *(int *)v11;
+    }
+    return 0;
+}
+
+void Class_00484ef0::Func_00484ef0(int a0)
+{
+    int v5;
+
+    *(int *)a0 = 0;
+    ((D_004289b0 *)a0)->~D_004289b0();
+    v5 = *(int *)a0 & 0xffff;
+    if (v5 < m_20) {
+        m_20 = v5;
+    }
+    if (v5 == m_14) {
+        do {
+            a0 = a0 - 40;
+            m_14 = m_14 - 1;
+        } while (m_14 >= 0 && !Bool((int)(*(int *)a0 != 0)));
+    }
+    m_10 = m_10 - 1;
 }
 
 int Class_00484fa0::Func_00484fa0(int a0)

@@ -2,6 +2,7 @@
 
 #include "firstpass.h"
 
+struct S6 { char m[6]; };
 struct S8 { int m[2]; };
 struct S12 { int m[3]; };
 struct S16 { int m[4]; };
@@ -17,10 +18,12 @@ extern char g_7952ec_c;
 extern double g_703698_d;
 extern double g_795328_d;
 extern float g_7021cc_f;
+extern float g_71d6a0_f;
 
 // member functions of any class
 struct Unk {
     float Func_00413310();
+    float Func_004134e0();
     int Func_00465200(int, int, int);
     int Func_0046dd20(int, int, int);
     int Func_00494270(int, float);
@@ -34,9 +37,14 @@ struct Unk {
     int Func_0069bc40(int, int);
     int Func_0069f380(int);
     int Func_0069f3b0(int);
+    void Func_0069f590(int);
     void Func_0069f650(int);
     int Func_0069f6e0(int);
+    int Func_0069f9b0(int);
+    int Func_0069fae0(int);
     int Func_0069fbf0(int, int);
+    void Func_0069fe90(int);
+    int Func_006a00a0(int);
     int Func_006a0290(int, int);
     int Func_006a0300(int, int, float);
     void Func_006a04f0(int);
@@ -47,10 +55,25 @@ int Func_0069fc90(int, int, int, int, float, float);
 int Func_0069fd00(int, int, int, int, int, float);
 int Func_0069fd70(int, int, int);
 
+class Class_004942e0 : public Unk {
+public:
+    int Func_0069fbf0(int a0, int a1);
+};
+
 class Class_004944c0 : public Unk {
 public:
     int Func_006a0290(int a0, int a1);
     int Func_006a0300(int a0, int a1, float a2);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class Class_0069f590 : public Unk {
+public:
+    void Func_0069f590(int a0);
 
     float m_0;
     float m_4;
@@ -78,9 +101,39 @@ public:
     float m_c;
 };
 
-class Class_0069fbf0 : public Unk {
+class Class_0069f9b0 : public Unk {
 public:
-    int Func_0069fbf0(int a0, int a1);
+    int Func_0069f9b0(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+};
+
+class Class_0069fae0 : public Unk {
+public:
+    int Func_0069fae0(int a0);
+
+    float m_0;
+    float m_4;
+    float m_8;
+    float m_c;
+};
+
+class Class_0069fe90 : public Unk {
+public:
+    void Func_0069fe90(int a0);
+
+    int m_0;
+    unsigned short m_4;
+};
+
+class Class_006a00a0 : public Unk {
+public:
+    int Func_006a00a0(int a0);
+
+    int m_0;
+    short m_4;
 };
 
 class Class_006a0380 : public Unk {
@@ -120,6 +173,29 @@ int EQuat::ToEuler(int a0)
     *(float *)(a0 + 4) = *(float *)(v21 + 4);
     *(float *)(a0 + 8) = *(float *)(v21 + 8);
     return a0;
+}
+
+void Class_0069f590::Func_0069f590(int a0)
+{
+    float v45;
+    S8 v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = ((Unk *)a0)->Func_004134e0();  // EVec3::Length
+    v28 = v26 * 0.5f;
+    v21 = KD((float)(double)sin(v28));
+    v11 = (float)(double)RetF(cos(v28));
+    v45 = v21;
+    *(int *)&v45 = *(int *)&v45 & 0x7fffffff;
+    v5 = v45 >= g_71d6a0_f ? v21 / v26 : 0.5f;
+    m_0 = *(float *)a0 * v5;
+    m_4 = *(float *)(a0 + 4) * v5;
+    m_8 = *(float *)(a0 + 8) * v5;
+    m_c = v11;
 }
 
 void Class_0069f650::Func_0069f650(int a0)
@@ -236,7 +312,95 @@ int EQuat::Slerp(int a0, int a1, float a2, unsigned char a3)
     }
 }
 
-int Class_0069fbf0::Func_0069fbf0(int a0, int a1)
+int Class_0069f9b0::Func_0069f9b0(int a0)
+{
+    float v92;
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v28 = m_8 * m_8 + (m_4 * m_4 + m_0 * m_0);
+    __asm { fld v28
+    fsqrt
+    fstp v28 }
+    v21 = v28;
+    v5 = RetF((float)(sin(v21)));
+    v11 = KD((float)(cos(v21)));
+    v39 = v5;
+    *(int *)&v39 = *(int *)&v39 & 0x7fffffff;
+    if (v39 >= g_71d6a0_f) {
+        v26 = v5 / v21;
+        v70 = m_0 * v26;
+        v59 = m_4 * v26;
+        v45 = m_8 * v26;
+        *(float *)a0 = v70;
+        *(float *)(a0 + 4) = v59;
+        *(float *)(a0 + 8) = v45;
+        *(float *)(a0 + 12) = v11;
+        return a0;
+    } else {
+        v92 = m_0;
+        v91 = m_4;
+        v83 = m_8;
+        *(float *)a0 = v92;
+        *(float *)(a0 + 4) = v91;
+        *(float *)(a0 + 8) = v83;
+        *(float *)(a0 + 12) = v11;
+        return a0;
+    }
+}
+
+int Class_0069fae0::Func_0069fae0(int a0)
+{
+    float v91;
+    float v83;
+    float v70;
+    float v59;
+    float v45;
+    float v39;
+    float v28;
+    float v26;
+    float v21;
+    float v11;
+    float v5;
+
+    v26 = m_c;
+    *(int *)&v26 = *(int *)&v26 & 0x7fffffff;
+    if (v26 < 1.0f) {
+        v28 = m_c;
+        v5 = RetF((float)(acos(v28)));
+        if (v5 >= g_71d6a0_f) {
+            v21 = (float)(RetF(sin(v5)));
+            v11 = v5 / v21;
+            v59 = m_0 * v11;
+            v45 = m_4 * v11;
+            v39 = m_8 * v11;
+            *(float *)a0 = v59;
+            *(float *)(a0 + 4) = v45;
+            *(float *)(a0 + 8) = v39;
+            *(float *)(a0 + 12) = 0.0f;
+            return a0;
+        }
+    }
+    v91 = m_0;
+    v83 = m_4;
+    v70 = m_8;
+    *(float *)a0 = v91;
+    *(float *)(a0 + 4) = v83;
+    *(float *)(a0 + 8) = v70;
+    *(float *)(a0 + 12) = 0.0f;
+    return a0;
+}
+
+int Class_004942e0::Func_0069fbf0(int a0, int a1)
 {
     A64 v26;
     S12 v21;
@@ -331,6 +495,173 @@ int Func_0069fd70(int a0, int a1, int a2)
     *(float *)(a0 + 4) = v153;
     *(float *)(a0 + 8) = v117;
     *(float *)(a0 + 12) = v5 / 2.0f;
+    return a0;
+}
+
+void Class_0069fe90::Func_0069fe90(int a0)
+{
+    float v106;
+    float v102;
+    float v96;
+    float v85;
+    S28 v80;
+    float v43;
+    int v38;
+    int v34;
+    int v24;
+    int v19;
+    int v8;
+    int v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    int v92;
+    int v91;
+    int v83;
+    int v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v153 = *(float *)a0;
+    v117 = *(float *)(a0 + 4);
+    v113 = *(float *)(a0 + 8);
+    v94 = *(float *)(a0 + 12);
+    ((Unk *)&v153)->Func_00494510();
+    v5 = (int)&v153;
+    v8 = 0;
+    v34 = 0;
+    for (; v34 < 4; v34 = v34 + 1) {
+        if (v34 == v8) {
+            continue;
+        }
+        v85 = ((float *)v5)[v34];
+        v96 = RetF((float)fabs(v85));
+        v102 = ((float *)v5)[v8];
+        if (v96 > K((float)(float)fabs(v102))) {
+            v8 = v34;
+        }
+    }
+    v45 = 0;
+    if (((float *)v5)[v8] < 0.0f) {
+        v45 = 1;
+    }
+    v93 = 0;
+    v38 = 0;
+    for (; v38 < 4; v38 = v38 + 1) {
+        v106 = ((float *)v5)[v38];
+        v43 = RetF((float)fabs(v106));
+        v43 = v43 * 8192.0f;
+        if (v8 == v38) {
+            continue;
+        }
+        ((int *)&v83)[v93] = (int)v43;
+        ((int *)&v39)[v93] = (int)(((float *)v5)[v38] < 0.0f);
+        v93 = v93 + 1;
+    }
+    v157 = v8 << 29;
+    v24 = v39 << 28;
+    v92 = v83 << 14;
+    v21 = v28 << 13;
+    v11 = v70;
+    m_0 = v157 | v24 | v92 | v21 | v11;
+    v91 = v26 << 14;
+    v19 = v59 << 1;
+    m_4 = v91 | v19 | v45;
+}
+
+int Class_006a00a0::Func_006a00a0(int a0)
+{
+    float v106;
+    float v102;
+    short v96;
+    int v85;
+    S6 v80;
+    float v34;
+    float v24;
+    float v19;
+    float v8;
+    float v157;
+    float v153;
+    float v117;
+    float v113;
+    float v94;
+    int v93;
+    float v92;
+    float v91;
+    int v83;
+    float v70;
+    int v59;
+    int v45;
+    int v39;
+    int v28;
+    int v26;
+    int v21;
+    int v11;
+    int v5;
+
+    v85 = m_0;
+    v93 = m_4;
+    v28 = v85 >> 29;
+    v85 = v28 << 29 ^ v85;
+    v21 = v85 >> 28;
+    v85 = v21 << 28 ^ v85;
+    v59 = v85 >> 14;
+    v85 = v59 << 14 ^ v85;
+    v11 = v85 >> 13;
+    v85 = v11 << 13 ^ v85;
+    v45 = v85;
+    v85 = v45 ^ v85;
+    v5 = v93 >> 14;
+    v93 = v5 << 14 ^ v93;
+    v39 = v93 >> 1;
+    v93 = v39 << 1 ^ v93;
+    v26 = v93;
+    v83 = 0;
+    v96 = 0;
+    for (; v96 < 4; v96++) {
+        if (v96 == v28) {
+            continue;
+        }
+        ((float *)&v24)[v96] = (float)((int *)&v59)[v83] / 8192.0f;
+        if (((int *)&v21)[v83] == 1) {
+            ((float *)&v24)[v96] = -((float *)&v24)[v96];
+        }
+        ((unsigned short *)&v80)[v83] = v96;
+        v83 = v83 + 1;
+    }
+    v34 = ((float *)&v24)[(*(short *)&v80)];
+    v92 = ((float *)&v24)[(*(short *)((int)&v80 + 2))];
+    v91 = ((float *)&v24)[(*(short *)((int)&v80 + 4))];
+    v70 = 1.0f - (v34 * v34 + v92 * v92 + v91 * v91);
+    v102 = v70;
+    __asm { fld v102
+    fsqrt
+    fstp v102 }
+    v106 = v102;
+    ((float *)&v24)[v28] = v106;
+    if (v26 == 1) {
+        ((float *)&v24)[v28] = -((float *)&v24)[v28];
+    }
+    v153 = 0.0f;
+    v117 = 0.0f;
+    v113 = 0.0f;
+    v94 = 1.0f;
+    v153 = v24;
+    v117 = v19;
+    v113 = v8;
+    v94 = v157;
+    *(float *)a0 = v153;
+    *(float *)(a0 + 4) = v117;
+    *(float *)(a0 + 8) = v113;
+    *(float *)(a0 + 12) = v94;
     return a0;
 }
 
