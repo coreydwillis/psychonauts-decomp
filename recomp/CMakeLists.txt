@@ -33,7 +33,7 @@ FetchContent_MakeAvailable(SDL3)
 # SDL builds without a sound driver, and doesn't say so, when it can't find one.
 if(NOT APPLE)
     set(SOUND_DRIVERS "")
-    foreach(name PULSEAUDIO PIPEWIRE ALSA)
+    foreach(name PULSEAUDIO PIPEWIRE ALSA JACK SNDIO)
         get_directory_property(found DIRECTORY "${sdl3_SOURCE_DIR}" DEFINITION SDL_AUDIO_DRIVER_${name})
         string(APPEND SOUND_DRIVERS "${found}")
     endforeach()
@@ -74,8 +74,9 @@ set(R "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
 
 # Everything but the translated program and what only makes sense with it.
 add_library(runtime STATIC
-    "${R}/crt.c" "${R}/d3d9.c" "${R}/d3dx_math.cpp" "${R}/gpu_sdl.c" "${R}/input.c" "${R}/kernel.c" "${R}/misc.c"
-    "${R}/modules.c" "${R}/music.c" "${R}/paths.c" "${R}/runtime.c" "${R}/shader.c" "${R}/sound.c" "${R}/sound_sdl.c" "${R}/user.c" "${R}/window_sdl.c"
+    "${R}/bink.c" "${R}/crt.c" "${R}/d3d9.c" "${R}/d3dx_math.cpp" "${R}/gpu_sdl.c" "${R}/input.c" "${R}/kernel.c" "${R}/misc.c"
+    "${R}/modules.c" "${R}/music.c" "${R}/paths.c" "${R}/runtime.c" "${R}/shader.c" "${R}/sound.c" "${R}/sound_sdl.c" "${R}/user.c"
+    "${R}/video.c" "${R}/window_sdl.c"
     ../src/platform/d3dx9_math_compat.cpp)
 target_include_directories(runtime PUBLIC "${R}")
 target_compile_options(runtime PUBLIC -fno-strict-aliasing PRIVATE $<$<COMPILE_LANGUAGE:C>:-Wall -Wextra -Wno-unused-parameter>)
