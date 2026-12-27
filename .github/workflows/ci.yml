@@ -2,12 +2,34 @@ name: CI
 
 on:
   push:
-    branches: [recomp, main]
+    branches: [main]
   pull_request:
-    branches: [recomp, main]
+    branches: [main]
   workflow_dispatch:
 
+# Pull requests can hold code from outside, which gets built and run here.
+permissions:
+  contents: read
+
 jobs:
+  fork-files:
+    name: Fork files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: DrDecki's files are the way he wrote them
+        run: python3 fork/sync.py check
+
+      - name: README and progress map are up to date
+        run: python3 fork/build.py --check
+
+      - name: Test the update from DrDecki
+        run: python3 -B -m unittest discover -s fork/tests -v
+
   portable-64bit:
     name: Portable 64-bit (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -17,6 +39,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Configure
         run: cmake -S . -B build/native-64bit -DCMAKE_BUILD_TYPE=Release
@@ -32,6 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -54,6 +80,8 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install Linux graphics and shader dependencies
         if: runner.os == 'Linux'

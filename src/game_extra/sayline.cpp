@@ -405,7 +405,7 @@ public:
 };
 void EParticleEmitterEntity_4b3e40::BufferSizeSanityCheck() {
     int n = (int)(m_104 * m_fc);
-    if (n < m_a4 * 0.9) {
+    if (n < m_a4 * 0.9f) {
     }
 }
 

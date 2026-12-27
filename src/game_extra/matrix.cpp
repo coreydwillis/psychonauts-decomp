@@ -366,7 +366,7 @@ EVec3 EMat4::ToEuler() const // 0x00692890
     EZeroVector3 axis;
     EVec3 angles;
     axis.Set(rest.m[0][0], rest.m[0][1], rest.m[0][2]);
-    if (Abs(axis.x) < 1e-5 && Abs(axis.y) < 1e-5)
+    if (Abs(axis.x) < 1e-5f && Abs(axis.y) < 1e-5f)
         angles.z = 0.0f;
     else
         angles.z = ATan2Deg(axis.y, axis.x);
