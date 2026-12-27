@@ -17,6 +17,7 @@
 
 u8 *rc_mem;
 u32 rc_choices;
+bool (*rc_answer)(Cpu *c, u32 va);
 static GuestFn code_table[CODE_LIMIT];
 static struct { const char *name; GuestFn fn; } host_functions[HOST_SLOTS];
 static u32 host_count;

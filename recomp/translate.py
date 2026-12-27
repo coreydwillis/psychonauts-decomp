@@ -23,6 +23,9 @@ SWITCHES = (0x005CE9B8,)
 # The first five are where the game asks whether the debug menu is open. It keeps running behind that menu.
 # The last skips the box that says the game was paused while you were away.
 CHOICES = {0x004FBEA3: 1, 0x004FD1B2: 1, 0x005035B2: 1, 0x00653901: 1, 0x0066D9F7: 1, 0x00506FC0: 2}
+# Functions that a plugin can answer in the game's place, see answer() in runtime/plugin.c.
+# ELoadSaveGame::CanSaveGameInSlot, which the game asks before every save.
+QUESTIONS = (0x00553C40,)
 # The game's sound engine and its driver. Taken from the game folder.
 SOUND = ('isactwin.dll', 'AudioDrv.dll')
 
@@ -129,7 +132,7 @@ def main():
         print('The game folder has not all of %s: no sound.' % ', '.join(SOUND))
     for path in dlls:
         image.add_dll(path)
-    program = Program(image, map_starts(args.map), SWITCHES, CHOICES)
+    program = Program(image, map_starts(args.map), SWITCHES, CHOICES, QUESTIONS)
     report = report_progress()
     program.discover(lambda done: report(done, 0, 80))     # takes most of the time
     missing = [a for a in args.override if a not in program.functions]

@@ -16,6 +16,13 @@ static Cpu *main_cpu, *running;
 static u32 stack_low, stack_high;
 static int picture_width, picture_height;
 
+/* The functions listed as QUESTIONS in translate.py. */
+static bool answer(Cpu *c, u32 va) {
+    if (va != 0x00553C40 || !plugin || !plugin->can_save || plugin->can_save((int)rd32(c, c->sp.e + 4))) return false;
+    c->a.e = 0;
+    return true;
+}
+
 static void log_line(const char *line) { rc_log("%s", line); }
 static void choose(u32 choices) { rc_choices = choices; }
 static Cpu *game(void) {
@@ -57,6 +64,7 @@ bool plugin_load(const char *game_folder, const char *save_folder) {
         plugin = NULL;
         return false;
     }
+    rc_answer = answer;
     rc_log("plugin: %s", file);
     return true;
 }

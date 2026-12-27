@@ -109,6 +109,7 @@ SHIM(k_CreateFileA) {
     if (!found && (how == 3 || how == 5 || !write)) { set_error(c, ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     if (found && how == 1) { set_error(c, 80); RET_STD(7, INVALID_HANDLE); }
     bool kept = write && plugin_keeps_file(name);
+    if (kept && !found) { set_error(c, 5); RET_STD(7, INVALID_HANDLE); }    /* ERROR_ACCESS_DENIED */
     if (write && !kept) {
         char source[4096];
         snprintf(source, sizeof source, "%s", host);

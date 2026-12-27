@@ -128,6 +128,18 @@ static void test(void) {
     EXPECT(f && fgets(left, sizeof left, f) && !strcmp(left, "old"), "a kept file holds \"%s\"", left);
     if (f) fclose(f);
     remove("plugin_kept.txt");
+    EXPECT(IMPORT(kernel_shims, "CreateFileA", name, 0x40000000u, 0, 0, 2, 0, 0) == ~0u && !IMPORT(crt_shims, "fopen", name, guest("wb", 3)),
+           "a kept file that isn't there was made");
+
+    /* The game asks whether it can save in a slot. */
+    u32 before = c->sp.e;
+    push32(c, 3);
+    push32(c, 0);   /* where to return to */
+    c->a.e = 7;
+    EXPECT(rc_answer(c, 0x00553C40) && !c->a.e, "saving in slot 3 wasn't refused");
+    wr32(c, c->sp.e + 4, 4);
+    EXPECT(!rc_answer(c, 0x00553C40) && !rc_answer(c, 0x00401000), "the plugin answered for the game");
+    c->sp.e = before;
     remove("plugin_shown.txt");
     remove("plugin_hidden.txt");
 
