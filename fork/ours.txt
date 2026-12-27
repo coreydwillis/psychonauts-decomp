@@ -1,0 +1,17 @@
+# The files and folders that are ours. What DrDecki adds or changes in them is left out,
+# and the pull request with his update says so. Everything else is his and stays the way
+# he wrote it.
+.gitattributes
+.github/
+CMakeLists.txt
+docs/binary-versions.md
+docs/lua-api-map.md
+docs/model-format-findings.md
+docs/original-bugs.md
+docs/upstream-sync.md
+fork/
+recomp/
+requirements.txt
+src/game_extra/
+src/platform/
+tests/

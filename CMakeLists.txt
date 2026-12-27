@@ -10,6 +10,25 @@ file(GLOB PSYCHONAUTS_LUA_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/*.c"
 )
 
+# The opcode table in lcode.c ends before the four opcodes that Double Fine added, so calls
+# past 31 locals get the stack size wrong. The game has these rows. src/lua is DrDecki's and
+# stays as it is, so the build adds them to a copy of the file, until his has them too.
+set(PSYCHONAUTS_LCODE "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/lcode.c")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PSYCHONAUTS_LCODE}")
+file(READ "${PSYCHONAUTS_LCODE}" PSYCHONAUTS_LCODE_TEXT)
+if(NOT PSYCHONAUTS_LCODE_TEXT MATCHES "OP_CLOSUREX [*]/")
+    string(REGEX REPLACE "{iAB, VD, 0}([ \t]*/[*] OP_CLOSURE [*]/)"
+        "{iAB, VD, 0},\\1\n  {iU, 0, 0}, /* OP_EXTARG */\n  {iS, 0, 0}, /* OP_EXTARGS */\n  {iAB, 0, 0}, /* OP_CALLX */\n  {iU, VD, 0} /* OP_CLOSUREX */"
+        PSYCHONAUTS_LCODE_FIXED "${PSYCHONAUTS_LCODE_TEXT}")
+    if(PSYCHONAUTS_LCODE_FIXED STREQUAL PSYCHONAUTS_LCODE_TEXT)
+        message(FATAL_ERROR "The end of the opcode table in src/lua/lcode.c looks different now, please check the lines above this message in CMakeLists.txt")
+    endif()
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lcode.c.new" "${PSYCHONAUTS_LCODE_FIXED}")
+    configure_file("${CMAKE_CURRENT_BINARY_DIR}/lcode.c.new" "${CMAKE_CURRENT_BINARY_DIR}/lcode.c" COPYONLY)
+    list(REMOVE_ITEM PSYCHONAUTS_LUA_SOURCES "${PSYCHONAUTS_LCODE}")
+    list(APPEND PSYCHONAUTS_LUA_SOURCES "${CMAKE_CURRENT_BINARY_DIR}/lcode.c")
+endif()
+
 add_library(psychonauts_lua STATIC ${PSYCHONAUTS_LUA_SOURCES})
 target_include_directories(psychonauts_lua PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/lua"
