@@ -2,6 +2,7 @@
 #ifndef PSY_RECOMP_D3D9_H
 #define PSY_RECOMP_D3D9_H
 
+#include "plugin.h"
 #include "shims.h"
 
 enum {
@@ -81,6 +82,7 @@ void gpu_clear(const State *s, u32 flags, u32 color, float z, u32 stencil, int r
 void gpu_copy(Object *from, const s32 *from_rect, Object *to, const s32 *to_rect, bool smooth); /* surfaces */
 bool gpu_read(Object *surface, void *out, u32 pitch);
 void gpu_add_shader(Object *shader);     /* prepare for drawing with it */
+void gpu_overlay(const RecompCorner *corners, u32 count);     /* triangles over the next picture */
 void gpu_present(Object *back_buffer);
 void gpu_release(Object *o);
 extern u32 gpu_frame;

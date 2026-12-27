@@ -1,4 +1,5 @@
 /* KERNEL32 and WINMM functions the game imports. */
+#include "hooks.h"
 #include "shims.h"
 
 #include <ctype.h>
@@ -202,7 +203,7 @@ SHIM(k_SetFileTime) {
 SHIM(k_GetFileAttributesA) {
     char host[4096];
     struct stat st;
-    if (!path_resolve(ARGS(0), host, sizeof host, false) || stat(host, &st)) {
+    if (plugin_hides_file(ARGS(0)) || !path_resolve(ARGS(0), host, sizeof host, false) || stat(host, &st)) {
         set_error(c, ERROR_FILE_NOT_FOUND);
         RET_STD(1, 0xFFFFFFFFu);
     }
@@ -397,7 +398,7 @@ SHIM(k_CreateEventA) { RET_STD(4, new_handle(c, H_OTHER)); }
 SHIM(k_CreateMutexA) { set_error(c, 0); RET_STD(3, new_handle(c, H_OTHER)); }
 
 /* Process and system ---------------------------------------------------------------------- */
-SHIM(k_ExitProcess) { fflush(NULL); _exit((int)ARG(0)); }
+SHIM(k_ExitProcess) { plugin_stop(); fflush(NULL); _exit((int)ARG(0)); }
 SHIM(k_TerminateProcess) { rc_fatal(c, "the game terminated itself with code %u", ARG(1)); }
 SHIM(k_GetLastError) { RET_STD(0, rd32(c, c->fs + 0x34)); }
 SHIM(k_GetCurrentProcess) { RET_STD(0, 0xFFFFFFFFu); }

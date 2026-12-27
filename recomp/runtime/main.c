@@ -1,4 +1,5 @@
 /* Loads your own Psychonauts.exe and runs the translated program. */
+#include "hooks.h"
 #include "shims.h"
 #include "window.h"
 
@@ -13,6 +14,7 @@ static void *run(void *unused) {
     (void)unused;
     rc_lock();
     Cpu *c = rc_new_cpu(RC_STACK_SIZE);
+    plugin_main_thread(c);
     char line[1024];
     snprintf(line, sizeof line, "\"" GUEST_ROOT "\\Psychonauts.exe\" %s%s", sound ? "" : "-nosound ", arguments);
     crt_init(line);
@@ -20,6 +22,7 @@ static void *run(void *unused) {
     push32(c, 0);
     rc_call(c, rc_entry);
     rc_log("the game returned %d", (int)c->a.e);
+    plugin_stop();
     exit((int)c->a.e);
 }
 
@@ -41,6 +44,7 @@ int main(int argc, char **argv) {
     static const RcShim *const lists[] = {crt_shims, kernel_shims, user_shims, misc_shims, input_shims, d3d_shims, sound_shims,
                                          music_shims, video_shims, NULL};
     rc_bind_imports(lists);
+    if (!plugin_load(argv[1], argv[2])) return 1;
 
     pthread_attr_t a;
     pthread_t t;

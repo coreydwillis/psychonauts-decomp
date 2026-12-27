@@ -1,4 +1,5 @@
 /* MSVCR90 functions the game imports. */
+#include "hooks.h"
 #include "shims.h"
 
 #include <ctype.h>
@@ -603,10 +604,11 @@ void crt_run_exit_functions(Cpu *c) { while (exit_count) rc_invoke(c, exit_funct
 SHIM(crt_exit) {
     int code = (int)ARG(0);
     crt_run_exit_functions(c);
+    plugin_stop();
     fflush(NULL);
     _exit(code);
 }
-SHIM(crt_exit_now) { fflush(NULL); _exit((int)ARG(0)); }
+SHIM(crt_exit_now) { plugin_stop(); fflush(NULL); _exit((int)ARG(0)); }
 SHIM(crt_die) { rc_fatal(c, "the game's C runtime reported an error (called from %08x)", rd32(c, c->sp.e)); }
 
 void crt_init(const char *line) {

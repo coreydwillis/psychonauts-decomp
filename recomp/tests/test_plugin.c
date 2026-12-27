@@ -1,0 +1,126 @@
+/* Loads example_plugin.c the way the game does and checks what each side sees of the other.
+ * It needs a display and a graphics card or a software one, but no game files. */
+#include "hooks.h"
+#include "no_guest.h"
+#include "window.h"
+
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+enum { WIDTH = 64, HEIGHT = 32, NOTES = 0x500000 };
+static Cpu *c;
+static u32 scratch;
+static u32 note(u32 i) { return rd32(c, NOTES + 4 * i); }
+
+static u32 import(const RcShim *list, const char *name, int argc, const u32 *argv) {
+    for (const RcShim *s = list; s->name; s++)
+        if (!strcmp(s->name, name)) return rc_invoke(c, rc_host_function(name, s->fn), argc, argv);
+    rc_fatal(c, "no %s", name);
+}
+#define IMPORT(list, name, ...) import(list, name, sizeof (u32[]){__VA_ARGS__} / 4, (u32[]){__VA_ARGS__})
+#define CALL(object, slot, ...) \
+    rc_invoke(c, rd32(c, rd32(c, object) + 4 * (slot)), sizeof (u32[]){object, ##__VA_ARGS__} / 4, (u32[]){object, ##__VA_ARGS__})
+static u32 guest(const void *data, size_t size) {
+    u32 va = gmalloc((u32)size);
+    memcpy(GPTR(u8, va), data, size);
+    return va;
+}
+
+/* Stand-ins for two of the game's functions. */
+static void double_it(Cpu *c) {
+    EXPECT(!strcmp(gstr(rd32(c, c->sp.e + 4)), "note"), "the plugin's text didn't arrive");
+    RET_C(2 * rd32(c, c->sp.e + 8));
+}
+static void halve_it(Cpu *c) { RET_FP(rd32(c, c->sp.e + 4) / 2.0); }
+
+static void pixel(u32 back, int x, int y, u32 want) {
+    u32 got = rd32(c, back + (u32)(y * WIDTH + x) * 4) & 0xFFFFFF;
+    for (int i = 0; i < 24; i += 8)
+        if (abs((int)(got >> i & 255) - (int)(want >> i & 255)) > 2) { EXPECT(false, "pixel %d,%d is %06x, not %06x", x, y, got, want); return; }
+}
+
+static void test(void) {
+    wr32(c, NOTES + 4 * 8, rc_host_function("double_it", double_it));
+    wr32(c, NOTES + 4 * 9, rc_host_function("halve_it", halve_it));
+
+    /* Input: the plugin sees key A and takes it from the game, and leaves only the button of the mouse. */
+    u32 dinput = (IMPORT(input_shims, "DirectInput8Create", 0, 0x800, 0, scratch, 0), rd32(c, scratch));
+    u32 keyboard = (CALL(dinput, 3, guest((u32[]){0x6F1D2B61, 0, 0, 0}, 16), scratch, 0), rd32(c, scratch));
+    u32 mouse = (CALL(dinput, 3, guest((u32[]){0x6F1D2B60, 0, 0, 0}, 16), scratch, 0), rd32(c, scratch));
+    CALL(keyboard, 7);
+    CALL(mouse, 7);
+    input_key(0x1E, true);
+    input_key(0x1F, true);
+    input_mouse_move(0, 5);
+    input_mouse_button(0, true);
+    u32 state = gmalloc(256);
+    CALL(keyboard, 9, 256, state);
+    EXPECT(!rd8(c, state + 0x1E) && rd8(c, state + 0x1F) == 0x80, "the wrong keys got through");
+    wr32(c, scratch, 12);
+    CALL(mouse, 10, 20, state, scratch, 0);
+    EXPECT(rd32(c, scratch) == 1 && rd32(c, state) == 12, "%u mouse events, the first of kind %u", rd32(c, scratch), rd32(c, state));
+
+    EXPECT(IMPORT(kernel_shims, "GetFileAttributesA", guest("C:\\Psychonauts", 16)) == 0x10, "the game folder is gone");
+    EXPECT(IMPORT(kernel_shims, "GetFileAttributesA", guest("C:\\Psychonauts\\hidden\\..", 25)) == ~0u, "a hidden file was found");
+
+    /* A picture: blue, with the plugin's triangles over it. */
+    window_open("Plugin test", WIDTH, HEIGHT);
+    u32 d3d = IMPORT(d3d_shims, "Direct3DCreate9", 32);
+    u32 parameters = guest((u32[14]){WIDTH, HEIGHT, 22, 1, 0, 0, 1, 1, 1}, 56);
+    if (CALL(d3d, 16, 0, 1, 1, 0x40, parameters, scratch)) { puts("no device"); failures++; return; }
+    u32 device = rd32(c, scratch);
+    CALL(device, 43, 0, 0, 1, 0xFF0000FF, 0, 0);
+    input_key(0x1E, true);   /* again, as the new window let go of every key */
+    CALL(device, 17, 0, 0, 0, 0);
+    EXPECT(note(0) == 1 && !note(1), "%u frames with the game and %u without", note(0), note(1));
+    EXPECT(note(3) == 42 && note(4) == 105, "the calls returned %u and %u", note(3), note(4));
+    EXPECT(note(5) == WIDTH && note(6) == HEIGHT, "the picture is %u by %u", note(5), note(6));
+    EXPECT(note(7) == 0x80, "the plugin didn't see the key");
+    EXPECT(!c->top, "a call left something on the x87 stack");
+
+    u32 back = (CALL(device, 18, 0, 0, 0, scratch), rd32(c, scratch));
+    u32 plain = (CALL(device, 36, WIDTH, HEIGHT, 22, 2, scratch, 0), rd32(c, scratch));
+    EXPECT(!CALL(device, 32, back, plain), "GetRenderTargetData failed");
+    CALL(plain, 13, scratch, 0, 0);
+    EXPECT(rd32(c, scratch) == WIDTH * 4, "an unexpected pitch");
+    u32 at = rd32(c, scratch + 4);
+    pixel(at, 8, 4, 0x7F8000);
+    pixel(at, 48, 4, 0x00807F);
+    pixel(at, 8, 28, 0xFF0000);
+    pixel(at, 48, 28, 0x0000FF);
+
+    /* A picture that a script shows from its own small stack. */
+    u32 usual = c->sp.e, stack = gmalloc(24 << 10);
+    c->sp.e = stack + (24 << 10) - 64;
+    CALL(device, 17, 0, 0, 0, 0);
+    c->sp.e = usual;
+    EXPECT(note(0) == 1 && note(1) == 1, "the plugin used a script's stack");
+
+    plugin_stop();
+    plugin_stop();
+    EXPECT(note(2) == 1, "stopped %u times", note(2));
+}
+
+static void *run(void *unused) {
+    (void)unused;
+    rc_lock();
+    c = rc_new_cpu(RC_STACK_SIZE);
+    plugin_main_thread(c);
+    scratch = gmalloc(64);
+    test();
+    puts(failures ? "failed" : "ok");
+    fflush(NULL);
+    _Exit(failures != 0);   /* the main thread is still in the window's event loop */
+}
+
+int main(void) {
+    if (!window_start()) return 1;
+    rc_init();
+    rc_map(NOTES, 0x1000);
+    path_init(".", ".");
+    if (!plugin_load(".", "")) return 1;
+    pthread_t t;
+    if (pthread_create(&t, NULL, run, NULL)) return 1;
+    window_run();
+}

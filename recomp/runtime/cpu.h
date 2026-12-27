@@ -63,6 +63,7 @@ typedef void (*GuestFn)(Cpu *);
 /* Supplied by the runtime. */
 void rc_call(Cpu *c, u32 va);                 /* indirect call or jump */
 void rc_import(Cpu *c, u32 index);            /* call through the import table */
+extern u32 rc_choices;   /* what a plugin has turned on, see plugin.h */
 RC_COLD void rc_trap(Cpu *c, u32 va, const char *what);
 RC_COLD void rc_bad_return(Cpu *c, u32 expected);
 jmp_buf *rc_setjmp_prepare(Cpu *c);

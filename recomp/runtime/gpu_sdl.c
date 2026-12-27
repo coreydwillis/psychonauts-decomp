@@ -1006,33 +1006,114 @@ static void take_shot(Object *back_buffer) {
     SDL_DestroySurface(s);
 }
 
-typedef struct { SDL_GPUTexture *texture; u32 width, height; } Swapchain;
+/* What a plugin draws over the picture. */
+static RecompCorner *overlay;
+static u32 overlay_count, overlay_room;
+
+void gpu_overlay(const RecompCorner *corners, u32 count) {
+    if (overlay_count + count > overlay_room) {
+        overlay_room = (overlay_count + count) * 2;
+        overlay = realloc(overlay, overlay_room * sizeof *overlay);
+        if (!overlay) abort();
+    }
+    memcpy(overlay + overlay_count, corners, count * sizeof *corners);
+    overlay_count += count;
+}
+static SDL_GPUGraphicsPipeline *overlay_pipeline(void) {
+#ifdef __APPLE__
+    SDL_GPUShader *vertex = compile(
+        "#include <metal_stdlib>\nusing namespace metal;\nstruct C { float4 size; };\n"
+        "struct In { float2 at [[attribute(0)]]; float4 color [[attribute(1)]]; };\n"
+        "struct Out { float4 at [[position]]; float4 color; };\n"
+        "vertex Out shade(In in [[stage_in]], constant C &c [[buffer(0)]]) {\n"
+        "    return {float4(in.at.x / c.size.x * 2 - 1, 1 - in.at.y / c.size.y * 2, 0, 1), in.color};\n}\n", false, 0);
+    SDL_GPUShader *pixel = compile(
+        "#include <metal_stdlib>\nusing namespace metal;\nstruct In { float4 at [[position]]; float4 color; };\n"
+        "fragment float4 shade(In in [[stage_in]]) { return in.color; }\n", true, 0);
+#else
+    SDL_GPUShader *vertex = compile(
+        "#version 450\nlayout(set = 1, binding = 0) uniform C { vec4 size; };\nlayout(location = 0) in vec2 at;\n"
+        "layout(location = 1) in vec4 color;\nlayout(location = 0) out vec4 shown;\nvoid main() {\n"
+        "    gl_Position = vec4(at.x / size.x * 2 - 1, 1 - at.y / size.y * 2, 0, 1);\n    shown = color;\n}\n", false, 0);
+    SDL_GPUShader *pixel = compile(
+        "#version 450\nlayout(location = 0) in vec4 shown;\nlayout(location = 0) out vec4 result;\n"
+        "void main() { result = shown; }\n", true, 0);
+#endif
+    if (!vertex || !pixel) rc_fatal(NULL, "the plugin's overlay can't be drawn, see above");
+    SDL_GPUVertexBufferDescription buffer = {.pitch = sizeof(RecompCorner)};
+    SDL_GPUVertexAttribute attributes[] = {{0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, 0},
+                                           {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(RecompCorner, red)}};
+    SDL_GPUColorTargetDescription target = {
+        .format = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM,
+        .blend_state = {.enable_blend = true, .src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA,
+                        .dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, .color_blend_op = SDL_GPU_BLENDOP_ADD,
+                        .src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ZERO, .dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE,
+                        .alpha_blend_op = SDL_GPU_BLENDOP_ADD, .enable_color_write_mask = true, .color_write_mask = 7}};
+    SDL_GPUGraphicsPipelineCreateInfo info = {
+        .vertex_shader = vertex, .fragment_shader = pixel, .vertex_input_state = {&buffer, 1, attributes, 2},
+        .primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST,
+        .target_info = {.color_target_descriptions = &target, .num_color_targets = 1}};
+    SDL_GPUGraphicsPipeline *p;
+    CHECK(p = SDL_CreateGPUGraphicsPipeline(gpu, &info));
+    return p;
+}
+static void draw_overlay(Object *back_buffer) {
+    enum { MOST = 3 << 16 };    /* corners at a time, well below the size of the shared buffer */
+    static SDL_GPUGraphicsPipeline *pipeline;
+    if (overlay_count && !pipeline) pipeline = overlay_pipeline();
+    for (u32 from = 0; from < overlay_count; from += MOST) {
+        u32 count = SDL_min(overlay_count - from, MOST), size = count * (u32)sizeof *overlay;
+        reserve(size + 16);
+        SDL_GPUBufferBinding vertices = {.buffer = stream};
+        memcpy(stream_space(size, &vertices.offset), overlay + from, size);
+        SDL_GPUColorTargetInfo color = {.texture = texture(back_buffer->texture), .load_op = SDL_GPU_LOADOP_LOAD};
+        SDL_GPURenderPass *p = SDL_BeginGPURenderPass(draws, &color, 1, NULL);
+        CHECK(p);
+        SDL_BindGPUGraphicsPipeline(p, pipeline);
+        SDL_BindGPUVertexBuffers(p, 0, &vertices, 1);
+        float area[4] = {(float)back_buffer->texture->width, (float)back_buffer->texture->height};
+        SDL_PushGPUVertexUniformData(draws, 0, area, sizeof area);
+        SDL_DrawGPUPrimitives(p, count, 1, 0, 0);
+        SDL_EndGPURenderPass(p);
+    }
+    overlay_count = 0;
+}
+
+typedef struct { SDL_GPUCommandBuffer *commands; SDL_GPUTexture *texture; u32 width, height; } Swapchain;
 static void acquire(void *data) {
     Swapchain *s = data;
-    if (!SDL_WaitAndAcquireGPUSwapchainTexture(draws, sdl_window, &s->texture, &s->width, &s->height)) once("no image to draw on");
+    if (!SDL_WaitAndAcquireGPUSwapchainTexture(s->commands, sdl_window, &s->texture, &s->width, &s->height)) once("no image to draw on");
 }
 void gpu_present(Object *back_buffer) {
+    static bool showing;
     begin_frame();
     end_pass();
+    draw_overlay(back_buffer);
     take_shot(back_buffer);
-    begin_frame();
+    texture(back_buffer->texture);
+    submit(false);
+    /* What follows waits for the screen, which is when the game's other threads get to work. One of them
+     * draws the loading screen, so the picture goes to the screen with commands of its own, one at a time. */
+    while (showing) { rc_unlock(); SDL_Delay(1); rc_lock(); }
+    showing = true;
     Swapchain s = {0};
-    /* This waits for the screen, which is when the game's other threads get to work. */
+    CHECK(s.commands = SDL_AcquireGPUCommandBuffer(gpu));
     rc_unlock();
     SDL_RunOnMainThread(acquire, &s, true);
     rc_lock();
-    if (s.texture) {
+    if (s.texture && back_buffer->texture->gpu) {
         /* Keep the shape of the picture. */
         u32 w = back_buffer->texture->width, h = back_buffer->texture->height;
         u32 to_w = s.width, to_h = (u32)((u64)s.width * h / w);
         if (to_h > s.height) { to_h = s.height; to_w = (u32)((u64)s.height * w / h); }
         SDL_GPUBlitInfo info = {
-            .source = {.texture = texture(back_buffer->texture), .w = w, .h = h},
+            .source = {.texture = back_buffer->texture->gpu, .w = w, .h = h},
             .destination = {.texture = s.texture, .x = (s.width - to_w) / 2, .y = (s.height - to_h) / 2, .w = to_w, .h = to_h},
             .load_op = SDL_GPU_LOADOP_CLEAR, .filter = SDL_GPU_FILTER_LINEAR};
-        SDL_BlitGPUTexture(draws, &info);
+        SDL_BlitGPUTexture(s.commands, &info);
     }
-    submit(false);
+    CHECK(SDL_SubmitGPUCommandBuffer(s.commands));
+    showing = false;
     if (getenv("RECOMP_LOG_FRAMES") && gpu_frame % 60 == 0) rc_log("frame %u, %u draws", gpu_frame, draw_count);
     draw_count = 0;
     const char *limit = getenv("RECOMP_FRAMES");

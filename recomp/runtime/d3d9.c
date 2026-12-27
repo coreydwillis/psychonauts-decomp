@@ -1,6 +1,7 @@
 /* Direct3D 9 as the game calls it: objects with 32-bit method tables, state, and copies of
  * texture and buffer memory. Drawing goes to the backend in gpu_*.c. */
 #include "d3d9.h"
+#include "hooks.h"
 #include "window.h"
 
 #include <stdio.h>
@@ -536,6 +537,7 @@ METHOD(v_DrawIndexedPrimitiveUP) {
 }
 METHOD(v_Present) {
     window_pump();
+    plugin_frame(c, back_buffer->texture->width, back_buffer->texture->height);
     gpu_present(back_buffer);
     gpu_frame++;
     rc_yield();

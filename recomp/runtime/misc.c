@@ -1,5 +1,6 @@
 /* Gamepad, DirectSound, store and shell imports. DirectSound, which only the videos would use, reports that it is
  * missing. */
+#include "hooks.h"
 #include "shims.h"
 #include "window.h"
 
@@ -19,7 +20,11 @@ u32 com_table(const ComMethod *methods, int count) {
 
 SHIM(m_XInputGetState) {
     WindowGamepad g;
-    if (!ARG(1) || !window_gamepad_state(ARG(0), &g)) RET_STD(2, 1167);  /* ERROR_DEVICE_NOT_CONNECTED */
+    if (!ARG(1)) RET_STD(2, 1167);  /* ERROR_DEVICE_NOT_CONNECTED */
+    bool connected = window_gamepad_state(ARG(0), &g);
+    if (!connected) g = (WindowGamepad){0};
+    plugin_gamepad(ARG(0), connected, &g);
+    if (!connected) RET_STD(2, 1167);
     u32 out = ARG(1);
     wr32(c, out + 0, g.packet);
     wr16(c, out + 4, g.buttons);

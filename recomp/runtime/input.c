@@ -1,4 +1,5 @@
 /* DirectInput 8: a keyboard and a mouse, fed by the window. */
+#include "hooks.h"
 #include "shims.h"
 #include "window.h"
 
@@ -27,6 +28,8 @@ void input_release_all(void) {
     for (int i = 0; i < 8; i++) if (mouse_buttons[i]) input_mouse_button(i, false);
 }
 
+void input_keys(u8 down[256]) { memcpy(down, keys, sizeof keys); }
+
 static int device(Cpu *c) { return ARG(0) == guest_object[MOUSE] ? MOUSE : KEYBOARD; }
 
 METHOD(i_QueryInterface) { wr32(c, ARG(2), 0); RET_STD(3, E_NOINTERFACE); }
@@ -48,7 +51,10 @@ METHOD(i_GetDeviceState) {
     u8 *to = ARGP(u8, 2);
     u32 size = ARG(1);
     memset(to, 0, size);
-    if (d == KEYBOARD) memcpy(to, keys, size < 256 ? size : 256);
+    if (d == KEYBOARD) {
+        memcpy(to, keys, size < 256 ? size : 256);
+        if (size == 256) plugin_keyboard(to);
+    }
     else if (size >= 16) {
         memcpy(to, mouse_state, 12);
         memcpy(to + 12, mouse_buttons, size >= 20 ? 8 : 4);
@@ -70,7 +76,10 @@ METHOD(i_GetDeviceData) {
             wr32(c, out + 12, at + 1);
             if (size >= 20) wr32(c, out + 16, 0);
         }
-        if (!peek) event_first += n;
+        if (!peek) {
+            event_first += n;
+            if (ARG(2)) n = plugin_mouse(ARGP(u8, 2), size, n);
+        }
     }
     wr32(c, ARG(3), n);
     RET_STD(5, 0);
