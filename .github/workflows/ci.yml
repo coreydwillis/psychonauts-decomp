@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: DrDecki's files are the way he wrote them
+      - name: DrDecki's files are untouched
         run: python3 fork/sync.py check
 
       - name: README and progress map are up to date

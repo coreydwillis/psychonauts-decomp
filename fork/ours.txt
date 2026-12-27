@@ -1,6 +1,6 @@
 # The files and folders that are ours. What DrDecki adds or changes in them is left out,
-# and the pull request with his update says so. Everything else is his and stays the way
-# he wrote it.
+# and the pull request with the update says so. Everything else is DrDecki's and stays the way
+# it was written.
 .gitattributes
 .github/
 CMakeLists.txt

@@ -137,7 +137,7 @@ python3 fork/objmatch.py /path/to/Psychonauts.exe build/*/*.obj
 
 60 of the matching functions were never decompiled, because they are not Double Fine's code. 15 belong to the C runtime and come straight from the compiler's `msvcrt.lib` (startup code, `_ftol2`, 64 bit math). The other 45 are import stubs, single jumps into a DLL that the linker writes. In `functions.csv` they have `msvcrt.lib/...` or `import` as their object.
 
-`fork/objmatch.py` is only in this fork. It is `objmatch.py` with the code in `src/game_extra` as well, and here `--write` puts our matches into `fork/matches.csv`, not into `engine/functions.csv`, which stays DrDecki's. [docs/upstream-sync.md](../docs/upstream-sync.md) says how this fork follows his repository.
+`fork/objmatch.py` is only in this fork. It is `objmatch.py` with the code in `src/game_extra` as well, and here `--write` puts our matches into `fork/matches.csv`, not into `engine/functions.csv`, which stays DrDecki's. [docs/upstream-sync.md](../docs/upstream-sync.md) says how this fork follows DrDecki's repository.
 
 ### First pass
 

@@ -173,8 +173,8 @@ class SyncTest(unittest.TestCase):
         self.assertIn("Engine-66.67%25%20(2%2F3)", page)
         self.assertIn("Our text, see [docs](../docs/x.md).", page)
         self.assertIn("(../fork/progress.svg)", page)
-        self.assertIn("0x00401000 First (his: game/a.cpp, ours: game_extra/m.cpp)", self.body)
-        self.assertIn("1 more are new in his first pass", self.body)
+        self.assertIn("0x00401000 First (DrDecki: game/a.cpp, ours: game_extra/m.cpp)", self.body)
+        self.assertIn("1 more are new in DrDecki's first pass", self.body)
         self.assertIn("1 names in `fork/names.csv`", self.body)
         self.assertNotIn("Look at this first", self.body)
         # the checkout wasn't touched, and the result passes its own checks
@@ -187,7 +187,7 @@ class SyncTest(unittest.TestCase):
 
     def test_same_lines_changed(self):
         text = "one\ntwo\nthree\nfour\nfive\n"
-        self.head = self.commit(self.ours, "edit his file", {"src/game/a.cpp": text.replace("three", "OURS")})
+        self.head = self.commit(self.ours, "edit DrDecki's file", {"src/game/a.cpp": text.replace("three", "OURS")})
         self.assertIn("src/game/a.cpp: has changes of ours", self.run_py("fork/sync.py", "check", fails=True))
         self.commit(self.his, "edit too", {"src/game/a.cpp": text.replace("three", "HIS")})
         c = self.merge()
@@ -199,7 +199,7 @@ class SyncTest(unittest.TestCase):
 
     def test_different_lines_changed(self):
         text = "one\ntwo\nthree\nfour\nfive\n"
-        self.head = self.commit(self.ours, "edit his file", {"src/game/a.cpp": text.replace("one", "OURS")})
+        self.head = self.commit(self.ours, "edit DrDecki's file", {"src/game/a.cpp": text.replace("one", "OURS")})
         self.commit(self.his, "edit too", {"src/game/a.cpp": text.replace("five", "HIS")})
         self.assertEqual(self.file(self.merge(), "src/game/a.cpp"), "OURS\ntwo\nthree\nfour\nHIS")
         self.assertIn("Changed on both sides", self.body)
@@ -215,7 +215,7 @@ class SyncTest(unittest.TestCase):
         self.assertTrue(self.result["workflows"])
         self.git(self.ours, "merge", "-q", "--ff-only", c)
         self.run_py("fork/sync.py", "check")
-        # and again when he changes it later
+        # and again when DrDecki changes it later
         self.commit(self.his, "change the build", {"CMakeLists.txt": "his, newer\n"})
         self.assertEqual(self.file(self.merge(), "CMakeLists.txt"), "ours")
 
@@ -239,7 +239,7 @@ class SyncTest(unittest.TestCase):
 
     def test_rewritten_history(self):
         self.git(self.his, "commit", "-q", "--amend", "-m", "another start")
-        self.assertIn("rewrote his history", self.merge(fails=True))
+        self.assertIn("history was rewritten", self.merge(fails=True))
 
     def test_text_from_outside_stays_text(self):
         self.commit(self.his, "Fixes #1 @someone ``` [x](http://example.com)", {"src/game/a.cpp": "x\n"})
@@ -408,9 +408,9 @@ class SyncTest(unittest.TestCase):
         self.assertNotIn("PUT", calls)
 
     def test_updates_that_need_a_look_are_not_merged(self):
-        for files, reason in (({"CMakeLists.txt": "his\n"}, "`CMakeLists.txt`: he changed something that is ours"), ({"README.md": "# New\n"}, "no longer fit"),
+        for files, reason in (({"CMakeLists.txt": "his\n"}, "`CMakeLists.txt`: DrDecki changed something that is ours"), ({"README.md": "# New\n"}, "no longer fit"),
                               ({"tools/progressmap.py": "print()\n"}, "which this workflow runs"),
-                              ({"fork/json.py": "print()\n"}, "`fork/json.py`: he changed something that is ours")):
+                              ({"fork/json.py": "print()\n"}, "`fork/json.py`: DrDecki changed something that is ours")):
             start = self.git(self.his, "rev-parse", "HEAD")
             self.commit(self.his, "change", files)
             self.merge()
@@ -423,7 +423,7 @@ class SyncTest(unittest.TestCase):
 
     def test_a_clash_is_flagged_once(self):
         text = "one\ntwo\nthree\nfour\nfive\n"
-        self.head = self.commit(self.ours, "edit his file", {"src/game/a.cpp": text.replace("three", "OURS")})
+        self.head = self.commit(self.ours, "edit DrDecki's file", {"src/game/a.cpp": text.replace("three", "OURS")})
         self.git(self.ours, "push", "-q", "origin", "main")
         self.commit(self.his, "edit too", {"src/game/a.cpp": text.replace("three", "HIS")})
         self.merge()
@@ -436,7 +436,7 @@ class SyncTest(unittest.TestCase):
         self.publish([self.pull(self.tip())], comments=[there])
         self.assertEqual((self.comments(), "/issues/" in (self.tmp / "calls").read_text()), ([], False))
         # solved here, so the update has nothing to look at any more and the flag is cleared
-        self.commit(self.ours, "his version again", {"src/game/a.cpp": text})
+        self.commit(self.ours, "DrDecki's version again", {"src/game/a.cpp": text})
         self.git(self.ours, "push", "-q", "origin", "main")
         self.merge()
         out, _ = self.publish([self.pull(self.tip())], comments=[there])
@@ -460,7 +460,7 @@ class SyncTest(unittest.TestCase):
         out = self.run_py("fork/sync.py", "problem", SYNC_PROBLEM=str(what), **self.github())
         self.assertIn("Flagged in ISSUE", out)
         sent = json.loads((self.tmp / "sent-POST.json").read_text())
-        self.assertIn("rewrote his history", sent["body"])
+        self.assertIn("history was rewritten", sent["body"])
         self.assertIn("@me", sent["body"])
         self.assertEqual(sent["assignees"], ["me"])
         there = {"number": 3, "title": sent["title"], "body": sent["body"], "html_url": "ISSUE"}
@@ -493,14 +493,14 @@ class ListsTest(unittest.TestCase):
         import build
         self.build = build
 
-    def test_numbers_in_his_readme(self):
-        """our formulas give the numbers that DrDecki wrote, from his list alone"""
+    def test_numbers_in_drdeckis_readme(self):
+        """our formulas give the numbers that DrDecki wrote, from that list alone"""
         lists = self.build.Lists(ROOT)
         names = {r["address"] for r in self.build.read_csv(ROOT / "engine/names.csv")}
         n = self.build.stats(lists.upstream, names)
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         if "| Engine | %(matching)d / %(total)d functions (%(matching_pct)s %%), %(code_pct)s %% of the code |" % n not in text:
-            self.skipTest("his README is older than his list, or worded in another way")
+            self.skipTest("DrDecki's README is older than the list, or worded in another way")
         self.assertIn("%(first)d functions, %(first_pct)s %% of the code" % n, text)
         self.assertIn("%(named)d functions, %(named_pct)s %% of the code" % n, text)
         self.assertIn("Without the first pass %(readable_pct)s %% of the code matches" % n, text)

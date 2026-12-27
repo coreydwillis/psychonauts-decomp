@@ -41,7 +41,7 @@ jobs:
       - name: Fetch DrDecki's main
         run: git fetch --no-tags https://github.com/DrDecki/psychonauts-decomp +refs/heads/main:refs/remotes/drdecki/main
 
-      # His files are only copied inside Git. The scripts that run are the ones on our main.
+      # DrDecki's files are only copied inside Git. The scripts that run are the ones on our main.
       - name: Build the merge
         run: python3 fork/sync.py merge drdecki/main --out "$RUNNER_TEMP/sync"
 
