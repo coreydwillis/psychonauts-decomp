@@ -75,7 +75,7 @@ set(R "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
 # Everything but the translated program and what only makes sense with it.
 add_library(runtime STATIC
     "${R}/bink.c" "${R}/crt.c" "${R}/d3d9.c" "${R}/d3dx_math.cpp" "${R}/gpu_sdl.c" "${R}/input.c" "${R}/kernel.c" "${R}/misc.c"
-    "${R}/modules.c" "${R}/music.c" "${R}/paths.c" "${R}/runtime.c" "${R}/shader.c" "${R}/sound.c" "${R}/sound_sdl.c" "${R}/user.c"
+    "${R}/modules.c" "${R}/music.c" "${R}/paths.c" "${R}/plugin.c" "${R}/runtime.c" "${R}/shader.c" "${R}/sound.c" "${R}/sound_sdl.c" "${R}/user.c"
     "${R}/video.c" "${R}/window_sdl.c"
     ../src/platform/d3dx9_math_compat.cpp)
 target_include_directories(runtime PUBLIC "${R}")
@@ -88,7 +88,7 @@ endif()
 if(RECOMP_CHECK)
     target_compile_definitions(runtime PUBLIC RC_CHECK)
 endif()
-target_link_libraries(runtime PUBLIC SDL3::SDL3-static vorbis_decoder Threads::Threads m)
+target_link_libraries(runtime PUBLIC SDL3::SDL3-static vorbis_decoder Threads::Threads m ${CMAKE_DL_LIBS})
 if(NOT APPLE)
     find_library(SHADERC NAMES shaderc shaderc_shared REQUIRED)
     target_link_libraries(runtime PUBLIC ${SHADERC})
@@ -101,6 +101,13 @@ foreach(test stacks video sound drawing)
     add_test(NAME ${test} COMMAND test_${test})
     set_tests_properties(${test} PROPERTIES TIMEOUT 120)
 endforeach()
+
+add_library(example_plugin MODULE tests/example_plugin.c)
+target_include_directories(example_plugin PRIVATE "${R}")
+add_executable(test_plugin tests/test_plugin.c)
+target_link_libraries(test_plugin runtime)
+add_test(NAME plugin COMMAND test_plugin)
+set_tests_properties(plugin PROPERTIES TIMEOUT 120 ENVIRONMENT "RECOMP_PLUGIN=$<TARGET_FILE:example_plugin>")
 
 if(EXISTS "${GUEST_DIR}/guest.cmake")
     include("${GUEST_DIR}/guest.cmake")

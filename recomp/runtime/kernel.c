@@ -1,4 +1,5 @@
 /* KERNEL32 and WINMM functions the game imports. */
+#include "hooks.h"
 #include "shims.h"
 
 #include <ctype.h>
@@ -92,16 +93,23 @@ SHIM(k_GetLocalTime) { write_time(c, ARG(0), system_time(), true); RET_STD(1, 0)
 SHIM(k_FileTimeToSystemTime) { write_time(c, ARG(1), rd64(c, ARG(0)), false); RET_STD(2, 1); }
 
 /* Files ------------------------------------------------------------------------- */
+static int scratch_file(const char *name, bool contents) {
+    FILE *f = path_scratch(name, contents);
+    int fd = f ? dup(fileno(f)) : -1;
+    if (f) fclose(f);
+    return fd;
+}
 SHIM(k_CreateFileA) {
     const char *name = ARGS(0);
     u32 access = ARG(1), how = ARG(4);
     bool write = access & 0x40000000u, read = access & 0x80000000u;
     char host[4096];
-    bool found = path_resolve(name, host, sizeof host, false);
+    bool found = !plugin_hides_file(name) && path_resolve(name, host, sizeof host, false);
     if (getenv("RECOMP_LOG_FILES")) rc_log("open %s%s%s", name, write ? " (write)" : "", found ? "" : ": not found");
     if (!found && (how == 3 || how == 5 || !write)) { set_error(c, ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     if (found && how == 1) { set_error(c, 80); RET_STD(7, INVALID_HANDLE); }
-    if (write) {
+    bool kept = write && plugin_keeps_file(name);
+    if (write && !kept) {
         char source[4096];
         snprintf(source, sizeof source, "%s", host);
         path_resolve(name, host, sizeof host, true);
@@ -117,7 +125,7 @@ SHIM(k_CreateFileA) {
     int flags = write ? (read ? O_RDWR : O_WRONLY) : O_RDONLY;
     if (how == 1 || how == 2 || how == 4) flags |= write ? O_CREAT : 0;
     if (how == 2 || how == 5) flags |= write ? O_TRUNC : 0;
-    int fd = open(host, flags | O_CLOEXEC, 0644);
+    int fd = kept ? scratch_file(name, how == 3 || how == 4) : open(host, flags | O_CLOEXEC, 0644);
     if (fd < 0) { set_error(c, errno == EACCES ? 5 : ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     u32 h = new_handle(c, H_FILE);
     handle(h, H_FILE)->fd = fd;
@@ -202,7 +210,7 @@ SHIM(k_SetFileTime) {
 SHIM(k_GetFileAttributesA) {
     char host[4096];
     struct stat st;
-    if (!path_resolve(ARGS(0), host, sizeof host, false) || stat(host, &st)) {
+    if (plugin_hides_file(ARGS(0)) || !path_resolve(ARGS(0), host, sizeof host, false) || stat(host, &st)) {
         set_error(c, ERROR_FILE_NOT_FOUND);
         RET_STD(1, 0xFFFFFFFFu);
     }
@@ -217,6 +225,8 @@ SHIM(k_CreateDirectoryA) {
 }
 SHIM(k_DeleteFileA) {
     char host[4096];
+    /* The game deletes a save before it writes it, so it's told that this worked. */
+    if (plugin_keeps_file(ARGS(0)) && path_resolve(ARGS(0), host, sizeof host, false)) RET_STD(1, 1);
     path_resolve(ARGS(0), host, sizeof host, true);
     RET_STD(1, !unlink(host));
 }
@@ -261,6 +271,9 @@ SHIM(k_FindFirstFileA) {
         if (!d) continue;
         for (struct dirent *e; (e = readdir(d));) {
             if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || !wildcard(pattern, e->d_name)) continue;
+            char name[sizeof folder + sizeof e->d_name];
+            snprintf(name, sizeof name, "%s%s", folder, e->d_name);
+            if (plugin_hides_file(name)) continue;
             bool seen = false;
             for (int k = 0; k < h->count; k++) seen |= !strcasecmp(strrchr(h->names[k], '/') + 1, e->d_name);
             if (seen) continue;
@@ -397,7 +410,7 @@ SHIM(k_CreateEventA) { RET_STD(4, new_handle(c, H_OTHER)); }
 SHIM(k_CreateMutexA) { set_error(c, 0); RET_STD(3, new_handle(c, H_OTHER)); }
 
 /* Process and system ---------------------------------------------------------------------- */
-SHIM(k_ExitProcess) { fflush(NULL); _exit((int)ARG(0)); }
+SHIM(k_ExitProcess) { plugin_stop(); fflush(NULL); _exit((int)ARG(0)); }
 SHIM(k_TerminateProcess) { rc_fatal(c, "the game terminated itself with code %u", ARG(1)); }
 SHIM(k_GetLastError) { RET_STD(0, rd32(c, c->fs + 0x34)); }
 SHIM(k_GetCurrentProcess) { RET_STD(0, 0xFFFFFFFFu); }

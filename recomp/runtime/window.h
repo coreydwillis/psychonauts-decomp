@@ -18,6 +18,7 @@ void input_key(uint8_t scan, bool down);
 void input_mouse_move(int axis, int amount);
 void input_mouse_button(int button, bool down);
 void input_release_all(void);
+void input_keys(uint8_t down[256]);
 
 /* From user.c. */
 void window_post(uint32_t message, uint32_t wparam, uint32_t lparam);

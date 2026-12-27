@@ -68,6 +68,7 @@ translated with it. Without them the game still builds and runs, silently.
 | `runtime/video.c`, `bink.c`, `bink_tables.h` | The Bink functions the game plays videos with, and a decoder adapted from FFmpeg (LGPL 2.1 or later) |
 | `runtime/sound.c`, `sound_sdl.c` | The OpenAL functions the game's sound driver calls, a mixer, and SDL audio |
 | `runtime/music.c` | Ogg Vorbis music through libvorbis |
+| `runtime/plugin.h`, `plugin.c` | Load a library that adds to the game, see [Plugins](#plugins) |
 | `runtime/gpu_none.c`, `window_none.c` | Replacements that show nothing, for debugging |
 | `harness.py` | Runs a function as translated C and in the Unicorn emulator |
 | `compare_original.py` | Compares the game's own functions both ways |
@@ -103,6 +104,8 @@ translated with it. Without them the game still builds and runs, silently.
   flags between functions or jump through odd tables, so C's functions replace them.
 - The driver plays through OpenAL. The runtime has the functions it uses, with distance, panning, cones and Doppler.
   Sound card effects (EAX) are reported as missing, so there is no reverb.
+- While one thread waits for the screen, the game's loading thread may draw. Showing a picture therefore uses GPU
+  commands of its own.
 - Only one of the game's threads runs at a time. That avoids depending on x86 memory ordering,
   which ARM doesn't have. The mixer runs beside them and has a lock of its own.
 - `--override ADDRESS` leaves a function out so a decompiled one can take its place.
@@ -110,6 +113,22 @@ translated with it. Without them the game still builds and runs, silently.
 The runtime uses POSIX calls and a little-endian 64-bit host: macOS and Linux for now.
 Compile with `-DRC_CHECK` to verify every return address and keep a list of recent functions
 for crash messages.
+
+## Plugins
+
+A plugin is a library that adds to the game while it runs, such as multiplayer. Set `RECOMP_PLUGIN` to its path when
+starting the game. [`runtime/plugin.h`](runtime/plugin.h) is all it needs to include, and has its own MIT license.
+
+- The game calls the plugin before it shows each picture, when it quits, and before it reads the keyboard, mouse and gamepads.
+- The plugin can call any of the game's functions by its address in `Psychonauts.exe`, read and change the game's
+  memory, and draw triangles over the picture.
+- The plugin can hide files from the game, and keep the game from changing a file, such as a save.
+- A few branches of the game can be switched while it runs, such as pausing the world behind the pause menu. They are
+  listed as `CHOICES` in `translate.py`.
+- `runtime/plugin.h` starts with a version number. A plugin and a game with different versions don't run together.
+- A program built before plugins were added ignores `RECOMP_PLUGIN`. Translate and build it again.
+
+[`tests/example_plugin.c`](tests/example_plugin.c) is a small one.
 
 ## Checks
 
@@ -124,7 +143,8 @@ is left on the x87 stack with the emulator. The programs store and branch on fla
 shows up as a wrong value. `RECOMP_SEED` and `RECOMP_PROGRAMS` change the run.
 
 The second switches between script stacks, plays a small made-up video, plays sounds into memory, then draws small scenes through the game's Direct3D
-calls and checks the pixels. It covers each arithmetic shader instruction. The third does the
+calls and checks the pixels. It covers each arithmetic shader instruction. It also loads the example plugin and checks
+what the plugin and the game see of each other. The third does the
 same as the first with the game's functions that need nothing from Windows. On x86-64
 Linux on 2026-12-22, 4,159 qualified. 3,580 of them ran to the end on random input and none
 differed. The other 579 always hit a bad pointer in the emulator, so they are untested, as are
@@ -134,6 +154,7 @@ To look into a problem, set any of these when starting the game:
 
 | Variable | Effect |
 | --- | --- |
+| `RECOMP_PLUGIN=library` | Load a plugin |
 | `RECOMP_SHOT=300,file.bmp` | Save frame 300 |
 | `RECOMP_FRAMES=300` | Stop after 300 frames |
 | `RECOMP_LOG_FRAMES`, `RECOMP_LOG_FILES`, `RECOMP_LOG_THREADS`, `RECOMP_LOG_DEBUG` | Print more |

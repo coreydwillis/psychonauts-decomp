@@ -1,4 +1,5 @@
 /* MSVCR90 functions the game imports. */
+#include "hooks.h"
 #include "shims.h"
 
 #include <ctype.h>
@@ -184,6 +185,13 @@ static FILE *open_guest(const char *name, const char *mode) {
         if (strchr("rwab+", *mode)) m[n++] = *mode;
     m[n] = 0;
     bool write = strpbrk(m, "wa+") != NULL;
+    if (*m == 'r' && plugin_hides_file(name)) return NULL;
+    if (write && plugin_keeps_file(name)) {
+        if (*m == 'r' && !path_resolve(name, host, sizeof host, false)) return NULL;
+        FILE *f = path_scratch(name, *m != 'w');
+        if (f && *m == 'a') fseek(f, 0, SEEK_END);
+        return f;
+    }
     if (!path_resolve(name, host, sizeof host, write)) return NULL;
     if (getenv("RECOMP_LOG_FILES")) rc_log("fopen %s (%s)", name, m);
     return fopen(host, m);
@@ -228,10 +236,12 @@ SHIM(crt_printf) { RET_C(print_to(stdout, ARGS(0), args_at(c, 1))); }
 SHIM(crt_iob_func) { RET_C(iob); }
 SHIM(crt_remove) {
     char host[4096];
+    if (plugin_keeps_file(ARGS(0))) RET_C(-1);
     RET_C(path_resolve(ARGS(0), host, sizeof host, true) ? remove(host) : -1);
 }
 SHIM(crt_rename) {
     char from[4096], to[4096];
+    if (plugin_keeps_file(ARGS(0)) || plugin_keeps_file(ARGS(1))) RET_C(-1);
     RET_C(path_resolve(ARGS(0), from, sizeof from, true) && path_resolve(ARGS(1), to, sizeof to, true)
           ? rename(from, to) : -1);
 }
@@ -603,10 +613,11 @@ void crt_run_exit_functions(Cpu *c) { while (exit_count) rc_invoke(c, exit_funct
 SHIM(crt_exit) {
     int code = (int)ARG(0);
     crt_run_exit_functions(c);
+    plugin_stop();
     fflush(NULL);
     _exit(code);
 }
-SHIM(crt_exit_now) { fflush(NULL); _exit((int)ARG(0)); }
+SHIM(crt_exit_now) { plugin_stop(); fflush(NULL); _exit((int)ARG(0)); }
 SHIM(crt_die) { rc_fatal(c, "the game's C runtime reported an error (called from %08x)", rd32(c, c->sp.e)); }
 
 void crt_init(const char *line) {

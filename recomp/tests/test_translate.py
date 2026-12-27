@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare translated code with an emulator on made-up programs. No game files needed."""
+import ctypes
 import os
 from pathlib import Path
 import random
@@ -339,6 +340,25 @@ class TranslateTests(unittest.TestCase):
                 self.assertEqual(pair.run(starts[2], {'eax': i}), [])
             for start in starts[3:]:
                 self.assertEqual(pair.run(start, {}), [])
+
+    def test_choices(self):
+        """A plugin can turn chosen conditions into always true."""
+        #      xor eax,eax; cmp ecx,edx; sete al; jne +1; inc eax; ret
+        code = bytes.fromhex('31c0 39d1 0f94c0 7501 40 c3')
+        program = Program(image_of(code), [CODE], choices={CODE + 4: 1, CODE + 7: 2})
+        program.discover()
+        with tempfile.TemporaryDirectory() as d:
+            translate(program, Path(d), files=1)
+            lib = ctypes.CDLL(str(harness.build(d)))
+            lib.rc_init()
+            lib.rc_map(ctypes.c_uint32(DATA), ctypes.c_uint32(DATA_SIZE))
+            lib.rc_call.argtypes = [ctypes.POINTER(harness.Cpu), ctypes.c_uint32]
+            for choices, ecx, expected in ((0, 5, 2), (0, 6, 0), (1, 6, 1), (2, 5, 1), (3, 6, 1)):
+                ctypes.c_uint32.in_dll(lib, 'rc_choices').value = choices
+                cpu = harness.Cpu(mem=ctypes.c_void_p.in_dll(lib, 'rc_mem').value, fcw=harness.FCW)
+                cpu.regs[1], cpu.regs[2], cpu.regs[4] = ecx, 5, DATA + 0x100
+                lib.rc_call(ctypes.byref(cpu), CODE)
+                self.assertEqual(cpu.regs[0], expected, (choices, ecx))
 
     def test_math_functions_are_replaced(self):
         for name, registers, expected in ((b'log10', True, 'ST(0) = log10(ST(0));'),

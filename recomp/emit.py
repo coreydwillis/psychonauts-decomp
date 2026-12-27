@@ -485,9 +485,9 @@ class Emitter:
         if m in ('jecxz',):
             return 'if (!c->c.e) %s' % self.goto(fn, ops[0].imm & 0xFFFFFFFF)
         if m[0] == 'j':
-            return 'if (%s) %s' % (CONDITIONS[m[1:]][1], self.goto(fn, ops[0].imm & 0xFFFFFFFF))
+            return 'if (%s) %s' % (self.condition(ins, m[1:]), self.goto(fn, ops[0].imm & 0xFFFFFFFF))
         if m.startswith('set'):
-            return self.put(ops[0], CONDITIONS[m[3:]][1])
+            return self.put(ops[0], self.condition(ins, m[3:]))
         if m.startswith('cmov'):
             return 'if (%s) %s' % (CONDITIONS[m[4:]][1], self.put(ops[0], self.get(ops[1])))
         if m in ('imul', 'mul'):
@@ -547,6 +547,11 @@ class Emitter:
                 ins.opcode[0] in range(0xA4, 0xB0):
             return self.strings(ins, m, live)
         return self.sse(ins, m)
+
+    def condition(self, ins, code):
+        """The condition of a jump or set, which a plugin may turn into always true."""
+        choice = self.p.choices.get(ins.address)
+        return '(%s || rc_choices & %du)' % (CONDITIONS[code][1], choice) if choice else CONDITIONS[code][1]
 
     def swap(self, ops):
         if ops[0].type == X.X86_OP_MEM:
