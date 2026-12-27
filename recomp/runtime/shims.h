@@ -6,7 +6,7 @@
 #include "runtime.h"
 
 extern const RcShim crt_shims[], kernel_shims[], user_shims[], misc_shims[], input_shims[], d3d_shims[], sound_shims[],
-    music_shims[];
+    music_shims[], video_shims[];
 
 /* The game's own files. The sound DLLs are all loaded or none. */
 bool module_load_game(void);
