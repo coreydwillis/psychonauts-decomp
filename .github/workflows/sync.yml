@@ -28,6 +28,7 @@ jobs:
       pull-requests: write  # open the pull request
       issues: write         # say when this workflow is stuck
       actions: write        # start the checks, which run in ci.yml without any of these rights
+      statuses: write       # report their results, because GitHub's rules don't count checks that a workflow started
     env:
       SYNC_PROBLEM: ${{ github.workspace }}/../sync-problem.txt
     steps:

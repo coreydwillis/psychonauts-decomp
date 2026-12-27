@@ -57,6 +57,7 @@ SHARED = {".gitignore"}     # DrDecki's files that have lines of ours, see .gita
 REGULAR = ("100644", "100755")
 CHECKS = "ci.yml"
 RUNS_HERE = "tools/progressmap.py"      # his only file that the workflow runs, so a person reads changes to it
+WAIT = float(os.environ.get("SYNC_WAIT", "20"))
 LIMIT = 60000               # GitHub cuts pull request texts at 65536 characters
 
 
@@ -450,8 +451,26 @@ def wait_for_checks(sha):
             if code_:
                 stop("The checks could not be started: " + err.strip())
             started = True
-        time.sleep(float(os.environ.get("SYNC_WAIT", "20")))
+        time.sleep(WAIT)
     return None
+
+
+def passed_checks(run):
+    """{name: page} of the checks in this run that passed"""
+    code_, text, err = api("repos/%s/actions/runs/%d/jobs?per_page=100" % (OUR_REPO, run["id"]))
+    if code_:
+        stop("The checks could not be read: " + err.strip())
+    return {j["name"]: j["html_url"] for j in json.loads(text)["jobs"] if j["conclusion"] == "success"}
+
+
+def report_checks(sha, passed):
+    """GitHub's rules only count checks that a pull request started. These ran on the same commit, but this workflow had
+    to start them, so their results are reported once more in the way that counts, each with a link to the real one."""
+    for name, page in sorted(passed.items()):
+        code_, _, err = api("-X", "POST", "repos/%s/statuses/%s" % (OUR_REPO, sha), "--input", "-", data={
+            "state": "success", "context": name, "target_url": page, "description": "Passed in a run that the update workflow started"})
+        if code_:
+            stop("The result of a check could not be reported: " + err.strip())
 
 
 def required_checks():
@@ -513,20 +532,22 @@ def auto_merge(result, number, sha):
     run = wait_for_checks(sha)
     if run is None:
         return flag(number, ["The checks haven't finished in half an hour. The next run looks at them again."])
-    code_, text, err = api("repos/%s/commits/%s/check-runs?per_page=100&app_id=15368" % (OUR_REPO, sha))
-    if code_:
-        stop("The checks could not be read: " + err.strip())
-    passed = {c["name"] for c in json.loads(text)["check_runs"] if c["conclusion"] == "success"}
-    if run["head_sha"] != sha or run["conclusion"] != "success" or needed - passed:
-        missing = sorted(needed - passed)
+    passed = passed_checks(run)
+    if run["head_sha"] != sha or run["conclusion"] != "success" or needed - set(passed):
+        missing = sorted(needed - set(passed))
         return flag(number, ["The checks didn't all pass%s: %s" % (" (%s)" % ", ".join(missing) if missing else "", run["html_url"])],
                     "Open that page to see what failed. If it looks like GitHub's fault, press **Re-run failed jobs**, and the next run "
                     "of the update merges it. Otherwise it needs a fix on the branch `%s`." % SYNC_BRANCH)
     if line("ls-remote", "origin", "refs/heads/" + OUR_BRANCH).split("\t")[0] != result["head"]:
         return say("`%s` changed while the checks ran. The next run tries again with the new version." % OUR_BRANCH)
-    # GitHub refuses this when the branch moved or a rule for main isn't met
-    code_, text, err = api("-X", "PUT", "repos/%s/pulls/%d/merge" % (OUR_REPO, number), "--input", "-",
-                           data={"merge_method": "merge", "sha": sha, "commit_title": "%s (#%d)" % (result["title"], number)})
+    report_checks(sha, {name: passed[name] for name in needed})
+    for wait in range(6):
+        # GitHub refuses this when the branch moved or a rule for main isn't met
+        code_, text, err = api("-X", "PUT", "repos/%s/pulls/%d/merge" % (OUR_REPO, number), "--input", "-",
+                               data={"merge_method": "merge", "sha": sha, "commit_title": "%s (#%d)" % (result["title"], number)})
+        if not code_:
+            break
+        time.sleep(WAIT)    # it can take a moment to see the results
     if code_:
         return flag(number, ["The checks passed, but GitHub refused the merge: %s" % err.strip()])
     clear(number)
