@@ -4,7 +4,8 @@ Translates your own `Psychonauts.exe` into C, so the game's program can be compi
 processors it was never built for. The first goal is Apple Silicon.
 
 The game runs on Linux and on an M1 Mac, with keyboard, mouse and gamepad. Its sound and videos have only been
-tried on Linux so far. CI builds the runtime on Apple Silicon and tests drawing, videos and the sound mixer there.
+tried on Linux so far. CI builds the runtime on Apple Silicon and Intel Macs, and tests drawing, videos and the sound mixer there.
+The whole game hasn't been tried on an Intel Mac.
 Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
 
 The C it writes is the game's program in another form. Keep it private. Inside this repository
@@ -15,7 +16,7 @@ the tools only write under `build/` or `.local/`, which Git ignores.
 You need Python 3.10+, `pip install -r requirements.txt` and the Windows executable from Steam
 or GOG. They are the same file; anything else is refused.
 
-For a one-command build on Apple Silicon (macOS) or Linux (accepting either an installed Windows
+For a one-command build on a Mac or Linux (accepting either an installed Windows
 Steam/GOG folder or the GOG offline backup installer parts `setup_psychonauts_*.exe`, `-1.bin`,
 `-2.bin` via `innoextract`):
 

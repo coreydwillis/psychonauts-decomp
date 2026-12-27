@@ -52,8 +52,12 @@ jobs:
         run: ctest --test-dir build/native-64bit -C Release --output-on-failure
 
   recompiler:
-    name: Recompiler translator tests
-    runs-on: ubuntu-latest
+    name: Recompiler translator tests${{ matrix.os != 'ubuntu-latest' && format(' ({0})', matrix.os) || '' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
         with:
