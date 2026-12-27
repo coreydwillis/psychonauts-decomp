@@ -5,29 +5,29 @@
 #include "mean_history.h"
 
 static double s_noWeights[NUM_SPANS];       // 0x0078d338
-static EDecayTable s_decay;                 // 0x0078d350
+static EHistoryManager s_decay;                 // 0x0078d350
 
-EMeanHistory::EMeanHistory() // 0x00679f20
+EHistoryVec1::EHistoryVec1() // 0x00679f20
 {
     memset(this, 0, sizeof(*this));
-    Add(0.0f, 0.0f);
+    Set(0.0f, 0.0f);
 }
 
-EMeanHistory2::EMeanHistory2() // 0x00679f60
+EHistoryVec2::EHistoryVec2() // 0x00679f60
 {
     memset(this, 0, sizeof(*this));
-    Add(Vector2(0.0f, 0.0f), 0.0f);
+    Set(EVec2(0.0f, 0.0f), 0.0f);
 }
 
-EMeanHistory3::EMeanHistory3() // 0x00679ff0
+EHistoryVec3::EHistoryVec3() // 0x00679ff0
 {
     memset(this, 0, sizeof(*this));
-    Add(Vector3(0.0f, 0.0f, 0.0f), 0.0f);
+    Set(EVec3(0.0f, 0.0f, 0.0f), 0.0f);
 }
 
-void EMeanHistory::Add(float value, float dt) // 0x0067a0a0
+void EHistoryVec1::Set(float value, float dt) // 0x0067a0a0
 {
-    double *weights = s_decay.GetWeights(dt);
+    double *weights = s_decay.GetDecayConstants(dt);
     m_mean[0] = value;
     m_square[0] = OuterProduct1(value, value);
     for (unsigned int i = 1; i < NUM_SPANS; i++) {
@@ -38,9 +38,9 @@ void EMeanHistory::Add(float value, float dt) // 0x0067a0a0
     }
 }
 
-void EMeanHistory2::Add(const Vector2 &value, float dt) // 0x0067a160
+void EHistoryVec2::Set(const EVec2 &value, float dt) // 0x0067a160
 {
-    double *weights = s_decay.GetWeights(dt);
+    double *weights = s_decay.GetDecayConstants(dt);
     m_mean[0] = value;
     m_square[0] = OuterProduct2(value, value);
     for (unsigned int i = 1; i < NUM_SPANS; i++) {
@@ -51,41 +51,41 @@ void EMeanHistory2::Add(const Vector2 &value, float dt) // 0x0067a160
     }
 }
 
-void EMeanHistory3::Add(const Vector3 &value, float dt) // 0x0067a310
+void EHistoryVec3::Set(const EVec3 &value, float dt) // 0x0067a310
 {
-    double *weights = s_decay.GetWeights(dt);
-    (Vector3 &)m_mean[0] = value;
+    double *weights = s_decay.GetDecayConstants(dt);
+    (EVec3 &)m_mean[0] = value;
     m_square[0] = OuterProduct3(value, value);
     for (unsigned int i = 1; i < NUM_SPANS; i++) {
         float decay = (float)weights[i];
         float inv = 1.0f - decay;
-        (Vector3 &)m_mean[i] = m_mean[i] * decay + m_mean[0] * inv;
+        (EVec3 &)m_mean[i] = m_mean[i] * decay + m_mean[0] * inv;
         m_square[i] = m_square[i] * decay + m_square[0] * inv;
     }
 }
 
-float EMeanHistory::GetVariance(int span) // 0x0067a480
+float EHistoryVec1::GetVariance(int span) // 0x0067a480
 {
     float m = m_mean[span];
     float variance = m_square[span] - Square(m);
     return variance;
 }
 
-EMatrix2 EMeanHistory2::GetCovariance(int span) // 0x0067a4c0
+EMat2 EHistoryVec2::GetCovariance(int span) // 0x0067a4c0
 {
-    EMatrix2 result = m_square[span];
-    result.SubtractOuterProduct(m_mean[span]);
+    EMat2 result = m_square[span];
+    result.CovarianceTranslateToLocal(m_mean[span]);
     return result;
 }
 
-EMatrix3 EMeanHistory3::GetCovariance(int span) // 0x0067a530
+EMat3 EHistoryVec3::GetCovariance(int span) // 0x0067a530
 {
-    EMatrix3 result = m_square[span];
-    result.SubtractOuterProduct(m_mean[span]);
+    EMat3 result = m_square[span];
+    result.CovarianceTranslateToLocal(m_mean[span]);
     return result;
 }
 
-EDecayTable::EDecayTable() // 0x0067a580
+EHistoryManager::EHistoryManager() // 0x0067a580
 {
     m_dt = -1.0;
     m_spans[0] = 0.0;
@@ -93,7 +93,7 @@ EDecayTable::EDecayTable() // 0x0067a580
     m_spans[2] = 2.5;
 }
 
-double *EDecayTable::GetWeights(double dt) // 0x0067a5c0
+double *EHistoryManager::GetDecayConstants(double dt) // 0x0067a5c0
 {
     if (dt == 0.0)
         return s_noWeights;

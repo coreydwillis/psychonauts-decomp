@@ -32,7 +32,7 @@ void ERenderer::SetPixelShader(unsigned int id) // 0x0067ed00
 }
 
 // Sends the constants only if one of them has changed.
-void ERenderer::SetVertexConstants(int first, const EShaderConstant *data, int count) // 0x0067ee30
+void ERenderer::SetVertexShaderConstant(int first, const EShaderConstant *data, int count) // 0x0067ee30
 {
     bool changed = false;
     for (int i = 0; i < count; i++) {
@@ -49,7 +49,7 @@ void ERenderer::SetVertexConstants(int first, const EShaderConstant *data, int c
     memcpy(&m_vertexConstants[first], data, count * sizeof(EShaderConstant));
 }
 
-void ERenderer::SetPixelConstants(int first, const EShaderConstant *data, int count) // 0x0067efa0
+void ERenderer::SetPixelShaderConstant(int first, const EShaderConstant *data, int count) // 0x0067efa0
 {
     bool changed = false;
     for (int i = 0; i < count; i++) {

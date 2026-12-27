@@ -19,7 +19,7 @@ const char *g_textureFormatNames[15] = {    // 0x0077e7f0
 
 bool SplitPath(const char *path, char *folder, char *file);     // 0x006a6fa0
 
-void EResource::SetPlayMode(int mode, float timeMs, int loops) // 0x00428a40
+void EGameTexture::SetPlayMode(int mode, float timeMs, int loops) // 0x00428a40
 {
     if (!m_anim)
         return;
@@ -49,28 +49,28 @@ void EResource::SetPlayMode(int mode, float timeMs, int loops) // 0x00428a40
     }
 }
 
-bool EResource::MayBeTransparent() // 0x00428b50
+bool EGameTexture::HasAlpha() // 0x00428b50
 {
-    return g_game->m_renderer->MayBeTransparent(m_data[0]);
+    return g_game->m_renderer->ContainsAlpha(m_data[0]);
 }
 
-bool EResource::HasTransparentPoints() // 0x00428b80
+bool EGameTexture::HasBinaryAlpha() // 0x00428b80
 {
-    return g_game->m_renderer->HasTransparentPoints(m_data[0]);
+    return g_game->m_renderer->ContainsBinaryAlpha(m_data[0]);
 }
 
-int EResource::GetFormat() // 0x00428bb0
+int EGameTexture::GetTextureFormat() // 0x00428bb0
 {
     return g_game->m_renderer->GetTextureFormat(m_data[0]);
 }
 
-const char *EResource::GetFormatName() // 0x00428be0
+const char *EGameTexture::GetTextureFormatString() // 0x00428be0
 {
-    return g_textureFormatNames[GetFormat()];
+    return g_textureFormatNames[GetTextureFormat()];
 }
 
 // The bytes of all frames.
-int EResource::GetSize() // 0x00428c00
+int EGameTexture::GetTextureSize() // 0x00428c00
 {
     int total = 0;
     for (int i = 0; i < GetFrameCount(); i++)
@@ -78,17 +78,17 @@ int EResource::GetSize() // 0x00428c00
     return total;
 }
 
-float EResource::Unused428c80() // 0x00428c80
+float EGameTexture::Unused428c80() // 0x00428c80
 {
     return 0.0f;
 }
 
-void EResource::Unused428c90() // 0x00428c90
+void EGameTexture::Validate() // 0x00428c90
 {
 }
 
 // How much a texture should stay as it is when memory is low, from its name.
-int EResource::GetImportance() // 0x00428ca0
+int EGameTexture::GetVisualImportance() // 0x00428ca0
 {
     if (m_importance != -1)
         return m_importance;
@@ -119,7 +119,7 @@ int EResource::GetImportance() // 0x00428ca0
 }
 
 // Higher for textures with more points. 0 if the texture is small.
-int EResource::GetSizeScore() // 0x00429010
+int EGameTexture::GetMemoryImportance() // 0x00429010
 {
     if (m_sizeScore != -1)
         return m_sizeScore;
@@ -138,38 +138,38 @@ int EResource::GetSizeScore() // 0x00429010
     return m_sizeScore;
 }
 
-void EResource::WriteAndRelease(EStream *out) // 0x004290d0
+void EGameTexture::WriteToTempPackFile(EStream *out) // 0x004290d0
 {
     for (int i = 0; i < GetFrameCount(); i++) {
-        g_game->m_renderer->WriteTexture(m_data[i], out, m_palette);
-        g_game->m_renderer->ReleaseTexture((unsigned int)m_data[i], false);
+        g_game->m_renderer->WriteTextureToPackFile(m_data[i], out, m_palette);
+        g_game->m_renderer->DeleteTexture((unsigned int)m_data[i], false);
     }
 }
 
 // Reads the frames into the textures that WriteAndRelease released.
-void EResource::ReadAgain(EFileReader *in) // 0x00429160
+void EGameTexture::ReadFromTempPackFile(EFileReader *in) // 0x00429160
 {
     for (int i = 0; i < GetFrameCount(); i++) {
         unsigned int *palette = 0;
-        g_game->m_renderer->ReadTexture(in, &palette, &m_data[i]);
+        g_game->m_renderer->ReadTextureFromPackFile(in, &palette, &m_data[i]);
         if (palette)
             m_palette = palette;
     }
 }
 
-void EResource::Write(EStream *out) // 0x004291f0
+void EGameTexture::WriteToPackFile(EStream *out) // 0x004291f0
 {
     out->Transfer(this, sizeof(*this), 1);
     if (m_name)
-        out->ReadString2b((char *)m_name, 0x104);
+        out->StreamString_2b((char *)m_name, 0x104);
     if (m_anim) {
         m_anim->Transfer(out);
     }
     for (int i = 0; i < GetFrameCount(); i++)
-        g_game->m_renderer->WriteTexture(m_data[i], out, m_palette);
+        g_game->m_renderer->WriteTextureToPackFile(m_data[i], out, m_palette);
 }
 
-void EResource::Read(EFileReader *in) // 0x004292d0
+void EGameTexture::ReadFromPackFile(EFileReader *in) // 0x004292d0
 {
     int i;
     {
@@ -179,7 +179,7 @@ void EResource::Read(EFileReader *in) // 0x004292d0
     }
     if (m_name) {
         char name[0x104];
-        in->ReadString2b(name, 0x104);
+        in->StreamString_2b(name, 0x104);
         m_name = StrDup(name, 0x17);
     }
     if (m_anim) {
@@ -193,30 +193,30 @@ void EResource::Read(EFileReader *in) // 0x004292d0
     m_data = (void **)new EFramePointer[GetFrameCount()];
     for (i = 0; i < GetFrameCount(); i++) {
         unsigned int *palette = 0;
-        m_data[i] = g_game->m_renderer->ReadTexture(in, &palette, 0);
+        m_data[i] = g_game->m_renderer->ReadTextureFromPackFile(in, &palette, 0);
         if (palette)
             m_palette = palette;
     }
 }
 
 // Finds the texture in a file. Uses the smaller copy of a normal map if it is newer.
-bool EResourceManager::LoadTextureFile(const char *name, unsigned int flags, void **texture, unsigned int *palette) // 0x00480620
+bool EGameTextureManager::LoadRendererTexture(const char *name, unsigned int flags, void **texture, unsigned int *palette) // 0x00480620
 {
     *texture = 0;
     *palette = 0;
-    if (g_diagnosticFileFactory->FileExists(name, 1) && !strstr(name, "lightmap")) {
+    if (g_diagnosticFileFactory->Exists(name, 1) && !strstr(name, "lightmap")) {
         if (g_game->m_compressNormalMaps && strstr(name, "_norm.")) {
             char copyName[0x104];
-            if (SplitPath(name, 0, copyName) && g_diagnosticFileFactory->FileExists(copyName, 4)) {
+            if (SplitPath(name, 0, copyName) && g_diagnosticFileFactory->Exists(copyName, 4)) {
                 DiagnosticFile *theFile = g_diagnosticFileFactory->Open(name, 0x400, 1);
                 DiagnosticFile *copy = g_diagnosticFileFactory->Open(copyName, 0x400, 4);
-                __int64 fileTime = theFile ? theFile->Vf18() : 0;
-                __int64 copyTime = copy ? copy->Vf18() : 0;
+                __int64 fileTime = theFile ? theFile->GetFiletime() : 0;
+                __int64 copyTime = copy ? copy->GetFiletime() : 0;
                 theFile->Close();
                 copy->Close();
                 if (copyTime > fileTime) {
                     int category = flags & 0xff0000;
-                    *texture = g_game->m_renderer->LoadDDS(g_diagnosticFileFactory->ResolvePath(copyName, 4, 0, 0), category, palette);
+                    *texture = g_game->m_renderer->LoadTextureFromDDS(g_diagnosticFileFactory->GetFullPath(copyName, 4, 0, 0), category, palette);
                     g_game->m_renderer->FreePalette(*palette);
                     *palette = 0;
                 }
@@ -226,7 +226,7 @@ bool EResourceManager::LoadTextureFile(const char *name, unsigned int flags, voi
             int textureFlags = (flags & 2) ? 1 : 0;
             textureFlags |= (flags & 0x10) ? 2 : 0;
             textureFlags |= flags & 0xff0000;
-            *texture = g_game->m_renderer->LoadDDS(name, textureFlags, palette);
+            *texture = g_game->m_renderer->LoadTextureFromDDS(name, textureFlags, palette);
         }
         if (*texture)
             return true;
@@ -239,16 +239,16 @@ bool EResourceManager::LoadTextureFile(const char *name, unsigned int flags, voi
         return false;
     strncpy(extension + 1, "tga", 4);
     if (DiagnosticFile *pictureFile = g_diagnosticFileFactory->Open(nPath, 0x400, 0)) {
-        ETgaReader reader;
-        EPicture *picture = new EPicture;
-        if (!reader.ETgaReader::Read(pictureFile, picture)) {
+        ETGAFile reader;
+        EBitmap *picture = new EBitmap;
+        if (!reader.ETGAFile::ReadImage(pictureFile, picture)) {
             pictureFile->Close();
             delete picture;
             picture = 0;
             return false;
         }
         pictureFile->Close();
-        *texture = LoadFromFile(picture, flags, false, true);
+        *texture = registerBitmap(picture, flags, false, true);
         delete picture;
         picture = 0;
         if (!*texture)
@@ -258,7 +258,7 @@ bool EResourceManager::LoadTextureFile(const char *name, unsigned int flags, voi
     return false;
 }
 
-bool EResourceManager::LoadFiles(const char *name, EResource *resource) // 0x00480b50
+bool EGameTextureManager::LoadGameTexture(const char *name, EGameTexture *resource) // 0x00480b50
 {
     char dwPath[0x104];
     strncpy(dwPath, name, 0x104);
@@ -266,11 +266,11 @@ bool EResourceManager::LoadFiles(const char *name, EResource *resource) // 0x004
     if (!extension)
         return false;
     strncpy(extension + 1, "atx", 4);
-    if (g_diagnosticFileFactory->FileExists(dwPath, (g_game->GetRunMode()->m_skipLevelCheck ? 2 : 0) + 1))
-        return LoadFrames(name, dwPath, resource);
+    if (g_diagnosticFileFactory->Exists(dwPath, (g_game->GetRunMode()->m_skipLevelCheck ? 2 : 0) + 1))
+        return LoadATXTexture(name, dwPath, resource);
     void *pTexture;
     unsigned int palette;
-    if (!LoadTextureFile(name, resource->m_flags, &pTexture, &palette))
+    if (!LoadRendererTexture(name, resource->m_flags, &pTexture, &palette))
         return false;
     Unused480ce0(name);
     resource->m_name = StrDup(name, 0x17);
@@ -283,30 +283,30 @@ bool EResourceManager::LoadFiles(const char *name, EResource *resource) // 0x004
     return true;
 }
 
-void EResourceManager::Unused480ce0(const char *) // 0x00480ce0
+void EGameTextureManager::Unused480ce0(const char *) // 0x00480ce0
 {
 }
 
 // Drops the largest level of the least important textures until "size" bytes are free.
-void EResourceManager::MakeRoom(unsigned int size) // 0x00483690
+void EGameTextureManager::AutoReduceTextures(unsigned int size) // 0x00483690
 {
     if (!g_game->m_limitTextureMemory)
         return;
     while (true) {
         float vUsed, curTotal;
-        g_game->GetMemoryUse(&vUsed, &curTotal);
+        g_game->GetRetailMemState(&vUsed, &curTotal);
         if (!g_game->m_forceTextureLimit && curTotal - vUsed >= size)
             return;
-        EResource *pBest = 0;
+        EGameTexture *pBest = 0;
         int nBestScore = 0x80000000;
         int i;
-        EResource *newResource;
+        EGameTexture *newResource;
         for (i = 0, newResource = &m_resources->m_data[i]; i <= m_resources->m_lastIndex; i++, newResource++) {
             if (!m_resources->ElementIsUsed(newResource))
                 continue;
-            if (newResource->GetSizeScore() == 0 || newResource->GetImportance() == NEVER_REDUCE)
+            if (newResource->GetMemoryImportance() == 0 || newResource->GetVisualImportance() == NEVER_REDUCE)
                 continue;
-            int score = newResource->GetSizeScore() - newResource->GetImportance();
+            int score = newResource->GetMemoryImportance() - newResource->GetVisualImportance();
             if (!pBest || score > nBestScore) {
                 pBest = newResource;
                 nBestScore = score;
@@ -317,7 +317,7 @@ void EResourceManager::MakeRoom(unsigned int size) // 0x00483690
         int reducedBefore = g_game->m_reducedTextures;
         for (i = 0; i < pBest->GetFrameCount(); i++) {
             int oldSize = g_game->m_renderer->GetTextureSize(pBest->m_data[i], 0);
-            if (g_game->m_renderer->DropTextureLevels(pBest->m_data[i], 1)) {
+            if (g_game->m_renderer->ReduceTexture(pBest->m_data[i], 1)) {
                 pBest->m_sizeScore = -1;
                 g_game->m_reducedTextures = g_game->m_reducedTextures + 1;
                 int newSize = g_game->m_renderer->GetTextureSize(pBest->m_data[i], 0);
@@ -331,7 +331,7 @@ void EResourceManager::MakeRoom(unsigned int size) // 0x00483690
 }
 
 // Makes a texture with sides that are powers of two.
-void *EResourceManager::LoadFromFile(EPicture *picture, unsigned int flags, bool raw, bool allLevels) // 0x00483b00
+void *EGameTextureManager::registerBitmap(EBitmap *picture, unsigned int flags, bool raw, bool allLevels) // 0x00483b00
 {
     int myWidth = 1;
     int dstWidth = picture->m_width;
@@ -368,7 +368,7 @@ void *EResourceManager::LoadFromFile(EPicture *picture, unsigned int flags, bool
     if (!inTexture)
         return 0;
     unsigned char *thePoints = (unsigned char *)picture->m_points;
-    int iBytes = picture->GetBits() / 8;
+    int iBytes = picture->Depth() / 8;
     unsigned char *tmpSource = 0;
     unsigned char *oldConverted = 0;
     if (curFormat == 1) {
@@ -394,14 +394,14 @@ void *EResourceManager::LoadFromFile(EPicture *picture, unsigned int flags, bool
         unsigned char *scaled = (unsigned char *)new (0x17) EMemStorage[myWidth * oldHeight * iBytes];
         if (!scaled)
             return 0;
-        ScalePoints(dstWidth, dwHeight, (EPicturePoint *)tmpSource, myWidth, oldHeight, scaled);
+        resizeBitmap(dstWidth, dwHeight, (EPicturePoint *)tmpSource, myWidth, oldHeight, scaled);
         delete[] (EMemStorage *)tmpSource;
         tmpSource = scaled;
     }
     int thePitch;
     void *theBits = g_game->m_renderer->LockTexture(inTexture, 0, &thePitch, false, 0);
     memcpy(theBits, tmpSource, myWidth * oldHeight * iBytes);
-    g_game->m_renderer->UnlockTexture(inTexture, 0, !raw, 0);
+    g_game->m_renderer->CreateSurfaceAliasTexture(inTexture, 0, !raw, 0);
     if (allLevels)
         g_game->m_renderer->FilterTexture(inTexture, false);
     if (oldConverted)
@@ -417,7 +417,7 @@ struct EFloatStorage {
 };
 
 // Each new point is the average of the points that it covers.
-bool EResourceManager::ScalePoints(int width, int height, EPicturePoint *from, int newWidth, int newHeight, unsigned char *to) // 0x00483ef0
+bool EGameTextureManager::resizeBitmap(int width, int height, EPicturePoint *from, int newWidth, int newHeight, unsigned char *to) // 0x00483ef0
 {
     float *pSums = (float *)new EFloatStorage[newWidth * newHeight * 4];
     float dScaleX = (float)width / newWidth;
@@ -458,7 +458,7 @@ bool EResourceManager::ScalePoints(int width, int height, EPicturePoint *from, i
 }
 
 // Physical memory in bytes. On computers with more than 100 MB in use, 64 MB do not count.
-void GameApp::GetMemoryUse(float *used, float *total) // 0x00506690
+void GameApp::GetRetailMemState(float *used, float *total) // 0x00506690
 {
     MEMORYSTATUS status;
     GlobalMemoryStatus(&status);

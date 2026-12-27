@@ -43,7 +43,7 @@ struct ResourceCacheEntry {
             m_name = CopyFileName(name, 0x1a);
     }
     // 0x006a69a0 forwards to the sparse-entry allocator 0x006a69c0 (not reconstructed).
-    void *operator new(size_t size, class ResourceCache *cache, unsigned int *handle);
+    void *operator new(size_t size, class EHashBase *cache, unsigned int *handle);
     ~ResourceCacheEntry() { FreeFileName(m_name, 0x1a, 0); m_name = 0; }
     char *m_name;
     void *m_value;
@@ -111,19 +111,19 @@ inline unsigned int ResourceCacheStorage::GetLive() const
 }
 
 // The entries, found by the hash of their name.
-class ResourceCache : public ResourceCacheStorage {
+class EHashBase : public ResourceCacheStorage {
 public:
-    ResourceCache(int category);
-    ~ResourceCache();
-    ResourceCacheHandle *Find(const char *name, unsigned int *bucket);
-    void *Lookup(const char *name, void *fallback);
-    void *Insert(const char *name, void *value);
+    EHashBase(int category);
+    ~EHashBase();
+    ResourceCacheHandle *FindEntry(const char *name, unsigned int *bucket);
+    void *Find(const char *name, void *fallback);
+    void *Set(const char *name, void *value);
     unsigned int Rehash(unsigned int bucketCount);
-    bool TryGet(const char *name, void **output);
+    bool Contains(const char *name, void **output);
     void *Remove(const char *name, void *fallback);
-    void Unlink(unsigned int handle, unsigned int bucket);
+    void RemoveFromBucket(unsigned int handle, unsigned int bucket);
     void RemoveAll();
-    unsigned int GetMemoryUsage();                  // 0x006a6180
+    unsigned int GetMemUsage();                  // 0x006a6180
 
     ResourceCacheHandle *m_buckets; // 0x18
     unsigned int m_bucketCount;     // 0x1c
@@ -132,7 +132,7 @@ public:
 // Goes through all entries, bucket by bucket.
 template <class T> class ResourceCacheIterator {
 public:
-    ResourceCacheIterator(ResourceCache *cache) : m_cache(cache), m_bucket(0), m_handle(0xffffffff), m_state(START) { Next(); }
+    ResourceCacheIterator(EHashBase *cache) : m_cache(cache), m_bucket(0), m_handle(0xffffffff), m_state(START) { Next(); }
     bool IsValid() const { return m_state != END; }
     const char *GetName() const { return m_cache->m_entries[m_handle & 0x7fffffff].m_name; }
     T *GetValue() const { return (T *)m_cache->m_entries[m_handle & 0x7fffffff].m_value; }
@@ -160,21 +160,21 @@ public:
         T *value = GetValue();
         unsigned int handle = m_handle;
         Next();
-        m_cache->Unlink(handle, bucket);
+        m_cache->RemoveFromBucket(handle, bucket);
         return value;
     }
 
     enum { START, RUNNING, END };
-    ResourceCache *m_cache;         // 0x00
+    EHashBase *m_cache;         // 0x00
     unsigned int m_bucket;          // 0x04
     unsigned int m_handle;          // 0x08
     int m_state;                    // 0x0c
 };
 
-template <class T> class TResourceCache : public ResourceCache {
+template <class T> class TResourceCache : public EHashBase {
 public:
     typedef ResourceCacheIterator<T> Iterator;
-    TResourceCache(int category) : ResourceCache(category) {}
+    TResourceCache(int category) : EHashBase(category) {}
 };
 
 #endif

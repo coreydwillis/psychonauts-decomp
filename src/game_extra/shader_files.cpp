@@ -27,16 +27,16 @@ extern int g_pixelShaderStartLength;                        // 0x0078c7ac
 extern int g_pixelShaderEndLength;                          // 0x0078c7b0
 
 // The caller frees the text.
-char *GameApp::ReadShaderFile(const char *name, unsigned int *size, __int64 *time, bool isPixelShader) // 0x00519d70
+char *GameApp::LoadShaderSource(const char *name, unsigned int *size, __int64 *time, bool isPixelShader) // 0x00519d70
 {
     char fullName[MAX_SHADER_PATH];
     if (isPixelShader) {
         if (strstr(name, "fpo"))
-            SafeSnprintf(fullName, sizeof(fullName), "Workresource\\PixelShaders\\fpo\\%s", name);
+            sprintf_safe(fullName, sizeof(fullName), "Workresource\\PixelShaders\\fpo\\%s", name);
         else if (strstr(name, "hlps"))
-            SafeSnprintf(fullName, sizeof(fullName), "Workresource\\PixelShaders\\hlps\\%s", name);
+            sprintf_safe(fullName, sizeof(fullName), "Workresource\\PixelShaders\\hlps\\%s", name);
         else
-            SafeSnprintf(fullName, sizeof(fullName), "Workresource\\PixelShaders\\Preprocessed_win32\\%s", name);
+            sprintf_safe(fullName, sizeof(fullName), "Workresource\\PixelShaders\\Preprocessed_win32\\%s", name);
     } else {
         _snprintf(fullName, sizeof(fullName) - 1, "Workresource\\VertexShaders\\%s", name);
         fullName[sizeof(fullName) - 1] = 0;
@@ -44,8 +44,8 @@ char *GameApp::ReadShaderFile(const char *name, unsigned int *size, __int64 *tim
     DiagnosticFile *handle = g_diagnosticFileFactory->Open(fullName, 0x400, 0);
     if (!handle)
         return 0;
-    *size = handle->Size();
-    *time = handle->Vf18();
+    *size = handle->GetFilesize();
+    *time = handle->GetFiletime();
     char *data = (char *)new (0) EMemStorage[*size];
     handle->Read(data, 1, *size);
     handle->Close();
@@ -58,7 +58,7 @@ unsigned int GameApp::LoadVertexShader(const char *name, const int *vertexFormat
     if (READ_SHADER_FILES) {
         __int64 fileTime;
         unsigned int newSize;
-        char *file = ReadShaderFile(name, &newSize, &fileTime, false);
+        char *file = LoadShaderSource(name, &newSize, &fileTime, false);
         if (!file)
             return 0;
         int total = 0;
@@ -79,9 +79,9 @@ unsigned int GameApp::LoadVertexShader(const char *name, const int *vertexFormat
         }
         delete[] (EMemStorage *)file;
         file = 0;
-        shader = m_renderer->CompileVertexShader(source, total, name, vertexFormats, fileTime);
+        shader = m_renderer->AssembleVertexShader(source, total, name, vertexFormats, fileTime);
     } else {
-        shader = m_renderer->CompileVertexShader("", 0, name, vertexFormats, 0);
+        shader = m_renderer->AssembleVertexShader("", 0, name, vertexFormats, 0);
     }
     return shader;
 }
@@ -92,7 +92,7 @@ unsigned int GameApp::LoadPixelShader(const char *name) // 0x0051a0c0
     if (READ_SHADER_FILES) {
         __int64 fileTime;
         unsigned int newSize;
-        char *file = ReadShaderFile(name, &newSize, &fileTime, true);
+        char *file = LoadShaderSource(name, &newSize, &fileTime, true);
         if (!file)
             return 0;
         int total = 0;
@@ -118,7 +118,7 @@ unsigned int GameApp::LoadPixelShader(const char *name) // 0x0051a0c0
     return shader;
 }
 
-bool GameApp::LoadVertexShaders() // 0x0051a260
+bool GameApp::InitVertexShaders() // 0x0051a260
 {
     m_xRayVertexShader = LoadVertexShader("XRay.vsh", MESH_FORMATS);
     m_diffuseColorVertexShader = LoadVertexShader("DiffuseColor.vsh", WATER_FORMATS);
@@ -130,11 +130,11 @@ bool GameApp::LoadVertexShaders() // 0x0051a260
     m_waterVertexShader = LoadVertexShader("Water.vsh", WATER_FORMATS);
     m_zSpriteVertexShader = LoadVertexShader("ZSprite.vsh", PARTICLE_FORMATS);
     m_baseTextureVertexShader = LoadVertexShader("BaseTexture.vsh", BASE_TEXTURE_FORMATS);
-    LoadMeshShaders();
+    InitRunTimeVertexShaders();
     return true;
 }
 
-bool GameApp::LoadPixelShaders() // 0x0051a390
+bool GameApp::InitPixelShaders() // 0x0051a390
 {
     bool hasPixelShaders = m_renderer->m_caps.m_pixelShadersSupported;
     if (hasPixelShaders) {
@@ -201,7 +201,7 @@ bool GameApp::LoadPixelShaders() // 0x0051a390
     return true;
 }
 
-char *GameApp::ReadGeometryModule(int geometry, unsigned int *size, __int64 *time) // 0x0051cbd0
+char *GameApp::LoadGeomShaderSource(int geometry, unsigned int *size, __int64 *time) // 0x0051cbd0
 {
     const char *file;
     switch (geometry) {
@@ -224,10 +224,10 @@ char *GameApp::ReadGeometryModule(int geometry, unsigned int *size, __int64 *tim
         file = "Modules\\Geometry\\GeomTransform.vsh";
         break;
     }
-    return ReadShaderFile(file, size, time, false);
+    return LoadShaderSource(file, size, time, false);
 }
 
-char *GameApp::ReadDiffuseModule(int diffuse, unsigned int *size, __int64 *time) // 0x0051cc60
+char *GameApp::LoadDiffuseShaderSource(int diffuse, unsigned int *size, __int64 *time) // 0x0051cc60
 {
     const char *file;
     switch (diffuse) {
@@ -283,10 +283,10 @@ char *GameApp::ReadDiffuseModule(int diffuse, unsigned int *size, __int64 *time)
         file = "Modules\\Diffuse\\DiffuseBasis.vsh";
         break;
     }
-    return ReadShaderFile(file, size, time, false);
+    return LoadShaderSource(file, size, time, false);
 }
 
-char *GameApp::ReadFogModule(int fog, unsigned int *size, __int64 *time) // 0x0051cd80
+char *GameApp::LoadFogShaderSource(int fog, unsigned int *size, __int64 *time) // 0x0051cd80
 {
     const char *file;
     switch (fog) {
@@ -297,10 +297,10 @@ char *GameApp::ReadFogModule(int fog, unsigned int *size, __int64 *time) // 0x00
         file = "Modules\\Fog\\FogLayered.vsh";
         break;
     }
-    return ReadShaderFile(file, size, time, false);
+    return LoadShaderSource(file, size, time, false);
 }
 
-char *GameApp::ReadTextureModule(int texture, unsigned int *size, __int64 *time) // 0x0051cdd0
+char *GameApp::LoadTextureShaderSource(int texture, unsigned int *size, __int64 *time) // 0x0051cdd0
 {
     const char *file;
     switch (texture) {
@@ -422,5 +422,5 @@ char *GameApp::ReadTextureModule(int texture, unsigned int *size, __int64 *time)
         file = "Modules\\Texture\\TexDistortion.vsh";
         break;
     }
-    return ReadShaderFile(file, size, time, false);
+    return LoadShaderSource(file, size, time, false);
 }

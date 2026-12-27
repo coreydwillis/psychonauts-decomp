@@ -45,7 +45,7 @@ void EMemReader::Read(void *data, unsigned int size) // 0x006a60e0
     ReadBytes(data, size);
 }
 
-EStream &Transfer(EStream &stream, TArray<Vector3> &array) // 0x00422970
+EStream &Transfer(EStream &stream, TArray<EVec3> &array) // 0x00422970
 {
     int count;
     if (stream.IsReading()) {
@@ -55,6 +55,6 @@ EStream &Transfer(EStream &stream, TArray<Vector3> &array) // 0x00422970
         count = array.GetCount();
         stream.Read(&count, 4);
     }
-    stream.TransferBytes(&array[0], count * sizeof(Vector3));
+    stream.TransferBytes(&array[0], count * sizeof(EVec3));
     return stream;
 }

@@ -9,7 +9,7 @@ bool CallScriptFunction(EScriptObject *so, const char *name, const char *fmt, ..
 {
     va_list args;
     va_start(args, fmt);
-    bool ok = so->CallV(name, fmt, args);
+    bool ok = so->CallMethodv(name, fmt, args);
     va_end(args);
     return ok;
 }
@@ -23,29 +23,29 @@ bool EScriptObject::IsA(const char *className) // 0x005cb050
         return false;
 }
 
-bool EScriptObject::CallV(const char *name, const char *fmt, char *args) // 0x005ceb60
+bool EScriptObject::CallMethodv(const char *name, const char *fmt, char *args) // 0x005ceb60
 {
     lua_State *L = g_game->GetScriptManager()->GetState();
     int base = lua_gettop(L);
     lua_getref(L, m_ref);
     lua_pushstring(L, name);
     lua_gettable(L, -2);
-    bool called = g_game->GetScriptManager()->Call(0, fmt, args, this);
+    bool called = g_game->GetScriptManager()->CallFunctionv(0, fmt, args, this);
     lua_settop(L, base);
     return called;
 }
 
 // Takes the object out of the list of objects and tells it that it is gone. Its memory is
 // freed later.
-void EScriptManager::DeleteObject(EScriptObject *so, bool deleteEntity) // 0x005cfb20
+void EScriptVM::RemoveScript(EScriptObject *so, bool deleteEntity) // 0x005cfb20
 {
     if (!so->m_dead)
-        KillScript(so);
+        DelayedRemoveScript(so);
     EScriptObject *pending;
     if (so->IsPendingKill())
         pending = so;
-    ResourceListNode *it = m_objects.FindFromBack(so, 0);
-    m_objects.RemoveNode(it);
+    ResourceListNode *it = m_objects.Find(so, 0);
+    m_objects.RemoveAt(it);
     if (!(so->m_1d & 0x20)) {
         if (g_game->m_9035_3)
             SendScriptMessage(so, "Destroyed", 0, 1, "i", 1);
@@ -54,27 +54,27 @@ void EScriptManager::DeleteObject(EScriptObject *so, bool deleteEntity) // 0x005
     }
     lua_getref(m_L, so->m_ref);
     lua_pushstring(m_L, "m_pScriptObject");
-    lua_pushrawnumber(m_L, 1);
+    lua_pushid(m_L, 1);
     lua_settable(m_L, -3);
     lua_settop(m_L, -2);
     if (so->m_entity) {
         EEntity *entity = so->m_entity;
         entity->DetachScript();
         if (deleteEntity)
-            g_game->DeleteLater(entity);
+            g_game->DelayedDelete(entity);
     }
     if (so->m_threadIndex) {
-        EScriptThread *thread = GetThread(so->m_threadIndex);
+        EScriptThread *thread = GetThreadFromIndex(so->m_threadIndex);
         so->m_threadIndex = 0;
         thread->Reset();
-        ReleaseThread(thread);
+        ReturnFreeThread(thread);
     }
-    g_game->DeleteLater(so);
+    g_game->DelayedDelete(so);
 }
 
 // Calls a function that is on the stack, or the global with the given name. fmt has one
 // letter for each argument, then a slash and one letter for each result.
-bool EScriptManager::Call(const char *global, const char *fmt, char *args, EScriptObject *self) // 0x005cec50
+bool EScriptVM::CallFunctionv(const char *global, const char *fmt, char *args, EScriptObject *self) // 0x005cec50
 {
     lua_State *L = m_L;
     int base = lua_gettop(L);
@@ -152,7 +152,7 @@ bool EScriptManager::Call(const char *global, const char *fmt, char *args, EScri
         }
         case 'I': {
             int bits = va_arg(args, int);
-            lua_pushrawnumber(L, bits);
+            lua_pushid(L, bits);
             break;
         }
         default:
@@ -211,7 +211,7 @@ bool EScriptManager::Call(const char *global, const char *fmt, char *args, EScri
         }
         case 'I': {
             void **ptr = va_arg(args, void **);
-            *ptr = lua_torawvalue(L, i - results);
+            *ptr = lua_toid(L, i - results);
             break;
         }
         default:

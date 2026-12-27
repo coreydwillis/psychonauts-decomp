@@ -7,7 +7,7 @@ extern const double g_resourceCacheLoadFactor; // 0x0071d818, 1.25
 
 // Not yet an exact match: two inline temporaries (the allocation category and
 // size) land in swapped stack slots, 3 bytes in total. Logic is complete.
-unsigned int ResourceCache::Rehash(unsigned int bucketCount)
+unsigned int EHashBase::Rehash(unsigned int bucketCount)
 {
     ResourceCacheHandle *buckets = m_buckets;
     unsigned int count = m_bucketCount;
@@ -44,10 +44,10 @@ unsigned int ResourceCache::Rehash(unsigned int bucketCount)
 
 // 0x006a63a0: returns the previous value when the name exists, else 0.
 // Local names follow the compiler's stack-slot order, not recovered names.
-void *ResourceCache::Insert(const char *name, void *value)
+void *EHashBase::Set(const char *name, void *value)
 {
     unsigned int bucket;
-    ResourceCacheHandle *link = Find(name, &bucket);
+    ResourceCacheHandle *link = FindEntry(name, &bucket);
     if (!link) {
         unsigned int nLive;
         unsigned int capacity;
@@ -72,9 +72,9 @@ void *ResourceCache::Insert(const char *name, void *value)
     }
 }
 
-void *ResourceCache::Lookup(const char *name, void *fallback)
+void *EHashBase::Find(const char *name, void *fallback)
 {
-    ResourceCacheHandle *handle = Find(name, 0);
+    ResourceCacheHandle *handle = FindEntry(name, 0);
     if (!handle) {
         return fallback;
     } else {
@@ -90,7 +90,7 @@ unsigned int ResourceCacheHash(const unsigned char *name)
     return hash;
 }
 
-ResourceCacheHandle *ResourceCache::Find(const char *name, unsigned int *bucketOutput)
+ResourceCacheHandle *EHashBase::FindEntry(const char *name, unsigned int *bucketOutput)
 {
     unsigned int hashIndex;
     ResourceCacheHandle *entryLink;
@@ -107,9 +107,9 @@ ResourceCacheHandle *ResourceCache::Find(const char *name, unsigned int *bucketO
     return 0;
 }
 
-bool ResourceCache::TryGet(const char *name, void **output)
+bool EHashBase::Contains(const char *name, void **output)
 {
-    ResourceCacheHandle *handle = Find(name, 0);
+    ResourceCacheHandle *handle = FindEntry(name, 0);
     if (!handle) {
         return false;
     } else {
@@ -119,9 +119,9 @@ bool ResourceCache::TryGet(const char *name, void **output)
     }
 }
 
-void *ResourceCache::Remove(const char *name, void *fallback)
+void *EHashBase::Remove(const char *name, void *fallback)
 {
-    ResourceCacheHandle *handle = Find(name, 0);
+    ResourceCacheHandle *handle = FindEntry(name, 0);
     if (!handle) {
         return fallback;
     } else {
@@ -136,7 +136,7 @@ void *ResourceCache::Remove(const char *name, void *fallback)
     }
 }
 
-void ResourceCache::Unlink(unsigned int handle, unsigned int bucket)
+void EHashBase::RemoveFromBucket(unsigned int handle, unsigned int bucket)
 {
     ResourceCacheHandle *link = &m_buckets[bucket];
     while (link->m_raw != handle)
@@ -153,7 +153,7 @@ ResourceCacheStorage::ResourceCacheStorage(int category) // 0x006a67d0
     m_generation = 0;
 }
 
-ResourceCache::ResourceCache(int category) // 0x006a6100
+EHashBase::EHashBase(int category) // 0x006a6100
     : ResourceCacheStorage(category)
 {
     m_buckets = 0;
@@ -161,19 +161,19 @@ ResourceCache::ResourceCache(int category) // 0x006a6100
     Rehash(0);
 }
 
-ResourceCache::~ResourceCache() // 0x006a6140
+EHashBase::~EHashBase() // 0x006a6140
 {
     Clear();
     delete[] m_buckets;
 }
 
-void ResourceCache::RemoveAll() // 0x006a6360
+void EHashBase::RemoveAll() // 0x006a6360
 {
     Clear();
     memset(m_buckets, 0xff, m_bucketCount * sizeof(ResourceCacheHandle));
 }
 
-unsigned int ResourceCache::GetMemoryUsage() // 0x006a6180
+unsigned int EHashBase::GetMemUsage() // 0x006a6180
 {
     unsigned int bytes = 0;
     bytes += m_bucketCount * sizeof(ResourceCacheHandle);

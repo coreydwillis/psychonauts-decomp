@@ -8,7 +8,7 @@
 #include "geometry.h"
 
 void CubeGravityInBox(const EBox &box, float gravity); // 0x0046cf20, provisional name
-float FindNearestToPoint(const Vector3 &pos, ESplineCollision *spline, int *seg, float *t, int flags); // 0x00433620, provisional name
+float FindNearestToPoint(const EVec3 &pos, ELineCollision *spline, int *seg, float *t, int flags); // 0x00433620, provisional name
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
@@ -25,7 +25,7 @@ LUA_FUNCTION_TODO(MultiCheckCollision)
 
 extern void EmptyTriCaches(); // 0x0040ef20
 extern void InvalidateCollision_4d3590(); // 0x004d3590
-extern float GetPhysicsConstant_466070(unsigned int id); // 0x00466070
+extern float GetPhysicsConstant(unsigned int id); // 0x00466070
 
 LUA_FUNCTION(SetSwitchableCollisionEnable)
 {
@@ -36,7 +36,7 @@ LUA_FUNCTION(SetSwitchableCollisionEnable)
     bool n = GetNumberArg(L, 2, false) != 0.0;
     if (v < 1 || v > 3)
         return 0;
-    ELevel *u = g_game->GetLevel();
+    EScene *u = g_game->GetLevel();
     unsigned int i = 1 << v;
     if (n)
         u->m_collideGroups |= i;
@@ -121,7 +121,7 @@ LUA_FUNCTION(GetTriggerSurfaceNormal)
         return 0;
     bool smooth = n >= 2 ? GetNumberArg(L, 2, true) != 0 : false;
     EPhysics *pPhys = trig->m_physics;
-    Vector3 *aNormalObj = smooth ? &pPhys->m_smoothSurfaceNormal : &pPhys->m_surfaceNormal;
+    EVec3 *aNormalObj = smooth ? &pPhys->m_smoothSurfaceNormal : &pPhys->m_surfaceNormal;
     PushVector(L, *aNormalObj);
     return 3;
 }
@@ -196,14 +196,14 @@ LUA_FUNCTION(SetEntityCollideCylinder)
         return 0;
     int f = 1;
     ESphere i[2] = {
-        ESphere(Vector3(0.0f, q, 0.0f), q),
-        ESphere(Vector3(0.0f, 0.0f, 0.0f), q)
+        ESphere(EVec3(0.0f, q, 0.0f), q),
+        ESphere(EVec3(0.0f, 0.0f, 0.0f), q)
     };
     if (w > q * 2.5) {
         i[1].center.y = w - q;
         f = 2;
     }
-    u->GetPhysics()->SetCollideSpheres((const ECollideSphere *)i, f);
+    u->GetPhysics()->SetCollision((const ECollideSphere *)i, f);
     return 0;
 }
 
@@ -216,7 +216,7 @@ LUA_FUNCTION(SetEntityCollideSphere)
     if (!g)
         return 0;
     float w = (float)GetNumberArg(L, 2, false);
-    Vector3 f = i >= 3 ? Vector3((float)GetNumberArg(L, 3, true), (float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true)) : Vector3(0.0f, 0.0f, 0.0f);
+    EVec3 f = i >= 3 ? EVec3((float)GetNumberArg(L, 3, true), (float)GetNumberArg(L, 4, true), (float)GetNumberArg(L, 5, true)) : EVec3(0.0f, 0.0f, 0.0f);
     int v = i >= 6 ? (int)GetNumberArg(L, 6, true) : 0;
     if (v >= 3) {
         LuaCallSite(L);
@@ -228,12 +228,12 @@ LUA_FUNCTION(SetEntityCollideSphere)
     for (u = 0; u < k->GetNumCollideSpheres(); u++)
         q[u] = *(const ESphere *)&k->m_spheres[u];
     for (; (unsigned int)u < 5; u++)
-        q[u] = ESphere(Vector3(0.0f, (float)(u * 40.0), 0.0f), 300.0f);
+        q[u] = ESphere(EVec3(0.0f, (float)(u * 40.0), 0.0f), 300.0f);
     q[v].radius = w;
     q[v].center = f;
     if (k->GetNumCollideSpheres() < v + 1)
         k->m_numSpheres = v + 1;
-    g->GetPhysics()->SetCollideSpheres((const ECollideSphere *)q, k->GetNumCollideSpheres());
+    g->GetPhysics()->SetCollision((const ECollideSphere *)q, k->GetNumCollideSpheres());
     return 0;
 }
 
@@ -263,14 +263,14 @@ LUA_FUNCTION(SetEntityCollideGeometry)
     EMeshEntity *trig = GetTriggerArg(L, 1, false);
     if (!trig)
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
-    if (!pMesh->HasCollideGeometry()) {
+    if (!pMesh->HasCollision()) {
         LuaCallSite(L);
         return 0;
     }
-    trig->GetPhysics()->SetCollideMode(4);
+    trig->GetPhysics()->SetCollisionType(4);
     return 0;
 }
 
@@ -279,10 +279,10 @@ LUA_FUNCTION(HasCollideGeometry)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
-    lua_pushint(L, pMesh->HasCollideGeometry() != 0);
+    lua_pushint(L, pMesh->HasCollision() != 0);
     return 1;
 }
 
@@ -470,10 +470,10 @@ LUA_FUNCTION(CubeGravityForAll)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 5, 5))
         return 0;
-    Vector3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
+    EVec3 i(GetNumberArg(L, 1, false), GetNumberArg(L, 2, false), GetNumberArg(L, 3, false));
     float u = GetNumberArg(L, 4, false);
     float w = GetNumberArg(L, 5, false);
-    EBox f(i - Vector3(u, u, u), i + Vector3(u, u, u));
+    EBox f(i - EVec3(u, u, u), i + EVec3(u, u, u));
     CubeGravityInBox(f, w);
     return 0;
 }
@@ -488,7 +488,7 @@ LUA_FUNCTION(GetPhysicsConstant)
         LuaCallSite(L);
         return 0;
     }
-    lua_pushnumber(L, GetPhysicsConstant_466070(v));
+    lua_pushnumber(L, GetPhysicsConstant(v));
     return 1;
 }
 
@@ -540,7 +540,7 @@ LUA_FUNCTION(Rail_ShowClosestPoints)
     int n = lua_gettop(L);
     if (n < 3)
         return 0;
-    Vector3 pos(lua_tonumber(L, 1), lua_tonumber(L, 2), lua_tonumber(L, 3));
+    EVec3 pos(lua_tonumber(L, 1), lua_tonumber(L, 2), lua_tonumber(L, 3));
     for (int i = 4; i <= n; i++) {
         EEntity *ent = GetEntityArg(L, i, false, 0);
         EPhysics *phys = ent->GetPhysics();
@@ -548,12 +548,12 @@ LUA_FUNCTION(Rail_ShowClosestPoints)
             continue;
         if (!ent->m_splineCollision)
             continue;
-        EMatrix inv = phys->m_matrix.RigidInverse();
-        Vector3 localPos = inv.TransformPoint(pos);
+        EMat4 inv = phys->m_matrix.RigidInverse();
+        EVec3 localPos = inv.TransformPoint(pos);
         int seg;
         float t;
         float dist = FindNearestToPoint(localPos, ent->m_splineCollision, &seg, &t, 0);
-        float len = ent->m_splineCollision->GetLengthAt(seg, t);
+        float len = ent->m_splineCollision->GetT(seg, t);
     }
     return 0;
 }

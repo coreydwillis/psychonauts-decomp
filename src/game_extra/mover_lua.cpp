@@ -19,13 +19,13 @@ public:
     ERBConstantForce() : m_force(g_zeroVector) {}
     virtual void Vf00();
 
-    Vector3 m_force;                // 0x04
+    EVec3 m_force;                // 0x04
 };
 
 class ERBSpring : public ERBAffector {
 public:
     char pad4[0x18 - 4];
-    Vector3 m_worldPos;             // 0x18
+    EVec3 m_worldPos;             // 0x18
 };
 
 class ERBTorqueSpring : public ERBAffector {
@@ -34,28 +34,28 @@ public:
     EQuat m_restRot;                // 0x0c
 };
 
-ERBSystem::~ERBSystem() // 0x005f5780
+ERigidBody::~ERigidBody() // 0x005f5780
 {
-    Reset();
+    ClearAffectors();
 }
 
-int ERBSystem::Add(ERBAffector *affector) // 0x005f57b0
+int ERigidBody::AddAffector(ERBAffector *affector) // 0x005f57b0
 {
     int index = m_affectors.AddNew();
     m_affectors[index] = affector;
     return index;
 }
 
-void ERBSystem::Reset() // 0x005f5830
+void ERigidBody::ClearAffectors() // 0x005f5830
 {
     for (TArrayIterator<ERBAffector *> it(m_affectors); it.IsValid(); it.Next())
         delete it.Get();
     m_affectors.Clear();
 }
 
-void EMoverPhysics::Reset() // 0x005ed150
+void EMoverPhysics::ResetBody() // 0x005ed150
 {
-    m_rb.Reset();
+    m_rb.ClearAffectors();
     m_contactIndex = -1;
 }
 
@@ -75,9 +75,9 @@ LUA_FUNCTION(MoverReset)
     EMoverEntity *mover = (EMoverEntity *)GetEntityArg(L, 1, false, &EMoverEntity::s_class);
     if (!mover)
         return 0;
-    mover->GetPhysics()->Reset();
-    ERBSystem *pSys = &mover->GetPhysics()->m_rb;
-    pSys->Reset();
+    mover->GetPhysics()->ResetBody();
+    ERigidBody *pSys = &mover->GetPhysics()->m_rb;
+    pSys->ClearAffectors();
     return 0;
 }
 
@@ -117,9 +117,9 @@ LUA_FUNCTION(MoverSetSpringWorldPos)
     EMoverEntity *mover = (EMoverEntity *)GetEntityArg(L, 1, false, &EMoverEntity::s_class);
     if (!mover)
         return 0;
-    ERBSystem *pSys = &mover->GetPhysics()->m_rb;
+    ERigidBody *pSys = &mover->GetPhysics()->m_rb;
     int k = (int)GetNumberArg(L, 2, false);
-    Vector3 goalPos(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
+    EVec3 goalPos(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
     ERBSpring *pSpring = (ERBSpring *)pSys->m_affectors[k];
     pSpring->m_worldPos = goalPos;
     return 0;
@@ -135,12 +135,12 @@ LUA_FUNCTION(MoverSetTorqueSpringRestOrientation)
     EMoverEntity *mover = (EMoverEntity *)GetEntityArg(L, 1, false, &EMoverEntity::s_class);
     if (!mover)
         return 0;
-    ERBSystem *pSys = &mover->GetPhysics()->m_rb;
+    ERigidBody *pSys = &mover->GetPhysics()->m_rb;
     int k = (int)GetNumberArg(L, 2, false);
-    Vector3 rotAngles(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
+    EVec3 rotAngles(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
     ERBTorqueSpring *pSpring = (ERBTorqueSpring *)pSys->m_affectors[k];
     EQuat restRot(0.0f, 0.0f, 0.0f, 1.0f);
-    restRot.SetEuler(rotAngles);
+    restRot.FromEuler(rotAngles);
     pSpring->m_restRot = restRot;
     return 0;
 }
@@ -153,15 +153,15 @@ LUA_FUNCTION(MoverAddForceAffector)
     EMoverEntity *mover = (EMoverEntity *)GetEntityArg(L, 1, false, &EMoverEntity::s_class);
     if (!mover)
         return 0;
-    ERBSystem *pSys = &mover->GetPhysics()->m_rb;
-    int nId = pSys->Add(new ERBConstantForce());
+    ERigidBody *pSys = &mover->GetPhysics()->m_rb;
+    int nId = pSys->AddAffector(new ERBConstantForce());
     lua_pushint(L, nId);
     return 1;
 }
 
 LUA_FUNCTION_TODO(MoverAddWaterSpring)
 
-static inline Vector3 TransformByMatrix(const EMatrix &m, const Vector3 &v)
+static inline EVec3 TransformByMatrix(const EMat4 &m, const EVec3 &v)
 {
     return m.TransformPoint(v);
 }
@@ -173,8 +173,8 @@ LUA_FUNCTION(RelativeRazPos)
     EPhysics *ground = phys->m_ground;
     if (!ground)
         return 0;
-    Vector3 pos = phys->GetPosition();
-    Vector3 rel = TransformByMatrix(ground->m_matrix.RigidInverse(), pos);
+    EVec3 pos = phys->GetPosition();
+    EVec3 rel = TransformByMatrix(ground->m_matrix.RigidInverse(), pos);
     EEntity *ent = ground->m_entity;
     return 0;
 }

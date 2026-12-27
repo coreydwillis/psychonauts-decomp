@@ -20,7 +20,7 @@ struct AnimationHeaderNew {
 };
 #pragma pack(pop)
 
-void AnimationStub::ReadHeader(EFileReader *reader)
+void ESkelAnimShared_495b20::ReadHeader(EFileReader *reader)
 {
     unsigned int magic, formatVersion;
     unsigned int filePosition = reader->GetFile()->Seek(0, 1);
@@ -58,7 +58,7 @@ void AnimationStub::ReadHeader(EFileReader *reader)
     }
 }
 
-void AnimationStub::RecalculateBytes()
+void ESkelAnimShared_495b20::CalculateMemUsage()
 {
     m_bytes = 0;
     m_bytes += m_sets.m_capacity * sizeof(AnimationTrackSet);

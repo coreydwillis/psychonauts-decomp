@@ -5,7 +5,7 @@
 #include "classes.h"
 #include "mesh_manager.h"
 
-void EMenuManager::ShowMap() // 0x006558e0
+void EUIMenu_653c00::ShowMap() // 0x006558e0
 {
     if (!m_map)
         return;
@@ -13,13 +13,13 @@ void EMenuManager::ShowMap() // 0x006558e0
     g_game->m_mapDisplay->Show(true);
 }
 
-void EMenuManager::InitMap(const char *name) // 0x00655920
+void EUIMenu_653c00::InitMap(const char *name) // 0x00655920
 {
     if (!m_map)
         m_map = GetMeshManager()->LoadMesh(name, 4);
 }
 
-EMenuPage *EMenuManager::GetPage(const char *name) // 0x00654030
+EMenuPage *EUIMenu_653c00::FindMenu(const char *name) // 0x00654030
 {
     EListNode *node = GetPages();
     while (node) {
@@ -30,7 +30,7 @@ EMenuPage *EMenuManager::GetPage(const char *name) // 0x00654030
     return 0;
 }
 
-void EInGameDebugPage::SetCheck(const char *name, bool check) // 0x00627e30
+void EInGameDebugPage::SetCustomTabChecked(const char *name, bool check) // 0x00627e30
 {
     int count = m_list->m_items.m_count;
     for (int i = 0; i < count; i++) {
@@ -46,10 +46,10 @@ void EInGameDebugPage::SetCheck(const char *name, bool check) // 0x00627e30
 }
 
 // look through the five lists for the item and select it
-bool EInGameDebugPage::Select(const char *name) // 0x00627ec0
+bool EInGameDebugPage::SelectItem(const char *name) // 0x00627ec0
 {
     for (int i = 0; i < 5; i++) {
-        EMenuList *list = m_lists->GetList(g_menuListNames[i]);
+        ETab *list = m_lists->GetList(g_menuListNames[i]);
         int count = list->m_items.m_count;
         for (int j = 0; j < count; j++) {
             EMenuItem *item = list->GetItem(j);
@@ -70,7 +70,7 @@ bool EInGameDebugPage::Select(const char *name) // 0x00627ec0
 // Batch 42: 10 large engine functions (+3,698 B -> >33.10% engine code bytes)
 // =========================================================================
 
-// --- 0x0066f900 (494 B): EJournalDialog_66f900::HandleInput (#112) ---
+// --- 0x0066f900 (494 B): EMessageBox_66f900::Handle_controls (#112) ---
 struct EScrollTimer_66f900 {
     int m_0;
     int m_4;
@@ -102,7 +102,7 @@ struct EInput_66f900 {
     int m_4c;
 };
 
-struct EJournalDialog_66f900 {
+struct EMessageBox_66f900 {
     unsigned char m_pad0[0xc];
     int m_c;
     int m_10;
@@ -116,10 +116,10 @@ struct EJournalDialog_66f900 {
     void ScrollDown_670880();
     void ScrollUp_670900();
     void PlayDown_670970();
-    void HandleInput(EInput_66f900 *in);
+    void Handle_controls(EInput_66f900 *in);
 };
 
-void EJournalDialog_66f900::HandleInput(EInput_66f900 *in) {
+void EMessageBox_66f900::Handle_controls(EInput_66f900 *in) {
     if (!IsReady()) {
         return;
     }
@@ -197,7 +197,7 @@ EVec3_49aa40 *EWind_49aa40::EvalNoise(EVec3_49aa40 *out, float t, float scale) {
     return out;
 }
 
-// --- 0x0055b210 (423 B): ECtrlHandler_55b210::ECtrlHandler_55b210 ---
+// --- 0x0055b210 (423 B): ESlideshowControlHandler_55b210::ESlideshowControlHandler_55b210 ---
 struct ECtrlBase_55b210 {
     virtual void V0();
     unsigned char m_pad4[0x19];
@@ -217,7 +217,7 @@ struct EVec2Init_55b210 {
     EVec2Init_55b210() : x(0.0f), y(0.0f) {}
 };
 
-struct ECtrlHandler_55b210 : ECtrlBase_55b210 {
+struct ESlideshowControlHandler_55b210 : ECtrlBase_55b210 {
     unsigned char m_230;
     unsigned char m_pad231[3];
     int m_234;
@@ -252,10 +252,10 @@ struct ECtrlHandler_55b210 : ECtrlBase_55b210 {
     int m_440;
     int m_444;
 
-    ECtrlHandler_55b210(void *a);
+    ESlideshowControlHandler_55b210(void *a);
 };
 
-ECtrlHandler_55b210::ECtrlHandler_55b210(void *a) : ECtrlBase_55b210(a) {
+ESlideshowControlHandler_55b210::ESlideshowControlHandler_55b210(void *a) : ECtrlBase_55b210(a) {
     m_23c = 0;
     m_244 = 0;
     m_240 = 0;
@@ -283,7 +283,7 @@ ECtrlHandler_55b210::ECtrlHandler_55b210(void *a) : ECtrlBase_55b210(a) {
     m_418 = 0;
 }
 
-// --- 0x00544810 (386 B): EProfileCreate_544810::UpdateInput ---
+// --- 0x00544810 (386 B): EProfileControlHandler_544810::keyboardHandler ---
 struct EProfCreateSub_544810 {
     void CreateProfile(int slot, void *nameInput);
 };
@@ -304,7 +304,7 @@ struct ENameInput_544810 {
     int Update_64cf40(void *in);
 };
 
-struct EProfileCreate_544810 {
+struct EProfileControlHandler_544810 {
     unsigned char m_pad0[0x231];
     unsigned char m_231;
     unsigned char m_pad232[0xa];
@@ -322,10 +322,10 @@ struct EProfileCreate_544810 {
     unsigned char m_660;
 
     void Send_546df0(const char *msg, int a);
-    void UpdateInput(void *in);
+    void keyboardHandler(void *in);
 };
 
-void EProfileCreate_544810::UpdateInput(void *in) {
+void EProfileControlHandler_544810::keyboardHandler(void *in) {
     m_244.Tick_64c820();
     int res = m_244.Update_64cf40(in);
     if (m_638 != -1.0f) {
@@ -448,7 +448,7 @@ long __stdcall MainWndProc_465e00(void *hWnd, unsigned int msg, unsigned int wPa
     return res;
 }
 
-// --- 0x00667e90 (353 B) & 0x00667d60 (304 B): EDisplayOptionsPage_667e90::Open / HasChanges (#112) ---
+// --- 0x00667e90 (353 B) & 0x00667d60 (304 B): EDisplayOptionsWidget_667e90::Open / HasChanges (#112) ---
 struct EDispMode_667e90 {
     int width;
     int height;
@@ -542,7 +542,7 @@ struct EWidgetMenuBase_667e90 {
 extern const float kGammaMin_71b708;
 extern const float kGammaMax_71b70c;
 
-struct EDisplayOptionsPage_667e90 : EWidgetMenuBase_667e90 {
+struct EDisplayOptionsWidget_667e90 : EWidgetMenuBase_667e90 {
     unsigned char m_pad0[0x98];
     EResSelector_667e90 *m_98;
     EToggleWidget_667e90 *m_9c;
@@ -554,10 +554,10 @@ struct EDisplayOptionsPage_667e90 : EWidgetMenuBase_667e90 {
     ESliderWidget_667e90 *m_b4;
 
     void RefreshResolutions_668000();
-    bool HasChanges();
+    bool MustResetDevice();
 };
 
-bool EDisplayOptionsPage_667e90::HasChanges() {
+bool EDisplayOptionsWidget_667e90::MustResetDevice() {
     EResItem_667e90 *item = m_98->GetCurItem();
     if (item) {
         EDispMode_667e90 *m = item->m_4;
@@ -583,7 +583,7 @@ bool EDisplayOptionsPage_667e90::HasChanges() {
     return false;
 }
 
-// --- 0x006559a0 (304 B): EMenuSys_6559a0::Draw (#112) ---
+// --- 0x006559a0 (304 B): EUIMenu_6559a0::DrawMenus (#112) ---
 struct EApp_6559a0 {
     unsigned char m_pad0[0x148];
     float m_148;
@@ -615,7 +615,7 @@ struct EMenuDrawObj_6559a0 {
     virtual void V12_Draw();
 };
 
-struct EMenuSys_6559a0 {
+struct EUIMenu_6559a0 {
     int m_0;
     unsigned char m_pad4[0x1ac];
     float m_1b0;
@@ -626,10 +626,10 @@ struct EMenuSys_6559a0 {
 
     bool IsOpen() { return (m_0 != 0) ? true : false; }
     void DrawMouseCursor(int a);
-    void Draw();
+    void DrawMenus();
 };
 
-void EMenuSys_6559a0::Draw() {
+void EUIMenu_6559a0::DrawMenus() {
     if (IsOpen() == true && g_pApp_6559a0->m_9035_b2) {
         switch (m_0) {
         case 1:
@@ -651,14 +651,14 @@ void EMenuSys_6559a0::Draw() {
     }
 }
 
-// --- 0x00509da0 (296 B): EGameApp_509da0::InitControlHandlers ---
+// --- 0x00509da0 (296 B): GameApp_509da0::InitControlHandlers ---
 extern void *CreateControlHandler_4e5560(void *app, int idx);
 
 struct EHandlerSub1_509da0 { void Init_4c3140(); };
 struct EHandlerSubC_509da0 { void LoadArrow_543e90(); };
 struct EHandlerSub11_509da0 { void Init_55b8b0(); };
 
-struct EGameApp_509da0 {
+struct GameApp_509da0 {
     unsigned char m_pad0[0x8234];
     int m_8234;
     int m_8238;
@@ -677,9 +677,9 @@ struct EGameApp_509da0 {
     void InitControlHandlers();
 };
 
-extern EGameApp_509da0 *g_pApp_509da0;
+extern GameApp_509da0 *g_pApp_509da0;
 
-void EGameApp_509da0::InitControlHandlers() {
+void GameApp_509da0::InitControlHandlers() {
     for (int i = 0; i < 20; i++) {
         int idx = i;
         m_8244[idx] = CreateControlHandler_4e5560(this, idx);

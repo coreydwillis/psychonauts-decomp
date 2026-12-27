@@ -2,18 +2,18 @@
 // without requiring the original game executable or assets (Issue #28).
 //
 // Compiles and links directly against:
-//   - src/game/vector3.cpp (6 matched out-of-line Vector3 & EMatrix functions)
+//   - src/game/vector3.cpp (6 matched out-of-line EVec3 & EMat4 functions)
 //   - src/game/color.cpp (matched Color::operator/=)
-//   - src/game/engine.h (inline Vector3, EAABB, Clamp, Min, Max, IsNear helpers)
-//   - src/game/diagnostic.cpp (matched NativeDiagnostic, DiagnosticSink, DiagnosticStream)
+//   - src/game/engine.h (inline EVec3, EAABB, Clamp, Min, Max, IsNear helpers)
+//   - src/game/diagnostic.cpp (matched NativeDiagnostic, DFConsole, DiagnosticStream)
 //   - src/game/file_manager.cpp (matched EFileManager::Open, AcquirePackedFile, PackedFileSlot)
 //   - src/game/file_memory.cpp (matched StrDup, CopyFileName, FreeFileName)
 //   - src/game/resource_array.cpp (matched SwapResourceArrays)
-//   - src/game/resource_cache.cpp (matched ResourceCache hash/find/lookup/remove)
+//   - src/game/resource_cache.cpp (matched EHashBase hash/find/lookup/remove)
 //   - src/game/resource_node.cpp (matched ResourceNode::SetOwner)
 //   - src/game/buffered_file.cpp (matched EReadBufferedFile & EWriteBufferedFile)
-//   - src/game/resource_stream.cpp (matched EStream, EFileReader & ResourceList)
-//   - src/game/script_state.cpp (matched EScriptObject::SetState & EScriptManager thread ops)
+//   - src/game/resource_stream.cpp (matched EStream, EFileReader & EListBase)
+//   - src/game/script_state.cpp (matched EScriptObject::SetState & EScriptVM thread ops)
 //   - src/lua/*.c (reconstructed Lua 4.0 runtime, 510 matched functions)
 
 #include <math.h>
@@ -56,44 +56,44 @@ static bool nearf(float a, float b, float eps = 1e-5f)
 static void test_vector3_reconstructed()
 {
     // operator+= and operator-= (src/game/vector3.cpp)
-    Vector3 a(1.5f, -2.0f, 4.25f);
-    Vector3 b(-0.5f, 3.0f, 0.75f);
-    Vector3 &refAdd = (a += b);
+    EVec3 a(1.5f, -2.0f, 4.25f);
+    EVec3 b(-0.5f, 3.0f, 0.75f);
+    EVec3 &refAdd = (a += b);
     CHECK(&refAdd == &a);
     CHECK(nearf(a.x, 1.0f) && nearf(a.y, 1.0f) && nearf(a.z, 5.0f));
 
-    Vector3 &refSub = (a -= b);
+    EVec3 &refSub = (a -= b);
     CHECK(&refSub == &a);
     CHECK(nearf(a.x, 1.5f) && nearf(a.y, -2.0f) && nearf(a.z, 4.25f));
 
     // Cross product (src/game/vector3.cpp)
-    Vector3 ex(1.0f, 0.0f, 0.0f);
-    Vector3 ey(0.0f, 1.0f, 0.0f);
-    Vector3 ez = ex.Cross(ey);
+    EVec3 ex(1.0f, 0.0f, 0.0f);
+    EVec3 ey(0.0f, 1.0f, 0.0f);
+    EVec3 ez = ex.Cross(ey);
     CHECK(nearf(ez.x, 0.0f) && nearf(ez.y, 0.0f) && nearf(ez.z, 1.0f));
 
-    Vector3 negEz = ey.Cross(ex);
+    EVec3 negEz = ey.Cross(ex);
     CHECK(nearf(negEz.x, 0.0f) && nearf(negEz.y, 0.0f) && nearf(negEz.z, -1.0f));
 
-    Vector3 p(2.0f, -3.0f, 5.0f);
-    Vector3 q(-4.0f, 6.0f, -10.0f); // parallel to p
-    Vector3 pq = p.Cross(q);
+    EVec3 p(2.0f, -3.0f, 5.0f);
+    EVec3 q(-4.0f, 6.0f, -10.0f); // parallel to p
+    EVec3 pq = p.Cross(q);
     CHECK(nearf(pq.x, 0.0f) && nearf(pq.y, 0.0f) && nearf(pq.z, 0.0f));
 
-    // Scalar * Vector3 (src/game/vector3.cpp)
-    Vector3 scaled = -2.5f * Vector3(2.0f, -4.0f, 0.0f);
+    // Scalar * EVec3 (src/game/vector3.cpp)
+    EVec3 scaled = -2.5f * EVec3(2.0f, -4.0f, 0.0f);
     CHECK(nearf(scaled.x, -5.0f) && nearf(scaled.y, 10.0f) && nearf(scaled.z, 0.0f));
     CHECK(signbit(scaled.z) != 0); // -2.5f * +0.0f preserves IEEE-754 -0.0f
 
     // DistanceSq (src/game/vector3.cpp)
-    Vector3 d0(1.0f, 2.0f, 3.0f);
-    Vector3 d1(4.0f, 6.0f, 3.0f);
+    EVec3 d0(1.0f, 2.0f, 3.0f);
+    EVec3 d1(4.0f, 6.0f, 3.0f);
     CHECK(nearf(DistanceSq(d0, d1), 25.0f));
     CHECK(nearf(DistanceSq(d1, d0), 25.0f));
     CHECK(nearf(DistanceSq(d0, d0), 0.0f));
 
     // Inline engine.h helpers: Length, Normalize, EAABB, Clamp, Min, Max
-    Vector3 v345(3.0f, 4.0f, 0.0f);
+    EVec3 v345(3.0f, 4.0f, 0.0f);
     CHECK(nearf(v345.Length(), 5.0f));
     float origLen = v345.Normalize();
     CHECK(nearf(origLen, 5.0f));
@@ -103,15 +103,15 @@ static void test_vector3_reconstructed()
     CHECK(nearf(v345.Normalize(), 1.0f));
 
     // Near-zero vector returns 0.0f without NaN
-    Vector3 tiny(1e-7f, 0.0f, 0.0f);
+    EVec3 tiny(1e-7f, 0.0f, 0.0f);
     CHECK(nearf(tiny.Normalize(), 0.0f));
     CHECK(!isnan(tiny.x) && !isnan(tiny.y) && !isnan(tiny.z));
 
     EAABB box;
-    box.min = Vector3(-2.0f, 0.0f, 4.0f);
-    box.max = Vector3(6.0f, 10.0f, 8.0f);
-    Vector3 center = box.GetCenter();
-    Vector3 extent = box.GetExtent();
+    box.min = EVec3(-2.0f, 0.0f, 4.0f);
+    box.max = EVec3(6.0f, 10.0f, 8.0f);
+    EVec3 center = box.GetCenter();
+    EVec3 extent = box.GetExtent();
     CHECK(nearf(center.x, 2.0f) && nearf(center.y, 5.0f) && nearf(center.z, 6.0f));
     CHECK(nearf(extent.x, 4.0f) && nearf(extent.y, 5.0f) && nearf(extent.z, 2.0f));
 
@@ -123,14 +123,14 @@ static void test_vector3_reconstructed()
     CHECK(nearf(Max(3.0f, -2.0f), 3.0f));
     CHECK(IsNear(1.0f, 1.0f + 1e-6f, 1e-5f));
 
-    // EMatrix::TransformVector (src/game/engine.h) ignores translation row m[3]
-    EMatrix mat;
+    // EMat4::TransformVector (src/game/engine.h) ignores translation row m[3]
+    EMat4 mat;
     memset(&mat, 0, sizeof(mat));
     mat.m[0][0] = 0.0f;  mat.m[0][1] = 1.0f;  mat.m[0][2] = 0.0f;
     mat.m[1][0] = -1.0f; mat.m[1][1] = 0.0f;  mat.m[1][2] = 0.0f;
     mat.m[2][0] = 0.0f;  mat.m[2][1] = 0.0f;  mat.m[2][2] = 2.0f;
     mat.m[3][0] = 99.0f; mat.m[3][1] = 88.0f; mat.m[3][2] = 77.0f; // translation ignored
-    Vector3 tv = mat.TransformVector(Vector3(3.0f, 4.0f, 5.0f));
+    EVec3 tv = mat.TransformVector(EVec3(3.0f, 4.0f, 5.0f));
     CHECK(nearf(tv.x, -4.0f) && nearf(tv.y, 3.0f) && nearf(tv.z, 10.0f));
 
     // Color::operator/= (src/game/color.cpp)
@@ -226,10 +226,10 @@ struct ResourceCacheHandle {
     };
 };
 
-class ResourceCache;
+class EHashBase;
 
 struct ResourceCacheEntry {
-    void *operator new(size_t size, ResourceCache *cache, unsigned int *handle);
+    void *operator new(size_t size, EHashBase *cache, unsigned int *handle);
     char *m_name;
     void *m_value;
     unsigned int m_next;
@@ -237,17 +237,17 @@ struct ResourceCacheEntry {
 
 unsigned int ResourceCacheHash(const unsigned char *name);
 
-class ResourceCache {
+class EHashBase {
 public:
-    ResourceCache() {}
-    ResourceCache(int category);
-    void *Insert(const char *name, void *value);
+    EHashBase() {}
+    EHashBase(int category);
+    void *Set(const char *name, void *value);
     unsigned int Rehash(unsigned int bucketCount);
-    ResourceCacheHandle *Find(const char *name, unsigned int *bucket);
-    void *Lookup(const char *name, void *fallback);
-    bool TryGet(const char *name, void **output);
+    ResourceCacheHandle *FindEntry(const char *name, unsigned int *bucket);
+    void *Find(const char *name, void *fallback);
+    bool Contains(const char *name, void **output);
     void *Remove(const char *name, void *fallback);
-    void Unlink(unsigned int handle, unsigned int bucket);
+    void RemoveFromBucket(unsigned int handle, unsigned int bucket);
 
     unsigned int m_category : 5;
     unsigned int m_count : 27;
@@ -269,7 +269,7 @@ extern const double g_resourceCacheLoadFactor = 1.25;
 
 // Synthetic stand-in for the unreconstructed sparse-entry allocator (0x006a69c0):
 // reuse the free list first, otherwise append within the caller-provided capacity.
-void *ResourceCacheEntry::operator new(size_t, ResourceCache *cache, unsigned int *handle)
+void *ResourceCacheEntry::operator new(size_t, EHashBase *cache, unsigned int *handle)
 {
     unsigned int index;
     if (cache->m_freeHead == 0x7fffffffu) {
@@ -292,7 +292,7 @@ void *ResourceCacheEntry::operator new(size_t, ResourceCache *cache, unsigned in
 static void test_resource_cache_insert_rehash()
 {
     // Constructor initializes only the sparse storage; buckets come from Rehash.
-    ResourceCache cache(0x1a);
+    EHashBase cache(0x1a);
     CHECK(cache.m_category == 0x1au);
     CHECK(cache.m_count == 0u && cache.m_capacity == 0u && cache.m_storageFlag == 0u);
     CHECK(cache.m_entries == NULL && cache.m_live == 0u);
@@ -321,32 +321,32 @@ static void test_resource_cache_insert_rehash()
     int fallback = -1;
     for (int i = 0; i < 21; ++i) {
         snprintf(names[i], sizeof(names[i]), "res/%02d.plb", i);
-        CHECK(cache.Insert(names[i], &values[i]) == NULL);
+        CHECK(cache.Set(names[i], &values[i]) == NULL);
     }
     CHECK(cache.m_live == 21u);
     CHECK(cache.m_bucketCount == 17u); // 21 is not above 17 * 1.25 truncated
     int replacement = 7;
-    CHECK(cache.Insert("res/03.plb", &replacement) == &values[3]);
-    CHECK(cache.Lookup("res/03.plb", &fallback) == &replacement);
+    CHECK(cache.Set("res/03.plb", &replacement) == &values[3]);
+    CHECK(cache.Find("res/03.plb", &fallback) == &replacement);
     CHECK(cache.m_live == 21u);
 
     // The 22nd live entry exceeds the load factor and rehashes to the next prime.
     snprintf(names[21], sizeof(names[21]), "res/%02d.plb", 21);
-    CHECK(cache.Insert(names[21], &values[21]) == NULL);
+    CHECK(cache.Set(names[21], &values[21]) == NULL);
     CHECK(cache.m_live == 22u);
     CHECK(cache.m_bucketCount == 43u);
     for (int i = 0; i < 22; ++i) {
         void *expected = i == 3 ? (void *)&replacement : (void *)&values[i];
-        CHECK(cache.Lookup(names[i], &fallback) == expected);
+        CHECK(cache.Find(names[i], &fallback) == expected);
     }
-    CHECK(cache.Lookup("res/missing.plb", &fallback) == &fallback);
+    CHECK(cache.Find("res/missing.plb", &fallback) == &fallback);
 
     // Removing frees the key and recycles the slot through the free list.
     CHECK(cache.Remove("res/05.plb", &fallback) == &values[5]);
     CHECK(cache.m_live == 21u);
-    CHECK(cache.Insert("res/new.plb", &values[22]) == NULL);
+    CHECK(cache.Set("res/new.plb", &values[22]) == NULL);
     CHECK(cache.m_freeHead == 0x7fffffffu);
-    CHECK(cache.Lookup("res/new.plb", &fallback) == &values[22]);
+    CHECK(cache.Find("res/new.plb", &fallback) == &values[22]);
 
     for (unsigned int b = 0; b < cache.m_bucketCount; ++b) {
         unsigned int link = cache.m_buckets[b].m_raw;
@@ -395,7 +395,7 @@ static void test_resource_cache_reconstructed()
     entries[1].m_value = &val1;
     entries[1].m_next = 0xffffffffu; // end of chain
 
-    ResourceCache cache;
+    EHashBase cache;
     memset(&cache, 0, sizeof(cache));
     cache.m_count = 2;
     cache.m_capacity = 2;
@@ -405,17 +405,17 @@ static void test_resource_cache_reconstructed()
     cache.m_buckets = buckets;
     cache.m_bucketCount = 1;
 
-    // Lookup hit (head and chained second entry) and missing key fallback
-    CHECK(cache.Lookup("mesh/a.plb", &fallback) == &val0);
-    CHECK(cache.Lookup("mesh/b.plb", &fallback) == &val1);
-    CHECK(cache.Lookup("mesh/missing.plb", &fallback) == &fallback);
+    // Find hit (head and chained second entry) and missing key fallback
+    CHECK(cache.Find("mesh/a.plb", &fallback) == &val0);
+    CHECK(cache.Find("mesh/b.plb", &fallback) == &val1);
+    CHECK(cache.Find("mesh/missing.plb", &fallback) == &fallback);
 
-    // TryGet hit and miss
+    // Contains hit and miss
     void *out = NULL;
-    CHECK(cache.TryGet("mesh/b.plb", &out) == true);
+    CHECK(cache.Contains("mesh/b.plb", &out) == true);
     CHECK(out == &val1);
     out = &fallback;
-    CHECK(cache.TryGet("mesh/missing.plb", &out) == false);
+    CHECK(cache.Contains("mesh/missing.plb", &out) == false);
     CHECK(out == &fallback);
 
     // Remove chained entry and verify free-list update (real FreeFileName frees key1)
@@ -423,8 +423,8 @@ static void test_resource_cache_reconstructed()
     CHECK(removed == &val1);
     CHECK(cache.m_live == 1u);
     CHECK(cache.m_freeHead == 1u);
-    CHECK(cache.Lookup("mesh/b.plb", &fallback) == &fallback);
-    CHECK(cache.Lookup("mesh/a.plb", &fallback) == &val0);
+    CHECK(cache.Find("mesh/b.plb", &fallback) == &fallback);
+    CHECK(cache.Find("mesh/a.plb", &fallback) == &val0);
 
     // Removing an already-removed key returns fallback
     CHECK(cache.Remove("mesh/b.plb", &fallback) == &fallback);
@@ -508,8 +508,8 @@ static void test_script_state_reconstructed()
     memset(gameBuf, 0, sizeof(gameBuf));
     g_game = (GameApp *)gameBuf;
 
-    EScriptManager *mgr = GetScriptManager();
-    CHECK(mgr->GetThread(0) == NULL);
+    EScriptVM *mgr = GetScriptManager();
+    CHECK(mgr->GetThreadFromIndex(0) == NULL);
 
     lua_State *L = lua_open(0);
     lua_State *threadL = lua_open(0);
@@ -526,7 +526,7 @@ static void test_script_state_reconstructed()
 
     mgr->m_threads[2] = &thread;
     mgr->m_threadUsed[0] = (1u << 2);
-    CHECK(mgr->GetThread(3) == &thread);
+    CHECK(mgr->GetThreadFromIndex(3) == &thread);
     CHECK(mgr->ThreadIsUsed(2));
 
     EScriptObject so;
@@ -650,7 +650,7 @@ public:
         m_pos = (unsigned int)next;
         return m_pos;
     }
-    unsigned int Size() { return m_len; }
+    unsigned int GetFilesize() { return m_len; }
 
     unsigned char m_data[512];
     unsigned int m_len;
@@ -677,10 +677,10 @@ struct EReadBufferedFile : DiagnosticFile {
 
     unsigned int Read(void *data, unsigned int size);
     void Refill();
-    unsigned int Size();
+    unsigned int GetFilesize();
     unsigned int Write(const void *data, unsigned int size) { return 0; }
     unsigned int Seek(int offset, int origin) { return 0; }
-    __int64 Vf18();
+    __int64 GetFiletime();
 };
 
 struct EWriteBufferedFile : DiagnosticFile {
@@ -709,8 +709,8 @@ struct EWriteBufferedFile : DiagnosticFile {
     }
     unsigned int Seek(int offset, int origin);
     unsigned int Read(void *data, unsigned int size);
-    unsigned int Size();
-    __int64 Vf18();
+    unsigned int GetFilesize();
+    __int64 GetFiletime();
 };
 
 static void test_buffered_file_reconstructed()
@@ -722,7 +722,7 @@ static void test_buffered_file_reconstructed()
 
     {
         EReadBufferedFile reader(&backing, 8);
-        CHECK(reader.Size() == payloadLen);
+        CHECK(reader.GetFilesize() == payloadLen);
 
         char out[64];
         memset(out, 0, sizeof(out));
@@ -752,7 +752,7 @@ static void test_buffered_file_reconstructed()
         CHECK(outBacking.m_len == 0u); // still buffered
         CHECK(writer.Write("EF", 2) == 2u);
         CHECK(outBacking.m_len == 0u); // still buffered
-        CHECK(writer.Size() == 6u);    // Size() flushes pending bytes
+        CHECK(writer.GetFilesize() == 6u);    // GetFilesize() flushes pending bytes
         CHECK(outBacking.m_len == 6u);
         CHECK(writer.Write("0123456789", 10) == 10u); // >= capacity writes directly
         CHECK(outBacking.m_len == 16u);
@@ -776,9 +776,9 @@ void *MeshResourceReader::ReadResource(EFileReader *reader, int flags)
     return NULL;
 }
 
-// ResourceListPool, ResourceListNode and ResourceList come from engine.h
+// ResourceListPool, ResourceListNode and EListBase come from engine.h
 
-void ResourceList::Clear()
+void EListBase::Clear()
 {
     m_count = 0;
     m_first = 0;
@@ -826,16 +826,16 @@ static void test_resource_stream_reconstructed()
         CHECK(strcmp(reader.GetName(), "scene.plb") == 0);
 
         char s1[16];
-        reader.ReadString(s1, sizeof(s1));
+        reader.StreamString_4b(s1, sizeof(s1));
         CHECK(strcmp(s1, "raz") == 0);
         CHECK(reader.m_error == false);
 
         char s2[16];
-        reader.ReadString2b(s2, sizeof(s2));
+        reader.StreamString_2b(s2, sizeof(s2));
         CHECK(strcmp(s2, "boyd") == 0);
 
         char s3[4] = { 'X', 'Y', 'Z', 0 };
-        reader.ReadString2b(s3, sizeof(s3)); // len=9 >= capacity=4 -> skip + clear s3[0]
+        reader.StreamString_2b(s3, sizeof(s3)); // len=9 >= capacity=4 -> skip + clear s3[0]
         CHECK(s3[0] == '\0');
 
         char *allocStr = reader.ReadAllocatedString(0x1a);
@@ -849,26 +849,26 @@ static void test_resource_stream_reconstructed()
     }
     CHECK(streamFile.m_closed == false); // mode=0 is non-owning
 
-    // ResourceList doubly-linked pooled container operations
-    ResourceList list;
+    // EListBase doubly-linked pooled container operations
+    EListBase list;
     memset(&list, 0, sizeof(list));
     list.m_growth = 4;
 
     int a = 10, b = 20, c = 30, d = 40;
-    ResourceListNode *na = list.PushBack(&a);
-    list.PushBack(&c);
-    list.InsertAfter(na, &b);
-    list.PushFront(&d);
+    ResourceListNode *na = list.AddHead(&a);
+    list.AddHead(&c);
+    list.InsertBefore(na, &b);
+    list.AddTail(&d);
     CHECK(list.m_count == 4u);
-    CHECK(list.GetFromBack(0)->m_data == &c);
-    CHECK(list.GetFromBack(3)->m_data == &d);
-    CHECK(list.GetFromBack(4) == NULL);
-    CHECK(list.PopFront() == &d);
-    CHECK(list.PopBack() == &c);
-    CHECK(list.PopFront() == &a);
-    CHECK(list.PopFront() == &b);
+    CHECK(list.FindIndex(0)->m_data == &c);
+    CHECK(list.FindIndex(3)->m_data == &d);
+    CHECK(list.FindIndex(4) == NULL);
+    CHECK(list.RemoveTail() == &d);
+    CHECK(list.RemoveHead() == &c);
+    CHECK(list.RemoveTail() == &a);
+    CHECK(list.RemoveTail() == &b);
     CHECK(list.m_count == 0u);
-    CHECK(list.m_pool == NULL); // ReleaseNode calls Clear() when count hits 0
+    CHECK(list.m_pool == NULL); // FreeNode calls Clear() when count hits 0
 }
 
 // Forward declarations & test stubs matching src/game/file_manager.cpp
@@ -909,7 +909,7 @@ static DiagnosticFile *g_native_open_result = NULL;
 void EFileManager::Vf04(void *unknown) { (void)unknown; }
 void EFileManager::Vf08() {}
 
-const char *EFileManager::ResolvePath(const char *name, int mode, void **first, void **second)
+const char *EFileManager::GetFullPath(const char *name, int mode, void **first, void **second)
 {
     (void)name;
     g_last_resolve_mode = mode;
@@ -1023,7 +1023,7 @@ static void test_diagnostic_reconstructed()
     g_resolve_return = "diag.log";
     g_native_open_result = &logFile;
 
-    DiagnosticSink sink;
+    DFConsole sink;
     memset(&sink, 0, sizeof(sink));
     sink.m_stream.m_enabled = 0;
     sink.m_stream.m_name = "diag.log";
@@ -1042,7 +1042,7 @@ static void test_diagnostic_reconstructed()
     CHECK(g_last_native_open_opts == 0x800u);
 
     // Empty string is ignored even when enabled
-    sink.Write("");
+    sink.AddString("");
     CHECK(logFile.m_len == 15u);
 
     g_diagnosticSink = NULL;
@@ -1187,42 +1187,42 @@ static void test_psycoop_hooks_bridge()
 
 static void test_geometry_and_math_helpers()
 {
-    // SqrDistanceToTriangle & ETriangle helpers (src/game/triangle.cpp)
-    ETriangle tri(Vector3(0.0f, 0.0f, 0.0f), Vector3(4.0f, 0.0f, 0.0f),
-        Vector3(0.0f, 4.0f, 0.0f));
+    // SqrDistanceToTriangle & ETri3 helpers (src/game/triangle.cpp)
+    ETri3 tri(EVec3(0.0f, 0.0f, 0.0f), EVec3(4.0f, 0.0f, 0.0f),
+        EVec3(0.0f, 4.0f, 0.0f));
 
     float s = -1.0f, t = -1.0f;
     // Point directly above the interior of the triangle
-    float sqd = SqrDistanceToTriangle(Vector3(1.0f, 1.0f, 3.0f), tri, &s, &t);
+    float sqd = SqrDistanceToTriangle(EVec3(1.0f, 1.0f, 3.0f), tri, &s, &t);
     CHECK(nearf(sqd, 9.0f, 1e-4f));
     CHECK(nearf(s, 0.25f, 1e-4f) && nearf(t, 0.25f, 1e-4f));
 
     // Point closest to vertex v0
-    sqd = SqrDistanceToTriangle(Vector3(-3.0f, -4.0f, 0.0f), tri, &s, &t);
+    sqd = SqrDistanceToTriangle(EVec3(-3.0f, -4.0f, 0.0f), tri, &s, &t);
     CHECK(nearf(sqd, 25.0f, 1e-4f));
     CHECK(nearf(s, 0.0f, 1e-4f) && nearf(t, 0.0f, 1e-4f));
 
     // Point closest to edge v0-v1 midpoint
-    sqd = SqrDistanceToTriangle(Vector3(2.0f, -2.0f, 0.0f), tri, &s, &t);
+    sqd = SqrDistanceToTriangle(EVec3(2.0f, -2.0f, 0.0f), tri, &s, &t);
     CHECK(nearf(sqd, 4.0f, 1e-4f));
     CHECK(nearf(s, 0.5f, 1e-4f) && nearf(t, 0.0f, 1e-4f));
 
-    // ETriangle::GetPoint and CountSharedVertices
-    Vector3 mid = tri.GetPoint(Vector2(0.25f, 0.25f));
+    // ETri3::GetPoint and CountSharedVertices
+    EVec3 mid = tri.GetPoint(EVec2(0.25f, 0.25f));
     CHECK(nearf(mid.x, 1.0f) && nearf(mid.y, 1.0f) && nearf(mid.z, 0.0f));
 
-    ETriangle shared(Vector3(0.0f, 0.0f, 0.0f), Vector3(4.0f, 0.0f, 0.0f),
-        Vector3(0.0f, -4.0f, 0.0f));
+    ETri3 shared(EVec3(0.0f, 0.0f, 0.0f), EVec3(4.0f, 0.0f, 0.0f),
+        EVec3(0.0f, -4.0f, 0.0f));
     CHECK(tri.CountSharedVertices(shared, 1e-3f) == 2);
 
     // ETriangle2::GetPoint & GetBarycentric (src/game/triangle.cpp)
     ETriangle2 tri2;
-    tri2.v[0] = Vector2(0.0f, 0.0f);
-    tri2.v[1] = Vector2(2.0f, 0.0f);
-    tri2.v[2] = Vector2(0.0f, 2.0f);
-    Vector2 p2 = tri2.GetPoint(Vector2(0.25f, 0.5f));
+    tri2.v[0] = EVec2(0.0f, 0.0f);
+    tri2.v[1] = EVec2(2.0f, 0.0f);
+    tri2.v[2] = EVec2(0.0f, 2.0f);
+    EVec2 p2 = tri2.GetPoint(EVec2(0.25f, 0.5f));
     CHECK(nearf(p2.x, 0.5f) && nearf(p2.y, 1.0f));
-    Vector2 uv2 = tri2.GetBarycentric(p2);
+    EVec2 uv2 = tri2.GetBarycentric(p2);
     CHECK(nearf(uv2.x, 0.25f, 1e-4f) && nearf(uv2.y, 0.5f, 1e-4f));
 }
 

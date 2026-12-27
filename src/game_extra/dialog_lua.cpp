@@ -9,13 +9,13 @@
 #include "luafunc.h"
 #include "classes.h"
 
-extern Vector2 g_origin;
+extern EVec2 g_origin;
 
-void HandleGIOCollectible(lua_State *L, EScriptObject *so, int num, const char *path); // 0x005a6560
+void RecordFigmentTexture(lua_State *L, EScriptObject *so, int num, const char *path); // 0x005a6560
 
 static inline EFont *GetDialogFontByBackIndex(int idx)
 {
-    ResourceListNode *n = g_game->m_fonts.GetFromBack(idx);
+    ResourceListNode *n = g_game->m_fonts.FindIndex(idx);
     return (EFont *)n->m_data;
 }
 
@@ -52,8 +52,8 @@ struct EDialogBubble {
     int m_selection;                // 0x268, zero based
     char pad26c[0x2cc - 0x26c];
     int m_font;                     // 0x2cc
-    Vector2 m_textScale;            // 0x2d0
-    Vector2 m_choiceScale;          // 0x2d8
+    EVec2 m_textScale;            // 0x2d0
+    EVec2 m_choiceScale;          // 0x2d8
     Color m_textColor;              // 0x2e0
     Color m_choiceColor;            // 0x2f0
 };
@@ -69,7 +69,7 @@ void EDialogBubble::SetSelection(int index) // 0x005d9340
     m_selection = index;
 }
 
-inline void SetDialogFontScale(Vector2 text, Vector2 choices)
+inline void SetDialogFontScale(EVec2 text, EVec2 choices)
 {
     EDialogBubble *bubble = g_game->m_dialogBubble;
     bubble->m_textScale = text;
@@ -110,15 +110,15 @@ struct EGameMenuItems {
     void Clear();                   // 0x0064ac30, provisional name
 };
 
-struct EGameMenuPage {
+struct EQuickPage {
     EJournal *GetJournal() { return m_journal; }
     void Open(int flags);
     int AddTitle(const char *title);
     void AddLevels(int count, const char *a, const char *b);
     void AddItem(const char *name, const char *command);
-    void Clear();
-    void ShowAll();                 // provisional name
-    void ShowAvailable();           // 0x00641670, provisional name
+    void ClearMenuItems();
+    void DisableInitFade();                 // provisional name
+    void InitQuickMenu();           // 0x00641670
     void SetTextColor(Color color) { m_textColor = color; }
 
     char pad0[0xe4];
@@ -137,19 +137,19 @@ struct EGameMenuPage {
 };
 
 struct EFigmentHUD {
-    void AddFigment(Vector2 pos, void *tex, Color color, int count); // 0x0061a750
+    void AddFigment(EVec2 pos, void *tex, Color color, int count); // 0x0061a750
 };
 
 struct EJournalCollectibleHUD {
-    void Add(const char *name, void *tex, Vector2 from, Vector2 to, float time); // 0x00622700
+    void Add(const char *name, void *tex, EVec2 from, EVec2 to, float time); // 0x00622700
 };
 
 struct EHUDElementsExt : EHUDElements {
-    void AddFigment(Vector2 pos, void *tex, Color color, int count)
+    void AddFigment(EVec2 pos, void *tex, Color color, int count)
     {
         ((EFigmentHUD *)m_rank)->AddFigment(pos, tex, color, count);
     }
-    void AddJournalCollectible(const char *name, void *tex, Vector2 from, Vector2 to)
+    void AddJournalCollectible(const char *name, void *tex, EVec2 from, EVec2 to)
     {
         ((EJournalCollectibleHUD *)*(void **)&pad18[0])->Add(name, tex, from, to, 4300.0f);
     }
@@ -159,15 +159,15 @@ struct ETutorialBoxMgr {
     int AddTutorialBox(const char *text, void *tex, const char *a3, const char *a4, EScriptObject *obj); // 0x0066d940
 };
 
-struct EBunkhouseUI {
+struct EProfileControlHandler {
     virtual void Vf00();
     virtual void Vf04();
     virtual void Vf08();
     virtual void Vf0c();
     virtual void Vf10();
     virtual void Deactivate();      // 0x14
-    bool IsAnimating();
-    void AnimComplete(bool done);
+    bool IsCamWaypointDone();
+    void SetReadyForInput(bool done);
     const char *GetBunkDisplayName(int index);
 
     char pad4[0x230 - 4];
@@ -197,8 +197,8 @@ struct EMainMenu {
     void DrawText(int index);
     void HideText(int index);
     void ProcessSelection(int index);
-    int AddCreditsTextToMesh(const char *a, const char *b, Vector2 scale, Vector2 pos, float h1, float h2, EMeshEntity *mesh, float maxW, int flags); // 0x0064f250
-    int SetCreditsText(const char *a, const char *b, int idx, Vector2 pos, float h1, Vector2 scale, float h2, float maxW, int flags); // 0x0064ed50
+    int AddCreditsTextToMesh(const char *a, const char *b, EVec2 scale, EVec2 pos, float h1, float h2, EMeshEntity *mesh, float maxW, int flags); // 0x0064f250
+    int SetCreditsText(const char *a, const char *b, int idx, EVec2 pos, float h1, EVec2 scale, float h2, float maxW, int flags); // 0x0064ed50
     void PurgeCredits();
 
     char pad4[0x2d4 - 4];
@@ -211,13 +211,13 @@ struct ESlideshow {
     void Start(const char *name, int count, const char *a);
 };
 
-struct ECheer {
+struct ERankupCheering {
     bool IsDone() { return m_4 == 0 || m_0 == 0; }
-    void Set(float time, int show, float delay);
-    void NoPower(Vector2 pos, const char *text);
-    void NewPower(Vector2 pos, const char *text, void *tex);
-    void Remove();
-    void Start(Vector2 pos);        // provisional name, 0x00671c50
+    void SetCollectibleAlpha(float time, int show, float delay);
+    void InitCheeringNoPower(EVec2 pos, const char *text);
+    void InitCheeringNewPower(EVec2 pos, const char *text, void *tex);
+    void RemoveCheering();
+    void Start(EVec2 pos);        // provisional name, 0x00671c50
 
     int m_0;                        // 1 = no power, 2 = new power
     int m_4;
@@ -233,12 +233,12 @@ struct ECheer {
     bool m_active;                  // 0x160
 };
 
-void ECheer::Remove()
+void ERankupCheering::RemoveCheering()
 {
     m_0 = 0;
 }
 
-void ECheer::NoPower(Vector2 pos, const char *text) // 0x00671e20
+void ERankupCheering::InitCheeringNoPower(EVec2 pos, const char *text) // 0x00671e20
 {
     m_0 = 1;
     m_icon = 0;
@@ -250,7 +250,7 @@ void ECheer::NoPower(Vector2 pos, const char *text) // 0x00671e20
 }
 
 // the text argument is not used: a new power always shows the same line
-void ECheer::NewPower(Vector2 pos, const char *text, void *tex) // 0x00671e90
+void ERankupCheering::InitCheeringNewPower(EVec2 pos, const char *text, void *tex) // 0x00671e90
 {
     m_0 = 2;
     m_icon = tex;
@@ -261,7 +261,7 @@ void ECheer::NewPower(Vector2 pos, const char *text, void *tex) // 0x00671e90
 
 static const float kCheerDefaultTime = 100.0f;
 
-void ECheer::Set(float time, int show, float delay) // 0x006722e0
+void ERankupCheering::SetCollectibleAlpha(float time, int show, float delay) // 0x006722e0
 {
     if (!m_0)
         return;
@@ -301,7 +301,7 @@ struct ECredits {
 
 // Constants the original gets from shared headers. Every file that includes them
 // has its own copy, set up by a dynamic initializer at startup.
-static const Vector2 CONST_VEC2(32.0f, 325.0f);
+static const EVec2 CONST_VEC2(32.0f, 325.0f);
 static const float CONST_150 = 150.0f;
 static const float CONST_50 = 50.0f;
 static const float CONST_125 = CONST_150 - CONST_50 * 0.5f;
@@ -317,8 +317,8 @@ struct EText3D {
 
     unsigned int m_dataId;          // 0x00
     char pad4[0x104 - 4];
-    Vector3 m_offset;               // 0x104
-    Vector3 m_scale;                // 0x110
+    EVec3 m_offset;               // 0x104
+    EVec3 m_scale;                // 0x110
     char pad11c[0x120 - 0x11c];
     Color m_color;                  // 0x120
     char pad130[0x14c - 0x130];
@@ -344,16 +344,16 @@ struct EHUDText {
     char pad15d[0x164 - 0x15d];
 };
 
-struct EText3DManager {
-    EText3D *Find(void *text);
-    void AttachToBone(void *text, EMeshEntity *ent, const char *bone);
-    void Remove3(void *text);
-    void FadeOnHUD(void *text, bool in);
-    void SetPriority(void *text, unsigned int priority);
-    void Remove(void *text);
-    int Display3(const char *text, const Vector3 *pos, const Vector3 *scale, const Color *color, const Color *shadow, int font, const Vector3 *rot, bool flag1, bool flag2); // 0x0055a070
-    int Display(const char *text, const Vector2 *pos, const Vector2 *scale, const Color *color, const Color *shadow, float duration, float fade, int font, bool f1, bool f2, bool f3, float maxW, int align); // 0x00559630
-    void AdjustLine(unsigned int handle, const Vector2 *pos, const Vector2 *scale, const Color *color, const Color *shadow, const char *text); // 0x00559de0
+struct EScriptTextManager {
+    EText3D *GetLine3(void *text);
+    void AttachToEntityBone(void *text, EMeshEntity *ent, const char *bone);
+    void RemoveLine3(void *text);
+    void SetTextEnableFadeForHUD2(void *text, bool in);
+    void SetDrawPriority(void *text, unsigned int priority);
+    void RemoveLine2(void *text);
+    int AddLine3(const char *text, const EVec3 *pos, const EVec3 *scale, const Color *color, const Color *shadow, int font, const EVec3 *rot, bool flag1, bool flag2); // 0x0055a070
+    int AddLine2(const char *text, const EVec2 *pos, const EVec2 *scale, const Color *color, const Color *shadow, float duration, float fade, int font, bool f1, bool f2, bool f3, float maxW, int align); // 0x00559630
+    void AdjustLine2(unsigned int handle, const EVec2 *pos, const EVec2 *scale, const Color *color, const Color *shadow, const char *text); // 0x00559de0
 
     EDataArray<EHUDText> *m_hudTexts;   // 0x00
     unsigned int *m_hudTextIds;         // 0x04, pool ids by handle
@@ -374,7 +374,7 @@ template unsigned int EDataArray<EText3D>::ElementNew(); // 0x0055ad10
 template void EDataArray<EText3D>::ElementDelete(EText3D *element); // 0x0055aef0
 template void EDataArray<EText3D>::ElementDeleteAll(); // 0x0055af80
 
-void EText3DManager::Remove(void *text) // 0x00559fa0
+void EScriptTextManager::RemoveLine2(void *text) // 0x00559fa0
 {
     if ((int)(size_t)text == -1)
         return;
@@ -385,7 +385,7 @@ void EText3DManager::Remove(void *text) // 0x00559fa0
     t->m_fade = 0.0f;
 }
 
-void EText3DManager::AttachToBone(void *text, EMeshEntity *ent, const char *bone) // 0x0055a000
+void EScriptTextManager::AttachToEntityBone(void *text, EMeshEntity *ent, const char *bone) // 0x0055a000
 {
     EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
     if (!t || !ent || !bone)
@@ -395,7 +395,7 @@ void EText3DManager::AttachToBone(void *text, EMeshEntity *ent, const char *bone
     t->m_bone[sizeof(t->m_bone) - 1] = 0;
 }
 
-void EText3DManager::Remove3(void *text) // 0x0055a340
+void EScriptTextManager::RemoveLine3(void *text) // 0x0055a340
 {
     EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
     if (!t)
@@ -403,13 +403,13 @@ void EText3DManager::Remove3(void *text) // 0x0055a340
     m_texts->ElementDelete(t);
 }
 
-EText3D *EText3DManager::Find(void *text) // 0x0055a210
+EText3D *EScriptTextManager::GetLine3(void *text) // 0x0055a210
 {
     EText3D *t = m_texts->ElementTryToGet((unsigned int)(size_t)text);
     return t;
 }
 
-void EText3DManager::SetPriority(void *text, unsigned int priority) // 0x00559d60
+void EScriptTextManager::SetDrawPriority(void *text, unsigned int priority) // 0x00559d60
 {
     EHUDText *t = m_hudTexts->ElementTryToGet(m_hudTextIds[(int)(size_t)text]);
     if (!t)
@@ -417,7 +417,7 @@ void EText3DManager::SetPriority(void *text, unsigned int priority) // 0x00559d6
     t->m_priority = priority;
 }
 
-void EText3DManager::FadeOnHUD(void *text, bool in) // 0x00559da0
+void EScriptTextManager::SetTextEnableFadeForHUD2(void *text, bool in) // 0x00559da0
 {
     EHUDText *t = m_hudTexts->ElementTryToGet(m_hudTextIds[(int)(size_t)text]);
     if (!t)
@@ -428,7 +428,7 @@ void EText3DManager::FadeOnHUD(void *text, bool in) // 0x00559da0
 struct EHUDCounter {
     void Add(int count, EMeshEntity *from, int flags);
     void Show(bool show);
-    void Rankup(Vector2 pos, int rank);
+    void Rankup(EVec2 pos, int rank);
 
     char pad0[0xc];
     int m_count;                    // 0x0c
@@ -441,7 +441,7 @@ struct EHUDCounter {
     float m_fadeTime;               // 0x74
     char pad78[0x1f8 - 0x78];
     float m_rankupTime;             // 0x1f8
-    Vector2 m_rankupPos;            // 0x1fc
+    EVec2 m_rankupPos;            // 0x1fc
     bool m_rankupDone;              // 0x204
     char pad205[0x20c - 0x205];
     int m_rank;                     // 0x20c
@@ -449,7 +449,7 @@ struct EHUDCounter {
 
 static const float kRankupFadeTime = 3000.0f;
 
-void EHUDCounter::Rankup(Vector2 pos, int rank) // 0x0061a870
+void EHUDCounter::Rankup(EVec2 pos, int rank) // 0x0061a870
 {
     m_rankupTime = 0.0f;
     m_fadeTime = kRankupFadeTime;
@@ -477,7 +477,7 @@ template unsigned int EDataArray<ELine2D>::ElementNew(); // 0x005575c0
 template void EDataArray<ELine2D>::ElementDelete(ELine2D *element); // 0x005578a0
 template bool EDataArray<ELine2D>::SetCapacity(int capacity, bool force); // 0x005080f0
 
-void ELine2DManager::Remove(void *line) // 0x00555480
+void E2DLinesManager::RemoveLine(void *line) // 0x00555480
 {
     ELine2D *l = m_lines->ElementTryToGet(m_lineIds[(int)(size_t)line].m_id);
     if (!l)
@@ -506,11 +506,11 @@ LUA_FUNCTION(PreloadSaylineHead)
     char path[0x100];
     _snprintf(path, 0xff, "workresource\\Textures\\UI\\Sayline Heads\\%s.dds", name);
     path[0xfe] = 0;
-    g_game->m_resources->Load(path, 1, 0);
+    g_game->m_resources->AddTexture(path, 1, 0);
     return 0;
 }
 
-static inline void SetSaylinePos(Vector2 pos)
+static inline void SetSaylinePos(EVec2 pos)
 {
     g_game->GetSaylines()->m_position = pos;
 }
@@ -520,7 +520,7 @@ LUA_FUNCTION(SetSaylinePosition)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    Vector2 pos(32.0f, 325.0f);
+    EVec2 pos(32.0f, 325.0f);
     if (lua_type(L, 1) != LUA_TNIL)
         pos.x = lua_tonumber(L, 1);
     if (lua_type(L, 2) != LUA_TNIL)
@@ -545,7 +545,7 @@ LUA_FUNCTION(IsSaylineDone)
     const void *arg = lua_topointer(L, 1);
     EScriptObject *pSpeaker = GetScriptObjectArg(L, (int)arg, false, false);
     if (pSpeaker) {
-        bool done = g_game->m_saylines->IsDone(pSpeaker);
+        bool done = g_game->m_saylines->IsDialogDone(pSpeaker);
         if (done)
             lua_pushint(L, 1);
         else
@@ -598,7 +598,7 @@ LUA_FUNCTION(RemoveSayline)
     if (!CheckArgs(L, 0, 1))
         return 0;
     bool all = n >= 1 ? GetNumberArg(L, 1, true) != 0 : true;
-    g_game->m_saylines->Remove(all);
+    g_game->m_saylines->DeleteAllDialog(all);
     return 0;
 }
 
@@ -610,7 +610,7 @@ LUA_FUNCTION(IsLSOShowingDialog)
     EScriptObject *so = GetScriptObjectArg(L, 1, false, false);
     if (!so)
         return 0;
-    if (so && so == g_game->m_saylines->GetSpeaker())
+    if (so && so == g_game->m_saylines->GetCurrentSaylineScriptObject())
         lua_pushnumber(L, 1.0f);
     else
         lua_pushnumber(L, 0.0f);
@@ -704,7 +704,7 @@ LUA_FUNCTION(SetCollectedItemFlyTime)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float time = GetNumberArg(L, 1, false);
-    g_game->m_hudElements.m_cheering->Set(time, 1, 0.0f);
+    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(time, 1, 0.0f);
     return 0;
 }
 
@@ -725,7 +725,7 @@ LUA_FUNCTION(ClearCollectedItemText)
     if (!CheckArgs(L, 0, 0))
         return 0;
     g_game->GetHUD()->ClearCollectedItemText();
-    g_game->m_hudElements.m_cheering->Set(2000.0f, 0, 1000.0f);
+    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(2000.0f, 0, 1000.0f);
     {
         char unused[0x24];
     }
@@ -738,7 +738,7 @@ LUA_FUNCTION(HideFordCheering)
     if (!CheckArgs(L, 1, 1))
         return 0;
     float time = GetNumberArg(L, 1, false);
-    g_game->m_hudElements.m_cheering->Set(time, 1, 0.0f);
+    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(time, 1, 0.0f);
     return 0;
 }
 
@@ -747,7 +747,7 @@ LUA_FUNCTION(RestoreFordCheering)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    g_game->m_hudElements.m_cheering->Set(2000.0f, 0, 1000.0f);
+    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(2000.0f, 0, 1000.0f);
     return 0;
 }
 
@@ -756,12 +756,12 @@ LUA_FUNCTION(Text3DAttachToBone)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    void *szText = lua_torawvalue(L, 1);
+    void *szText = lua_toid(L, 1);
     EMeshEntity *e = GetTriggerArg(L, 2, false);
     if (!e)
         return 0;
     const char *szBone = GetStringArg(L, 3, false);
-    g_game->m_text3d->AttachToBone(szText, e, szBone);
+    g_game->m_text3d->AttachToEntityBone(szText, e, szBone);
     return 0;
 }
 
@@ -775,7 +775,7 @@ LUA_FUNCTION(DisplayText3)
     float scale;
     bool sg;
     float rot;
-    Vector3 ry;
+    EVec3 ry;
     float pos;
     const char *sr = GetStringArg(L, 1, false);
     float py = (float)GetNumberArg(L, 2, false);
@@ -798,17 +798,17 @@ LUA_FUNCTION(DisplayText3)
     Color b(g, sx, pos, 255.0f);
     Color f2(col, pz, r, 255.0f);
     ry.x = rx; ry.y = scol; ry.z = 1.0f;
-    Vector3 handle(py, px, rz);
-    Vector3 sb(f1, scale, rot);
+    EVec3 handle(py, px, rz);
+    EVec3 sb(f1, scale, rot);
     b /= 255.0f;
     f2 /= 255.0f;
     if (!sr) {
-        lua_pushrawnumber(L, 0);
+        lua_pushid(L, 0);
         return 1;
     }
     n = 0;
-    n = g_game->m_text3d->Display3(sr, &handle, &ry, &b, &f2, font, &sb, text, sg);
-    lua_pushrawnumber(L, n);
+    n = g_game->m_text3d->AddLine3(sr, &handle, &ry, &b, &f2, font, &sb, text, sg);
+    lua_pushid(L, n);
     return 1;
 }
 
@@ -817,12 +817,12 @@ LUA_FUNCTION(AdjustColor3)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 5, 5))
         return 0;
-    void *w = lua_torawvalue(L, 1);
+    void *w = lua_toid(L, 1);
     float k = (float)GetNumberArg(L, 2, false);
     float q = (float)GetNumberArg(L, 3, false);
     float f = (float)GetNumberArg(L, 4, false);
     float i = (float)GetNumberArg(L, 5, false);
-    EText3D *u = g_game->m_text3d->Find(w);
+    EText3D *u = g_game->m_text3d->GetLine3(w);
     if (!u)
         return 0;
     Color g(k, q, f, i);
@@ -836,14 +836,14 @@ LUA_FUNCTION(AdjustPos3)
     int aN = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    void *id = lua_torawvalue(L, 1);
+    void *id = lua_toid(L, 1);
     float x = GetNumberArg(L, 2, false);
     float y = GetNumberArg(L, 3, false);
     float z = GetNumberArg(L, 4, false);
-    EText3D *pText = g_game->m_text3d->Find(id);
+    EText3D *pText = g_game->m_text3d->GetLine3(id);
     if (!pText)
         return 0;
-    Vector3 myPos(x, y, z);
+    EVec3 myPos(x, y, z);
     pText->m_offset = myPos;
     return 0;
 }
@@ -853,14 +853,14 @@ LUA_FUNCTION(AdjustScale3)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 4, 4))
         return 0;
-    void *theId = lua_torawvalue(L, 1);
+    void *theId = lua_toid(L, 1);
     float fXVal = GetNumberArg(L, 2, false);
     float y = GetNumberArg(L, 3, false);
     float z = GetNumberArg(L, 4, false);
-    EText3D *pText = g_game->m_text3d->Find(theId);
+    EText3D *pText = g_game->m_text3d->GetLine3(theId);
     if (!pText)
         return 0;
-    Vector3 pos(fXVal, y, z);
+    EVec3 pos(fXVal, y, z);
     pText->m_scale = pos;
     return 0;
 }
@@ -870,8 +870,8 @@ LUA_FUNCTION(RemoveText3)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *text = lua_torawvalue(L, 1);
-    g_game->m_text3d->Remove3(text);
+    void *text = lua_toid(L, 1);
+    g_game->m_text3d->RemoveLine3(text);
     return 0;
 }
 
@@ -890,15 +890,15 @@ LUA_FUNCTION(DrawStringWorldSpace)
     int v = lua_gettop(L);
     if (!CheckArgs(L, 4, 7))
         return 0;
-    Vector3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
+    EVec3 i((float)GetNumberArg(L, 1, false), (float)GetNumberArg(L, 2, false), (float)GetNumberArg(L, 3, false));
     const char *q = GetStringArg(L, 4, false);
     float g = v >= 5 ? (float)GetNumberArg(L, 5, true) : 2000.0f;
     float f = v >= 6 ? (float)GetNumberArg(L, 6, true) : 0.0f;
     bool w = v >= 7 ? GetNumberArg(L, 7, true) != 0 : false;
     EFont *u = GetDialogFontByBackIndex(2);
     if (w)
-        q = g_game->GetText(q);
-    u->DrawTextAt(i, q, f, g, g_white, g_origin, 1);
+        q = g_game->LookupLocalizedString(q);
+    u->Display3dText(i, q, f, g, g_white, g_origin, 1);
     return 0;
 }
 
@@ -921,9 +921,9 @@ LUA_FUNCTION(DisplayText)
     int font = 4;
     Color dur(255.0f, 255.0f, 255.0f, 255.0f);
     Color align(0.0f, 0.0f, 0.0f, 255.0f);
-    Vector2 pos(1.0f, 1.0f);
+    EVec2 pos(1.0f, 1.0f);
     bool b1;
-    Vector2 handle(b3, idx);
+    EVec2 handle(b3, idx);
     float maxW = 0.0f;
     y = 0.0f;
     text = false;
@@ -1002,8 +1002,8 @@ LUA_FUNCTION(DisplayText)
     y = (float)(y * 1000.0);
     n = (fade == 1) ? 8 : 0;
     x = 0;
-    x = g_game->m_text3d->Display(b2, &handle, &pos, &dur, &align, maxW, y, top, scale, text, b1, scol, n);
-    lua_pushrawnumber(L, x);
+    x = g_game->m_text3d->AddLine2(b2, &handle, &pos, &dur, &align, maxW, y, top, scale, text, b1, scol, n);
+    lua_pushid(L, x);
     return 1;
 }
 
@@ -1012,9 +1012,9 @@ LUA_FUNCTION(TextFadeOnHUD)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    void *s = lua_torawvalue(L, 1);
+    void *s = lua_toid(L, 1);
     bool in = GetNumberArg(L, 2, false) != 0;
-    g_game->m_text3d->FadeOnHUD(s, in);
+    g_game->m_text3d->SetTextEnableFadeForHUD2(s, in);
     return 0;
 }
 
@@ -1023,9 +1023,9 @@ LUA_FUNCTION(SetTextPriority)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 2))
         return 0;
-    void *str = lua_torawvalue(L, 1);
+    void *str = lua_toid(L, 1);
     unsigned int nPriority = GetNumberArg(L, 2, false);
-    g_game->m_text3d->SetPriority(str, nPriority);
+    g_game->m_text3d->SetDrawPriority(str, nPriority);
     return 0;
 }
 
@@ -1034,11 +1034,11 @@ LUA_FUNCTION(RemoveText)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    unsigned int text = (unsigned int)lua_torawvalue(L, 1);
+    unsigned int text = (unsigned int)lua_toid(L, 1);
     if (text < 0)
         ;
     else
-        g_game->m_text3d->Remove((void *)text);
+        g_game->m_text3d->RemoveLine2((void *)text);
     return 0;
 }
 
@@ -1049,7 +1049,7 @@ LUA_FUNCTION(AdjustTextLine)
     y = lua_gettop(L);
     if (!CheckArgs(L, 1, 12))
         return 0;
-    sx = (unsigned int)lua_torawvalue(L, 1);
+    sx = (unsigned int)lua_toid(L, 1);
     x = lua_gettop(L);
     int top = 2;
     float n, scale;
@@ -1111,13 +1111,13 @@ LUA_FUNCTION(AdjustTextLine)
     }
     if (sx < 0)
         return 0;
-    Vector2 r(scale, b);
-    Vector2 pos(sy, n);
+    EVec2 r(scale, b);
+    EVec2 pos(sy, n);
     Color idx(col, sb, sg, 255.0f);
     Color sr(text, scol, g, 255.0f);
     idx /= 255.0f;
     sr /= 255.0f;
-    g_game->m_text3d->AdjustLine(sx, &r, &pos, &idx, &sr, handle);
+    g_game->m_text3d->AdjustLine2(sx, &r, &pos, &idx, &sr, handle);
     return 0;
 }
 
@@ -1150,33 +1150,33 @@ LUA_FUNCTION(CollectiblePickedUp)
     EScriptObject *i = GetScriptObjectArg(L, 1, false, 0);
     if (!i)
         return 0;
-    EScriptManager *f = &g_game->m_scripts;
+    EScriptVM *f = &g_game->m_scripts;
     EScriptObject *q = GetPlayerEntity()->GetScriptObject();
     char u[300];
     strncpy(u, "saved.", 300);
     strncat(u, g_game->m_levelName, 50);
     u[299] = 0;
     int v;
-    if (f->GetValue(i, "GIOColNum", &v)) {
+    if (f->GetScriptTableValueFromFloat(i, "GIOColNum", &v)) {
         if (v == -1) {
             char buf[1024];
             _snprintf(buf, 1024, "GIO Collectible '%s' has not had it's collectible number set", i->GetName());
             buf[1023] = 0;
             return 0;
         }
-        HandleGIOCollectible(L, i, v, u);
+        RecordFigmentTexture(L, i, v, u);
         strncat(u, ".GIOCollectibles", 50);
         u[299] = 0;
-    } else if (f->GetValue(i, "RegCollectibleNumber", &v)) {
+    } else if (f->GetScriptTableValueFromFloat(i, "RegCollectibleNumber", &v)) {
         strncat(u, ".Collectibles", 50);
         u[299] = 0;
     } else {
         DebugName(i->GetName());
         return 0;
     }
-    if (!f->SetBitfieldBit(q, u, v, true)) {
-        f->ClearBitfield(q, u);
-        f->SetBitfieldBit(q, u, v, true);
+    if (!f->SetScriptTableBitfield(q, u, v, true)) {
+        f->CheckOrCreateTable(q, u);
+        f->SetScriptTableBitfield(q, u, v, true);
     }
     return 0;
 }
@@ -1217,7 +1217,7 @@ LUA_FUNCTION(UI_AddFigment)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 7, 7))
         return 0;
-    EResource *u = (EResource *)GetResourceArg(L, 1);
+    EGameTexture *u = (EGameTexture *)GetResourceArg(L, 1);
     float n = GetNumberArg(L, 2, false);
     float g = GetNumberArg(L, 3, false);
     float f = GetNumberArg(L, 4, false);
@@ -1226,7 +1226,7 @@ LUA_FUNCTION(UI_AddFigment)
     int v = (int)GetNumberArg(L, 7, false);
     if (u) {
         Color b(f / 255.0, q / 255.0, i / 255.0, 1.0f);
-        Vector2 z(n, g);
+        EVec2 z(n, g);
         ((EHUDElementsExt *)&g_game->m_hudElements)->AddFigment(z, *u->m_data, b, v);
     }
     return 0;
@@ -1249,7 +1249,7 @@ LUA_FUNCTION(RecordControllerInput)
         return 0;
     const char *v = w >= 1 ? GetStringArg(L, 1, true) : 0;
     if (w == 1) {
-        g_game->m_recorder->RecordWithLevel(v, 0);
+        g_game->m_recorder->InitRecord(v, 0);
     } else if (w == 2) {
         const char *u = w >= 2 ? GetStringArg(L, 2, true) : 0;
         char i[256];
@@ -1258,9 +1258,9 @@ LUA_FUNCTION(RecordControllerInput)
         if (!strchr(i, '.'))
             strncat(i, ".plb", 50);
         i[254] = 0;
-        g_game->m_recorder->RecordWithLevel(v, i);
+        g_game->m_recorder->InitRecord(v, i);
     } else {
-        g_game->m_recorder->RecordWithLevel("demo", 0);
+        g_game->m_recorder->InitRecord("demo", 0);
     }
     return 0;
 }
@@ -1297,7 +1297,7 @@ LUA_FUNCTION(AttractModePlaybackInputUseSaveGame)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *name = GetStringArg(L, 1, false);
-    g_game->m_recorder->PlaybackUseSaveGame(name);
+    g_game->m_recorder->AttractModePlaybackUseSavedGame(name);
     return 0;
 }
 
@@ -1405,7 +1405,7 @@ LUA_FUNCTION(Add2DLine)
     kL.m_width = lineWidth;
     kL.m_fadeTime = life * 1000.0;
     kL.m_layer = cZ;
-    int iId = g_game->m_lines2d->Add(kL);
+    int iId = g_game->m_lines2d->AddLine(kL);
     lua_pushint(L, iId);
     return 1;
 }
@@ -1415,8 +1415,8 @@ LUA_FUNCTION(Remove2DLine)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *pLine = lua_torawvalue(L, 1);
-    g_game->m_lines2d->Remove(pLine);
+    void *pLine = lua_toid(L, 1);
+    g_game->m_lines2d->RemoveLine(pLine);
     return 0;
 }
 
@@ -1438,8 +1438,8 @@ LUA_FUNCTION(Draw2DLine)
     float a = nArgs >= 9 ? GetNumberArg(L, 9, true) : 255.0f;
     Color curC(R, rG, B, a);
     curC /= 255.0f;
-    Vector2 cTo(fX, theY2);
-    Vector2 src(x1, inY);
+    EVec2 cTo(fX, theY2);
+    EVec2 src(x1, inY);
     g_game->m_lines2d->DrawLine(src, cTo, scale, curC, 20);
     return 1;
 }
@@ -1456,8 +1456,8 @@ LUA_FUNCTION(AddSprite)
     float w = i >= 5 ? (float)GetNumberArg(L, 5, true) : 1.0f;
     float f = i >= 6 ? (float)GetNumberArg(L, 6, true) : 1.0f;
     float k = i >= 7 ? (float)GetNumberArg(L, 7, true) : 0.0f;
-    int v = g_game->m_overlay->Display(*u, Vector2(l, g), w, f, q, k, 1.0f, 1.0f, 0, 1, g_white);
-    lua_pushrawnumber(L, v);
+    int v = g_game->m_overlay->Display(*u, EVec2(l, g), w, f, q, k, 1.0f, 1.0f, 0, 1, g_white);
+    lua_pushid(L, v);
     return 1;
 }
 
@@ -1486,8 +1486,8 @@ LUA_FUNCTION(AddSpriteHandle)
             Clamp((float)(l / 255.0), 0.0f, 1.0f),
             Clamp((float)(bb / 255.0), 0.0f, 1.0f),
             Clamp(g, 0.0f, 1.0f));
-    int v = g_game->m_overlay->Display(*q, Vector2(m, r), aa, c, -1.0f, o, k, u, f, w, t);
-    lua_pushrawnumber(L, v);
+    int v = g_game->m_overlay->Display(*q, EVec2(m, r), aa, c, -1.0f, o, k, u, f, w, t);
+    lua_pushid(L, v);
     return 1;
 }
 
@@ -1496,9 +1496,9 @@ LUA_FUNCTION(SpriteAdjust)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 1, 12))
         return 0;
-    void *i = lua_torawvalue(L, 1);
+    void *i = lua_toid(L, 1);
     int v = lua_gettop(L);
-    EOverlaySprite *u = g_game->m_overlay->FindSprite(i);
+    EOverlaySprite *u = g_game->m_overlay->GetSprite(i);
     if (!u)
         return 0;
     int f = 2;
@@ -1559,9 +1559,9 @@ LUA_FUNCTION(SpriteColor)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 5, 5))
         return 0;
-    void *sprite = lua_torawvalue(L, 1);
+    void *sprite = lua_toid(L, 1);
     Color colorNum = GetColorArg(L, 2, false);
-    g_game->m_overlay->SetSpriteColor(sprite, colorNum);
+    g_game->m_overlay->ColorSprite(sprite, colorNum);
     return 0;
 }
 
@@ -1570,10 +1570,10 @@ LUA_FUNCTION(SpriteFadeOnHUD)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    void *pSprite = lua_torawvalue(L, 1);
+    void *pSprite = lua_toid(L, 1);
     bool in = GetNumberArg(L, 2, false) != 0;
     int nFrames1 = n >= 3 ? (int)GetNumberArg(L, 3, true) : 0;
-    g_game->m_overlay->FadeSprite(pSprite, in, nFrames1);
+    g_game->m_overlay->SetSpriteEnableFadeForHUD(pSprite, in, nFrames1);
     return 0;
 }
 
@@ -1582,7 +1582,7 @@ LUA_FUNCTION(RemoveSprite)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    void *sprite = lua_torawvalue(L, 1);
+    void *sprite = lua_toid(L, 1);
     g_game->m_overlay->RemoveSprite(sprite);
     return 0;
 }
@@ -1614,14 +1614,14 @@ LUA_FUNCTION(RegisterCollectible)
     EScriptObject *i = GetScriptObjectArg(L, 1, false, 0);
     if (!i)
         return 0;
-    EScriptManager *f = &g_game->m_scripts;
+    EScriptVM *f = &g_game->m_scripts;
     EScriptObject *q = GetPlayerEntity()->GetScriptObject();
     char u[300];
     strncpy(u, "saved.", 300);
     strncat(u, g_game->m_levelName, 50);
     u[299] = 0;
     int v;
-    if (f->GetValue(i, "GIOColNum", &v)) {
+    if (f->GetScriptTableValueFromFloat(i, "GIOColNum", &v)) {
         if (v == -1) {
             char buf[1024];
             _snprintf(buf, 1024, "GIO Collectible '%s' has not had it's collectible number set", i->GetName());
@@ -1631,10 +1631,10 @@ LUA_FUNCTION(RegisterCollectible)
         strncat(u, ".GIOCollectibles", 50);
     } else {
         v = g_game->m_regCollectibleCount++;
-        f->SetValue(i, "RegCollectibleNumber", v);
+        f->SetScriptTableValueAsFloat(i, "RegCollectibleNumber", v);
         strncat(u, ".Collectibles", 50);
     }
-    if (!f->GetBitfieldBit(q, u, v))
+    if (!f->GetScriptTableBitfield(q, u, v))
         lua_pushint(L, 1);
     else
         lua_pushint(L, 0);
@@ -1748,7 +1748,7 @@ LUA_FUNCTION(SetDialogBubbleFontScale)
         return 0;
     float theText = GetNumberArg(L, 1, false);
     float choices = GetNumberArg(L, 2, false);
-    SetDialogFontScale(Vector2(theText, theText), Vector2(choices, choices));
+    SetDialogFontScale(EVec2(theText, theText), EVec2(choices, choices));
     return 0;
 }
 
@@ -1766,7 +1766,7 @@ LUA_FUNCTION(JournalAddGoal)
         return 0;
     int q = (f == 1);
     q |= (w == 1) ? 2 : 0;
-    EGameMenuPage *i = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *i = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (i) {
         const char *g = i->GetJournal()->AddGoal(n, b, u, q);
         lua_pushstring(L, g);
@@ -1782,7 +1782,7 @@ LUA_FUNCTION(JournalCompletedGoal)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *name = GetStringArg(L, 1, false);
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (page)
         page->GetJournal()->CompletedGoal(name);
     return 0;
@@ -1793,7 +1793,7 @@ LUA_FUNCTION(JournalRemoveAllGoals)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (page)
         page->GetJournal()->RemoveAllGoals();
     return 0;
@@ -1807,7 +1807,7 @@ LUA_FUNCTION(JournalAddScrapbookItem)
     const char *szA = GetStringArg(L, 1, false);
     const char *b = GetStringArg(L, 2, false);
     const char *c = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EGameMenuPage *thePage = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *thePage = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (thePage) {
         EScrapbook *book = thePage->m_scrapbook;
         if (book)
@@ -1824,7 +1824,7 @@ LUA_FUNCTION(JournalAddEmoBagItem)
     const char *szA = GetStringArg(L, 1, false);
     const char *b = GetStringArg(L, 2, false);
     const char *c = n >= 3 ? GetStringArg(L, 3, true) : 0;
-    EGameMenuPage *thePage = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *thePage = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (thePage) {
         EScrapbook *book = thePage->m_scrapbook;
         if (book)
@@ -1839,7 +1839,7 @@ LUA_FUNCTION(JournalAddMovie)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *i = GetStringArg(L, 1, false);
-    EGameMenuPage *w = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *w = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (w) {
         EScrapbook *f = w->m_scrapbook;
         char u[500];
@@ -1878,7 +1878,7 @@ LUA_FUNCTION(RegisterScrapbookEnvelope)
     const char *fAngle = GetStringArg(L, 1, false);
     const char *b = GetStringArg(L, 2, false);
     const char *c = GetStringArg(L, 3, false);
-    EGameMenuPage *pPageArg = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *pPageArg = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (pPageArg) {
         EScrapbook *pBookCur = pPageArg->m_scrapbook;
         if (pBookCur)
@@ -1894,7 +1894,7 @@ LUA_FUNCTION(ShowQuickPickMenu)
         return 0;
     bool show = n >= 1 ? GetNumberArg(L, 1, true) != 0 : true;
     if (show)
-        g_game->m_menus->ShowQuickPickMenu(0);
+        g_game->m_menus->ShowQuickMenu(0);
     else
         g_game->GetMenus()->HideQuickPickMenu();
     return 0;
@@ -1907,7 +1907,7 @@ LUA_FUNCTION(ShowJournal)
         return 0;
     int page = (int)GetNumberArg(L, 1, false);
     if (g_game->m_journalEnabled && !GetScriptManager()->IsBusy()) {
-        EGameMenuPage *menu = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+        EQuickPage *menu = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
         if (menu) {
             menu->Open(1);
             g_game->m_menus->ToggleInGameMenu();
@@ -1932,7 +1932,7 @@ LUA_FUNCTION(JournalAddGameMenuItem)
         return 0;
     const char *name = GetStringArg(L, 1, false);
     const char *szCommand1 = GetStringArg(L, 2, false);
-    EGameMenuPage *pPage = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *pPage = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (pPage) {
         EGameMenuList *pList2 = pPage->m_gameMenu;
         if (pList2)
@@ -1946,7 +1946,7 @@ LUA_FUNCTION(JournalRemoveGameMenuItem)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
     if (page) {
         EGameMenuList *list = page->m_gameMenu;
         if (list)
@@ -1955,31 +1955,31 @@ LUA_FUNCTION(JournalRemoveGameMenuItem)
     return 0;
 }
 
-void EGameMenuPage::Clear() // 0x00641450
+void EQuickPage::ClearMenuItems() // 0x00641450
 {
     m_items->Clear();
     memset(m_text, 0, 100);
     m_selected = 0;
 }
 
-void EGameMenuPage::ShowAll() // 0x00641650
+void EQuickPage::DisableInitFade() // 0x00641650
 {
     m_showAll = 1;
 }
 
-void EMenuManager::ShowQuickPickMenu(bool all) // 0x00653c00
+void EUIMenu_653c00::ShowQuickMenu(bool all) // 0x00653c00
 {
     m_state = 2;
-    g_game->PauseForMenu();
+    g_game->KillRumble();
     g_game->m_sound->PauseNonMenu();
     m_quickPickAll = all;
     if (!all)
-        m_quickPickPage->ShowAvailable();
+        m_quickPickPage->InitQuickMenu();
     else
-        m_quickPickPage->ShowAll();
+        m_quickPickPage->DisableInitFade();
 }
 
-bool EBunkhouseUI::IsAnimating() // 0x005447c0
+bool EProfileControlHandler::IsCamWaypointDone() // 0x005447c0
 {
     bool animating = false;
     if (g_game->GetCamera()->GetTime() >= m_animStartTime)
@@ -1987,7 +1987,7 @@ bool EBunkhouseUI::IsAnimating() // 0x005447c0
     return animating;
 }
 
-void EBunkhouseUI::AnimComplete(bool done) // 0x00544ff0
+void EProfileControlHandler::SetReadyForInput(bool done) // 0x00544ff0
 {
     if (done && m_animProgress >= 1.0)
         m_animTime = 0.0f;
@@ -2003,10 +2003,10 @@ LUA_FUNCTION(BunkhouseUIAnimComplete)
     int val = n >= 1 ? (int)GetNumberArg(L, 1, true) : 1;
     unsigned char done = val == 1;
     if (done) {
-        if (g_game->m_bunkhouse->IsAnimating())
-            g_game->m_bunkhouse->AnimComplete(1);
+        if (g_game->m_bunkhouse->IsCamWaypointDone())
+            g_game->m_bunkhouse->SetReadyForInput(1);
     } else {
-        g_game->m_bunkhouse->AnimComplete(0);
+        g_game->m_bunkhouse->SetReadyForInput(0);
     }
     return 0;
 }
@@ -2085,7 +2085,7 @@ LUA_FUNCTION(AddPolishedMenuTitle)
     if (!CheckArgs(L, 1, 1))
         return 0;
     const char *szTitle = GetStringArg(L, 1, false);
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("OfficialLevelMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("OfficialLevelMenu");
     if (!page)
         return 0;
     int nId = page->AddTitle(szTitle);
@@ -2101,7 +2101,7 @@ LUA_FUNCTION(AddLevelsToPolishedMenu)
     int total = (int)GetNumberArg(L, 1, false);
     const char *szA = GetStringArg(L, 2, false);
     const char *enable = GetStringArg(L, 3, false);
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("OfficialLevelMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("OfficialLevelMenu");
     if (!page)
         return 0;
     page->AddLevels(total, szA, enable);
@@ -2115,7 +2115,7 @@ LUA_FUNCTION(AddQuickMenuItem)
         return 0;
     const char *szName = GetStringArg(L, 1, false);
     const char *szCommand2 = GetStringArg(L, 2, false);
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("QuickMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
     if (!page)
         return 0;
     page->AddItem(szName, szCommand2);
@@ -2127,10 +2127,10 @@ LUA_FUNCTION(ClearAllQuickMenuItems)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("QuickMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
     if (!page)
         return 0;
-    page->Clear();
+    page->ClearMenuItems();
     return 0;
 }
 
@@ -2139,7 +2139,7 @@ LUA_FUNCTION(SetQuickMenuTextColor)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 3, 3))
         return 0;
-    EGameMenuPage *v = (EGameMenuPage *)g_game->m_menus->GetPage("QuickMenu");
+    EQuickPage *v = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
     if (!v)
         return 0;
     float u = GetNumberArg(L, 1, false);
@@ -2155,7 +2155,7 @@ LUA_FUNCTION(SetQuickMenuFont)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 1, 1))
         return 0;
-    EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("QuickMenu");
+    EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("QuickMenu");
     if (!page)
         return 0;
     int font = (int)GetNumberArg(L, 1, false);
@@ -2171,19 +2171,19 @@ LUA_FUNCTION(AddTutorialBox)
     if (!CheckArgs(L, 1, 5))
         return 0;
     const char *b = GetStringArg(L, 1, false);
-    EResource *q = n >= 2 ? (EResource *)GetResourceArg(L, 2) : 0;
+    EGameTexture *q = n >= 2 ? (EGameTexture *)GetResourceArg(L, 2) : 0;
     const char *i = n >= 3 ? GetStringArg(L, 3, true) : 0;
     const char *v = n >= 4 ? GetStringArg(L, 4, true) : 0;
     EScriptObject *g = n >= 5 ? GetScriptObjectArg(L, 5, false, false) : 0;
     if (g_game->m_recorder->IsPlaying() || g_game->m_recorder->IsRecording())
         return 0;
     if (!b) {
-        lua_pushrawnumber(L, -1);
+        lua_pushid(L, -1);
         return 1;
     }
     void *u = q ? *q->m_data : 0;
     int w = ((ETutorialBoxMgr *)g_game->m_88dc)->AddTutorialBox(b, u, i, v, g);
-    lua_pushrawnumber(L, w);
+    lua_pushid(L, w);
     return 1;
 }
 
@@ -2216,7 +2216,7 @@ LUA_FUNCTION(AddMapLabel)
     float i = w >= 4 ? (float)GetNumberArg(L, 4, true) : 0.0f;
     float u = w >= 5 ? (float)GetNumberArg(L, 5, true) : 255.0f;
     float f = w >= 6 ? (float)GetNumberArg(L, 6, true) : 30.0f;
-    Vector3 v;
+    EVec3 v;
     v.z = 0.0f;
     v.y = 0.0f;
     v.x = 0.0f;
@@ -2241,16 +2241,16 @@ LUA_FUNCTION(CollectibleToJournalDisplay)
     int w = lua_gettop(L);
     if (!CheckArgs(L, 6, 6))
         return 0;
-    EResource *v = (EResource *)GetResourceArg(L, 1);
+    EGameTexture *v = (EGameTexture *)GetResourceArg(L, 1);
     const char *q = GetStringArg(L, 2, false);
     float f = GetNumberArg(L, 3, false);
     float b = GetNumberArg(L, 4, false);
     float i = GetNumberArg(L, 5, false);
     float u = GetNumberArg(L, 6, false);
-    Vector2 k(i, u);
-    Vector2 l(f, b);
+    EVec2 k(i, u);
+    EVec2 l(f, b);
     ((EHUDElementsExt *)&g_game->m_hudElements)->AddJournalCollectible(q, *v->m_data, l, k);
-    g_game->m_hudElements.m_cheering->Set(500.0f, 1, 0.0f);
+    g_game->m_hudElements.m_cheering->SetCollectibleAlpha(500.0f, 1, 0.0f);
     return 0;
 }
 
@@ -2262,7 +2262,7 @@ LUA_FUNCTION(HUDRankup)
     float val = GetNumberArg(L, 1, false);
     float fY = GetNumberArg(L, 2, false);
     int nRank = (int)GetNumberArg(L, 3, false);
-    g_game->m_hudElements.m_rank->Rankup(Vector2(val, fY), nRank);
+    g_game->m_hudElements.m_rank->Rankup(EVec2(val, fY), nRank);
     return 0;
 }
 
@@ -2297,7 +2297,7 @@ LUA_FUNCTION(ActivateFigmentControlHandler)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    g_game->PushControlHandler(19);
+    g_game->SetUIControlHandler(19);
     return 0;
 }
 
@@ -2309,14 +2309,14 @@ LUA_FUNCTION(ActivateSlideshowControlHandler)
     const char *name = GetStringArg(L, 1, false);
     int c = (int)GetNumberArg(L, 2, false);
     const char *music = GetStringArg(L, 3, false);
-    g_game->PushControlHandler(17);
+    g_game->SetUIControlHandler(17);
     g_game->m_slideshow->Start(name, c, music);
     return 0;
 }
 
 LUA_FUNCTION(DeactivateSlideshowControlHandler)
 {
-    g_game->PushControlHandler(-1);
+    g_game->SetUIControlHandler(-1);
     return 0;
 }
 
@@ -2417,7 +2417,7 @@ LUA_FUNCTION(RankupCheerNoPower)
     float val = GetNumberArg(L, 1, false);
     float fY = GetNumberArg(L, 2, false);
     const char *s = GetStringArg(L, 3, false);
-    g_game->m_hudElements.m_rankupCheer->NoPower(Vector2(val, fY), s);
+    g_game->m_hudElements.m_rankupCheer->InitCheeringNoPower(EVec2(val, fY), s);
     return 0;
 }
 
@@ -2442,8 +2442,8 @@ LUA_FUNCTION(RankupCheerNewPower)
     float val = GetNumberArg(L, 1, false);
     float fY = GetNumberArg(L, 2, false);
     const char *s = GetStringArg(L, 3, false);
-    EResource *pTex2 = (EResource *)GetResourceArg(L, 4);
-    g_game->m_hudElements.m_cheering->NewPower(Vector2(val, fY), s, *pTex2->m_data);
+    EGameTexture *pTex2 = (EGameTexture *)GetResourceArg(L, 4);
+    g_game->m_hudElements.m_cheering->InitCheeringNewPower(EVec2(val, fY), s, *pTex2->m_data);
     return 0;
 }
 
@@ -2452,7 +2452,7 @@ LUA_FUNCTION(RemoveRankupCheer)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    g_game->m_hudElements.m_cheering->Remove();
+    g_game->m_hudElements.m_cheering->RemoveCheering();
     return 0;
 }
 
@@ -2549,8 +2549,8 @@ LUA_FUNCTION(ClearRazTable)
     if (!CheckArgs(L, 0, 0))
         return 0;
     g_game->GetSave()->ClearRazTable();
-    g_game->m_hudElements.m_rankupCheer->Remove();
-    g_game->m_hudElements.m_cheering->Remove();
+    g_game->m_hudElements.m_rankupCheer->RemoveCheering();
+    g_game->m_hudElements.m_cheering->RemoveCheering();
     return 0;
 }
 
@@ -2565,7 +2565,7 @@ LUA_FUNCTION(AddCompletedGoalDisplay)
         return 0;
     g_game->m_hudElements.AddCompletedGoal(name);
     if (pGoal) {
-        EGameMenuPage *page = (EGameMenuPage *)g_game->m_menus->GetPage("InGameMenu");
+        EQuickPage *page = (EQuickPage *)g_game->m_menus->FindMenu("InGameMenu");
         if (page)
             page->GetJournal()->CompletedGoal(pGoal);
     }
@@ -2655,7 +2655,7 @@ LUA_FUNCTION(AddCreditsTextToMesh)
     int o = u >= 11 ? (int)GetNumberArg(L, 11, true) : -1;
     if (!q)
         return 0;
-    int r = g_game->m_mainMenu->AddCreditsTextToMesh(l, f, Vector2(g, c), Vector2(t, t), v, k, q, w, o);
+    int r = g_game->m_mainMenu->AddCreditsTextToMesh(l, f, EVec2(g, c), EVec2(t, t), v, k, q, w, o);
     lua_pushnumber(L, (float)r);
     return 1;
 }
@@ -2676,7 +2676,7 @@ LUA_FUNCTION(SetCreditsText)
     float v = u >= 9 ? (float)GetNumberArg(L, 9, true) : 40.0f;
     float w = u >= 10 ? (float)GetNumberArg(L, 10, true) : 500.0f;
     int o = u >= 11 ? (int)GetNumberArg(L, 11, true) : -1;
-    int r = g_game->m_mainMenu->SetCreditsText(k, f, l, Vector2(t, i), g, Vector2(q, c), v, w, o);
+    int r = g_game->m_mainMenu->SetCreditsText(k, f, l, EVec2(t, i), g, EVec2(q, c), v, w, o);
     lua_pushnumber(L, (float)r);
     return 1;
 }
@@ -2781,7 +2781,7 @@ LUA_FUNCTION(AddFontTexturedMesh)
     float g = v >= 9 ? (float)GetNumberArg(L, 9, true) : 240.0f;
     Color q(f, k, i, 255.0f);
     q /= 255.0f;
-    g_game->AddFontTexturedMesh(u, l, q, Vector2(w, c), t, g);
+    g_game->AddProceduralTextOnMeshEntity(u, l, q, EVec2(w, c), t, g);
     return 0;
 }
 
@@ -2809,7 +2809,7 @@ LUA_FUNCTION(GetGameTimePlayedSecs)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 0, 0))
         return 0;
-    float secs = g_game->GetGameTimePlayed();
+    float secs = g_game->GetPlayedTimeSecs();
     lua_pushnumber(L, secs);
     return 1;
 }

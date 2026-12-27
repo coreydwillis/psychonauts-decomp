@@ -17,18 +17,18 @@ struct EEntityTableEntry {
     EDomain *m_domain;              // 0x04
 };
 
-class EEntityTable : public TArray<EEntityTableEntry> {
+class EEntityManager : public TArray<EEntityTableEntry> {
 public:
-    EEntityTable();
-    void Add(EEntity *entity);
-    void Remove(EEntity *entity);
-    unsigned short NewEntry();
-    void DeleteEntry(unsigned short index);
+    EEntityManager();
+    void Register(EEntity *entity);
+    void Unregister(EEntity *entity);
+    unsigned short GetFreeIndex();
+    void AddFreeIndex(unsigned short index);
 
     enum { NO_ENTRY = 0xffff };
     unsigned short m_firstFree;     // 0x0c
 };
 
-extern EEntityTable g_entityTable;                  // 0x007831f8
+extern EEntityManager g_entityTable;                  // 0x007831f8
 
 #endif

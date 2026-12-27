@@ -13,8 +13,8 @@ public:
     // One item that flies to the counter.
     struct EFlyingItem {
         char pad0[0x8];
-        Vector3 m_position;         // 0x08
-        Vector2 m_screenPosition;   // 0x14
+        EVec3 m_position;         // 0x08
+        EVec2 m_screenPosition;   // 0x14
         int m_state;                // 0x1c
         bool m_flying;              // 0x20
         bool m_ready;               // 0x21
@@ -26,11 +26,11 @@ public:
 
     virtual void Draw();                        // 0x00, 0x00618330, empty here
     virtual void Vf04();
-    virtual void Reset();                       // 0x08, 0x00618340
-    virtual void Update();                      // 0x0c, 0x00618520
+    virtual void UnloadLevel();                       // 0x08, 0x00618340
+    virtual void frameMove();                      // 0x0c, 0x00618520
     virtual void Vf10();
 
-    void UpdateFlyingItems();                   // 0x006179f0
+    void showCollectible();                   // 0x006179f0
 
     char pad8[0xc - 0x8];
     int m_count;                    // 0x0c

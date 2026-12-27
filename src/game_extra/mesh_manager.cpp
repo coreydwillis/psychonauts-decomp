@@ -33,7 +33,7 @@ void DestroyMeshManager() // 0x00454b60
 // The key of a mesh in the cache: its full path in lower case.
 void NormalizeMeshName(char *path, unsigned int size, const char *name) // 0x00454dc0
 {
-    strncpy(path, g_diagnosticFileFactory->ResolvePath(name, 9, 0, 0), size);
+    strncpy(path, g_diagnosticFileFactory->GetFullPath(name, 9, 0, 0), size);
     path[size - 1] = 0;
     _strlwr(path);
 }
@@ -42,12 +42,12 @@ bool EMeshManager::PreloadMesh(const char *name, int mode) // 0x00454e10
 {
     char fullPath[0x104];
     NormalizeMeshName(fullPath, sizeof(fullPath), name);
-    ETriggerA8 *mesh = (ETriggerA8 *)Lookup(fullPath, 0);
+    EMesh *mesh = (EMesh *)Find(fullPath, 0);
     if (mesh)
         return true;
     mesh = LoadMesh(fullPath, mode);
     if (mesh)
-        Destroy(mesh);
+        UnloadMesh(mesh);
     return mesh != 0;
 }
 
@@ -81,23 +81,23 @@ void EMeshManager::PurgeCache(bool all) // 0x00455090
 }
 
 // The release build only goes through the meshes.
-void EMeshManager::DumpInfo() // 0x004553f0
+void EMeshManager::DumpDebugInfo() // 0x004553f0
 {
     for (EMeshCache::Iterator it(this); it.IsValid(); it.Next())
         MeshLifetimeView *mesh = it.GetValue();
 }
 
-void EMeshManager::CountMemory(unsigned int *a, unsigned int *b) // 0x00455460
+void EMeshManager::GetBlendshapeMem(unsigned int *a, unsigned int *b) // 0x00455460
 {
     *a = 0;
     *b = 0;
     for (EMeshCache::Iterator it(this); it.IsValid(); it.Next()) {
         MeshLifetimeView *mesh = it.GetValue();
-        AddMemory(mesh, a, b);
+        GetBlendshapeMem(mesh, a, b);
     }
 }
 
 // Does nothing in the release build.
-void EMeshManager::AddMemory(MeshLifetimeView *mesh, unsigned int *a, unsigned int *b) // 0x004554f0
+void EMeshManager::GetBlendshapeMem(MeshLifetimeView *mesh, unsigned int *a, unsigned int *b) // 0x004554f0
 {
 }

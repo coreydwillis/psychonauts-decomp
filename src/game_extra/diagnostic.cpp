@@ -3,7 +3,7 @@
 #include <string.h>
 #include "diagnostic.h"
 
-DiagnosticSink *g_diagnosticSink;
+DFConsole *g_diagnosticSink;
 
 bool DiagnosticStream::Write(const char *text)
 {
@@ -26,11 +26,11 @@ void NativeDiagnostic(const char *format, ...)
     va_list args;
     va_start(args, format);
     if (g_diagnosticSink)
-        g_diagnosticSink->VPrintf(format, args);
+        g_diagnosticSink->AddStringv(format, args);
     va_end(args);
 }
 
-void DiagnosticSink::Write(const char *text)
+void DFConsole::AddString(const char *text)
 {
     if (!text || !*text)
         return;
@@ -41,15 +41,15 @@ void DiagnosticSink::Write(const char *text)
     }
 }
 
-void DiagnosticSink::VPrintf(const char *format, va_list args)
+void DFConsole::AddStringv(const char *format, va_list args)
 {
     char buffer[1024];
     _vsnprintf(buffer, 1023, format, args);
     buffer[1023] = 0;
-    Write(buffer);
+    AddString(buffer);
 }
 
-DiagnosticSink *GetDiagnosticSink()
+DFConsole *GetDiagnosticSink()
 {
     return g_diagnosticSink;
 }
@@ -57,14 +57,14 @@ DiagnosticSink *GetDiagnosticSink()
 void ScriptError(const char *fmt, ...)
 {
     if (g_diagnosticSink)
-        g_diagnosticSink->Write(fmt);
+        g_diagnosticSink->AddString(fmt);
 }
 
-void DiagnosticSink::Printf(const char *format, ...)
+void DFConsole::AddStringf(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
-    VPrintf(format, args);
+    AddStringv(format, args);
     va_end(args);
 }
 
@@ -72,20 +72,20 @@ void DiagnosticSink::Printf(const char *format, ...)
 void StartDiagnosticLog() // 0x004022a0
 {
     if (g_diagnosticSink)
-        g_diagnosticSink->StartLog();
+        g_diagnosticSink->StartLogFile();
 }
 
 void StopDiagnosticLog() // 0x004022c0
 {
     if (g_diagnosticSink)
-        g_diagnosticSink->StopLog();
+        g_diagnosticSink->StopLogFile();
 }
 
 void InitDiagnosticSink(int a, int b) // 0x00402340
 {
     if (!g_diagnosticSink) {
-        g_diagnosticSink = new DiagnosticSink();
-        g_diagnosticSink->Init(a, b);
+        g_diagnosticSink = new DFConsole();
+        g_diagnosticSink->Create(a, b);
     }
 }
 
@@ -97,31 +97,31 @@ void ShutdownDiagnosticSink() // 0x004023a0
     }
 }
 
-void DiagnosticSink::Init(int a, int b) // 0x004024a0
+void DFConsole::Create(int a, int b) // 0x004024a0
 {
     m_34 = a;
     m_18 = b;
-    Write("Console Initialized");
+    AddString("Console Initialized");
 }
 
-void DiagnosticSink::StartLog() // 0x00402660
+void DFConsole::StartLogFile() // 0x00402660
 {
     unsigned char enabled = m_stream.m_enabled;
     if (enabled) {
-        Write("Log already open");
+        AddString("Log already open");
     } else {
         m_stream.Open("log.txt");
-        Write("Log started");
+        AddString("Log started");
     }
 }
 
-void DiagnosticSink::StopLog() // 0x004026b0
+void DFConsole::StopLogFile() // 0x004026b0
 {
     unsigned char enabled = m_stream.m_enabled;
     if (!enabled) {
-        Write("Log not open");
+        AddString("Log not open");
     } else {
-        Write("Log stopped");
+        AddString("Log stopped");
         m_stream.Close();
     }
 }

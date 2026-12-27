@@ -18,12 +18,12 @@ struct EVec4 {
     EVec4(float _x, float _y, float _z, float _w) { x = _x; y = _y; z = _z; w = _w; }
 };
 
-struct __declspec(align(16)) EMatrix {
+struct __declspec(align(16)) EMat4 {
     float m[4][4];
-    static EMatrix IDENTITY;
-    EMatrix() { memcpy(this, &IDENTITY, sizeof(EMatrix)); }
-    EMatrix &operator=(const EMatrix &o) {
-        memcpy(this, &o, sizeof(EMatrix));
+    static EMat4 IDENTITY;
+    EMat4() { memcpy(this, &IDENTITY, sizeof(EMat4)); }
+    EMat4 &operator=(const EMat4 &o) {
+        memcpy(this, &o, sizeof(EMat4));
         return *this;
     }
     void SetTranslation(const EVec3 &v) {
@@ -35,7 +35,7 @@ struct __declspec(align(16)) EMatrix {
     void Scale(const EVec3 &v) { Scale(v.x, v.y, v.z); }
     void Translate(float x, float y, float z);
     void Translate(const EVec3 &v) { Translate(v.x, v.y, v.z); }
-    EMatrix operator*(const EMatrix &o) const;
+    EMat4 operator*(const EMat4 &o) const;
 };
 
 struct ECamera {
@@ -51,7 +51,7 @@ struct ECamera {
     float m_74;
     float m_78;
     char pad4[0x190 - 0x7c];
-    EMatrix m_mat190;
+    EMat4 m_mat190;
     char pad5[0x908 - 0x1d0];
     int m_mode;
 
@@ -74,9 +74,9 @@ struct EThoughtCloud {
     virtual void v70(); virtual void v74(); virtual void v78(); virtual void v7c();
     virtual void v80(); virtual void v84(); virtual void v88(); virtual void v8c();
     virtual void v90(); virtual void v94();
-    virtual void v98(const EMatrix &m, float r, const EVec4 &color);
+    virtual void v98(const EMat4 &m, float r, const EVec4 &color);
 
-    void RenderMain(const EMatrix &m, float x, float y, const EVec4 &color,
+    void RenderMain(const EMat4 &m, float x, float y, const EVec4 &color,
                     float a, float b, float c, float d, float e, float f);
 };
 
@@ -126,9 +126,9 @@ void EThoughtBubbleEntity::RenderScreenThoughtCloud()
     (void)posCopy;
 
     ECamera *cam2 = g_gsApp->GetCurrentCamera();
-    EMatrix camMat = cam2->m_mat190;
-    EMatrix mat;
-    mat = EMatrix::IDENTITY;
+    EMat4 camMat = cam2->m_mat190;
+    EMat4 mat;
+    mat = EMat4::IDENTITY;
     mat.SetTranslation(pos);
     mat = mat;
     mat.Scale(EVec3(scale, scale, scale));
@@ -145,7 +145,7 @@ void EThoughtBubbleEntity::RenderScreenThoughtCloud()
         camFwd = w1 - camPos;
         camFwd.Normalize();
         w1 = camPos + camFwd * dist;
-        mat = EMatrix::IDENTITY;
+        mat = EMat4::IDENTITY;
         mat.SetTranslation(w1);
         mat.Scale(EVec3(scale, scale, scale));
         mat = mat * camMat;
@@ -155,7 +155,7 @@ void EThoughtBubbleEntity::RenderScreenThoughtCloud()
         camFwd = w1 - camPos;
         camFwd.Normalize();
         w1 = camPos + camFwd * dist;
-        mat = EMatrix::IDENTITY;
+        mat = EMat4::IDENTITY;
         mat.Translate(w1);
         mat = mat * camMat;
         m_bubble2->v98(mat, 15.0f, color);
@@ -164,7 +164,7 @@ void EThoughtBubbleEntity::RenderScreenThoughtCloud()
         camFwd = w1 - camPos;
         camFwd.Normalize();
         w1 = camPos + camFwd * dist;
-        mat = EMatrix::IDENTITY;
+        mat = EMat4::IDENTITY;
         mat.Translate(w1);
         mat = mat * camMat;
         m_bubble3->v98(mat, 10.0f, color);

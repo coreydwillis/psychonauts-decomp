@@ -4,7 +4,7 @@
 
 #include "engine.h"
 
-struct ECurve;
+struct EPositionCurveSegment;
 
 struct ELine2D {
     ELine2D() : m_width(1.0f), m_color(0.0f, 0.0f, 0.0f, 1.0f) // 0x00557790
@@ -16,8 +16,8 @@ struct ELine2D {
     }
 
     unsigned int m_dataId;          // 0x00
-    Vector2 m_from;                 // 0x04
-    Vector2 m_to;                   // 0x0c
+    EVec2 m_from;                 // 0x04
+    EVec2 m_to;                   // 0x0c
     float m_width;                  // 0x14
     Color m_color;                  // 0x18
     float m_fadeTime;               // 0x28, milliseconds
@@ -33,22 +33,22 @@ struct ELine2DId {
     unsigned int m_id;
 };
 
-struct ELine2DManager {
+struct E2DLinesManager {
     enum { MAX_LINES = 100 };
 
-    void Clear();                   // 0x00555380
-    void Dispose();                 // 0x005553e0
-    void Remove(void *line);        // 0x00555480
-    int Add(const ELine2D &line);   // 0x005554d0, gives the handle for Remove
+    void Purge();                   // 0x00555380
+    void Shutdown();                 // 0x005553e0
+    void RemoveLine(void *line);        // 0x00555480
+    int AddLine(const ELine2D &line);   // 0x005554d0, gives the handle for Remove
     // A smooth curve through points. "corners" says at which ones it has a corner, and "widths" holds
     // a width for each; both are optional.
-    void DrawCurve(const Vector3 *points, int count, int steps, float width, const Color &color, int layer,
+    void DrawCurve(const EVec3 *points, int count, int steps, float width, const Color &color, int layer,
         const int *corners, const float *widths);   // 0x005555d0
-    void DrawCurve(const ECurve &curve, int steps, float width, const Color &color, int layer);     // 0x005559d0
-    void DrawCurve(const ECurve &curve, int steps, const Color &color, float startWidth, float endWidth, int layer);    // 0x00555cf0
-    void DrawLine(const Vector3 &from, const Vector3 &to, float startWidth, float endWidth, const Color &color, int layer);     // 0x00555e00
-    void DrawLine(Vector2 from, Vector2 to, float width, const Color &color, int layer);    // 0x00555fa0
-    void DrawAll();                 // 0x00556200
+    void DrawCurveSeg(const EPositionCurveSegment &curve, int steps, float width, const Color &color, int layer);     // 0x005559d0
+    void DrawCurveSeg(const EPositionCurveSegment &curve, int steps, const Color &color, float startWidth, float endWidth, int layer);    // 0x00555cf0
+    void drawWeightedLine(const EVec3 &from, const EVec3 &to, float startWidth, float endWidth, const Color &color, int layer);     // 0x00555e00
+    void DrawLine(EVec2 from, EVec2 to, float width, const Color &color, int layer);    // 0x00555fa0
+    void RequestRender();                 // 0x00556200
 
     int m_next;                     // 0x00, the next handle
     EDataArray<ELine2D> *m_lines;   // 0x04

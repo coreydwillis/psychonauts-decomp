@@ -12,9 +12,9 @@ void EMenuPage::DrawMouseCursor(void *texture) // 0x00655ed0
 {
     if (!g_showMouseCursor)
         return;
-    Vector2 offset(-8.0f, -4.0f);
-    Vector2 position = *g_game->GetMousePosition();
-    g_game->m_sprites->Draw(texture, position.x + offset.x, position.y + offset.y, 9999, g_wholeTexture, 0, 0, 0, 0.0f, 0, 0, 0, 0);
+    EVec2 offset(-8.0f, -4.0f);
+    EVec2 position = *g_game->GetMousePosition();
+    g_game->m_sprites->AddSprite(texture, position.x + offset.x, position.y + offset.y, 9999, g_wholeTexture, 0, 0, 0, 0.0f, 0, 0, 0, 0);
 }
 
 EMenuPage::EMenuPage() // 0x00655fd0
@@ -37,18 +37,18 @@ EMenuPage::EMenuPage() // 0x00655fd0
     m_message = 0;
 }
 
-int EMenuPage::Vf34() // 0x00656120
+int EMenuPage::GoBack() // 0x00656120
 {
     return 0;
 }
 
-void EMenuPage::SetOwner(EMenuPage *owner) // 0x00656400
+void EMenuPage::StartUp(EMenuPage *owner) // 0x00656400
 {
     m_owner = owner;
 }
 
 // Draws a picture that turns over in half a second, and returns how far it is.
-float EMenuPage::DrawTurningPicture(bool secondHalf, float width, float height, Vector2 *position, int unknown, int layer, bool centered, void *texture) // 0x00656420
+float EMenuPage::RenderFlipBubbleBackground(bool secondHalf, float width, float height, EVec2 *position, int unknown, int layer, bool centered, void *texture) // 0x00656420
 {
     void *drawTex = texture ? texture : g_game->m_menuTexture;
     const int totalTime = 500;
@@ -64,8 +64,8 @@ float EMenuPage::DrawTurningPicture(bool secondHalf, float width, float height, 
     g_game->m_renderer->GetTextureSize(drawTex, (int *)&texW, (int *)&uHeight);
     float sizeX = texW;
     float th = uHeight;
-    Vector2 middle(sizeX / 2.0, th / 2.0);
-    Vector2 scaling(width / sizeX, height / th);
+    EVec2 middle(sizeX / 2.0, th / 2.0);
+    EVec2 scaling(width / sizeX, height / th);
     float facing = 1.0f + ratio * -2.0f;
     if (secondHalf)
         facing = ratio * 2.0f + -1.0f;
@@ -74,18 +74,18 @@ float EMenuPage::DrawTurningPicture(bool secondHalf, float width, float height, 
         position->x -= middle.x;
         position->y -= middle.y;
     }
-    g_game->m_sprites->Draw(drawTex, position->x, position->y, layer, g_wholeTexture, &vColor, &middle, &scaling, 0.0f, 0, 0, 0, 0);
+    g_game->m_sprites->AddSprite(drawTex, position->x, position->y, layer, g_wholeTexture, &vColor, &middle, &scaling, 0.0f, 0, 0, 0, 0);
     return ratio;
 }
 
-void EMenuPage::Start() // 0x00656970
+void EMenuPage::Activate() // 0x00656970
 {
     m_11c = 0.0f;
     m_fadeTime = 0.0f;
     m_started = true;
 }
 
-float EMenuPage::GetFadeIn() // 0x006569a0
+float EMenuPage::GetMenuTextAlpha() // 0x006569a0
 {
     const int FADE_MS = 500;
     m_fadeTime += g_game->GetRealFrameMs();
@@ -98,14 +98,14 @@ float EMenuPage::GetFadeIn() // 0x006569a0
 void EMenuPage::SetSubPage(EMenuPage *page, bool start) // 0x00627030
 {
     if (start)
-        page->Start();
+        page->Activate();
     m_subPage = page;
 }
 
-void EMenuPage::HandleInput(int input) // 0x00627060
+void EMenuPage::Handle_ControlsInt(int input) // 0x00627060
 {
     if (m_subPage != this)
-        m_subPage->HandleInput(input);
+        m_subPage->Handle_ControlsInt(input);
 }
 
 bool EMenuPage::IsShown() // 0x006270a0
@@ -113,38 +113,38 @@ bool EMenuPage::IsShown() // 0x006270a0
     return m_shown == 1.0;
 }
 
-void EMenuPage::ClearSelection() // 0x0062af70
+void EMenuPage::ResetMenuSelection() // 0x0062af70
 {
     m_selected = 0;
 }
 
-void EMenuPage::SetName(const char *name) // 0x00656c50
+void EMenuPage::SetPageName(const char *name) // 0x00656c50
 {
     strncpy(m_name, name, sizeof(m_name));
     m_name[sizeof(m_name) - 1] = 0;
 }
 
-void EMenuPage::SetTitle(const char *title) // 0x00656ce0
+void EMenuPage::SetParentName(const char *title) // 0x00656ce0
 {
     strncpy(m_title, title, sizeof(m_title));
     m_title[sizeof(m_title) - 1] = 0;
 }
 
-class EJournalPropSheet : public EMenuPage {
+class EScrapBookPopup : public EMenuPage {
 public:
-    EJournalPropSheet();                                // 0x00639de0
-    virtual void Vf00() {}                              // 0x00639e40
-    virtual void Vf08() {}                              // 0x00639e50
-    virtual void Vf0c();                                // 0x0063b900
-    virtual void Vf10();                                // 0x0063b980
-    virtual void Vf14();                                // 0x0063b800
-    virtual void Vf18();                                // 0x0063b880
-    virtual void Vf1c() {}                              // 0x00639e60
-    virtual void Vf20() {}                              // 0x00639e70
-    virtual void Vf24();                                // 0x00639e90
-    virtual void Vf28() {}                              // 0x00639e80
-    virtual void Vf30();                                // 0x0063a1b0
-    virtual int Vf34();                                 // 0x0063ba00
+    EScrapBookPopup();                                // 0x00639de0
+    virtual void DrawMenu() {}                              // 0x00639e40
+    virtual void Shutdown() {}                              // 0x00639e50
+    virtual void IncrementMenuSelectionRow();                                // 0x0063b900
+    virtual void DecrementMenuSelectionRow();                                // 0x0063b980
+    virtual void IncrementTabSelectionColumn();                                // 0x0063b800
+    virtual void DecrementTabSelectionColumn();                                // 0x0063b880
+    virtual void IncrementMenuSelectionColumn() {}                              // 0x00639e60
+    virtual void DecrementMenuSelectionColumn() {}                              // 0x00639e70
+    virtual void ItemSelected();                                // 0x00639e90
+    virtual void ReInit() {}                              // 0x00639e80
+    virtual void RenderMenu();                                // 0x0063a1b0
+    virtual int GoBack();                                 // 0x0063ba00
 
     int m_130;                      // 0x130
     int m_134;                      // 0x134
@@ -152,7 +152,7 @@ public:
     int m_140;                      // 0x140
 };
 
-EJournalPropSheet::EJournalPropSheet() // 0x00639de0
+EScrapBookPopup::EScrapBookPopup() // 0x00639de0
 {
     m_130 = 0;
     m_134 = 0;
@@ -161,23 +161,23 @@ EJournalPropSheet::EJournalPropSheet() // 0x00639de0
     m_owner = 0;
 }
 
-void EJournalPropSheet::Vf14() // 0x0063b800
+void EScrapBookPopup::IncrementTabSelectionColumn() // 0x0063b800
 {
     m_selected++;
     if (m_selected >= m_numItems)
         m_selected = 0;
-    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
 }
 
-void EJournalPropSheet::Vf18() // 0x0063b880
+void EScrapBookPopup::DecrementTabSelectionColumn() // 0x0063b880
 {
     m_selected--;
     if (m_selected < 0)
         m_selected = m_numItems - 1;
-    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
 }
 
-void EJournalPropSheet::Vf0c() // 0x0063b900
+void EScrapBookPopup::IncrementMenuSelectionRow() // 0x0063b900
 {
     int next = m_selected + 5;
     if (next >= m_numItems) {
@@ -186,10 +186,10 @@ void EJournalPropSheet::Vf0c() // 0x0063b900
             return;
     }
     m_selected = next;
-    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
 }
 
-void EJournalPropSheet::Vf10() // 0x0063b980
+void EScrapBookPopup::DecrementMenuSelectionRow() // 0x0063b980
 {
     int next = m_selected - 5;
     if (next < 0) {
@@ -198,10 +198,10 @@ void EJournalPropSheet::Vf10() // 0x0063b980
             return;
     }
     m_selected = next;
-    g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
 }
 
-int EJournalPropSheet::Vf34() // 0x0063ba00
+int EScrapBookPopup::GoBack() // 0x0063ba00
 {
     m_selected = 0;
     return (int)g_game->m_menus->GetScavengerSheet();
@@ -213,7 +213,7 @@ public:
     {
         m_204 = true;
         if (start)
-            sub->Start();
+            sub->Activate();
         m_subPage = sub;
     }
 
@@ -225,13 +225,13 @@ class EPCOptionsPage : public EMenuPage {
 public:
     EPCOptionsPage();                                   // 0x0066b890
     ~EPCOptionsPage();                                  // 0x0066b8e0
-    virtual void Vf00();                                // 0x0066ba00
-    virtual void SetOwner(EMenuPage *owner);            // 0x0066b930
-    virtual void Vf08() {}                              // 0x0066b9b0
-    virtual void Vf28() {}                              // 0x0066b9c0
-    virtual void Vf30();                                // 0x0066b8c0
-    virtual int Vf34();                                 // 0x0066ba80
-    virtual void Start();                               // 0x0066b9d0
+    virtual void DrawMenu();                                // 0x0066ba00
+    virtual void StartUp(EMenuPage *owner);            // 0x0066b930
+    virtual void Shutdown() {}                              // 0x0066b9b0
+    virtual void ReInit() {}                              // 0x0066b9c0
+    virtual void RenderMenu();                                // 0x0066b8c0
+    virtual int GoBack();                                 // 0x0066ba80
+    virtual void Activate();                               // 0x0066b9d0
 
     EWidgetMenu *m_menu;            // 0x130
 };
@@ -241,9 +241,9 @@ EPCOptionsPage::EPCOptionsPage() // 0x0066b890
     m_menu = 0;
 }
 
-void EPCOptionsPage::Vf30() // 0x0066b8c0
+void EPCOptionsPage::RenderMenu() // 0x0066b8c0
 {
-    Vf00();
+    DrawMenu();
 }
 
 EPCOptionsPage::~EPCOptionsPage() // 0x0066b8e0
@@ -251,38 +251,38 @@ EPCOptionsPage::~EPCOptionsPage() // 0x0066b8e0
     delete m_menu;
 }
 
-void EPCOptionsPage::Start() // 0x0066b9d0
+void EPCOptionsPage::Activate() // 0x0066b9d0
 {
     m_menu->Open();
 }
 
-void EPCOptionsPage::Vf00() // 0x0066ba00
+void EPCOptionsPage::DrawMenu() // 0x0066ba00
 {
     if (!EWidgetMenu::s_current) {
         ((EInGamePageRef *)g_game->m_menus->GetScavengerSheet())->SetSubPageAndFlag((EMenuPage *)g_game->m_menus->GetScavengerSheet(), true);
     } else {
-        EWidgetMenu::UpdateCurrent();
+        EWidgetMenu::UpdateAndDrawMenu();
     }
 }
 
-int EPCOptionsPage::Vf34() // 0x0066ba80
+int EPCOptionsPage::GoBack() // 0x0066ba80
 {
-    g_game->m_sound->Play(g_game->m_sound->FindSound("JournalDown"), 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_sound->FindSound("JournalDown"), 0, 0);
     return (int)this;
 }
 
 class EVideoPage : public EMenuPage {
 public:
     EVideoPage();                                       // 0x0065f8c0
-    virtual void Vf00();                                // 0x0065fa40
-    virtual void SetOwner(EMenuPage *owner);            // 0x0065fd90
-    virtual void Vf08();                                // 0x0065f920
-    virtual void Vf0c();                                // 0x0065f930
-    virtual void Vf10();                                // 0x0065f9b0
-    virtual void Vf24();                                // 0x0065fe70
-    virtual void Vf28();                                // 0x0065fe40
-    virtual void Vf30();                                // 0x0065fa20
-    virtual int Vf34();                                 // 0x0065fe80
+    virtual void DrawMenu();                                // 0x0065fa40
+    virtual void StartUp(EMenuPage *owner);            // 0x0065fd90
+    virtual void Shutdown();                                // 0x0065f920
+    virtual void IncrementMenuSelectionRow();                                // 0x0065f930
+    virtual void DecrementMenuSelectionRow();                                // 0x0065f9b0
+    virtual void ItemSelected();                                // 0x0065fe70
+    virtual void ReInit();                                // 0x0065fe40
+    virtual void RenderMenu();                                // 0x0065fa20
+    virtual int GoBack();                                 // 0x0065fe80
 };
 
 EVideoPage::EVideoPage() // 0x0065f8c0
@@ -292,76 +292,76 @@ EVideoPage::EVideoPage() // 0x0065f8c0
     m_selected = 0;
 }
 
-void EVideoPage::Vf08() // 0x0065f920
+void EVideoPage::Shutdown() // 0x0065f920
 {
 }
 
-void EVideoPage::Vf0c() // 0x0065f930
+void EVideoPage::IncrementMenuSelectionRow() // 0x0065f930
 {
     if (m_subPage == this && m_selected < m_numItems) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected++;
     }
 }
 
-void EVideoPage::Vf10() // 0x0065f9b0
+void EVideoPage::DecrementMenuSelectionRow() // 0x0065f9b0
 {
     if (m_subPage == this && m_selected > 1) {
         m_selected--;
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
     }
 }
 
-void EVideoPage::Vf30() // 0x0065fa20
+void EVideoPage::RenderMenu() // 0x0065fa20
 {
-    Vf00();
+    DrawMenu();
 }
 
 inline int MenuCount(int n) { return n; }
 
-void EVideoPage::SetOwner(EMenuPage *owner) // 0x0065fd90
+void EVideoPage::StartUp(EMenuPage *owner) // 0x0065fd90
 {
     m_numItems = MenuCount(2) - 1;
-    m_bgTexture = g_game->m_resources->Load("Workresource\\Textures\\MenuUi\\SoundBackground.tga", 0, 0);
+    m_bgTexture = g_game->m_resources->AddTexture("Workresource\\Textures\\MenuUi\\SoundBackground.tga", 0, 0);
     void *tex = g_game->m_resources->GetTexture(m_bgTexture, 0);
     m_pos.Set(0.0f, 0.0f);
-    SetTitle("OptionsMenu");
-    SetName("GraphicsMenu");
-    EMenuPage::SetOwner(owner);
+    SetParentName("OptionsMenu");
+    SetPageName("GraphicsMenu");
+    EMenuPage::StartUp(owner);
 }
 
-void EVideoPage::Vf28() // 0x0065fe40
+void EVideoPage::ReInit() // 0x0065fe40
 {
-    m_bgTexture = g_game->m_resources->Load("Workresource\\Textures\\MenuUi\\SoundBackground.tga", 0, 0);
+    m_bgTexture = g_game->m_resources->AddTexture("Workresource\\Textures\\MenuUi\\SoundBackground.tga", 0, 0);
 }
 
-void EVideoPage::Vf24() // 0x0065fe70
+void EVideoPage::ItemSelected() // 0x0065fe70
 {
 }
 
-int EVideoPage::Vf34() // 0x0065fe80
+int EVideoPage::GoBack() // 0x0065fe80
 {
     m_pos.Set(640.0f, 0.0f);
-    ClearSelection();
+    ResetMenuSelection();
     return (int)m_owner;
 }
 
 class ECameraPage : public EMenuPage {
 public:
     ECameraPage();                                      // 0x0065fed0
-    virtual void Vf00();                                // 0x00660090
-    virtual void SetOwner(EMenuPage *owner);            // 0x00661620
-    virtual void Vf08();                                // 0x0065ff70
-    virtual void Vf0c();                                // 0x0065ff80
-    virtual void Vf10();                                // 0x00660000
-    virtual void Vf14();                                // 0x006617d0
-    virtual void Vf18();                                // 0x00661820
-    virtual void Vf24();                                // 0x00661870
-    virtual void Vf28();                                // 0x006617c0
-    virtual void Vf30();                                // 0x00660070
-    virtual int Vf34();                                 // 0x006619d0
-    virtual void Start();                               // 0x006616b0
-    virtual void Leave();                               // 0x00661730
+    virtual void DrawMenu();                                // 0x00660090
+    virtual void StartUp(EMenuPage *owner);            // 0x00661620
+    virtual void Shutdown();                                // 0x0065ff70
+    virtual void IncrementMenuSelectionRow();                                // 0x0065ff80
+    virtual void DecrementMenuSelectionRow();                                // 0x00660000
+    virtual void IncrementTabSelectionColumn();                                // 0x006617d0
+    virtual void DecrementTabSelectionColumn();                                // 0x00661820
+    virtual void ItemSelected();                                // 0x00661870
+    virtual void ReInit();                                // 0x006617c0
+    virtual void RenderMenu();                                // 0x00660070
+    virtual int GoBack();                                 // 0x006619d0
+    virtual void Activate();                               // 0x006616b0
+    virtual void AcceptSettings();                               // 0x00661730
 
     bool m_130;                     // 0x130
     bool m_131;                     // 0x131
@@ -382,53 +382,53 @@ ECameraPage::ECameraPage() // 0x0065fed0
     m_f8 = true;
 }
 
-void ECameraPage::Vf08() // 0x0065ff70
+void ECameraPage::Shutdown() // 0x0065ff70
 {
 }
 
-void ECameraPage::Vf0c() // 0x0065ff80
+void ECameraPage::IncrementMenuSelectionRow() // 0x0065ff80
 {
     if (m_subPage == this && m_selected < m_numItems) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected++;
     }
 }
 
-void ECameraPage::Vf10() // 0x00660000
+void ECameraPage::DecrementMenuSelectionRow() // 0x00660000
 {
     if (m_subPage == this && m_selected > 0) {
         m_selected--;
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
     }
 }
 
-void ECameraPage::Vf30() // 0x00660070
+void ECameraPage::RenderMenu() // 0x00660070
 {
-    Vf00();
+    DrawMenu();
 }
 
-void ECameraPage::SetOwner(EMenuPage *owner) // 0x00661620
+void ECameraPage::StartUp(EMenuPage *owner) // 0x00661620
 {
     m_numItems = MenuCount(3) - 1;
     m_pos.Set(0.0f, 0.0f);
-    SetTitle("OptionsMenu");
-    SetName("ControllerMenu");
+    SetParentName("OptionsMenu");
+    SetPageName("ControllerMenu");
     m_invertCamX = g_game->m_ad;
     m_invertCamY = g_game->m_ae;
-    EMenuPage::SetOwner(owner);
+    EMenuPage::StartUp(owner);
 }
 
-void ECameraPage::Start() // 0x006616b0
+void ECameraPage::Activate() // 0x006616b0
 {
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     m_invertCamX = settings->m_invertCamX;
     m_invertCamY = settings->m_invertCamY;
     m_camAssist = settings->m_camAssist;
     m_turnTime = 0.0f;
-    EMenuPage::Start();
+    EMenuPage::Activate();
 }
 
-void ECameraPage::Leave() // 0x00661730
+void ECameraPage::AcceptSettings() // 0x00661730
 {
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     settings->m_invertCamX = m_invertCamX;
@@ -437,11 +437,11 @@ void ECameraPage::Leave() // 0x00661730
     g_game->m_save->GetCurrentProfile()->Save();
 }
 
-void ECameraPage::Vf28() // 0x006617c0
+void ECameraPage::ReInit() // 0x006617c0
 {
 }
 
-void ECameraPage::Vf14() // 0x006617d0
+void ECameraPage::IncrementTabSelectionColumn() // 0x006617d0
 {
     switch (m_selected) {
     case 0:
@@ -456,7 +456,7 @@ void ECameraPage::Vf14() // 0x006617d0
     }
 }
 
-void ECameraPage::Vf18() // 0x00661820
+void ECameraPage::DecrementTabSelectionColumn() // 0x00661820
 {
     switch (m_selected) {
     case 0:
@@ -474,19 +474,19 @@ void ECameraPage::Vf18() // 0x00661820
 class EControllerPage : public EMenuPage {
 public:
     EControllerPage();                                  // 0x00661aa0
-    virtual void Vf00();                                // 0x00661cb0
-    virtual void SetOwner(EMenuPage *owner);            // 0x006629a0
-    virtual void Vf08();                                // 0x00661b30
-    virtual void Vf0c();                                // 0x00661b40
-    virtual void Vf10();                                // 0x00661bc0
-    virtual void Vf14();                                // 0x00661c50
-    virtual void Vf18();                                // 0x00661c80
-    virtual void Vf24();                                // 0x00662b20
-    virtual void Vf28();                                // 0x00662af0
-    virtual void Vf30();                                // 0x00661c30
-    virtual int Vf34();                                 // 0x00662bb0
-    virtual void Start();                               // 0x00662a20
-    virtual void Leave();                               // 0x00662a80
+    virtual void DrawMenu();                                // 0x00661cb0
+    virtual void StartUp(EMenuPage *owner);            // 0x006629a0
+    virtual void Shutdown();                                // 0x00661b30
+    virtual void IncrementMenuSelectionRow();                                // 0x00661b40
+    virtual void DecrementMenuSelectionRow();                                // 0x00661bc0
+    virtual void IncrementTabSelectionColumn();                                // 0x00661c50
+    virtual void DecrementTabSelectionColumn();                                // 0x00661c80
+    virtual void ItemSelected();                                // 0x00662b20
+    virtual void ReInit();                                // 0x00662af0
+    virtual void RenderMenu();                                // 0x00661c30
+    virtual int GoBack();                                 // 0x00662bb0
+    virtual void Activate();                               // 0x00662a20
+    virtual void AcceptSettings();                               // 0x00662a80
 
     bool m_vibration;               // 0x130
 };
@@ -501,32 +501,32 @@ EControllerPage::EControllerPage() // 0x00661aa0
     m_f8 = true;
 }
 
-void EControllerPage::Vf08() // 0x00661b30
+void EControllerPage::Shutdown() // 0x00661b30
 {
 }
 
-void EControllerPage::Vf0c() // 0x00661b40
+void EControllerPage::IncrementMenuSelectionRow() // 0x00661b40
 {
     if (m_subPage == this && m_selected < m_numItems - 1) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected++;
     }
 }
 
-void EControllerPage::Vf10() // 0x00661bc0
+void EControllerPage::DecrementMenuSelectionRow() // 0x00661bc0
 {
     if (m_subPage == this && m_selected > 0) {
         m_selected--;
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
     }
 }
 
-void EControllerPage::Vf30() // 0x00661c30
+void EControllerPage::RenderMenu() // 0x00661c30
 {
-    Vf00();
+    DrawMenu();
 }
 
-void EControllerPage::Vf14() // 0x00661c50
+void EControllerPage::IncrementTabSelectionColumn() // 0x00661c50
 {
     switch (m_selected) {
     case 0:
@@ -535,7 +535,7 @@ void EControllerPage::Vf14() // 0x00661c50
     }
 }
 
-void EControllerPage::Vf18() // 0x00661c80
+void EControllerPage::DecrementTabSelectionColumn() // 0x00661c80
 {
     switch (m_selected) {
     case 0:
@@ -544,55 +544,55 @@ void EControllerPage::Vf18() // 0x00661c80
     }
 }
 
-void EControllerPage::SetOwner(EMenuPage *owner) // 0x006629a0
+void EControllerPage::StartUp(EMenuPage *owner) // 0x006629a0
 {
     m_numItems = MenuCount(2) - 1;
     m_pos.Set(0.0f, 0.0f);
-    SetTitle("OptionsMenu");
-    SetName("ControllerMenu");
+    SetParentName("OptionsMenu");
+    SetPageName("ControllerMenu");
     m_vibration = g_game->m_b9;
-    EMenuPage::SetOwner(owner);
+    EMenuPage::StartUp(owner);
 }
 
-void EControllerPage::Start() // 0x00662a20
+void EControllerPage::Activate() // 0x00662a20
 {
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     m_vibration = settings->m_vibration;
     m_turnTime = 0.0f;
-    EMenuPage::Start();
+    EMenuPage::Activate();
 }
 
-void EControllerPage::Leave() // 0x00662a80
+void EControllerPage::AcceptSettings() // 0x00662a80
 {
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     settings->m_vibration = m_vibration;
     g_game->m_save->GetCurrentProfile()->Save();
 }
 
-void EControllerPage::Vf28() // 0x00662af0
+void EControllerPage::ReInit() // 0x00662af0
 {
-    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\SaylineCloud.tga", 0, 0);
+    m_bgTexture = g_game->m_resources->AddTexture("WorkResource\\Textures\\SaylineCloud.tga", 0, 0);
 }
 
-int ECameraPage::Vf34() // 0x006619d0
+int ECameraPage::GoBack() // 0x006619d0
 {
-    ClearSelection();
+    ResetMenuSelection();
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     g_game->m_save->SetCurrentProfileSettings(settings);
     if (!m_saving) {
         m_saving = true;
         m_turnTime = 0.0f;
     }
-    g_game->m_sound->Play(g_game->m_sound->FindSound("MenuBack"), 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_sound->FindSound("MenuBack"), 0, 0);
     return (int)this;
 }
 
-void EControllerPage::Vf24() // 0x00662b20
+void EControllerPage::ItemSelected() // 0x00662b20
 {
     if (m_114 == 0) {
-        SaveAndLeave(false);
+        ShowSaveWarning(false);
     } else if (m_114 == 1) {
-        m_owner->Vf34();
+        m_owner->GoBack();
     } else if (m_114 == 2) {
         m_vibration = true;
     } else if (m_114 == 3) {
@@ -600,19 +600,19 @@ void EControllerPage::Vf24() // 0x00662b20
     }
     if (m_114 != -1)
         return;
-    SaveAndLeave(false);
+    ShowSaveWarning(false);
 }
 
-int EControllerPage::Vf34() // 0x00662bb0
+int EControllerPage::GoBack() // 0x00662bb0
 {
-    ClearSelection();
+    ResetMenuSelection();
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     g_game->m_save->SetCurrentProfileSettings(settings);
     if (!m_saving) {
         m_saving = true;
         m_turnTime = 0.0f;
     }
-    g_game->m_sound->Play(g_game->m_sound->FindSound("MenuBack"), 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_sound->FindSound("MenuBack"), 0, 0);
     return (int)this;
 }
 
@@ -624,18 +624,18 @@ struct EOfficialLevelGroup {
 class EOfficialLevelsPage : public EMenuPage {
 public:
     EOfficialLevelsPage();                              // 0x0065b810
-    virtual void Vf00();                                // 0x0065bd70
-    virtual void SetOwner(EMenuPage *owner);            // 0x0065d140
-    virtual void Vf08();                                // 0x0065b8b0
-    virtual void Vf0c();                                // 0x0065ba30
-    virtual void Vf10();                                // 0x0065baf0
-    virtual void Vf24();                                // 0x0065d380
-    virtual void Vf28();                                // 0x0065d2d0
-    virtual void Vf30();                                // 0x0065bb80
-    virtual int Vf34();                                 // 0x0065d410
+    virtual void DrawMenu();                                // 0x0065bd70
+    virtual void StartUp(EMenuPage *owner);            // 0x0065d140
+    virtual void Shutdown();                                // 0x0065b8b0
+    virtual void IncrementMenuSelectionRow();                                // 0x0065ba30
+    virtual void DecrementMenuSelectionRow();                                // 0x0065baf0
+    virtual void ItemSelected();                                // 0x0065d380
+    virtual void ReInit();                                // 0x0065d2d0
+    virtual void RenderMenu();                                // 0x0065bb80
+    virtual int GoBack();                                 // 0x0065d410
 
-    void ResetSelection();                              // 0x0065ba00
-    void ToggleGroup();                                 // 0x0065d300
+    void ResetMenuSelection();                              // 0x0065ba00
+    void ExpandMenu();                                 // 0x0065d300
 
     int m_130;                                          // 0x130
     TArray<EOfficialLevelGroup> m_groups;               // 0x134
@@ -657,17 +657,17 @@ EOfficialLevelsPage::EOfficialLevelsPage() // 0x0065b810
     m_140 = 0.0f;
 }
 
-void EOfficialLevelsPage::ResetSelection() // 0x0065ba00
+void EOfficialLevelsPage::ResetMenuSelection() // 0x0065ba00
 {
     m_selected = 0;
     m_scroll = 0;
 }
 
-void EOfficialLevelsPage::Vf0c() // 0x0065ba30
+void EOfficialLevelsPage::IncrementMenuSelectionRow() // 0x0065ba30
 {
     int visible = 8;
     if (m_selected < m_numItems - 1) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected++;
     }
     if (m_selected >= m_scroll + 8 && m_scroll + 8 <= m_numItems) {
@@ -675,10 +675,10 @@ void EOfficialLevelsPage::Vf0c() // 0x0065ba30
     }
 }
 
-void EOfficialLevelsPage::Vf10() // 0x0065baf0
+void EOfficialLevelsPage::DecrementMenuSelectionRow() // 0x0065baf0
 {
     if (m_selected > 0) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected--;
     }
     if (m_selected < m_scroll) {
@@ -686,17 +686,17 @@ void EOfficialLevelsPage::Vf10() // 0x0065baf0
     }
 }
 
-void EOfficialLevelsPage::Vf30() // 0x0065bb80
+void EOfficialLevelsPage::RenderMenu() // 0x0065bb80
 {
-    Vf00();
+    DrawMenu();
 }
 
-void EOfficialLevelsPage::Vf28() // 0x0065d2d0
+void EOfficialLevelsPage::ReInit() // 0x0065d2d0
 {
-    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\MenuBg.tga", 0, 0);
+    m_bgTexture = g_game->m_resources->AddTexture("WorkResource\\Textures\\MenuBg.tga", 0, 0);
 }
 
-void EOfficialLevelsPage::ToggleGroup() // 0x0065d300
+void EOfficialLevelsPage::ExpandMenu() // 0x0065d300
 {
     int visible = 8;
     if (m_150) {
@@ -707,7 +707,7 @@ void EOfficialLevelsPage::ToggleGroup() // 0x0065d300
     }
 }
 
-void EOfficialLevelsPage::Vf24() // 0x0065d380
+void EOfficialLevelsPage::ItemSelected() // 0x0065d380
 {
     char buf[256];
     if (m_150 && m_150 == m_14c) {
@@ -719,27 +719,27 @@ void EOfficialLevelsPage::Vf24() // 0x0065d380
     }
 }
 
-int EOfficialLevelsPage::Vf34() // 0x0065d410
+int EOfficialLevelsPage::GoBack() // 0x0065d410
 {
     return (int)this;
     m_selected = 0;
     m_scroll = 0;
-    ClearSelection();
+    ResetMenuSelection();
     return (int)m_owner;
 }
 
 class EPlaybackPage : public EMenuPage {
 public:
     EPlaybackPage();                                    // 0x0065d450
-    virtual void Vf00();                                // 0x0065d650
-    virtual void SetOwner(EMenuPage *owner);            // 0x0065da30
-    virtual void Vf08();                                // 0x0065d4e0
-    virtual void Vf0c();                                // 0x0065d4f0
-    virtual void Vf10();                                // 0x0065d5a0
-    virtual void Vf24();                                // 0x0065db50
-    virtual void Vf28();                                // 0x0065db20
-    virtual void Vf30();                                // 0x0065d630
-    virtual int Vf34();                                 // 0x0065dc10
+    virtual void DrawMenu();                                // 0x0065d650
+    virtual void StartUp(EMenuPage *owner);            // 0x0065da30
+    virtual void Shutdown();                                // 0x0065d4e0
+    virtual void IncrementMenuSelectionRow();                                // 0x0065d4f0
+    virtual void DecrementMenuSelectionRow();                                // 0x0065d5a0
+    virtual void ItemSelected();                                // 0x0065db50
+    virtual void ReInit();                                // 0x0065db20
+    virtual void RenderMenu();                                // 0x0065d630
+    virtual int GoBack();                                 // 0x0065dc10
 
     int m_scroll;                                       // 0x130
     int m_134;                                          // 0x134
@@ -755,14 +755,14 @@ EPlaybackPage::EPlaybackPage() // 0x0065d450
     m_134 = 0;
 }
 
-void EPlaybackPage::Vf08() // 0x0065d4e0
+void EPlaybackPage::Shutdown() // 0x0065d4e0
 {
 }
 
-void EPlaybackPage::Vf0c() // 0x0065d4f0
+void EPlaybackPage::IncrementMenuSelectionRow() // 0x0065d4f0
 {
     if (m_selected < m_numItems - 1) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected++;
     }
     if (m_selected >= m_scroll + 10 && m_scroll + 10 <= m_numItems) {
@@ -770,10 +770,10 @@ void EPlaybackPage::Vf0c() // 0x0065d4f0
     }
 }
 
-void EPlaybackPage::Vf10() // 0x0065d5a0
+void EPlaybackPage::DecrementMenuSelectionRow() // 0x0065d5a0
 {
     if (m_selected > 0) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected--;
     }
     if (m_selected < m_scroll) {
@@ -781,53 +781,53 @@ void EPlaybackPage::Vf10() // 0x0065d5a0
     }
 }
 
-void EPlaybackPage::Vf30() // 0x0065d630
+void EPlaybackPage::RenderMenu() // 0x0065d630
 {
-    Vf00();
+    DrawMenu();
 }
 
-void EPlaybackPage::Vf28() // 0x0065db20
+void EPlaybackPage::ReInit() // 0x0065db20
 {
-    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\MenuBg.tga", 0, 0);
+    m_bgTexture = g_game->m_resources->AddTexture("WorkResource\\Textures\\MenuBg.tga", 0, 0);
 }
 
-void EPlaybackPage::Vf24() // 0x0065db50
+void EPlaybackPage::ItemSelected() // 0x0065db50
 {
     char buf[256];
     strncpy(buf, "Playback\\", 255);
     TArray<char> *entry = &m_files[m_selected];
     const char *name = (const char *)entry->m_data;
     strncat(buf, name, 255);
-    g_game->m_menus->CloseAll();
-    g_game->m_recorder->PlaybackWithReset(buf, true);
+    g_game->m_menus->GoBack();
+    g_game->m_recorder->InitPlayback(buf, true);
     m_scroll = 0;
 }
 
-int EPlaybackPage::Vf34() // 0x0065dc10
+int EPlaybackPage::GoBack() // 0x0065dc10
 {
-    ClearSelection();
+    ResetMenuSelection();
     return (int)m_owner;
 }
 
 class ESoundPage : public EMenuPage {
 public:
     ESoundPage();                                       // 0x0065dc40
-    virtual void Vf00();                                // 0x0065e040
-    virtual void SetOwner(EMenuPage *owner);            // 0x0065f180
-    virtual void Vf08();                                // 0x0065df20
-    virtual void Vf0c();                                // 0x0065df30
-    virtual void Vf10();                                // 0x0065dfb0
-    virtual void Vf14();                                // 0x0065dd60
-    virtual void Vf18();                                // 0x0065dd80
-    virtual void Vf1c();                                // 0x0065f340
-    virtual void Vf20();                                // 0x0065f6d0
-    virtual void Vf24();                                // 0x0065f720
-    virtual void Vf28();                                // 0x0065f6e0
-    virtual void Vf30();                                // 0x0065e020
-    virtual int Vf34();                                 // 0x0065f830
-    virtual void Start();                               // 0x0065de80
+    virtual void DrawMenu();                                // 0x0065e040
+    virtual void StartUp(EMenuPage *owner);            // 0x0065f180
+    virtual void Shutdown();                                // 0x0065df20
+    virtual void IncrementMenuSelectionRow();                                // 0x0065df30
+    virtual void DecrementMenuSelectionRow();                                // 0x0065dfb0
+    virtual void IncrementTabSelectionColumn();                                // 0x0065dd60
+    virtual void DecrementTabSelectionColumn();                                // 0x0065dd80
+    virtual void IncrementMenuSelectionColumn();                                // 0x0065f340
+    virtual void DecrementMenuSelectionColumn();                                // 0x0065f6d0
+    virtual void ItemSelected();                                // 0x0065f720
+    virtual void ReInit();                                // 0x0065f6e0
+    virtual void RenderMenu();                                // 0x0065e020
+    virtual int GoBack();                                 // 0x0065f830
+    virtual void Activate();                               // 0x0065de80
 
-    void SaveSettings();                                // 0x0065f7d0
+    void SaveCurrentProfileOptions();                                // 0x0065f7d0
 
     int m_130;                                          // 0x130
     int m_134;                                          // 0x134
@@ -863,17 +863,17 @@ ESoundPage::ESoundPage() // 0x0065dc40
     m_10e = true;
 }
 
-void ESoundPage::Vf14() // 0x0065dd60
+void ESoundPage::IncrementTabSelectionColumn() // 0x0065dd60
 {
-    Vf1c();
+    IncrementMenuSelectionColumn();
 }
 
-void ESoundPage::Vf18() // 0x0065dd80
+void ESoundPage::DecrementTabSelectionColumn() // 0x0065dd80
 {
-    Vf20();
+    DecrementMenuSelectionColumn();
 }
 
-void ESoundPage::Start() // 0x0065de80
+void ESoundPage::Activate() // 0x0065de80
 {
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     m_masterVol = settings->m_masterVol;
@@ -882,57 +882,57 @@ void ESoundPage::Start() // 0x0065de80
     m_voiceVol = settings->m_voiceVol;
     settings->m_subtitles = g_game->m_subtitles;
     m_subtitles = settings->m_subtitles;
-    EMenuPage::Start();
+    EMenuPage::Activate();
 }
 
-void ESoundPage::Vf08() // 0x0065df20
+void ESoundPage::Shutdown() // 0x0065df20
 {
 }
 
-void ESoundPage::Vf0c() // 0x0065df30
+void ESoundPage::IncrementMenuSelectionRow() // 0x0065df30
 {
     if (m_subPage == this && m_selected < m_numItems - 1) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected++;
     }
 }
 
-void ESoundPage::Vf10() // 0x0065dfb0
+void ESoundPage::DecrementMenuSelectionRow() // 0x0065dfb0
 {
     if (m_subPage == this && m_selected > 0) {
-        g_game->m_sound->Play(g_game->m_menuMoveSound, 0, 0);
+        g_game->m_sound->PlaySoundCue(g_game->m_menuMoveSound, 0, 0);
         m_selected--;
     }
 }
 
-void ESoundPage::Vf30() // 0x0065e020
+void ESoundPage::RenderMenu() // 0x0065e020
 {
-    Vf00();
+    DrawMenu();
 }
 
-void ESoundPage::Vf1c() // 0x0065f340
-{
-}
-
-void ESoundPage::Vf20() // 0x0065f6d0
+void ESoundPage::IncrementMenuSelectionColumn() // 0x0065f340
 {
 }
 
-void ESoundPage::Vf28() // 0x0065f6e0
+void ESoundPage::DecrementMenuSelectionColumn() // 0x0065f6d0
 {
-    m_bgTexture = g_game->m_resources->Load("WorkResource\\Textures\\MenuBg.tga", 8, 0);
+}
+
+void ESoundPage::ReInit() // 0x0065f6e0
+{
+    m_bgTexture = g_game->m_resources->AddTexture("WorkResource\\Textures\\MenuBg.tga", 8, 0);
     m_bgTexture = m_bgTexture;
 }
 
-void ESoundPage::Vf24() // 0x0065f720
+void ESoundPage::ItemSelected() // 0x0065f720
 {
     if (m_114 != -1) {
         switch (m_114) {
         case 0:
-            SaveAndLeave(false);
+            ShowSaveWarning(false);
             break;
         case 1:
-            m_owner->Vf34();
+            m_owner->GoBack();
             break;
         case 2:
             m_subtitles = true;
@@ -944,25 +944,25 @@ void ESoundPage::Vf24() // 0x0065f720
             break;
         }
     } else {
-        SaveAndLeave(false);
+        ShowSaveWarning(false);
     }
 }
 
-void ESoundPage::SaveSettings() // 0x0065f7d0
+void ESoundPage::SaveCurrentProfileOptions() // 0x0065f7d0
 {
     EProfileSettings *settings = g_game->m_save->GetCurrentProfileSettings();
     g_game->m_save->SetCurrentProfileSettings(settings);
 }
 
-int ESoundPage::Vf34() // 0x0065f830
+int ESoundPage::GoBack() // 0x0065f830
 {
-    SaveSettings();
-    ClearSelection();
+    SaveCurrentProfileOptions();
+    ResetMenuSelection();
     if (!m_saving) {
         m_saving = true;
         m_turnTime = 0.0f;
     }
-    g_game->m_sound->Play(g_game->m_sound->FindSound("MenuBack"), 0, 0);
+    g_game->m_sound->PlaySoundCue(g_game->m_sound->FindSound("MenuBack"), 0, 0);
     return (int)this;
 }
 
@@ -1002,28 +1002,28 @@ struct EDebugMenuGameView {
     } *m_8c80;                          // 0x8c80
 };
 
-class EDebugMenu {
+class EMainPage {
 public:
     virtual void Vf00();
     virtual void Vf04();
     virtual void Vf08();
-    virtual void Vf0c();                // 0x00657b20
-    virtual void Vf10();                // 0x00657b70
+    virtual void IncrementMenuSelectionRow();                // 0x00657b20
+    virtual void DecrementMenuSelectionRow();                // 0x00657b70
     virtual void Vf14();
     virtual void Vf18();
     virtual void Vf1c();
     virtual void Vf20();
-    virtual void Vf24();                // 0x00657a70
+    virtual void ItemSelected();                // 0x00657a70
     virtual void Vf28();
     virtual void Vf2c();
     virtual void Vf30();
-    virtual EDebugMenuPageBase *Vf34(); // 0x00657120
+    virtual EDebugMenuPageBase *GoBack(); // 0x00657120
 
-    void RefreshSubMenus();             // 0x00656e20
-    void RefreshLevels();               // 0x00657160
-    void ResetActivePage();             // 0x00657190
-    void LoadCabuLevel(int id);         // 0x00657a10
-    void SelectPageByName(const char *name); // 0x00657ab0
+    void ResetAllMenuSelection();             // 0x00656e20
+    void RefreshLevelMenu();               // 0x00657160
+    void StartGame();             // 0x00657190
+    void LoadBunkhouseUI(int id);         // 0x00657a10
+    void SetCurrentPage(const char *name); // 0x00657ab0
 
     char pad4[0xf0 - 0x04];
     int m_f0;                           // 0xf0
@@ -1040,7 +1040,7 @@ public:
     EDebugMenuPageBase *m_158;          // 0x158
 };
 
-void EDebugMenu::RefreshSubMenus() // 0x00656e20
+void EMainPage::ResetAllMenuSelection() // 0x00656e20
 {
     m_f0 = 0;
     m_14c->Vf3c();
@@ -1049,25 +1049,25 @@ void EDebugMenu::RefreshSubMenus() // 0x00656e20
     m_158->Vf3c();
 }
 
-EDebugMenuPageBase *EDebugMenu::Vf34() // 0x00657120
+EDebugMenuPageBase *EMainPage::GoBack() // 0x00657120
 {
     if (m_activePage != (EDebugMenuPageBase *)this)
         m_activePage = m_activePage->Vf34();
     return 0;
 }
 
-void EDebugMenu::RefreshLevels() // 0x00657160
+void EMainPage::RefreshLevelMenu() // 0x00657160
 {
     if (m_14c)
         m_14c->RefreshLevels();
 }
 
-void EDebugMenu::ResetActivePage() // 0x00657190
+void EMainPage::StartGame() // 0x00657190
 {
     m_activePage = (EDebugMenuPageBase *)this;
 }
 
-void EDebugMenu::LoadCabuLevel(int id) // 0x00657a10
+void EMainPage::LoadBunkhouseUI(int id) // 0x00657a10
 {
     ((EDebugMenuGameView *)g_game)->LoadLevelByPath("workresource\\Levels\\cabu.plb", 0);
     EDebugMenuGameView::EDebugMenuSaveSlot *a = ((EDebugMenuGameView *)g_game)->m_88c4;
@@ -1076,14 +1076,14 @@ void EDebugMenu::LoadCabuLevel(int id) // 0x00657a10
     z->SetFlag(0);
 }
 
-void EDebugMenu::Vf24() // 0x00657a70
+void EMainPage::ItemSelected() // 0x00657a70
 {
     if (m_activePage == (EDebugMenuPageBase *)this)
         return;
     m_activePage->Vf24();
 }
 
-void EDebugMenu::SelectPageByName(const char *name) // 0x00657ab0
+void EMainPage::SetCurrentPage(const char *name) // 0x00657ab0
 {
     ResourceListNode *f = m_pageListHead;
     ResourceListNode *a = f;
@@ -1098,7 +1098,7 @@ void EDebugMenu::SelectPageByName(const char *name) // 0x00657ab0
     }
 }
 
-void EDebugMenu::Vf0c() // 0x00657b20
+void EMainPage::IncrementMenuSelectionRow() // 0x00657b20
 {
     if (!m_130)
         return;
@@ -1107,7 +1107,7 @@ void EDebugMenu::Vf0c() // 0x00657b20
     m_activePage->Vf0c();
 }
 
-void EDebugMenu::Vf10() // 0x00657b70
+void EMainPage::DecrementMenuSelectionRow() // 0x00657b70
 {
     if (!m_130)
         return;
@@ -1134,12 +1134,12 @@ struct ESaveEntry256 {
     char pad0[0x100];
 };
 
-class ESavedGamePage : public EDebugMenuPageBase {
+class ELevelPage : public EDebugMenuPageBase {
 public:
-    void RefreshWrapper();              // 0x0065a220
-    void Reset();                       // 0x0065a240
-    void Refresh();                     // 0x0065a270
-    void ScanSaves();                   // 0x00659fa0
+    void Shutdown();              // 0x0065a220
+    void ResetMenuSelection();                       // 0x0065a240
+    void freeLevelDirectory();                     // 0x0065a270
+    void freeLevelSeparatorMem();                   // 0x00659fa0
 
     char pad4[0xf0 - 0x04];
     int m_f0;                           // 0xf0
@@ -1149,21 +1149,21 @@ public:
     TArray<ESaveEntry256> m_saves;      // 0x144
 };
 
-void ESavedGamePage::RefreshWrapper() // 0x0065a220
+void ELevelPage::Shutdown() // 0x0065a220
 {
-    Refresh();
+    freeLevelDirectory();
 }
 
-void ESavedGamePage::Reset() // 0x0065a240
+void ELevelPage::ResetMenuSelection() // 0x0065a240
 {
     m_f0 = 0;
     m_134 = 0;
 }
 
-void ESavedGamePage::Refresh() // 0x0065a270
+void ELevelPage::freeLevelDirectory() // 0x0065a270
 {
     m_saves.Clear();
-    ScanSaves();
+    freeLevelSeparatorMem();
     Vf3c();
 }
 
@@ -1172,10 +1172,10 @@ struct EMenuCursorVec2 {
     float x, y;
 };
 
-struct EMenuCursor {
-    EMenuCursor();                      // 0x00662c80
+struct EMenuSlider {
+    EMenuSlider();                      // 0x00662c80
     void SetPos(float x, float y);      // 0x00662cc0
-    void SetWidth(float w);             // 0x00662d10
+    void Startup(float w);             // 0x00662d10
 
     float m_00;                         // 0x00
     float m_04;                         // 0x04
@@ -1183,14 +1183,14 @@ struct EMenuCursor {
     float m_10;                         // 0x10
 };
 
-EMenuCursor::EMenuCursor() // 0x00662c80
+EMenuSlider::EMenuSlider() // 0x00662c80
 {
     m_00 = 0.0f;
     m_04 = 0.0f;
     m_08.Zero();
 }
 
-void EMenuCursor::SetPos(float x, float y) // 0x00662cc0
+void EMenuSlider::SetPos(float x, float y) // 0x00662cc0
 {
     int z = 0;
     int a = 0;
@@ -1200,7 +1200,7 @@ void EMenuCursor::SetPos(float x, float y) // 0x00662cc0
     m_08.y = y;
 }
 
-void EMenuCursor::SetWidth(float w) // 0x00662d10
+void EMenuSlider::Startup(float w) // 0x00662d10
 {
     m_10 = w;
 }
@@ -1208,11 +1208,11 @@ void EMenuCursor::SetWidth(float w) // 0x00662d10
 #ifdef _M_IX86
 #include <string.h>
 
-struct EMenuManager_655990 {
+struct EUIMenu_655990 {
     void AddMapLabel(const char *, float, float, float, float, float, float, float, int); // 0x00655990
 };
 
-void EMenuManager_655990::AddMapLabel(const char *, float, float, float, float, float, float, float, int) // 0x00655990
+void EUIMenu_655990::AddMapLabel(const char *, float, float, float, float, float, float, float, int) // 0x00655990
 {
 }
 
@@ -1228,33 +1228,33 @@ struct EGoalSub28 {
     void Add(const char *s); // 0x00623dd0
 };
 
-struct EGoalUI_61e450 {
+struct EUserInterfaceManager {
     char pad0[0x24];
     EGoalSub24 *m_24;
     EGoalSub28 *m_28;
-    void AddNewGoal(const char *s); // 0x0061e450
-    void AddCompletedGoal(const char *s); // 0x0061e470
-    bool IsNewGoalDone(); // 0x0061e490
-    bool IsCompletedGoalDone(); // 0x0061e4b0
+    void AddGoalDisplay(const char *s); // 0x0061e450
+    void AddCompletedGoalDisplay(const char *s); // 0x0061e470
+    bool IsNewGoalDisplayDone(); // 0x0061e490
+    bool IsCompletedGoalDisplayDone(); // 0x0061e4b0
 };
 
-void EGoalUI_61e450::AddNewGoal(const char *s) // 0x0061e450
+void EUserInterfaceManager::AddGoalDisplay(const char *s) // 0x0061e450
 {
     m_24->Add(s);
 }
 
-void EGoalUI_61e450::AddCompletedGoal(const char *s) // 0x0061e470
+void EUserInterfaceManager::AddCompletedGoalDisplay(const char *s) // 0x0061e470
 {
     m_28->Add(s);
 }
 
-bool EGoalUI_61e450::IsNewGoalDone() // 0x0061e490
+bool EUserInterfaceManager::IsNewGoalDisplayDone() // 0x0061e490
 {
     bool b = m_24->m_20;
     return b;
 }
 
-bool EGoalUI_61e450::IsCompletedGoalDone() // 0x0061e4b0
+bool EUserInterfaceManager::IsCompletedGoalDisplayDone() // 0x0061e4b0
 {
     bool b = m_28->m_1c;
     return b;
@@ -1264,13 +1264,13 @@ struct EDebugItem_628ec0 {
     char pad0[0x12c];
 };
 
-struct EInGameDebugPage_628ec0 {
+struct ETab_628ec0 {
     char pad0[0x1c];
     EDebugItem_628ec0 *m_items;
     EDebugItem_628ec0 *GetItem(int i); // 0x00628ec0
 };
 
-EDebugItem_628ec0 *EInGameDebugPage_628ec0::GetItem(int i) // 0x00628ec0
+EDebugItem_628ec0 *ETab_628ec0::GetItem(int i) // 0x00628ec0
 {
     return &m_items[i];
 }
@@ -1283,13 +1283,13 @@ struct EDebugMenuRoot_627d10 {
     EDebugMenuNode_627d10 *Find(const char *a, const char *b, const char *c); // 0x00628e60
 };
 
-struct EDebugMenu_627d10 {
+struct EInGameDebugPage_627d10 {
     char pad0[0x13c];
     EDebugMenuRoot_627d10 *m_root;
-    void Append(const char *a, const char *b, const char *c); // 0x00627d10
+    void AdddCustomTabItem(const char *a, const char *b, const char *c); // 0x00627d10
 };
 
-void EDebugMenu_627d10::Append(const char *a, const char *b, const char *c) // 0x00627d10
+void EInGameDebugPage_627d10::AdddCustomTabItem(const char *a, const char *b, const char *c) // 0x00627d10
 {
     m_root->Find(a, b, c)->Append();
 }
@@ -1308,33 +1308,33 @@ EFadeState_5549f0 EFadeManager_5549f0::GetState() // 0x005549f0
     return m_state;
 }
 
-struct EGameAppCam_4fa3d0 {
+struct GameApp_4fa3d0 {
     void *GetCameraByIndex(int a, int b); // 0x004fa560
     void SetCameraType(void *cam); // 0x004fa400
-    void SetCameraByIndex(int a, int b); // 0x004fa3d0
+    void SetCameraType(int a, int b); // 0x004fa3d0
 };
 
-extern EGameAppCam_4fa3d0 *g_appCam_78bc20; // 0x0078bc20
+extern GameApp_4fa3d0 *g_appCam_78bc20; // 0x0078bc20
 
-void EGameAppCam_4fa3d0::SetCameraByIndex(int a, int b) // 0x004fa3d0
+void GameApp_4fa3d0::SetCameraType(int a, int b) // 0x004fa3d0
 {
     SetCameraType(g_appCam_78bc20->GetCameraByIndex(a, b));
 }
 
-struct EProfileSync_4faca0 {
-    void Sub1(); // 0x004facd0
-    void Sub2(); // 0x004faf20
-    void Sub3(); // 0x004faf30
-    void Sub4(); // 0x004faf40
-    void SyncAll(); // 0x004faca0
+struct GameApp_4faca0 {
+    void RefreshGlobalSettings(); // 0x004facd0
+    void RefreshInputSettings(); // 0x004faf20
+    void RefreshGraphicsSettings(); // 0x004faf30
+    void RefreshSoundSettings(); // 0x004faf40
+    void RefreshAllSettings(); // 0x004faca0
 };
 
-void EProfileSync_4faca0::SyncAll() // 0x004faca0
+void GameApp_4faca0::RefreshAllSettings() // 0x004faca0
 {
-    Sub1();
-    Sub2();
-    Sub3();
-    Sub4();
+    RefreshGlobalSettings();
+    RefreshInputSettings();
+    RefreshGraphicsSettings();
+    RefreshSoundSettings();
 }
 
 struct EScriptVM_5d0780 {
@@ -1356,12 +1356,12 @@ struct EParticleEmitterVtbl_5cba40 {
     virtual bool IsActive();
 };
 
-struct EParticleHandle_5cba40 {
+struct EScriptObject_5cba40 {
     EParticleEmitterVtbl_5cba40 *m_ptr;
-    EParticleEmitterVtbl_5cba40 *GetActive(); // 0x005cba40
+    EParticleEmitterVtbl_5cba40 *GetMeshEntity(); // 0x005cba40
 };
 
-EParticleEmitterVtbl_5cba40 *EParticleHandle_5cba40::GetActive() // 0x005cba40
+EParticleEmitterVtbl_5cba40 *EScriptObject_5cba40::GetMeshEntity() // 0x005cba40
 {
     if (m_ptr && m_ptr->IsActive())
         return m_ptr;
@@ -1394,31 +1394,31 @@ __int64 ETimer_6aed80::Update() // 0x006aed80
     return m_time;
 }
 
-struct EChaseCam_4e3b10 {
-    Vector3 Sub4e3a90(); // 0x004e3a90
-    Vector3 GetTargetPoint(bool b); // 0x004cf990
-    EMatrix Sub4d1710(const Vector3 &v); // 0x004d1710
-    EMatrix GetIdealOrientation(); // 0x004e3b10
+struct ECamera_4e3b10 {
+    EVec3 GetIdealPosition(); // 0x004e3a90
+    EVec3 GetTargetPoint(bool b); // 0x004cf990
+    EMat4 Sub4d1710(const EVec3 &v); // 0x004d1710
+    EMat4 GetIdealRotation(); // 0x004e3b10
 };
 
-EMatrix EChaseCam_4e3b10::GetIdealOrientation() // 0x004e3b10
+EMat4 ECamera_4e3b10::GetIdealRotation() // 0x004e3b10
 {
-    return Sub4d1710(GetTargetPoint(true) - Sub4e3a90());
+    return Sub4d1710(GetTargetPoint(true) - GetIdealPosition());
 }
 
-struct EJournal_62bb90 {
+struct EInGamePage_62bb90 {
     char pad0[0x100];
-    EJournal_62bb90 *m_100;
+    EInGamePage_62bb90 *m_100;
     char pad104[0x70];
     bool m_174;
     char pad175[0x21];
     bool m_196;
     char pad197[0x45];
     bool m_1dc;
-    void SetVisible(bool v); // 0x0062bb90
+    void SetForceJournal(bool v); // 0x0062bb90
 };
 
-void EJournal_62bb90::SetVisible(bool v) // 0x0062bb90
+void EInGamePage_62bb90::SetForceJournal(bool v) // 0x0062bb90
 {
     m_196 = v;
     if (m_196) {
@@ -1441,15 +1441,15 @@ const char *EMenuPageName_655f80::GetName() // 0x00655f80
     return m_name;
 }
 
-struct ETKClaw_606f00 {
+struct ETelekinesisEntity_606f00 {
     char pad0[0x15f];
     bool m_15f;
     char pad160[0x318 - 0x160];
     char m_318[100];
-    void SetSnapType(const char *s); // 0x00606f00
+    void SetSnapEntityType(const char *s); // 0x00606f00
 };
 
-void ETKClaw_606f00::SetSnapType(const char *s) // 0x00606f00
+void ETelekinesisEntity_606f00::SetSnapEntityType(const char *s) // 0x00606f00
 {
     if (!s || !*s) {
         m_15f = false;
@@ -1505,7 +1505,7 @@ struct EClairvoyanceVtbl_503db0 {
     virtual void Vfa4();
 };
 
-struct EGameAppCloud_503db0 {
+struct GameApp_503db0 {
     char pad0[0x8464];
     bool m_8464;
     char pad8465[0x9d20 - 0x8465];
@@ -1513,7 +1513,7 @@ struct EGameAppCloud_503db0 {
     void ExitClairvoyanceCloud(); // 0x00503db0
 };
 
-void EGameAppCloud_503db0::ExitClairvoyanceCloud() // 0x00503db0
+void GameApp_503db0::ExitClairvoyanceCloud() // 0x00503db0
 {
     if (m_8464) {
         m_8464 = false;
@@ -1533,17 +1533,17 @@ struct EConfusedGame_621520 {
 
 extern EConfusedGame_621520 *g_confusedGame_78bc20; // 0x0078bc20
 
-struct EConfusedUI_621520 {
+struct EPersistentHUD_621520 {
     char pad0[0x20];
     void *m_20;
     char pad24[0x10];
     void *m_34;
     char pad38[0x10];
     void *m_48;
-    void Init(); // 0x00621520
+    void InitLevel(); // 0x00621520
 };
 
-void EConfusedUI_621520::Init() // 0x00621520
+void EPersistentHUD_621520::InitLevel() // 0x00621520
 {
     m_20 = g_confusedGame_78bc20->m_823c->Sub4c5610(1);
     m_34 = g_confusedGame_78bc20->m_823c->Sub4c5610(0);
@@ -1585,7 +1585,7 @@ struct ECamResetGame_4cd9d0 {
 
 extern ECamResetGame_4cd9d0 *g_camResetGame_78bc20; // 0x0078bc20
 
-struct ECamReset_4cd9d0 {
+struct ECamera_4cd9d0 {
     char pad0[0x458];
     float m_458;
     char pad45c[0x908 - 0x45c];
@@ -1593,11 +1593,11 @@ struct ECamReset_4cd9d0 {
     char pad90c[0x964 - 0x90c];
     unsigned char m_964_0 : 1;
     unsigned char m_964_1 : 1;
-    void Sub4cd6d0(); // 0x004cd6d0
+    void MoveToIdeal(); // 0x004cd6d0
     void ResetMode(); // 0x004cd9d0
 };
 
-void ECamReset_4cd9d0::ResetMode() // 0x004cd9d0
+void ECamera_4cd9d0::ResetMode() // 0x004cd9d0
 {
     if (m_mode == 2) {
         m_964_1 = 0;
@@ -1606,7 +1606,7 @@ void ECamReset_4cd9d0::ResetMode() // 0x004cd9d0
             SetPlayerControlsPaused_4e6960(0, 0);
     }
     m_mode = 0;
-    Sub4cd6d0();
+    MoveToIdeal();
     m_458 = 0.0f;
 }
 
@@ -1633,7 +1633,7 @@ struct ECheerGame_671c50 {
 
 extern ECheerGame_671c50 *g_cheerGame_78bc20; // 0x0078bc20
 
-struct ECheerStart_671c50 {
+struct ERankupCheering_671c50 {
     char pad0[4];
     int m_4;
     float m_8;
@@ -1644,10 +1644,10 @@ struct ECheerStart_671c50 {
     float m_144;
     float m_148;
     float m_14c;
-    void StartPower(ECheerPair_671c50 pair); // 0x00671c50
+    void initGlobal(ECheerPair_671c50 pair); // 0x00671c50
 };
 
-void ECheerStart_671c50::StartPower(ECheerPair_671c50 pair) // 0x00671c50
+void ERankupCheering_671c50::initGlobal(ECheerPair_671c50 pair) // 0x00671c50
 {
     m_8 = 0.0f;
     m_c = pair;
@@ -1665,14 +1665,14 @@ struct EDebugItemTag_629270 {
     void Update(); // 0x00629690
 };
 
-struct EDebugPageTag_629270 {
+struct ETab_629270 {
     char pad0[0x14];
     TArray<int> m_items;
     EDebugItemTag_629270 *GetItem(int i); // 0x00628ec0
-    void UpdateByTag(int a, int tag); // 0x00629270
+    void ItemSelected(int a, int tag); // 0x00629270
 };
 
-void EDebugPageTag_629270::UpdateByTag(int unused, int tag) // 0x00629270
+void ETab_629270::ItemSelected(int unused, int tag) // 0x00629270
 {
     if (m_items.GetCount() <= 0)
         return;
@@ -1692,13 +1692,13 @@ struct ESoundDbgFile_54d820 {
     void Write(const void *data, unsigned int size, unsigned int count) { Write(data, size * count); }
 };
 
-struct ESoundDbg_54d820 {
+struct ERecordPlayback_54d820 {
     char pad0[0x120];
     ESoundDbgFile_54d820 *m_file;
-    void WriteFlag(bool b); // 0x0054d820
+    void RecordBlocking(bool b); // 0x0054d820
 };
 
-void ESoundDbg_54d820::WriteFlag(bool b) // 0x0054d820
+void ERecordPlayback_54d820::RecordBlocking(bool b) // 0x0054d820
 {
     return;
     int v = 0;
@@ -1715,25 +1715,25 @@ struct ECamType_503870 {
     int GetType() { return m_type; }
 };
 
-struct EGameCamCtrl_503870 {
+struct GameApp_503870 {
     char pad0[0x8238];
     void *m_8238;
     void *GetPlayer() { return m_8238; }
-    int GetCurrentControlHandlerId(); // 0x005022c0
+    int GetControlHandlerType(); // 0x005022c0
     void SetControlHandler(int id, int b); // 0x00502170
-    ECamType_503870 *GetCamera(); // 0x004fa5a0
-    void UpdateCameraControlState(); // 0x00503870
+    ECamType_503870 *GetCurrentCamera(); // 0x004fa5a0
+    void SetControlsFromCurrentCamera(); // 0x00503870
 };
 
-extern EGameCamCtrl_503870 *g_gameCamCtrl_78bc20; // 0x0078bc20
+extern GameApp_503870 *g_gameCamCtrl_78bc20; // 0x0078bc20
 
-void EGameCamCtrl_503870::UpdateCameraControlState() // 0x00503870
+void GameApp_503870::SetControlsFromCurrentCamera() // 0x00503870
 {
-    if (g_gameCamCtrl_78bc20->GetCurrentControlHandlerId() == 0xe)
+    if (g_gameCamCtrl_78bc20->GetControlHandlerType() == 0xe)
         return;
-    ECamType_503870 *cam = GetCamera();
+    ECamType_503870 *cam = GetCurrentCamera();
     if (cam->GetType() == 2 || cam->GetType() == 3 || cam->GetType() == 5) {
-        if (g_gameCamCtrl_78bc20->GetCurrentControlHandlerId() == -1)
+        if (g_gameCamCtrl_78bc20->GetControlHandlerType() == -1)
             g_gameCamCtrl_78bc20->SetControlHandler(0, 0);
         SetPlayerControlsPaused_4e6960(0, 0);
     } else {
@@ -1753,7 +1753,7 @@ struct ESaveGame_54bec0 {
 
 extern ESaveGame_54bec0 *g_saveGame_78bc20; // 0x0078bc20
 
-void EInputRecorder::RecordUseSaveGame(const char *path) // 0x0054bec0
+void ERecordPlayback::RecordUseSaveGame(const char *path) // 0x0054bec0
 {
     const char *a = strrchr(path, '/');
     if (a)
@@ -1766,11 +1766,11 @@ void EInputRecorder::RecordUseSaveGame(const char *path) // 0x0054bec0
     char *z = strchr(buf, '.');
     if (z)
         *z = 0;
-    StartRecording(buf);
+    initRecordAttractMode(buf);
     g_saveGame_78bc20->m_save->LoadSave(path);
 }
 
-void EInputRecorder::PlaybackUseSaveGame(const char *path) // 0x0054c850
+void ERecordPlayback::AttractModePlaybackUseSavedGame(const char *path) // 0x0054c850
 {
     const char *a = strrchr(path, '/');
     if (a)
@@ -1783,20 +1783,20 @@ void EInputRecorder::PlaybackUseSaveGame(const char *path) // 0x0054c850
     char *z = strchr(buf, '.');
     if (z)
         *z = 0;
-    StartPlayback(buf);
+    initPlaybackAttractMode(buf);
     g_saveGame_78bc20->m_save->LoadSave(path);
 }
 
 extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(__int64 *lpPerformanceCount);
 
-struct ETimerStart_6aec00 {
+struct ESubTimer_6aec00 {
     __int64 m_start;
     char pad8[0xc];
     int m_depth; // 0x14
-    void Start(); // 0x006aec00
+    void GetTime(); // 0x006aec00
 };
 
-void ETimerStart_6aec00::Start() // 0x006aec00
+void ESubTimer_6aec00::GetTime() // 0x006aec00
 {
     if (m_depth == 0) {
         __int64 t;
@@ -1806,22 +1806,22 @@ void ETimerStart_6aec00::Start() // 0x006aec00
     m_depth++;
 }
 
-struct EDebugItemInit_629440 {
+struct ETabItem {
     char pad0[0x28];
     void *m_28;
-    void SetStrings(const char *a, const char *b, int kind); // 0x00629370
-    void Refresh(); // 0x00629490
+    void Init(const char *a, const char *b, int kind); // 0x00629370
+    void UpdateState(); // 0x00629490
     void Init(const char *a, const char *b, void *c); // 0x00629440
 };
 
-void EDebugItemInit_629440::Init(const char *a, const char *b, void *c) // 0x00629440
+void ETabItem::Init(const char *a, const char *b, void *c) // 0x00629440
 {
     if (b)
-        SetStrings(a, b, 4);
+        Init(a, b, 4);
     else
-        SetStrings(a, a, 4);
+        Init(a, a, 4);
     m_28 = c;
-    Refresh();
+    UpdateState();
 }
 
 struct ESoundDbgReadFile_54d8a0 {
@@ -1831,13 +1831,13 @@ struct ESoundDbgReadFile_54d8a0 {
     void Read(void *data, unsigned int size, unsigned int count) { Read(data, size * count); }
 };
 
-struct ESoundDbgRead_54d8a0 {
+struct ERecordPlayback_54d8a0 {
     char pad0[0x120];
     ESoundDbgReadFile_54d8a0 *m_file;
-    bool ReadFlag(); // 0x0054d8a0
+    bool IsBlocking(); // 0x0054d8a0
 };
 
-bool ESoundDbgRead_54d8a0::ReadFlag() // 0x0054d8a0
+bool ERecordPlayback_54d8a0::IsBlocking() // 0x0054d8a0
 {
     return false;
     bool z = false;
@@ -1860,7 +1860,7 @@ struct ECollectibleGame_622700 {
 
 extern ECollectibleGame_622700 *g_collectibleGame_78bc20; // 0x0078bc20
 
-struct ECollectibleDisp_622700 {
+struct EJournalDisplay {
     char pad0[0x10];
     int m_10;
     ECollectiblePair_622700 m_14;
@@ -1873,10 +1873,10 @@ struct ECollectibleDisp_622700 {
     char *m_130;
     char pad134[0xc];
     float m_140;
-    void Show(const char *key, int a, ECollectiblePair_622700 p1, ECollectiblePair_622700 p2, float dur); // 0x00622700
+    void AddCollectible(const char *key, int a, ECollectiblePair_622700 p1, ECollectiblePair_622700 p2, float dur); // 0x00622700
 };
 
-void ECollectibleDisp_622700::Show(const char *key, int a, ECollectiblePair_622700 p1, ECollectiblePair_622700 p2, float dur) // 0x00622700
+void EJournalDisplay::AddCollectible(const char *key, int a, ECollectiblePair_622700 p1, ECollectiblePair_622700 p2, float dur) // 0x00622700
 {
     m_10 = a;
     m_14 = p1;
@@ -1912,7 +1912,7 @@ struct EGoalGame_623680 {
 
 extern EGoalGame_623680 *g_goalGame_78bc20; // 0x0078bc20
 
-struct EGoalDisp_623680 {
+struct ENewGoalDisplay {
     char pad0[0x20];
     bool m_20;
     char pad21[0x38 - 0x21];
@@ -1922,13 +1922,13 @@ struct EGoalDisp_623680 {
     float m_4c;
     char pad50[0x66 - 0x50];
     bool m_66;
-    void Reset(); // 0x006233a0
-    void Add(const char *key); // 0x00623680
+    void ClearGoal(); // 0x006233a0
+    void AddGoal(const char *key); // 0x00623680
 };
 
-void EGoalDisp_623680::Add(const char *key) // 0x00623680
+void ENewGoalDisplay::AddGoal(const char *key) // 0x00623680
 {
-    Reset();
+    ClearGoal();
     EGoalFontNode_623680 *z = g_goalGame_78bc20->m_fonts.GetFromBack(g_goalGame_78bc20->m_83ac - 1);
     EGoalFont_623680 *a = z->m_font;
     m_3c = a->WrapText(g_goalGame_78bc20->GetText(key), 320.0f, m_40, m_4c);
@@ -1950,16 +1950,16 @@ struct EQuickPool_642210 {
     EQuickPoolElem_642210 *ElementGet(unsigned int id); // 0x0064ad10
 };
 
-struct EQuickMenu_642210 {
+struct EQuickPage_642210 {
     char pad0[0xe4];
     int m_count; // 0xe4
     char pade8[0x130 - 0xe8];
     EQuickPool_642210 *m_pool; // 0x130
     unsigned int *m_ids; // 0x134
-    void AddItem(const char *name, const char *desc); // 0x00642210
+    void AddMenuItem(const char *name, const char *desc); // 0x00642210
 };
 
-void EQuickMenu_642210::AddItem(const char *name, const char *desc) // 0x00642210
+void EQuickPage_642210::AddMenuItem(const char *name, const char *desc) // 0x00642210
 {
     unsigned int a = m_pool->ElementNew();
     if (!a)
@@ -1995,13 +1995,13 @@ struct EPrintGame_5dbd00 {
 
 extern EPrintGame_5dbd00 *g_printGame_78bc20; // 0x0078bc20
 
-struct EPrintMgr_5dbd00 {
+struct EDialogManager_5dbd00 {
     char pad0[0x294];
     EPrintList_5dbd00 m_list;
-    bool DeletePrintMessages(); // 0x005dbd00
+    bool OverrideCurrentDialog(); // 0x005dbd00
 };
 
-bool EPrintMgr_5dbd00::DeletePrintMessages() // 0x005dbd00
+bool EDialogManager_5dbd00::OverrideCurrentDialog() // 0x005dbd00
 {
     bool a = g_printGame_78bc20->m_saylines ? g_printGame_78bc20->m_saylines->Remove(0) : false;
     if (!m_list.IsEmpty()) {
@@ -2015,7 +2015,7 @@ bool EPrintMgr_5dbd00::DeletePrintMessages() // 0x005dbd00
     return a;
 }
 
-struct EGoalSub28_623dd0 {
+struct ECompletedGoalDisplay_623dd0 {
     char pad0[0x1c];
     bool m_1c; // 0x1c
     char pad1d[0x34 - 0x1d];
@@ -2025,13 +2025,13 @@ struct EGoalSub28_623dd0 {
     float m_48; // 0x48
     char pad4c[4];
     float m_50; // 0x50
-    void Reset(); // 0x00623a80
-    void Add(const char *key); // 0x00623dd0
+    void ClearGoal(); // 0x00623a80
+    void AddGoal(const char *key); // 0x00623dd0
 };
 
-void EGoalSub28_623dd0::Add(const char *key) // 0x00623dd0
+void ECompletedGoalDisplay_623dd0::AddGoal(const char *key) // 0x00623dd0
 {
-    Reset();
+    ClearGoal();
     EGoalFontNode_623680 *z = g_goalGame_78bc20->m_fonts.GetFromBack(g_goalGame_78bc20->m_83ac - 1);
     EGoalFont_623680 *a = z->m_font;
     m_38 = a->WrapText(g_goalGame_78bc20->GetText(key), 320.0f, m_3c, m_48);
@@ -2087,17 +2087,17 @@ struct EDemoGame_61c170 {
 
 extern EDemoGame_61c170 *g_demoGame_78bc20; // 0x0078bc20
 
-struct EDemoEndScreen_61c170 {
+struct EUserInterfaceManager_61c170 {
     char pad0[0x328];
     bool m_328; // 0x328
     bool m_329; // 0x329
     char pad32a[2];
     float m_32c; // 0x32c
     float m_330; // 0x330
-    void Show(bool visible, bool timed); // 0x0061c170
+    void EnableEndDemoTexture(bool visible, bool timed); // 0x0061c170
 };
 
-void EDemoEndScreen_61c170::Show(bool visible, bool timed) // 0x0061c170
+void EUserInterfaceManager_61c170::EnableEndDemoTexture(bool visible, bool timed) // 0x0061c170
 {
     m_328 = visible;
     m_329 = timed;
@@ -2120,7 +2120,7 @@ struct EGoalPool_636db0 {
     void ElementDeleteAll(); // 0x0064a7c0
 };
 
-struct EJournalGoals_636db0 {
+struct EGoalSheet_636db0 {
     char pad0[4];
     int m_4; // 0x4
     char pad8[8];
@@ -2133,14 +2133,14 @@ struct EJournalGoals_636db0 {
     char pad170[0x184 - 0x170];
     int m_184; // 0x184
     int m_188; // 0x188
-    void ClearSlotRefs(EGoalPool_636db0 *pool, void *slots); // 0x00636e50
-    void RemoveAllGoals(); // 0x00636db0
+    void clearGoalsRecurse(EGoalPool_636db0 *pool, void *slots); // 0x00636e50
+    void JournalClearAllGoals(); // 0x00636db0
 };
 
-void EJournalGoals_636db0::RemoveAllGoals() // 0x00636db0
+void EGoalSheet_636db0::JournalClearAllGoals() // 0x00636db0
 {
     if (m_118) {
-        ClearSlotRefs(m_118, m_120);
+        clearGoalsRecurse(m_118, m_120);
         m_118->ElementDeleteAll();
     }
     memset(m_120, 0, 0x50);
@@ -2216,10 +2216,10 @@ struct EJournalSheet_633c90 {
 struct EJournalMgr_633c90 {
     int m_0;
     char pad4[0x1d0 - 4];
-    EJournal_62bb90 *m_1d0;
+    EInGamePage_62bb90 *m_1d0;
     void PrepareShow(); // 0x00653960
     bool IsOpen() { return (bool)m_0; }
-    EJournal_62bb90 *GetJournal() { return m_1d0; }
+    EInGamePage_62bb90 *GetJournal() { return m_1d0; }
 };
 
 struct EJournalGame_633c90 {
@@ -2229,7 +2229,7 @@ struct EJournalGame_633c90 {
 
 extern EJournalGame_633c90 *g_journalGame_78bc20; // 0x0078bc20
 
-struct EJournalScav_633c90 {
+struct EInGamePage_633c90 {
     char pad0[0x100];
     EJournalSheet_633c90 *m_100; // 0x100
     char pad104[0x148 - 0x104];
@@ -2244,15 +2244,15 @@ struct EJournalScav_633c90 {
         m_100 = sheet;
         m_148 = true;
     }
-    void ShowScavengerHuntSheet(bool show); // 0x00633c90
+    void ShowScavengerHuntPage(bool show); // 0x00633c90
 };
 
-void EJournalScav_633c90::ShowScavengerHuntSheet(bool show) // 0x00633c90
+void EInGamePage_633c90::ShowScavengerHuntPage(bool show) // 0x00633c90
 {
     if (show) {
         EJournalSheet_633c90 *sheet;
-        EJournal_62bb90 *journal = g_journalGame_78bc20->m_8c64->GetJournal();
-        journal->SetVisible(true);
+        EInGamePage_62bb90 *journal = g_journalGame_78bc20->m_8c64->GetJournal();
+        journal->SetForceJournal(true);
         g_journalGame_78bc20->m_8c64->PrepareShow();
         sheet = m_158;
         m_204 = true;
@@ -2268,24 +2268,24 @@ struct ESaveGame_5504a0 {
 
 extern ESaveGame_5504a0 *g_saveMgrGame_78bc20; // 0x0078bc20
 
-struct ESaveMgr_5504a0 {
+struct ELoadSaveGame_5504a0 {
     bool m_0; // 0x0
     char pad1[3];
     int m_4; // 0x4
     char pad8[0x4580 - 8];
     char m_4580[0x46b2 - 0x4580]; // 0x4580
     char m_46b2[256]; // 0x46b2
-    bool ExecuteOp(int flag); // 0x00550980
-    bool LoadSave(const char *name); // 0x005504a0
+    bool LoadTableToGame(int flag); // 0x00550980
+    bool AttractModeLoadTable(const char *name); // 0x005504a0
 };
 
-bool ESaveMgr_5504a0::LoadSave(const char *name) // 0x005504a0
+bool ELoadSaveGame_5504a0::AttractModeLoadTable(const char *name) // 0x005504a0
 {
     if (!name)
         return false;
     strncpy(m_4580, name, 255);
     m_4 = 9;
-    if (!ExecuteOp(0)) {
+    if (!LoadTableToGame(0)) {
         m_0 = false;
     } else if (m_46b2[0]) {
         g_saveMgrGame_78bc20->ResetLevel(m_46b2, 0);
@@ -2316,14 +2316,14 @@ struct EFadeGame_641670 {
 
 extern EFadeGame_641670 *g_fadeGame_78bc20; // 0x0078bc20
 
-struct EQuickPickMenu_641670 {
+struct EQuickPage_641670 {
     char pad0[0x158];
     int m_158; // 0x158
     float m_15c; // 0x15c
-    void Show(); // 0x00641670
+    void InitQuickMenu(); // 0x00641670
 };
 
-void EQuickPickMenu_641670::Show() // 0x00641670
+void EQuickPage_641670::InitQuickMenu() // 0x00641670
 {
     m_158 = 0;
     m_15c = 0.0f;
@@ -2353,13 +2353,13 @@ struct ETimerIter_6ae7c0 {
     }
 };
 
-struct ETimers_6ae7c0 {
+struct ETiming_6ae7c0 {
     char pad0[0x20];
     ETimerNode_6ae7c0 *m_head;
     ETimerEntry_6ae7c0 *FindTimer(const char *name); // 0x006ae7c0
 };
 
-ETimerEntry_6ae7c0 *ETimers_6ae7c0::FindTimer(const char *name) // 0x006ae7c0
+ETimerEntry_6ae7c0 *ETiming_6ae7c0::FindTimer(const char *name) // 0x006ae7c0
 {
     ETimerIter_6ae7c0 it(m_head);
     while (it.m_cur) {
@@ -2376,13 +2376,13 @@ struct EGoalPool_637d50 {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
-struct EGoalPoolOwner_637d50 {
+struct EJournalGoal_637d50 {
     int m_0;
     EGoalPool_637d50 *m_pool; // 0x4
     void Clear(); // 0x00637d50
 };
 
-void EGoalPoolOwner_637d50::Clear() // 0x00637d50
+void EJournalGoal_637d50::Clear() // 0x00637d50
 {
     if (m_pool) {
         m_pool->ElementDeleteAll();
@@ -2412,13 +2412,13 @@ struct ESpriteIter_559080 {
     }
 };
 
-struct ESpriteList_559080 {
+struct EScriptSpriteManager_559080 {
     char pad0[0x10];
     ESpriteNode_559080 *m_head;
-    ESpriteItem_559080 *FindById(int id); // 0x00559080
+    ESpriteItem_559080 *GetSprite(int id); // 0x00559080
 };
 
-ESpriteItem_559080 *ESpriteList_559080::FindById(int id) // 0x00559080
+ESpriteItem_559080 *EScriptSpriteManager_559080::GetSprite(int id) // 0x00559080
 {
     ESpriteIter_559080 it(m_head);
     while (it.m_cur) {
@@ -2441,12 +2441,12 @@ struct EDiagLogStream_402450 {
     ~EDiagLogStream_402450(); // 0x006a4cb0
 };
 
-struct EDiagSink_402450 : public EDiagListBase_402450 {
+struct DFConsole_402450 : public EDiagListBase_402450 {
     EDiagLogStream_402450 m_stream; // 0x1c
-    ~EDiagSink_402450(); // 0x00402450
+    ~DFConsole_402450(); // 0x00402450
 };
 
-EDiagSink_402450::~EDiagSink_402450() // 0x00402450
+DFConsole_402450::~DFConsole_402450() // 0x00402450
 {
     while (GetCount()) {
         void *p = PopFront();

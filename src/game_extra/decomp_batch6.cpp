@@ -34,46 +34,46 @@ struct EVec4 {
     EVec4(const EVec3 &v, float _w);
 };
 
-struct __declspec(align(16)) EMatrix {
+struct __declspec(align(16)) EMat4 {
     float m[4][4];
-    static EMatrix IDENTITY;
-    EMatrix() { memcpy(this, &IDENTITY, sizeof(EMatrix)); }
-    EMatrix &operator=(const EMatrix &o) {
-        memcpy(this, &o, sizeof(EMatrix));
+    static EMat4 IDENTITY;
+    EMat4() { memcpy(this, &IDENTITY, sizeof(EMat4)); }
+    EMat4 &operator=(const EMat4 &o) {
+        memcpy(this, &o, sizeof(EMat4));
         return *this;
     }
     void SetAxes(const EVec3 &r, const EVec3 &u, const EVec3 &f);
-    EMatrix Mul(const EMatrix &o) const;
-    EMatrix Inverse() const;
-    EMatrix Transposed() const;
+    EMat4 Mul(const EMat4 &o) const;
+    EMat4 Inverse() const;
+    EMat4 Transposed() const;
     EVec4 Transform(const EVec4 &v) const;
 };
 
-inline EMatrix operator*(const EMatrix &a, const EMatrix &b)
+inline EMat4 operator*(const EMat4 &a, const EMat4 &b)
 {
     return a.Mul(b);
 }
 
 struct EQuat {
     float x, y, z, w;
-    void SetMatrix(const EMatrix &m);
+    void SetMatrix(const EMat4 &m);
     float LengthSq() const;
     EQuat Conjugate() const;
     EQuat operator/(float s) const;
-    EMatrix ToMatrix() const;
+    EMat4 ToMatrix() const;
     EQuat &operator=(const EQuat &o);
 };
 
 struct EFrustum {
-    void Set(const EMatrix &m);
+    void Set(const EMat4 &m);
 };
 
-EMatrix ReflectionMatrix(const EPlane &p);
-EMatrix TranslationMatrix(const EVec3 &v);
-EMatrix TranslationMatrix(float x, float y, float z);
-EMatrix PerspectiveMatrix(float fov, float aspect, float zn, float zf);
-EMatrix InvPerspMatrix(float fov, float aspect, float zn, float zf);
-EMatrix OrthoMatrix(float w, float h, float zn, float zf);
+EMat4 ReflectionMatrix(const EPlane &p);
+EMat4 TranslationMatrix(const EVec3 &v);
+EMat4 TranslationMatrix(float x, float y, float z);
+EMat4 PerspectiveMatrix(float fov, float aspect, float zn, float zf);
+EMat4 InvPerspMatrix(float fov, float aspect, float zn, float zf);
+EMat4 OrthoMatrix(float w, float h, float zn, float zf);
 
 } // anonymous namespace
 
@@ -98,7 +98,7 @@ struct ECamera {
     float m_74;
     float m_78;
     char pad6[0x90 - 0x7c];
-    EMatrix m_mat90;
+    EMat4 m_mat90;
     char pad7[0x234 - 0xd0];
     EFrustum m_frustum;
     char pad8[0x310 - 0x235];
@@ -117,14 +117,14 @@ struct ECamera {
 
     void SetFrustumComponents(bool b) { m_flag531_1 = b; }
 
-    void SetFixedViewMatrix(bool enable, const EMatrix *m, bool flag);
-    void SetFixedProjectionMatrix(bool enable, const EMatrix *m, bool flag);
+    void SetFixedViewMatrix(bool enable, const EMat4 *m, bool flag);
+    void SetFixedProjectionMatrix(bool enable, const EMat4 *m, bool flag);
     void SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const EVec3 &offset);
 };
 
 void ECamera::SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const EVec3 &offset)
 {
-    EMatrix reflMat;
+    EMat4 reflMat;
     EPlane p(plane.normal, (-plane.d * plane.normal) + offset);
     reflMat = ReflectionMatrix(p);
 
@@ -134,7 +134,7 @@ void ECamera::SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const 
     EVec3 right = fwd.Cross(up);
     right.Normalize();
 
-    EMatrix rotMat;
+    EMat4 rotMat;
     rotMat.SetAxes(right, up, fwd.NegInline());
     EQuat q;
     q.SetMatrix(rotMat);
@@ -142,10 +142,10 @@ void ECamera::SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const 
     EVec3 negPos = camPos.NegInline();
     EQuat invQ = q.Conjugate() / q.LengthSq();
 
-    EMatrix viewMat = invQ.ToMatrix() * TranslationMatrix(negPos);
-    EMatrix worldMat = TranslationMatrix(camPos) * q.ToMatrix();
-    EMatrix reflView = viewMat.Mul(reflMat);
-    EMatrix reflWorld = reflMat.Inverse() * worldMat;
+    EMat4 viewMat = invQ.ToMatrix() * TranslationMatrix(negPos);
+    EMat4 worldMat = TranslationMatrix(camPos) * q.ToMatrix();
+    EMat4 reflView = viewMat.Mul(reflMat);
+    EMat4 reflWorld = reflMat.Inverse() * worldMat;
 
     SetFixedViewMatrix(true, &reflView, false);
 
@@ -174,9 +174,9 @@ void ECamera::SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const 
     SetFrustumComponents(true);
     m_flag310_0 = 1;
 
-    EMatrix proj1;
-    EMatrix proj2;
-    EMatrix invProj;
+    EMat4 proj1;
+    EMat4 proj2;
+    EMat4 invProj;
 
     if (m_fov != 0.0) {
         float aspect = (float)m_w / (float)m_h;
@@ -193,17 +193,17 @@ void ECamera::SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const 
         invProj = proj2.Inverse();
     }
 
-    EMatrix viewProj = proj2.Mul(reflView);
+    EMat4 viewProj = proj2.Mul(reflView);
     (void)viewProj;
-    EMatrix invViewProj = reflWorld * invProj;
-    EMatrix invTrans = invViewProj.Transposed();
-    EMatrix m250 = invTrans;
-    EMatrix clipMat;
+    EMat4 invViewProj = reflWorld * invProj;
+    EMat4 invTrans = invViewProj.Transposed();
+    EMat4 m250 = invTrans;
+    EMat4 clipMat;
 
     EPlane p2 = p;
     EVec4 pVec(p2.normal, p2.d);
     EVec4 clipPlane = m250.Transform(pVec);
-    clipMat = EMatrix::IDENTITY;
+    clipMat = EMat4::IDENTITY;
     if (clipPlane.w == 0.0) {
         return;
     }
@@ -217,10 +217,10 @@ void ECamera::SetReflectionMatrices(ECamera *srcCam, const EPlane &plane, const 
     clipMat.m[2][2] = clipPlane.z;
     clipMat.m[3][2] = clipPlane.w;
 
-    EMatrix finalProj = clipMat.Mul(proj2);
+    EMat4 finalProj = clipMat.Mul(proj2);
     SetFixedProjectionMatrix(true, &finalProj, true);
 
-    EMatrix m130;
+    EMat4 m130;
     m130 = m_quat.ToMatrix();
     m130 = TranslationMatrix(m_pos.x, m_pos.y, m_pos.z).Mul(m130);
     m_frustum.Set(m130.Mul(invProj));

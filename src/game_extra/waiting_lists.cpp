@@ -20,7 +20,7 @@ void UpdateWaitingPhysics() // 0x00467e50
 }
 
 // Has the object updated at the end of the frame, once.
-void EPhysics::UpdateLater() // 0x00467ef0
+void EPhysics::RegisterPostprocess() // 0x00467ef0
 {
     if (!IsPhysFlagSet(0x200000)) {
         SetMode(0x200000, true);
@@ -30,7 +30,7 @@ void EPhysics::UpdateLater() // 0x00467ef0
 
 extern TArray<EEntity *> g_mode8Entities;   // 0x00786acc, provisional name
 
-void EPhysics::SetModeOn(int mode) // 0x0046b9e0
+void EPhysics::_SetFlag(int mode) // 0x0046b9e0
 {
     if (mode & m_physFlags)
         return;
@@ -44,13 +44,13 @@ void EPhysics::SetModeOn(int mode) // 0x0046b9e0
     case 1:
         if (!m_collideType)
             m_physFlags &= ~1;
-        UpdateMode1();
+        UpdateCollision();
         break;
     case 4:
         m_physFlags &= ~0x60000;
         break;
     case 0x80:
-        m_scene->UpdateTriggers(this, true);
+        m_scene->RefreshTriggersFor(this, true);
         break;
     }
 }
@@ -59,25 +59,25 @@ void EPhysics::SetModeOn(int mode) // 0x0046b9e0
 extern int g_physicsUpdatesBlocked;         // 0x00786ac0, provisional name
 
 // Tells the collision space of the domain that the shape or the position is new.
-void EPhysics::UpdateMode1() // 0x0046bb80
+void EPhysics::UpdateCollision() // 0x0046bb80
 {
     if (!g_physicsUpdatesBlocked)
-        GetEntity()->GetScene()->UpdateEntity(m_entity);
+        GetEntity()->GetScene()->Update(m_entity);
 }
 
 // Up to three spheres. One sphere at the origin has a simpler collision type.
-void EPhysics::SetCollideSpheres(const ECollideSphere *spheres, int count) // 0x0046b6b0
+void EPhysics::SetCollision(const ECollideSphere *spheres, int count) // 0x0046b6b0
 {
     m_numSpheres = count < 3 ? count : 3;
     m_collideType = 3;
     for (int i = 0; i < m_numSpheres; i++)
         m_spheres[i] = spheres[i];
-    if (m_numSpheres == 1 && m_spheres[0].m_center == Vector3(0.0f, 0.0f, 0.0f))
+    if (m_numSpheres == 1 && m_spheres[0].m_center == EVec3(0.0f, 0.0f, 0.0f))
         m_collideType = 1;
-    UpdateMode1();
+    UpdateCollision();
 }
 
-void EPhysics::SetCollideMode(int type) // 0x0046b7d0
+void EPhysics::SetCollisionType(int type) // 0x0046b7d0
 {
     if (m_collideType == 5)
         return;
@@ -92,16 +92,16 @@ void EPhysics::SetCollideMode(int type) // 0x0046b7d0
         } else if (old == 4)
             EmptyTriCaches((EMeshEntity *)GetEntity());
     }
-    UpdateMode1();
+    UpdateCollision();
 }
 
-void EPhysics::SetSleeping(bool sleeping) // 0x00466cf0
+void EPhysics::onDomainSleep(bool sleeping) // 0x00466cf0
 {
     if (!sleeping)
-        UpdateMode1();
+        UpdateCollision();
 }
 
-void EPhysics::SetModeOff(int mode) // 0x0046b8d0
+void EPhysics::_UnsetFlag(int mode) // 0x0046b8d0
 {
     if (!(mode & m_physFlags))
         return;
@@ -120,12 +120,12 @@ void EPhysics::SetModeOff(int mode) // 0x0046b8d0
     }
     case 1:
         while (m_firstOnGround)
-            m_firstOnGround->SetGround(0, 0);
-        SetGround(0, 0);
-        UpdateMode1();
+            m_firstOnGround->SetBase(0, 0);
+        SetBase(0, 0);
+        UpdateCollision();
         break;
     case 0x80:
-        m_scene->UpdateTriggers(this, false);
+        m_scene->RefreshTriggersFor(this, false);
         break;
     }
 }
@@ -143,26 +143,26 @@ void RemoveDeletedMode8Entities() // 0x0046d380, provisional name
     }
 }
 
-void GameApp::DeleteLater(EEntity *entity) // 0x004fa190
+void GameApp::DelayedDelete(EEntity *entity) // 0x004fa190
 {
     if (entity) {
         if (entity->IsDeleted())
             return;
         m_deletedEntities[m_deletedEntities.AddNew()] = entity;
-        entity->OnDelete();
+        entity->InternalDelayedDelete();
     }
 }
 
-void GameApp::DeleteLater(EScriptObject *so) // 0x004fa240
+void GameApp::DelayedDelete(EScriptObject *so) // 0x004fa240
 {
     EScriptObject *deleted;
     if (so->IsPendingKill())
         deleted = so;
     m_deletedObjects[m_deletedObjects.AddNew()] = so;
-    so->ReleaseTable();
+    so->DelayedDelete();
 }
 
-void EScriptObject::ReleaseTable() // 0x005caf30
+void EScriptObject::DelayedDelete() // 0x005caf30
 {
     if (m_ref) {
         lua_unref(g_game->GetScriptManager()->GetState(), m_ref);

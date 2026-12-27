@@ -35,7 +35,7 @@ LUA_FUNCTION(CreateParticleEmitter)
         s_emitterCount++;
         _snprintf(s_emitterName, 0x31, "ParticleEmitter%d", s_emitterCount);
         s_emitterName[0x31] = 0;
-        while (GetScriptManager()->FindByName(s_emitterName)) {
+        while (GetScriptManager()->FindScriptByName(s_emitterName)) {
             s_emitterCount++;
             _snprintf(s_emitterName + 15, 0x22, "%d", s_emitterCount);
         }
@@ -55,7 +55,7 @@ LUA_FUNCTION(CreateParticleEmitter)
     myPe->SetMaxParticles(newCountVal);
     if (prespawnVal)
         myPe->Prespawn(prespawnVal);
-    lua_pushrawnumber(L, (int)myPe);
+    lua_pushid(L, (int)myPe);
     return 1;
 }
 
@@ -73,7 +73,7 @@ LUA_FUNCTION(CreateLineParticleEmitter)
         s_emitterCount++;
         _snprintf(s_emitterName, 0x31, "ParticleEmitter%d", s_emitterCount);
         s_emitterName[0x31] = 0;
-        while (GetScriptManager()->FindByName(s_emitterName)) {
+        while (GetScriptManager()->FindScriptByName(s_emitterName)) {
             s_emitterCount++;
             _snprintf(s_emitterName + 15, 0x22, "%d", s_emitterCount);
         }
@@ -96,7 +96,7 @@ LUA_FUNCTION(CreateLineParticleEmitter)
         thePe = (EParticleEmitter *)CreateEntity<ELineParticleEmitter>(myDomain, name);
         thePe->SetMaxParticles(theCount);
     }
-    lua_pushrawnumber(L, (int)thePe);
+    lua_pushid(L, (int)thePe);
     return 1;
 }
 
@@ -114,14 +114,14 @@ LUA_FUNCTION(CreateMeshEmitter)
         s_emitterCount++;
         _snprintf(s_emitterName, 0x31, "ParticleEmitter%d", s_emitterCount);
         s_emitterName[0x31] = 0;
-        while (GetScriptManager()->FindByName(s_emitterName)) {
+        while (GetScriptManager()->FindScriptByName(s_emitterName)) {
             s_emitterCount++;
             _snprintf(s_emitterName + 15, 0x22, "%d", s_emitterCount);
         }
         newName = s_emitterName;
     }
     if (!curMesh || !strlen(curMesh)) {
-        GetDiagnosticSink()->Printf("ScriptVM: CreateMeshEmitter error: invalid newName - '%s'", curMesh ? curMesh : "NULL");
+        GetDiagnosticSink()->AddStringf("ScriptVM: CreateMeshEmitter error: invalid newName - '%s'", curMesh ? curMesh : "NULL");
         DumpLuaStack(L, 0, 0);
         return 0;
     }
@@ -147,7 +147,7 @@ LUA_FUNCTION(CreateMeshEmitter)
     peVal->Rebuild();
     if (prespawn)
         peVal->Prespawn(prespawn);
-    lua_pushrawnumber(L, (int)peVal);
+    lua_pushid(L, (int)peVal);
     return 1;
 }
 
@@ -305,7 +305,7 @@ LUA_FUNCTION(PESetTexture)
     EParticleEmitter *pPe = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!pPe)
         return 0;
-    EResource *pTex = (EResource *)GetResourceArg(L, 2);
+    EGameTexture *pTex = (EGameTexture *)GetResourceArg(L, 2);
     bool flag = n >= 3 ? GetNumberArg(L, 3, true) != 0 : false;
     if (!pTex)
         return 0;
@@ -327,7 +327,7 @@ LUA_FUNCTION(PEGetTexture)
     if (!theTexture)
         lua_pushstring(L, "");
     else {
-        EResource *res = g_game->m_resources->Get(theTexture);
+        EGameTexture *res = g_game->m_resources->GetTexture(theTexture);
         lua_pushstring(L, res->m_name);
     }
     return 1;
@@ -342,7 +342,7 @@ LUA_FUNCTION(PESetDepthTexture)
     if (!pPe)
         return 0;
     const char *name = GetStringArg(L, 2, false);
-    void *theTexture = g_game->m_resources->Load(name, 1, 0);
+    void *theTexture = g_game->m_resources->AddTexture(name, 1, 0);
     if (!theTexture) {
         char msg[256];
         _snprintf(msg, 255, "ScriptVM: PESetDepthTexture unable to load theTexture <%s>", name);
@@ -366,7 +366,7 @@ LUA_FUNCTION(PEGetDepthTexture)
     if (!theTexture)
         lua_pushstring(L, "");
     else {
-        EResource *res = g_game->m_resources->Get(theTexture);
+        EGameTexture *res = g_game->m_resources->GetTexture(theTexture);
         lua_pushstring(L, res->m_name);
     }
     return 1;
@@ -412,8 +412,8 @@ LUA_FUNCTION(PESetParticleRotation)
     float aLoArg = GetNumberArg(L, 2, false);
     float hi = GetNumberArg(L, 3, false);
     bool curRandom = n >= 4 ? GetNumberArg(L, 4, true) != 0 : false;
-    Vector3 aMaxRot(0.0f, 0.0f, hi);
-    Vector3 newMinRot(0.0f, 0.0f, aLoArg);
+    EVec3 aMaxRot(0.0f, 0.0f, hi);
+    EVec3 newMinRot(0.0f, 0.0f, aLoArg);
     pPe->SetRotation(newMinRot, aMaxRot, curRandom);
     {
         char unused[0x28];
@@ -451,8 +451,8 @@ LUA_FUNCTION(PESetParticle3DRotation)
     float myMinZ = GetNumberArg(L, 6, false);
     float myMaxZ = GetNumberArg(L, 7, false);
     bool myRandom = n >= 8 ? GetNumberArg(L, 8, true) != 0 : false;
-    Vector3 pMaxRot(maxX, theMaxY, myMaxZ);
-    Vector3 newMinRot(minX, minY, myMinZ);
+    EVec3 pMaxRot(maxX, theMaxY, myMaxZ);
+    EVec3 newMinRot(minX, minY, myMinZ);
     pPe->SetRotation(newMinRot, pMaxRot, myRandom);
     {
         char unused[0x28];
@@ -995,7 +995,7 @@ LUA_FUNCTION(PEGetParticleForce)
     EParticleEmitter *pPe = (EParticleEmitter *)GetEntityArg(L, 1, false, &EParticleEmitter::s_class);
     if (!pPe)
         return 0;
-    Vector3 force = pPe->m_force;
+    EVec3 force = pPe->m_force;
     lua_pushnumber(L, force.x);
     lua_pushnumber(L, force.y);
     lua_pushnumber(L, force.z);
@@ -1058,15 +1058,15 @@ LUA_FUNCTION(LPEDrawWaveyLine)
     float x1 = GetNumberArg(L, 2, false);
     float y1 = GetNumberArg(L, 3, false);
     float z1 = GetNumberArg(L, 4, false);
-    Vector3 start(x1, y1, z1);
+    EVec3 start(x1, y1, z1);
     float x2 = GetNumberArg(L, 5, false);
     float y2 = GetNumberArg(L, 6, false);
     float z2 = GetNumberArg(L, 7, false);
-    Vector3 end(x2, y2, z2);
+    EVec3 end(x2, y2, z2);
     int segments = (int)GetNumberArg(L, 8, false);
     Color color = GetColorArg(L, 9, false);
     float width = GetNumberArg(L, 13, false);
-    EMatrix mat = g_identityMatrix;
+    EMat4 mat = g_identityMatrix;
     lpe->DrawLine(&mat, start, end, segments, width, color);
     return 0;
 }
@@ -1082,14 +1082,14 @@ LUA_FUNCTION(LPEDrawWaveyCircle)
     float x = GetNumberArg(L, 2, false);
     float y = GetNumberArg(L, 3, false);
     float z = GetNumberArg(L, 4, false);
-    Vector3 pos(x, y, z);
+    EVec3 pos(x, y, z);
     float ox = GetNumberArg(L, 5, false);
     float oy = GetNumberArg(L, 6, false);
     float oz = GetNumberArg(L, 7, false);
-    Vector3 rot(ox, oy, oz);
+    EVec3 rot(ox, oy, oz);
     float radius = GetNumberArg(L, 8, false);
     Color color = GetColorArg(L, 9, false);
-    EMatrix mat = TranslationMatrix(pos) * EulerToMatrix(EEulerAngles(rot));
+    EMat4 mat = TranslationMatrix(pos) * EulerToMatrix(EEulerAngles(rot));
     lpe->DrawCircle(&mat, radius, color);
     return 0;
 }
@@ -1105,15 +1105,15 @@ LUA_FUNCTION(LPEDrawWaveyEllipse)
     float x = GetNumberArg(L, 2, false);
     float y = GetNumberArg(L, 3, false);
     float z = GetNumberArg(L, 4, false);
-    Vector3 pos(x, y, z);
+    EVec3 pos(x, y, z);
     float ox = GetNumberArg(L, 5, false);
     float oy = GetNumberArg(L, 6, false);
     float oz = GetNumberArg(L, 7, false);
-    Vector3 rot(ox, oy, oz);
+    EVec3 rot(ox, oy, oz);
     float a = GetNumberArg(L, 8, false);
     float b = GetNumberArg(L, 9, false);
     Color color = GetColorArg(L, 10, false);
-    EMatrix mat = TranslationMatrix(pos) * EulerToMatrix(EEulerAngles(rot));
+    EMat4 mat = TranslationMatrix(pos) * EulerToMatrix(EEulerAngles(rot));
     lpe->DrawEllipse(&mat, a, b, color);
     return 0;
 }
@@ -1125,12 +1125,12 @@ LUA_FUNCTION(LPESetJointNoDraw)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     const char *name = GetStringArg(L, 2, false);
     bool bOnVal = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    EBone *bone = pMesh->FindBone(name);
+    EBone *bone = pMesh->FindJoint(name);
     if (bone)
         bone->m_noDraw = bOnVal;
     else
@@ -1143,12 +1143,12 @@ LUA_FUNCTION(LPESetJointNoDrawChildren)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     const char *name = GetStringArg(L, 2, false);
     bool bOnVal = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    EBone *bone = pMesh->FindBone(name);
+    EBone *bone = pMesh->FindJoint(name);
     if (bone)
         bone->m_noDrawChildren = bOnVal;
     else
@@ -1161,12 +1161,12 @@ LUA_FUNCTION(LPESetJointNoDrawSkip)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     const char *name = GetStringArg(L, 2, false);
     bool bOnVal = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    EBone *bone = pMesh->FindBone(name);
+    EBone *bone = pMesh->FindJoint(name);
     if (bone)
         bone->m_noDrawSkip = bOnVal;
     else
@@ -1179,12 +1179,12 @@ LUA_FUNCTION(LPESetJointFlare)
     int n = lua_gettop(L);
     if (!CheckArgs(L, 2, 3))
         return 0;
-    ETriggerA8 *pMesh = (ETriggerA8 *)GetTriggerA8Arg(L, 1, false);
+    EMesh *pMesh = (EMesh *)GetTriggerA8Arg(L, 1, false);
     if (!pMesh)
         return 0;
     const char *name = GetStringArg(L, 2, false);
     bool bOnVal = n >= 3 ? GetNumberArg(L, 3, true) != 0 : true;
-    EBone *bone = pMesh->FindBone(name);
+    EBone *bone = pMesh->FindJoint(name);
     if (bone)
         bone->m_flare = bOnVal;
     else
@@ -1200,19 +1200,19 @@ LUA_FUNCTION(LPEDrawWaveySkeleton)
     ELineParticleEmitter *lpe = (ELineParticleEmitter *)GetEntityArg(L, 1, false, &ELineParticleEmitter::s_class);
     if (!lpe)
         return 0;
-    ETriggerA8 *mesh = (ETriggerA8 *)GetTriggerA8Arg(L, 2, false);
+    EMesh *mesh = (EMesh *)GetTriggerA8Arg(L, 2, false);
     if (!mesh)
         return 0;
     Color color = n >= 3 ? GetColorArg(L, 3, true) : Color(1.0f, 1.0f, 1.0f, 1.0f);
     float width = n >= 7 ? GetNumberArg(L, 7, true) : 0.0f;
     const char *boneName = n >= 8 ? GetStringArg(L, 8, true) : 0;
-    EMatrix mat = g_identityMatrix;
+    EMat4 mat = g_identityMatrix;
     EBone *bone = 0;
     if (!mesh->HasJoints())
         return 0;
     if (boneName)
-        bone = mesh->FindBone(boneName);
-    lpe->DrawSkeleton(&mesh->GetWorldMatrix(), mesh->m_joints[0], color, width, bone);
+        bone = mesh->FindJoint(boneName);
+    lpe->DrawSkeleton(&mesh->GetInclusiveTrans(), mesh->m_joints[0], color, width, bone);
     return 0;
 }
 
@@ -1825,7 +1825,7 @@ LUA_FUNCTION(CreateSphericalParticleDeflector)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
     theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(8, radius, curFalloffVal, x, y, newZCur);
-    bool newOkVal = theAff->Load("ParticleEmitter", name, 0, 0, 0, true);
+    bool newOkVal = theAff->AttachScript("ParticleEmitter", name, 0, 0, 0, true);
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
@@ -1857,7 +1857,7 @@ LUA_FUNCTION(CreateCylindricalParticleDeflector)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
     theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(0x10, height, radius, 0.0f, 0.0f, 0.0f);
-    bool newOkVal = theAff->Load("dummy", name, 0, 0, 0, true);
+    bool newOkVal = theAff->AttachScript("dummy", name, 0, 0, 0, true);
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
@@ -1908,7 +1908,7 @@ LUA_FUNCTION(CreateSphericalParticleAffector)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
     theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(1, radius, curFalloffVal, x, y, newZCur);
-    bool newOkVal = theAff->Load("dummy", name, 0, 0, 0, true);
+    bool newOkVal = theAff->AttachScript("dummy", name, 0, 0, 0, true);
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
@@ -1943,7 +1943,7 @@ LUA_FUNCTION(CreateCylindricalParticleAffector)
         domain = g_game->GetLevelManager()->GetDomainManager()->FindDomain("Level");
     theAff = CreateEntity<EParticleAffectorEntity>(domain, name);
     theAff->Setup(2, radius, curFalloffVal, x, y, newZCur);
-    bool newOkVal = theAff->Load("dummy", name, 0, 0, 0, true);
+    bool newOkVal = theAff->AttachScript("dummy", name, 0, 0, 0, true);
     if (newOkVal == true)
         lua_getref(L, theAff->GetScriptObject()->m_ref);
     else {
@@ -2134,7 +2134,7 @@ LUA_FUNCTION(TESetTranslationOffsets)
     if (!te)
         return 0;
     unsigned int iIndex = (unsigned int)GetNumberArg(L, 2, false);
-    Vector3 offset(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
+    EVec3 offset(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
     EEmitterEntry &entry = te->GetEntry(iIndex);
     return 0;
 }
@@ -2151,7 +2151,7 @@ LUA_FUNCTION(TEGetTranslationOffsets)
     if (index >= te->m_entries.m_count)
         return 0;
     EEmitterEntry &entryVal = te->GetValidEntry(index);
-    Vector3 offset(0.0f, 0.0f, 0.0f);
+    EVec3 offset(0.0f, 0.0f, 0.0f);
     PushVector(L, offset);
     {
         char unused[0xc];
@@ -2168,7 +2168,7 @@ LUA_FUNCTION(TESetRotationOffsets)
     if (!te)
         return 0;
     int iIndex = (int)GetNumberArg(L, 2, false);
-    Vector3 offset(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
+    EVec3 offset(GetNumberArg(L, 3, false), GetNumberArg(L, 4, false), GetNumberArg(L, 5, false));
     EEmitterEntry &entry = te->GetEntry(iIndex);
     return 0;
 }
@@ -2185,7 +2185,7 @@ LUA_FUNCTION(TEGetRotationOffsets)
     if (index >= te->m_entries.m_count)
         return 0;
     EEmitterEntry &entryVal = te->GetValidEntry(index);
-    Vector3 offset(0.0f, 0.0f, 0.0f);
+    EVec3 offset(0.0f, 0.0f, 0.0f);
     PushVector(L, offset);
     {
         char unused[0xc];
@@ -2224,7 +2224,7 @@ LUA_FUNCTION(TEGetPE)
     EEmitterEntry &entry = te->GetEntry(index);
     if (!entry.m_emitter)
         return 0;
-    lua_pushrawnumber(L, (int)entry.m_emitter);
+    lua_pushid(L, (int)entry.m_emitter);
     return 1;
 }
 
@@ -2285,9 +2285,9 @@ LUA_FUNCTION(TEKillPE)
     EEmitterEntry &entry = te->GetValidEntry(index);
     g_game->DestroyEmitter(entry.m_emitter);
     if (entry.m_affectors[0] && !entry.m_affectors[0]->IsDeleted())
-        g_game->m_scripts.KillScript(entry.m_affectors[0]->GetScriptObject());
+        g_game->m_scripts.DelayedRemoveScript(entry.m_affectors[0]->GetScriptObject());
     if (entry.m_affectors[1] && !entry.m_affectors[1]->IsDeleted())
-        g_game->m_scripts.KillScript(entry.m_affectors[1]->GetScriptObject());
+        g_game->m_scripts.DelayedRemoveScript(entry.m_affectors[1]->GetScriptObject());
     entry.m_emitter = 0;
     entry.m_affectors[1] = 0;
     entry.m_affectors[0] = 0;

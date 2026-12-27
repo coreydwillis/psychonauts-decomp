@@ -4,24 +4,24 @@
 
 struct ESphere {
     ESphere() { center.z = 0; center.y = 0; center.x = 0; }
-    ESphere(const Vector3 &c, float r) { center = c; radius = r; }
+    ESphere(const EVec3 &c, float r) { center = c; radius = r; }
 
-    Vector3 center;
+    EVec3 center;
     float radius;
 };
 
 struct ESegment {
-    Vector3 start;
-    Vector3 end;
-    Vector3 dir;        // 0x18, unit length
+    EVec3 start;
+    EVec3 end;
+    EVec3 dir;        // 0x18, unit length
     float length;       // 0x24
 };
 
 struct EPlane {
     EPlane() { normal.Zero(); }
-    float Distance(const Vector3 &v) const { return (v.Dot(normal) + d); }
+    float Distance(const EVec3 &v) const { return (v.Dot(normal) + d); }
 
-    Vector3 normal;
+    EVec3 normal;
     float d;
 };
 
@@ -43,7 +43,7 @@ inline float SafeDivide(float a, float b) // 0x00401640
 // Unlike EAABB this one is cleared when it is made.
 struct EBox {
     operator const EAABB &() const { return *(const EAABB *)this; }
-    Vector3 GetSize() const { return max - min; }
+    EVec3 GetSize() const { return max - min; }
     EBox()
     {
         min.Zero();
@@ -53,28 +53,28 @@ struct EBox {
     }
     // The box around a sphere.
     explicit EBox(const struct ESphere &sphere);
-    EBox(const Vector3 &a, const Vector3 &b)
+    EBox(const EVec3 &a, const EVec3 &b)
     {
         min.Zero();
         max.Zero();
         min = a;
         max = b;
     }
-    Vector3 ClosestPoint(const Vector3 &point) const;
+    EVec3 ClosestPoint(const EVec3 &point) const;
     EBox Expanded(float by) const;
     // The box around some points.
-    __forceinline EBox(const Vector3 *points, int count)
+    __forceinline EBox(const EVec3 *points, int count)
     {
         min.Zero();
         max.Zero();
         SetPoints(points, count);
     }
-    void SetPoints(const Vector3 *points, int count);   // 0x00699cd0
-    void Include(const Vector3 &point);                 // 0x00413b50
+    void SetPoints(const EVec3 *points, int count);   // 0x00699cd0
+    void Include(const EVec3 &point);                 // 0x00413b50
     void Include(const ESphere &sphere);                // 0x00413d00
 
-    Vector3 min;
-    Vector3 max;
+    EVec3 min;
+    EVec3 max;
 };
 
 // The box around a sphere, like the constructor above. The game has both. The class name is made
@@ -84,7 +84,7 @@ struct ESphereBox : public EAABB {
     {
         min.Zero();
         max.Zero();
-        Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
+        EVec3 extent = EVec3(sphere.radius, sphere.radius, sphere.radius);
         min = sphere.center - extent;
         max = sphere.center + extent;
     }
@@ -95,18 +95,18 @@ inline EBox::EBox(const ESphere &sphere) // 0x00402040
 {
     min.Zero();
     max.Zero();
-    Vector3 extent = Vector3(sphere.radius, sphere.radius, sphere.radius);
+    EVec3 extent = EVec3(sphere.radius, sphere.radius, sphere.radius);
     min = sphere.center - extent;
     max = sphere.center + extent;
 }
 
 inline EBox EBox::Expanded(float by) const // 0x00413e20
 {
-    Vector3 v(by, by, by);
+    EVec3 v(by, by, by);
     return EBox(min - v, max + v);
 }
 
-inline void EBox::Include(const Vector3 &point) // 0x00413b50
+inline void EBox::Include(const EVec3 &point) // 0x00413b50
 {
     if (point.x < min.x)
         min.x = point.x;
@@ -139,54 +139,54 @@ inline void EBox::Include(const ESphere &sphere) // 0x00413d00
         max.z = sphere.center.z + sphere.radius;
 }
 
-inline Vector3 TransformPoint(const EMatrix &matrix, const Vector3 &point) { return matrix.TransformPoint(point); }
+inline EVec3 TransformPoint(const EMat4 &matrix, const EVec3 &point) { return matrix.TransformPoint(point); }
 
-struct ETriangle {
-    ETriangle() {}
-    ETriangle(const Vector3 &a, const Vector3 &b, const Vector3 &c)
+struct ETri3 {
+    ETri3() {}
+    ETri3(const EVec3 &a, const EVec3 &b, const EVec3 &c)
     {
-        (Vector3 &)v[0] = a;
-        (Vector3 &)v[1] = b;
-        (Vector3 &)v[2] = c;
+        (EVec3 &)v[0] = a;
+        (EVec3 &)v[1] = b;
+        (EVec3 &)v[2] = c;
     }
-    Vector3 GetPoint(const Vector2 &uv) const;
-    Vector2 GetBarycentric(const Vector3 &point) const;
-    Vector3 GetCircumcenter() const;
-    Vector3 GetBoundingCenter() const;
-    void Project(const Vector3 &axis, float &fMin, float &fMax) const;
-    int CountSharedVertices(const ETriangle &o, float eps) const;
+    EVec3 GetPoint(const EVec2 &uv) const;
+    EVec2 GetBarycentric(const EVec3 &point) const;
+    EVec3 GetCircumcenter() const;
+    EVec3 GetBoundingCenter() const;
+    void CalculateProjection(const EVec3 &axis, float &fMin, float &fMax) const;
+    int CountSharedVertices(const ETri3 &o, float eps) const;
 
     EZeroVector3 v[3];
 };
 
 struct ESegment2 {
-    Vector2 GetEnd() const { return start + dir * length; }    // 0x006970c0
+    EVec2 GetEnd() const { return start + dir * length; }    // 0x006970c0
 
-    Vector2 start;
-    Vector2 dir;        // 0x08, unit length
+    EVec2 start;
+    EVec2 dir;        // 0x08, unit length
     float length;       // 0x10
 };
 
 struct ETriangle2 {
-    Vector2 GetPoint(const Vector2 &uv) const;
-    Vector2 GetBarycentric(const Vector2 &point) const;
+    EVec2 GetPoint(const EVec2 &uv) const;
+    EVec2 GetBarycentric(const EVec2 &point) const;
 
-    Vector2 v[3];
+    EVec2 v[3];
 };
 
 // A cube given by its lowest corner, or by its center and half its size.
 struct ECube {
-    Vector3 pos;
+    EVec3 pos;
     float size;
 };
 
 struct EFrustum {
-    void Set(float fov, float width, float height, float zn, float zf, const Vector3 &eye, const Vector3 &direction, const Vector3 &up);    // 0x006a0380, provisional name
-    void SetCorners(const EMatrix &matrix);     // 0x006a04f0, provisional name
+    void Set(float fov, float width, float height, float zn, float zf, const EVec3 &eye, const EVec3 &direction, const EVec3 &up);    // 0x006a0380, provisional name
+    void SetCorners(const EMat4 &matrix);     // 0x006a04f0, provisional name
 
     bool m_valid;
     EPlane m_planes[6];     // 0x04
-    Vector3 m_corners[8];   // 0x64
+    EVec3 m_corners[8];   // 0x64
     EBox m_box;            // 0xc4
 };
 
@@ -197,15 +197,15 @@ enum {
     TRIANGLE_FACE = 0x3000
 };
 
-float SqrDistanceToTriangle(const Vector3 &point, const ETriangle &tri, float *s, float *t);
+float SqrDistanceToTriangle(const EVec3 &point, const ETri3 &tri, float *s, float *t);
 
 // A curve between two points, with the speed at both ends. Names are provisional.
-struct ECurve {
-    ECurve() {}                             // 0x00430130
-    void SetPoints(const Vector3 *points);  // 0x006a08b0, of four points; the curve joins the middle two
-    void SetPoints(const Vector3 *points, float tension, float continuity, float bias);     // 0x006a09d0
-    Vector3 Evaluate(float t) const;        // 0x006a0bc0
-    Vector3 GetVelocity(float t) const;     // 0x006a0cf0
+struct EPositionCurveSegment {
+    EPositionCurveSegment() {}                             // 0x00430130
+    void InitCatmullRom(const EVec3 *points);  // 0x006a08b0, of four points; the curve joins the middle two
+    void InitKochanekBartels(const EVec3 *points, float tension, float continuity, float bias);     // 0x006a09d0
+    EVec3 Evaluate(float t) const;        // 0x006a0bc0
+    EVec3 GetVelocity(float t) const;     // 0x006a0cf0
 
     EZeroVector3 m_points[2];               // 0x00
     EZeroVector3 m_tangents[2];             // 0x18

@@ -21,12 +21,12 @@ public:
     EInvisibilityEntity(EDomain *domain, const char *name);
     virtual ~EInvisibilityEntity(); // 0x005e9950
     void *operator new(size_t size) { return _aligned_malloc(size, 16); }
-    virtual void Vf48();
-    virtual void Vf4c();
-    void Stop();                    // 0x005e99c0, provisional name
+    virtual void RequestRender();
+    virtual void RunAffectors();
+    void Init();                    // 0x005e99c0
     void HopThroughLasso();
-    void SetTime(void *entity, float secs);
-    void RemoveDeleted();           // 0x005ea390, provisional name
+    void AddEntity(void *entity, float secs);
+    void CleanupReferences();           // 0x005ea390
 
     int m_6c;                       // 0x6c
     EDataArray<EInvisible> *m_list; // 0x70, owned

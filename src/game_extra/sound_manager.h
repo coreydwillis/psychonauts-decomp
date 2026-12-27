@@ -6,11 +6,11 @@
 #include "engine.h"
 #include "pool_elements.h"
 
-typedef EPoolElement0x10_68f530 ESample;
-typedef EPoolElement0x28_68f600 ESound;
-typedef EPoolElement0x24_68fcd0 ESoundInstance;
-typedef EPoolElement0x1c EPlayingSound;
-typedef EPoolElement0x14_68fe60 ERangeLimit;
+typedef ESoundBank ESample;
+typedef ESoundCue ESound;
+typedef ESoundSource ESoundInstance;
+typedef EChannel EPlayingSound;
+typedef ELoopingSound ERangeLimit;
 
 struct EVoiceStatus {
     int m_isPlaying;                // 0x00
@@ -48,9 +48,9 @@ public:
     virtual int SetDistanceFactor(float factor);                       // 0xb8
     virtual void Vfbc(); virtual void Vfc0(); virtual void Vfc4();
     virtual int SetMasterVolume(float volume);                         // 0xc8
-    virtual int SetListenerPosition(const Vector3 *position);          // 0xcc
+    virtual int SetListenerPosition(const EVec3 *position);          // 0xcc
     virtual void Vfd0();
-    virtual int SetListenerOrientation(const Vector3 *dir, const Vector3 *up); // 0xd4
+    virtual int SetListenerOrientation(const EVec3 *dir, const EVec3 *up); // 0xd4
     virtual void Vfd8(); virtual void Vfdc(); virtual void Vfe0(); virtual void Vfe4();
     virtual void Vfe8();
     virtual int CreateVoice(void **voice);                             // 0xec
@@ -72,7 +72,7 @@ public:
     virtual void Vf13c(); virtual void Vf140();
     virtual int SetVoiceParameter(void *voice, float value);           // 0x144
     virtual int SetVoiceMode(void *voice, int relative);               // 0x148
-    virtual int SetVoicePosition(void *voice, const Vector3 *position); // 0x14c
+    virtual int SetVoicePosition(void *voice, const EVec3 *position); // 0x14c
     virtual void Vf150(); virtual void Vf154(); virtual void Vf158(); virtual void Vf15c();
     virtual void Vf160(); virtual void Vf164(); virtual void Vf168(); virtual void Vf16c();
     virtual void Vf170(); virtual void Vf174(); virtual void Vf178(); virtual void Vf17c();
@@ -108,91 +108,91 @@ enum ESoundCategory {
 
 class EISACTSoundManager : public ESoundManager {
 public:
-    virtual void Vf0c(void *handle);
-    virtual void ReleaseSample(void *sample);
-    virtual void DeleteSound(void *sound);
-    virtual const char *GetSoundName(void *sound);
-    virtual void *Play(void *sound, void *sound_instance, bool force);
-    virtual void Stop(void *sound, void *entity_instance, void *sound_instance);
-    virtual bool IsPlaying(void *sound);
-    virtual void StopOnInstance(void *instance);
-    virtual int GetPlayCount(void *sound);
-    virtual int GetCueLength(void *sound);
-    virtual bool HasFlag(void *sound, int flag);
-    virtual bool IsAvailable();
-    virtual void Update(float seconds);
-    virtual int Vf50();
+    virtual void UnregisterWaveBank(void *handle);
+    virtual void DeleteSoundBank(void *sample);
+    virtual void DeleteSoundCue(void *sound);
+    virtual const char *GetCueName(void *sound);
+    virtual void *PlaySoundCue(void *sound, void *sound_instance, bool force);
+    virtual void StopSoundCue(void *sound, void *entity_instance, void *sound_instance);
+    virtual bool SoundCueIsPlaying(void *sound);
+    virtual void StopSoundsOnSource(void *instance);
+    virtual int SoundCueNumRefs(void *sound);
+    virtual int SoundCueLength(void *sound);
+    virtual bool IsSoundCueInCategory(void *sound, int flag);
+    virtual bool IsActive();
+    virtual void DoWork(float seconds);
+    virtual int ProcessNotifications();
     virtual bool IsDolbyDigital();
     virtual void StopAll();
     virtual void StopCategory(int category);
-    virtual void Vf60(int category);
+    virtual void SetSoundMuted(int category);
     virtual void MuteCategory(int category, float seconds);
-    virtual void Vf68();
+    virtual void MuteNonCutscene();
     virtual void UnmuteCategory(int category);
-    virtual void Vf70();
+    virtual void UnmuteNonCutscene();
     virtual void PauseAll();
     virtual void PauseCategory(int category);
     virtual void ResumeAll();
     virtual void ResumeCategory(int category);
     virtual void PauseNonMenu();
     virtual void ResumeNonMenu();
-    virtual void PauseWorld();
-    virtual void ResumeWorld();
-    virtual void SetCategoryVolume(int category, float volume, float time);
-    virtual void ApplyCategoryVolume(int category, float volume);
+    virtual void PauseNonBubble();
+    virtual void ResumeNonBubble();
+    virtual void SetDesiredCategoryVolume(int category, float volume, float time);
+    virtual void SetCategoryVolume(int category, float volume);
     virtual void SetMusicVolume(float volume, float time);
     virtual void SetFXVolume(float volume, float time);
     virtual void SetVoiceVolume(float volume, float time);
     virtual void SetMasterVolume(float volume, float time);
     virtual void SetDucking(bool enable);
-    virtual float GetTargetVolume(int category);
-    virtual float GetVolume(int category);
-    virtual float GetBaseLevel(int category);
-    virtual int Vfbc(int category);
+    virtual float GetDesiredCategoryVolume(int category);
+    virtual float GetActualCategoryVolume(int category);
+    virtual float GetCategoryAdjustment(int category);
+    virtual int GetRealXACTVolume(int category);
     virtual void SetTriggerVariable(unsigned int variable, float value, unsigned int unknown);
     virtual float GetTriggerVariable(unsigned int variable);
     virtual void SetParameterControl(const char *name, float value, void *instance, void *sound);
-    virtual void *NewInstance(void *owner, const Vector3 &position, void **replaced);
-    virtual void DeleteInstance(void *instance, void *owner);
-    virtual bool UpdateInstance(void *instance, const Vector3 &position);
+    virtual void *RequestSoundSource(void *owner, const EVec3 &position, void **replaced);
+    virtual void FreeSoundSource(void *instance, void *owner);
+    virtual bool ProcessSoundSource(void *instance, const EVec3 &position);
     virtual void SetDistanceFactor(float factor);
     virtual void SetRolloffFactor(float factor);
-    virtual void SetEcho(void *instance, bool enable);
-    virtual bool IsCategoryPlaying(void *instance, int category);
+    virtual void SetSoundSourceEcho(void *instance, bool enable);
+    virtual bool IsSourcePlayingCategory(void *instance, int category);
     virtual bool IsEntityPlayingCategory(EEntity *entity, int category);
-    virtual void AttachInstance(EEntity *entity, void *sound_instance);
-    virtual void MuteInstance(void *owner, bool mute);
-    virtual void SetListenerPosition(const Vector3 &position);
-    virtual void SetListenerOrientation(const Vector3 &dir, const Vector3 &up);
-    virtual void Vffc();
-    virtual void DumpSounds(bool all);
-    virtual void DumpChannels();
-    virtual void Vf108();
+    virtual void AssociateEntityWithInstance(EEntity *entity, void *sound_instance);
+    virtual void SetSoundSourceSleeping(void *owner, bool mute);
+    virtual void SetListenerPosition(const EVec3 &position);
+    virtual void SetListenerOrientation(const EVec3 &dir, const EVec3 &up);
+    virtual void CommitListenerSettings();
+    virtual void DebugDumpSounds(bool all);
+    virtual void DumpConcurrency();
+    virtual void ClearConcurrency();
     virtual void Set2DAttenuation(int value);
-    virtual int Vf110();
-    virtual bool Vf114(int);
+    virtual int GetMemUsage();
+    virtual bool loadEffectsImage(int);
     float GetMusicParameter() { return m_musicParameter; }
-    void StopInstance(unsigned int id, bool now);
-    void StopInstance(ESoundInstance *instance, bool now);
-    void StopSound(unsigned int id, bool now);
-    ESample *FindSample(unsigned int id);
-    ESoundInstance *FindFarthestInstance();
-    ESoundBankName *FindBank(const char *path);
-    int LoadBank(const char *path, bool fromMemory, void *data, bool flag);
+    void stopAllBySource(unsigned int id, bool now);
+    void stopAllBySource(ESoundInstance *instance, bool now);
+    void stopAllByCue(unsigned int id, bool now);
+    ESample *GetSoundBank(unsigned int id);
+    ESoundInstance *getFurthestSoundSource();
+    ESoundBankName *isactFindSampleBank(const char *path);
+    int isactLoadSampleBank(const char *path, bool fromMemory, void *data, bool flag);
     void ReleaseBank(int index);
     void *GetGroup(int category);
-    float ToGroupVolume(float volume);
+    float isactVolume(float volume);
     void FindGroups();
-    bool FindCategory(void *group, int *category);
-    bool CanPlay(ESound *sound);
-    unsigned int GetStreamCount();          // 0x0068f3b0
-    void *GetStream(unsigned int index);    // 0x0068f3d0
+    bool isactGetCategoryFromGroupHandle(void *group, int *category);
+    bool isactVoiceCheck(ESound *sound);
+    unsigned int GetNumOpenALDeviceStrings();          // 0x0068f3b0
+    void *GetOpenALDeviceString(unsigned int index);    // 0x0068f3d0
 
     int m_bytes;                            // 0x04, memory used by sounds
     bool m_available;                       // 0x08
     bool m_dolbyDigital;                    // 0x09
     char padc[0x18 - 0xa];
-    EDataArray<EPoolElement0x10_68f4e0> *m_18;  // 0x18
+    EDataArray<EWaveBank> *m_18;  // 0x18
     EDataArray<ESample> *m_samples;         // 0x1c
     EDataArray<ESound> *m_sounds;           // 0x20
     EDataArray<ESoundInstance> *m_instances;    // 0x24
@@ -201,9 +201,9 @@ public:
     float m_musicVolume;                    // 0x30
     bool m_ducking;                         // 0x34
     char pad35[0x3c - 0x35];
-    Vector3 m_listenerPosition;             // 0x3c
-    Vector3 m_listenerDir;                  // 0x48
-    Vector3 m_listenerUp;                   // 0x54
+    EVec3 m_listenerPosition;             // 0x3c
+    EVec3 m_listenerDir;                  // 0x48
+    EVec3 m_listenerUp;                   // 0x54
     EDataArray<EPlayingSound> *m_playing;   // 0x60
     ESoundBankName *m_banks[0x100];         // 0x64, the loaded ones
     void *m_defaultInstance;                // 0x464, provisional name
@@ -219,9 +219,9 @@ extern EISACTSoundManager *g_isactSoundManager;     // 0x007932fc
 extern int g_soundResult;                   // 0x007932c0
 extern int g_soundFrame;                    // 0x00793304
 extern EDataArray<ERangeLimit> g_rangeLimits;   // 0x00793308
-extern Vector3 g_soundOrigin;               // 0x007952b8
-extern Vector3 g_soundUp;                   // 0x007952e0
-extern Vector3 g_soundForward;              // 0x007952ec
+extern EVec3 g_soundOrigin;               // 0x007952b8
+extern EVec3 g_soundUp;                   // 0x007952e0
+extern EVec3 g_soundForward;              // 0x007952ec
 
 extern ESoundBankName g_soundBankNames[102];    // 0x00781880
 extern const char *g_soundGroupNames[SOUND_CATEGORIES];     // 0x00781bb0

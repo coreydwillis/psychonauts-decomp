@@ -8,11 +8,11 @@ class ETriggerBase {
 public:
     ETriggerBase();                                     // 0x00485550
     virtual ~ETriggerBase();                            // 0x00, 0x00485660
-    virtual bool AddListener(EScriptObject *listener);  // 0x04, 0x004858a0
-    virtual bool CheckEntity(EEntity *ent);             // 0x08
+    virtual bool HasInContents(EScriptObject *listener);  // 0x04, 0x004858a0
+    virtual bool Contains(EEntity *ent);             // 0x08
     virtual void ParentMoved(EPhysics *phys);           // 0x0c
     virtual void Vf10();
-    virtual EAABB GetAABB();                            // 0x14
+    virtual EAABB GetCollisionBoundingBox();                            // 0x14
     virtual void ProcessIntersection(const struct ESweepHitQuery &query, bool flag); // 0x18
     virtual void Vf1c();
     virtual void Vf20();
@@ -21,13 +21,13 @@ public:
     virtual void RequestRender();                       // 0x2c
     virtual const char *GetName();                      // 0x30
 
-    void SetScene(class EScene *scene);                 // 0x004859f0
+    void SetCollisionManager(class ECollisionManager *scene);                 // 0x004859f0
     void SetSleeping(bool sleeping);                    // 0x00485a40
-    void DrawDebugLabel(const char *label, const Vector3 &pos); // 0x00485ab0, provisional name
-    void SetOwnerScene(EEntity *ent);                   // 0x00485700
+    void RequestRenderListenerNames(const char *label, const EVec3 &pos); // 0x00485ab0
+    void Init(EEntity *ent);                   // 0x00485700
     void FormatDefaultName(char *buf, int cap);         // 0x004857a0
-    bool RemoveListener(EScriptObject *listener);
-    void RemoveDeletedListeners();                      // 0x00485720, provisional name
+    bool UnregisterListener(EScriptObject *listener);
+    void CleanupReferences();                      // 0x00485720
     int GetType() { return m_type; }
     int GetHandle() { return m_handle; }
     struct ETriggerSet *GetSet() { return m_set; }
@@ -44,30 +44,30 @@ public:
     struct ETriggerSet *m_set;      // 0x24, provisional
 };
 
-class ETriggerVolume : public ETriggerBase {
+class ETriggerWithContents : public ETriggerBase {
 public:
-    ETriggerVolume();                                   // 0x00485c20
-    virtual bool AddListener(EScriptObject *listener);  // 0x04, 0x00485cc0
+    ETriggerWithContents();                                   // 0x00485c20
+    virtual bool HasInContents(EScriptObject *listener);  // 0x04, 0x00485cc0
     virtual const char *GetName();                      // 0x30, 0x00485c70
 
     bool ContainsEntity(EEntity *ent);                  // 0x00485d50
-    void RemoveDeleted();                               // 0x00486170, provisional name
-    void AddEntity(EEntity *ent, Vector3 *position);    // 0x00486200, provisional name
-    void RemoveEntity(EEntity *ent, Vector3 *position); // 0x004862d0, provisional name
+    void CleanupReferences();                               // 0x00486170
+    void AddEntity(EEntity *ent, EVec3 *position);    // 0x00486200
+    void RemoveEntity(EEntity *ent, EVec3 *position); // 0x004862d0
     void RemoveEntity(EEntity *ent);                    // 0x00485c50, provisional name
-    void RemoveAllEntities();                           // 0x00485db0, provisional name
-    void Notify(const char *message, EEntity *ent, Vector3 *position);  // 0x00486360, provisional name
-    void NotifyOne(EScriptObject *listener, const char *message, EEntity *ent); // 0x004864c0
+    void Reset();                           // 0x00485db0
+    void BroadcastEnterExit(const char *message, EEntity *ent, EVec3 *position);  // 0x00486360
+    void SendOneEnterExit(EScriptObject *listener, const char *message, EEntity *ent); // 0x004864c0
 
     TArray<EEntity *> m_entities;   // 0x28, what is inside; provisional name
 };
 
 // whatever keeps the trigger volumes sorted for queries; name provisional
 struct ETriggerSet {
-    void Update(ETriggerVolume *volume);    // 0x0040c530, provisional name
+    void Update(ETriggerWithContents *volume);    // 0x0040c530
 };
 
 // Looks for the volume by name.
-ETriggerVolume *FindTriggerVolume(const char *name, class ETriggerA8 *mesh, EScriptObject *so, bool unknown);  // 0x005a1640, provisional name
+ETriggerWithContents *FindTriggerVolume(const char *name, class EMesh *mesh, EScriptObject *so, bool unknown);  // 0x005a1640, provisional name
 
 #endif

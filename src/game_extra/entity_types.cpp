@@ -25,18 +25,18 @@ EMoverEntity::EMoverEntity(EDomain *domain, const char *name) : EMeshEntity(doma
     m_physicsCreated = false;
 }
 
-void EMoverEntity::CreatePhysics() // 0x005ec6f0
+void EMoverEntity::ResetPhysics() // 0x005ec6f0
 {
     if (!m_physicsCreated)
         SetPhysics(new EMoverPhysics(this));
     m_physicsCreated = true;
 }
 
-void EMoverEntity::OnSupporting(EEntity *other) // 0x005ec760
+void EMoverEntity::onSupporting(EEntity *other) // 0x005ec760
 {
     EPhysics *rider = other->GetPhysics();
     GetPhysics()->AddRider(rider);
-    EEntity::OnSupporting(other);
+    EEntity::onSupporting(other);
 }
 
 EPlayerEntity::EPlayerEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x005eea70
@@ -64,7 +64,7 @@ EPlayerEntity::EPlayerEntity(EDomain *domain, const char *name) : EMeshEntity(do
     m_lookBoxHeight = 700.0f;
 }
 
-void EPlayerEntity::Vf40(int unknown) // 0x005f1ff0
+void EPlayerEntity::onSoundCallback(int unknown) // 0x005f1ff0
 {
     m_187_2 = true;
 }
@@ -88,13 +88,13 @@ void EPsiBlastEntity::Update() // 0x005f5460
 ERopeEntity::ERopeEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x005f70a0
     m_110(0), m_134(0.0f), m_138(40.0f), m_k(50.0f), m_m(0.3f), m_damp(2.0f)
 {
-    SetEnds(g_zeroVector, g_zeroVector);
+    SetEndpoints(g_zeroVector, g_zeroVector);
 }
 
 ETelekinesisEntity::ETelekinesisEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x005f87c0
     m_114(0), m_11c(0), m_12c(0), m_130(0), m_13c(1300.0f), m_140(300.0f), m_148(0.0f),
     m_14c(0.0f, 0.0f, 0.0f), m_159(false), m_15a(false), m_15e(true), m_15f(true),
-    m_168(100.0f), m_16c(1000.0f), m_210(EMatrix::IDENTITY), m_2a0(true), m_310(0.0f)
+    m_168(100.0f), m_16c(1000.0f), m_210(EMat4::IDENTITY), m_2a0(true), m_310(0.0f)
 {
     // the other owned entities are set in Init, 0x005f8b40
 }
@@ -104,14 +104,14 @@ ETelekinesisEntity::~ETelekinesisEntity() // 0x005f9980
 }
 
 EThoughtBubbleEntity::EThoughtBubbleEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x00608e10
-    m_trail(0), m_190(EMatrix::IDENTITY)
+    m_trail(0), m_190(EMat4::IDENTITY)
 {
     // the owned entities are set in Init, 0x00609000
 }
 
-void EThoughtBubbleEntity::Vf48() // 0x0060bc50
+void EThoughtBubbleEntity::RequestRender() // 0x0060bc50
 {
-    EMeshEntity::Vf48();
+    EMeshEntity::RequestRender();
 }
 
 ETightropeEntity::ETightropeEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name), // 0x006100c0
@@ -120,7 +120,7 @@ ETightropeEntity::ETightropeEntity(EDomain *domain, const char *name) : EMeshEnt
 {
 }
 
-void ETightropeEntity::CreatePhysics() // 0x00610260
+void ETightropeEntity::ResetPhysics() // 0x00610260
 {
     SetPhysics(new ETightropePhysics(this));
 }
@@ -137,12 +137,12 @@ ETrampolineEntity::~ETrampolineEntity() // 0x00612480
     delete m_vertices;
 }
 
-void ETrampolineEntity::Simulate(float ms) // 0x006124d0
+void ETrampolineEntity::ProcessFrame(float ms) // 0x006124d0
 {
     float secs = ms * 0.001;
-    EMeshEntity::Simulate(ms);
-    UpdateBouncer();
-    UpdateSurface();
+    EMeshEntity::ProcessFrame(ms);
+    DoBounce();
+    CalculateCenter();
 }
 
 ETrapezeEntity::ETrapezeEntity(EDomain *domain, const char *name) : EMeshEntity(domain, name) // 0x00614720
@@ -152,7 +152,7 @@ ETrapezeEntity::ETrapezeEntity(EDomain *domain, const char *name) : EMeshEntity(
     m_swinging = false;
 }
 
-void ETrapezeEntity::CreatePhysics() // 0x00614800
+void ETrapezeEntity::ResetPhysics() // 0x00614800
 {
     SetPhysics(new ETrapezePhysics(this));
 }
@@ -167,29 +167,29 @@ EFirestartingEntity::~EFirestartingEntity() // 0x005e9700
 {
 }
 
-void EFirestartingEntity::Init(EDomain *domain) // 0x005e96c0
+void EFirestartingEntity::InitEntity(EDomain *domain) // 0x005e96c0
 {
-    EEntity::Init(domain);
+    EEntity::InitEntity(domain);
     SetFlag(1, false);
     m_interestLevel = 0;
     SetFlag(1, false);
 }
 
-void EFirestartingEntity::Stop() // 0x005e9720
+void EFirestartingEntity::Init() // 0x005e9720
 {
     SetFlag(1, false);
 }
 
-void EFirestartingEntity::Simulate(float ms) // 0x005e9740
+void EFirestartingEntity::ProcessFrame(float ms) // 0x005e9740
 {
-    EEntity::Simulate(ms);
+    EEntity::ProcessFrame(ms);
 }
 
-void EFirestartingEntity::Vf48() // 0x005e9760
+void EFirestartingEntity::RequestRender() // 0x005e9760
 {
 }
 
-void EFirestartingEntity::Vf4c() // 0x005e9680
+void EFirestartingEntity::RunAffectors() // 0x005e9680
 {
 }
 
@@ -210,61 +210,61 @@ EKnapsackEntity::EKnapsackEntity(EDomain *domain, const char *name) : EEntity(do
     m_94 = 0;
 }
 
-void EKnapsackEntity::Vf48() // 0x005eb9d0
+void EKnapsackEntity::RequestRender() // 0x005eb9d0
 {
 }
 
-void EKnapsackEntity::Vf4c() // 0x005eaf40
+void EKnapsackEntity::RunAffectors() // 0x005eaf40
 {
 }
 
-bool EKnapsackEntity::Vf64(int unknown) // 0x005eaf50
+bool EKnapsackEntity::CheckForCollision(int unknown) // 0x005eaf50
 {
     return false;
 }
 
-bool EKnapsackEntity::HasMesh() // 0x005eaf60
+bool EKnapsackEntity::IsMeshEntity() // 0x005eaf60
 {
     return false;
 }
 
-void EPsiBlastEntity::Init(EDomain *domain) // 0x005f3f50
+void EPsiBlastEntity::InitEntity(EDomain *domain) // 0x005f3f50
 {
-    EMeshEntity::Init(domain);
-    Load("PsiBlast", GetName(), 0, false, true, true);
+    EMeshEntity::InitEntity(domain);
+    AttachScript("PsiBlast", GetName(), 0, false, true, true);
 }
 
-void ETrapezeEntity::Init(EDomain *domain) // 0x006147a0
+void ETrapezeEntity::InitEntity(EDomain *domain) // 0x006147a0
 {
-    EMeshEntity::Init(domain);
-    m_mesh->SetRotation(Vector3(0.0f, 0.0f, 0.0f));
+    EMeshEntity::InitEntity(domain);
+    m_mesh->SetRotation(EVec3(0.0f, 0.0f, 0.0f));
     SetFlag(4, true);
 }
 
-void ETightropeEntity::LoadChunk(unsigned int *chunk) // 0x006108b0
+void ETightropeEntity::ReadInitData(unsigned int *chunk) // 0x006108b0
 {
-    EEntity::LoadChunk(chunk);
+    EEntity::ReadInitData(chunk);
     if (m_splineCollision) {
         m_splineCollision->m_radius = 90.0f;
-        GetPhysics()->UpdateMode1();
+        GetPhysics()->UpdateCollision();
     }
 }
 
-void EPlayerEntity::CreatePhysics() // 0x005eeec0
+void EPlayerEntity::ResetPhysics() // 0x005eeec0
 {
     SetPhysics(NewPlayerPhysics(this));
     GetPhysics()->GetTriCache(true);
 }
 
-void EThoughtBubbleEntity::UpdateCollision() // 0x00608f50
+void EThoughtBubbleEntity::SetupDefaultCollision() // 0x00608f50
 {
     ECollideSphere sphere;
-    sphere.m_center = Vector3(0.0f, 0.0f, 0.0f);
+    sphere.m_center = EVec3(0.0f, 0.0f, 0.0f);
     sphere.m_radius = 50.0f;
     GetPhysics()->SetIgnoreEntity((EEntity *)g_game->GetPlayerControl(), 3.0f);
     GetPhysics()->SetMode(1, false);
     GetPhysics()->SetMode(2, false);
-    GetPhysics()->SetCollideSpheres(&sphere, 1);
+    GetPhysics()->SetCollision(&sphere, 1);
 }
 
 EPhysics *NewPlayerPhysics(EEntity *entity) // 0x004660e0
@@ -277,7 +277,7 @@ ETightropePhysics::ETightropePhysics(EEntity *entity) : EPhysics(entity) // 0x00
 }
 
 EMoverPhysics::EMoverPhysics(EEntity *entity) : EPhysics(entity), m_rb(GetEntity()), // 0x005ec7d0
-    m_contactIndex(-1), m_230(false), m_240(EMatrix::IDENTITY), m_280(EMatrix::IDENTITY)
+    m_contactIndex(-1), m_230(false), m_240(EMat4::IDENTITY), m_280(EMat4::IDENTITY)
 {
 }
 
@@ -293,9 +293,9 @@ ETrapezePhysics::ETrapezePhysics(EEntity *entity) : EPhysics(entity) // 0x00614b
     m_collideType = 4;
 }
 
-void EBallTrailEntity::Init(EDomain *domain) // 0x005e8680
+void EBallTrailEntity::InitEntity(EDomain *domain) // 0x005e8680
 {
-    EMeshEntity::Init(domain);
+    EMeshEntity::InitEntity(domain);
     m_owner = 0;
     m_114 = false;
     m_13c = 0.3f;
@@ -303,12 +303,12 @@ void EBallTrailEntity::Init(EDomain *domain) // 0x005e8680
     m_134 = 0.7f;
     m_138 = 2.0f;
     LoadMesh("characters/ThoughtBubbleTail.plb", 0);
-    SetCount(3);
+    SetNumMeshes(3);
     m_segments[0].m_0 = 65.0f;
     GetPhysics()->SetMode(4, true);
 }
 
-void EBallTrailEntity::UpdateCollision() // 0x005e8740
+void EBallTrailEntity::SetupDefaultCollision() // 0x005e8740
 {
     EPhysics *physics = GetPhysics();
     physics->SetMode(1, false);
@@ -342,13 +342,13 @@ void EMMGravityEntity::Unregister(EEntity *ent) // 0x005ebc00
     }
 }
 
-void EPlayerEntity::OnDelete() // 0x005eee50
+void EPlayerEntity::InternalDelayedDelete() // 0x005eee50
 {
-    EEntity::OnDelete();
-    g_game->DeleteLater(m_110);
-    g_game->DeleteLater(m_114);
-    g_game->DeleteLater(m_bubble);
-    g_game->DeleteLater(m_backpack);
+    EEntity::InternalDelayedDelete();
+    g_game->DelayedDelete(m_110);
+    g_game->DelayedDelete(m_114);
+    g_game->DelayedDelete(m_bubble);
+    g_game->DelayedDelete(m_backpack);
 }
 
 // Lets go of the entities that are being deleted.
@@ -372,23 +372,23 @@ void EPlayerEntity::Update() // 0x005eef00
     EMeshEntity::Update();
 }
 
-void ETelekinesisEntity::OnDelete() // 0x005f9560
+void ETelekinesisEntity::InternalDelayedDelete() // 0x005f9560
 {
-    EEntity::OnDelete();
-    g_game->DeleteLater(m_128);
-    g_game->DeleteLater(m_120);
-    g_game->DeleteLater(m_124);
-    g_game->DeleteLater(m_118);
+    EEntity::InternalDelayedDelete();
+    g_game->DelayedDelete(m_128);
+    g_game->DelayedDelete(m_120);
+    g_game->DelayedDelete(m_124);
+    g_game->DelayedDelete(m_118);
 }
 
-void EThoughtBubbleEntity::OnDelete() // 0x00609380
+void EThoughtBubbleEntity::InternalDelayedDelete() // 0x00609380
 {
-    EEntity::OnDelete();
-    g_game->DeleteLater(m_110);
-    g_game->DeleteLater(m_114);
+    EEntity::InternalDelayedDelete();
+    g_game->DelayedDelete(m_110);
+    g_game->DelayedDelete(m_114);
     for (unsigned int i = 0; i < 3; i++)
-        g_game->DeleteLater(m_118[i]);
-    g_game->DeleteLater(m_124);
+        g_game->DelayedDelete(m_118[i]);
+    g_game->DelayedDelete(m_124);
 }
 
 void EThoughtBubbleEntity::Update() // 0x00609410

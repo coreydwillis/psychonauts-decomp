@@ -38,7 +38,7 @@ void ECamera::ClearPath()
     m_path = 0;
 }
 
-bool ECamera::IsPathRunning()
+bool ECamera::ClearScriptCameraPath()
 {
     return m_path != 0;
 }
@@ -51,7 +51,7 @@ void ECamera::SetTertiaryTarget(EMeshEntity *ent)
 }
 
 
-void ECamera::SetFloatingTarget(const Vector3 &pos)
+void ECamera::SetFloatingTarget(const EVec3 &pos)
 {
     m_hasFloatingTarget = true;
     m_floatingTarget = pos;
@@ -59,7 +59,7 @@ void ECamera::SetFloatingTarget(const Vector3 &pos)
 
 static const float kShakeMsPerSec = 1000.0f;
 
-void ECamera::StartShake(const Vector3 &amount, float secs, float period, float phase) // 0x004cdff0
+void ECamera::StartShakeRandom(const EVec3 &amount, float secs, float period, float phase) // 0x004cdff0
 {
     m_shakeTime = secs * kShakeMsPerSec;
     m_shakePeriod = period * kShakeMsPerSec;
@@ -68,7 +68,7 @@ void ECamera::StartShake(const Vector3 &amount, float secs, float period, float 
     m_shakeAmount = amount;
 }
 
-void ECamera::StartShakePeriodic(const Vector3 &amount, float period, float secs, float a, float b) // 0x004ce060
+void ECamera::StartShakePeriodic(const EVec3 &amount, float period, float secs, float a, float b) // 0x004ce060
 {
     m_periodicShakeTime = secs * kShakeMsPerSec;
     m_periodicShakeA = a * kShakeMsPerSec;
@@ -80,10 +80,10 @@ void ECamera::StartShakePeriodic(const Vector3 &amount, float period, float secs
 
 static const float kTargetDistance = 800.0f;
 
-Vector3 ECamera::GetTargetPosition() // 0x004cfb20
+EVec3 ECamera::GetTargetPosition() // 0x004cfb20
 {
-    Vector3 view = GetView();
-    Vector3 position = m_position;
+    EVec3 view = GetView();
+    EVec3 position = m_position;
     return position + view * kTargetDistance;
 }
 
@@ -102,31 +102,31 @@ void ECamera::SetTargetHeight(float height) // 0x004cdf80
     m_targetHeight = height;
 }
 
-void ECamera::SetRailPaths(void *a, void *b) // 0x00548e40
+void ECamera::SetRailCameraPaths(void *a, void *b) // 0x00548e40
 {
     m_railPathA = a;
     m_railPathB = b;
-    m_railLength = ComputeRailLength();
+    m_railLength = GetIdealT();
 }
 
-void ECamera::SetRadius(float radius) // 0x004e3940
+void ECamera::SetIdealRadius(float radius) // 0x004e3940
 {
-    float old = GetRadius();
+    float old = getCompoundIdealRadius();
     m_radius = radius;
     m_radiusOffset = 0.0f;
-    m_radiusOffset = old - GetRadius();
+    m_radiusOffset = old - getCompoundIdealRadius();
 }
 
 static const float kMaxAltitude = 60.0f;
 
-void ECamera::SetAltitude(float altitude) // 0x004e3a20
+void ECamera::SetIdealAltitude(float altitude) // 0x004e3a20
 {
     if (altitude < -kMaxAltitude || altitude > kMaxAltitude)
         return;
-    float old = GetAltitude();
+    float old = getCompoundIdealAltitude();
     m_altitude = altitude;
     m_altitudeOffset = 0.0f;
-    m_altitudeOffset = old - GetAltitude();
+    m_altitudeOffset = old - getCompoundIdealAltitude();
 }
 
 void ECamera::StopShake() // 0x004ce320
@@ -164,7 +164,7 @@ void ECamera::SetSecondaryTarget(void *ent, unsigned int mode, bool snap) // 0x0
         return;
     if (ent && !mode)
         return;
-    Vector3 before = GetTargetPoint(true);
+    EVec3 before = GetTargetPoint(true);
     m_secondaryTarget = (EEntity *)ent;
     m_secondaryMode = mode;
     if (snap)
@@ -175,21 +175,21 @@ void ECamera::SetSecondaryTarget(void *ent, unsigned int mode, bool snap) // 0x0
 
 // Once attached to an entity with physics the camera is moved to the attach
 // point at once.
-void ECamera::AttachTo(EMeshEntity *ent, const Vector3 &offset, const EQuat &rot, bool snap) // 0x004ce3d0
+void ECamera::AttachToEntity(EMeshEntity *ent, const EVec3 &offset, const EQuat &rot, bool snap) // 0x004ce3d0
 {
     m_attachEntity = ent;
     m_attachOffset = offset;
     m_attachRotation = rot;
     m_attachSnap = snap;
     if (ent && ent->GetPhysics()) {
-        Vector3 pos = GetAttachedPosition();
-        PlaceAt(pos, pos);
+        EVec3 pos = getDesiredUpVector();
+        setTargetUpVector(pos, pos);
     }
 }
 
 // With snap the camera keeps its current place as an offset from the new
 // fixed position; otherwise it moves there.
-void ECamera::SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, bool freePosition) // 0x004e3450
+void ECamera::SetFixedPosition(const EVec3 &pos, bool snap, bool keepTarget, bool freePosition) // 0x004e3450
 {
     m_fixedPosition = pos;
     m_keepTarget = keepTarget;
@@ -203,7 +203,7 @@ void ECamera::SetFixedPosition(const Vector3 &pos, bool snap, bool keepTarget, b
     }
 }
 
-Vector3 ECamera::WorldToScreen(const Vector3 &pos, bool scaled) // 0x004cfe20
+EVec3 ECamera::WorldToScreen(const EVec3 &pos, bool scaled) // 0x004cfe20
 {
     EVector4 myFrom;
     myFrom.x = pos.x;
@@ -211,7 +211,7 @@ Vector3 ECamera::WorldToScreen(const Vector3 &pos, bool scaled) // 0x004cfe20
     myFrom.z = pos.z;
     myFrom.w = 1.0f;
     EVector4 result = m_viewProjection.Transform(myFrom);
-    Vector3 at(SafeDivide(result.x, result.w), SafeDivide(result.y, result.w), result.z);
+    EVec3 at(SafeDivide(result.x, result.w), SafeDivide(result.y, result.w), result.z);
     unsigned int halfWidth = m_width / 2;
     unsigned int halfH = m_height / 2;
     at.x = halfWidth + halfWidth * at.x;

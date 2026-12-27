@@ -105,7 +105,7 @@ DiagnosticFile *EFileManager::Open(const char *name, unsigned int options, int m
     // resolvedPath/second are opaque resolver outputs; first is its path result.
     void *resolvedPath = 0;
     void *second = 0;
-    const char *first = ResolvePath(name, mode, &resolvedPath, &second);
+    const char *first = GetFullPath(name, mode, &resolvedPath, &second);
     if (resolvedPath && second) {
         return AcquirePackedFile(resolvedPath, second);
     } else {
@@ -116,7 +116,7 @@ DiagnosticFile *EFileManager::Open(const char *name, unsigned int options, int m
 }
 
 // 0x006a9730. Forwards an error code to the optional callback at +0x38.
-void EFileManager::ReportError(int code)
+void EFileManager::HandleError(int code)
 {
     if (m_errorCallback)
         m_errorCallback(code);
@@ -132,7 +132,7 @@ extern bool NativePathExists(const char *path); // 0x006a8490
 extern bool NativeDeleteFile(const char *path); // 0x006a8160
 extern bool NativeCopyFile(const char *src, const char *dst); // 0x006a7b60
 
-const char *EFileManager::StripPrefix(const char *path) // 0x006a8c30
+const char *EFileManager::hack_remove_workresource(const char *path) // 0x006a8c30
 {
     if (_strnicmp(path, "workresource", 12) == 0 && (path[12] == '/' || path[12] == '\\')) {
         path += 13;
@@ -142,11 +142,11 @@ const char *EFileManager::StripPrefix(const char *path) // 0x006a8c30
     return path;
 }
 
-bool EFileManager::FileExists(const char *name, int mode) // 0x006a9210
+bool EFileManager::Exists(const char *name, int mode) // 0x006a9210
 {
     void *z = 0;
     void *m = 0;
-    const char *a = ResolvePath(name, mode, &z, &m);
+    const char *a = GetFullPath(name, mode, &z, &m);
     if (z && m)
         return true;
     if (!a)
@@ -156,16 +156,16 @@ bool EFileManager::FileExists(const char *name, int mode) // 0x006a9210
     return NativePathExists(a);
 }
 
-bool EFileManager::DeleteFile(const char *name, int mode) // 0x006a9280
+bool EFileManager::Delete(const char *name, int mode) // 0x006a9280
 {
-    const char *path = ResolvePath(name, mode, 0, 0);
+    const char *path = GetFullPath(name, mode, 0, 0);
     return NativeDeleteFile(path);
 }
 
-bool EFileManager::CopyFile(const char *src, int srcMode, const char *dst, int dstMode) // 0x006a92c0
+bool EFileManager::Copy(const char *src, int srcMode, const char *dst, int dstMode) // 0x006a92c0
 {
-    const char *a = ResolvePath(src, srcMode, 0, 0);
-    const char *z = ResolvePath(dst, dstMode, 0, 0);
+    const char *a = GetFullPath(src, srcMode, 0, 0);
+    const char *z = GetFullPath(dst, dstMode, 0, 0);
     return NativeCopyFile(a, z);
 }
 
@@ -371,7 +371,7 @@ template <> void TArray<SearchPathEntry>::Clear() // 0x006a9ab0
     Reserve(sizeof(SearchPathEntry), 0);
 }
 
-class EFileManagerDtorLayout {
+class EFileManager_6a8ab0 {
 public:
     virtual void Vf00();
     const char *m_04;
@@ -380,19 +380,19 @@ public:
     const char *m_10;
     EString m_14;
     TArray<SearchPathEntry> m_20;
-    ~EFileManagerDtorLayout();
+    ~EFileManager_6a8ab0();
 };
 
-EFileManagerDtorLayout::~EFileManagerDtorLayout() // 0x006a8ab0
+EFileManager_6a8ab0::~EFileManager_6a8ab0() // 0x006a8ab0
 {
     free(m_0c);
 }
 
 extern PackageEntry *FindPackageEntry(PackageHeader *pkg, const char *name); // 0x006aa840
 
-const char *EFileManager::ResolvePath(const char *name, int mode, void **first, void **second) // 0x006a8ca0
+const char *EFileManager::GetFullPath(const char *name, int mode, void **first, void **second) // 0x006a8ca0
 {
-    name = StripPrefix(name);
+    name = hack_remove_workresource(name);
     char cleanName[260];
     int a = 0;
     for (a = 0; name[a] && a < 259; a++) {

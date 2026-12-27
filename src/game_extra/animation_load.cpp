@@ -13,7 +13,7 @@ DiagnosticFile *OpenMemoryFile(void *data, unsigned int size, int mode);    // 0
 
 inline unsigned short Max(unsigned short a, unsigned short b) { return a > b ? a : b; }
 
-bool AnimationStub::Load(const char *name) // 0x00495bf0
+bool ESkelAnimShared_495b20::Init(const char *name) // 0x00495bf0
 {
     DiagnosticFile *file = 0;
     m_name = CopyFileName(name, 9);
@@ -26,10 +26,10 @@ bool AnimationStub::Load(const char *name) // 0x00495bf0
         if (!file)
             goto failed;
     }
-    bytes = file->Size();
+    bytes = file->GetFilesize();
     {
         EFileReader reader(file, 0);
-        if (!Load(&reader, bytes))
+        if (!InitFromFile(&reader, bytes))
             goto failed;
     }
     if (m_header.m_version == OLD_VERSION) {
@@ -51,13 +51,13 @@ failed:
 }
 
 // Loads only the movement of the root bone.
-void AnimationStub::LoadReduced(const char *name, EFileReader *reader) // 0x00495e60
+void ESkelAnimShared_495b20::InitAsStub(const char *name, EFileReader *reader) // 0x00495e60
 {
     m_name = CopyFileName(name, 9);
     reader->ReadBytes(&m_field60, 4);
     reader->ReadBytes(&m_field64, 4);
     char source[0x104];
-    reader->ReadString2b(source, sizeof(source));
+    reader->StreamString_2b(source, sizeof(source));
     m_sourceName = CopyFileName(source, 9);
     ReadHeader(reader);
     bool moves = HasRootMotion();
@@ -78,11 +78,11 @@ void AnimationStub::LoadReduced(const char *name, EFileReader *reader) // 0x0049
         memset(&m_sets[0], 0, sizeof(AnimationTrackSet));
         m_sets[0].m_positions = movement;
     }
-    RecalculateBytes();
+    CalculateMemUsage();
 }
 
 // Not matched yet: only the stack space is different.
-bool AnimationStub::Load(EFileReader *reader, int size) // 0x00496190
+bool ESkelAnimShared_495b20::InitFromFile(EFileReader *reader, int size) // 0x00496190
 {
     size += reader->GetFile()->Seek(0, 1);
     ReadHeader(reader);
@@ -99,30 +99,30 @@ bool AnimationStub::Load(EFileReader *reader, int size) // 0x00496190
     m_payload.Trim();
     {
         EMemReader in((TArray<char> *)&m_payload);
-        ReadTracks(&in);
+        ReadData(&in);
     }
-    RecalculateBytes();
+    CalculateMemUsage();
     return true;
 }
 
-int AnimationStub::GetUsers() // 0x004964b0
+int ESkelAnimShared_495b20::GetRefCount() // 0x004964b0
 {
     return m_references + (m_blend ? m_blend->GetUsers() : 0);
 }
 
-unsigned char AnimationStub::GetNumBones() // 0x004964f0
+unsigned char ESkelAnimShared_495b20::GetNumJoints() // 0x004964f0
 {
     return m_header.m_field4;
 }
 
-unsigned int AnimationStub::GetNumTrackSets() // 0x00496510
+unsigned int ESkelAnimShared_495b20::GetNumLoadedJoints() // 0x00496510
 {
     return m_sets.GetCount();
 }
 
 // Keeps only the movement of the root bone.
 // Not matched yet: the original calls Clear for the tracks and the payload, here it is inlined.
-void AnimationStub::Reduce() // 0x00496530
+void ESkelAnimShared_495b20::DiscardData() // 0x00496530
 {
     if (m_isReduced)
         return;
@@ -148,21 +148,21 @@ void AnimationStub::Reduce() // 0x00496530
         m_tracks.Clear();
         m_payload.Clear();
     }
-    RecalculateBytes();
+    CalculateMemUsage();
 }
 
-void AnimationStub::LoadFromMemory(void *data, int size) // 0x00496730
+void ESkelAnimShared_495b20::ReloadData(void *data, int size) // 0x00496730
 {
     m_isStreamed = false;
     m_isReduced = false;
     m_sets.Clear();
     DiagnosticFile *file = OpenMemoryFile(data, size, 0);
     EFileReader input(file, 0);
-    Load(&input, size);
+    InitFromFile(&input, size);
     file->Close();
 }
 
-unsigned short AnimationStub::GetLastTime() // 0x00496820
+unsigned short ESkelAnimShared_495b20::GetLoadedDeltaTransLength() // 0x00496820
 {
     if (m_sets.GetCount() < 1)
         return 0;
@@ -173,20 +173,20 @@ unsigned short AnimationStub::GetLastTime() // 0x00496820
 }
 
 // The first step from version 200: times have 16 bits instead of 32.
-void ShortenTrackTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in);
-void ShortenTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in);
+void ShortenTrackTimes(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in);
+void ShortenTimes(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in);
 
-void AnimationStub::ShortenTimes(TArray<unsigned char> *data) // 0x00496880
+void ESkelAnimShared_495b20::ShortenTimes(TArray<unsigned char> *data) // 0x00496880
 {
     TArray<unsigned char> bytes(9, false);
     EMemReader reader((TArray<char> *)data);
-    EMemWriter writer(&bytes);
+    EKeyframeChannelQuatComp writer(&bytes);
     ::ShortenTimes(this, &writer, &reader);
     SwapArrays(&bytes, data);
 }
 
 // Copies a bone with its tracks and its children.
-void ShortenTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00496920
+void ShortenTimes(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in) // 0x00496920
 {
     int curLength;
     in->ReadBytes(&curLength, 4);
@@ -205,7 +205,7 @@ void ShortenTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x004
         ShortenTimes(anim, out, in);
 }
 
-void ShortenTrackTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00496a70
+void ShortenTrackTimes(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in) // 0x00496a70
 {
     int total = 0;
     unsigned short kind;
@@ -214,10 +214,10 @@ void ShortenTrackTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 
     int bytes;
     switch (kind) {
     case AnimationTrack::POSITION:
-        bytes = sizeof(Vector3);
+        bytes = sizeof(EVec3);
         break;
     case AnimationTrack::SCALE:
-        bytes = sizeof(Vector3);
+        bytes = sizeof(EVec3);
         break;
     case AnimationTrack::ROTATION:
         bytes = sizeof(EQuat);
@@ -247,21 +247,21 @@ void ShortenTrackTimes(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 
 }
 
 // The second step: a track that has only a value gets one key for it.
-void AddTimeToSingleKey(AnimationStub *anim, EMemWriter *out, EMemReader *in);
-void AddTimesToSingleKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in);
+void AddTimeToSingleKey(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in);
+void AddTimesToSingleKeys(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in);
 
-void AnimationStub::AddTimesToSingleKeys(TArray<unsigned char> *data) // 0x00496c30
+void ESkelAnimShared_495b20::AddTimesToSingleKeys(TArray<unsigned char> *data) // 0x00496c30
 {
     if (m_header.m_field8 + m_header.m_fieldc + m_header.m_field10 == 0)
         return;
     TArray<unsigned char> bytes(9, false);
     EMemReader reader((TArray<char> *)data);
-    EMemWriter writer(&bytes);
+    EKeyframeChannelQuatComp writer(&bytes);
     ::AddTimesToSingleKeys(this, &writer, &reader);
     SwapArrays(&bytes, data);
 }
 
-void AddTimesToSingleKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00496cf0
+void AddTimesToSingleKeys(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in) // 0x00496cf0
 {
     int curLength;
     in->ReadBytes(&curLength, 4);
@@ -280,7 +280,7 @@ void AddTimesToSingleKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) 
         AddTimesToSingleKeys(anim, out, in);
 }
 
-void AddTimeToSingleKey(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00496e40
+void AddTimeToSingleKey(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in) // 0x00496e40
 {
     int unused = 0;
     unsigned short kind;
@@ -330,21 +330,21 @@ void AddTimeToSingleKey(AnimationStub *anim, EMemWriter *out, EMemReader *in) //
 
 // The third step: the keys of the root bone had the distance from the key before, and get the
 // distance from the start.
-void AddUpTrack(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoot);
-void AddUpRootMotion(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoot);
+void AddUpTrack(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in, bool isRoot);
+void AddUpRootMotion(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in, bool isRoot);
 
-void AnimationStub::AddUpRootMotion(TArray<unsigned char> *data) // 0x00497090
+void ESkelAnimShared_495b20::AddUpRootMotion(TArray<unsigned char> *data) // 0x00497090
 {
     if (m_header.m_format == 0)
         return;
     TArray<unsigned char> bytes(9, false);
     EMemReader reader((TArray<char> *)data);
-    EMemWriter writer(&bytes);
+    EKeyframeChannelQuatComp writer(&bytes);
     ::AddUpRootMotion(this, &writer, &reader, true);
     SwapArrays(&bytes, data);
 }
 
-void AddUpRootMotion(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoot) // 0x00497150
+void AddUpRootMotion(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in, bool isRoot) // 0x00497150
 {
     int curLength;
     in->ReadBytes(&curLength, 4);
@@ -363,7 +363,7 @@ void AddUpRootMotion(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool 
         AddUpRootMotion(anim, out, in, false);
 }
 
-void AddUpTrack(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoot) // 0x004972a0
+void AddUpTrack(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in, bool isRoot) // 0x004972a0
 {
     int unused = 0;
     unsigned short type;
@@ -374,7 +374,7 @@ void AddUpTrack(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoo
         unsigned short count;
         in->ReadBytes(&count, 2);
         out->TransferBytes(&count, 2);
-        Vector3 current(0.0f, 0.0f, 0.0f);
+        EVec3 current(0.0f, 0.0f, 0.0f);
         for (unsigned short k = 0; k < count; k++) {
             EVectorKey key;
             in->TransferBytes(&key, sizeof(key));
@@ -383,11 +383,11 @@ void AddUpTrack(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoo
             case 3:
                 current.y = 0.0f;
                 current += key.m_value;
-                *(Vector3 *)&key.m_value = current;
+                *(EVec3 *)&key.m_value = current;
                 break;
             case 2:
                 current += key.m_value;
-                *(Vector3 *)&key.m_value = current;
+                *(EVec3 *)&key.m_value = current;
                 break;
             }
             out->TransferBytes(&key, sizeof(key));
@@ -416,23 +416,23 @@ void AddUpTrack(AnimationStub *anim, EMemWriter *out, EMemReader *in, bool isRoo
 }
 
 // Leaves out keys that the others give anyway, and packs rotations. The game never calls it.
-int ReduceTrackKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in);
-void ReduceKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in);
+int ReduceTrackKeys(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in);
+void ReduceKeys(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in);
 unsigned short ReduceVectorKeys(const EVectorKey *keys, int count, EVectorKey **reduced);           // 0x00498930
 unsigned short ReduceRotationKeys(const ERotationKey *keys, int count, ERotationKey **reduced);     // 0x004983b0
 
-void AnimationStub::ReduceKeys(TArray<unsigned char> *data) // 0x00497b20
+void ESkelAnimShared_495b20::ReduceKeys(TArray<unsigned char> *data) // 0x00497b20
 {
     if (!g_game->m_packRotationKeys && !g_game->m_reduceKeys)
         return;
     TArray<unsigned char> bytes(9, false);
     EMemReader reader((TArray<char> *)data);
-    EMemWriter writer(&bytes);
+    EKeyframeChannelQuatComp writer(&bytes);
     ::ReduceKeys(this, &writer, &reader);
     SwapArrays(&bytes, data);
 }
 
-void ReduceKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00497bf0
+void ReduceKeys(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in) // 0x00497bf0
 {
     int len;
     in->ReadBytes(&len, 4);
@@ -455,7 +455,7 @@ void ReduceKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00497
 }
 
 // Returns how many tracks it added.
-int ReduceTrackKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x00497d70
+int ReduceTrackKeys(ESkelAnimShared_495b20 *anim, EKeyframeChannelQuatComp *out, EMemReader *in) // 0x00497d70
 {
     int added = 0;
     unsigned short type;
@@ -468,12 +468,12 @@ int ReduceTrackKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x0
         in->ReadBytes(&count, 2);
         if (!g_game->m_reduceKeys) {
             out->TransferBytes(&count, 2);
-            int size = count == 0 ? sizeof(Vector3) : count * sizeof(EVectorKey);
+            int size = count == 0 ? sizeof(EVec3) : count * sizeof(EVectorKey);
             out->Put(in->GetCurrent(), size);
             in->Skip(size);
         } else if (count == 0) {
             out->TransferBytes(&count, 2);
-            const int size = sizeof(Vector3);
+            const int size = sizeof(EVec3);
             out->Put(in->GetCurrent(), size);
             in->Skip(size);
         } else {
@@ -553,7 +553,7 @@ int ReduceTrackKeys(AnimationStub *anim, EMemWriter *out, EMemReader *in) // 0x0
     return added;
 }
 
-void AnimationStub::ReadTracks(EMemReader *in) // 0x004974c0
+void ESkelAnimShared_495b20::ReadData(EMemReader *in) // 0x004974c0
 {
     m_sets.MakeRoom(m_header.m_field4);
     memset(&m_sets[0], 0, m_sets.GetCapacity() * sizeof(AnimationTrackSet));
@@ -561,11 +561,11 @@ void AnimationStub::ReadTracks(EMemReader *in) // 0x004974c0
     m_tracks.Clear();
     m_tracks.MakeRoom(tracks);
     AnimationTrackSet *root = &m_sets[0];
-    ReadTrackSet(in);
+    ReadData_Joint(in);
 }
 
 // Reads the tracks of a bone and those of its children.
-AnimationTrackSet *AnimationStub::ReadTrackSet(EMemReader *in) // 0x004975e0
+AnimationTrackSet *ESkelAnimShared_495b20::ReadData_Joint(EMemReader *in) // 0x004975e0
 {
     int nameLength;
     in->ReadBytes(&nameLength, 4);
@@ -615,7 +615,7 @@ AnimationTrackSet *AnimationStub::ReadTrackSet(EMemReader *in) // 0x004975e0
     unsigned short numChildren;
     in->ReadBytes(&numChildren, 2);
     for (unsigned short j = 0; j < numChildren; j++)
-        ReadTrackSet(in);
+        ReadData_Joint(in);
     return bone;
 }
 
@@ -650,11 +650,11 @@ template <class T> bool FindKeys(float time, const T *keys, unsigned short count
     return false;
 }
 
-inline Vector3 Lerp(const Vector3 &a, const Vector3 &b, float t) { return a * (1.0f - t) + b * t; }
+inline EVec3 Lerp(const EVec3 &a, const EVec3 &b, float t) { return a * (1.0f - t) + b * t; }
 
 inline EQuat Slerp(const EQuat &a, const EQuat &b, float t) { return a.Slerp(b, t, true); }
 
-Vector3 AnimationTrack::GetVector(float time, unsigned short *hint) // 0x00497850
+EVec3 AnimationTrack::GetVector(float time, unsigned short *hint) // 0x00497850
 {
     EZeroVector3 unused;
     const EVectorKey *from;
@@ -667,7 +667,7 @@ Vector3 AnimationTrack::GetVector(float time, unsigned short *hint) // 0x0049785
     }
 }
 
-Vector3 AnimationTrack::GetLastVector() // 0x00497940
+EVec3 AnimationTrack::GetLastVector() // 0x00497940
 {
     return ((EVectorKey *)m_data)[m_count - 1].m_value;
 }

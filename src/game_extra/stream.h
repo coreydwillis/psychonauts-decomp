@@ -16,10 +16,10 @@ public:
 
     bool IsReading() { return m_flags == 0; }
     bool IsWriting() { return m_flags == 1; }
-    void ReadString(char *data, int capacity);
-    void ReadString2b(char *data, int capacity);
+    void StreamString_4b(char *data, int capacity);
+    void StreamString_2b(char *data, int capacity);
 #ifdef _M_IX86
-    void ReadString1b(char *data, int capacity); // 0x006a5b60
+    void StreamString_1b(char *data, int capacity); // 0x006a5b60
 #endif
     char *ReadAllocatedString(int category);
     void TransferBytes(void *data, unsigned int size) { Read(data, size); }
@@ -74,11 +74,11 @@ public:
 
 // Writes at the end of what it has written so far, growing the array when needed. "Read" writes
 // here, as in EFileWriter.
-class EMemWriter : public EStream {
+class EKeyframeChannelQuatComp : public EStream {
 public:
-    EMemWriter(TArray<unsigned char> *bytes) : EStream(1), m_position(0), m_bytes(bytes) {}
-    virtual void Read(void *data, unsigned int size) { Write(data, size); }     // 0x00499360
-    void Write(const void *data, int size)      // 0x00499380, provisional name
+    EKeyframeChannelQuatComp(TArray<unsigned char> *bytes) : EStream(1), m_position(0), m_bytes(bytes) {}
+    virtual void Read(void *data, unsigned int size) { GetValue(data, size); }     // 0x00499360
+    void GetValue(const void *data, int size)      // 0x00499380
     {
         unsigned int end = size + m_position;
         TArray<unsigned char> *bytes = m_bytes;
@@ -94,6 +94,6 @@ public:
     TArray<unsigned char> *m_bytes; // 0x14
 };
 
-EStream &Transfer(EStream &stream, TArray<Vector3> &array);     // 0x00422970, provisional name
+EStream &Transfer(EStream &stream, TArray<EVec3> &array);     // 0x00422970, provisional name
 
 #endif

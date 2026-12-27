@@ -4,11 +4,11 @@
 #include "geometry.h"
 #include "debug_draw.h"
 
-void EDebugDraw::DrawLine(const Vector3 &from, const Vector3 &to, const Color &color, int unknown) // 0x00418c80
+void EDebugDraw::DrawLine(const EVec3 &from, const EVec3 &to, const Color &color, int unknown) // 0x00418c80
 {
 }
 
-void EDebugDraw::DrawEdge(const Vector3 &from, const Vector3 &to, const Color &color, int unknown) // 0x00418c90
+void EDebugDraw::DrawEdge(const EVec3 &from, const EVec3 &to, const Color &color, int unknown) // 0x00418c90
 {
 }
 
@@ -20,7 +20,7 @@ void EDebugDraw::DrawSphere(const ESphere &sphere, const Color &color) // 0x0041
 {
 }
 
-void EDebugDraw::DrawPoint(const Vector3 &point, float size, const Color &color) // 0x00418cc0
+void EDebugDraw::DrawPoint(const EVec3 &point, float size, const Color &color) // 0x00418cc0
 {
 }
 
@@ -33,11 +33,11 @@ void ESphereList::Add(const ESphere &sphere) // 0x00418cd0
     new (m_spheres, 0) ESphere(sphere);
 }
 
-void EDebugDraw::DrawCircle(const EMatrix &matrix, float radius, const Color &color, int unknown) // 0x00418df0
+void EDebugDraw::DrawCircle(const EMat4 &matrix, float radius, const Color &color, int unknown) // 0x00418df0
 {
 }
 
-void EDebugDraw::DrawCylinder(const EMatrix &matrix, float radius, float top, float bottom, const Color &color, int unknown) // 0x00418e00
+void EDebugDraw::DrawCylinder(const EMat4 &matrix, float radius, float top, float bottom, const Color &color, int unknown) // 0x00418e00
 {
 }
 
@@ -87,7 +87,7 @@ EDecalManager::EDecalManager() // 0x00418ee0
 // Batch 41: Mega-function byte surge (+9,067 B across 10 functions)
 // =========================================================================
 
-// --- 0x004eb720 (3,065 B): EDebugDraw_4eb720::DrawRenderFlags ---
+// --- 0x004eb720 (3,065 B): GameApp_4eb720::ShowDebugNone ---
 struct EDebugScreen_4eb720 {
     virtual void __cdecl Printf(const char *fmt, ...);
     virtual void __cdecl PrintCol(int col, const char *fmt, ...);
@@ -106,7 +106,7 @@ struct EColDebug_4eb720 {
 
 extern const char *GetFlagName_4f23d0(unsigned int flags);
 
-struct EDebugDraw_4eb720 {
+struct GameApp_4eb720 {
     unsigned char m_pad0[0x2c];
     EColDebug_4eb720 m_2c;
     unsigned char m_pad34[0x8];
@@ -211,10 +211,10 @@ struct EDebugDraw_4eb720 {
     int m_f8;
     unsigned char m_fc;
 
-    void DrawRenderFlags(EDebugScreen_4eb720 *scr);
+    void ShowDebugNone(EDebugScreen_4eb720 *scr);
 };
 
-void EDebugDraw_4eb720::DrawRenderFlags(EDebugScreen_4eb720 *scr) {
+void GameApp_4eb720::ShowDebugNone(EDebugScreen_4eb720 *scr) {
     if (!m_2c.IsOff()) {
         if (m_2c.m_4 == 1) {
             scr->m_10 = 0x23;
@@ -329,7 +329,7 @@ void EDebugDraw_4eb720::DrawRenderFlags(EDebugScreen_4eb720 *scr) {
     if (m_fc) scr->Printf("LOD Override level %i", (int)m_fc);
 }
 
-// --- 0x004f0e90 (2,531 B): EGameApp_4f0e90::DrawSoundInfo ---
+// --- 0x004f0e90 (2,531 B): GameApp_4f0e90::ShowDebugSound ---
 struct ESoundDbg_4f0e90 {
     virtual void V0();
     virtual void V1();
@@ -381,18 +381,18 @@ struct ESoundDbg_4f0e90 {
     virtual int GetXACT(int ch);
 };
 
-struct EGameApp_4f0e90 {
+struct GameApp_4f0e90 {
     unsigned char m_pad0[0x14c];
     float m_14c;
     unsigned char m_pad150[0x48];
     ESoundDbg_4f0e90 *m_198;
 
-    void DrawSoundInfo(EDebugScreen_4eb720 *scr);
+    void ShowDebugSound(EDebugScreen_4eb720 *scr);
 };
 
-extern EGameApp_4f0e90 *g_pApp_4f0e90;
+extern GameApp_4f0e90 *g_pApp_4f0e90;
 
-void EGameApp_4f0e90::DrawSoundInfo(EDebugScreen_4eb720 *scr) {
+void GameApp_4f0e90::ShowDebugSound(EDebugScreen_4eb720 *scr) {
     scr->m_c = 0x14a;
     scr->m_10 = 0x2d;
     float dt = m_14c;
@@ -457,8 +457,8 @@ void EGameApp_4f0e90::DrawSoundInfo(EDebugScreen_4eb720 *scr) {
     scr->PrintCol(col + 300, "%6.2f dB", g_pApp_4f0e90->m_198->GetAdjustment(11));
 }
 
-// --- 0x0047b4f0 (714 B): EPostEffect_47b4f0::SetMode ---
-struct EPostEffect_47b4f0 {
+// --- 0x0047b4f0 (714 B): EScene_47b4f0::SetMotionBlurState ---
+struct EScene_47b4f0 {
     unsigned char m_pad0[0xec];
     unsigned char m_ec;
     unsigned char m_padEd[3];
@@ -475,10 +475,10 @@ struct EPostEffect_47b4f0 {
     float m_118;
     int m_11c;
 
-    void SetMode(int mode, float duration);
+    void SetMotionBlurState(int mode, float duration);
 };
 
-void EPostEffect_47b4f0::SetMode(int mode, float duration) {
+void EScene_47b4f0::SetMotionBlurState(int mode, float duration) {
     switch (mode) {
     case 0:
         if (duration == 0.0f) {
@@ -551,7 +551,7 @@ void EPostEffect_47b4f0::SetMode(int mode, float duration) {
     m_11c = 0;
 }
 
-// --- 0x004f3060 (585 B): EFigmentViewer_4f3060::Open ---
+// --- 0x004f3060 (585 B): EFigmentControlHandler_4f3060::SetupAssets ---
 struct EResMgr_4f3060 {
     int LoadTex(const char *path, int flags, int a);
     void *GetTexture(int h, int a);
@@ -576,7 +576,7 @@ struct EVec2_4f3060 {
     void Set(float x_, float y_) { x = x_; y = y_; }
 };
 
-struct EFigmentViewer_4f3060 {
+struct EFigmentControlHandler_4f3060 {
     unsigned char m_pad0[0x230];
     unsigned char m_230;
     unsigned char m_231;
@@ -600,10 +600,10 @@ struct EFigmentViewer_4f3060 {
     unsigned char m_pad2a4[8];
     EVec2_4f3060 m_2ac;
 
-    void Open();
+    void SetupAssets();
 };
 
-void EFigmentViewer_4f3060::Open() {
+void EFigmentControlHandler_4f3060::SetupAssets() {
     g_pApp_4f3060->SetPaused(true);
     m_244 = -1;
     m_294 = g_pApp_4f3060->m_19c->LoadTex("WorkResource/Textures/MenuUI/Journal/FigViewer_BG.tga", 8, 0);
@@ -628,21 +628,21 @@ void EFigmentViewer_4f3060::Open() {
     m_2ac.Set(0.0f, 0.0f);
 }
 
-// --- 0x00536490 (389 B): EGameApp_536490::ParseCommandLine ---
+// --- 0x00536490 (389 B): PCGameApp_536490::HandleCommandLineArg ---
 extern int g_width_536490;
 extern int g_height_536490;
 extern int g_refresh_536490;
 extern unsigned char g_fullscreen_536490;
 extern unsigned char g_antialias_536490;
 
-struct EGameApp_536490 {
+struct PCGameApp_536490 {
     unsigned char m_pad0[0x9574];
     unsigned char m_9574;
 
-    void ParseCommandLine(char *cmdLine);
+    void HandleCommandLineArg(char *cmdLine);
 };
 
-void EGameApp_536490::ParseCommandLine(char *cmdLine) {
+void PCGameApp_536490::HandleCommandLineArg(char *cmdLine) {
     if (cmdLine) {
         char delim[] = " ";
         char *tok = strtok(cmdLine, delim);
@@ -674,8 +674,8 @@ void EGameApp_536490::ParseCommandLine(char *cmdLine) {
     }
 }
 
-// --- 0x00637e70 (381 B): EReelViewer_637e70::Init ---
-struct EReelViewer_637e70 {
+// --- 0x00637e70 (381 B): EScrapBookSheet_637e70::Startup ---
+struct EScrapBookSheet_637e70 {
     int m_0;
     int m_4;
     int m_8;
@@ -690,10 +690,10 @@ struct EReelViewer_637e70 {
     EVec2_4f3060 m_a0;
 
     void Setup_6449f0();
-    void Init(void *owner);
+    void Startup(void *owner);
 };
 
-void EReelViewer_637e70::Init(void *owner) {
+void EScrapBookSheet_637e70::Startup(void *owner) {
     int h = g_pApp_4f3060->m_19c->LoadTex("WorkResource\\Textures\\MenuUi\\Journal\\ViewReel_Icon1.dds", 1, 0);
     m_80 = g_pApp_4f3060->m_19c->GetTexture(h, 0);
     h = g_pApp_4f3060->m_19c->LoadTex("WorkResource\\Textures\\MenuUi\\Journal\\ViewReel_Icon2.dds", 1, 0);
@@ -711,7 +711,7 @@ void EReelViewer_637e70::Init(void *owner) {
     m_c = owner;
 }
 
-// --- 0x005d5f10 (372 B): EBrainTumbler_5d5f10::Close ---
+// --- 0x005d5f10 (372 B): EDialogChoiceControlHandler_5d5f10::ResetDialogBubble ---
 struct EScriptCtrl_5d5f10 {
     void SetScript(void *s);
 };
@@ -787,7 +787,7 @@ struct EEnt_5d5f10 {
     virtual void V41_Disable();
 };
 
-struct EBrainTumbler_5d5f10 {
+struct EDialogChoiceControlHandler_5d5f10 {
     unsigned char m_pad0[0x23c];
     EEnt_5d5f10 *m_23c;
     EEnt_5d5f10 *m_240[3];
@@ -802,10 +802,10 @@ struct EBrainTumbler_5d5f10 {
     int m_304;
 
     void Cleanup_5d9030();
-    void Close();
+    void ResetDialogBubble();
 };
 
-void EBrainTumbler_5d5f10::Close() {
+void EDialogChoiceControlHandler_5d5f10::ResetDialogBubble() {
     if (!m_279) {
         return;
     }
@@ -1076,7 +1076,7 @@ bool EPostFxParams_43d770::IsDefault() {
            g_identMat_7933e0 == m_80;
 }
 
-// --- 0x004f0bb0 (726 B): EGameApp_4f0bb0::DrawParticleInfo ---
+// --- 0x004f0bb0 (726 B): GameApp_4f0bb0::ShowDebugParticles ---
 struct EProfTimer_4f0bb0 {
     float GetTime_6a75a0();
 };
@@ -1103,19 +1103,19 @@ struct EPartMgr_4f0bb0 {
     int GetPointSprites() { return m_28; }
 };
 
-struct EGameApp_4f0bb0 {
+struct GameApp_4f0bb0 {
     unsigned char m_pad0[0x14c];
     float m_14c;
     unsigned char m_pad150[0x64];
     EPartMgr_4f0bb0 *m_1b4;
 
     float GetFrameTime() { return m_14c; }
-    void DrawParticleInfo(EDebugScreen_4eb720 *scr);
+    void ShowDebugParticles(EDebugScreen_4eb720 *scr);
 };
 
 extern const float kMsPerSec_4f0bb0;
 
-void EGameApp_4f0bb0::DrawParticleInfo(EDebugScreen_4eb720 *scr) {
+void GameApp_4f0bb0::ShowDebugParticles(EDebugScreen_4eb720 *scr) {
     scr->m_c = 0x14a;
     scr->m_10 = 0x2d;
     scr->Printf("FPS = %.1f", 1.0f / GetFrameTime());
@@ -1148,7 +1148,7 @@ void EGameApp_4f0bb0::DrawParticleInfo(EDebugScreen_4eb720 *scr) {
     g_numNotDrawnEmit_787894 = 0;
 }
 
-// --- 0x00653340 (693 B): EMenuSys_653340::CloseMenu ---
+// --- 0x00653340 (693 B): EUIMenu_653340::ReturnToGame ---
 struct ESoundMgr_653340 {
     virtual void V0();
     virtual void V1();
@@ -1238,7 +1238,7 @@ struct EJournal_653340 {
     void OnProfileActive_63d1e0();
 };
 
-struct EMenuSys_653340 {
+struct EUIMenu_653340 {
     int m_0;
     unsigned char m_pad4[0x14];
     float m_18;
@@ -1252,10 +1252,10 @@ struct EMenuSys_653340 {
     unsigned char m_pad70[0x160];
     EJournal_653340 *m_1d0;
 
-    void CloseMenu();
+    void ReturnToGame();
 };
 
-void EMenuSys_653340::CloseMenu() {
+void EUIMenu_653340::ReturnToGame() {
     if (!m_0) {
         return;
     }

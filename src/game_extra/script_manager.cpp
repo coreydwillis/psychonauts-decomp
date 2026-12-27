@@ -1,4 +1,4 @@
-// EScriptManager value setters; names follow script callers and stay provisional.
+// EScriptVM value setters; names follow script callers and stay provisional.
 #include "engine.h"
 #include "resource_cache.h"
 #include "diagnostic.h"
@@ -26,12 +26,12 @@ struct ScriptTimer {
 // Each setter resolves the dotted path inside the object's script table
 // (PushPath leaves the table and key on the stack), stores the value and
 // restores the Lua stack. They return whether the path resolved.
-bool EScriptManager::SetValue(EScriptObject *so, const char *path, EScriptObject *value) // 0x005d1fb0
+bool EScriptVM::SetScriptTableValue(EScriptObject *so, const char *path, EScriptObject *value) // 0x005d1fb0
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_getref(m_L, value->m_ref);
         lua_settable(m_L, -3);
         result = true;
@@ -40,12 +40,12 @@ bool EScriptManager::SetValue(EScriptObject *so, const char *path, EScriptObject
     return result;
 }
 
-bool EScriptManager::SetValue(EScriptObject *so, const char *path, const char *value) // 0x005d2050
+bool EScriptVM::SetScriptTableValue(EScriptObject *so, const char *path, const char *value) // 0x005d2050
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_pushstring(m_L, value);
         lua_settable(m_L, -3);
         result = true;
@@ -54,12 +54,12 @@ bool EScriptManager::SetValue(EScriptObject *so, const char *path, const char *v
     return result;
 }
 
-bool EScriptManager::SetValue(EScriptObject *so, const char *path, int value) // 0x005d20e0
+bool EScriptVM::SetScriptTableValueAsFloat(EScriptObject *so, const char *path, int value) // 0x005d20e0
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_pushint(m_L, value);
         lua_settable(m_L, -3);
         result = true;
@@ -69,13 +69,13 @@ bool EScriptManager::SetValue(EScriptObject *so, const char *path, int value) //
 }
 
 // 0x005d2170: stores raw float bits; the parameter type is provisional.
-bool EScriptManager::SetRawValue(EScriptObject *so, const char *path, int bits)
+bool EScriptVM::SetScriptTableValueAsId(EScriptObject *so, const char *path, int bits)
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
-        lua_pushrawnumber(m_L, bits);
+    if (GetLuaTableFromName(path, true)) {
+        lua_pushid(m_L, bits);
         lua_settable(m_L, -3);
         result = true;
     }
@@ -83,12 +83,12 @@ bool EScriptManager::SetRawValue(EScriptObject *so, const char *path, int bits)
     return result;
 }
 
-bool EScriptManager::SetValue(EScriptObject *so, const char *path, float value) // 0x005d2200
+bool EScriptVM::SetScriptTableValue(EScriptObject *so, const char *path, float value) // 0x005d2200
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_pushnumber(m_L, value);
         lua_settable(m_L, -3);
         result = true;
@@ -99,12 +99,12 @@ bool EScriptManager::SetValue(EScriptObject *so, const char *path, float value) 
 
 // Getters: resolve the path, read the field and convert it when it has the
 // expected Lua type (number 2, string 3, table 4); nil (1) leaves *out alone.
-bool EScriptManager::GetObject(EScriptObject *so, const char *path, EScriptObject **out) // 0x005d22a0
+bool EScriptVM::GetScriptTableValue(EScriptObject *so, const char *path, EScriptObject **out) // 0x005d22a0
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_gettable(m_L, -2);
         if (lua_type(m_L, -1) != 1 && lua_type(m_L, -1) == 4) {
             result = true;
@@ -122,12 +122,12 @@ bool EScriptManager::GetObject(EScriptObject *so, const char *path, EScriptObjec
     return result;
 }
 
-bool EScriptManager::GetNumber(EScriptObject *so, const char *path, float *out) // 0x005d2390
+bool EScriptVM::GetScriptTableValue(EScriptObject *so, const char *path, float *out) // 0x005d2390
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_gettable(m_L, -2);
         if (lua_type(m_L, -1) != 1 && lua_type(m_L, -1) == 2) {
             *out = lua_tonumber(m_L, -1);
@@ -138,12 +138,12 @@ bool EScriptManager::GetNumber(EScriptObject *so, const char *path, float *out) 
     return result;
 }
 
-bool EScriptManager::GetValue(EScriptObject *so, const char *path, int *out) // 0x005d2450
+bool EScriptVM::GetScriptTableValueFromFloat(EScriptObject *so, const char *path, int *out) // 0x005d2450
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_gettable(m_L, -2);
         if (lua_type(m_L, -1) != 1 && lua_type(m_L, -1) == 2) {
             float value = lua_tonumber(m_L, -1);
@@ -155,15 +155,15 @@ bool EScriptManager::GetValue(EScriptObject *so, const char *path, int *out) // 
     return result;
 }
 
-bool EScriptManager::GetRawValue(EScriptObject *so, const char *path, void **out) // 0x005d2520
+bool EScriptVM::GetScriptTableValueFromId(EScriptObject *so, const char *path, void **out) // 0x005d2520
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_gettable(m_L, -2);
         if (lua_type(m_L, -1) != 1 && lua_type(m_L, -1) == 2) {
-            *out = lua_torawvalue(m_L, -1);
+            *out = lua_toid(m_L, -1);
             result = true;
         }
     }
@@ -171,12 +171,12 @@ bool EScriptManager::GetRawValue(EScriptObject *so, const char *path, void **out
     return result;
 }
 
-bool EScriptManager::GetString(EScriptObject *so, const char *path, const char **out) // 0x005d25e0
+bool EScriptVM::GetScriptTableValue(EScriptObject *so, const char *path, const char **out) // 0x005d25e0
 {
     bool result = false;
     int top = lua_gettop(m_L);
     lua_getref(m_L, so->m_ref);
-    if (PushPath(path, true)) {
+    if (GetLuaTableFromName(path, true)) {
         lua_gettable(m_L, -2);
         if (lua_type(m_L, -1) != 1 && lua_type(m_L, -1) == 3) {
             *out = lua_tostring(m_L, -1);
@@ -189,7 +189,7 @@ bool EScriptManager::GetString(EScriptObject *so, const char *path, const char *
 
 // 0x005cfa80. A dead object only has its name looked up (the report that used
 // it is compiled out); otherwise its gLSO entry is cleared and it is marked dead.
-void EScriptManager::KillScript(EScriptObject *so)
+void EScriptVM::DelayedRemoveScript(EScriptObject *so)
 {
     if (so->m_dead) {
         so->GetName();
@@ -204,7 +204,7 @@ void EScriptManager::KillScript(EScriptObject *so)
 }
 
 // 0x005ce670. Removes and frees one matching timer.
-bool EScriptManager::KillTimer(EScriptObject *so, unsigned short id, const char *name)
+bool EScriptVM::KillTimer(EScriptObject *so, unsigned short id, const char *name)
 {
     bool result = true;
     do {
@@ -242,7 +242,7 @@ struct EScriptBaseClass {
     unsigned short m_6;             // 0x06
 };
 
-void EScriptManager::DumpBaseClassHash() // 0x005cf940
+void EScriptVM::DebugDumpBaseClassHash() // 0x005cf940
 {
     ScriptError("Dumping BaseClass Hash");
     ScriptError("----------------------");
@@ -251,7 +251,7 @@ void EScriptManager::DumpBaseClassHash() // 0x005cf940
     ScriptError("All Done :)");
 }
 
-EScriptObject *EScriptManager::FindByName(const char *name) // 0x005d05d0
+EScriptObject *EScriptVM::FindScriptByName(const char *name) // 0x005d05d0
 {
     if (g_findScriptsInLua) {
         lua_getglobal(m_L, "gLSO");
@@ -272,14 +272,14 @@ EScriptObject *EScriptManager::FindByName(const char *name) // 0x005d05d0
     return 0;
 }
 
-EScriptObject *EScriptManager::GetLevelScript() // 0x005d4310
+EScriptObject *EScriptVM::GetLevelScriptObject() // 0x005d4310
 {
-    return FindByName("LevelScript");
+    return FindScriptByName("LevelScript");
 }
 
 // Goes into the tables of a path such as "a.b.c". For a set, the last name stays
 // on the stack as a key instead of its value.
-bool EScriptManager::PushPath(const char *path, bool forSet) // 0x005d1520
+bool EScriptVM::GetLuaTableFromName(const char *path, bool forSet) // 0x005d1520
 {
     ESplitText split(path, '.');
     int num = forSet ? split.m_count : split.m_count + 1;
@@ -305,10 +305,10 @@ extern void *FindEntityClassById(int id); // 0x00420850
 extern void *FindEntityClassByName(const char *name); // 0x004207c0
 extern int g_defaultEntityClass; // 0x007834b4
 
-struct EScriptThreadEx {
-    ~EScriptThreadEx();                 // 0x005ca5e0
+struct EScriptThread_5ca670 {
+    ~EScriptThread_5ca670();                 // 0x005ca5e0
     void *GetStackTop();                // 0x005ca650
-    void SetWaitState(int state);       // 0x005ca670
+    void InitThreadForRun(int state);       // 0x005ca670
 
     char pad0[0x40];
     struct LuaStateView {
@@ -323,7 +323,7 @@ struct EScriptThreadEx {
     int m_waitState;                    // 0x58
 };
 
-EScriptThreadEx::~EScriptThreadEx() // 0x005ca5e0
+EScriptThread_5ca670::~EScriptThread_5ca670() // 0x005ca5e0
 {
     lua_cleanup_6b1f70(m_L, m_L->stack, 0, -1);
     void *a = m_L;
@@ -334,12 +334,12 @@ EScriptThreadEx::~EScriptThreadEx() // 0x005ca5e0
     _aligned_free(c);
 }
 
-void *EScriptThreadEx::GetStackTop() // 0x005ca650
+void *EScriptThread_5ca670::GetStackTop() // 0x005ca650
 {
     return (void *)(m_stackSize + (int)m_stackBase - 4);
 }
 
-void EScriptThreadEx::SetWaitState(int state) // 0x005ca670
+void EScriptThread_5ca670::InitThreadForRun(int state) // 0x005ca670
 {
     m_waitState = state;
     m_status = 1;
@@ -349,7 +349,7 @@ void EScriptThreadEx::SetWaitState(int state) // 0x005ca670
 struct EScriptTimer {
     EScriptTimer(int id, EScriptObject *obj, float delay, unsigned short type, unsigned short flags, const char *msg); // 0x005ca900
     ~EScriptTimer();                    // 0x005ca980
-    void CleanupDeleted();              // 0x005ca9b0
+    void CleanupReferences();              // 0x005ca9b0
     void ClearTarget();                 // 0x005ca9f0
 
     int m_id;                           // 0x00
@@ -384,7 +384,7 @@ EScriptTimer::~EScriptTimer() // 0x005ca980
     _aligned_free(p);
 }
 
-void EScriptTimer::CleanupDeleted() // 0x005ca9b0
+void EScriptTimer::CleanupReferences() // 0x005ca9b0
 {
     if (m_obj && m_obj->IsPendingKill())
         ClearTarget();
@@ -395,28 +395,28 @@ void EScriptTimer::ClearTarget() // 0x005ca9f0
     m_obj = 0;
 }
 
-struct EScriptRef {
-    EScriptRef();                       // 0x005cab50
-    ~EScriptRef();                      // 0x005cab70
+struct EScriptObjectSoftReference {
+    EScriptObjectSoftReference();                       // 0x005cab50
+    ~EScriptObjectSoftReference();                      // 0x005cab70
     void Release();                     // 0x005cab90
 
     int m_ref;                          // 0x00
 };
 
-EScriptRef::EScriptRef() // 0x005cab50
+EScriptObjectSoftReference::EScriptObjectSoftReference() // 0x005cab50
 {
     m_ref = -1;
 }
 
-EScriptRef::~EScriptRef() // 0x005cab70
+EScriptObjectSoftReference::~EScriptObjectSoftReference() // 0x005cab70
 {
     Release();
 }
 
-void EScriptRef::Release() // 0x005cab90
+void EScriptObjectSoftReference::Release() // 0x005cab90
 {
     if (m_ref != -1) {
-        EScriptManager *mgr = GetScriptManager();
+        EScriptVM *mgr = GetScriptManager();
         lua_State *L = mgr->m_L;
         lua_unref(L, m_ref);
         m_ref = -1;
@@ -428,10 +428,10 @@ struct EScriptWatcher {
     void operator delete(void *p) { _aligned_free(p); }
 };
 
-class EScriptObjectStorage {
+class EScriptObject_5cada0 {
 public:
-    ~EScriptObjectStorage();            // 0x005cada0
-    void OnDestroy(int flag);           // 0x005caf20
+    ~EScriptObject_5cada0();            // 0x005cada0
+    void SetName(int flag);           // 0x005caf20
 
     EEntity *m_entity;                  // 0x00
     ContextListBase m_watchers;         // 0x04
@@ -447,18 +447,18 @@ public:
     short m_ref;                        // 0x20
 };
 
-EScriptObjectStorage::~EScriptObjectStorage() // 0x005cada0
+EScriptObject_5cada0::~EScriptObject_5cada0() // 0x005cada0
 {
     if (!m_pendingKill)
-        ((EScriptObject *)this)->ReleaseTable();
+        ((EScriptObject *)this)->DelayedDelete();
     m_pendingKill = 2;
-    OnDestroy(0);
+    SetName(0);
     m_entity = (EEntity *)0xdeadbeef;
-    while (!((ResourceList *)&m_watchers)->IsEmpty())
-        delete (EScriptWatcher *)((ResourceList *)&m_watchers)->PopBack();
+    while (!((EListBase *)&m_watchers)->IsEmpty())
+        delete (EScriptWatcher *)((EListBase *)&m_watchers)->RemoveHead();
 }
 
-const char *EScriptObject::GetDebugName() // 0x005caf00
+const char *EScriptObject::DebugGetName() // 0x005caf00
 {
     return GetName();
 }
@@ -484,7 +484,7 @@ void *EScriptObject::GetEntityClass() // 0x005cb0a0
     return a;
 }
 
-bool EScriptObject::AttachEntity(EEntity *entity) // 0x005cb140
+bool EScriptObject::AttachToEntity(EEntity *entity) // 0x005cb140
 {
     EScriptObject *existing = entity->m_scriptObject;
     if (existing)
@@ -497,7 +497,7 @@ bool EScriptObject::AttachEntity(EEntity *entity) // 0x005cb140
     return true;
 }
 
-bool EScriptObject::DetachEntity() // 0x005cb190
+bool EScriptObject::DetachFromEntity() // 0x005cb190
 {
     if (!m_entity)
         return false;
