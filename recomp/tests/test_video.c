@@ -1,5 +1,6 @@
 /* Plays a small video made here: three frames of plain color with a steady level as sound. The game reads what BinkOpen
  * returns without checking it, so a video that can't be played has to end at once, not crash or play for ever. */
+#include "bink.h"
 #include "no_guest.h"
 #include "sound.h"
 
@@ -26,8 +27,9 @@ static u32 call(const char *name, int argc, const u32 *argv) {
 /* Making the video ------------------------------------------------------------------------ */
 static u8 file[8192];
 static u32 at;      /* in bits */
+static u32 last_plane;      /* where the last color of the last frame starts, in bytes */
 static void put(u32 value, int bits) {
-    for (int i = 0; i < bits; i++, at++) file[at / 8] |= (u8)((value >> i & 1) << at % 8);
+    for (int i = 0; i < bits; i++, at++) file[at / 8] |= (u8)((i < 32 ? value >> i & 1 : 0) << at % 8);
 }
 static void align(void) { at = (at + 31) & ~31u; }
 
@@ -76,7 +78,9 @@ static void make_video(void) {
         put_sound(5931642 / 2);
         put(0, 32);
         int type = frame == 1 ? SAME : FILL;
-        put_plane(4, type, y[frame]), put_plane(2, type, v[frame]), put_plane(2, type, u[frame]);
+        put_plane(4, type, y[frame]), put_plane(2, type, v[frame]);
+        last_plane = at / 8;
+        put_plane(2, type, u[frame]);
     }
     u32 end = at;
     at = 32, put(end / 8 - 8, 32), at = end;
@@ -167,6 +171,35 @@ static void damaged(void) {
     }
 }
 
+static void no_sound(void *to, const float *stereo, int frames) { (void)to, (void)stereo, (void)frames; }
+
+/* A video that stops early: nothing past its end may be read, and a frame that isn't all there is damaged. */
+static void cut_short(void) {
+    enum { TABLE = 44 + 12 * 2 };
+    u32 size = at / 8, ends[3] = {0, 0, size};
+    memcpy(ends, file + TABLE + 4, 8);
+    for (u32 keep = 0; keep <= size; keep++) {
+        u8 *part = malloc(keep + 1);
+        memcpy(part, file, keep);
+        Bink *b = bink_open_memory(part, keep);
+        EXPECT((b != NULL) == (keep >= TABLE + 4 * 3), "%u bytes of a video %s", keep, b ? "opened" : "didn't open");
+        for (int frame = 0; b && frame < 3; frame++)
+            EXPECT(bink_next(b, 0, no_sound, NULL) == (keep >= ends[frame]), "frame %d of %u bytes is wrong", frame + 1, keep);
+        bink_close(b);
+        free(part);
+    }
+    /* The last frame says it ends before its last color */
+    u8 *part = malloc(size);
+    memcpy(part, file, size);
+    u32 end = last_plane - 8;
+    memcpy(part + 4, &end, 4);
+    Bink *b = bink_open_memory(part, size);
+    EXPECT(b && bink_next(b, 0, no_sound, NULL) && bink_next(b, 0, no_sound, NULL), "the whole frames are damaged");
+    EXPECT(b && !bink_next(b, 0, no_sound, NULL), "a frame without its last color is whole");
+    bink_close(b);
+    free(part);
+}
+
 int main(void) {
     setenv("SDL_AUDIO_DRIVER", "none", 1);      /* this test takes the sound itself */
     path_init(".", ".");
@@ -178,6 +211,7 @@ int main(void) {
     play(1, 0.125f);
     missing();
     damaged();
+    cut_short();
     puts(failures ? "failed" : "ok");
     return failures != 0;
 }

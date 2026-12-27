@@ -17,7 +17,7 @@ typedef struct {
 
 /* Both return NULL if it isn't a video this can play. The memory has to stay until bink_close. */
 Bink *bink_open_file(const char *path);
-Bink *bink_open_memory(const void *data);
+Bink *bink_open_memory(const void *data, size_t size);
 void bink_close(Bink *b);
 const BinkInfo *bink_info(const Bink *b);
 

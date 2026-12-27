@@ -61,6 +61,7 @@ struct Bink {
     BinkInfo info;
     FILE *file;
     const uint8_t *memory;
+    size_t memory_size;
     uint32_t *offsets;          /* of each frame, and the end */
     uint8_t *packet;
     uint32_t next;
@@ -395,8 +396,8 @@ static bool decode_plane(Bink *k, Bits *b, int plane) {
 static bool decode_picture(Bink *k, const uint8_t *data, size_t size) {
     Bits b = {data, 32, size * 8};      /* the first four bytes are where the second plane starts */
     k->current = !k->current;
-    for (int plane = 0; plane < 3 && left(&b); plane++)
-        if (!decode_plane(k, &b, plane ? 3 - plane : 0)) return false;      /* V comes before U */
+    for (int plane = 0; plane < 3; plane++)
+        if (!left(&b) || !decode_plane(k, &b, plane ? 3 - plane : 0)) return false;      /* V comes before U */
     return true;
 }
 
@@ -495,7 +496,11 @@ static void decode_sound(Bink *k, Track *t, const uint8_t *data, size_t size, Bi
 static uint32_t u32_at(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 
 static bool read_at(Bink *k, uint32_t offset, void *to, size_t size) {
-    if (k->memory) { memcpy(to, k->memory + offset, size); return true; }
+    if (k->memory) {
+        if (offset > k->memory_size || size > k->memory_size - offset) return false;
+        memcpy(to, k->memory + offset, size);
+        return true;
+    }
     return !fseek(k->file, (long)offset, SEEK_SET) && fread(to, 1, size, k->file) == size;
 }
 
@@ -535,11 +540,12 @@ static bool open_header(Bink *k) {
     return ok && (k->packet = malloc((size_t)largest + PADDING));
 }
 
-static Bink *open_video(FILE *file, const void *memory) {
+static Bink *open_video(FILE *file, const void *memory, size_t memory_size) {
     Bink *k = calloc(1, sizeof *k);
     if (!k) { if (file) fclose(file); return NULL; }
     k->file = file;
     k->memory = memory;
+    k->memory_size = memory_size;
     if (!open_header(k)) { bink_close(k); return NULL; }
     /* Room for a block of 16 past the right and bottom edges */
     size_t wide = (k->info.width + 31) & ~15u, high = (k->info.height + 31) & ~15u;
@@ -565,9 +571,9 @@ static Bink *open_video(FILE *file, const void *memory) {
 }
 Bink *bink_open_file(const char *path) {
     FILE *file = fopen(path, "rb");
-    return file ? open_video(file, NULL) : NULL;
+    return file ? open_video(file, NULL, 0) : NULL;
 }
-Bink *bink_open_memory(const void *data) { return data ? open_video(NULL, data) : NULL; }
+Bink *bink_open_memory(const void *data, size_t size) { return data ? open_video(NULL, data, size) : NULL; }
 
 void bink_close(Bink *k) {
     if (!k) return;

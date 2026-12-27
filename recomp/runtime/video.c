@@ -83,7 +83,11 @@ SHIM(v_BinkOpen) {
     char path[1024];
     Video *v = calloc(1, sizeof *v);
     if (!v) rc_fatal(c, "out of memory for a video");
-    if (ARG(1) & FROM_MEMORY) v->bink = bink_open_memory(ARGP(u8, 0));
+    if (ARG(1) & FROM_MEMORY) {
+        /* The game doesn't say how long it is. Reading up to the end of the heap is safe. */
+        bool in_heap = ARG(0) >= RC_HEAP_BASE && ARG(0) < RC_HEAP_END;
+        v->bink = in_heap ? bink_open_memory(ARGP(u8, 0), RC_HEAP_END - ARG(0)) : NULL;
+    }
     else if (ARG(0) && path_resolve(ARGP(char, 0), path, sizeof path, false)) v->bink = bink_open_file(path);
     /* The game doesn't check that a video opened, so give it one that ends after a single black frame. */
     static const BinkInfo black = {.width = 640, .height = 480, .frames = 1, .rate = 30, .divisor = 1};
