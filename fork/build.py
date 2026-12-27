@@ -133,7 +133,7 @@ def readme(upstream, own, lists):
     for where, pattern, new in NUMBERS:
         text, n = re.subn(pattern, lambda m: new.format(**numbers), text)
         if n != 1:
-            problems.append("%s in DrDecki's README is gone or worded in another way, so its numbers are his and not ours" % where)
+            problems.append("%s in DrDecki's README is gone or worded in another way, so its numbers are DrDecki's and not ours" % where)
     lines = text.split("\n")
     for what, anchor, new in additions(own):
         at = [i for i, line in enumerate(lines) if line.startswith(anchor)]

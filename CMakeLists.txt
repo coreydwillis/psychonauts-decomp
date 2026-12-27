@@ -12,7 +12,7 @@ file(GLOB PSYCHONAUTS_LUA_SOURCES CONFIGURE_DEPENDS
 
 # The opcode table in lcode.c ends before the four opcodes that Double Fine added, so calls
 # past 31 locals get the stack size wrong. The game has these rows. src/lua is DrDecki's and
-# stays as it is, so the build adds them to a copy of the file, until his has them too.
+# stays as it is, so the build adds them to a copy of the file, until DrDecki's has them too.
 set(PSYCHONAUTS_LCODE "${CMAKE_CURRENT_SOURCE_DIR}/src/lua/lcode.c")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PSYCHONAUTS_LCODE}")
 file(READ "${PSYCHONAUTS_LCODE}" PSYCHONAUTS_LCODE_TEXT)

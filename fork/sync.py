@@ -8,7 +8,7 @@ the whole history:
         builds a merge of UPSTREAM (a commit of DrDecki's) into HEAD as a commit of its own,
         without changing the checkout. DIR gets the text for the pull request and result.json.
     python3 fork/sync.py check
-        fails if a file that belongs to DrDecki isn't the way he wrote it.
+        fails if a file that belongs to DrDecki was changed here.
     python3 fork/sync.py overlap
         lists the functions that match in src/game_extra and in DrDecki's own code.
 
@@ -25,9 +25,9 @@ fork/upstream.txt has the commit of DrDecki's that was brought in last.
 Nothing from UPSTREAM is ever run or checked out, it is only copied from one place in Git to
 another. The rules are the same for every file:
 
-    only DrDecki changed it      his version comes in
-    it is in fork/ours.txt       ours stays, his is left out and the pull request says so
-    both changed it              merged if the changes don't touch each other, otherwise his
+    only DrDecki changed it      DrDecki's version comes in
+    it is in fork/ours.txt       ours stays, DrDecki's is left out and the pull request says so
+    both changed it              merged if the changes don't touch each other, otherwise DrDecki's
                                  version comes in and the pull request shows our lines
 """
 import argparse
@@ -56,7 +56,7 @@ BOT = "41898282+github-actions[bot]@users.noreply.github.com"
 SHARED = {".gitignore"}     # DrDecki's files that have lines of ours, see .gitattributes
 REGULAR = ("100644", "100755")
 CHECKS = "ci.yml"
-RUNS_HERE = "tools/progressmap.py"      # his only file that the workflow runs, so a person reads changes to it
+RUNS_HERE = "tools/progressmap.py"      # DrDecki's only file that the workflow runs, so a person reads changes to it
 WAIT = float(os.environ.get("SYNC_WAIT", "20"))
 LIMIT = 60000               # GitHub cuts pull request texts at 65536 characters
 
@@ -217,9 +217,9 @@ NOTES = {
              "Put what is still needed into a file of ours. This was our change:",
     "deleted there": "**{0}**: DrDecki deleted it, but we had changed it, so it is still here. This was our change:",
     "deleted here": "**{0}**: DrDecki changed it, but we had deleted it, so it stays deleted.",
-    "same name": "**{0}**: DrDecki added a file with the name of one of ours. Ours is still here and his was left out. "
+    "same name": "**{0}**: DrDecki added a file with the name of one of ours. Ours is still here and DrDecki's was left out. "
                  "Put it into `fork/ours.txt`.",
-    "ours": "**{0}**: DrDecki changed this, but `fork/ours.txt` says that it is ours, so his change was left out.",
+    "ours": "**{0}**: DrDecki changed this, but `fork/ours.txt` says that it is ours, so that change was left out.",
     "special": "**{0}**: DrDecki added a link or a submodule, left out.",
     "both": "**{0}**: we both changed it, in different places. Both changes are in.",
 }
@@ -227,12 +227,12 @@ NOTES = {
 
 # the same for the flag, in one sentence and with what to do
 REASONS = {
-    "clash": "you both changed the same lines, and his version is in. If ours is still needed, put it into a file of ours.",
-    "deleted there": "he deleted it, but it has changes of ours, so it stays. Delete it too, or put our changes into a file of ours.",
-    "deleted here": "he changed it, but it was deleted here, so it stays deleted. Bring it back if that was a mistake.",
-    "same name": "he added a file with the name of one of ours. Ours stays. Put it into `fork/ours.txt`.",
-    "ours": "he changed something that is ours, and his change was left out. Look whether we want it.",
-    "special": "he added a link or a submodule, which was left out. Look whether we need it.",
+    "clash": "you both changed the same lines, and DrDecki's version is in. If ours is still needed, put it into a file of ours.",
+    "deleted there": "DrDecki deleted it, but it has changes of ours, so it stays. Delete it too, or put our changes into a file of ours.",
+    "deleted here": "DrDecki changed it, but it was deleted here, so it stays deleted. Bring it back if that was a mistake.",
+    "same name": "DrDecki added a file with the name of one of ours. Ours stays. Put it into `fork/ours.txt`.",
+    "ours": "DrDecki changed something that is ours, and that change was left out. Look whether we want it.",
+    "special": "DrDecki added a link or a submodule, which was left out. Look whether we need it.",
     "both": "you both changed it, in different places, and both changes are in. Move ours into a file of ours.",
 }
 
@@ -261,9 +261,9 @@ def pull_request(base, upstream, notes, before, after, problems):
         text += ["", "## README", ""] + ["- " + p for p in problems]
     reasons = ["%s: %s" % (code(path), REASONS[kind]) for kind, path, _ in notes]
     if problems:
-        reasons.append("Our text or numbers no longer fit his README. Change `fork/readme.md` or the patterns in `fork/build.py`.")
+        reasons.append("Our text or numbers no longer fit DrDecki's README. Change `fork/readme.md` or the patterns in `fork/build.py`.")
     if RUNS_HERE in changed:
-        reasons.append("He changed `%s`, which this workflow runs, so somebody has to read that change first." % RUNS_HERE)
+        reasons.append("DrDecki changed `%s`, which this workflow runs, so somebody has to read that change first." % RUNS_HERE)
         text += ["", "DrDecki changed `%s`. The map here was drawn with the version before that, so run "
                      "`python3 fork/build.py` on this branch once you have read the change." % RUNS_HERE]
     text += ["", "## What DrDecki changed", "", "%d commit%s, %d file%s: %s" % (
@@ -278,39 +278,39 @@ def pull_request(base, upstream, notes, before, after, problems):
     lost = [r for r in before.combined if r["status"] == "matching" and r["address"] not in now]
     if lost:
         reasons.append("%d functions no longer match. They are listed in the pull request." % len(lost))
-        text += ["", "%d functions no longer match, because DrDecki took them off his list and we have no version of our own:" % len(lost),
+        text += ["", "%d functions no longer match, because DrDecki took them off the list and we have no version of our own:" % len(lost),
                  "", fenced(some(["%s %s" % (r["address"], r["name"]) for r in lost], 40))]
     had = {r["address"] for r in before.upstream if r["status"]}
     readable = {r["address"] for r in before.covered}
     new = [r for r in after.covered if r["address"] not in readable]
     first = [r for r in after.upstream if r["address"] in after.matches and build.is_first_pass(r) and r["address"] not in had]
     if new:
-        text += ["", "%d functions that `src/game_extra` has now match in DrDecki's own code as well. The list counts his "
+        text += ["", "%d functions that `src/game_extra` has now match in DrDecki's own code as well. The list counts DrDecki's "
                      "version from now on, so ours can be removed when nothing here uses it:" % len(new), "",
-                 fenced(some(["%s %s (his: %s, ours: %s)" % (r["address"], r["name"], r["object"], after.matches[r["address"]]["object"])
+                 fenced(some(["%s %s (DrDecki: %s, ours: %s)" % (r["address"], r["name"], r["object"], after.matches[r["address"]]["object"])
                               for r in new], 60))]
     if first:
-        text += ["", "%d more are new in his first pass. Ours stay, because they are easier to read." % len(first)]
+        text += ["", "%d more are new in DrDecki's first pass. Ours stay, because they are easier to read." % len(first)]
     if after.covered and len(after.covered) > len(new):
         text += ["", "In all, %d functions are in both by now. `python3 fork/sync.py overlap` lists them." % len(after.covered)]
     names = sorted(set(after.known_names) - set(before.known_names))
     if names:
-        text += ["", "%d names in `fork/names.csv` are now in DrDecki's list too. His are used." % len(names)]
+        text += ["", "%d names in `fork/names.csv` are now in DrDecki's list too. DrDecki's are used." % len(names)]
     text += ["", "## What the checks cover", "",
-             "- They build and test everything that runs without the game, on Windows, Mac and Linux. They also check that his files "
-             "are the way he wrote them.",
-             "- They can't check that functions still match, because that takes the game and the original compiler. His matches are what "
-             "his list says. Ours can't change with his update, because `src/game_extra` doesn't use any of his code.",
-             "- They don't look for functions that are in both his code and ours. Those are listed above and do no harm.", "",
+             "- They build and test everything that runs without the game, on Windows, Mac and Linux. They also check that DrDecki's files "
+             "are untouched.",
+             "- They can't check that functions still match, because that takes the game and the original compiler. DrDecki's matches are what "
+             "that list says. Ours can't change with the update, because `src/game_extra` doesn't use any of DrDecki's code.",
+             "- They don't look for functions that are in both DrDecki's code and ours. Those are listed above and do no harm.", "",
              "## Merging it by hand", "",
              "If the checks haven't started, press **Approve workflows to run**. Then use **Create a merge commit**, not squash, so Git "
-             "remembers which of his commits are in. [docs/upstream-sync.md](https://github.com/%s/blob/%s/docs/upstream-sync.md) "
+             "remembers which of DrDecki's commits are in. [docs/upstream-sync.md](https://github.com/%s/blob/%s/docs/upstream-sync.md) "
              "explains how this works." % (OUR_REPO, OUR_BRANCH)]
     title = "Update from DrDecki: %d new commit%s" % (len(commits), "" if len(commits) == 1 else "s")
     if loud:
         title += ", %d file%s to look at" % (len(loud), "" if len(loud) == 1 else "s")
     if own_t["matching"] < own_s["matching"]:
-        reasons.append("His list has %d matching functions, %d fewer than before." % (own_t["matching"], own_s["matching"] - own_t["matching"]))
+        reasons.append("DrDecki's list has %d matching functions, %d fewer than before." % (own_t["matching"], own_s["matching"] - own_t["matching"]))
     top = ["**This waits for you:**", ""] + ["- " + w for w in some(reasons, 20).split("\n")] if reasons else [
         "Nothing here needs a decision. This merges by itself once the checks have passed, unless automatic merging is turned off."]
     body = "\n".join(top + [""] + text).strip() + "\n"
@@ -323,11 +323,11 @@ def merge(upstream, out):
     head, upstream = line("rev-parse", "HEAD^{commit}"), line("rev-parse", upstream + "^{commit}")
     out.mkdir(parents=True, exist_ok=True)
     result = {"head": head, "upstream": upstream, "commit": ""}
-    # his files on our branch are the ones of this commit, even if that update was squashed
+    # DrDecki's files on our branch are the ones of this commit, even if that update was squashed
     base = last_update(head)
     if not is_ancestor(base, upstream):
-        stop("**Nothing was changed.** The last commit we have from DrDecki, %s, isn't part of his `main` any more, so he "
-             "rewrote his history. That needs a person to look at it." % base[:10])
+        stop("**Nothing was changed.** The last commit we have from DrDecki, %s, isn't part of DrDecki's `main` any more, so the "
+             "history was rewritten. That needs a person to look at it." % base[:10])
     if base != upstream:
         files, notes = combine(tree(base), tree(head), tree(upstream), load_ours())
         files[RECORD] = ("100644", line("hash-object", "-w", "--stdin", data=(upstream + "\n").encode()))
@@ -356,7 +356,7 @@ def check():
                                  "deleted here" if p not in head else "has changes of ours"))
     if wrong:
         print("\n".join(wrong))
-        sys.exit("DrDecki's files only take his updates cleanly while they stay the way he wrote them, so please put "
+        sys.exit("DrDecki's files only take updates cleanly while those files stay untouched, so please put "
                  "our changes into files of our own. docs/upstream-sync.md says where.")
     print("all of DrDecki's files are untouched, apart from " + ", ".join(sorted(SHARED)))
 
@@ -387,9 +387,9 @@ def publish(out, by_hand):
         return say("`%s` already has everything DrDecki has." % OUR_BRANCH)
     if result["workflows"]:
         # the token of a workflow may not push commits that change workflows
-        stop("**DrDecki changed one of his GitHub workflows, and GitHub doesn't let a workflow push that.** His workflows are "
+        stop("**DrDecki changed a GitHub workflow, and GitHub doesn't let a workflow push that.** DrDecki's workflows are "
              "left out here either way, but the commit has to be pushed by a person. docs/upstream-sync.md has the commands "
-             "under \"By hand\". %s/commits/main/.github/workflows shows what he changed." % UPSTREAM_URL)
+             "under \"By hand\". %s/commits/main/.github/workflows shows what changed." % UPSTREAM_URL)
     code_, text, err = api("repos/%s/pulls?state=all&base=%s&head=%s:%s&per_page=100" % (OUR_REPO, OUR_BRANCH, OWNER, SYNC_BRANCH))
     if code_:
         stop("The pull requests could not be read: " + err.strip())
@@ -555,7 +555,7 @@ def auto_merge(result, number, sha):
     if result["both"]:
         api("-X", "POST", "repos/%s/issues/%d/comments" % (OUR_REPO, number), "--input", "-", data={
             "body": "@%s this is merged and nothing is broken. %d functions of `src/game_extra` are in DrDecki's own code now too. They are "
-                    "listed above. His count from now on, so ours can be removed when nothing uses them." % (OWNER, result["both"])})
+                    "listed above. DrDecki's count from now on, so ours can be removed when nothing uses them." % (OWNER, result["both"])})
 
 
 def stuck():
@@ -619,7 +619,7 @@ def main():
     else:
         lists = build.Lists(ROOT)
         for r in lists.covered:
-            print(r["address"], r["name"], "his:", r["object"], "ours:", lists.matches[r["address"]]["object"])
+            print(r["address"], r["name"], "DrDecki:", r["object"], "ours:", lists.matches[r["address"]]["object"])
 
 
 if __name__ == "__main__":

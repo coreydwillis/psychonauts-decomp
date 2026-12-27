@@ -7,8 +7,8 @@ two are compared one after the other and don't share the addresses they find.
 usage: python3 fork/objmatch.py Psychonauts.exe build/*/*.obj [--write]
 
 --write stores the matches of src/game_extra in fork/matches.csv, without those that
-DrDecki's own readable code has too. His list, engine/functions.csv, is only read: his
-own tool writes that one."""
+DrDecki's own readable code has too. DrDecki's list, engine/functions.csv, is only read:
+DrDecki's own tool writes that one."""
 import argparse
 import csv
 import os
@@ -73,12 +73,12 @@ def main():
                 w.writerow([rows[va]["address"], *found[va]])
     listed = {va for va, r in rows.items() if r["status"] == "matching"}
     everything = (set(theirs.values()) | set(stubs) | set(found)) & set(rows)
-    print("DrDecki's code:   %d functions, %d in his list" % (len((readable | first) & set(rows)), len(listed)))
-    print("src/game_extra:   %d functions, %d of them not in his readable code, %d not in his list at all"
+    print("DrDecki's code:   %d functions, %d in the list" % (len((readable | first) & set(rows)), len(listed)))
+    print("src/game_extra:   %d functions, %d of them not in DrDecki's readable code, %d not in the list at all"
           % (len(found), len(set(found) - readable), len(set(found) - listed)))
     print("engine:           %d of %d functions (%.2f %%)" % (len(everything), len(rows), 100.0 * len(everything) / len(rows)))
     if listed - set(theirs.values()) - set(stubs):
-        print("in his list but not found: %d" % len(listed - set(theirs.values()) - set(stubs)))
+        print("in DrDecki's list but not found: %d" % len(listed - set(theirs.values()) - set(stubs)))
 
 
 if __name__ == "__main__":
