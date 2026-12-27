@@ -525,7 +525,11 @@ class Emitter:
             return 'c->df = 0;'
         if m == 'std':
             return 'c->df = 1;'
-        if m == 'nop' or m == 'pause':
+        if m == 'rol' and not live and ops[0].size == 4 and ops[1].type == X.X86_OP_IMM:
+            n = ops[1].imm & 31
+            return '{ u32 a = %s; %s }' % (self.get(ops[0]),
+                                           self.put(ops[0], '(a << %d | a >> %d)' % (n, 32 - n) if n else 'a'))
+        if m in ('nop', 'pause', 'wait'):
             return ';'
         if m == 'int3':
             return 'rc_trap(c, 0x%08xu, "int3"); return;' % va
@@ -566,6 +570,9 @@ class Emitter:
         return result
 
     def function(self, fn):
+        if fn.start in self.p.library:
+            return 'void sub_%08x(Cpu *restrict c) {\n    RC_ENTER(0x%08xu);\n    %s\n    RC_RET(0u);\n}\n' % (
+                fn.start, fn.start, self.p.library[fn.start])
         live, entry = liveness(fn, self.successors(fn))
         lines = []
         order = sorted(fn.insns)

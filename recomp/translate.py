@@ -19,6 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 NATIVE = (0x00406930,)
 # Where a script thread moves to its own stack.
 SWITCHES = (0x005CE9B8,)
+# The game's sound engine and its driver. Taken from the game folder.
+SOUND = ('isactwin.dll', 'AudioDrv.dll')
+
+
+def sound_files(folder):
+    """The sound DLLs, whatever the case of their names, or none if one is missing."""
+    found = {p.name.lower(): p for p in folder.iterdir()}
+    return [found[n.lower()] for n in SOUND] if all(n.lower() in found for n in SOUND) else []
 
 
 def private_directory(path):
@@ -75,6 +83,8 @@ def translate(program, out, files=64, overrides=(), progress=lambda done: None):
         'const u32 rc_exe_crc = 0x%08xu;' % program.image.crc,
         'const RcFunction rc_functions[] = {', *rows, '    {0, 0}', '};',
         'const RcThunk rc_thunks[] = {', *thunks, '    {0, 0}', '};',
+        'const RcModule rc_modules[] = {', *('    {"%s", 0x%08xu, 0x%08xu, 0x%08xu},' % m for m in program.image.modules),
+        '    {0, 0, 0, 0}', '};',
         'const RcImport rc_imports[] = {', *imports, '    {0, 0, 0}', '};', '']))
     names.append('guest_tables.c')
     for old in out.glob('guest_[0-9]*.c'):
@@ -109,7 +119,13 @@ def main():
                     metavar='ADDRESS', help='leave this function to a native replacement')
     args = ap.parse_args()
     out = private_directory(args.out)
-    program = Program(Image.from_pe(args.exe), map_starts(args.map), SWITCHES)
+    image = Image.from_pe(args.exe)
+    dlls = sound_files(Path(args.exe).resolve().parent)
+    if not dlls:
+        print('The game folder has not all of %s: no sound.' % ', '.join(SOUND))
+    for path in dlls:
+        image.add_dll(path)
+    program = Program(image, map_starts(args.map), SWITCHES)
     report = report_progress()
     program.discover(lambda done: report(done, 0, 80))     # takes most of the time
     missing = [a for a in args.override if a not in program.functions]
