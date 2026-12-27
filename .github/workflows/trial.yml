@@ -1,0 +1,33 @@
+name: Trial of the update checks
+on:
+  push:
+    branches: [test/update-checks]
+permissions: {}
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'P'
+          import os, sys
+          sys.path.insert(0, "fork")
+          import sync
+          sync.SYNC_BRANCH = "test/update-checks"
+          sync.OUR_BRANCH = "recomp"
+          needed = sync.required_checks()
+          run = sync.wait_for_checks(os.environ["GITHUB_SHA"])
+          passed = sync.passed_checks(run)
+          print(needed, run["conclusion"], passed)
+          assert needed and not needed - set(passed)
+          sync.report_checks(os.environ["GITHUB_SHA"], {n: passed[n] for n in needed})
+          P
