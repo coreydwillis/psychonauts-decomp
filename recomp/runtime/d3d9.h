@@ -82,7 +82,8 @@ void gpu_clear(const State *s, u32 flags, u32 color, float z, u32 stencil, int r
 void gpu_copy(Object *from, const s32 *from_rect, Object *to, const s32 *to_rect, bool smooth); /* surfaces */
 bool gpu_read(Object *surface, void *out, u32 pitch);
 void gpu_add_shader(Object *shader);     /* prepare for drawing with it */
-void gpu_overlay(const RecompCorner *corners, u32 count);     /* triangles over the next picture */
+void gpu_overlay_start(void);            /* what gpu_overlay() adds from here on is for the next gpu_present() */
+void gpu_overlay(const RecompCorner *corners, u32 count);     /* triangles over the picture */
 void gpu_present(Object *back_buffer);
 void gpu_release(Object *o);
 extern u32 gpu_frame;

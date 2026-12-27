@@ -69,14 +69,17 @@ void plugin_main_thread(Cpu *c) {
 
 void plugin_frame(Cpu *c, u32 width, u32 height) {
     if (!plugin || !plugin->frame) return;
+    int outer_width = picture_width, outer_height = picture_height;     /* of the frame(1) this may interrupt */
     picture_width = (int)width;
     picture_height = (int)height;
+    gpu_overlay_start();
     /* The game's scripts have small stacks of their own, and play videos from there. */
     bool usual = c == main_cpu && !running && c->sp.e < stack_high && c->sp.e >= stack_low + ROOM;
-    if (!usual) { plugin->frame(0); return; }
-    running = c;
-    plugin->frame(1);
-    running = NULL;
+    if (usual) running = c;
+    plugin->frame(usual);
+    if (usual) running = NULL;
+    picture_width = outer_width;
+    picture_height = outer_height;
 }
 void plugin_stop(void) {
     const RecompPlugin *p = plugin;

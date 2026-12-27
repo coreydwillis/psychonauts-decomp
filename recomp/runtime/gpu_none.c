@@ -12,6 +12,7 @@ void gpu_clear(const State *s, u32 f, u32 k, float z, u32 st, int n, const s32 *
 void gpu_copy(Object *a, const s32 *ar, Object *b, const s32 *br, bool l) { (void)a, (void)ar, (void)b, (void)br, (void)l; }
 void gpu_add_shader(Object *o) { (void)o; }
 bool gpu_read(Object *s, void *out, u32 pitch) { memset(out, 0, (size_t)pitch * s->texture->height); return true; }
+void gpu_overlay_start(void) {}
 void gpu_overlay(const RecompCorner *corners, u32 count) { (void)corners, (void)count; }
 void gpu_present(Object *b) {
     (void)b;

@@ -98,7 +98,7 @@ SHIM(k_CreateFileA) {
     u32 access = ARG(1), how = ARG(4);
     bool write = access & 0x40000000u, read = access & 0x80000000u;
     char host[4096];
-    bool found = path_resolve(name, host, sizeof host, false);
+    bool found = !plugin_hides_file(name) && path_resolve(name, host, sizeof host, false);
     if (getenv("RECOMP_LOG_FILES")) rc_log("open %s%s%s", name, write ? " (write)" : "", found ? "" : ": not found");
     if (!found && (how == 3 || how == 5 || !write)) { set_error(c, ERROR_FILE_NOT_FOUND); RET_STD(7, INVALID_HANDLE); }
     if (found && how == 1) { set_error(c, 80); RET_STD(7, INVALID_HANDLE); }
@@ -262,6 +262,9 @@ SHIM(k_FindFirstFileA) {
         if (!d) continue;
         for (struct dirent *e; (e = readdir(d));) {
             if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..") || !wildcard(pattern, e->d_name)) continue;
+            char name[sizeof folder + sizeof e->d_name];
+            snprintf(name, sizeof name, "%s%s", folder, e->d_name);
+            if (plugin_hides_file(name)) continue;
             bool seen = false;
             for (int k = 0; k < h->count; k++) seen |= !strcasecmp(strrchr(h->names[k], '/') + 1, e->d_name);
             if (seen) continue;

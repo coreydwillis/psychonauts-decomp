@@ -10,7 +10,8 @@
 
 enum { WIDTH = 64, HEIGHT = 32, NOTES = 0x500000 };
 static Cpu *c;
-static u32 scratch;
+static u32 scratch, device, back, plain;
+static bool interrupt;
 static u32 note(u32 i) { return rd32(c, NOTES + 4 * i); }
 
 static u32 import(const RcShim *list, const char *name, int argc, const u32 *argv) {
@@ -27,18 +28,35 @@ static u32 guest(const void *data, size_t size) {
     return va;
 }
 
+static u32 read_picture(void) {
+    EXPECT(!CALL(device, 32, back, plain), "GetRenderTargetData failed");
+    CALL(plain, 13, scratch, 0, 0);
+    EXPECT(rd32(c, scratch) == WIDTH * 4, "an unexpected pitch");
+    return rd32(c, scratch + 4);
+}
+static void pixel(u32 picture, int x, int y, u32 want) {
+    u32 got = rd32(c, picture + (u32)(y * WIDTH + x) * 4) & 0xFFFFFF;
+    for (int i = 0; i < 24; i += 8)
+        if (abs((int)(got >> i & 255) - (int)(want >> i & 255)) > 2) { EXPECT(false, "pixel %d,%d is %06x, not %06x", x, y, got, want); return; }
+}
+
 /* Stand-ins for two of the game's functions. */
 static void double_it(Cpu *c) {
+    if (interrupt) {
+        /* A picture while the plugin is in the middle of its own, as from the loading screen. */
+        interrupt = false;
+        CALL(device, 17, 0, 0, 0, 0);
+        EXPECT(note(1) == 1, "%u frames without the game", note(1));
+        u32 at = read_picture();
+        pixel(at, 8, 28, 0xFFFFFF);
+        pixel(at, 48, 28, 0xFFFFFF);
+        CALL(plain, 14);
+        CALL(device, 43, 0, 0, 1, 0xFF0000FF, 0, 0);
+    }
     EXPECT(!strcmp(gstr(rd32(c, c->sp.e + 4)), "note"), "the plugin's text didn't arrive");
     RET_C(2 * rd32(c, c->sp.e + 8));
 }
 static void halve_it(Cpu *c) { RET_FP(rd32(c, c->sp.e + 4) / 2.0); }
-
-static void pixel(u32 back, int x, int y, u32 want) {
-    u32 got = rd32(c, back + (u32)(y * WIDTH + x) * 4) & 0xFFFFFF;
-    for (int i = 0; i < 24; i += 8)
-        if (abs((int)(got >> i & 255) - (int)(want >> i & 255)) > 2) { EXPECT(false, "pixel %d,%d is %06x, not %06x", x, y, got, want); return; }
-}
 
 static void test(void) {
     wr32(c, NOTES + 4 * 8, rc_host_function("double_it", double_it));
@@ -64,12 +82,34 @@ static void test(void) {
     EXPECT(IMPORT(kernel_shims, "GetFileAttributesA", guest("C:\\Psychonauts", 16)) == 0x10, "the game folder is gone");
     EXPECT(IMPORT(kernel_shims, "GetFileAttributesA", guest("C:\\Psychonauts\\hidden\\..", 25)) == ~0u, "a hidden file was found");
 
+    /* A hidden file can't be opened or listed either. */
+    FILE *made[2] = {fopen("plugin_shown.txt", "w"), fopen("plugin_hidden.txt", "w")};
+    for (int i = 0; i < 2; i++) if (made[i]) fclose(made[i]); else EXPECT(false, "the test can't write files");
+    static const char shown[] = "C:\\Psychonauts\\plugin_shown.txt", hidden[] = "C:\\Psychonauts\\plugin_hidden.txt";
+    u32 file = IMPORT(kernel_shims, "CreateFileA", guest(shown, sizeof shown), 0x80000000u, 1, 0, 3, 0, 0);
+    EXPECT(file != ~0u, "CreateFileA didn't open a file");
+    IMPORT(kernel_shims, "CloseHandle", file);
+    EXPECT(IMPORT(kernel_shims, "CreateFileA", guest(hidden, sizeof hidden), 0x80000000u, 1, 0, 3, 0, 0) == ~0u,
+           "CreateFileA opened a hidden file");
+    file = IMPORT(crt_shims, "fopen", guest(shown, sizeof shown), guest("rb", 3));
+    EXPECT(file, "fopen didn't open a file");
+    if (file) IMPORT(crt_shims, "fclose", file);
+    EXPECT(!IMPORT(crt_shims, "fopen", guest(hidden, sizeof hidden), guest("rb", 3)), "fopen opened a hidden file");
+    u32 found = gmalloc(320), find = IMPORT(kernel_shims, "FindFirstFileA", guest("C:\\Psychonauts\\plugin_*.txt", 28), found);
+    EXPECT(find != ~0u && !strcmp(gstr(found + 44), "plugin_shown.txt"), "the wrong file was listed");
+    EXPECT(!IMPORT(kernel_shims, "FindNextFileA", find, found), "a hidden file was listed");
+    IMPORT(kernel_shims, "FindClose", find);
+    remove("plugin_shown.txt");
+    remove("plugin_hidden.txt");
+
     /* A picture: blue, with the plugin's triangles over it. */
     window_open("Plugin test", WIDTH, HEIGHT);
     u32 d3d = IMPORT(d3d_shims, "Direct3DCreate9", 32);
     u32 parameters = guest((u32[14]){WIDTH, HEIGHT, 22, 1, 0, 0, 1, 1, 1}, 56);
     if (CALL(d3d, 16, 0, 1, 1, 0x40, parameters, scratch)) { puts("no device"); failures++; return; }
-    u32 device = rd32(c, scratch);
+    device = rd32(c, scratch);
+    back = (CALL(device, 18, 0, 0, 0, scratch), rd32(c, scratch));
+    plain = (CALL(device, 36, WIDTH, HEIGHT, 22, 2, scratch, 0), rd32(c, scratch));
     CALL(device, 43, 0, 0, 1, 0xFF0000FF, 0, 0);
     input_key(0x1E, true);   /* again, as the new window let go of every key */
     CALL(device, 17, 0, 0, 0, 0);
@@ -79,23 +119,28 @@ static void test(void) {
     EXPECT(note(7) == 0x80, "the plugin didn't see the key");
     EXPECT(!c->top, "a call left something on the x87 stack");
 
-    u32 back = (CALL(device, 18, 0, 0, 0, scratch), rd32(c, scratch));
-    u32 plain = (CALL(device, 36, WIDTH, HEIGHT, 22, 2, scratch, 0), rd32(c, scratch));
-    EXPECT(!CALL(device, 32, back, plain), "GetRenderTargetData failed");
-    CALL(plain, 13, scratch, 0, 0);
-    EXPECT(rd32(c, scratch) == WIDTH * 4, "an unexpected pitch");
-    u32 at = rd32(c, scratch + 4);
-    pixel(at, 8, 4, 0x7F8000);
-    pixel(at, 48, 4, 0x00807F);
-    pixel(at, 8, 28, 0xFF0000);
-    pixel(at, 48, 28, 0x0000FF);
+    /* The second time, another picture comes in between. Each gets only its own triangles. */
+    for (int i = 0; i < 2; i++) {
+        if (i) {
+            CALL(device, 43, 0, 0, 1, 0xFF0000FF, 0, 0);
+            interrupt = true;
+            CALL(device, 17, 0, 0, 0, 0);
+            EXPECT(note(0) == 2 && !interrupt, "the picture in between didn't come");
+        }
+        u32 at = read_picture();
+        pixel(at, 8, 4, 0x7F8000);
+        pixel(at, 48, 4, 0x00807F);
+        pixel(at, 8, 28, 0xFF0000);
+        pixel(at, 48, 28, 0x0000FF);
+        CALL(plain, 14);
+    }
 
     /* A picture that a script shows from its own small stack. */
     u32 usual = c->sp.e, stack = gmalloc(24 << 10);
     c->sp.e = stack + (24 << 10) - 64;
     CALL(device, 17, 0, 0, 0, 0);
     c->sp.e = usual;
-    EXPECT(note(0) == 1 && note(1) == 1, "the plugin used a script's stack");
+    EXPECT(note(0) == 2 && note(1) == 2, "the plugin used a script's stack");
 
     plugin_stop();
     plugin_stop();

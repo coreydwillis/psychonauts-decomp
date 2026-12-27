@@ -1006,10 +1006,13 @@ static void take_shot(Object *back_buffer) {
     SDL_DestroySurface(s);
 }
 
-/* What a plugin draws over the picture. */
+/* What a plugin draws over the picture. Callers hold rc_lock, so only one of them is here at a time. But the plugin
+ * can call the game while it draws, and the loading thread may then show a picture of its own. That one gets the
+ * triangles from overlay_first on, and leaves those before it to the picture they were drawn for. */
 static RecompCorner *overlay;
-static u32 overlay_count, overlay_room;
+static u32 overlay_first, overlay_count, overlay_room;
 
+void gpu_overlay_start(void) { overlay_first = overlay_count; }
 void gpu_overlay(const RecompCorner *corners, u32 count) {
     if (overlay_count + count > overlay_room) {
         overlay_room = (overlay_count + count) * 2;
@@ -1060,8 +1063,8 @@ static SDL_GPUGraphicsPipeline *overlay_pipeline(void) {
 static void draw_overlay(Object *back_buffer) {
     enum { MOST = 3 << 16 };    /* corners at a time, well below the size of the shared buffer */
     static SDL_GPUGraphicsPipeline *pipeline;
-    if (overlay_count && !pipeline) pipeline = overlay_pipeline();
-    for (u32 from = 0; from < overlay_count; from += MOST) {
+    if (overlay_count > overlay_first && !pipeline) pipeline = overlay_pipeline();
+    for (u32 from = overlay_first; from < overlay_count; from += MOST) {
         u32 count = SDL_min(overlay_count - from, MOST), size = count * (u32)sizeof *overlay;
         reserve(size + 16);
         SDL_GPUBufferBinding vertices = {.buffer = stream};
@@ -1076,7 +1079,8 @@ static void draw_overlay(Object *back_buffer) {
         SDL_DrawGPUPrimitives(p, count, 1, 0, 0);
         SDL_EndGPURenderPass(p);
     }
-    overlay_count = 0;
+    overlay_count = overlay_first;
+    overlay_first = 0;
 }
 
 typedef struct { SDL_GPUCommandBuffer *commands; SDL_GPUTexture *texture; u32 width, height; } Swapchain;

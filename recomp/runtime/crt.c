@@ -185,6 +185,7 @@ static FILE *open_guest(const char *name, const char *mode) {
         if (strchr("rwab+", *mode)) m[n++] = *mode;
     m[n] = 0;
     bool write = strpbrk(m, "wa+") != NULL;
+    if (*m == 'r' && plugin_hides_file(name)) return NULL;
     if (!path_resolve(name, host, sizeof host, write)) return NULL;
     if (getenv("RECOMP_LOG_FILES")) rc_log("fopen %s (%s)", name, m);
     return fopen(host, m);
