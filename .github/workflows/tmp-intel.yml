@@ -2,6 +2,7 @@ name: Temporary Mac checks
 on:
   push:
     branches: [claude/project-thread-5e7x01]
+    paths: [recomp/**, .github/workflows/tmp-intel.yml]
 permissions:
   contents: read
 jobs:
