@@ -67,8 +67,6 @@ extern int g_fragDebugCount;
 extern int g_fragDebugMin;
 extern int g_fragDebugEntity;
 
-int FragDebug_Reset_impl(lua_State *L); // in src/game/debugmenu_lua.cpp
-
 LUA_FUNCTION(DrawLine)
 {
     int w = lua_gettop(L);
@@ -292,6 +290,15 @@ LUA_FUNCTION(TestSegFault)
     g_crashHandler.Enable(0);
     int *p = 0;
     *p = 5;
+    return 0;
+}
+
+// src/game has this function too. The next one calls it.
+LUA_FUNCTION(FragDebug_Reset)
+{
+    g_fragDebugCount = 0;
+    g_fragDebugMin = 0x7fffffff;
+    g_fragDebugEntity = -1;
     return 0;
 }
 
