@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "fork"))
+import sync  # noqa: E402
 HEADER = "address,size,origin,name,status,object\n"
 README = """# Game
 
@@ -184,6 +186,35 @@ class SyncTest(unittest.TestCase):
         self.run_py("fork/build.py", "--check")
         self.assertIn("0x00401000 First", self.run_py("fork/sync.py", "overlap"))
         self.assertEqual(self.merge(), "")
+
+    def test_lines_that_we_add(self):
+        path = "src/lua/lcode.c"
+        above, lines = sync.ADDED[path]
+        theirs = "first\n  row\n" + above + "};\n"
+        self.commit(self.his, "Lua", {path: theirs})
+        self.git(self.ours, "merge", "-q", "--ff-only", self.merge())
+        self.assertIn("src/lua/lcode.c: the lines in ADDED", self.run_py("fork/sync.py", "check", fails=True))
+        self.commit(self.ours, "too early", {path: theirs.replace(above, lines + above)})
+        self.assertIn("in the wrong place", self.run_py("fork/sync.py", "check", fails=True))
+        mine = theirs.replace(above, above + lines)
+        self.commit(self.ours, "our rows", {path: mine})
+        self.assertIn("apart from .gitignore, src/lua/lcode.c", self.run_py("fork/sync.py", "check"))
+        # an update of the rest of the file keeps them
+        self.commit(self.his, "edit it", {path: "NEW\n" + theirs})
+        self.git(self.ours, "merge", "-q", "--ff-only", self.merge())
+        self.assertEqual(self.file("HEAD", path) + "\n", "NEW\n" + mine)
+        self.run_py("fork/sync.py", "check")
+        self.commit(self.ours, "something else", {path: "NEW\n" + mine.replace("row", "OURS", 1)})
+        self.assertIn("src/lua/lcode.c: has more changes of ours", self.run_py("fork/sync.py", "check", fails=True))
+
+    def test_lines_that_we_add_are_in_drdeckis_file_too(self):
+        path = "src/lua/lcode.c"
+        self.commit(self.his, "Lua", {path: "a\nb\nc\n" + sync.ADDED[path][0] + "};\n"})
+        self.git(self.ours, "merge", "-q", "--ff-only", self.merge())
+        self.commit(self.ours, "our rows", {path: "a\nb\nc\n" + "".join(sync.ADDED[path]) + "};\n"})
+        self.commit(self.his, "the same rows", {path: "a\nb\nc\n  {iAB, VD, 0},\n  {iU, 0, 0}\n};\n"})
+        self.merge()
+        self.assertEqual(self.result["clashes"], [path])
 
     def test_same_lines_changed(self):
         text = "one\ntwo\nthree\nfour\nfive\n"
