@@ -5005,7 +5005,7 @@ void EMeshFrag_452730::separateGlobalLighting() // 0x00452730
     g_keyCount_452730 += 1;
 }
 
-// 3. 0x006a70c0 (108 B) - Issue #75 EFileManager::NextName
+// 3. 0x006a70c0 (108 B) EFileManager::NextName
 extern "C" __declspec(dllimport) int __cdecl sprintf(char *buf, const char *fmt, ...);
 extern char g_nextNameBuf_6a70c0[256];
 struct EFileManager_6a70c0 {
@@ -5789,7 +5789,7 @@ void GameApp_4fb260::ResetRenderStatistics() // 0x004fb260
     m_8184 = 0;
 }
 
-// 13. 0x005228d0 (102 B) - Issue #114
+// 13. 0x005228d0 (102 B)
 struct ERenderer_5228d0 {
     void SetVertexShader(void *vs);
     void SetPixelShader(void *ps);
@@ -6019,7 +6019,7 @@ EAnimObjB2_4941f0 *EJointAnimAffector::Instantiate() // 0x004941f0
     return new EAnimObjB2_4941f0();
 }
 
-// 22. 0x00517b80 (100 B) - Issue #114
+// 22. 0x00517b80 (100 B)
 struct ERenderer_517b80 {
     void BeginScene();
     void RestoreTarget();
@@ -6072,7 +6072,7 @@ void EMessageBox_66f5d0::resetVars() // 0x0066f5d0
     m_148 = 1;
 }
 
-// 24. 0x004123d0 (99 B) - Issue #110
+// 24. 0x004123d0 (99 B)
 struct EPolyRec_4123d0 {
     char pad0[0x10];
     unsigned int m_10;
@@ -6825,7 +6825,7 @@ void ECamera_4e38e0::SetCorrectionAzimuth(float val) // 0x004e38e0
     m_910 = val;
 }
 
-// 12. 0x0050bcf0 (90 B) - Issue #114
+// 12. 0x0050bcf0 (90 B)
 struct ETimers_50bcf0 {
     void Start(const char *name, int cat);
     void Stop(const char *name);
@@ -7100,7 +7100,7 @@ void EStreamRd_483e60::ReadOrSkip(void *dst, int sz) // 0x00483e60
     }
 }
 
-// 3. 0x00542480 (87 B) - Issue #111
+// 3. 0x00542480 (87 B)
 struct EPoleControlHandler_542480 {
     char pad0[0x230];
     int m_230;
@@ -7442,7 +7442,7 @@ EMessageBoxManager_670a60::EMessageBoxManager_670a60() // 0x00670a60
     m_c = 0;
 }
 
-// 21. 0x00543e90 (84 B) - Issue #113
+// 21. 0x00543e90 (84 B)
 struct EProfileControlHandler_543e90 {
     char pad0[0x608];
     void *m_608;
@@ -7476,7 +7476,7 @@ int __cdecl CompareRec_5bb240(const void *a, const void *b) // 0x005bb240
     }
 }
 
-// 26. 0x004c2380 (83 B) - Issue #111
+// 26. 0x004c2380 (83 B)
 struct EScriptSend_4c2380 {
     void SendMessage(const char *msg, int a, int b, int c);
 };
@@ -7806,7 +7806,7 @@ void ERing4_489bb0::Push(int val, unsigned char flag) // 0x00489bb0
     }
 }
 
-// 11. 0x004c1490 (78 B) - Issue #111
+// 11. 0x004c1490 (78 B)
 struct EMeshIdle_4c1490 {
     void ResetIdleAnimationTimer();
 };
@@ -8014,7 +8014,7 @@ void ELoadGamePage_674a60::initSaveGameDir() // 0x00674a60
     m_e4 = n - 1;
 }
 
-// 21. 0x00470830 (76 B) - Issue #110
+// 21. 0x00470830 (76 B)
 struct EPlayerPhysics_470830 {
     char pad0[0x184];
     int m_184;
@@ -8586,7 +8586,7 @@ EVec2AddEq_612250 &EVec2AddEq_612250::operator+=(const EVec2AddEq_612250 &o) // 
     return *this;
 }
 
-// 6. 0x0061c110 (71 B) -- Issue #112 (widget slot pruning)
+// 6. 0x0061c110 (71 B) (widget slot pruning)
 struct EWidgetSlot_61c110 {
     void PruneDead();
 };
@@ -8884,7 +8884,7 @@ EFactObj_533400 *EFactory_533400::Create(int a, int b) // 0x00533400
     return o;
 }
 
-// 26. 0x00550830 (65 B) -- Issue #112 (journal goals clear)
+// 26. 0x00550830 (65 B) (journal goals clear)
 struct EGoals_550830 {
     void RemoveAllGoals();
 };
@@ -8935,7 +8935,7 @@ EItemInit_608d70::EItemInit_608d70() // 0x00608d70
     m_10 = 0;
 }
 
-// 28. 0x00636b00 (65 B) -- Issue #112 (journal scroll)
+// 28. 0x00636b00 (65 B) (journal scroll)
 struct EGoalSheet_636b00 {
     char pad0[0x184];
     int m_184;
@@ -8982,7 +8982,7 @@ EVec3Copy_5f5a50 EBallTrailEntity_5e8940::GetAttachPos() // 0x005e8940
     return h->m_40;
 }
 
-// 2. 0x0063a110 (64 B) -- Issue #112
+// 2. 0x0063a110 (64 B)
 struct EScrapBookPopup_63a110 {
     char pad0[0x114];
     int m_114;
@@ -9002,7 +9002,7 @@ void EScrapBookPopup_63a110::InitMenu(int v) // 0x0063a110
     m_114 = -1;
 }
 
-// 3. 0x0064d9b0 (64 B) -- Issue #112
+// 3. 0x0064d9b0 (64 B)
 struct EMenuSub_64d9b0 {
     char pad0[0x130];
     unsigned char m_130;
@@ -9069,7 +9069,7 @@ void *EPoolGet_42fae0::Get(int idx) // 0x0042fae0
     }
 }
 
-// 6. 0x004c14e0 (63 B) -- Issue #111 (EShieldCtrl)
+// 6. 0x004c14e0 (63 B) (EShieldCtrl)
 struct EBubbleControlHandler_4c14e0 {
     char pad0[0x27c];
     int m_27c;
@@ -9124,7 +9124,7 @@ EQuatAssign_4d4fe0 &EQuatAssign_4d4fe0::operator=(const EQuatAssign_4d4fe0 &o) /
     return *this;
 }
 
-// 9. 0x00535670 (62 B) -- Issue #112
+// 9. 0x00535670 (62 B)
 void GlobalSetFlag_535670(bool on);
 struct EMenuTimer_535670 {
     char pad0[8];
@@ -9180,7 +9180,7 @@ bool EScreenFade::FadeIsTransparent() // 0x00554a20
     return false;
 }
 
-// 12. 0x0064cc50 (61 B) -- Issue #112
+// 12. 0x0064cc50 (61 B)
 struct EKeyboardUI {
     char pad0[0x134];
     unsigned char m_134;
@@ -9214,7 +9214,7 @@ int EMemUse_6a3b70::GetBytes() // 0x006a3b70
     return total;
 }
 
-// 14. 0x00472420 (60 B) -- Issue #110 (EPhysics)
+// 14. 0x00472420 (60 B) (EPhysics)
 struct EVecScale_472420 {
     float x, y, z;
     void Scale(float s);
@@ -9485,7 +9485,7 @@ unsigned int ELoadSaveGame_553cb0::ConvertBytesToBlocks(unsigned int sz) // 0x00
     return n;
 }
 
-// 30. 0x00622050 (57 B) -- Issue #112
+// 30. 0x00622050 (57 B)
 struct EPageBase_622050 {
     char pad4[0x1f4 - 4];
     virtual void V00();
@@ -9504,7 +9504,7 @@ EHUDCounter_622050::EHUDCounter_622050() // 0x00622050
     m_1f8 = 0;
 }
 
-// 31. 0x00635110 (57 B) -- Issue #112
+// 31. 0x00635110 (57 B)
 struct EGoalSheet_635110 {
     int m_4;
     virtual void V00();
@@ -9544,7 +9544,7 @@ void EPsiBlastManager_5f3cb0::AttractModeReset() // 0x005f3cb0
     m_28 = 0;
 }
 
-// 43. 0x0061ab20 (56 B) -- Issue #112 (EUserItems)
+// 43. 0x0061ab20 (56 B) (EUserItems)
 struct EPair8_61ab20 {
     int a, b;
 };
@@ -9568,7 +9568,7 @@ void ERankCounter_61ab20::UnloadLevel() // 0x0061ab20
     ResetBase();
 }
 
-// 44. 0x006226a0 (56 B) -- Issue #112
+// 44. 0x006226a0 (56 B)
 struct EJournalDisplay_6226a0 {
     float m_0;
     float m_4;
@@ -9588,7 +9588,7 @@ void EJournalDisplay_6226a0::ShowJournalIcon(float a, float b) // 0x006226a0
     m_13c = 1;
 }
 
-// 45. 0x00627340 (56 B) -- Issue #112
+// 45. 0x00627340 (56 B)
 struct EInGameDebugPage_627340 {
     char pad0[0xf0];
     int m_f0;
@@ -9605,7 +9605,7 @@ void EInGameDebugPage_627340::DecrementMenuSelectionColumn() // 0x00627340
     }
 }
 
-// 46. 0x00655540 (56 B) -- Issue #112
+// 46. 0x00655540 (56 B)
 struct EPageFlag_655540 {
     char pad0[0xf8];
     bool m_f8;
@@ -9695,7 +9695,7 @@ void ERBTorqueSpring_5f6750::SetK(float x) // 0x005f6750
     m_4 = x * v * g_fltScale_5f6750;
 }
 
-// 41. 0x00623ef0 (55 B) -- Issue #112
+// 41. 0x00623ef0 (55 B)
 struct EFontMgr_623ef0 {
     void *LoadFont(const char *name, int a, int b);
 };
@@ -9715,7 +9715,7 @@ EFontWrap_623ef0::EFontWrap_623ef0(const char *name) // 0x00623ef0
     m_0 = g_app_623ef0->m_19c->LoadFont(name, 8, 0);
 }
 
-// 42. 0x00636fb0 (55 B) -- Issue #112
+// 42. 0x00636fb0 (55 B)
 void CountGoals_636fb0(int a, void *b, int *out);
 struct EGoalSheet_636fb0 {
     char pad0[0x118];
@@ -9775,7 +9775,7 @@ bool EScriptMessage_5c9f20::SetArg(int idx, int val) // 0x005c9f20
     return true;
 }
 
-// 2. 0x00623830 (54 B) -- Issue #112
+// 2. 0x00623830 (54 B)
 struct EResLoader_623830 {
     virtual void V00();
     virtual void V04();
@@ -9803,7 +9803,7 @@ void ECompletedGoalDisplay::Startup() // 0x00623830
     m_58 = g_app_623830->m_198->V20("GoalScratch");
 }
 
-// 3. 0x0062af90 (54 B) -- Issue #112
+// 3. 0x0062af90 (54 B)
 struct EInGamePage_62af90 {
     char pad0[0x100];
     int m_100;
@@ -9834,7 +9834,7 @@ void ESkelAnim_495a70::HACK_SetAnimCompletionName(const char *s) // 0x00495a70
     m_5c = p;
 }
 
-// 5. 0x004f32b0 (54 B) -- Issue #111
+// 5. 0x004f32b0 (54 B)
 struct EFigmentControlHandler {
     char pad4[0x230 - 4];
     unsigned char m_230;
@@ -9960,7 +9960,7 @@ void EPathAIManager::GetBoidParameters(int id, int a, int b, int c, int d) // 0x
     m_20.Dispatch(adj, a, b, c);
 }
 
-// 12. 0x005e8560 (53 B) -- Issue #110 (EMeshManager::Destroy)
+// 12. 0x005e8560 (53 B) (EMeshManager::Destroy)
 struct EMeshMgr_5e8560 {
     void Destroy(void *m);
 };
@@ -9981,7 +9981,7 @@ void MiniBall::ReleaseMesh() // 0x005e8560
     m_14 = 0;
 }
 
-// 13. 0x00636080 (53 B) -- Issue #112
+// 13. 0x00636080 (53 B)
 void WalkGoals_636080(int a, void *b, void *cb);
 struct EGoalSheet_636080 {
     char pad0[0x118];
@@ -9999,7 +9999,7 @@ void EGoalSheet_636080::GetAllGoals(void *cb) // 0x00636080
     WalkGoals_636080(m_118, &m_120, cb);
 }
 
-// 14. 0x0065b650 (53 B) -- Issue #112
+// 14. 0x0065b650 (53 B)
 struct ELevelPage_65b650 {
     char pad0[0xf4];
     void *m_f4;
@@ -10034,7 +10034,7 @@ void EBlendAnimManager_48f7a0::AbortAsyncRequest(EPoolElem_48f7a0 *e) // 0x0048f
     }
 }
 
-// 16. 0x004f6a50 (52 B) -- Issue #111 (EControlHandler::Deactivate)
+// 16. 0x004f6a50 (52 B) (EControlHandler::Deactivate)
 struct EApp204_4f6a50 {
     char pad0[0x204];
     unsigned char m_204;
@@ -10151,7 +10151,7 @@ void ELoadSaveGame_553c40::CanSaveGameInSlot(int a, int b, bool flag) // 0x00553
     Exec(b, idx, flag);
 }
 
-// 25. 0x00675090 (51 B) -- Issue #112
+// 25. 0x00675090 (51 B)
 struct ESaveGamePage_675090 {
     char pad0[0x135];
     char m_135[0xff];
@@ -10274,7 +10274,7 @@ bool ETightropeEntity_611370::IsCantilever() // 0x00611370
     return false;
 }
 
-// 7. 0x00627130 (50 B) -- Issue #112
+// 7. 0x00627130 (50 B)
 struct EInGameDebugPage_627130 {
     char pad0[0xf0];
     int m_f0;
@@ -10395,7 +10395,7 @@ void EColorSet_5d96d0::Set(float rIn, float gIn, float bIn, float aIn) // 0x005d
     a = aIn;
 }
 
-// 15. 0x00629410 (48 B) -- Issue #112
+// 15. 0x00629410 (48 B)
 struct ETabItem_629410 {
     int m_0;
     int m_4;
@@ -10433,7 +10433,7 @@ bool ENavMesh_45c6a0::HasCollisionPoly(int idx) // 0x0045c6a0
     }
 }
 
-// 17. 0x0041fe70 (46 B) -- Issue #110 (ECollisionManager::LineCheck)
+// 17. 0x0041fe70 (46 B) (ECollisionManager::LineCheck)
 struct ESceneSph_41fe70 {
     void TestSphere(int a, int b, int c, int d, float e);
 };
@@ -10614,7 +10614,7 @@ void EThoughtBubbleEntity_609630::EnableTrail(bool v) // 0x00609630
     }
 }
 
-// 5. 0x006242d0 (44 B) -- Issue #112
+// 5. 0x006242d0 (44 B)
 struct EFontMgr_6242d0 {
     void SetMode(int m);
 };
@@ -10706,7 +10706,7 @@ void SetSub68_53d9f0(EWrap10_53d9f0 *w, const EVec3Copy_5f5a50 *v) // 0x0053d9f0
     s->m_68 = *v;
 }
 
-// 10. 0x00543ef0 (42 B) -- Issue #111 (EControlHandler derived dtor)
+// 10. 0x00543ef0 (42 B) (EControlHandler derived dtor)
 struct ECtrlBase_543ef0 {
     char pad4[0x244 - 4];
     virtual ~ECtrlBase_543ef0();
@@ -10723,7 +10723,7 @@ EProfileControlHandler_543ef0::~EProfileControlHandler_543ef0() // 0x00543ef0
 {
 }
 
-// 11. 0x0061e420 (42 B) -- Issue #112
+// 11. 0x0061e420 (42 B)
 struct EUserInterfaceManager_61e420 {
     char pad0[0x18];
     EJournalDisplay_6226a0 *m_18;
@@ -10735,7 +10735,7 @@ void EUserInterfaceManager_61e420::DisplayGoalIndicator() // 0x0061e420
     m_18->ShowJournalIcon(300.0f, 1600.0f);
 }
 
-// 12. 0x0063dc30 (42 B) -- Issue #112
+// 12. 0x0063dc30 (42 B)
 struct EBaseV_63dc30 {
     virtual void V00();
     inline EBaseV_63dc30() {}
@@ -10822,7 +10822,7 @@ void EDebugHooks_4eb350::CycleLODLevelDisplay() // 0x004eb350
     m_d0 = (unsigned char)((m_d0 + 1) % 5);
 }
 
-// 18 & 19. 0x0050dbc0 (41 B), 0x0050dbf0 (41 B) -- Issue #114 (ERenderer::DrawUnindexedVertexBuffer)
+// 18 & 19. 0x0050dbc0 (41 B), 0x0050dbf0 (41 B) (ERenderer::DrawUnindexedVertexBuffer)
 struct ERenderDraw_50dbc0 {
     void Draw(void *buf, int prim, int count, int start);
 };
@@ -10846,7 +10846,7 @@ void GameApp_50dbc0::RenderUnitWorldBox() // 0x0050dbf0
     m_194->Draw(m_8160, 3, 0x24, 0);
 }
 
-// 20. 0x00623f90 (41 B) -- Issue #112
+// 20. 0x00623f90 (41 B)
 struct ESwapPtr_623f90 {
     void *m_0;
     void Swap(ESwapPtr_623f90 &o); // 0x00623f90
@@ -10859,7 +10859,7 @@ void ESwapPtr_623f90::Swap(ESwapPtr_623f90 &o) // 0x00623f90
     o.m_0 = tmp;
 }
 
-// 21. 0x0063dd20 (41 B) -- Issue #112
+// 21. 0x0063dd20 (41 B)
 struct ESub1c_63dd20 {
     void Update();
 };
@@ -10883,7 +10883,7 @@ void EMapSheet_63dd20::ReInit() // 0x0063dd20
     g_app_63dd20->m_8fa0->SetMode(2);
 }
 
-// 22. 0x005544b0 (40 B) -- Issue #112
+// 22. 0x005544b0 (40 B)
 struct ESlotArg_5544b0 {
     char pad0[8];
     int m_8;
@@ -11004,7 +11004,7 @@ void ETrapezeEntity_614b90::SetWidth(float v) // 0x00614b90
     m_114 = v;
 }
 
-// 35. 0x00653da0 (39 B) -- Issue #112
+// 35. 0x00653da0 (39 B)
 struct EMenuGrp_653da0 {
     void RefreshAll();
 };
@@ -11024,7 +11024,7 @@ void EUIMenu_653da0::ResetAllMenuSelection() // 0x00653da0
     m_1cc->RefreshSubMenus();
 }
 
-// 36. 0x00654180 (39 B) -- Issue #112
+// 36. 0x00654180 (39 B)
 struct EUIMenu_654180 {
     int m_0;
     char pad4[0x1d0 - 4];
@@ -11071,7 +11071,7 @@ void ERangeCall_48a140::ApplySelf() // 0x0048a140
     Apply(m_0, m_4);
 }
 
-// 2. 0x006348d0 (38 B) -- Issue #112
+// 2. 0x006348d0 (38 B)
 struct EMenuSubV20_6348d0 {
     virtual void V00();
     virtual void V04();
@@ -11155,7 +11155,7 @@ float _calcEfromXmin(float v0, float a, float t) // 0x00611b00
     return d;
 }
 
-// 8. 0x00623f30 (37 B) -- Issue #112
+// 8. 0x00623f30 (37 B)
 struct EMenuCtor_623f30 {
     int m_0;
     void Init(int a);
@@ -11168,7 +11168,7 @@ EMenuCtor_623f30::EMenuCtor_623f30(int a) // 0x00623f30
     Init(a);
 }
 
-// 9. 0x006292f0 (37 B) -- Issue #112
+// 9. 0x006292f0 (37 B)
 struct ETab_6292f0 {
     char pad0[0x24];
     int m_24;
@@ -11185,7 +11185,7 @@ int ETab_6292f0::GetTextureId(bool second) // 0x006292f0
     }
 }
 
-// 10. 0x0066cd30 (37 B) -- Issue #112
+// 10. 0x0066cd30 (37 B)
 struct EPCSoundOptionsWidget_66cd30 {
     char pad0[0xc0];
     unsigned char m_c0;
@@ -11201,7 +11201,7 @@ void EPCSoundOptionsWidget_66cd30::Open() // 0x0066cd30
     m_c0 = 0;
 }
 
-// 11. 0x0042c8c0 (36 B) -- Issue #110
+// 11. 0x0042c8c0 (36 B)
 struct EPhysSub_42c8c0 {
     void Remove(void *p);
 };
@@ -11265,7 +11265,7 @@ void EWinHide_615c30::Hide() // 0x00615c30
     m_4 = 0;
 }
 
-// 16. 0x00623f60 (36 B) -- Issue #112
+// 16. 0x00623f60 (36 B)
 struct EAppSub_623f60 {
     void Release(int id, int flag);
 };
@@ -11284,7 +11284,7 @@ void EMenuRel_623f60::Release() // 0x00623f60
     g_app_623f60->m_19c->Release(m_0, 1);
 }
 
-// 17. 0x00676350 (36 B) -- Issue #112
+// 17. 0x00676350 (36 B)
 struct ESaveGamePage_676350 {
     char pad0[0x130];
     float m_130;
@@ -11392,7 +11392,7 @@ void EClearV70_4a1400::Clear() // 0x004a1400
     V70();
 }
 
-// 24. 0x004c5840 (34 B) -- Issue #111
+// 24. 0x004c5840 (34 B)
 struct ECtrlSub_4c5840 {
     char pad0[0x20];
     int m_20;
@@ -11501,7 +11501,7 @@ void ESayLineDisplayManager_5dcfa0::SetCurrentSaylineTexture(int v) // 0x005dcfa
     }
 }
 
-// 32. 0x00622020 (34 B) -- Issue #112
+// 32. 0x00622020 (34 B)
 struct EHUDCounter_622020 {
     char pad0[0x1fc];
     EPair8_534df0 m_1fc;
@@ -11575,7 +11575,7 @@ EWinDtor_615aa0::~EWinDtor_615aa0() // 0x00615aa0
     DestroyWindow(m_10);
 }
 
-// 38. 0x00655ea0 (33 B) -- Issue #112
+// 38. 0x00655ea0 (33 B)
 struct ESubRefr_655ea0 {
     void Refresh();
 };
@@ -11713,7 +11713,7 @@ void EScriptVM_5cdaf0::CreateScriptObject1(int a, int b, unsigned int flags, int
     Dispatch(a, b, e, d, 0, (flags & 2) != 0, (flags & 4) == 0, (flags & 8) == 0);
 }
 
-// 7. 0x0064b0e0 (78 B) -- Issue #112
+// 7. 0x0064b0e0 (78 B)
 struct EMenuItem_64b0e0 {
     char pad0[0x1e];
     unsigned char m_1e;
@@ -11780,7 +11780,7 @@ void EGameApp_509cd0::InitScripts() // 0x00509cd0
     SetState(2, 1);
 }
 
-// 10. 0x00432380 (80 B) -- Issue #110
+// 10. 0x00432380 (80 B)
 struct ELineCollision_432380 {
     void EvalRaw(float t, EVec3Zero_418be0 *out, int a, int b, int flag);
     EVec3Zero_418be0 ParametricToPointTCB(float t, int flag); // 0x00432380
@@ -11793,7 +11793,7 @@ EVec3Zero_418be0 ELineCollision_432380::ParametricToPointTCB(float t, int flag) 
     return v;
 }
 
-// 11 & 12. 0x0061fe80 (81 B), 0x0061fee0 (81 B) -- Issue #112
+// 11 & 12. 0x0061fe80 (81 B), 0x0061fee0 (81 B)
 struct EAppDt_61fe80 {
     char pad0[0x14c];
     float m_14c;
@@ -11823,7 +11823,7 @@ void EPersistentHUD::SetCutsceneShow() // 0x0061fee0
     }
 }
 
-// 13. 0x00664700 (81 B) -- Issue #112
+// 13. 0x00664700 (81 B)
 float GetVolA_664700();
 float GetVolB_664700();
 struct ESliderV4C_664700 {
@@ -11847,7 +11847,7 @@ void ESoundOpt_664700::SyncSliders() // 0x00664700
     m_a0->V4C(GetVolB_664700());
 }
 
-// 17. 0x00654360 (84 B) -- Issue #112
+// 17. 0x00654360 (84 B)
 bool PtInBox(float x, float y, float x0, float y0, float x1, float y1) // 0x00654360
 {
     bool r1, r2;
@@ -12162,7 +12162,7 @@ bool EMeshFrag_4525a0::testValidMonitorFragment() // 0x004525a0
     return true;
 }
 
-// 3. 0x00670970 (103 B) -- Issue #112
+// 3. 0x00670970 (103 B)
 struct ESndSys_670970 {
     virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
     virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
@@ -12342,7 +12342,7 @@ int *PCGameApp_534dd0::GetMousePoint() // 0x00534dd0
     return &m_9e58;
 }
 
-// 11. 0x00618500 (19 B) -- Issue #112
+// 11. 0x00618500 (19 B)
 struct EUserItems_618500 {
     char pad0[0x70];
     float m_70;
@@ -12361,7 +12361,7 @@ void SanitizeColon_5546d0(char *s) // 0x005546d0
     ReplaceChar_5546d0(s, ':', '-');
 }
 
-// 13. 0x0063dd50 (22 B) -- Issue #112
+// 13. 0x0063dd50 (22 B)
 struct ESub1C_63dd50 {
     void Clear();
 };
@@ -12435,7 +12435,7 @@ unsigned int ELoadSaveGame_553cf0::ConvertBlocksToBytes(unsigned int pages) // 0
     return n;
 }
 
-// 19. 0x006173d0 (27 B) -- Issue #112
+// 19. 0x006173d0 (27 B)
 struct EBrainLobe {
     EPair8_534df0 m_0;
     void Startup(EPair8_534df0 v); // 0x006173d0
@@ -12446,7 +12446,7 @@ void EBrainLobe::Startup(EPair8_534df0 v) // 0x006173d0
     m_0 = v;
 }
 
-// 20. 0x004bc7e0 (28 B) -- Issue #111
+// 20. 0x004bc7e0 (28 B)
 extern float g_negBase_4bc7e0;
 struct EBubbleControlHandler_4bc7e0 {
     char pad0[0x298];
@@ -12576,7 +12576,7 @@ int ELoadSaveGame_553a40::HasSpaceToCreateProfile() // 0x00553a40
     return a < b;
 }
 
-// 31. 0x00627de0 (45 B) -- Issue #112
+// 31. 0x00627de0 (45 B)
 struct ESub130_627de0 {
     void Select(int a, int b);
 };
@@ -12639,7 +12639,7 @@ void CopyAndNorm_5cda30(const char *src, char *dst, int n) // 0x005cda30
     LowercaseBeforeDot_5cda30(dst);
 }
 
-// 4. 0x0061f320 (50 B) -- Issue #112
+// 4. 0x0061f320 (50 B)
 struct EMenuFlags_61f320 {
     char pad0[0x28];
     unsigned char m_28;
@@ -12677,7 +12677,7 @@ EVec3Copy30_5d9700::EVec3Copy30_5d9700(const EVec3_5f8230 *v) // 0x005d9700
     z = v->z;
 }
 
-// 6. 0x00629330 (51 B) -- Issue #112
+// 6. 0x00629330 (51 B)
 struct ETabItem_629330 {
     int pad0;
     int m_4;
@@ -12822,7 +12822,7 @@ EVec2Out_45ab00 EPos2D_610220::GetXZ() // 0x00610220
     return EVec2Out_45ab00(m_124, m_12c);
 }
 
-// 14. 0x0065b7d0 (59 B) -- Issue #112
+// 14. 0x0065b7d0 (59 B)
 struct ELevelPage_65b7d0 {
     char pad4[0xec];
     int m_f0;
@@ -12901,7 +12901,7 @@ void ECooldownSet_5f25c0::Start(int id, float dur) // 0x005f25c0
     m_134 = (float)g_appTime_5f2600->GetTime() + dur;
 }
 
-// 19. 0x006540a0 (63 B) -- Issue #112
+// 19. 0x006540a0 (63 B)
 struct EMenuV28_6540a0 {
     virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
     virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
@@ -12921,7 +12921,7 @@ void EUIMenu_6540a0::ReInit() // 0x006540a0
     m_1d0->V28();
 }
 
-// 20. 0x0065cf80 (63 B) -- Issue #112
+// 20. 0x0065cf80 (63 B)
 struct EArrA_65cf80 {
     char pad0[0xc];
     EArrA_65cf80(int a, int b);
@@ -13009,7 +13009,7 @@ void EEventAnimKey::loadFromMemory(EStreamRead_5e5c10 *s) // 0x005e5c10
     m_0 = (float)v;
 }
 
-// 29. 0x00627f80 (72 B) -- Issue #112
+// 29. 0x00627f80 (72 B)
 struct ETabCtrl_627f80 {
     int pad0;
     int m_4;
@@ -13065,7 +13065,7 @@ unsigned int CountTrailingZeros_5d4d50(unsigned int x) // 0x005d4d50
     return x & 0x3f;
 }
 
-// 42. 0x00642520 (123 B) -- Issue #112
+// 42. 0x00642520 (123 B)
 struct ESndV2C_642520 {
     virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
     virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
@@ -13122,7 +13122,7 @@ void animState_t::Init() // 0x004e54e0
 // Core Engine Functions Batch 29 (135-171 B tiny-frame) -- 67% Milestone
 // ============================================================================
 
-// 1. 0x00674f80 (135 B) -- Issue #112
+// 1. 0x00674f80 (135 B)
 struct ESaveGamePage_674f80 {
     char pad0[0xe4];
     int m_e4;
@@ -13209,7 +13209,7 @@ void EProfileControlHandler_546760::CheckForDeleteProfileconfirmation() // 0x005
     }
 }
 
-// 7. 0x006420b0 (146 B) -- Issue #112
+// 7. 0x006420b0 (146 B)
 struct EQuickPage_6420b0 {
     char pad0[0xf0];
     int m_f0;
@@ -13293,7 +13293,7 @@ void ENavQuery::Init(int a, int b, int c, int d,
     m_1c = o;
 }
 
-// 11. 0x004c13f0 (157 B) -- Issue #111
+// 11. 0x004c13f0 (157 B)
 struct ECtrlRange_4c13f0 {
     char pad0[0x80];
     int m_80;
@@ -13318,7 +13318,7 @@ void ECtrlRange_4c13f0::SelectRange(int idx) // 0x004c13f0
     m_84 = m_9c[m_90];
 }
 
-// 12. 0x00639c40 (159 B) -- Issue #112
+// 12. 0x00639c40 (159 B)
 struct EScrapBookSheet_639c40 {
     int pad0;
     int m_4;
@@ -13346,7 +13346,7 @@ void EScrapBookSheet_639c40::IncrementMenuSelectionRow() // 0x00639c40
     g_appSnd2_642520->m_198->V2C(g_appSnd2_642520->m_8444, 0, 0);
 }
 
-// 13. 0x00627450 (161 B) -- Issue #112
+// 13. 0x00627450 (161 B)
 struct EInGameDebugPage_627450 {
     char pad0[0xf0];
     int m_f0;
@@ -13368,7 +13368,7 @@ void EInGameDebugPage_627450::DebugDecrementColumnSelection() // 0x00627450
     }
 }
 
-// 15. 0x0065a2e0 (166 B) -- Issue #112
+// 15. 0x0065a2e0 (166 B)
 struct ELevelPage_65a2e0 {
     char pad0[0xe4];
     int m_e4;
@@ -13710,7 +13710,7 @@ ELoadingScreen::ELoadingScreen() // 0x0052d060
     m_d8 = 0;
 }
 
-// 7. 0x00617920 (200 B) -- Issue #112
+// 7. 0x00617920 (200 B)
 struct EMenuSlot34_617920 {
     int m_0;
     unsigned char m_4;
@@ -13764,7 +13764,7 @@ void EUserItems_617920::SetVarsCollectibleCollected(int idx) // 0x00617920
     m_slots[idx].m_10 = 0;
 }
 
-// 8. 0x00627380 (200 B) -- Issue #112
+// 8. 0x00627380 (200 B)
 struct EInGameDebugPage_627380 {
     char pad0[0xe4];
     int m_e4;
@@ -13789,7 +13789,7 @@ void EInGameDebugPage_627380::DebugIncrementColumnSelection() // 0x00627380
     }
 }
 
-// 9. 0x004fecd0 (203 B) -- Issue #114
+// 9. 0x004fecd0 (203 B)
 struct ERenderPass_4fecd0 {
     void BeginA();
     void BeginB();
@@ -13844,7 +13844,7 @@ bool GameApp_4fecd0::InGameMenuRenderFrame() // 0x004fecd0
     return true;
 }
 
-// 10. 0x00666940 (204 B) -- Issue #112
+// 10. 0x00666940 (204 B)
 struct EPCControlsWidget_666940 {
     char pad4[0x88];
     int m_8c;
@@ -13882,7 +13882,7 @@ void EPCControlsWidget_666940::OnClicked(int btn) // 0x00666940
     }
 }
 
-// 11. 0x0066b7c0 (204 B) -- Issue #112
+// 11. 0x0066b7c0 (204 B)
 struct EPCOptionsWidget_66b7c0 {
     char pad4[0x88];
     int m_8c;
@@ -14261,7 +14261,7 @@ void ECamera_4d18f0::CleanupReferences() // 0x004d18f0
     }
 }
 
-// 23. 0x00664240 (227 B) -- Issue #112
+// 23. 0x00664240 (227 B)
 struct ESlider_664240 {
     virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
     virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
@@ -14494,7 +14494,7 @@ void EScriptTextManager_55a240::AdjustLine3(int id, const EVec3_55a240& a, const
     }
 }
 
-// 5. 0x0068b410 (247 B) -- Issue #113
+// 5. 0x0068b410 (247 B)
 struct EAudioObjA_68b410 {
     virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
     virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
@@ -14553,7 +14553,7 @@ void EISACTSoundManager_68b410::CloseISACT() // 0x0068b410
     }
 }
 
-// 6. 0x006659f0 (254 B) -- Issue #112
+// 6. 0x006659f0 (254 B)
 struct ECheckBox_6659f0 {
     virtual void V00(); virtual void V04(); virtual void V08(); virtual void V0C();
     virtual void V10(); virtual void V14(); virtual void V18(); virtual void V1C();
@@ -14610,7 +14610,7 @@ void ECameraOptionsWidget_6659f0::RefreshSettings() // 0x006659f0
     m_b0->SetChecked(g_pAppDisp_6659f0->m_ef);
 }
 
-// 12. 0x00665080 (449 B) -- Issue #112
+// 12. 0x00665080 (449 B)
 void ECameraOptionsWidget_6659f0::OnClicked(void* ctrl) // 0x00665080
 {
     if (ctrl == m_90) {
@@ -14636,7 +14636,7 @@ void ECameraOptionsWidget_6659f0::OnClicked(void* ctrl) // 0x00665080
     }
 }
 
-// 7. 0x0063a010 (255 B) -- Issue #112
+// 7. 0x0063a010 (255 B)
 struct EResMgr_63a010 {
     int LoadTexture(const char* path, int a, int b);
     void* GetTexture(int id, int a);
@@ -14801,7 +14801,7 @@ void EMessageBoxManager_670fc0::DeleteMessageBox(int id, int* nextPtr) // 0x0067
     }
 }
 
-// 10. 0x0066c840 (359 B) -- Issue #112
+// 10. 0x0066c840 (359 B)
 struct EPCSoundOptionsWidget {
     char pad0[0x9c];
     ESlider_664240* m_9c;
@@ -14868,7 +14868,7 @@ void ETelekinesisEntity_6070b0::CleanupReferences() // 0x006070b0
     }
 }
 
-// 13. 0x006381e0 (471 B) -- Issue #112
+// 13. 0x006381e0 (471 B)
 struct EScrapBookSheet {
     char pad0[0xac];
     void* m_ac;
@@ -14905,7 +14905,7 @@ void* EScrapBookSheet::getMovieCountFromPrefix(const char* name) // 0x006381e0
     return 0;
 }
 
-// 14. 0x0051a8e0 (525 B) -- Issue #114
+// 14. 0x0051a8e0 (525 B)
 struct ERendVS_51a8e0 {
     void ClearVertexShader();
     void DeleteVertexShader(void* vs);
@@ -14994,7 +14994,7 @@ bool _StringToPhysicsFlag(const char* name, bool* outIsBit, int* outBit, int* ou
 
 // === Batch 32 (MEGA-FUNCTIONS: 981-2920 B, +7.4 KB in 4 functions!) ===
 
-// 1. 0x0051aaf0 (2920 B) -- Issue #114 (GameApp::DestroyPixelShaders)
+// 1. 0x0051aaf0 (2920 B) (GameApp::DestroyPixelShaders)
 struct ERendPS_51aaf0 {
     void SetPixelShader(void* ps);
     void DeletePixelShader(void* ps);
@@ -15084,7 +15084,7 @@ void InitPCTextButtonMappings() // 0x00404cd0
 }
 #undef ADD_BTN_ALIAS_404CD0
 
-// 3. 0x00502da0 (1685 B) -- Issue #113 / #114 (GameApp::LoadCommonSounds)
+// 3. 0x00502da0 (1685 B) / #114 (GameApp::LoadCommonSounds)
 struct EFileMgr_502da0 {
     void FindFiles(void* outList, const char* dir, const char* pat, int flags);
 };
@@ -15171,7 +15171,7 @@ void GameApp_502da0::InitSoundFiles(int unused) // 0x00502da0
     m_8458 = m_snd->LoadSound("Popup");
 }
 
-// 4. 0x004bc3a0 (981 B) -- Issue #111 / #112 (EInventoryMenuControlHandler ctor)
+// 4. 0x004bc3a0 (981 B) / #112 (EInventoryMenuControlHandler ctor)
 extern float g_invLim_4bc3a0;
 
 struct EInvSlot_4bc3a0 {
@@ -15299,7 +15299,7 @@ EBubbleControlHandler_4bc3a0::EBubbleControlHandler_4bc3a0(void* p) // 0x004bc3a
     InitIcons();
 }
 
-// 5 & 6. 0x00658ff0 (278 B) & 0x00659110 (251 B) -- Issue #112
+// 5 & 6. 0x00658ff0 (278 B) & 0x00659110 (251 B)
 struct EProfMgrSimple_658ff0 {
     char pad0[0x46b0];
     bool m_46b0;
@@ -15392,7 +15392,7 @@ void EMainPage_658ff0::DecrementTabSelectionColumn() // 0x00659110
     }
 }
 
-// 7. 0x00671ce0 (311 B) -- Issue #112
+// 7. 0x00671ce0 (311 B)
 extern float g_badgeFade_671ce0;
 extern float g_badgeHold_671ce0;
 
@@ -15463,7 +15463,7 @@ void ERankupCheering_671ce0::SetCheerToBling() // 0x00671ce0
 #include <stdarg.h>
 #include <stdio.h>
 
-// 1. 0x00506710 (394 B) -- Issue #114 (GameApp::UpdateMenus)
+// 1. 0x00506710 (394 B) (GameApp::UpdateMenus)
 struct EAppSubA_506710 {
     char pad0[0x230];
     bool m_230;
@@ -15843,7 +15843,7 @@ EBlendShape_490840::EBlendShape_490840(const void* src) // 0x00490840
     CopyFrom(src);
 }
 
-// 7. 0x00642420 (116 B) -- Issue #112
+// 7. 0x00642420 (116 B)
 struct EScavengerHuntPage {
     char pad0[0xf0];
     int m_f0;
@@ -15860,7 +15860,7 @@ void EScavengerHuntPage::DecrementMenuSelectionRow() // 0x00642420
     g_pAppUI_658ff0->m_snd->Play(g_pAppUI_658ff0->m_8444, 0, 0);
 }
 
-// 10. 0x0064dfc0 (149 B) -- Issue #112
+// 10. 0x0064dfc0 (149 B)
 struct EVec3Z_64dfc0 {
     float x, y, z;
 };
@@ -15898,7 +15898,7 @@ void EMenuControlHandler::clearUneedeedControls(EAnimRec_64dfc0* r, bool full) /
     }
 }
 
-// 11. 0x0061c960 (154 B) -- Issue #112
+// 11. 0x0061c960 (154 B)
 struct EMenuObj_61c960 {
     virtual void V00();
     virtual void V04();
@@ -15963,7 +15963,7 @@ char* getnextline(char** pp) // 0x005d5b50
     return start;
 }
 
-// 13. 0x004fb2d0 (165 B) -- Issue #114 (GameApp::ClearFrameManagers)
+// 13. 0x004fb2d0 (165 B) (GameApp::ClearFrameManagers)
 struct EMgrClr_4fb2d0 {
     void Clear0(); void Clear1(); void Clear2(); void Clear3();
     void Clear4(); void Clear5(); void Clear6(); void Clear7();
@@ -16004,7 +16004,7 @@ void GameApp_4fb2d0::ResetFrame() // 0x004fb2d0
     m_1c8->Clear10();
 }
 
-// 14. 0x00642000 (165 B) -- Issue #112
+// 14. 0x00642000 (165 B)
 struct EQuickPage_642000 {
     char pad0[0xe4];
     int m_e4;
@@ -16157,7 +16157,7 @@ void EJoint_5e7c80::GetTransform(int idx, EVec3_5e7c80* outA, EVec3_5e7c80* outB
     *outM = m_slots[idx].m_30;
 }
 
-// 4. 0x00639b90 (176 B) -- Issue #112
+// 4. 0x00639b90 (176 B)
 struct EScrapBookSheet_639b90 {
     int pad0;
     int m_04;
@@ -16188,7 +16188,7 @@ void EScrapBookSheet_639b90::DecrementMenuSelectionRow() // 0x00639b90
     g_pAppUI_658ff0->m_snd->Play(g_pAppUI_658ff0->m_8444, 0, 0);
 }
 
-// 5. 0x00655480 (177 B) -- Issue #112
+// 5. 0x00655480 (177 B)
 struct EColorFade_655480 {
     float r, g, b, a;
     void SubClamp(float dt); // 0x00655480
@@ -16206,7 +16206,7 @@ void EColorFade_655480::SubClamp(float dt) // 0x00655480
     if (a <= 0.0) a = 0.0f;
 }
 
-// 6. 0x006271c0 (131 B) -- Issue #112
+// 6. 0x006271c0 (131 B)
 struct EMenuListSet_6271c0 {
     int GetItemCount(int cat);
 };
@@ -16233,7 +16233,7 @@ void EInGameDebugPage_6271c0::IncrementMenuSelectionRow() // 0x006271c0
     }
 }
 
-// 14. 0x006272c0 (116 B) -- Issue #112
+// 14. 0x006272c0 (116 B)
 void EInGameDebugPage_6271c0::IncrementMenuSelectionColumn() // 0x006272c0
 {
     int cnt = m_130->GetItemCount(m_134);
@@ -16246,7 +16246,7 @@ void EInGameDebugPage_6271c0::IncrementMenuSelectionColumn() // 0x006272c0
     }
 }
 
-// 7. 0x00674cf0 (134 B) -- Issue #112
+// 7. 0x00674cf0 (134 B)
 struct ELoadGamePage {
     char pad4[0xf7];
     unsigned char m_fb;
@@ -16333,7 +16333,7 @@ EMeshEnt_4531b0* EMeshFrag_4531b0::getLightRigTarget() // 0x004531b0
     return 0;
 }
 
-// 10. 0x0068e9d0 (113 B) -- Issue #113
+// 10. 0x0068e9d0 (113 B)
 struct EVoiceElem_68e9d0 {
     char pad[0x1c];
     void DestroyVoice();
@@ -16459,7 +16459,7 @@ bool GameApp_489620::PlayVideoFromMemory(int a, int b, bool c, float d, int e, b
     return InvokeInner(a, b, c, d, e, f, 1);
 }
 
-// 16. 0x004bc800 (128 B) -- Issue #111 / #112
+// 16. 0x004bc800 (128 B) / #112
 struct EInvSub_4bc800 {
     char pad0[0x20];
     int m_20;

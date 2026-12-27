@@ -1,37 +1,34 @@
 # Lua to native registration map
 
-Reference identity: binary-versions.md, Steam Windows only. The existing upstream
-macros already model registration and stack wrappers. This session adds a
-reproducible independent binary extraction rather than a second naming scheme.
+How the script functions are registered in the executable, and how to find them there.
+The addresses are for the Windows executable in [binary versions](binary-versions.md).
+In the source, the macros in [`src/game/ScriptAPI.h`](../src/game/ScriptAPI.h) make the
+registrations and the stack wrappers.
 
-`tools/native_index.py`, which isn't in this repository, scans the canonical mapped functions for the exact
-25-byte initializer shape: frame setup, push name pointer, push registered code
-pointer, ECX registration object, signed REL32 call to `0x005af520`, frame exit.
-It requires 1,134 unique registrations, `.dflua` object placement, readable ASCII
-names, agreement with CSV identities, and one expected implementation call for
-wrapped functions. Initializer names are checked after decoding addresses;
-names are not used to fabricate targets.
+Each registration is an initializer of 25 bytes with the same shape: frame setup, push
+the name, push the registered function, `ECX` = registration object, call to
+`0x005af520`, frame exit. Searching the executable for it finds all 1,134. The objects
+are in the `.dflua` section.
 
-`build/native-index/lua-native.json` records integer `initializer_va`, `name_va`,
-`object_va`, `registered_va`, `implementation_va`, `constructor_va`, plus `name`
-and `stack_wrapper`. The manifest binds it to binary/CSV/tool hashes. There are
-1,118 stack wrappers and 16 direct registrations. Direct registrations point to
-their own native implementation, without a fictitious `_impl` address.
+1,118 functions have a stack wrapper, which is what gets registered. It calls the real
+function, called `<name>_impl` in `engine/functions.csv`. The other 16 are registered
+directly and have no `_impl`.
 
-The constructor at `0x005af520` stores function/name/next at +0/+4/+8,
-updates list head `0x0078caa4`, and increments count `0x0078caa0`.
-RegisterAll at `0x005af7c0` sorts case-insensitively and calls
-`lua_pushcclosure` at `0x006af810` and `lua_setglobal` at `0x006afbf0`.
-Both functions already had matching upstream source; no new reconstruction
-credit is claimed for them. These addresses come from bounded assembly.
+`ELuaHelper::ELuaHelper` at `0x005af520` stores function/name/next at +0/+4/+8, updates
+the list head at `0x0078caa4` and increments the count at `0x0078caa0`.
+`RegisterScriptAPIFunctions` at `0x005af7c0` sorts the list without regard to case and
+calls `lua_pushcclosure` (`0x006af810`) and `lua_setglobal` (`0x006afbf0`). All four match.
 
-| Lua name | Registered wrapper | Implementation | New native slot evidence |
+Four of the functions show what the sound manager's virtual functions do. All four match in
+[`src/game/sound_lua.cpp`](../src/game/sound_lua.cpp).
+
+| Lua name | Registered wrapper | Implementation | Virtual function of `ESoundManager` |
 | --- | --- | --- | --- |
-| StopAllSounds | 0x00599330 | 0x00599390 | Sound receiver +0x198, virtual +0x58 |
-| SoundSetTriggerVariable | 0x0059a2b0 | 0x0059a310 | Virtual +0xc0, DWORD/float/zero |
-| SoundGetTriggerVariable | 0x0059a3d0 | 0x0059a430 | Virtual +0xc4, DWORD, x87 float return |
-| SoundSetParameterControl | 0x0059a4f0 | 0x0059a550 | Virtual +0xc8, name/float/two handles |
+| StopAllSounds | 0x00599330 | 0x00599390 | +0x58 `StopAll` |
+| SoundSetTriggerVariable | 0x0059a2b0 | 0x0059a310 | +0xc0 `SetTriggerVariable`, number, value and zero |
+| SoundGetTriggerVariable | 0x0059a3d0 | 0x0059a430 | +0xc4 `GetTriggerVariable`, number, returns the value |
+| SoundSetParameterControl | 0x0059a4f0 | 0x0059a550 | +0xc8 `SetParameterControl`, name, value and two handles |
 
-No reachable external Lua API documentation was available during this survey.
-The map establishes names and address links in this binary; it does not certify
-all original scripting behavior or API equivalence across versions.
+What the functions do for a script is described in the
+[Psychonauts Lua API documentation](https://psycholuaapi.readthedocs.io/). This page only
+covers their names and addresses in this executable.

@@ -1,7 +1,7 @@
-// Native PsyCoopDX integration bridge (Issue #18, coordinates with PsyCoopDX #6).
+// Hooks for Brain Tumbler, the multiplayer mod. It was called PsyCoopDX, so the names here still say PsyCoop.
 //
 // Exposes a binary-compatible callback table matching psycoop::DecompEngineHooks
-// from PsyCoopDX's src/adapter/decomp_engine_adapter.h, bound directly to the
+// from Brain Tumbler's src/adapter/decomp_engine_adapter.h, bound directly to the
 // reconstructed GameApp::m_scripts Lua 4.0 VM without runtime injection.
 
 #ifndef PSY_PSYCOOP_HOOKS_H

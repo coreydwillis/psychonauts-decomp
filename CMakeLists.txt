@@ -65,11 +65,13 @@ add_executable(animation_load_test
 target_link_libraries(animation_load_test PRIVATE psychonauts_core)
 add_test(NAME animation_load_test COMMAND animation_load_test)
 
-set(PSYCOOPDX_SOURCE_DIR "" CACHE PATH "Optional PsyCoopDX checkout for adapter integration tests")
-if(PSYCOOPDX_SOURCE_DIR)
+set(BRAIN_TUMBLER_SOURCE_DIR "" CACHE PATH "Optional Brain Tumbler checkout, to test its adapter with src/platform/psycoop_hooks.cpp")
+if(BRAIN_TUMBLER_SOURCE_DIR)
     add_executable(psycoop_adapter_test tests/psycoop_adapter_test.cpp)
-    target_include_directories(psycoop_adapter_test PRIVATE "${PSYCOOPDX_SOURCE_DIR}/src")
+    target_include_directories(psycoop_adapter_test PRIVATE "${BRAIN_TUMBLER_SOURCE_DIR}/src")
     target_compile_features(psycoop_adapter_test PRIVATE cxx_std_17)
+    # Its headers need a version, any will do here.
+    target_compile_definitions(psycoop_adapter_test PRIVATE BRAIN_TUMBLER_VERSION="test")
     target_link_libraries(psycoop_adapter_test PRIVATE psychonauts_core)
     add_test(NAME psycoop_adapter_test COMMAND psycoop_adapter_test)
 endif()

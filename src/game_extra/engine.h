@@ -2937,7 +2937,7 @@ public:
 
 // Partial sound interface. Class name corroborated by Steam-reference RTTI;
 // method names/signatures are reconstructed from observed binding dispatch.
-// Unidentified slots are placeholders only. See docs/native-session-20261017.md.
+// Unidentified slots are placeholders only.
 class ESoundManager {
 public:
     virtual void Vf00();
