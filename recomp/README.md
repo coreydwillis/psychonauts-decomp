@@ -56,6 +56,7 @@ The game's own settings menu works, brightness included. These add to it, and Br
 | --- | --- |
 | `PSY_RECOMP_FULLSCREEN=1` | Start in full screen |
 | `PSY_RECOMP_VSYNC=0` | Don't wait for the screen |
+| `PSY_CTRL_SWAP_ABXY=1` | Swap A with B and X with Y on controllers |
 | `PSY_GFX_MSAA=4` | Anti-aliasing with that many samples per pixel: 2, 4 or 8, or the most your card has below that. Without it, the game's own setting decides |
 | `PSY_GFX_ALPHA_TO_COV=1` | With anti-aliasing: smooth the edges of leaves, fences and hair as well |
 | `PSY_GFX_AF=16` | Anisotropic filtering, for sharper ground in the distance |

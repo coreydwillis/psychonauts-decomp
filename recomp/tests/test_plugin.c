@@ -4,6 +4,7 @@
 #include "no_guest.h"
 #include "window.h"
 
+#include <SDL3/SDL.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -155,6 +156,25 @@ static void test(void) {
     remove("plugin_shown.txt");
     remove("plugin_hidden.txt");
 
+    /* A controller with A and B swapped, and X and Y. */
+    SDL_VirtualJoystickDesc pad;
+    SDL_INIT_INTERFACE(&pad);
+    pad.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+    pad.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    pad.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    SDL_Joystick *joystick = SDL_OpenJoystick(SDL_AttachVirtualJoystick(&pad));
+    EXPECT(joystick, "no controller: %s", SDL_GetError());
+    u16 buttons = 0;
+    for (int i = 0; i < 100 && buttons != 0x6010; i++) {
+        SDL_Delay(20);
+        if (IMPORT(misc_shims, "ord_2", 0, scratch)) continue;      /* XInputGetState */
+        buttons = rd16(c, scratch + 4);
+        SDL_SetJoystickVirtualButton(joystick, SDL_GAMEPAD_BUTTON_SOUTH, true);
+        SDL_SetJoystickVirtualButton(joystick, SDL_GAMEPAD_BUTTON_NORTH, true);
+        SDL_SetJoystickVirtualButton(joystick, SDL_GAMEPAD_BUTTON_START, true);
+    }
+    EXPECT(buttons == 0x6010, "the buttons are %04x", buttons);
+
     /* A picture: blue, with the plugin's triangles over it. */
     window_open("Plugin test", WIDTH, HEIGHT);
     u32 d3d = IMPORT(d3d_shims, "Direct3DCreate9", 32);
@@ -214,6 +234,7 @@ static void *run(void *unused) {
 }
 
 int main(void) {
+    setenv("PSY_CTRL_SWAP_ABXY", "1", 1);
     if (!window_start()) return 1;
     rc_init();
     rc_map(NOTES, 0x1000);
