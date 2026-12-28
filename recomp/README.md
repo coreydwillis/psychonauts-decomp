@@ -3,8 +3,7 @@
 Translates your own `Psychonauts.exe` into C, so the game's program can be compiled for
 processors it was never built for. The first goal is Apple Silicon.
 
-The game runs on Linux and on an M1 Mac, with sound, keyboard, mouse and gamepad. Its videos have only been
-tried on Linux so far. CI builds the runtime on Apple Silicon and Intel Macs, and tests drawing, videos and the sound mixer there.
+The game runs on Linux and on an M1 Mac, with sound, videos, keyboard, mouse and gamepad. CI builds the runtime on Apple Silicon and Intel Macs, and tests drawing, videos and the sound mixer there.
 The whole game hasn't been tried on an Intel Mac.
 Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
 
