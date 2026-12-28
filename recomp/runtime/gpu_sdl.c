@@ -266,7 +266,7 @@ static SDL_GPUTexture *texture(Object *t) {
 
 static SDL_GPUSampler *sampler(const u32 *s) {
     static Cache cache;
-    u32 key[8] = {s[1], s[2], s[3], s[5], s[6], s[7], s[8], s[9] << 8 | (s[5] == 3 || s[6] == 3 ? s[10] & 255 : 0)};
+    u32 key[7] = {s[1], s[2], s[3], s[5], s[6], s[7], s[9] << 8 | (s[5] == 3 || s[6] == 3 ? s[10] & 255 : 0)};
     void **v = cached(&cache, key, sizeof key);
     if (*v) return *v;
     /* Border colour is not available, so those use the edge. */
@@ -274,20 +274,14 @@ static SDL_GPUSampler *sampler(const u32 *s) {
         SDL_GPU_SAMPLERADDRESSMODE_REPEAT, SDL_GPU_SAMPLERADDRESSMODE_REPEAT, SDL_GPU_SAMPLERADDRESSMODE_MIRRORED_REPEAT,
         SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE, SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE, SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE};
     static int env_init, env_af, env_trilinear;
-    static float env_mip_bias;
     if (!env_init) {
         env_init = 1;
         const char *af = getenv("PSY_GFX_AF");
         if (af) { int n = atoi(af); if (n > 1) env_af = n > 16 ? 16 : n; }
         const char *tri = getenv("PSY_GFX_TRILINEAR");
         if (tri && tri[0] == '1') env_trilinear = 1;
-        const char *mb = getenv("PSY_GFX_MIP_BIAS");
-        if (mb) env_mip_bias = strtof(mb, NULL);
     }
-    float bias;
-    memcpy(&bias, &s[8], 4);
-    bias += env_mip_bias;
-    int aniso = (int)(key[7] & 255);
+    int aniso = (int)(key[6] & 255);
     if (env_af > aniso) aniso = env_af;
     SDL_GPUSamplerMipmapMode mip_mode = (s[7] >= 2 || (env_trilinear && s[7] >= 1))
         ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
@@ -296,7 +290,7 @@ static SDL_GPUSampler *sampler(const u32 *s) {
         .mag_filter = s[5] >= 2 ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST,
         .mipmap_mode = mip_mode,
         .address_mode_u = address[s[1] < 6 ? s[1] : 1], .address_mode_v = address[s[2] < 6 ? s[2] : 1],
-        .address_mode_w = address[s[3] < 6 ? s[3] : 1], .mip_lod_bias = bias, .min_lod = (float)s[9],
+        .address_mode_w = address[s[3] < 6 ? s[3] : 1], .min_lod = (float)s[9],
         .max_lod = s[7] ? 1000 : (float)s[9], .enable_anisotropy = aniso > 1, .max_anisotropy = (float)aniso};
     CHECK(*v = SDL_CreateGPUSampler(gpu, &info));
     return *v;
@@ -760,7 +754,7 @@ static void set_area(const State *s) {
 }
 
 static void push_constants(const ShaderInfo *info, const float (*from)[4], const PixelExtras *extra) {
-    float data[256 + 8][4];
+    float data[256 + sizeof(PixelExtras) / 16][4];
     int n = info->constants ? info->constants : 1;
     memcpy(data, from, 16 * (size_t)n);
     for (int i = 0; i < info->define_count; i++)
@@ -920,6 +914,10 @@ void gpu_draw(const State *s, const Draw *d) {
     PixelExtras extra = {.fog_color = {(float)(r[34] >> 16 & 255) / 255, (float)(r[34] >> 8 & 255) / 255, (float)(r[34] & 255) / 255, 1},
                          .alpha_ref = {(float)(r[24] & 255)}};
     for (int i = 0; i < 4; i++) memcpy(extra.bump[i], &s->stage[i][7], 16);
+    static float sharper;
+    static bool asked;
+    if (!asked) { const char *set = getenv("PSY_GFX_MIP_BIAS"); sharper = set ? strtof(set, NULL) : 0; asked = true; }
+    for (int i = 0; i < 16; i++) { memcpy(&extra.mip_bias[i], &s->sampler[i][8], 4); extra.mip_bias[i] += sharper; }
     push_constants(&ps->info, s->pconst, &extra);
     if (indexed) SDL_DrawGPUIndexedPrimitives(drawing, used, 1, 0, -(s32)d->min_index, 0);
     else SDL_DrawGPUPrimitives(drawing, used, 1, 0, 0);

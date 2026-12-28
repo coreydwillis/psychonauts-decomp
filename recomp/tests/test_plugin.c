@@ -40,7 +40,7 @@ static void pixel(u32 picture, int x, int y, u32 want) {
         if (abs((int)(got >> i & 255) - (int)(want >> i & 255)) > 2) { EXPECT(false, "pixel %d,%d is %06x, not %06x", x, y, got, want); return; }
 }
 
-/* Stand-ins for two of the game's functions. */
+/* Stand-ins for three of the game's functions. The last is a method, which takes its argument off the stack. */
 static void double_it(Cpu *c) {
     if (interrupt) {
         /* A picture while the plugin is in the middle of its own, as from the loading screen. */
@@ -57,10 +57,17 @@ static void double_it(Cpu *c) {
     RET_C(2 * rd32(c, c->sp.e + 8));
 }
 static void halve_it(Cpu *c) { RET_FP(rd32(c, c->sp.e + 4) / 2.0); }
+static void add_to(Cpu *c) {
+    u32 sum = c->c.e + rd32(c, c->sp.e + 4);
+    if (sum == 43) fpush(c, sum / 2.0);
+    RET_STD(1, sum);
+}
 
 static void test(void) {
     wr32(c, NOTES + 4 * 8, rc_host_function("double_it", double_it));
     wr32(c, NOTES + 4 * 9, rc_host_function("halve_it", halve_it));
+
+    wr32(c, NOTES + 4 * 10, rc_host_function("add_to", add_to));
 
     /* Input: the plugin sees key A and takes it from the game, and leaves only the button of the mouse. */
     u32 dinput = (IMPORT(input_shims, "DirectInput8Create", 0, 0x800, 0, scratch, 0), rd32(c, scratch));
@@ -139,6 +146,11 @@ static void test(void) {
     EXPECT(rc_answer(c, 0x00553C40) && !c->a.e, "saving in slot 3 wasn't refused");
     wr32(c, c->sp.e + 4, 4);
     EXPECT(!rc_answer(c, 0x00553C40) && !rc_answer(c, 0x00401000), "the plugin answered for the game");
+
+    /* Some drawing can be left out, and the plugin is told whose it is. */
+    c->c.e = 77;
+    EXPECT(rc_answer(c, 0x00511E40), "the glow wasn't left out");
+    EXPECT(!rc_answer(c, 0x0047D010) && note(13) == 77, "the plugin heard of sprite manager %u", note(13));
     c->sp.e = before;
     remove("plugin_shown.txt");
     remove("plugin_hidden.txt");
@@ -156,6 +168,7 @@ static void test(void) {
     CALL(device, 17, 0, 0, 0, 0);
     EXPECT(note(0) == 1 && !note(1), "%u frames with the game and %u without", note(0), note(1));
     EXPECT(note(3) == 42 && note(4) == 105, "the calls returned %u and %u", note(3), note(4));
+    EXPECT(note(11) == 42 && note(12) == 215, "the methods returned %u and %u", note(11), note(12));
     EXPECT(note(5) == WIDTH && note(6) == HEIGHT, "the picture is %u by %u", note(5), note(6));
     EXPECT(note(7) == 0x80, "the plugin didn't see the key");
     EXPECT(!c->top, "a call left something on the x87 stack");

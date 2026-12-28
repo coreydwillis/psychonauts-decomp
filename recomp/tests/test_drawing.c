@@ -150,6 +150,19 @@ static void test(void) {
     PIXEL(8, 16, 0xFFFFFFFF);
     PIXEL(48, 32, 0xFF804000);
 
+    /* The same by moving the choice between the levels, which is far below 0 here, by 6. */
+    CALL(device, 69, 0, 9, 0);
+    CALL(device, 69, 0, 8, bits(6));
+    CLEAR(3, 0xFF000000);
+    draw();
+    read_target(target);
+    PIXEL(48, 32, 0xFF804000);
+    CALL(device, 69, 0, 8, 0);
+    draw();
+    read_target(target);
+    PIXEL(8, 16, 0xFFFF8000);
+    CALL(device, 69, 0, 9, 1);
+
     /* Pixel shader 1.1, over everything. */
     CALL(device, 107, old);
     state(7, 0);

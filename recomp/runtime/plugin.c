@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define TEXT_(x) #x
+#define TEXT(x) TEXT_(x)
 enum { ROOM = 128 << 10 };      /* stack the game's functions may need */
 
 static const RecompPlugin *plugin;
@@ -18,7 +20,9 @@ static int picture_width, picture_height;
 
 /* The functions listed as QUESTIONS in translate.py. */
 static bool answer(Cpu *c, u32 va) {
-    if (va != 0x00553C40 || !plugin || !plugin->can_save || plugin->can_save((int)rd32(c, c->sp.e + 4))) return false;
+    if (!plugin) return false;
+    if (va != 0x00553C40) return plugin->before && plugin->before(va, c->c.e);
+    if (!plugin->can_save || plugin->can_save((int)rd32(c, c->sp.e + 4))) return false;
     c->a.e = 0;
     return true;
 }
@@ -35,6 +39,14 @@ static double call_number(u32 va, int count, const u32 *arguments) {
     rc_invoke(c, va, count, arguments);
     return fpop(c);
 }
+static u32 call_method(u32 va, u32 object, int count, const u32 *arguments) {
+    game()->c.e = object;
+    return call(va, count, arguments);
+}
+static double call_method_number(u32 va, u32 object, int count, const u32 *arguments) {
+    game()->c.e = object;
+    return call_number(va, count, arguments);
+}
 static u32 allocate(u32 size) { game(); return gmalloc(size); }
 static void release(u32 va) { game(); gfree(va); }
 static void picture_size(int *width, int *height) { *width = picture_width; *height = picture_height; }
@@ -44,7 +56,7 @@ static int focused(void) { return window_focused(); }
 static RecompHost host = {
     .version = RECOMP_PLUGIN_VERSION, .log = log_line, .choose = choose, .call = call, .call_number = call_number,
     .allocate = allocate, .release = release, .picture_size = picture_size, .draw = draw, .focused = focused,
-    .keys = input_keys};
+    .keys = input_keys, .call_method = call_method, .call_method_number = call_method_number};
 
 bool plugin_load(const char *game_folder, const char *save_folder) {
     const char *file = getenv("RECOMP_PLUGIN");
@@ -65,7 +77,8 @@ bool plugin_load(const char *game_folder, const char *save_folder) {
         return false;
     }
     rc_answer = answer;
-    rc_log("plugin: %s", file);
+    /* Launchers look for the second half of this in the program, to know which plugins it can load. */
+    rc_log("plugin: %s, RECOMP_PLUGIN_VERSION=" TEXT(RECOMP_PLUGIN_VERSION), file);
     return true;
 }
 

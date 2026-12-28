@@ -3,7 +3,7 @@
 Translates your own `Psychonauts.exe` into C, so the game's program can be compiled for
 processors it was never built for. The first goal is Apple Silicon.
 
-The game runs on Linux and on an M1 Mac, with keyboard, mouse and gamepad. Its sound and videos have only been
+The game runs on Linux and on an M1 Mac, with sound, keyboard, mouse and gamepad. Its videos have only been
 tried on Linux so far. CI builds the runtime on Apple Silicon and Intel Macs, and tests drawing, videos and the sound mixer there.
 The whole game hasn't been tried on an Intel Mac.
 Built for ARM Linux without drawing, it reaches the loading screen in an emulator.
@@ -48,6 +48,24 @@ to full screen.
 
 Sound needs `isactwin.dll` and `AudioDrv.dll` next to the executable, where Steam and GOG put them. They are
 translated with it. Without them the game still builds and runs, silently.
+
+## Settings
+
+The game's own settings menu works, brightness included. These add to it, and Brain Tumbler sets them for you:
+
+| Variable | Effect |
+| --- | --- |
+| `PSY_RECOMP_FULLSCREEN=1` | Start in full screen |
+| `PSY_RECOMP_VSYNC=0` | Don't wait for the screen |
+| `PSY_GFX_MSAA=4` | Samples per pixel (2, 4 or 8, or the most your card has below that) when Anti-Aliasing is on in the game's settings |
+| `PSY_GFX_ALPHA_TO_COV=1` | With anti-aliasing: smooth the edges of leaves, fences and hair as well |
+| `PSY_GFX_AF=16` | Anisotropic filtering, for sharper ground in the distance |
+| `PSY_GFX_TRILINEAR=1` | Blend between texture sizes |
+| `PSY_GFX_MIP_BIAS=-0.5` | Below 0, sharper textures in the distance. Above 0, softer |
+| `PSY_GFX_SHADOW_RES=4` | Shadows with 4 times the width and height, up to 2048 |
+| `PSY_GFX_BLUR_QUALITY=2` | The same for the glow and blur behind menus, up to 8 |
+
+What changes the game itself, such as the field of view, is up to a [plugin](#plugins).
 
 ## Files
 
@@ -122,12 +140,15 @@ starting the game. [`runtime/plugin.h`](runtime/plugin.h) is all it needs to inc
 - The game calls the plugin before it shows each picture, when it quits, and before it reads the keyboard, mouse and gamepads.
 - The plugin can call any of the game's functions by its address in `Psychonauts.exe`, read and change the game's
   memory, and draw triangles over the picture.
+- It can leave out the glow and the distortion effects, and change the HUD's sprites before they're drawn.
 - The plugin can hide files from the game, and keep the game from changing a file, such as a save. It can also
   turn saving off.
 - A few branches of the game can be switched while it runs, such as pausing the world behind the pause menu. They are
-  listed as `CHOICES` in `translate.py`, and the functions that a plugin can answer for as `QUESTIONS`.
+  listed as `CHOICES` in `translate.py`, instructions that can be turned off as `SKIPS`, and the functions that a plugin
+  can answer for or leave out as `QUESTIONS`.
 - `runtime/plugin.h` starts with a version number. A plugin and a game with different versions don't run together.
-- A program built before plugins were added ignores `RECOMP_PLUGIN`. Translate and build it again.
+- A program built before plugins were added ignores `RECOMP_PLUGIN`. Translate and build it again. Newer ones contain the
+  text `RECOMP_PLUGIN_VERSION=` and their number.
 
 [`tests/example_plugin.c`](tests/example_plugin.c) is a small one.
 
