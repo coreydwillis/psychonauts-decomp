@@ -1,5 +1,6 @@
 /* Draws small scenes through the same Direct3D calls the game makes and checks the pixels.
  * It needs a display and a graphics card or a software one, but no game files. */
+#include "d3d9.h"
 #include "no_guest.h"
 #include "window.h"
 #include <pthread.h>
@@ -8,7 +9,7 @@
 
 enum { SIZE = 64 };
 static Cpu *c;
-static u32 device, scratch;
+static u32 device, scratch, vs, declaration;
 
 static u32 import(const char *name, int argc, const u32 *argv) {
     for (const RcShim *s = d3d_shims; s->name; s++)
@@ -95,7 +96,7 @@ static void test(void) {
     state(22, 3);           /* cull counter-clockwise */
 
     /* Position through a matrix, colour times a constant found through the address register. */
-    u32 vs = MAKE(device, 91, GUEST(
+    vs = MAKE(device, 91, GUEST(
         0xFFFE0200, DECLARE(0, 0), DECLARE(10, 1), DECLARE(5, 2),
         OP(MOVA, 2), TO_MASK(ADDRESS, 0, 1u), FROM_X(CONST, 0),
         OP(M4X4, 3), TO(POSITION, 0), FROM(INPUT, 0), FROM(CONST, 4),
@@ -111,7 +112,7 @@ static void test(void) {
         0xFFFF0101, TEX, TO(TEXTURE, 0),
         MUL, TO_MASK(TEMP, 0, 7u) | TWICE, FROM(TEXTURE, 0), FROM(INPUT, 0),
         MOV | TOGETHER, TO_MASK(TEMP, 0, 8u), FROM(CONST, 0), END));
-    u32 declaration = MAKE(device, 86, guest((u16[]){0, 0, 2, 0, 0, 12, 4, 10, 0, 16, 1, 5, 0xFF, 0, 17, 0}, 32));
+    declaration = MAKE(device, 86, guest((u16[]){0, 0, 2, 0, 0, 12, 4, 10, 0, 16, 1, 5, 0xFF, 0, 17, 0}, 32));
     CALL(device, 87, declaration);
     CALL(device, 92, vs);
     CALL(device, 94, 0, GUEST_FLOATS(1, 0, 0, 0), 1);
@@ -148,6 +149,19 @@ static void test(void) {
     read_target(target);
     PIXEL(8, 16, 0xFFFFFFFF);
     PIXEL(48, 32, 0xFF804000);
+
+    /* The same by moving the choice between the levels, which is far below 0 here, by 6. */
+    CALL(device, 69, 0, 9, 0);
+    CALL(device, 69, 0, 8, bits(6));
+    CLEAR(3, 0xFF000000);
+    draw();
+    read_target(target);
+    PIXEL(48, 32, 0xFF804000);
+    CALL(device, 69, 0, 8, 0);
+    draw();
+    read_target(target);
+    PIXEL(8, 16, 0xFFFF8000);
+    CALL(device, 69, 0, 9, 1);
 
     /* Pixel shader 1.1, over everything. */
     CALL(device, 107, old);
@@ -278,6 +292,119 @@ static void instructions(void) {
     }
 }
 
+/* The size a texture gets that the game asks for with this one. */
+static void size(int line, u32 w, u32 h, u32 usage, u32 want_w, u32 want_h) {
+    u32 t = (CALL(device, 23, w, h, 1, usage, 21, 0, scratch, 0), rd32(c, scratch));
+    CALL(t, 17, 0, scratch);
+    if (rd32(c, scratch + 24) != want_w || rd32(c, scratch + 28) != want_h) {
+        printf("line %d: a %ux%u texture is %ux%u, not %ux%u\n", line, w, h, rd32(c, scratch + 24), rd32(c, scratch + 28), want_w, want_h);
+        failures++;
+    }
+    CALL(t, 2);
+}
+#define TEXTURE_SIZE(...) size(__LINE__, __VA_ARGS__)
+
+/* A white triangle on black with a sloping edge. Returns how many pixels are neither. */
+static int soft_pixels(u32 target) {
+    CLEAR(3, 0xFF000000);
+    quad(-1, 1, 1, -1, 0.5f, 0xFFFFFFFF);
+    corners[1].x = 0.2f;        /* the fan's first triangle now has a steep right side */
+    corners[2] = corners[3];
+    draw();
+    read_target(target);
+    int soft = 0;
+    for (int i = 0; i < SIZE * SIZE; i++) soft += (picture[i] & 255) > 8 && (picture[i] & 255) < 247;
+    return soft;
+}
+
+/* What the launcher's settings change. It gives them to the game as environment variables. */
+static void settings(void) {
+    static const u32 color_code[] = {0xFFFF0200, DECLARE(0, 0), OP(MOV, 2), TO(TARGET, 0), FROM(INPUT, 0), END};
+    u32 plain_color = MAKE(device, 106, guest(color_code, sizeof color_code));
+    CALL(device, 107, plain_color);
+
+    TEXTURE_SIZE(128, 128, 1, 128, 128);
+    setenv("PSY_GFX_SHADOW_RES", "4", 1);
+    setenv("PSY_GFX_BLUR_QUALITY", "2", 1);
+    TEXTURE_SIZE(128, 128, 1, 512, 512);
+    TEXTURE_SIZE(64, 64, 1, 256, 256);
+    TEXTURE_SIZE(128, 128, 0, 128, 128);        /* not one that is drawn to */
+    TEXTURE_SIZE(256, 256, 1, 256, 256);
+    TEXTURE_SIZE(320, 240, 1, 640, 480);
+    TEXTURE_SIZE(80, 60, 1, 160, 120);
+
+    /* Anti-aliasing: edges are mixed, and what is copied or read is the mixed picture. */
+    u32 plain = (CALL(device, 28, SIZE, SIZE, 21, 0, 0, 0, scratch, 0), rd32(c, scratch));
+    u32 fine = (CALL(device, 28, SIZE, SIZE, 21, 4, 0, 0, scratch, 0), rd32(c, scratch));
+    u32 depth = (CALL(device, 29, SIZE, SIZE, 75, 4, 0, 1, scratch, 0), rd32(c, scratch));
+    CALL(device, 37, 0, plain);
+    CALL(device, 39, 0);
+    EXPECT(!soft_pixels(plain), "a plain picture has soft edges");
+    CALL(device, 37, 0, fine);
+    CALL(device, 39, depth);
+    state(7, 1);
+    int soft = soft_pixels(fine);
+    EXPECT(soft > SIZE / 4, "only %d soft pixels", soft);
+    PIXEL(4, 4, 0xFFFFFFFF);
+    PIXEL(60, 60, 0xFF000000);
+    CALL(device, 34, fine, 0, plain, 0, 2);
+    read_target(plain);
+    PIXEL(4, 4, 0xFFFFFFFF);
+
+    /* Part of it cleared, and the depth test, both with samples. */
+    CALL(device, 43, 1, GUEST(16, 16, 32, 32), 1, 0xFF123456, bits(1), 0);
+    quad(-1, 1, 1, -1, 0.75f, 0xFF00FF00);
+    draw();
+    read_target(fine);
+    PIXEL(4, 4, 0xFFFFFFFF);
+    PIXEL(60, 60, 0xFF00FF00);
+
+    /* Holes cut out by alpha get as many samples as the alpha says. */
+    state(15, 1); state(24, 0x40); state(25, 7);
+    CLEAR(3, 0xFF000000);
+    quad(-1, 1, 1, -1, 0.5f, 0x80FFFFFF);
+    draw();
+    read_target(fine);
+    int light = 0;
+    for (int i = 0; i < SIZE * SIZE; i++) light += (int)(picture[i] & 255);
+    light /= SIZE * SIZE;
+    EXPECT(light > 90 && light < 165, "half transparent white over black is %d", light);
+    state(15, 0);
+
+    /* Samples in the window: none, the game's own number, and the launcher's. */
+    u32 parameters[14] = {SIZE, SIZE, 22, 1, 0, 0, 1, 1, 1};
+    for (int i = 0; i < 3; i++) {
+        parameters[4] = i == 1 ? 4 : 0;
+        if (i == 2) setenv("PSY_GFX_MSAA", "4", 1);
+        EXPECT(!CALL(device, 16, guest(parameters, sizeof parameters)), "Reset failed");
+        state(22, 3); state(7, 0);
+        CALL(device, 47, GUEST(0, 0, SIZE, SIZE, 0, bits(1)));
+        CALL(device, 87, declaration); CALL(device, 92, vs);
+        CALL(device, 107, plain_color);
+        u32 back = (CALL(device, 18, 0, 0, 0, scratch), rd32(c, scratch));
+        soft = soft_pixels(back);
+        EXPECT(i ? soft > SIZE / 4 : !soft, "%d soft pixels in the window, try %d", soft, i);
+    }
+
+    /* Brightness: the picture that is shown gets the game's ramp, and the game's own doesn't. */
+    u32 ramp = gmalloc(1536);
+    for (u32 i = 0; i < 768; i++) wr16(c, ramp + 2 * i, (u16)(i < 256 ? 65535 - i * 257 : (i & 255) * 257));
+    CALL(device, 21, 0, 0, ramp);
+    char shot[64];
+    snprintf(shot, sizeof shot, "%u,gamma_test.bmp", gpu_frame);
+    setenv("RECOMP_SHOT", shot, 1);
+    CLEAR(1, 0xFF204060);
+    CALL(device, 17, 0, 0, 0, 0);
+    unsetenv("RECOMP_SHOT");
+    unsigned char head[54] = {0}, bgr[4] = {0};
+    FILE *f = fopen("gamma_test.bmp", "rb");
+    u32 at = f && fread(head, 1, sizeof head, f) == sizeof head ? *(u32 *)(void *)(head + 10) : 0;
+    EXPECT(at && !fseek(f, (long)at, SEEK_SET) && fread(bgr, 1, 3, f) == 3, "no picture was saved");
+    if (f) fclose(f);
+    remove("gamma_test.bmp");
+    EXPECT(abs(bgr[2] - 0xDF) < 3 && abs(bgr[1] - 0x40) < 3 && abs(bgr[0] - 0x60) < 3, "with the ramp it's %02x%02x%02x", bgr[2], bgr[1], bgr[0]);
+}
+
 static void *run(void *unused) {
     (void)unused;
     rc_lock();
@@ -286,12 +413,14 @@ static void *run(void *unused) {
     window_open("Drawing test", SIZE, SIZE);
     test();
     if (device) instructions();
+    if (device) settings();
     puts(failures ? "failed" : "ok");
     fflush(NULL);
     _Exit(failures != 0);   /* the main thread is still in the window's event loop */
 }
 
 int main(void) {
+    setenv("PSY_GFX_ALPHA_TO_COV", "1", 1);     /* only used by the drawing with several samples */
     if (!window_start()) return 1;
     rc_init();
     pthread_t t;

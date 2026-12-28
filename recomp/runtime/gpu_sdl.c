@@ -21,6 +21,8 @@ static SDL_GPUCommandBuffer *copies, *draws;
 static SDL_GPUCopyPass *copying;
 static SDL_GPURenderPass *drawing;
 static SDL_GPUTextureFormat depth_format;
+static u32 sample_counts;         /* that this card can draw with: a bit for each of 2, 4 and 8 */
+static u32 usual_samples = 1;     /* of the back buffer, when the game started */
 static SDL_GPUTexture *blank, *blank_cube;
 static u32 draw_count;
 
@@ -202,6 +204,26 @@ static void convert_row(u32 format, const u8 *from, u8 *to, u32 width, u32 bytes
         }
     }
 }
+/* The samples that something is drawn with. */
+static u32 samples_of(const Object *t) {
+    for (u32 n = 8; n > 1; n /= 2)
+        if (n <= t->samples && sample_counts & n) return n;
+    return 1;
+}
+static SDL_GPUSampleCount sample_count(u32 n) {
+    return n >= 8 ? SDL_GPU_SAMPLECOUNT_8 : n >= 4 ? SDL_GPU_SAMPLECOUNT_4 : n >= 2 ? SDL_GPU_SAMPLECOUNT_2 : SDL_GPU_SAMPLECOUNT_1;
+}
+/* A target with several samples has a picture of its own for them. */
+static SDL_GPUTexture *many(Object *t) {
+    if (!t->many) {
+        SDL_GPUTextureCreateInfo info = {
+            .type = SDL_GPU_TEXTURETYPE_2D, .format = texture_format(t->format), .usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET,
+            .width = t->width, .height = t->height, .layer_count_or_depth = 1, .num_levels = 1,
+            .sample_count = sample_count(samples_of(t))};
+        CHECK(t->many = SDL_CreateGPUTexture(gpu, &info));
+    }
+    return t->many;
+}
 static SDL_GPUTexture *texture(Object *t) {
     begin_frame();
     bool target = t->usage & (USAGE_TARGET | USAGE_DEPTH) || is_depth(t->format);
@@ -210,7 +232,8 @@ static SDL_GPUTexture *texture(Object *t) {
             .type = t->kind == K_CUBE ? SDL_GPU_TEXTURETYPE_CUBE : SDL_GPU_TEXTURETYPE_2D, .format = texture_format(t->format),
             .usage = is_depth(t->format) ? SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET
                                          : SDL_GPU_TEXTUREUSAGE_SAMPLER | (target ? SDL_GPU_TEXTUREUSAGE_COLOR_TARGET : 0),
-            .width = t->width, .height = t->height, .layer_count_or_depth = t->kind == K_CUBE ? 6 : 1, .num_levels = t->levels};
+            .width = t->width, .height = t->height, .layer_count_or_depth = t->kind == K_CUBE ? 6 : 1, .num_levels = t->levels,
+            .sample_count = sample_count(is_depth(t->format) ? samples_of(t) : 1)};
         CHECK(t->gpu = SDL_CreateGPUTexture(gpu, &info));
     }
     if (!t->dirty) return t->gpu;
@@ -243,7 +266,7 @@ static SDL_GPUTexture *texture(Object *t) {
 
 static SDL_GPUSampler *sampler(const u32 *s) {
     static Cache cache;
-    u32 key[8] = {s[1], s[2], s[3], s[5], s[6], s[7], s[8], s[9] << 8 | (s[5] == 3 || s[6] == 3 ? s[10] & 255 : 0)};
+    u32 key[7] = {s[1], s[2], s[3], s[5], s[6], s[7], s[9] << 8 | (s[5] == 3 || s[6] == 3 ? s[10] & 255 : 0)};
     void **v = cached(&cache, key, sizeof key);
     if (*v) return *v;
     /* Border colour is not available, so those use the edge. */
@@ -251,21 +274,15 @@ static SDL_GPUSampler *sampler(const u32 *s) {
         SDL_GPU_SAMPLERADDRESSMODE_REPEAT, SDL_GPU_SAMPLERADDRESSMODE_REPEAT, SDL_GPU_SAMPLERADDRESSMODE_MIRRORED_REPEAT,
         SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE, SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE, SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE};
     static int env_init, env_af, env_trilinear;
-    static float env_mip_bias;
     if (!env_init) {
         env_init = 1;
         const char *af = getenv("PSY_GFX_AF");
         if (af) { int n = atoi(af); if (n > 1) env_af = n > 16 ? 16 : n; }
         const char *tri = getenv("PSY_GFX_TRILINEAR");
         if (tri && tri[0] == '1') env_trilinear = 1;
-        const char *mb = getenv("PSY_GFX_MIP_BIAS");
-        if (mb) env_mip_bias = strtof(mb, NULL);
     }
-    float bias;
-    memcpy(&bias, &s[8], 4);
-    bias += env_mip_bias;
-    int aniso = (int)(key[7] & 255);
-    if (env_af > aniso) aniso = env_af;
+    int aniso = (int)(key[6] & 255);
+    if (env_af > aniso && s[6] >= 2) aniso = env_af;
     SDL_GPUSamplerMipmapMode mip_mode = (s[7] >= 2 || (env_trilinear && s[7] >= 1))
         ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
     SDL_GPUSamplerCreateInfo info = {
@@ -273,7 +290,7 @@ static SDL_GPUSampler *sampler(const u32 *s) {
         .mag_filter = s[5] >= 2 ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST,
         .mipmap_mode = mip_mode,
         .address_mode_u = address[s[1] < 6 ? s[1] : 1], .address_mode_v = address[s[2] < 6 ? s[2] : 1],
-        .address_mode_w = address[s[3] < 6 ? s[3] : 1], .mip_lod_bias = bias, .min_lod = (float)s[9],
+        .address_mode_w = address[s[3] < 6 ? s[3] : 1], .min_lod = (float)s[9],
         .max_lod = s[7] ? 1000 : (float)s[9], .enable_anisotropy = aniso > 1, .max_anisotropy = (float)aniso};
     CHECK(*v = SDL_CreateGPUSampler(gpu, &info));
     return *v;
@@ -351,6 +368,7 @@ typedef struct {
     u8 from, to, op, alpha_from, alpha_to, alpha_op;
     u8 stencil, stencil_two, stencil_mask, stencil_write;
     u8 stencil_ops[8];
+    u8 samples, coverage;       /* `coverage`: how many samples a pixel gets depends on its alpha */
     float bias, slope;
 } Key;
 
@@ -481,7 +499,7 @@ static Work *pipeline_work(const Key *k, bool *is_new) {
 /* Every pipeline that was drawn with is noted in the save folder and made early the next time.
  * The notes hold the drawing state and a hash of each shader, not the shaders. */
 typedef struct { u64 vs, ps; Key key; u64 sum; } Note;
-static const char notes_header[16] = "psy effects 1";
+static const char notes_header[16] = "psy effects 2";
 static FILE *notes_file;
 static Note *notes;
 static u32 note_count;
@@ -530,6 +548,7 @@ void gpu_add_shader(Object *o) {
     if (program_count == before) return;
     for (u32 i = 0; i < note_count; i++) {
         if (notes[i].vs != p->code_hash && notes[i].ps != p->code_hash) continue;
+        if (notes[i].key.samples > 1 && notes[i].key.samples != usual_samples) continue;
         Program *vs = program_with(notes[i].vs), *ps = program_with(notes[i].ps);
         if (!vs || !ps) continue;
         Key k = notes[i].key;
@@ -601,6 +620,7 @@ static void *make_pipeline(const Work *w) {
             /* Direct3D's main set is for clockwise faces, which are the front here. */
             .front_stencil_state = stencil_ops(k->stencil_ops),
             .back_stencil_state = stencil_ops(k->stencil_ops + (k->stencil_two ? 4 : 0))},
+        .multisample_state = {.sample_count = sample_count(k->samples), .enable_alpha_to_coverage = k->coverage},
         .target_info = {.color_target_descriptions = &color, .num_color_targets = 1, .depth_stencil_format = depth_format,
                         .has_depth_stencil_target = k->depth_target}};
     SDL_GPUGraphicsPipeline *p = SDL_CreateGPUGraphicsPipeline(gpu, &info);
@@ -627,13 +647,14 @@ static void begin_pass(void) {
     if (drawing) return;
     begin_frame();
     SDL_GPUColorTargetInfo color = {
-        .texture = texture(pass.color), .mip_level = pass.color_level, .layer_or_depth_plane = pass.color_face,
+        .texture = samples_of(pass.color) > 1 ? many(pass.color) : texture(pass.color), .mip_level = pass.color_level, .layer_or_depth_plane = pass.color_face,
         .clear_color = pass.color_value, .load_op = pass.clear & 1 ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD};
     SDL_GPUDepthStencilTargetInfo depth = {
         .clear_depth = pass.depth_value, .clear_stencil = (Uint8)pass.stencil_value,
         .load_op = pass.clear & 2 ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD,
         .stencil_load_op = pass.clear & 4 ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD};
     if (pass.depth) depth.texture = texture(pass.depth);
+    if (samples_of(pass.color) > 1) pass.color->unresolved = true;
     CHECK(drawing = SDL_BeginGPURenderPass(draws, &color, 1, pass.depth ? &depth : NULL));
     pass.clear = 0;
     pass.pipeline = NULL;
@@ -643,9 +664,21 @@ static void end_pass(void) {
     if (drawing) SDL_EndGPURenderPass(drawing);
     drawing = NULL;
 }
+/* Bring the average of a target's samples to its texture, for whoever reads that. */
+static void resolve(Object *t) {
+    begin_frame();
+    end_pass();
+    if (!t->unresolved) return;
+    t->unresolved = false;
+    SDL_GPUColorTargetInfo color = {.texture = many(t), .load_op = SDL_GPU_LOADOP_LOAD, .store_op = SDL_GPU_STOREOP_RESOLVE_AND_STORE,
+                                    .resolve_texture = texture(t)};
+    SDL_GPURenderPass *p = SDL_BeginGPURenderPass(draws, &color, 1, NULL);
+    CHECK(p);
+    SDL_EndGPURenderPass(p);
+}
 static void set_target(const State *s) {
     Object *color = s->target->texture, *depth = s->depth ? s->depth->texture : NULL;
-    if (depth && (depth->width < color->width || depth->height < color->height)) depth = NULL;
+    if (depth && (depth->width < color->width || depth->height < color->height || samples_of(depth) != samples_of(color))) depth = NULL;
     if (color == pass.color && depth == pass.depth && s->target->at == pass.color_level && s->target->face == pass.color_face) return;
     end_pass();
     pass.color = color;
@@ -721,7 +754,7 @@ static void set_area(const State *s) {
 }
 
 static void push_constants(const ShaderInfo *info, const float (*from)[4], const PixelExtras *extra) {
-    float data[256 + 8][4];
+    float data[256 + sizeof(PixelExtras) / 16][4];
     int n = info->constants ? info->constants : 1;
     memcpy(data, from, 16 * (size_t)n);
     for (int i = 0; i < info->define_count; i++)
@@ -795,6 +828,7 @@ void gpu_draw(const State *s, const Draw *d) {
     k.pixel.fog = r[28] != 0;
     k.cull = (u8)r[22];
     k.wire = r[8] == 2;
+    k.samples = (u8)samples_of(pass.color);
     k.depth_test = pass.depth && r[7];
     k.depth_write = k.depth_test && r[14];
     k.depth_func = k.depth_test ? (u8)r[23] : 0;
@@ -808,6 +842,11 @@ void gpu_draw(const State *s, const Draw *d) {
         k.alpha_to = (u8)(r[206] ? r[208] : r[20]);
         k.alpha_op = (u8)(r[206] ? r[209] : r[171]);
     }
+    /* Leaves and fences have holes cut out by their alpha, which leaves hard edges. For those, as many samples are
+     * drawn as the alpha says. The conditions are the ones in Brain Tumbler's library for Windows. */
+    static int soft_holes = -1;
+    if (soft_holes < 0) { const char *on = getenv("PSY_GFX_ALPHA_TO_COV"); soft_holes = on && *on == '1'; }
+    k.coverage = soft_holes && k.samples > 1 && !k.blend && r[14] && r[24] >= 64 && (k.pixel.alpha_test == 5 || k.pixel.alpha_test == 7);
     if (pass.depth && r[52]) {
         k.stencil = 1;
         k.stencil_two = r[185] != 0;
@@ -875,6 +914,10 @@ void gpu_draw(const State *s, const Draw *d) {
     PixelExtras extra = {.fog_color = {(float)(r[34] >> 16 & 255) / 255, (float)(r[34] >> 8 & 255) / 255, (float)(r[34] & 255) / 255, 1},
                          .alpha_ref = {(float)(r[24] & 255)}};
     for (int i = 0; i < 4; i++) memcpy(extra.bump[i], &s->stage[i][7], 16);
+    static float sharper;
+    static bool asked;
+    if (!asked) { const char *set = getenv("PSY_GFX_MIP_BIAS"); sharper = set ? strtof(set, NULL) : 0; asked = true; }
+    for (int i = 0; i < 16; i++) { memcpy(&extra.mip_bias[i], &s->sampler[i][8], 4); extra.mip_bias[i] += sharper; }
     push_constants(&ps->info, s->pconst, &extra);
     if (indexed) SDL_DrawGPUIndexedPrimitives(drawing, used, 1, 0, -(s32)d->min_index, 0);
     else SDL_DrawGPUPrimitives(drawing, used, 1, 0, 0);
@@ -884,7 +927,7 @@ void gpu_draw(const State *s, const Draw *d) {
 /* A clear of part of the target is a rectangle drawn with fixed shaders. */
 static void draw_clear(const State *s, u32 flags, const SDL_FColor *color, float z, u32 stencil, int count, const s32 *rect) {
     static SDL_GPUShader *vertex, *pixel;
-    static SDL_GPUGraphicsPipeline *made[16];
+    static SDL_GPUGraphicsPipeline *made[SDL_GPU_SAMPLECOUNT_8 + 1][16];
     if (!vertex) {
 #ifdef __APPLE__
         vertex = compile("#include <metal_stdlib>\nusing namespace metal;\nstruct C { float4 z; };\n"
@@ -902,20 +945,23 @@ static void draw_clear(const State *s, u32 flags, const SDL_FColor *color, float
     }
     begin_pass();
     u32 which = (flags & 7) | (pass.depth ? 8 : 0);
-    if (!made[which]) {
+    SDL_GPUSampleCount samples = sample_count(samples_of(pass.color));
+    SDL_GPUGraphicsPipeline **made_one = &made[samples][which];
+    if (!*made_one) {
         SDL_GPUStencilOpState replace = {SDL_GPU_STENCILOP_REPLACE, SDL_GPU_STENCILOP_REPLACE, SDL_GPU_STENCILOP_REPLACE, SDL_GPU_COMPAREOP_ALWAYS};
         SDL_GPUColorTargetDescription target = {.format = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM,
                                                 .blend_state = {.enable_color_write_mask = true, .color_write_mask = flags & 1 ? 15 : 0}};
         SDL_GPUGraphicsPipelineCreateInfo info = {
             .vertex_shader = vertex, .fragment_shader = pixel, .primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST,
+            .multisample_state = {.sample_count = samples},
             .depth_stencil_state = {.compare_op = SDL_GPU_COMPAREOP_ALWAYS, .enable_depth_test = (flags & 2) != 0,
                                     .enable_depth_write = (flags & 2) != 0, .enable_stencil_test = (flags & 4) != 0,
                                     .compare_mask = 255, .write_mask = 255, .front_stencil_state = replace, .back_stencil_state = replace},
             .target_info = {.color_target_descriptions = &target, .num_color_targets = 1, .depth_stencil_format = depth_format,
                             .has_depth_stencil_target = pass.depth != NULL}};
-        CHECK(made[which] = SDL_CreateGPUGraphicsPipeline(gpu, &info));
+        CHECK(*made_one = SDL_CreateGPUGraphicsPipeline(gpu, &info));
     }
-    SDL_BindGPUGraphicsPipeline(drawing, made[which]);
+    SDL_BindGPUGraphicsPipeline(drawing, *made_one);
     pass.pipeline = NULL;
     float depth[4] = {z};
     SDL_PushGPUVertexUniformData(draws, 0, depth, sizeof depth);
@@ -943,7 +989,8 @@ static void draw_clear(const State *s, u32 flags, const SDL_FColor *color, float
 void gpu_copy(Object *from, const s32 *a, Object *to, const s32 *b, bool smooth) {
     if (is_depth(from->texture->format) || is_depth(to->texture->format)) { once("a depth buffer copy was left out"); return; }
     if (!(to->texture->usage & USAGE_TARGET)) { once("a copy to a plain texture was left out"); return; }
-    end_pass();
+    if (samples_of(to->texture) > 1) { once("a copy to a picture with several samples was left out"); return; }
+    resolve(from->texture);
     const Level *f = &from->texture->level[0][from->at], *t = &to->texture->level[0][to->at];
     s32 fa[4] = {0, 0, (s32)f->width, (s32)f->height}, ta[4] = {0, 0, (s32)t->width, (s32)t->height};
     if (a) memcpy(fa, a, 16);
@@ -975,7 +1022,7 @@ bool gpu_read(Object *o, void *out, u32 pitch) {
     Object *t = o->texture;
     const Level *l = &t->level[0][o->at];
     begin_frame();
-    end_pass();
+    resolve(t);
     SDL_GPUTransferBufferCreateInfo info = {.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, .size = l->width * l->height * 4};
     SDL_GPUTransferBuffer *b = SDL_CreateGPUTransferBuffer(gpu, &info);
     CHECK(b);
@@ -993,15 +1040,82 @@ bool gpu_read(Object *o, void *out, u32 pitch) {
     return true;
 }
 
+/* The brightness from the game's settings, as a new value for each of 256 levels of red, green and blue. The game
+ * keeps its own picture as it was, so this makes another one to show. */
+static float gamma_levels[256][4];
+static bool gamma_on;
+void gpu_gamma(const u16 *ramp) {
+    gamma_on = ramp != NULL;
+    for (int i = 0; ramp && i < 256; i++)
+        for (int k = 0; k < 3; k++) gamma_levels[i][k] = (float)ramp[k * 256 + i] / 65535;
+}
+static Object shown;
+static Object *with_gamma(Object *picture) {
+    static SDL_GPUGraphicsPipeline *made;
+    static SDL_GPUSampler *points;
+    if (!gamma_on) return picture;
+    if (shown.gpu && (shown.width != picture->width || shown.height != picture->height)) gpu_release(&shown);
+    shown.kind = K_TEXTURE;
+    shown.width = picture->width;
+    shown.height = picture->height;
+    shown.levels = 1;
+    shown.format = FMT_X8R8G8B8;
+    shown.usage = USAGE_TARGET;
+    shown.level[0][0] = picture->level[0][0];
+    if (!made) {
+#ifdef __APPLE__
+        SDL_GPUShader *vertex = compile(
+            "#include <metal_stdlib>\nusing namespace metal;\nstruct Out { float4 at [[position]]; float2 from; };\n"
+            "vertex Out shade(uint n [[vertex_id]]) {\n    float2 p = float2(n & 1 ? 2.0 : 0.0, n & 2 ? 2.0 : 0.0);\n"
+            "    return {float4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0), p};\n}\n", false, 0);
+        SDL_GPUShader *pixel = compile(
+            "#include <metal_stdlib>\nusing namespace metal;\nstruct In { float4 at [[position]]; float2 from; };\n"
+            "struct C { float4 level[256]; };\n"
+            "static float bright(constant C &c, float v, int k) {\n    float x = clamp(v, 0.0, 1.0) * 255.0;\n    int i = min(int(x), 254);\n"
+            "    return mix(c.level[i][k], c.level[i + 1][k], x - float(i));\n}\n"
+            "fragment float4 shade(In in [[stage_in]], constant C &c [[buffer(0)]], texture2d<float> picture [[texture(0)]], sampler s [[sampler(0)]]) {\n"
+            "    float3 v = picture.sample(s, in.from).xyz;\n    return float4(bright(c, v.x, 0), bright(c, v.y, 1), bright(c, v.z, 2), 1.0);\n}\n", true, 1);
+#else
+        SDL_GPUShader *vertex = compile(
+            "#version 450\nlayout(location = 0) out vec2 from;\nvoid main() {\n"
+            "    from = vec2((gl_VertexIndex & 1) != 0 ? 2.0 : 0.0, (gl_VertexIndex & 2) != 0 ? 2.0 : 0.0);\n"
+            "    gl_Position = vec4(from.x * 2.0 - 1.0, 1.0 - from.y * 2.0, 0.0, 1.0);\n}\n", false, 0);
+        SDL_GPUShader *pixel = compile(
+            "#version 450\nlayout(location = 0) in vec2 from;\nlayout(location = 0) out vec4 result;\n"
+            "layout(set = 2, binding = 0) uniform sampler2D picture;\nlayout(set = 3, binding = 0) uniform C { vec4 level[256]; };\n"
+            "float bright(float v, int k) {\n    float x = clamp(v, 0.0, 1.0) * 255.0;\n    int i = min(int(x), 254);\n"
+            "    return mix(level[i][k], level[i + 1][k], x - float(i));\n}\n"
+            "void main() {\n    vec3 v = texture(picture, from).xyz;\n    result = vec4(bright(v.x, 0), bright(v.y, 1), bright(v.z, 2), 1.0);\n}\n", true, 1);
+#endif
+        if (!vertex || !pixel) rc_fatal(NULL, "the brightness setting can't be drawn, see above");
+        SDL_GPUColorTargetDescription target = {.format = texture_format(shown.format)};
+        SDL_GPUGraphicsPipelineCreateInfo info = {
+            .vertex_shader = vertex, .fragment_shader = pixel, .primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST,
+            .target_info = {.color_target_descriptions = &target, .num_color_targets = 1}};
+        CHECK(made = SDL_CreateGPUGraphicsPipeline(gpu, &info));
+        SDL_ReleaseGPUShader(gpu, vertex);
+        SDL_ReleaseGPUShader(gpu, pixel);
+        CHECK(points = SDL_CreateGPUSampler(gpu, &(SDL_GPUSamplerCreateInfo){0}));
+    }
+    SDL_GPUColorTargetInfo color = {.texture = texture(&shown), .load_op = SDL_GPU_LOADOP_DONT_CARE, .cycle = true};
+    SDL_GPURenderPass *p = SDL_BeginGPURenderPass(draws, &color, 1, NULL);
+    CHECK(p);
+    SDL_BindGPUGraphicsPipeline(p, made);
+    SDL_BindGPUFragmentSamplers(p, 0, &(SDL_GPUTextureSamplerBinding){texture(picture), points}, 1);
+    SDL_PushGPUFragmentUniformData(draws, 0, gamma_levels, sizeof gamma_levels);
+    SDL_DrawGPUPrimitives(p, 3, 1, 0, 0);
+    SDL_EndGPURenderPass(p);
+    return &shown;
+}
+
 /* For checking a build: RECOMP_SHOT=frame,file.bmp saves one frame. */
-static void take_shot(Object *back_buffer) {
+static void take_shot(Object *t) {
     const char *shot = getenv("RECOMP_SHOT");
     char *file;
     if (!shot || strtoul(shot, &file, 10) != gpu_frame || *file != ',') return;
-    Object *t = back_buffer->texture;
     SDL_Surface *s = SDL_CreateSurface((int)t->width, (int)t->height, SDL_PIXELFORMAT_XRGB8888);
     CHECK(s);
-    gpu_read(back_buffer, s->pixels, (u32)s->pitch);
+    gpu_read(&(Object){.kind = K_SURFACE, .texture = t}, s->pixels, (u32)s->pitch);
     if (!SDL_SaveBMP(s, file + 1)) rc_log("%s: %s", file + 1, SDL_GetError());
     SDL_DestroySurface(s);
 }
@@ -1091,10 +1205,11 @@ static void acquire(void *data) {
 void gpu_present(Object *back_buffer) {
     static bool showing;
     begin_frame();
-    end_pass();
+    resolve(back_buffer->texture);
     draw_overlay(back_buffer);
-    take_shot(back_buffer);
-    texture(back_buffer->texture);
+    Object *picture = with_gamma(back_buffer->texture);
+    take_shot(picture);
+    texture(picture);
     submit(false);
     /* What follows waits for the screen, which is when the game's other threads get to work. One of them
      * draws the loading screen, so the picture goes to the screen with commands of its own, one at a time. */
@@ -1105,13 +1220,13 @@ void gpu_present(Object *back_buffer) {
     rc_unlock();
     SDL_RunOnMainThread(acquire, &s, true);
     rc_lock();
-    if (s.texture && back_buffer->texture->gpu) {
+    if (s.texture && picture->gpu) {
         /* Keep the shape of the picture. */
-        u32 w = back_buffer->texture->width, h = back_buffer->texture->height;
+        u32 w = picture->width, h = picture->height;
         u32 to_w = s.width, to_h = (u32)((u64)s.width * h / w);
         if (to_h > s.height) { to_h = s.height; to_w = (u32)((u64)s.height * w / h); }
         SDL_GPUBlitInfo info = {
-            .source = {.texture = back_buffer->texture->gpu, .w = w, .h = h},
+            .source = {.texture = picture->gpu, .w = w, .h = h},
             .destination = {.texture = s.texture, .x = (s.width - to_w) / 2, .y = (s.height - to_h) / 2, .w = to_w, .h = to_h},
             .load_op = SDL_GPU_LOADOP_CLEAR, .filter = SDL_GPU_FILTER_LINEAR};
         SDL_BlitGPUTexture(s.commands, &info);
@@ -1129,6 +1244,8 @@ void gpu_release(Object *o) {
     case K_TEXTURE: case K_CUBE:
         if (pass.color == o || pass.depth == o) { end_pass(); pass.color = pass.depth = NULL; }
         SDL_ReleaseGPUTexture(gpu, o->gpu);
+        if (o->many) SDL_ReleaseGPUTexture(gpu, o->many);
+        o->many = NULL;
         break;
     case K_VERTICES: case K_INDICES:
         if (((Buffer *)o->gpu)->own) SDL_ReleaseGPUBuffer(gpu, ((Buffer *)o->gpu)->own);
@@ -1160,8 +1277,7 @@ static SDL_GPUTexture *make_blank(SDL_GPUTextureType type, u32 layers) {
     }
     return t;
 }
-bool gpu_open(int width, int height) {
-    (void)width, (void)height;
+bool gpu_open(const Object *back_buffer) {
     SDL_PropertiesID props = SDL_CreateProperties();
 #ifdef __APPLE__
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
@@ -1189,6 +1305,11 @@ bool gpu_open(int width, int height) {
     CHECK(stream_upload = SDL_CreateGPUTransferBuffer(gpu, &upload));
     upload.size = 16;
     CHECK(stream_start = SDL_CreateGPUTransferBuffer(gpu, &upload));
+    for (u32 n = 2; n <= 8; n *= 2)
+        if (SDL_GPUTextureSupportsSampleCount(gpu, texture_format(FMT_A8R8G8B8), sample_count(n)) &&
+            SDL_GPUTextureSupportsSampleCount(gpu, depth_format, sample_count(n))) sample_counts |= n;
+    usual_samples = samples_of(back_buffer->texture);
+    if (back_buffer->texture->samples) rc_log("anti-aliasing with %u samples", usual_samples);
     open_notes();
     start_workers();
     begin_frame();

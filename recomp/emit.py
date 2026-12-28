@@ -598,6 +598,10 @@ class Emitter:
             except (Unsupported, KeyError) as e:
                 self.unsupported.append((va, ins.mnemonic, ins.op_str, str(e)))
                 text = 'rc_trap(c, 0x%08xu, "unsupported instruction: %s"); return;' % (va, ins.mnemonic)
+            if va in self.p.skips:
+                if live[va]:
+                    raise ValueError('the flags of 0x%08x are used, so nothing can turn it off' % va)
+                text = 'if (!(rc_choices & %du)) { %s }' % (self.p.skips[va], text)
             body.append((va, text))
             m = mnemonic(ins)
             nxt = va + ins.size

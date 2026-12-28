@@ -360,6 +360,29 @@ class TranslateTests(unittest.TestCase):
                 lib.rc_call(ctypes.byref(cpu), CODE)
                 self.assertEqual(cpu.regs[0], expected, (choices, ecx))
 
+    def test_skips(self):
+        """A plugin can turn an instruction off."""
+        code = bytes.fromhex('89c8 24fb 40 c3')      # mov eax,ecx; and al,0xFB; inc eax; ret
+        program = Program(image_of(code), [CODE], skips={CODE + 2: 4})
+        program.discover()
+        with tempfile.TemporaryDirectory() as d:
+            translate(program, Path(d), files=1)
+            lib = ctypes.CDLL(str(harness.build(d)))
+            lib.rc_init()
+            lib.rc_map(ctypes.c_uint32(DATA), ctypes.c_uint32(DATA_SIZE))
+            lib.rc_call.argtypes = [ctypes.POINTER(harness.Cpu), ctypes.c_uint32]
+            for choices, expected in ((0, 4), (3, 4), (4, 8)):
+                ctypes.c_uint32.in_dll(lib, 'rc_choices').value = choices
+                cpu = harness.Cpu(mem=ctypes.c_void_p.in_dll(lib, 'rc_mem').value, fcw=harness.FCW)
+                cpu.regs[1], cpu.regs[4] = 7, DATA + 0x100
+                lib.rc_call(ctypes.byref(cpu), CODE)
+                self.assertEqual(cpu.regs[0], expected, choices)
+        # and al,0xFB; jne: its flags decide what comes next
+        program = Program(image_of(bytes.fromhex('24fb 7501 40 c3')), [CODE], skips={CODE: 4})
+        program.discover()
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
+            translate(program, Path(d), files=1)
+
     def test_questions(self):
         """A plugin can answer in place of a function, which then leaves the stack as usual."""
         program = Program(image_of(bytes.fromhex('8b442404 c20c00')), [CODE], questions=[CODE])   # mov eax,[esp+4]; ret 12

@@ -32,7 +32,7 @@ typedef struct {
 } ShaderInfo;
 
 /* Uniform data after the constants of a pixel shader. */
-typedef struct { float fog_color[4], alpha_ref[4], bump[4][4]; } PixelExtras;
+typedef struct { float fog_color[4], alpha_ref[4], bump[4][4], mip_bias[16]; } PixelExtras;
 
 /* Reads the declarations. False if the shader uses something that is not supported. */
 bool shader_info(const uint32_t *code, ShaderInfo *info);

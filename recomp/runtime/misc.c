@@ -18,11 +18,19 @@ u32 com_table(const ComMethod *methods, int count) {
     return table;
 }
 
+/* A with B and X with Y, for controllers with Nintendo's letters. */
+static u16 swap_letters(u16 buttons) {
+    static int on = -1;
+    if (on < 0) { const char *set = getenv("PSY_CTRL_SWAP_ABXY"); on = set && *set == '1'; }
+    if (!on) return buttons;
+    return (u16)((buttons & 0x0FFF) | (buttons & 0x5000) << 1 | (buttons & 0xA000) >> 1);
+}
 SHIM(m_XInputGetState) {
     WindowGamepad g;
     if (!ARG(1)) RET_STD(2, 1167);  /* ERROR_DEVICE_NOT_CONNECTED */
     bool connected = window_gamepad_state(ARG(0), &g);
     if (!connected) g = (WindowGamepad){0};
+    g.buttons = swap_letters(g.buttons);
     plugin_gamepad(ARG(0), connected, &g);
     if (!connected) RET_STD(2, 1167);
     u32 out = ARG(1);

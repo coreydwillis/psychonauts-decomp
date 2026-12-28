@@ -213,10 +213,11 @@ static void value(Out *o, const Instruction *i, char *to, size_t size) {
     snprintf(to, size, f, a, b, c);
 }
 
+/* Metal has no sampler setting that makes textures sharper or softer, so the shader does it. */
 static void sample(Out *o, u32 unit, const char *at, char *to, size_t size) {
     const char *used = o->cube >> unit & 1 ? ".xyz" : ".xy";
-    if (o->metal) snprintf(to, size, "s%u_texture.sample(s%u, %s%s)", unit, unit, at, used);
-    else snprintf(to, size, "texture(s%u, %s%s)", unit, at, used);
+    if (o->metal) snprintf(to, size, "s%u_texture.sample(s%u, %s%s, bias(mip_bias[%u][%u]))", unit, unit, at, used, unit / 4, unit % 4);
+    else snprintf(to, size, "texture(s%u, %s%s, mip_bias[%u][%u])", unit, at, used, unit / 4, unit % 4);
 }
 
 /* The texture instructions of pixel shaders 1.x work on numbered stages: tN is both the
@@ -384,14 +385,14 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
 
 static void pixel_shader(Out *o, const ShaderInfo *info) {
     int constants = info->constants ? info->constants : 1, units = info->samplers;
-    static const char extras[] = "vec4 fog_color; vec4 alpha_ref; vec4 bump[4];";
+    static const char extras[] = "vec4 fog_color; vec4 alpha_ref; vec4 bump[4]; vec4 mip_bias[4];";
     if (o->metal) {
         put(o, "struct Constants { vec4 C[%d]; %s };\nstruct In {\n    float4 position [[position]];\n", constants, extras);
         for (int i = 0; i < 10; i++) put(o, "    float4 o%d [[user(locn%d)]];\n", i, i);
         put(o, "    float o10 [[user(locn10)]];\n};\nfragment float4 shade(In in [[stage_in]], constant Constants &constants [[buffer(0)]]");
         for (int i = 0; i < units; i++)
             put(o, ",\n    %s<float> s%d_texture [[texture(%d)]], sampler s%d [[sampler(%d)]]", o->cube >> i & 1 ? "texturecube" : "texture2d", i, i, i, i);
-        put(o, ") {\n    constant float4 *C = constants.C;\n    constant float4 *bump = constants.bump;\n"
+        put(o, ") {\n    constant float4 *C = constants.C;\n    constant float4 *bump = constants.bump, *mip_bias = constants.mip_bias;\n"
                "    vec4 fog_color = constants.fog_color, alpha_ref = constants.alpha_ref;\n");
     } else {
         put(o, "layout(set = 3, binding = 0) uniform Constants { vec4 C[%d]; %s };\n", constants, extras);

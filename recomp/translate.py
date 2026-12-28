@@ -25,7 +25,12 @@ SWITCHES = (0x005CE9B8,)
 CHOICES = {0x004FBEA3: 1, 0x004FD1B2: 1, 0x005035B2: 1, 0x00653901: 1, 0x0066D9F7: 1, 0x00506FC0: 2}
 # Functions that a plugin can answer in the game's place, see answer() in runtime/plugin.c.
 # ELoadSaveGame::CanSaveGameInSlot, which the game asks before every save.
-QUESTIONS = (0x00553C40,)
+# The rest draw something that a plugin can leave out or change first: ESpriteManager::PreprocessAll, and GameApp's
+# renderGlareToScreen, renderPsychedelicToScreen and ApplyDistortionToScreen.
+QUESTIONS = (0x00553C40, 0x0047D010, 0x00511E40, 0x0050F930, 0x00517420)
+# Instructions that a plugin can turn off: address -> bit, as in runtime/plugin.h.
+# In ECamera::UpdateChaseCamera, `and cl, 0xFB` forgets the height you gave the camera whenever Raz moves.
+SKIPS = {0x004DCCAF: 4}
 # The game's sound engine and its driver. Taken from the game folder.
 SOUND = ('isactwin.dll', 'AudioDrv.dll')
 
@@ -132,7 +137,7 @@ def main():
         print('The game folder has not all of %s: no sound.' % ', '.join(SOUND))
     for path in dlls:
         image.add_dll(path)
-    program = Program(image, map_starts(args.map), SWITCHES, CHOICES, QUESTIONS)
+    program = Program(image, map_starts(args.map), SWITCHES, CHOICES, QUESTIONS, SKIPS)
     report = report_progress()
     program.discover(lambda done: report(done, 0, 80))     # takes most of the time
     missing = [a for a in args.override if a not in program.functions]
