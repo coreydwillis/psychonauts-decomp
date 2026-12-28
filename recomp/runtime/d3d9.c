@@ -142,10 +142,10 @@ METHOD(d_GetAdapterDisplayMode) {
 }
 METHOD(d_CheckDeviceType) { RET_STD(6, usable(ARG(4), USAGE_TARGET) ? OK : NOT_AVAILABLE); }
 METHOD(d_CheckDeviceFormat) { RET_STD(7, ARG(5) != 4 && usable(ARG(6), ARG(4) & 3) ? OK : NOT_AVAILABLE); }
-/* Asked before there is a device. Every graphics card can do 4, and the backend uses fewer where it must. */
+/* Asked before there is a device. The backend uses fewer where the graphics card has to. */
 METHOD(d_CheckDeviceMultiSampleType) {
     if (ARG(6)) wr32(c, ARG(6), 1);
-    RET_STD(7, ARG(5) == 0 || ARG(5) == 2 || ARG(5) == 4 ? OK : NOT_AVAILABLE);
+    RET_STD(7, ARG(5) == 0 || ARG(5) == 2 || ARG(5) == 4 || ARG(5) == 8 ? OK : NOT_AVAILABLE);
 }
 METHOD(d_CheckDepthStencilMatch) { RET_STD(6, usable(ARG(5), USAGE_DEPTH) ? OK : NOT_AVAILABLE); }
 METHOD(d_CheckDeviceFormatConversion) { RET_STD(5, OK); }

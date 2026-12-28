@@ -927,7 +927,7 @@ void gpu_draw(const State *s, const Draw *d) {
 /* A clear of part of the target is a rectangle drawn with fixed shaders. */
 static void draw_clear(const State *s, u32 flags, const SDL_FColor *color, float z, u32 stencil, int count, const s32 *rect) {
     static SDL_GPUShader *vertex, *pixel;
-    static SDL_GPUGraphicsPipeline *made[4][16];
+    static SDL_GPUGraphicsPipeline *made[SDL_GPU_SAMPLECOUNT_8 + 1][16];
     if (!vertex) {
 #ifdef __APPLE__
         vertex = compile("#include <metal_stdlib>\nusing namespace metal;\nstruct C { float4 z; };\n"
