@@ -7,7 +7,7 @@
 
 A work-in-progress decompilation of Psychonauts (2005, PC).
 
-This is a fork of [DrDecki's decompilation](https://github.com/DrDecki/psychonauts-decomp). It adds more matched functions, and builds the game for Apple Silicon Macs and Linux. See [Mac and Linux builds](#mac-and-linux-builds).
+This is a fork of [DrDecki's decompilation](https://github.com/DrDecki/psychonauts-decomp). It also supports building the game for Apple Silicon Macs and Linux. See [Mac and Linux builds](#mac-and-linux-builds).
 
 The game has two parts:
 
@@ -22,7 +22,7 @@ There are no game assets in this repository. You need your own copy of the game.
 | --- | --- | --- |
 | Lua scripts | 106607 / 106607 functions (100 %) | 9955 bytecode chunks from `.lub`, `.lpf`, `.ppf` and `.pkg` files |
 | Engine | 10703 / 10930 functions (97.92 %), 78.17 % of the code | includes the first pass |
-| of these: first pass | 3067 functions, 44.21 % of the code | `src/firstpass`, without the 3097 that `src/game_extra` has its own version of. 2135 have their real name, most types are guesses |
+| of these: first pass | 3067 functions, 44.21 % of the code | `src/firstpass`. 2135 have their real name, most types are guesses |
 | Known by name | 4378 functions, 68.54 % of the code | `engine/names.csv` and `fork/names.csv`, 192 of these don't match yet |
 
 ![Progress map](../fork/progress.svg)
@@ -137,7 +137,7 @@ python3 fork/objmatch.py /path/to/Psychonauts.exe build/*/*.obj
 
 60 of the matching functions were never decompiled, because they are not Double Fine's code. 15 belong to the C runtime and come straight from the compiler's `msvcrt.lib` (startup code, `_ftol2`, 64 bit math). The other 45 are import stubs, single jumps into a DLL that the linker writes. In `functions.csv` they have `msvcrt.lib/...` or `import` as their object.
 
-`fork/objmatch.py` is only in this fork. It is `objmatch.py` with the code in `src/game_extra` as well, and here `--write` puts our matches into `fork/matches.csv`, not into `engine/functions.csv`, which stays DrDecki's. [docs/upstream-sync.md](../docs/upstream-sync.md) says how this fork follows DrDecki's repository.
+`fork/objmatch.py` is only in this fork. It checks `src/game_extra` as well, and `--write` records results in `fork/matches.csv` without changing `engine/functions.csv`. [docs/upstream-sync.md](../docs/upstream-sync.md) says how this fork follows DrDecki's repository.
 
 ### First pass
 
@@ -272,14 +272,14 @@ More things the compiler does that matter here:
 | `tools/` | Script decompiler, repacker, installer, diff tool, and the tools for the executable: `peinfo.py`, `funclist.py`, `build.sh`, `libextract.py`, `objmatch.py`, `progressmap.py` |
 | `src/lua/` | Lua 4.0 runtime as used by the engine |
 | `src/game/` | Engine code in C++: the script functions, the classes they use, and the first file, list and mesh code |
-| `src/game_extra/` | More matched engine code, only in this fork |
+| `src/game_extra/` | Engine source used by the fork's build and matching tools |
 | `src/platform/` | Replacements for Direct3D's math functions, and hooks for multiplayer |
 | `src/globals/` | Global variables of files that are not decompiled yet |
 | `src/firstpass/` | Functions written by a script, mostly without real types |
 | `engine/` | Function list of `Psychonauts.exe`, `names.csv` with the real function names |
 | `psyluac/` | Lua 4.0 compiler patched to produce Psychonauts bytecode |
 | `recomp/` | The Mac and Linux builds |
-| `fork/` | What this fork adds to DrDecki's lists and README, and the update from DrDecki's repository |
+| `fork/` | README adjustments, matching data, and upstream synchronization tools |
 | `tests/` | Tests for the engine code that also builds as 64 bit |
 | `docs/` | Notes on the game's bugs, versions, file formats and Lua functions, and on following DrDecki's repository |
 
