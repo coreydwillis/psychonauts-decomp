@@ -10,6 +10,7 @@
 #define METHOD(name) static void name(Cpu *c)
 #define OK 0
 #define INVALID_CALL 0x8876086Cu
+#define SMALLER(a, b) ((a) < (b) ? (a) : (b))
 #define NOT_AVAILABLE 0x8876086Au
 
 static u32 tables[K_KINDS];
@@ -141,9 +142,10 @@ METHOD(d_GetAdapterDisplayMode) {
 }
 METHOD(d_CheckDeviceType) { RET_STD(6, usable(ARG(4), USAGE_TARGET) ? OK : NOT_AVAILABLE); }
 METHOD(d_CheckDeviceFormat) { RET_STD(7, ARG(5) != 4 && usable(ARG(6), ARG(4) & 3) ? OK : NOT_AVAILABLE); }
+/* Asked before there is a device. Every graphics card can do 4, and the backend uses fewer where it must. */
 METHOD(d_CheckDeviceMultiSampleType) {
     if (ARG(6)) wr32(c, ARG(6), 1);
-    RET_STD(7, ARG(5) == 0 ? OK : NOT_AVAILABLE);
+    RET_STD(7, ARG(5) == 0 || ARG(5) == 2 || ARG(5) == 4 ? OK : NOT_AVAILABLE);
 }
 METHOD(d_CheckDepthStencilMatch) { RET_STD(6, usable(ARG(5), USAGE_DEPTH) ? OK : NOT_AVAILABLE); }
 METHOD(d_CheckDeviceFormatConversion) { RET_STD(5, OK); }
@@ -247,10 +249,35 @@ METHOD(s_LockRect) {
     RET_STD(4, do_lock(c, t, s->face, s->at, ARG(1), ARG(2), ARG(3)));
 }
 
+/* A whole number from the launcher, or `usual` when it isn't set. */
+static u32 setting(const char *name, u32 usual) {
+    const char *text = getenv(name);
+    int n = text ? atoi(text) : 0;
+    return n > 0 ? (u32)n : usual;
+}
+/* Shadows and blurred pictures are drawn to small textures, which the launcher can have made larger. They are
+ * known by their size, as in Brain Tumbler's library for Windows (d3d9_proxy.cpp). */
+static void enlarge(u32 *w, u32 *h) {
+    static const u16 blurred[][2] = {{160, 120}, {320, 240}, {80, 60}, {32, 32}};
+    if (*w == *h && (*w == 128 || *w == 64)) {
+        u32 by = SMALLER(setting("PSY_GFX_SHADOW_RES", 1), 2048 / *w);
+        *w *= by;
+        *h *= by;
+        return;
+    }
+    for (size_t i = 0; i < sizeof blurred / sizeof *blurred; i++)
+        if (*w == blurred[i][0] && *h == blurred[i][1]) {
+            u32 by = SMALLER(setting("PSY_GFX_BLUR_QUALITY", 1), 8);
+            *w *= by;
+            *h *= by;
+            return;
+        }
+}
 METHOD(v_CreateTexture) {
-    u32 format = ARG(5);
+    u32 format = ARG(5), width = ARG(1), height = ARG(2);
     if (!usable(format, ARG(4) & 3)) { rc_log("CreateTexture: format %u is not supported", format); RET_STD(9, INVALID_CALL); }
-    wr32(c, ARG(7), new_texture(K_TEXTURE, ARG(1), ARG(2), ARG(3), ARG(4), format, ARG(6))->va);
+    if (ARG(4) & USAGE_TARGET && ARG(3) <= 1) enlarge(&width, &height);
+    wr32(c, ARG(7), new_texture(K_TEXTURE, width, height, ARG(3), ARG(4), format, ARG(6))->va);
     RET_STD(9, OK);
 }
 METHOD(v_CreateCubeTexture) {
@@ -261,7 +288,9 @@ METHOD(v_CreateCubeTexture) {
 METHOD(v_CreateVolumeTexture) { RET_STD(10, NOT_AVAILABLE); }
 METHOD(v_CreateTarget) { /* CreateRenderTarget and CreateDepthStencilSurface have the same arguments */
     u32 usage = usable(ARG(3), USAGE_DEPTH) ? USAGE_DEPTH : USAGE_TARGET;
-    wr32(c, ARG(7), new_surface(new_texture(K_TEXTURE, ARG(1), ARG(2), 1, usage, ARG(3), 0), 0, 0, true)->va);
+    Object *t = new_texture(K_TEXTURE, ARG(1), ARG(2), 1, usage, ARG(3), 0);
+    t->samples = ARG(4) > 1 ? ARG(4) : 0;
+    wr32(c, ARG(7), new_surface(t, 0, 0, true)->va);
     RET_STD(9, OK);
 }
 METHOD(v_CreateOffscreenPlainSurface) {
@@ -570,6 +599,10 @@ static void open_buffers(Cpu *c, u32 parameters) {
     back_buffer = new_surface(new_texture(K_TEXTURE, (u32)w, (u32)h, 1, USAGE_TARGET, format, 0), 0, 0, true);
     auto_depth = present_parameters[9]
         ? new_surface(new_texture(K_TEXTURE, (u32)w, (u32)h, 1, USAGE_DEPTH, present_parameters[10], 0), 0, 0, true) : NULL;
+    /* The launcher can choose how many, but not turn on what is off in the game's settings. */
+    u32 samples = present_parameters[4] > 1 ? setting("PSY_GFX_MSAA", present_parameters[4]) : 0;
+    back_buffer->texture->samples = samples;
+    if (auto_depth) auto_depth->texture->samples = samples;
     /* The state still points at the old ones until reset_state(). */
     if (old) { old->refs = 0; destroy_unused(old); }
     if (old_depth) { old_depth->refs = 0; destroy_unused(old_depth); }
@@ -578,7 +611,7 @@ METHOD(d_CreateDevice) {
     if (device) rc_fatal(c, "a second Direct3D device");
     device = new_object(K_DEVICE);
     open_buffers(c, ARG(5));
-    if (!gpu_open((int)back_buffer->texture->width, (int)back_buffer->texture->height)) RET_STD(7, NOT_AVAILABLE);
+    if (!gpu_open(back_buffer)) RET_STD(7, NOT_AVAILABLE);
     reset_state();
     wr32(c, ARG(6), device->va);
     RET_STD(7, OK);
@@ -599,9 +632,19 @@ METHOD(v_GetAvailableTextureMem) { RET_STD(1, 512u << 20); }
 METHOD(v_ShowCursor) { RET_STD(2, 0); }
 METHOD(v_SetCursorPosition) { RET_STD(4, 0); }
 METHOD(v_SetCursorProperties) { RET_STD(4, OK); }
-METHOD(v_SetGammaRamp) { RET_STD(4, OK); }
+static u16 gamma_ramp[768];
+static bool gamma_set;
+METHOD(v_SetGammaRamp) {
+    memcpy(gamma_ramp, ARGP(u8, 3), sizeof gamma_ramp);
+    gamma_set = true;
+    /* The game's own ramp for normal brightness ends a little below white. That isn't worth a darker picture. */
+    bool plain = true;
+    for (int i = 0; i < 768; i++) plain = plain && abs((int)gamma_ramp[i] - (i & 255) * 257) <= 257;
+    gpu_gamma(plain ? NULL : gamma_ramp);
+    RET_STD(4, OK);
+}
 METHOD(v_GetGammaRamp) {
-    for (u32 i = 0; i < 768; i++) wr16(c, ARG(2) + 2 * i, (u16)((i & 255) * 257));
+    for (u32 i = 0; i < 768; i++) wr16(c, ARG(2) + 2 * i, gamma_set ? gamma_ramp[i] : (u16)((i & 255) * 257));
     RET_STD(3, OK);
 }
 METHOD(v_ValidateDevice) { wr32(c, ARG(1), 1); RET_STD(2, OK); }

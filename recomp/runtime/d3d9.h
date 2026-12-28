@@ -30,6 +30,9 @@ typedef struct Object {
     u32 width, height, levels, format, usage, pool;
     Level level[6][14];
     bool dirty;
+    u32 samples;        /* per pixel, as asked for. 0 without anti-aliasing */
+    void *many;         /* the backend's picture with all samples. `gpu` then has their average, */
+    bool unresolved;    /* unless it was drawn to since */
 
     /* surfaces */
     struct Object *texture;
@@ -75,7 +78,7 @@ typedef struct {
 } Draw;
 
 /* Backend ------------------------------------------------------------------------ */
-bool gpu_open(int width, int height);
+bool gpu_open(const Object *back_buffer);
 void gpu_resize(int width, int height);
 void gpu_draw(const State *s, const Draw *d);
 void gpu_clear(const State *s, u32 flags, u32 color, float z, u32 stencil, int rects, const s32 *rect);
@@ -84,6 +87,7 @@ bool gpu_read(Object *surface, void *out, u32 pitch);
 void gpu_add_shader(Object *shader);     /* prepare for drawing with it */
 void gpu_overlay_start(void);            /* what gpu_overlay() adds from here on is for the next gpu_present() */
 void gpu_overlay(const RecompCorner *corners, u32 count);     /* triangles over the picture */
+void gpu_gamma(const u16 *ramp);          /* 256 values each for red, green and blue; NULL for none */
 void gpu_present(Object *back_buffer);
 void gpu_release(Object *o);
 extern u32 gpu_frame;
