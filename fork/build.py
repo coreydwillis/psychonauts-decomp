@@ -102,8 +102,8 @@ NUMBERS = [
      "| Engine | {matching} / {total} functions ({matching_pct} %), {code_pct} % of the code |"),
     ("the first pass row",
      r"\| of these: first pass \| \d+ functions, [\d.]+ % of the code \| `src/firstpass`, \d+ of them with their real name,",
-     "| of these: first pass | {first} functions, {first_pct} % of the code | `src/firstpass`, without the {replaced} that "
-     "`src/game_extra` has its own version of. {first_named} have their real name,"),
+     "| of these: first pass | {first} functions, {first_pct} % of the code | `src/firstpass`. "
+     "{first_named} have their real name,"),
     ("the names row",
      r"\| Known by name \| \d+ functions, [\d.]+ % of the code \| `engine/names.csv`, \d+ of these don't match yet",
      "| Known by name | {named} functions, {named_pct} % of the code | `engine/names.csv` and `fork/names.csv`, "
