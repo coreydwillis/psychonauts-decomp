@@ -599,8 +599,8 @@ static void open_buffers(Cpu *c, u32 parameters) {
     back_buffer = new_surface(new_texture(K_TEXTURE, (u32)w, (u32)h, 1, USAGE_TARGET, format, 0), 0, 0, true);
     auto_depth = present_parameters[9]
         ? new_surface(new_texture(K_TEXTURE, (u32)w, (u32)h, 1, USAGE_DEPTH, present_parameters[10], 0), 0, 0, true) : NULL;
-    /* The launcher can choose how many, but not turn on what is off in the game's settings. */
-    u32 samples = present_parameters[4] > 1 ? setting("PSY_GFX_MSAA", present_parameters[4]) : 0;
+    /* The launcher's number goes before the game's setting, as in Brain Tumbler's library for Windows. */
+    u32 samples = setting("PSY_GFX_MSAA", present_parameters[4] > 1 ? present_parameters[4] : 0);
     back_buffer->texture->samples = samples;
     if (auto_depth) auto_depth->texture->samples = samples;
     /* The state still points at the old ones until reset_state(). */

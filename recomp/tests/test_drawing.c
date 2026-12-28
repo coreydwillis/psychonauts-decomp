@@ -371,11 +371,11 @@ static void settings(void) {
     EXPECT(light > 90 && light < 165, "half transparent white over black is %d", light);
     state(15, 0);
 
-    /* The launcher's number of samples, once the game's own setting is on. */
+    /* Samples in the window: none, the game's own number, and the launcher's. */
     u32 parameters[14] = {SIZE, SIZE, 22, 1, 0, 0, 1, 1, 1};
-    setenv("PSY_GFX_MSAA", "4", 1);
-    for (u32 samples = 0; samples <= 2; samples += 2) {
-        parameters[4] = samples;
+    for (int i = 0; i < 3; i++) {
+        parameters[4] = i == 1 ? 4 : 0;
+        if (i == 2) setenv("PSY_GFX_MSAA", "4", 1);
         EXPECT(!CALL(device, 16, guest(parameters, sizeof parameters)), "Reset failed");
         state(22, 3); state(7, 0);
         CALL(device, 47, GUEST(0, 0, SIZE, SIZE, 0, bits(1)));
@@ -383,7 +383,7 @@ static void settings(void) {
         CALL(device, 107, plain_color);
         u32 back = (CALL(device, 18, 0, 0, 0, scratch), rd32(c, scratch));
         soft = soft_pixels(back);
-        EXPECT(samples ? soft > SIZE / 4 : !soft, "%d soft pixels in the window with the game's setting %u", soft, samples);
+        EXPECT(i ? soft > SIZE / 4 : !soft, "%d soft pixels in the window, try %d", soft, i);
     }
 
     /* Brightness: the picture that is shown gets the game's ramp, and the game's own doesn't. */

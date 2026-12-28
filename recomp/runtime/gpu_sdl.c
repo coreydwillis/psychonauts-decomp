@@ -282,7 +282,7 @@ static SDL_GPUSampler *sampler(const u32 *s) {
         if (tri && tri[0] == '1') env_trilinear = 1;
     }
     int aniso = (int)(key[6] & 255);
-    if (env_af > aniso) aniso = env_af;
+    if (env_af > aniso && s[6] >= 2) aniso = env_af;
     SDL_GPUSamplerMipmapMode mip_mode = (s[7] >= 2 || (env_trilinear && s[7] >= 1))
         ? SDL_GPU_SAMPLERMIPMAPMODE_LINEAR : SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
     SDL_GPUSamplerCreateInfo info = {
