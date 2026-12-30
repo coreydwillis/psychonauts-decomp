@@ -84,6 +84,8 @@ bool shader_info(const u32 *code, ShaderInfo *info) {
             }
             continue;
         }
+        if (!info->pixel && i.args && kind(i.arg[0]) == R_RASTOUT && number(i.arg[0]) == 2)
+            info->point_size = true;
         if (one && i.op >= OP_TEX && i.op != OP_TEXM3X2PAD && i.op != OP_TEXM3X3PAD && i.op < OP_CND &&
             info->samplers <= (int)number(i.arg[0]))
             info->samplers = (int)number(i.arg[0]) + 1;
@@ -346,7 +348,8 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
     int constants = info->constants ? info->constants : 1;
     bool any = false;
     if (o->metal) {
-        put(o, "struct Constants { float4 C[%d]; };\nstruct In {\n", constants);
+        put(o, "struct Constants { float4 C[%d]; };\n%sstruct In {\n", constants,
+            o->variant->point ? "struct Points { float4 point_size, point_scale, point_view; };\n" : "");
         for (int i = 0; i < info->input_count; i++)
             if (o->variant->input[info->input[i].reg]) {
                 put(o, "    float4 i%u [[attribute(%u)]];\n", info->input[i].reg, info->input[i].reg);
@@ -354,10 +357,13 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
             }
         put(o, "};\nstruct Out {\n    float4 position [[position, invariant]];\n");
         for (int i = 0; i < 10; i++) put(o, "    float4 o%d [[user(locn%d)]];\n", i, i);
-        put(o, "    float o10 [[user(locn10)]];\n};\nvertex Out shade(%sconstant Constants &constants [[buffer(0)]]) {\n"
-               "    constant float4 *C = constants.C;\n    Out result;\n", any ? "In in [[stage_in]], " : "");
+        put(o, "    float o10 [[user(locn10)]];\n};\nvertex Out shade(%s%sconstant Constants &constants [[buffer(0)]]%s) {\n"
+               "    constant float4 *C = constants.C;\n    Out result;\n", any ? "In in [[stage_in]], " : "",
+            o->variant->point ? "uint vertex_id [[vertex_id]], " : "",
+            o->variant->point ? ", constant Points &points [[buffer(1)]]" : "");
     } else {
-        put(o, "layout(set = 1, binding = 0) uniform Constants { vec4 C[%d]; };\ninvariant gl_Position;\n", constants);
+        put(o, "layout(set = 1, binding = 0) uniform Constants { vec4 C[%d]; };\n%s invariant gl_Position;\n", constants,
+            o->variant->point ? "layout(set = 1, binding = 1) uniform Points { vec4 point_size, point_scale, point_view; };\n" : "");
         for (int i = 0; i < info->input_count; i++)
             if (o->variant->input[info->input[i].reg])
                 put(o, "layout(location = %u) in vec4 i%u;\n", info->input[i].reg, info->input[i].reg);
@@ -376,6 +382,22 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
     for (int i = 0; i < 8; i++) put(o, "%s oT%d = vec4(0.0)", i ? "," : " vec4", i);
     put(o, ";\n");
     body(o);
+    if (o->variant->point) {
+        const char *id = o->metal ? "vertex_id" : "gl_VertexIndex";
+        const char *c = o->metal ? "points." : "";
+        put(o, "    float u = float(%s & 1), v = float((%s >> 1) & 1);\n", id, id);
+        put(o, "    float size = %s;\n", info->point_size ? "oPts" : "0.0");
+        if (!info->point_size) put(o, "    size = %spoint_size.x;\n", c);
+        /* The clip-space w approximates eye distance for the game's perspective projection. */
+        put(o, "    float dist = abs(oPos.w);\n"
+               "    float denom = %spoint_scale.x + %spoint_scale.y * dist + %spoint_scale.z * dist * dist;\n"
+               "    if (%spoint_view.z > 0.5) size *= %spoint_size.w / sqrt(max(denom, 0.000001));\n"
+               "    size = clamp(size, %spoint_size.y, %spoint_size.z);\n"
+               "    oPos.xy += vec2(2.0 * u - 1.0, 1.0 - 2.0 * v) * size * 0.5 * %spoint_view.xy * oPos.w;\n",
+            c, c, c, c, c, c, c, c);
+        if (o->variant->sprite)
+            for (int i = 0; i < 8; i++) put(o, "    oT%d = vec4(u, v, 0.0, 1.0);\n", i);
+    }
     const char *p = o->metal ? "result." : "";
     put(o, "    %s = oPos;\n    %so0 = clamp(oD0, 0.0, 1.0);\n    %so1 = clamp(oD1, 0.0, 1.0);\n",
         o->metal ? "result.position" : "gl_Position", p, p);
