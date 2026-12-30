@@ -148,9 +148,19 @@ static void test(void) {
 
     /* With scaling enabled and A=1, half a camera unit is half the viewport height. */
     state(154, bits(0.5f)); state(157, 1);
+    state(158, bits(1)); state(159, 0); state(160, 0);
     CLEAR(3, 0xFF000000);
     CALL(device, 83, 1, 1, point_data + sizeof(Vertex), sizeof(Vertex));
     read_target(target);
+    if (picture[23 * SIZE + 23] == 0xFF000000) {
+        int lit = 0, left = SIZE, top = SIZE, right = 0, bottom = 0;
+        for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; x++)
+            if (picture[y * SIZE + x] != 0xFF000000) {
+                lit++; if (x < left) left = x; if (x > right) right = x;
+                if (y < top) top = y; if (y > bottom) bottom = y;
+            }
+        printf("scaled point: %d pixels, bounds %d,%d to %d,%d\n", lit, left, top, right, bottom);
+    }
     PIXEL(23, 23, 0xFFFFFFFF);
     PIXEL(40, 40, 0xFF0000FF);
     PIXEL(10, 32, 0xFF000000);
