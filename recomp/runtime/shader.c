@@ -348,8 +348,8 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
     int constants = info->constants ? info->constants : 1;
     bool any = false;
     if (o->metal) {
-        put(o, "struct Constants { float4 C[%d]; %s };\nstruct In {\n", constants,
-            o->variant->point ? "float4 point_size, point_scale, point_view;" : "");
+        put(o, "struct Constants { float4 C[%d]; };\n%sstruct In {\n", constants,
+            o->variant->point ? "struct Points { float4 point_size, point_scale, point_view; };\n" : "");
         for (int i = 0; i < info->input_count; i++)
             if (o->variant->input[info->input[i].reg]) {
                 put(o, "    float4 i%u [[attribute(%u)]];\n", info->input[i].reg, info->input[i].reg);
@@ -357,12 +357,13 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
             }
         put(o, "};\nstruct Out {\n    float4 position [[position, invariant]];\n");
         for (int i = 0; i < 10; i++) put(o, "    float4 o%d [[user(locn%d)]];\n", i, i);
-        put(o, "    float o10 [[user(locn10)]];\n};\nvertex Out shade(%s%sconstant Constants &constants [[buffer(0)]]) {\n"
+        put(o, "    float o10 [[user(locn10)]];\n};\nvertex Out shade(%s%sconstant Constants &constants [[buffer(0)]]%s) {\n"
                "    constant float4 *C = constants.C;\n    Out result;\n", any ? "In in [[stage_in]], " : "",
-            o->variant->point ? "uint vertex_id [[vertex_id]], " : "");
+            o->variant->point ? "uint vertex_id [[vertex_id]], " : "",
+            o->variant->point ? ", constant Points &points [[buffer(1)]]" : "");
     } else {
-        put(o, "layout(set = 1, binding = 0) uniform Constants { vec4 C[%d]; %s };\ninvariant gl_Position;\n", constants,
-            o->variant->point ? "vec4 point_size, point_scale, point_view;" : "");
+        put(o, "layout(set = 1, binding = 0) uniform Constants { vec4 C[%d]; };\n%s invariant gl_Position;\n", constants,
+            o->variant->point ? "layout(set = 1, binding = 1) uniform Points { vec4 point_size, point_scale, point_view; };\n" : "");
         for (int i = 0; i < info->input_count; i++)
             if (o->variant->input[info->input[i].reg])
                 put(o, "layout(location = %u) in vec4 i%u;\n", info->input[i].reg, info->input[i].reg);
@@ -383,7 +384,7 @@ static void vertex_shader(Out *o, const ShaderInfo *info) {
     body(o);
     if (o->variant->point) {
         const char *id = o->metal ? "vertex_id" : "gl_VertexIndex";
-        const char *c = o->metal ? "constants." : "";
+        const char *c = o->metal ? "points." : "";
         put(o, "    float u = float(%s & 1), v = float((%s >> 1) & 1);\n", id, id);
         put(o, "    float size = %s;\n", info->point_size ? "oPts" : "0.0");
         if (!info->point_size) put(o, "    size = %spoint_size.x;\n", c);

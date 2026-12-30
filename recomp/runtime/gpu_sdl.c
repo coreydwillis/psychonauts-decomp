@@ -308,9 +308,9 @@ static Program *programs[MOST_PROGRAMS];
 static u32 program_count;
 
 /* NULL if the driver refuses it. */
-static SDL_GPUShader *compile(const char *source, bool pixel, u32 samplers) {
+static SDL_GPUShader *compile_with_uniforms(const char *source, bool pixel, u32 samplers, u32 uniforms) {
     SDL_GPUShaderCreateInfo info = {.stage = pixel ? SDL_GPU_SHADERSTAGE_FRAGMENT : SDL_GPU_SHADERSTAGE_VERTEX,
-                                    .num_samplers = samplers, .num_uniform_buffers = 1};
+                                    .num_samplers = samplers, .num_uniform_buffers = uniforms};
     SDL_GPUShader *s;
 #ifdef __APPLE__
     info.format = SDL_GPU_SHADERFORMAT_MSL;
@@ -337,6 +337,10 @@ static SDL_GPUShader *compile(const char *source, bool pixel, u32 samplers) {
 #endif
     if (!s) rc_log("shader: %s\n%s", SDL_GetError(), source);
     return s;
+}
+
+static SDL_GPUShader *compile(const char *source, bool pixel, u32 samplers) {
+    return compile_with_uniforms(source, pixel, samplers, 1);
 }
 
 /* The game may create the same shader many times, so programs are found by their code. */
@@ -476,7 +480,8 @@ static void *make_shader(const Work *w) {
     char *text = shader_source(w->program->code, &w->variant, SHADER_GLSL);
 #endif
     if (!text) { rc_log("a shader can't be translated: %s", shader_error); return NULL; }
-    SDL_GPUShader *s = compile(text, w->program->info.pixel, (u32)w->program->info.samplers);
+    SDL_GPUShader *s = compile_with_uniforms(text, w->program->info.pixel, (u32)w->program->info.samplers,
+                                             w->variant.point ? 2 : 1);
     free(text);
     return s;
 }
@@ -755,17 +760,15 @@ static void set_area(const State *s) {
     SDL_SetGPUScissor(drawing, &(SDL_Rect){x0, y0, x1 - x0, y1 - y0});
 }
 
-static void push_constants(const ShaderInfo *info, const float (*from)[4], const void *extra, size_t extra_size) {
+static void push_constants(const ShaderInfo *info, const float (*from)[4], const PixelExtras *extra) {
     float data[256 + sizeof(PixelExtras) / 16][4];
     int n = info->constants ? info->constants : 1;
     memcpy(data, from, 16 * (size_t)n);
     for (int i = 0; i < info->define_count; i++)
         if (info->define[i].reg < n) memcpy(data[info->define[i].reg], info->define[i].value, 16);
     if (extra) {
-        memcpy(data[n], extra, extra_size);
-        Uint32 bytes = (Uint32)(16 * (size_t)n + extra_size);
-        if (info->pixel) SDL_PushGPUFragmentUniformData(draws, 0, data, bytes);
-        else SDL_PushGPUVertexUniformData(draws, 0, data, bytes);
+        memcpy(data[n], extra, sizeof *extra);
+        SDL_PushGPUFragmentUniformData(draws, 0, data, (Uint32)(16 * (size_t)n + sizeof *extra));
     } else SDL_PushGPUVertexUniformData(draws, 0, data, (Uint32)(16 * n));
 }
 
@@ -965,16 +968,17 @@ void gpu_draw(const State *s, const Draw *d) {
         u32 f = r[193];
         SDL_SetGPUBlendConstants(drawing, (SDL_FColor){(float)(f >> 16 & 255) / 255, (float)(f >> 8 & 255) / 255, (float)(f & 255) / 255, (float)(f >> 24) / 255});
     }
-    PointExtras point = {.size = {0, 0, 0, (float)s->viewport.height},
-                         .view = {2.0f / (float)s->viewport.width, 2.0f / (float)s->viewport.height, r[157] ? 1.0f : 0.0f, 0}};
     if (k.vertex.point) {
+        PointExtras point = {.size = {0, 0, 0, (float)s->viewport.height},
+                             .view = {2.0f / (float)s->viewport.width, 2.0f / (float)s->viewport.height, r[157] ? 1.0f : 0.0f, 0}};
         memcpy(&point.size[0], &r[154], 4);
         memcpy(&point.size[1], &r[155], 4);
         memcpy(&point.size[2], &r[166], 4);
         for (int i = 0; i < 3; i++) memcpy(&point.scale[i], &r[158 + i], 4);
         if (point.size[2] > 256.0f) point.size[2] = 256.0f;
-        push_constants(&vs->info, s->vconst, &point, sizeof point);
-    } else push_constants(&vs->info, s->vconst, NULL, 0);
+        SDL_PushGPUVertexUniformData(draws, 1, &point, sizeof point);
+    }
+    push_constants(&vs->info, s->vconst, NULL);
     PixelExtras extra = {.fog_color = {(float)(r[34] >> 16 & 255) / 255, (float)(r[34] >> 8 & 255) / 255, (float)(r[34] & 255) / 255, 1},
                          .alpha_ref = {(float)(r[24] & 255)}};
     for (int i = 0; i < 4; i++) memcpy(extra.bump[i], &s->stage[i][7], 16);
@@ -982,7 +986,7 @@ void gpu_draw(const State *s, const Draw *d) {
     static bool asked;
     if (!asked) { const char *set = getenv("PSY_GFX_MIP_BIAS"); sharper = set ? strtof(set, NULL) : 0; asked = true; }
     for (int i = 0; i < 16; i++) { memcpy(&extra.mip_bias[i], &s->sampler[i][8], 4); extra.mip_bias[i] += sharper; }
-    push_constants(&ps->info, s->pconst, &extra, sizeof extra);
+    push_constants(&ps->info, s->pconst, &extra);
     if (k.vertex.point) SDL_DrawGPUPrimitives(drawing, 4, d->vertices, 0, 0);
     else if (indexed) SDL_DrawGPUIndexedPrimitives(drawing, used, 1, 0, -(s32)d->min_index, 0);
     else SDL_DrawGPUPrimitives(drawing, used, 1, 0, 0);
