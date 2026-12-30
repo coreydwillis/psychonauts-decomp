@@ -130,6 +130,33 @@ static void test(void) {
     EXPECT(!IMPORT("D3DXFilterTexture", texture, 0, 0, ~0u), "D3DXFilterTexture failed");
     CALL(device, 65, 0, texture);
 
+    /* Point lists expand to screen-space quads with generated texture coordinates.
+     * The indexed case also exercises a nonzero minimum index in user memory. */
+    CALL(device, 107, textured);
+    state(154, bits(32)); state(156, 1); state(157, 0);
+    Vertex points[] = {{-0.75f, 0.75f, 0.5f, 0xFFFFFFFF, 0, 0}, {0, 0, 0.5f, 0xFFFFFFFF, 0, 0}};
+    u32 point_data = guest(points, sizeof points);
+    u32 point_index = guest((u16[]){1}, sizeof(u16));
+    CLEAR(3, 0xFF000000);
+    CALL(device, 84, 1, 1, 1, 1, point_index, 101, point_data, sizeof(Vertex));
+    read_target(target);
+    PIXEL(23, 23, 0xFFFFFFFF);
+    PIXEL(40, 23, 0xFFFF0000);
+    PIXEL(23, 40, 0xFF00FF00);
+    PIXEL(40, 40, 0xFF0000FF);
+    PIXEL(10, 32, 0xFF000000);
+
+    /* With scaling enabled and A=1, half a camera unit is half the viewport height. */
+    state(154, bits(0.5f)); state(157, 1);
+    CLEAR(3, 0xFF000000);
+    CALL(device, 83, 1, 1, point_data + sizeof(Vertex), sizeof(Vertex));
+    read_target(target);
+    PIXEL(23, 23, 0xFFFFFFFF);
+    PIXEL(40, 40, 0xFF0000FF);
+    PIXEL(10, 32, 0xFF000000);
+    state(154, bits(1)); state(156, 0); state(157, 0);
+    gfree(point_data); gfree(point_index);
+
     CLEAR(3, 0xFF203040);
     CALL(device, 107, textured);
     quad(-1, 1, 0, -1, 0.5f, 0xFFFFFFFF);

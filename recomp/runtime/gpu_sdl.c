@@ -594,7 +594,9 @@ static void *make_pipeline(const Work *w) {
     SDL_GPUShader *vertex = finish(shader_work(w->program, &k->vertex)), *pixel = finish(shader_work(w->pixel, &k->pixel));
     if (!vertex || !pixel) return NULL;
     SDL_GPUVertexBufferDescription buffers[8];
-    for (u32 i = 0; i < k->streams; i++) buffers[i] = (SDL_GPUVertexBufferDescription){.slot = i, .pitch = k->stride[i]};
+    for (u32 i = 0; i < k->streams; i++)
+        buffers[i] = (SDL_GPUVertexBufferDescription){.slot = i, .pitch = k->stride[i],
+            .input_rate = k->vertex.point ? SDL_GPU_VERTEXINPUTRATE_INSTANCE : SDL_GPU_VERTEXINPUTRATE_VERTEX};
     static const SDL_GPUPrimitiveType types[] = {0, SDL_GPU_PRIMITIVETYPE_POINTLIST, SDL_GPU_PRIMITIVETYPE_LINELIST,
         SDL_GPU_PRIMITIVETYPE_LINESTRIP, SDL_GPU_PRIMITIVETYPE_TRIANGLELIST, SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP};
     SDL_GPUColorTargetDescription color = {
@@ -753,16 +755,64 @@ static void set_area(const State *s) {
     SDL_SetGPUScissor(drawing, &(SDL_Rect){x0, y0, x1 - x0, y1 - y0});
 }
 
-static void push_constants(const ShaderInfo *info, const float (*from)[4], const PixelExtras *extra) {
+static void push_constants(const ShaderInfo *info, const float (*from)[4], const void *extra, size_t extra_size) {
     float data[256 + sizeof(PixelExtras) / 16][4];
     int n = info->constants ? info->constants : 1;
     memcpy(data, from, 16 * (size_t)n);
     for (int i = 0; i < info->define_count; i++)
         if (info->define[i].reg < n) memcpy(data[info->define[i].reg], info->define[i].value, 16);
     if (extra) {
-        memcpy(data[n], extra, sizeof *extra);
-        SDL_PushGPUFragmentUniformData(draws, 0, data, (Uint32)(16 * (size_t)n + sizeof *extra));
+        memcpy(data[n], extra, extra_size);
+        Uint32 bytes = (Uint32)(16 * (size_t)n + extra_size);
+        if (info->pixel) SDL_PushGPUFragmentUniformData(draws, 0, data, bytes);
+        else SDL_PushGPUVertexUniformData(draws, 0, data, bytes);
     } else SDL_PushGPUVertexUniformData(draws, 0, data, (Uint32)(16 * n));
+}
+
+/* SDL has no programmable point size on every backend. Draw one instanced quad per
+ * point, copying the input vertices into instance-rate streams in draw order. */
+static bool point_vertices(const State *s, const Draw *d, const Key *k, const u8 *streams,
+                           SDL_GPUBufferBinding *vertices) {
+    u32 index_size = d->user_indices ? d->user_index_size : s->indices && s->indices->format == FMT_INDEX32 ? 4 : 2;
+    const u8 *indices = d->user_indices;
+    if (d->indexed && !indices) {
+        u64 start = (u64)d->first_index * index_size;
+        if (!s->indices || start + (u64)d->vertices * index_size > s->indices->size) return false;
+        indices = GPTR(u8, s->indices->memory + (u32)start);
+    }
+    u64 need = 0;
+    for (u32 i = 0; i < k->streams; i++) need += (u64)d->vertices * k->stride[i] + 16;
+    if (need > STREAM) { once("a point draw exceeds the streaming buffer"); return false; }
+    reserve((u32)need);
+    u8 *out[8];
+    for (u32 i = 0; i < k->streams; i++) {
+        out[i] = stream_space(d->vertices * k->stride[i], &vertices[i].offset);
+        vertices[i].buffer = stream;
+    }
+    for (u32 n = 0; n < d->vertices; n++) {
+        u32 index = n;
+        if (d->indexed) {
+            if (index_size == 4) memcpy(&index, indices + (size_t)n * 4, 4);
+            else { u16 small; memcpy(&small, indices + (size_t)n * 2, 2); index = small; }
+            if (index < d->min_index || (u64)index >= (u64)d->min_index + d->vertex_range) return false;
+        }
+        s64 vertex = (s64)d->base_vertex + index;
+        if (vertex < 0) return false;
+        for (u32 i = 0; i < k->streams; i++) {
+            u32 stride = k->stride[i];
+            u64 offset = (u64)vertex * stride;
+            const u8 *from;
+            if (d->user_vertices) from = (const u8 *)d->user_vertices + offset;
+            else {
+                Object *buffer = s->stream[streams[i]].buffer;
+                offset += s->stream[streams[i]].offset;
+                if (!buffer || offset + stride > buffer->size) return false;
+                from = GPTR(u8, buffer->memory + (u32)offset);
+            }
+            memcpy(out[i] + (size_t)n * stride, from, stride);
+        }
+    }
+    return true;
 }
 
 void gpu_draw(const State *s, const Draw *d) {
@@ -777,8 +827,9 @@ void gpu_draw(const State *s, const Draw *d) {
     memset(&k, 0, sizeof k);
     k.vs = vs->id;
     k.ps = ps->id;
-    k.primitive = d->type == 6 ? 4 : (u8)d->type;
-    if (d->type == 1) once("point sprites are drawn as single points");
+    k.primitive = d->type == 1 ? 5 : d->type == 6 ? 4 : (u8)d->type;
+    k.vertex.point = d->type == 1;
+    k.vertex.sprite = k.vertex.point && s->render[156];
 
     /* Vertex layout. Only the streams that the shader reads are used. */
     u8 slot_of[8];
@@ -826,8 +877,8 @@ void gpu_draw(const State *s, const Draw *d) {
     k.depth_target = pass.depth != NULL;
     k.pixel.alpha_test = r[15] && r[25] != 8 ? (u8)r[25] : 0;
     k.pixel.fog = r[28] != 0;
-    k.cull = (u8)r[22];
-    k.wire = r[8] == 2;
+    k.cull = k.vertex.point ? 0 : (u8)r[22];
+    k.wire = !k.vertex.point && r[8] == 2;
     k.samples = (u8)samples_of(pass.color);
     k.depth_test = pass.depth && r[7];
     k.depth_write = k.depth_test && r[14];
@@ -862,11 +913,14 @@ void gpu_draw(const State *s, const Draw *d) {
     u32 index_size = d->user_indices ? d->user_index_size : s->indices && s->indices->format == FMT_INDEX32 ? 4 : 2;
     u32 need = 256 + (d->indexed ? d->vertices * 4 : 0) + (d->type == 6 ? d->primitives * 12 : 0);
     for (u32 i = 0; i < k.streams; i++) need += d->vertex_range * k.stride[i] + 32;
-    reserve(need);
+    if (!k.vertex.point) reserve(need);
     SDL_GPUBufferBinding vertices[8];
     s64 first = (s64)d->base_vertex + d->min_index;
     if (first < 0) { once("a draw that starts before its buffer was left out"); return; }
-    for (u32 i = 0; i < k.streams; i++) {
+    if (k.vertex.point && !point_vertices(s, d, &k, stream_of, vertices)) {
+        once("an invalid point draw was left out"); return;
+    }
+    for (u32 i = 0; !k.vertex.point && i < k.streams; i++) {
         u32 bytes = d->vertex_range * k.stride[i];
         if (d->user_vertices) {
             u8 *to = stream_space(bytes, &vertices[i].offset);
@@ -881,9 +935,10 @@ void gpu_draw(const State *s, const Draw *d) {
     /* Indices. Fans become lists. */
     SDL_GPUBufferBinding indices = {0};
     u32 used = d->vertices;
-    bool indexed = d->indexed;
+    bool indexed = d->indexed && !k.vertex.point;
     if (d->indexed && !d->user_indices && !s->indices) { once("a draw without indices was left out"); return; }
-    if (d->type == 6) {
+    if (k.vertex.point) { /* The input indices have already been expanded. */ }
+    else if (d->type == 6) {
         const u8 *from = d->user_indices ? d->user_indices : d->indexed ? GPTR(u8, s->indices->memory + d->first_index * index_size) : NULL;
         u32 *to = (u32 *)(void *)stream_space(d->primitives * 12, &indices.offset);
 #define INDEX(i) (!from ? (i) : index_size == 4 ? ((const u32 *)(const void *)from)[i] : ((const u16 *)(const void *)from)[i])
@@ -910,7 +965,16 @@ void gpu_draw(const State *s, const Draw *d) {
         u32 f = r[193];
         SDL_SetGPUBlendConstants(drawing, (SDL_FColor){(float)(f >> 16 & 255) / 255, (float)(f >> 8 & 255) / 255, (float)(f & 255) / 255, (float)(f >> 24) / 255});
     }
-    push_constants(&vs->info, s->vconst, NULL);
+    PointExtras point = {.size = {0, 0, 0, (float)s->viewport.height},
+                         .view = {2.0f / (float)s->viewport.width, 2.0f / (float)s->viewport.height, r[157] ? 1.0f : 0.0f, 0}};
+    if (k.vertex.point) {
+        memcpy(&point.size[0], &r[154], 4);
+        memcpy(&point.size[1], &r[155], 4);
+        memcpy(&point.size[2], &r[166], 4);
+        for (int i = 0; i < 3; i++) memcpy(&point.scale[i], &r[158 + i], 4);
+        if (point.size[2] > 256.0f) point.size[2] = 256.0f;
+        push_constants(&vs->info, s->vconst, &point, sizeof point);
+    } else push_constants(&vs->info, s->vconst, NULL, 0);
     PixelExtras extra = {.fog_color = {(float)(r[34] >> 16 & 255) / 255, (float)(r[34] >> 8 & 255) / 255, (float)(r[34] & 255) / 255, 1},
                          .alpha_ref = {(float)(r[24] & 255)}};
     for (int i = 0; i < 4; i++) memcpy(extra.bump[i], &s->stage[i][7], 16);
@@ -918,8 +982,9 @@ void gpu_draw(const State *s, const Draw *d) {
     static bool asked;
     if (!asked) { const char *set = getenv("PSY_GFX_MIP_BIAS"); sharper = set ? strtof(set, NULL) : 0; asked = true; }
     for (int i = 0; i < 16; i++) { memcpy(&extra.mip_bias[i], &s->sampler[i][8], 4); extra.mip_bias[i] += sharper; }
-    push_constants(&ps->info, s->pconst, &extra);
-    if (indexed) SDL_DrawGPUIndexedPrimitives(drawing, used, 1, 0, -(s32)d->min_index, 0);
+    push_constants(&ps->info, s->pconst, &extra, sizeof extra);
+    if (k.vertex.point) SDL_DrawGPUPrimitives(drawing, 4, d->vertices, 0, 0);
+    else if (indexed) SDL_DrawGPUIndexedPrimitives(drawing, used, 1, 0, -(s32)d->min_index, 0);
     else SDL_DrawGPUPrimitives(drawing, used, 1, 0, 0);
     draw_count++;
 }

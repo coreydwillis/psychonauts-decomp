@@ -18,10 +18,13 @@ typedef struct {
     uint8_t projected[4];       /* pixel 1.x: component to divide the coordinates by, 0 for none */
     uint8_t alpha_test;         /* D3DCMPFUNC, 0 when off */
     uint8_t fog;                /* 1: the vertex shader's fog factor */
+    uint8_t point;              /* vertex: expand each point into a quad */
+    uint8_t sprite;             /* vertex: generate texture coordinates across the quad */
 } ShaderVariant;
 
 typedef struct {
     bool pixel;
+    bool point_size;            /* vertex shader writes oPts */
     int constants;              /* float4 constants the shader reads, counted from c0 */
     int samplers;               /* highest sampler + 1 */
     uint32_t cube;              /* 2.0: samplers declared as cubes */
@@ -33,6 +36,7 @@ typedef struct {
 
 /* Uniform data after the constants of a pixel shader. */
 typedef struct { float fog_color[4], alpha_ref[4], bump[4][4], mip_bias[16]; } PixelExtras;
+typedef struct { float size[4], scale[4], view[4]; } PointExtras;
 
 /* Reads the declarations. False if the shader uses something that is not supported. */
 bool shader_info(const uint32_t *code, ShaderInfo *info);
