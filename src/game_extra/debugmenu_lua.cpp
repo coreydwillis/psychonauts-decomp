@@ -98,6 +98,7 @@ static inline EFont *GetFontByBackIndex(int idx)
     return (EFont *)n->m_data;
 }
 
+// OB-047
 LUA_FUNCTION(DrawText)
 {
     int w = lua_gettop(L);

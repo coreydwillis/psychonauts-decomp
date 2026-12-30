@@ -56,6 +56,9 @@ Addresses are for the executable in the [README](../README.md), at its default b
 | [OB-044](#ob-044-lights-after-the-first-group-can-be-missing) | Lights after the first group can be missing | Surfaces with many lights lose some of them when they are lit in more than one step. Not seen in the game | Copilot review, confirmed in the original instructions | No |
 | [OB-045](#ob-045-shader-files-over-16-kb-overrun-the-stack) | Shader files over 16 KB overrun the stack | Crash when such a file is loaded. Affects mods with large shaders. Not tried | Reading the original instructions | No |
 | [OB-046](#ob-046-an-old-animation-with-a-single-packed-rotation-crashes) | An old animation with a single packed rotation crashes | Crash while the animation loads. No file of the game is known to have one. Not tried | Reading the original instructions | No |
+| [OB-047](#ob-047-drawtext-mixes-pixel-and-640x480-coordinates) | `DrawText` mixes pixel and 640x480 coordinates | Text is placed too far right and too low on resolutions above 640x480. Seen on Windows at 1280x720 | Brain Tumbler, matched code | Yes (coreydwillis/brain-tumbler#312) |
+| [OB-048](#ob-048-worldcoordstoscreen-reads-y-instead-of-its-fourth-argument) | `WorldCoordsToScreen` reads `y` instead of its fourth argument | Returns pixel coordinates only when `y == 0` and 640x480 coordinates otherwise | Brain Tumbler, matched code | Yes (coreydwillis/brain-tumbler#312) |
+| [OB-049](#ob-049-attachknapsacktoplayer-does-not-check-for-a-missing-mesh) | `AttachKnapsackToPlayer` does not check for a missing mesh | Crashes if the entity, mesh, or `hatRoot_1` skeleton is missing. Not seen in the game | Reading the matched code | Yes (coreydwillis/brain-tumbler#331) |
 
 ## OB-001: Deleting a Pool Element Loses Its Index
 
@@ -801,6 +804,42 @@ The last check was probably meant for `0x80`.
 **Fix in source:** lower the counter only if there is one.
 
 **Fix for a mod or launcher:** save such a track with one key, or as version 201.
+
+## OB-047: `DrawText` Mixes Pixel and 640x480 Coordinates
+
+**Where:** `DrawText` at `0x00570870` in [`src/game_extra/debugmenu_lua.cpp`](../src/game_extra/debugmenu_lua.cpp), calling `EFont::Display3dText` at `0x004241c0` in [`src/game_extra/font.cpp`](../src/game_extra/font.cpp).
+
+**What the code does:** `EFont::Display3dText` calls `g_game->GetCamera()->WorldToScreen(pos, false)`. Passing `false` asks for raw pixel coordinates rather than 640x480 screen coordinates. It then passes `at.x` and `at.y` directly to `DisplayText2`, which expects a 640x480 screen.
+
+**Effect:** on resolutions larger than 640x480, text drawn through `DrawText` or `EFont::Display3dText` appears too far right and too low. Confirmed in the game on Windows at 1280x720. Confirmed in the matched code; original executable instructions still need to be cross-checked if exact instruction offsets are wanted.
+
+**Fix in source:** pass `true` as the second argument to `WorldToScreen` in `EFont::Display3dText` so it uses 640x480 coordinates.
+
+**Fix for a mod or launcher:** worked around in `coreydwillis/brain-tumbler#312`.
+
+## OB-048: `WorldCoordsToScreen` Reads `y` Instead of Its Fourth Argument
+
+**Where:** `WorldCoordsToScreen` at `0x0056bcd0` in [`src/game/camera_lua.cpp`](../src/game/camera_lua.cpp).
+
+**What the code does:** the function accepts 3 or 4 arguments (`_lh_checkArgs(L, 3, 4)`), where the optional fourth argument chooses between pixel coordinates and 640x480 screen coordinates. It checks `n >= 2` and reads argument 2 (`Lua_ToNumberStrict(L, 2, true)`), which is the world `y` coordinate, instead of argument 4.
+
+**Effect:** the function returns pixel coordinates when `y` is exactly `0` and 640x480 coordinates otherwise, ignoring whatever the script passed as its fourth argument. Confirmed in the game while fixing OB-047. Confirmed in the matched code; original executable instructions still need to be cross-checked if exact instruction offsets are wanted.
+
+**Fix in source:** check `n >= 4` and read argument 4 (`Lua_ToNumberStrict(L, 4, true) != 0`).
+
+**Fix for a mod or launcher:** worked around in `coreydwillis/brain-tumbler#312`.
+
+## OB-049: `AttachKnapsackToPlayer` Does Not Check for a Missing Mesh
+
+**Where:** `AttachKnapsackToPlayer` at `0x005b13b0` in [`src/game_extra/script_lua.cpp`](../src/game_extra/script_lua.cpp).
+
+**What the code does:** the first half of the function uses `u->m_mesh->FindSkeleton("hatRoot_1")`, `u->GetMesh()->FindJoint("headJEnd_1")`, and `q->AttachToBone(f)` without checking that `u`, `u->m_mesh`, `u->GetMesh()`, or `q` are non-null. Immediately below, the second half checks `u`, `u->GetMesh()`, `i`, and `v` before attaching `PackRootJ_1`.
+
+**Effect:** crashes if the player entity, its mesh, or the `hatRoot_1` skeleton failed to load. Not seen in the game; found from the matched code. Original executable instructions still need to be cross-checked if exact instruction offsets are wanted.
+
+**Fix in source:** guard `u`, `u->m_mesh`, `u->GetMesh()`, `q`, and `f` before attaching `hatRoot_1` and playing the helmet animation.
+
+**Fix for a mod or launcher:** worked around in `coreydwillis/brain-tumbler#331`.
 
 ## Adding a Bug
 

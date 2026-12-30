@@ -116,6 +116,7 @@ static inline ESkelAnim_4954c0 *PlayAnimDefault(EMeshEntity *e, const char *name
     return e->LoadAnim(name, blend, looping, &p);
 }
 
+// OB-049
 LUA_FUNCTION(AttachKnapsackToPlayer)
 {
     int w = lua_gettop(L);

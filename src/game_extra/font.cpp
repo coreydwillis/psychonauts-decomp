@@ -271,7 +271,7 @@ unsigned int EFont::TextLength(const char *text) // 0x00423f00
     return most;
 }
 
-// Draws text at a place in the world. It fades with the distance.
+// Draws text at a place in the world. It fades with the distance. (OB-047)
 void EFont::Display3dText(const EVec3 &pos, const char *text, float size, float range, const Color &color, const EVec2 &offset, int layer) // 0x004241c0
 {
     if (!text)
